@@ -35,8 +35,12 @@ from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
+from pynicotine.gtkgui.widgets.theme import windows_accelerator_text
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
+
+# The turn of the gear in style_souldigger.css (600 ms) and a few frames more, so that it isn't cut
+GEAR_MS = 650
 
 
 def migrate_social_config():
@@ -89,9 +93,10 @@ class SouldiggerChrome:
         self.last_page_of_group = {}
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
         self.current_page_id = None
-        self.speed_buttons = []  # the download and upload speeds of the status bar
+        self.status_link_buttons = []  # the pieces of the status bar that open a section
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon
+        self.status_popover = None  # the menu of "● Connected" in the status bar
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
         self.me_header_avatar = None  # grows as the menu opens
         self.me_picture = self.me_header_picture = None  # your picture, round
@@ -550,15 +555,30 @@ class SouldiggerChrome:
         if self._is_settings_visible() and not self._going_back:
             self.hide_settings()
 
-    def _on_speed_button_clicked(self, button, page):
+    def _on_status_link_clicked(self, button, page):
         button.set_has_tooltip(False)
         self.window.change_main_page(page)
 
-    def _hide_speed_tooltips(self):
+    def _add_status_link(self, button, page):
+        """A piece of the status bar that opens a section. They are all plain buttons with the arrow cursor: in Windows
+        the hand is only for links in a text."""
+
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-status-link")
+        button.connect("clicked", self._on_status_link_clicked, page)
+
+        # Its tooltip stayed stuck at the bottom right after going to another section.
+        # Off from the click until the pointer leaves the button, as a menu does with its tooltip
+        leave = Gtk.EventControllerMotion()
+        leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
+        button.add_controller(leave)
+        self.status_link_buttons.append(button)
+
+    def _hide_status_link_tooltips(self):
         """Going to another section hides their tooltip: on Windows it could stay on screen without the
         pointer ("Uploads" stuck at the bottom right in Search)."""
 
-        for button in self.speed_buttons:
+        for button in self.status_link_buttons:
             if button.get_has_tooltip():
                 button.set_has_tooltip(False)
                 button.set_has_tooltip(True)
@@ -567,7 +587,7 @@ class SouldiggerChrome:
 
         previous_page = self._current_main_page
         self._current_main_page = page
-        self._hide_speed_tooltips()
+        self._hide_status_link_tooltips()
 
         if previous_page is None or previous_page is page:
             return
@@ -982,9 +1002,9 @@ class SouldiggerChrome:
         self.theme_button.connect("clicked", self.on_toggle_theme)
 
         self.settings_button = settings_button = Gtk.Button(tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
-        # The gear turns while the pointer is over it, as the Settings icon of Windows 11
+        # The gear turns by one tooth when the pointer comes in
         settings_button.set_child(animated_icon(Gtk.Image(icon_name="sd-settings-symbolic"), "sd-anim-gear",
-                                                settings_button))
+                                                settings_button, once_ms=GEAR_MS))
         settings_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Settings")])
         settings_button.set_action_name("app.preferences")
 
@@ -1101,31 +1121,7 @@ class SouldiggerChrome:
         me_popover.connect("show", self._on_me_menu_shown)
         me_popover.connect("closed", self._on_me_menu_closed)
 
-        # A click outside the menu closes it, as any Windows flyout. The same workaround as Nicotine+'s own popovers
-        # (widgets/popover.py, GTK issue 4529): on Windows the popover can catch the clicks outside its card, so a click
-        # on the popover that did not land on its content closes it
-        self.me_clicked_content = False
-
-        def on_click_popover(*_args):
-            if not self.me_clicked_content:
-                me_popover.popdown()
-
-            self.me_clicked_content = False
-
-        def on_click_content(*_args):
-            self.me_clicked_content = True
-
-        for widget, callback in ((me_popover, on_click_popover), (self.me_stack.get_parent(), on_click_content)):
-            gesture_click = Gtk.GestureClick(button=0)
-            gesture_click.connect("pressed", callback)
-            if callback is on_click_content:
-                # Before the buttons of the menu take the click
-                gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-            widget.add_controller(gesture_click)
-
-        # Going to another program closes it too, as Windows menus do
-        self.window.widget.connect(
-            "notify::is-active", lambda window, *_args: window.is_active() or me_popover.popdown())
+        self._close_as_flyout(me_popover)
 
         # The account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial with the status
         # dot, as the avatar, your name and "Show your profile", which says what a click does, as the account menus of
@@ -1190,6 +1186,37 @@ class SouldiggerChrome:
 
         self.update_me_button()
         return self.me_button
+
+    def _close_as_flyout(self, popover):
+        """A click outside the menu closes it, as any Windows flyout. The same workaround as Nicotine+'s own popovers
+        (widgets/popover.py, GTK issue 4529): on Windows the popover can catch the clicks outside its card, so a click
+        on the popover that did not land on its content closes it."""
+
+        clicked_content = False
+
+        def on_click_popover(*_args):
+            nonlocal clicked_content
+
+            if not clicked_content:
+                popover.popdown()
+
+            clicked_content = False
+
+        def on_click_content(*_args):
+            nonlocal clicked_content
+            clicked_content = True
+
+        for widget, callback in ((popover, on_click_popover), (popover.get_child().get_parent(), on_click_content)):
+            gesture_click = Gtk.GestureClick(button=0)
+            gesture_click.connect("pressed", callback)
+            if callback is on_click_content:
+                # Before the buttons of the menu take the click
+                gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            widget.add_controller(gesture_click)
+
+        # Going to another program closes it too, as Windows menus do
+        self.window.widget.connect(
+            "notify::is-active", lambda window, *_args: window.is_active() or popover.popdown())
 
     def _on_me_menu_shown(self, *_args):
         """As the menu opens, the button's picture fades and shrinks while the account card's grows from the same
@@ -1329,7 +1356,16 @@ class SouldiggerChrome:
         self.me_status_menu.append(back)
         self.me_status_menu.append(Gtk.Separator())
 
+        self._add_status_items(self.me_status_menu, status)
+
+    def _add_status_items(self, menu, status):
+        """Each status with its dot in its own colour, and ✓ on yours, so the colour is not the only sign of it. The
+        same rows in the avatar's menu and in the status bar's."""
+
+        from pynicotine.slskmessages import UserStatus
+
         for value, label, dot_class in (("online", _("Connected"), "sd-online"), ("away", _("Away"), "sd-absent")):
+            is_current = (value == "away") == (status == UserStatus.AWAY)
             content = Gtk.Box(spacing=12)
             dot = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
             add_css_class(dot, "sd-dot")
@@ -1338,14 +1374,54 @@ class SouldiggerChrome:
             content.append(dot)
             content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
             check = Gtk.Image(icon_name="sd-checkmark-symbolic")
-            check.set_opacity(1 if (value == "away") == (status == UserStatus.AWAY) else 0)
+            check.set_opacity(1 if is_current else 0)
             content.append(check)
             button = Gtk.Button(child=content, action_name="app.sd-status",
-                                action_target=GLib.Variant("s", value))
+                                action_target=GLib.Variant("s", value), accessible_role=Gtk.AccessibleRole.RADIO)
+            # Screen readers say which one is yours
+            button.update_state([Gtk.AccessibleState.CHECKED], [int(is_current)])
             add_css_class(button, "flat")
             add_css_class(button, "sd-me-item")
-            button.connect("clicked", lambda *_args: self.me_button.popdown())
-            self.me_status_menu.append(button)
+            button.connect("clicked", self._close_status_menus)
+            menu.append(button)
+
+    def _close_status_menus(self, *_args):
+        """Not from the clicked row: a change of status may have already replaced it."""
+
+        self.me_button.popdown()
+
+        if self.status_popover is not None:
+            self.status_popover.popdown()
+
+    def show_status_menu(self, parent):
+        """The menu of "● Connected" in the status bar: the same rows as the avatar's menu, not a menu model, which
+        can't draw a dot in the colour of each status."""
+
+        from pynicotine.slskmessages import UserStatus
+
+        if self.status_popover is None:
+            menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            add_css_class(menu, "sd-me-menu")
+            self.status_popover = Gtk.Popover(child=menu, has_arrow=False, position=Gtk.PositionType.TOP)
+            add_css_class(self.status_popover, "menu")
+            add_css_class(self.status_popover, "sd-me-popover")
+            self.status_popover.set_parent(parent)
+            self._close_as_flyout(self.status_popover)
+
+        menu = self.status_popover.get_child()
+        status = core.users.login_status
+
+        while (child := menu.get_first_child()) is not None:
+            menu.remove(child)
+
+        if status == UserStatus.OFFLINE:
+            menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+        else:
+            self._add_status_items(menu, status)
+            menu.append(Gtk.Separator())
+            menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+
+        self.status_popover.popup()
 
     def on_status_chosen(self, action, value):
 
@@ -1383,8 +1459,8 @@ class SouldiggerChrome:
             parsed, key, mods = Gtk.accelerator_parse(accels[0])
 
             if parsed:
-                accel_label = Gtk.Label(label=Gtk.accelerator_get_label(key, mods))
-                add_css_class(accel_label, "dim-label")
+                accel_label = Gtk.Label(label=windows_accelerator_text(Gtk.accelerator_get_label(key, mods)))
+                add_css_class(accel_label, "sd-me-accel")
                 accel_label.set_margin_start(12)
                 content.append(accel_label)
 
@@ -1394,7 +1470,7 @@ class SouldiggerChrome:
 
         if action_name:
             button.set_action_name(action_name)
-            button.connect("clicked", lambda *_args: self.me_button.popdown())
+            button.connect("clicked", self._close_status_menus)
 
         return button
 
@@ -1608,29 +1684,27 @@ class SouldiggerChrome:
 
         # Short ("📁 1,771 files · 🔒 1"), with the whole sentence in the tooltip. The folder icon says whose files they
         # are (yours, shared)
-        self.shares_summary_label = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
-        add_css_class(self.shares_summary_label, "sd-shares-summary")
-        self.shares_summary_label.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
+        shares_box = Gtk.Box(spacing=6)
+        shares_box.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
         self.shares_files_label = Gtk.Label(xalign=0)
-        self.shares_summary_label.append(self.shares_files_label)
+        shares_box.append(self.shares_files_label)
         self.shares_locked_box = Gtk.Box(spacing=6, visible=False)
         self.shares_locked_box.append(Gtk.Label(label="·"))
         self.shares_locked_box.append(Gtk.Image(icon_name="sd-lock-symbolic", pixel_size=12))
         self.shares_locked_label = Gtk.Label(xalign=0)
         self.shares_locked_box.append(self.shares_locked_label)
-        self.shares_summary_label.append(self.shares_locked_box)
-        self.status_bar.insert_child_after(self.shares_summary_label, status_button)
+        shares_box.append(self.shares_locked_box)
 
-        # A click takes you to Shared folders, where those files and locks are
-        shares_click = Gtk.GestureClick()
-        shares_click.connect("released", lambda *_args: window.change_main_page(window.myshares.page))
-        self.shares_summary_label.add_controller(shares_click)
-        self.shares_summary_label.set_cursor_from_name("pointer")
+        # A click takes you to Shared folders, where those files and locks are. As wide as its text, not as the empty
+        # space up to the speeds
+        self.shares_button = Gtk.Button(child=shares_box, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        self._add_status_link(self.shares_button, window.myshares.page)
+        self.status_bar.insert_child_after(self.shares_button, status_button)
 
         # What the current page sums up, e.g. "9 albums" in Transfers
         self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
-        add_css_class(self.page_summary_label, "sd-shares-summary")
-        self.status_bar.insert_child_after(self.page_summary_label, self.shares_summary_label)
+        add_css_class(self.page_summary_label, "sd-page-summary")
+        self.status_bar.insert_child_after(self.page_summary_label, self.shares_button)
 
         connections_button = window.download_status_button.get_parent().get_first_child()
 
@@ -1642,7 +1716,19 @@ class SouldiggerChrome:
         # privileges), and no button for the log pane.
         window.status_label.get_parent().set_visible(False)
         window.user_status_label.set_text(_("Disconnected"))
-        self.shares_summary_label.set_hexpand(True)
+        self.shares_button.set_hexpand(True)
+
+        # The scan is told in plain text (no text cursor over it); if it fails, a button takes its place
+        window.scan_progress_label.set_selectable(False)
+        self.scan_failed_button = Gtk.Button(
+            child=Gtk.Box(spacing=6), visible=False, valign=Gtk.Align.CENTER,
+            tooltip_text=_("Click to see why, in Shared folders"))
+        self.scan_failed_button.get_child().append(Gtk.Image(icon_name="dialog-error-symbolic", pixel_size=12))
+        self.scan_failed_button.get_child().append(Gtk.Label(label=_("Shares not updated")))
+        add_css_class(self.scan_failed_button, "error")
+        self._add_status_link(self.scan_failed_button, window.myshares.page)
+        window.scan_progress_container.get_parent().insert_child_after(
+            self.scan_failed_button, window.scan_progress_container)
         self._hide_log_pane_button(self.status_bar)
 
         for button, icon_name in ((window.download_status_button, "sd-arrow-download-symbolic"),
@@ -1675,21 +1761,13 @@ class SouldiggerChrome:
                 child = child.get_next_sibling()
 
             button = Gtk.Button(child=content, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
-            add_css_class(button, "flat")
             add_css_class(button, "tabular")
-            add_css_class(button, "sd-speed-button")
 
             for css_class in menu_button.get_css_classes():
                 if css_class.startswith("sd-"):
                     add_css_class(button, css_class)
 
-            button.connect("clicked", self._on_speed_button_clicked, page)
-            # Its tooltip stayed stuck at the bottom right after going to another section.
-            # Off from the click until the pointer leaves the button, as a menu does with its tooltip
-            leave = Gtk.EventControllerMotion()
-            leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
-            button.add_controller(leave)
-            self.speed_buttons.append(button)
+            self._add_status_link(button, page)
             menu_button.get_parent().insert_child_after(button, menu_button)
             menu_button.set_visible(False)
 
@@ -1964,11 +2042,11 @@ class SouldiggerChrome:
 
         self.shares_locked_label.set_text(humanize(num_locked))
         self.shares_locked_box.set_visible(bool(num_locked))
-        self.shares_summary_label.set_tooltip_text("\n".join(tooltip_lines))
+        self.shares_button.set_tooltip_text("\n".join(tooltip_lines))
 
         # During the first scan, "0 files" isn't true yet; "Scanned folders: …" beside it says what's going on
         is_scanning = getattr(shares, "_scanner_process", None) is not None
-        self.shares_summary_label.set_visible(bool(num_files) or not is_scanning)
+        self.shares_button.set_visible(bool(num_files) or not is_scanning)
 
     def set_page_summary(self, text):
 

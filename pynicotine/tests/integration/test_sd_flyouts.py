@@ -71,6 +71,14 @@ class FlyoutsTest(TestCase):
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
 
+    def test_person_menu_on_a_label_fits(self):
+
+        self.assertEqual(len(self.results["person_menu"]), 2)
+
+        for needed, visible in self.results["person_menu"]:
+            self.assertGreater(needed, 50)
+            self.assertLessEqual(needed, visible)
+
     def test_searching_takes_the_cursor_out_of_the_field(self):
 
         self.assertEqual(self.results["focus"], {

@@ -18,19 +18,22 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
-        # Its own number, in case number 3 was already seen in a test version
-        (4, [
+        # Replaces number 4 (Requests, Users and Groups under the folders), which only test versions had
+        (5, [
             (_("Shared folders: one screen"),
-             _("Files and Access are no longer two views: the requests, the users with access and your groups are "
-               "under your folders, on the left, as in File Explorer. What you choose shows its details on the "
-               "right.")),
+             _("Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in "
+               "Users, under the people who have access. What you choose shows its details on the right.")),
+            (_("Social: the same, at the top"),
+             _("Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the "
+               "rooms you're in and the people you opened. The search field still finds them from anywhere in "
+               "Social.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
             (_("Social: Users and Chat, together"),
-             _("Your conversations, the rooms and the people you follow are now in one section, Social, with one "
-               "list on the left. The people you open stay under “Opened”, with Profile and Folders. Your "
-               "profile, history and statistics open from your picture at the top right.")),
+             _("Your conversations, the rooms and the people you follow are now in one section, Social. The "
+               "people you open stay under “Opened”, with Profile and Folders. Your profile, history and "
+               "statistics open from your picture at the top right.")),
         ]),
         (1, [
             (_("Small player"),

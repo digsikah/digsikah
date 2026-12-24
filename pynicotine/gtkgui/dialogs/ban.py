@@ -9,6 +9,7 @@ address too."""
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
@@ -77,7 +78,7 @@ class BanDialog(Dialog):
              ban is not None and ban["ip_address"] is not None)
         ):
             row = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=4, margin_end=4)
-            row.append(Gtk.Image(icon_name=icon_name, valign=Gtk.Align.START))
+            row.append(sdlayout.first_line_icon(icon_name))
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text_box.append(_label(title))
             text_box.append(readable_text(_label(description, css_classes=("dim-label",), wrap=True)))

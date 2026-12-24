@@ -13,7 +13,7 @@ from pynicotine.transfers import Transfer
 from pynicotine.slskmessages import increment_token
 from pynicotine.slskmessages import initial_token
 
-DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_data")
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_data_upload_candidate")
 NUM_ALLOWED_NONE = 2
 
 

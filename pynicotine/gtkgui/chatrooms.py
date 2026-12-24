@@ -19,6 +19,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.popovers.commandhelp import CommandHelp
@@ -1336,7 +1337,7 @@ class ChatRoom:
 
         hint = Gtk.Box(spacing=12, visible=True)
         add_css_class(hint, "sd-chat-notice")
-        hint.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START, visible=True))
+        hint.append(sdlayout.first_line_icon("sd-info-symbolic"))
         hint.append(readable_text(Gtk.Label(
             label=_("While you're in this room you'll get all its messages, even if you're looking at something "
                     "else. When you leave it, you'll stop getting them."),

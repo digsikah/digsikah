@@ -1406,10 +1406,26 @@ class Transfers:
             else:
                 button.set_sensitive(bool(statuses - running - finished))
 
+    def update_toolbar_visibility(self):
+        """An empty list has no buttons and no search field, only its card."""
+
+        has_albums = bool(self.paths)
+
+        if self.sd_toolbar_actions is not None:
+            self.sd_toolbar_actions.set_visible(has_albums)
+
+        if self.sd_search_overlay is not None:
+            # Off by default; useful with hundreds of downloads, so it can be turned on in Settings › Transfers
+            self.sd_search_overlay.set_visible(
+                has_albums and config.sections["souldigger"]["transfers_search_field"])
+
     def update_album_summary(self):
 
         if self.sd_summary_label is None:
             return False
+
+        # Also while the page isn't shown: otherwise what doesn't belong there is seen for a moment when it opens
+        self.update_toolbar_visibility()
 
         if self.window.current_page_id != self.transfer_page.id:
             return True
@@ -1420,14 +1436,6 @@ class Transfers:
         if not num_albums:
             # Nothing next to the tabs: the empty card already says it
             text = ""
-
-        for widget in (self.sd_show_bar, self.sd_toolbar_actions, self.sd_search_overlay):
-            if widget is not None:
-                widget.set_visible(bool(num_albums))
-
-        if self.sd_search_overlay is not None and not config.sections["souldigger"]["transfers_search_field"]:
-            # Off by default; useful with hundreds of downloads, so it can be turned on in Settings › Transfers
-            self.sd_search_overlay.set_visible(False)
 
         if self.sd_summary_label.get_text() != text:
             self.sd_summary_label.set_text(text)
@@ -1559,7 +1567,7 @@ class Transfers:
         _folder_path, _separator, basename = transfer.virtual_path.rpartition("\\")
         basename_no_extension, _extension = os.path.splitext(basename)
 
-        self.window.search_entry.set_text(basename_no_extension)
+        self.window.search.search_combobox.set_text(basename_no_extension)
         self.window.change_main_page(self.window.search_page)
 
     def on_search_folder_name(self, *_args):
@@ -1572,7 +1580,7 @@ class Transfers:
         folder_path, _separator, _basename = transfer.virtual_path.rpartition("\\")
         folder_name = folder_path.rpartition("\\")[-1]
 
-        self.window.search_entry.set_text(folder_name)
+        self.window.search.search_combobox.set_text(folder_name)
         self.window.change_main_page(self.window.search_page)
 
     def get_status_text(self, transfer, status):
@@ -1731,6 +1739,10 @@ class Transfers:
             self.update_expand_state()
             self.initialized = True
 
+        if transfer is None:
+            # The page has just opened: its bar goes with its list, without waiting for the timer
+            self.update_album_summary()
+
         self.tree_view.redraw()
 
     def _update_pending_parent_rows(self):
@@ -1800,7 +1812,7 @@ class Transfers:
         """Album row: the title ("Artist — Album") in normal weight, then in grey the user, the number of files (a
         folded album says how many it has) and the quality."""
 
-        from pynicotine.gtkgui.sdprofile import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdtastes import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
         parts = [part for part in folder_path.split("\\") if part]

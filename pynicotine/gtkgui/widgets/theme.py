@@ -1174,7 +1174,7 @@ def install_accessible_names():
     Gtk.Widget.set_tooltip_text = set_tooltip_text
 
 
-def _windows_accelerator_text(text):
+def windows_accelerator_text(text):
     """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift. The arrow keys are written as in
     Help ("Alt+→"), as "Right" alone doesn't say it's a key."""
 
@@ -1407,7 +1407,7 @@ def _fix_accelerators(popover):
 
         if widget.get_css_name() == "accelerator" and isinstance(widget, Gtk.Label):
             text = widget.get_label()
-            fixed = _windows_accelerator_text(text)
+            fixed = windows_accelerator_text(text)
 
             if fixed != text:
                 widget.set_label(fixed)

@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from collections import defaultdict
 
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -17,20 +18,23 @@ from gi.repository import Pango
 
 from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import is_confusing_folder_name
-from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -42,6 +46,11 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
+from pynicotine.sdstats import count_albums
+from pynicotine.sdstats import count_spellings
+from pynicotine.sdstats import format_percent
+from pynicotine.sdstats import is_audio_file
+from pynicotine.sdstats import read_file_tags
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
@@ -250,7 +259,7 @@ def rule_row(text):
 
     row = Gtk.Box(spacing=8)
     add_css_class(row, "sd-profile-rule-row")
-    icon = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.START)
+    icon = sdlayout.first_line_icon("sd-checkmark-symbolic")
     add_css_class(icon, "sd-t2")
     row.append(icon)
     row.append(readable_text(new_label(text, wrap=True, hexpand=True)))
@@ -775,7 +784,8 @@ class HistoryData:
         done = [row for row in rows if row["result"] in DONE_RESULTS]
         self.num_files = len(done)
         self.num_bytes = sum(row["size"] or 0 for row in done)
-        self.num_people = len({row["username"] for row in rows})
+        self.num_people = len({row["username"] for row in rows})  # also who was denied: History lists them
+        self.num_done_people = len({row["username"] for row in done})
         self.num_refused = sum(1 for row in rows if row["result"] in REFUSED_RESULTS)
         self.num_albums = len({_folder_of(row["virtual_path"]) for row in done if _folder_of(row["virtual_path"])})
 
@@ -826,6 +836,7 @@ class HistoryData:
 
         self.countries = countries.most_common(5)
         self.num_country_files = sum(countries.values()) + self.num_unknown_country_files
+        self.num_other_country_files = sum(countries.values()) - sum(count for _code, count in self.countries)
 
     @staticmethod
     def _get_format(row):
@@ -858,7 +869,7 @@ class OwnProfileView:
         self.direction = "up"
         self.period = "30"
         self.data = None
-        self.tags = {}              # local path: (genre, artist, album), read from the files' tags in a thread
+        self.tags = {}              # local path: FileTags, read from the files in a thread
         self._tag_thread = None
         self.history_filter = ""
         self.crumb_box = None
@@ -1764,13 +1775,13 @@ class OwnProfileView:
     def _build_artist_ranking(self, data):
         """"Artists downloaded most from you": from the artist tag of the files, as in "All statistics"."""
 
-        artists, _albums = self._get_tag_artists_and_albums(data)
+        artists = self._count_artists(data)
 
         if artists is None:
             lines = []
             empty_text = _("Reading the tags of the files…")
         else:
-            top = artists[:self.DASHBOARD_TOP]
+            top = artists.most_common(self.DASHBOARD_TOP)
             maximum = (top[0][1] if top else 0) or 1
             lines = [(artist, count / maximum,
                       ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)}, False)
@@ -1792,7 +1803,7 @@ class OwnProfileView:
             counts, total = genres
             top = counts.most_common(self.DASHBOARD_TOP)
             maximum = (top[0][1] if top else 0) or 1
-            lines = [(genre, count / maximum, f"{round(100 * count / total)} %", False) for genre, count in top]
+            lines = [(genre, count / maximum, format_percent(count, total), False) for genre, count in top]
             empty_text = _("Nothing in this period.")
 
         return self._tile_button(
@@ -1900,7 +1911,7 @@ class OwnProfileView:
                                      self.show_shares)
 
         def percent(count):
-            return f"{round(100 * count / total)} %"
+            return format_percent(count, total)
 
         first_name, first_count = formats[0]
         rest = formats[1:]
@@ -1983,24 +1994,12 @@ class OwnProfileView:
     def _count_genres(self, data):
         """(genres, total files) from the tags, "Rock" and "rock" together; None while the tags are read."""
 
-        done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
-        missing = [row["local_path"] for row in done if row["local_path"] not in self.tags]
+        songs = self._get_songs(data)
 
-        if missing:
-            self._read_tags(missing)
+        if not self._are_tags_read(songs):
             return None
 
-        spellings = Counter(self.tags[row["local_path"]][0] for row in done)
-        untagged = spellings.pop(None, 0)
-        genres = Counter()
-        names = {}
-
-        for genre, count in spellings.most_common():
-            key = genre.lower()
-            names.setdefault(key, genre)
-            genres[names[key]] += count
-
-        return genres, sum(genres.values()) + untagged
+        return count_spellings(self.tags[row["local_path"]].genre for row in songs), len(songs)
 
     @staticmethod
     def _visibility_note(value):
@@ -2270,10 +2269,8 @@ class OwnProfileView:
             position.set_width_chars(2)
             line.append(position)
 
-            # A name is not a link; its menu opens with a right click, as everywhere
             name_label = new_label(username)
             name_label.set_size_request(120, -1)
-            add_person_menu(name_label, self.users_view.window.application, lambda username=username: username)
             line.append(name_label)
 
             is_leech = is_up and username in data.not_sharing
@@ -2289,10 +2286,12 @@ class OwnProfileView:
                 text = f"{files_text} · {human_size(num_bytes)}"
 
             line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
-            card.append(line)
+            card.append(self._clickable(
+                line, lambda widget, pos_x, pos_y, username=username: popup_person_menu(
+                    self.users_view.window.application, widget, username, pos_x, pos_y)))
 
         if is_up and data.not_sharing:
-            note = new_label(_("In red, people who don't share: they count as denied requests."),
+            note = new_label(_("In red, people who were denied a file because they don't share."),
                              css_classes=("sd-t2", "sd-small"), wrap=True)
             note.set_max_width_chars(40)  # A wrapping text asks for its whole width: the card grew to 450 px
             note.set_margin_top(4)
@@ -2460,7 +2459,7 @@ class OwnProfileView:
         clear_box(self.stats_box)
         data = self.data
         is_up = (self.direction == "up")
-        artists, albums = self._get_tag_artists_and_albums(data)
+        artists = self._count_artists(data)
 
         self.stats_box.append(self._build_figures(data, is_up, artists))
 
@@ -2469,7 +2468,7 @@ class OwnProfileView:
             note = Gtk.Box(spacing=8)
             add_css_class(note, "sd-card")
             add_css_class(note, "sd-profile-card")
-            note.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
+            note.append(sdlayout.first_line_icon("sd-info-symbolic"))
             note.append(readable_text(new_label(
                 _("Not many uploads in this period yet: the statistics fill up as people download from you.")
                 if is_up else
@@ -2479,7 +2478,7 @@ class OwnProfileView:
 
         builders = {
             "genres": lambda: self._build_genres(data, is_up),
-            "artists": lambda: self._build_artists(artists, albums, is_up),
+            "artists": lambda: self._build_artists(data, artists, is_up),
             "people": lambda: self._build_top_people(data, is_up),
             "formats": lambda: self._build_formats_card(data),
             "countries": lambda: self._build_countries(data, is_up),
@@ -2555,7 +2554,7 @@ class OwnProfileView:
             (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files)),
             (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes)),
             (_("Different artists"), humanize(len(artists)) if artists is not None else "…"),
-            (_("Different Users"), humanize(data.num_people))
+            (_("Different Users"), humanize(data.num_done_people))
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
@@ -2566,7 +2565,7 @@ class OwnProfileView:
 
         return tiles
 
-    def _build_artists(self, artists, albums, is_up):
+    def _build_artists(self, data, artists, is_up):
 
         card = _card(_("Most downloaded artists") if is_up else _("Artists you download most"))
 
@@ -2574,56 +2573,104 @@ class OwnProfileView:
             card.append(new_label(_("Reading the tags of the files…"), css_classes=("sd-t2",)))
             return card
 
-        if not artists:
+        songs = self._get_songs(data)
+
+        if not songs:
             card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
-        maximum = artists[0][1]
+        top = artists.most_common(6)
 
-        for artist, count in artists:
-            line = self._stat_line(artist, count / maximum,
+        for artist, count in top:
+            line = self._stat_line(artist, count / top[0][1],
                                    ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)})
-            card.append(self._clickable(line, self._item_menu(artist)))
+            card.append(self._clickable_with_menu(line, self._item_menu(artist)))
+
+        num_without_artist = len(songs) - sum(artists.values())
+
+        if num_without_artist:
+            # Said, not hidden: they are in "Files uploaded" but can't be in this list
+            note = new_label(ngettext(
+                "%(num)s song isn't counted: its tags don't say the artist.",
+                "%(num)s songs aren't counted: their tags don't say the artist.",
+                num_without_artist) % {"num": humanize(num_without_artist)},
+                css_classes=("sd-t2", "sd-small"), wrap=True)
+            note.set_margin_top(4)
+            card.append(note)
+
+        albums = count_albums(songs, self.tags, by_people=is_up)[:3]
 
         if albums:
             title = new_label(_("Top albums"), css_classes=("sd-box-title",))
             title.set_margin_top(12)
             card.append(title)
 
-            for album, times, num_bytes, artist, users in albums:
+            for album in albums:
+                # Uploads: how many people took it. Downloads: how many of its files you have
+                if is_up:
+                    num_users = len(album.usernames)
+                    text = ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
+                else:
+                    text = ngettext("%(num)s file", "%(num)s files", album.num_files) % {
+                        "num": humanize(album.num_files)}
+
                 line = Gtk.Box(spacing=12)
-                line.append(new_label(album, hexpand=True))
-                line.append(new_label(ngettext("%(num)s time", "%(num)s times", times) % {"num": humanize(times)}
-                                      + " · " + human_size(num_bytes), css_classes=("sd-t2",), ellipsize=False))
-                term = f"{artist} {album}".strip()
-                card.append(self._clickable(line, self._item_menu(term, users=users, is_up=is_up)))
+                line.append(new_label(album.title, hexpand=True))
+                line.append(new_label(f"{text} · {human_size(album.num_bytes)}", css_classes=("sd-t2",),
+                                      ellipsize=False))
+                term = f"{album.artist} {album.title}".strip()
+                card.append(self._clickable_with_menu(line, self._item_menu(term, users=album.usernames, is_up=is_up)))
 
         return card
 
     @staticmethod
-    def _item_menu(term, users=(), is_up=False):
+    def _append_menu_item(menu, text, name, action, label=None):
+        """A menu item about something with a name ("Search for “%s”"), with the icon of its command."""
+
+        item = Gio.MenuItem.new(label or (text % name if "%s" in text else text), None)
+        item.set_action_and_target_value(action, GLib.Variant("s", name))
+        item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
+        menu.append_item(item)
+
+    def _item_menu(self, term, users=(), is_up=False):
         """Search, and see who it came from or went to. No "Add to Wishes": these are records you already have,
         downloaded or shared, and a wish is a record you want."""
 
         menu = Gio.Menu()
-        menu.append(_("Search for “%s”") % term,
-                    Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
+        self._append_menu_item(menu, _("Search for “%s”"), term, "sdstats.search")
 
         for username in list(users)[:3]:
-            label = elide_before_name(
-                (_("View %s's profile") if is_up else _("View %s's folders")) % username, username)
-            action = "sdstats.profile" if is_up else "sdstats.browse"
-            menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
+            text = _("View %s's profile") if is_up else _("View %s's folders")
+            self._append_menu_item(menu, text, username, "sdstats.profile" if is_up else "sdstats.browse",
+                                   label=elide_before_name(text % username, username))
 
         return menu
 
     @staticmethod
-    def _clickable(line, menu):
+    def _clickable(line, popup):
+        """A row that opens its menu: at the pointer with a right click, as everywhere, and under the row with a click
+        or the keyboard. popup(widget, pos_x, pos_y) opens it, without a point below the row."""
 
-        button = Gtk.MenuButton(child=line, menu_model=menu, always_show_arrow=False)
+        button = Gtk.Button(child=line)
         add_css_class(button, "flat")
         add_css_class(button, "sd-stat-row")
+        button.connect("clicked", lambda button: popup(button, None, None))
+
+        def on_pressed(gesture, pos_x, pos_y):
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            popup(button, pos_x, pos_y)
+
+        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        right_click.connect("pressed", lambda gesture, _num_press, pos_x, pos_y: on_pressed(gesture, pos_x, pos_y))
+        button.add_controller(right_click)
+
+        long_press = Gtk.GestureLongPress(touch_only=True)
+        long_press.connect("pressed", on_pressed)
+        button.add_controller(long_press)
         return button
+
+    def _clickable_with_menu(self, line, menu):
+        return self._clickable(line, lambda widget, pos_x, pos_y: popup_menu_at(widget, menu, pos_x, pos_y))
 
     def _build_formats_card(self, data):
 
@@ -2648,14 +2695,16 @@ class OwnProfileView:
         lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
                  for country_code, count in data.countries]
 
+        if data.num_other_country_files:
+            lines.append((_("Others"), data.num_other_country_files))
+
         if data.num_unknown_country_files:
             lines.append((_("Unknown country"), data.num_unknown_country_files))
 
         maximum = max(count for _name, count in lines)
 
         for name, count in lines:
-            percent = round(100 * count / data.num_country_files)
-            card.append(self._stat_line(name, count / maximum, f"{percent} %"))
+            card.append(self._stat_line(name, count / maximum, format_percent(count, data.num_country_files)))
 
         return card
 
@@ -2829,9 +2878,8 @@ class OwnProfileView:
     def _build_genres(self, data, is_up):
 
         card = _card(_("Genres they download most") if is_up else _("Genres you download most"))
-        done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
 
-        if not done:
+        if not self._get_songs(data):
             card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
@@ -2857,94 +2905,56 @@ class OwnProfileView:
         maximum = max((count for _genre, count in top), default=1)
 
         for genre, count in top:
-            line = self._stat_line(genre, count / maximum, f"{round(100 * count / total)} %")
+            line = self._stat_line(genre, count / maximum, format_percent(count, total))
 
             if genre in (_("Others"), _("No genre tag")):
                 card.append(line)
                 continue
 
             # A genre: search for it, or find people who like it in Discover
-            menu = Gio.Menu()
-            menu.append(_("Search for “%s”") % genre,
-                        Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", genre)))
-            menu.append(_("Find people who like it"),
-                        Gio.Action.print_detailed_name("sdstats.discover", GLib.Variant("s", genre)))
-            card.append(self._clickable(line, menu))
+            menu = self._item_menu(genre)
+            self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
+            card.append(self._clickable_with_menu(line, menu))
 
         note = new_label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
         note.set_margin_top(4)
         card.append(note)
         return card
 
-    def _get_tag_artists_and_albums(self, data):
-        """Artists and star albums from the tags of the files (track artist; album tag). Files without an
-        artist tag don't count; a folder name is never an artist. (None, None) while the tags are read."""
+    @staticmethod
+    def _get_songs(data):
+        """The finished files that can have tags."""
+        return [row for row in data.rows
+                if row["result"] in DONE_RESULTS and row["local_path"] and is_audio_file(row["local_path"])]
 
-        done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
-        missing = [row["local_path"] for row in done if row["local_path"] not in self.tags]
+    def _are_tags_read(self, songs):
+        """False while the tags are read, in a thread; the page is drawn again when it's done."""
+
+        # A file uploaded many times is read once
+        missing = list({row["local_path"]: None for row in songs if row["local_path"] not in self.tags})
 
         if missing:
             self._read_tags(missing)
-            return None, None
 
-        artists = Counter()
-        album_people = defaultdict(set)
-        album_bytes = Counter()
+        return not missing
 
-        for row in done:
-            _genre, artist, album = self.tags[row["local_path"]]
+    def _count_artists(self, data):
+        """Songs of every artist, from their tags; None while they are read. A folder name is never an artist."""
 
-            if artist:
-                artists[artist] += 1
+        songs = self._get_songs(data)
 
-            if not album:
-                # Without an album tag, the folder name without "[2002]" in front
-                album = LEADING_YEAR_PATTERN.sub("", os.path.basename(os.path.dirname(row["local_path"]))).strip()
+        if not self._are_tags_read(songs):
+            return None
 
-            if album:
-                key = (album, artist or "")
-                album_people[key].add(row["username"])
-                album_bytes[key] += row["size"] or 0
-
-        albums = sorted(
-            ((album, len(users), album_bytes[(album, artist)], artist, sorted(users))
-             for (album, artist), users in album_people.items()),
-            key=lambda item: (-item[1], -item[2]))[:3]
-        return artists.most_common(6), albums
+        return count_spellings(self.tags[row["local_path"]].artist for row in songs)
 
     def _read_tags(self, local_paths):
 
-        if self._tag_thread is not None and self._tag_thread.is_alive():
+        if self._tag_thread is not None:
             return
 
         def read():
-            from pynicotine.external.tinytag import TinyTag
-            from pynicotine.utils import encode_path
-
-            found = {}
-
-            for local_path in local_paths[:5000]:
-                found[local_path] = (None, None, None)
-
-                try:
-                    tag = TinyTag.get(encode_path(local_path), tags=True, duration=False, image=False)
-
-                except Exception:  # pylint: disable=broad-except
-                    continue
-
-                genre = (tag.genre or "").strip()
-                artist = next((value.strip() for value in (tag.artist, tag.albumartist)
-                               if is_artist_name((value or "").strip())), None)
-                album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
-                # As written in the tag ("UK Garage"); only a genre all in lower case gets capitals
-                if genre and genre == genre.lower():
-                    genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
-
-                found[local_path] = (genre or None, artist, album or None)
-
-            for local_path in local_paths[5000:]:
-                found[local_path] = (None, None, None)
-
+            found = {local_path: read_file_tags(local_path) for local_path in local_paths}
             GLib.idle_add(self._tags_read, found)
 
         self._tag_thread = threading.Thread(target=read, name="DigsikahTags", daemon=True)
@@ -2952,6 +2962,7 @@ class OwnProfileView:
 
     def _tags_read(self, found):
 
+        self._tag_thread = None
         self.tags.update(found)
 
         if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
@@ -2989,7 +3000,7 @@ class OwnProfileView:
             add_css_class(swatch, f"sd-format-{index}")
             item.append(swatch)
             item.append(new_label(name, ellipsize=False))
-            item.append(new_label(f"{round(100 * count / total)} %", css_classes=("sd-t2",), ellipsize=False))
+            item.append(new_label(format_percent(count, total), css_classes=("sd-t2",), ellipsize=False))
             legend.append(item)
 
         box.append(strip)

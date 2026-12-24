@@ -11,7 +11,7 @@ from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
 
 CURRENT_FOLDER_PATH = os.path.dirname(os.path.realpath(__file__))
-DATA_FOLDER_PATH = os.path.join(CURRENT_FOLDER_PATH, "temp_data")
+DATA_FOLDER_PATH = os.path.join(CURRENT_FOLDER_PATH, "temp_data_uploads")
 TRANSFERS_BASENAME = "uploads.json"
 TRANSFERS_FILE_PATH = os.path.join(CURRENT_FOLDER_PATH, TRANSFERS_BASENAME)
 SAVED_TRANSFERS_FILE_PATH = os.path.join(DATA_FOLDER_PATH, TRANSFERS_BASENAME)

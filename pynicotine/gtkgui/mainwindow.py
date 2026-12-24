@@ -1482,6 +1482,9 @@ class MainWindow(Window):
 
     def shares_scanning(self, folder_count=None):
 
+        if self.sd_chrome is not None:
+            self.sd_chrome.scan_failed_button.set_visible(False)
+
         self.scan_progress_stack.set_visible(True)
 
         if folder_count is not None:
@@ -1523,6 +1526,9 @@ class MainWindow(Window):
         self.scan_progress_container.set_visible(not successful)
         self.scan_progress_spinner.stop()
 
+        if self.sd_chrome is not None:
+            self.sd_chrome.scan_failed_button.set_visible(False)
+
         if successful:
             return
 
@@ -1547,16 +1553,8 @@ class MainWindow(Window):
         if self.sd_chrome is not None:
             # One state, told in one place. The status bar says it and takes you to Shared folders, where the dot turns
             # red with the reason and Try again
-            self.scan_progress_label.set_label(_("Shares not updated"))
-            self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))
-            self.scan_progress_stack.set_visible(False)
-
-            if not getattr(self.scan_progress_container, "sd_scan_click", None):
-                self.scan_progress_container.sd_scan_click = click = Gtk.GestureClick()
-                click.connect("released", lambda *_args: self.change_main_page(self.myshares.page)
-                              if self.scan_progress_container.has_css_class("error") else None)
-                self.scan_progress_container.add_controller(click)
-                self.scan_progress_container.set_cursor_from_name("pointer")
+            self.sd_chrome.scan_failed_button.set_visible(True)
+            return
 
         self.scan_progress_container.set_visible(True)
 
@@ -1570,30 +1568,7 @@ class MainWindow(Window):
 
         # Connected opens the status menu, with the same choices as the avatar's, instead of setting you as away with
         # one click
-        status = core.users.login_status
-        menu = Gio.Menu()
-
-        if status == UserStatus.OFFLINE:
-            menu.append(_("Connect"), "app.connect")
-        else:
-            # The same choices as Status › in the avatar's menu, with a mark on yours
-            choices = Gio.Menu()
-            choices.append(_("Connected"), "app.sd-status::online")
-            choices.append(_("Away"), "app.sd-status::away")
-            menu.append_section(None, choices)
-            disconnect = Gio.Menu()
-            disconnect.append(_("Disconnect"), "app.disconnect")
-            menu.append_section(None, disconnect)
-
-        popover = getattr(self, "sd_status_popover", None)
-
-        if popover is None:
-            self.sd_status_popover = popover = Gtk.PopoverMenu(position=Gtk.PositionType.TOP)
-            popover.set_has_arrow(False)  # Windows 11 flyouts have no arrow
-            popover.set_parent(self.user_status_button)
-
-        popover.set_menu_model(menu)
-        popover.popup()
+        self.sd_chrome.show_status_menu(self.user_status_button)
 
     # Exit #
 
@@ -1640,8 +1615,8 @@ class MainWindow(Window):
 
     def destroy(self):
 
-        if getattr(self, "sd_status_popover", None) is not None:
-            self.sd_status_popover.unparent()
+        if self.sd_chrome is not None and self.sd_chrome.status_popover is not None:
+            self.sd_chrome.status_popover.unparent()
 
         for tab in self.tabs.values():
             tab.destroy()

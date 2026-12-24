@@ -17,6 +17,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
@@ -430,7 +431,7 @@ class PersonProfileView:
         if uses_souldigger:
             row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
             add_css_class(row, "sd-t2")  # a fact, grey as the line above (as in your own profile)
-            row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
+            row.append(sdlayout.first_line_icon("sd-logo-symbolic"))
             row.append(new_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 
@@ -465,7 +466,8 @@ class PersonProfileView:
 
         return name_row
 
-    def _build_status_label(self, username, city="", extra=None):
+    def _get_status_line(self, username, city="", extra=None):
+        """("Barcelona, Spain · Online now", its tooltip or None)."""
 
         users_view = self.users_view
         status = users_view._get_status(username)  # pylint: disable=protected-access
@@ -491,11 +493,14 @@ class PersonProfileView:
         place = ", ".join(part for part in (city, country) if part)
         place = format_country(country_code, place) if country else place  # "🇪🇸 Barcelona, Spain"
         status_text = " · ".join(part for part in (place, status_text, extra) if part)
+        tooltip = _("The country comes from their address. With a VPN it may be another one.") if country_code else None
+        return status_text, tooltip
+
+    def _build_status_label(self, username, city="", extra=None):
+
+        status_text, tooltip = self._get_status_line(username, city, extra)
         status_label = new_label(status_text, css_classes=("sd-t2",), wrap=True)
-
-        if country_code:
-            status_label.set_tooltip_text(_("The country comes from their address. With a VPN it may be another one."))
-
+        status_label.set_tooltip_text(tooltip)
         return status_label
 
     def _build_numbers(self, username):
@@ -539,19 +544,29 @@ class PersonProfileView:
         # Two by two, at the end of the card; a grey bar while it arrives
         return numbers_grid([(title, _skeleton_value() if value is None else value) for title, value in rows])
 
-    def _build_picture(self, username, size=96):
+    def _get_picture(self, username):
+        """Their picture, or None if they have none or it can't be read."""
 
         picture_bytes = self.users_view.pictures.get(username)
 
-        if picture_bytes:
-            try:
-                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(picture_bytes))
-                picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER)
-                add_css_class(picture, "sd-profile-picture")
-                return picture
+        if not picture_bytes:
+            return None
 
-            except GLib.Error:
-                pass
+        try:
+            texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(picture_bytes))
+        except GLib.Error:
+            return None
+
+        picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER)
+        add_css_class(picture, "sd-profile-picture")
+        return picture
+
+    def _build_picture(self, username, size=96):
+
+        picture = self._get_picture(username)
+
+        if picture is not None:
+            return picture
 
         # No picture: their initial, big, where the picture goes (the same place in every profile)
         from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
@@ -588,6 +603,22 @@ class PersonProfileView:
         page = self.page_box
         page.set_spacing(12)
         pane = self.get_chat_pane()
+
+        if getattr(pane, "sd_short", False):
+            # In Discover, the head alone: who, in the header of the card, then their numbers and the artists they share
+            # most (in colour the ones you have too, the reason they're there). The rest is in their whole profile,
+            # behind the full-width button
+            pane.head.show_person(
+                username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
+                line=self._get_status_line(username, city), picture=self._get_picture(username),
+                buttons=self._build_beside_buttons(username))
+
+            for block in (self._build_beside_facts(username), self._build_artist_chips(username)):
+                if block is not None:
+                    page.append(block)
+
+            return
+
         folders = get_browsed_folders(username, self.users_view)
 
         # Who: the square picture, and beside it the name, where and since when, and the buttons at its foot
@@ -615,15 +646,6 @@ class PersonProfileView:
         texts.append(self._build_beside_buttons(username))
         top.append(texts)
         page.append(top)
-
-        if getattr(pane, "sd_short", False):
-            # In Discover, the head alone: who, their numbers and the artists they share most (in colour the ones you
-            # have too, the reason they're there). The rest is in their whole profile, behind the full-width button
-            for block in (self._build_beside_facts(username), self._build_artist_chips(username)):
-                if block is not None:
-                    page.append(block)
-
-            return
 
         # What they wrote and their rules, without a box, as in your own profile
         page.append(self._build_about(username, description))

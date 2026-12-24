@@ -50,3 +50,20 @@ class SearchRowsTest(TestCase):
 
     def test_the_copies_make_albums(self):
         self.assertEqual(self.results["albums"], 40)
+
+    def test_late_results_count_before_they_are_shown(self):
+        # 10 files each from two more people; the second answer of one of them is a repeat
+        self.assertEqual(self.results["held"], {
+            "tab": "papa gumbo  101", "summary": "101 results · 4 users", "in_list": 81})
+
+    def test_showing_late_results_keeps_the_count(self):
+        self.assertEqual(self.results["shown"], {
+            "tab": "papa gumbo  101", "summary": "101 results · 4 users", "in_list": 101})
+
+    def test_flags_only_with_the_option(self):
+
+        at_start, with_option, without_option = self.results["flags"]
+
+        self.assertEqual(at_start, 0)
+        self.assertGreater(with_option, 0)
+        self.assertEqual(without_option, 0)

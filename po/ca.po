@@ -7523,10 +7523,8 @@ msgstr[0] "%(num)s denegada"
 msgstr[1] "%(num)s denegades"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
-msgid "In red, people who don't share: they count as denied requests."
-msgstr ""
-"En vermell, els usuaris que no comparteixen: compten com a peticions "
-"denegades."
+msgid "In red, people who were denied a file because they don't share."
+msgstr "En vermell, els usuaris a qui s'ha denegat algun fitxer perquè no comparteixen."
 
 #: pynicotine/gtkgui/sdprofile.py:1473
 msgid "All Uploads"
@@ -18187,6 +18185,12 @@ msgstr "Ajunta el mateix àlbum"
 msgid "The same album from several users shows up in one row. It downloads the best copy"
 msgstr "El mateix àlbum de diversos usuaris surt en una sola fila. Es baixa la millor còpia"
 
+msgid "Show country flags"
+msgstr "Mostra les banderes dels països"
+
+msgid "Before each user's name. With a VPN, it may not be their real country"
+msgstr "Davant del nom de cada usuari. Amb una VPN, pot no ser el seu país real"
+
 msgid "Edit profile"
 msgstr "Edita el perfil"
 
@@ -18947,8 +18951,8 @@ msgid "Give access"
 msgstr "Dona accés"
 
 #: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, under “Access” below the folders, you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "A Carpetes compartides, a «Accés», sota les carpetes, hi ha les peticions, tothom qui hi té accés i els teus grups, i pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
+msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "A Carpetes compartides, a Peticions hi ha el que et demanen, i a Usuaris, tothom qui hi té accés i els teus grups. Pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
 
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
@@ -19362,8 +19366,8 @@ msgid "Lock something"
 msgstr "Posa un candau"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Choose a folder on the left and give it a lock."
-msgstr "Tria una carpeta a l'esquerra i posa-hi un candau."
+msgid "Choose something in Folders and give it a lock."
+msgstr "Tria alguna cosa a Carpetes i posa-hi un candau."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -19468,8 +19472,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestanya següent: cerques, usuaris oberts, converses"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
-msgstr "Les teves converses, les sales i els usuaris que segueixes, en una sola llista. Cada usuari s'obre amb el seu perfil i les seves carpetes. Segueix els que t'agradin per veure què hi ha de nou, i troba usuaris amb els teus gustos a Descobreix."
+msgid "Your conversations, the rooms and the people you follow, in one place. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Les teves converses, les sales i els usuaris que segueixes, en un sol lloc. Cada usuari s'obre amb el seu perfil i les seves carpetes. Segueix els que t'agradin per veure què hi ha de nou, i troba usuaris amb els teus gustos a Descobreix."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19480,16 +19484,24 @@ msgid "Social: Users and Chat, together"
 msgstr "Social: Usuaris i Xat, junts"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
-msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en una sola secció, Social, amb una sola llista a l'esquerra. Els usuaris que obres queden a «Oberts», amb Perfil i Carpetes. El teu perfil, l'historial i les estadístiques s'obren des de la teva foto, a dalt a la dreta."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en una sola secció, Social. Els usuaris que obres queden a «Oberts», amb Perfil i Carpetes. El teu perfil, l'historial i les estadístiques s'obren des de la teva foto, a dalt a la dreta."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Carpetes compartides: una sola pantalla"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Files and Access are no longer two views: the requests, the users with access and your groups are under your folders, on the left, as in File Explorer. What you choose shows its details on the right."
-msgstr "Fitxers i Accés ja no són dues vistes: les peticions, els usuaris que hi tenen accés i els teus grups són sota les teves carpetes, a l'esquerra, com a l'Explorador de fitxers. El que tries mostra els detalls a la dreta."
+msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
+msgstr "Carpetes, Peticions i Usuaris són a dalt, com Baixades i Pujades a Transferències. Els teus grups són a Usuaris, sota els que hi tenen accés. El que tries mostra els detalls a la dreta."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: the same, at the top"
+msgstr "Social: el mateix, a dalt"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
+msgstr "Converses, Seguint, Descobreix i Sales també són a dalt. A Converses hi ha els teus xats, les sales on ets i els usuaris que has obert. El camp de cerca els continua trobant des de qualsevol lloc de Social."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -20419,6 +20431,9 @@ msgstr "duplicats, repetits, biblioteca"
 msgid "group, duplicates, results"
 msgstr "agrupar, duplicats, disc, resultats"
 
+msgid "search, results, users, nationality"
+msgstr "cerca, resultats, usuaris, nacionalitat"
+
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "absent, idle, inactive, status, lock"
 msgstr "inactiu, estat, bloquejar, ocupat"
@@ -20553,3 +20568,14 @@ msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] "%s resultat"
 msgstr[1] "%s resultats"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr "Esborra-les totes"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(num)s song isn't counted: its tags don't say the artist."
+msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
+msgstr[0] "%(num)s cançó no hi compta: les etiquetes no diuen l'artista."
+msgstr[1] "%(num)s cançons no hi compten: les etiquetes no diuen l'artista."

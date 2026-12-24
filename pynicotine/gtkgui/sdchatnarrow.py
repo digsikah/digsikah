@@ -3,7 +3,9 @@
 
 """The Chat in a narrow window (half a laptop screen), like Windows' ListDetailsView (Mail, WhatsApp): under
 COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open, only it
-shows, and ← at the start of the first row goes back to the list; choosing one there shows it again."""
+shows, and ← at the start of the first row goes back to the list; choosing one there shows it again.
+
+The list is of Conversations: Following, Discover and Rooms take the whole page, in a window of any width."""
 
 from gi.repository import Gtk
 
@@ -26,8 +28,7 @@ class ChatNarrow:
         self.is_showing_list = False
         self.last_current = None
 
-        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER, visible=False,
-                                      margin_end=8)
+        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER, visible=False)
         add_css_class(self.back_button, "sd-back-arrow")  # The arrow narrows while pressed
         add_css_class(self.back_button, "flat")
         add_css_class(self.back_button, "sd-icon-button")
@@ -37,7 +38,7 @@ class ChatNarrow:
         self.window.widget.add_tick_callback(self.on_tick)
 
     def place_back_button(self, switcher_row):
-        """Before "Messages | Rooms", in the first row of the page that is shown."""
+        """Before the selector of the section, in the first row of the page that is shown."""
 
         parent = self.back_button.get_parent()
 
@@ -87,7 +88,23 @@ class ChatNarrow:
         self.is_showing_list = True
         self.apply()
 
+    def show_list(self):
+        """Conversations, chosen in the first row: in a narrow window, the list to choose one."""
+
+        self.last_current = self.sidebar.get_current_key()
+        self.on_back()
+
+    def update_list(self):
+        """The list comes and goes with what you type outside Conversations."""
+
+        if self.sidebar.widget.get_visible() != self.shows_list(self.sidebar.get_active_page_id()):
+            self.apply()
+
     def shows_list(self, page_id):
+
+        if self.sidebar.get_view() != "chats":
+            return self.sidebar.shows_results()
+
         return not self.is_collapsed or self.is_showing_list or not self.has_detail(page_id)
 
     def shows_detail(self, page_id):
@@ -101,7 +118,8 @@ class ChatNarrow:
 
         sidebar.widget.set_visible(show_list)
         # Alone, the list takes the whole width, with the page's air on its right as the conversation had
-        is_alone = self.is_collapsed and show_list
+        is_results = sidebar.get_view() != "chats"
+        is_alone = show_list and (self.is_collapsed or (is_results and not sidebar.has_room_for_results()))
         sidebar.widget.set_hexpand(is_alone)
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
@@ -117,13 +135,13 @@ class ChatNarrow:
 
             while child is not None:
                 if child is not sidebar.widget:
-                    child.set_visible(self.shows_detail(box_page_id))
+                    child.set_visible(self.shows_detail(box_page_id) and not is_alone)
 
                 child = child.get_next_sibling()
 
         sidebar.update_directory()
 
-        self.back_button.set_visible(self.is_collapsed and not show_list)
+        self.back_button.set_visible(self.is_collapsed and not show_list and sidebar.get_view() == "chats")
         self.back_button.set_tooltip_text(_("Back to the list"))
 
     def has_detail(self, page_id):

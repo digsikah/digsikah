@@ -73,7 +73,10 @@ def main():
                 window.myshares.refresh_access()
                 window.myshares.refresh_requests()
 
-            window.myshares.show_access_view(view_id)
+            if view_id == "groups":
+                window.myshares.show_groups()
+            else:
+                window.myshares.show_access_view(view_id)
 
         def show_message():
             from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
@@ -111,14 +114,15 @@ def main():
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),
             ("files-health", lambda: window.myshares.health_banner.set_visible(True)),
             ("access-people", lambda: window.myshares.show_access_view("people")),
-            ("access-groups", lambda: window.myshares.show_access_view("groups")),
+            ("access-groups", window.myshares.show_groups),
             ("access-requests", lambda: window.myshares.show_access_view("requests")),
             ("access-people-filled", lambda: show_access_with_people("people")),
             ("access-groups-filled", lambda: show_access_with_people("groups")),
             ("access-requests-filled", lambda: show_access_with_people("requests")),
             ("bell", chrome.bell.button.popup),
             ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
-            ("settings", lambda: (chrome.me_button.popdown(), application.on_preferences()))
+            ("status", lambda: (chrome.me_button.popdown(), window.on_toggle_status())),
+            ("settings", lambda: (chrome.status_popover.popdown(), application.on_preferences()))
         )
 
         for section_id in list(application.sd_settings.sidebar_rows):

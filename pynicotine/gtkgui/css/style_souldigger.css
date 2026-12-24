@@ -538,6 +538,7 @@ popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("s
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-archive { background-image: -gtk-icontheme("sd-fl-archive-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-book-question-mark { background-image: -gtk-icontheme("sd-fl-book-question-mark-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-people-search { background-image: -gtk-icontheme("sd-fl-people-search-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-down { background-image: -gtk-icontheme("sd-folder-arrow-down-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-up { background-image: -gtk-icontheme("sd-folder-arrow-up-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }
@@ -714,8 +715,6 @@ button.sd-chip:checked:active  { background-color: color-mix(in srgb, var(--sd-a
 /* Status dots (3:1 on the background) */
 .sd-dot { min-width: 7px; min-height: 7px; border-radius: 4px; }
 .sd-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-dot.sd-offline { background-color: var(--sd-t3); }
 .sd-dot.sd-new     { min-width: 6px; min-height: 6px; background-color: var(--sd-accent); }
 
 separator { background-color: var(--sd-l2); }
@@ -1047,6 +1046,13 @@ button.sd-view-tab:checked {
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
 .sd-chip image { -gtk-icon-size: 12px; }
+/* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
+   its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
+button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
+.sd-search-home-chips label { transform: translateY(-1px); }
+/* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
+   the size of the letter in Segoe UI, and level with its letters */
+image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
 .sd-help-line { color: var(--sd-t2); }
 /* "ⓘ How do locks work?" explains itself on hover or with the keyboard focus */
 .sd-help-line:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 2px; border-radius: 4px; }
@@ -1294,9 +1300,9 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 .sd-statusbar button:hover, .sd-statusbar menubutton > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-statusbar button image, .sd-statusbar menubutton > button image { -gtk-icon-size: 12px; }
 .sd-statusbar menubutton > button > box { border-spacing: 4px; }
-/* ↓ / ↑ are plain buttons that open Downloads / Uploads */
-.sd-statusbar button.sd-speed-button > box { border-spacing: 4px; }
-.sd-shares-summary { color: var(--sd-t3); }
+/* What you share, ↓ and ↑ are plain buttons that open Shared folders, Downloads and Uploads */
+.sd-statusbar button.sd-status-link.error { color: var(--error-color); }
+.sd-page-summary { color: var(--sd-t3); }
 .sd-subtabs button.sd-view-tab { font-size: var(--sd-fs-list); min-height: 28px; padding: 0 12px; }
 
 /* Transfers bar: summary and actions on top */
@@ -1642,7 +1648,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 /* My shares */
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
-listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of Requests · Users · Groups above and of every list */
+listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of every list */
 listview.sd-folder-tree > row { min-height: 36px; padding: 0 8px; border-radius: 4px; margin: 2px 0; }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
@@ -1854,8 +1860,8 @@ list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image {
 list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
 box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
-box.sd-chat-notice label { font-size: var(--sd-fs-list); color: var(--sd-t0); }
-box.sd-chat-notice image { color: var(--sd-accent); margin-top: 2px; }
+box.sd-chat-notice label, box.sd-chat-notice image { font-size: var(--sd-fs-list); color: var(--sd-t0); }
+box.sd-chat-notice image { color: var(--sd-accent); }
 box.sd-chat-notice button { min-height: 24px; padding: 0 12px; }
 menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
@@ -1945,8 +1951,6 @@ label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600
 /* "Following · 2 people" lined up with the other values (the link's 2 px) and as bold */
 button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
-.sd-status-dot.sd-status-away { background-color: var(--sd-away); }
-.sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
 .sd-status-dot.sd-status-error { background-color: var(--sd-red); }
 /* User status icons (tab chips, user lists): the same colours as the dots */
 .user-status { -gtk-icon-palette: success var(--sd-ok), warning var(--sd-away), error var(--sd-t3); }
@@ -2000,8 +2004,7 @@ box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-main infobar > revealer > box { background-color: transparent; color: inherit; border-radius: 4px; }
 
 /* Clickable rows of Statistics, and the Move Up arrow */
-.sd-stat-row { padding: 2px 4px; margin: 0 -4px; min-height: 0; border-radius: 4px; }
-.sd-stat-row > button, menubutton.sd-stat-row > button { padding: 2px 4px; min-height: 0; }
+.sd-main button.sd-stat-row { padding: 2px 4px; margin: 0 -4px; min-height: 0; border-radius: 4px; }
 .sd-flip-vertical image { -gtk-icon-transform: rotate(180deg); }
 /* Browse with no list open: recent ones, people you follow and saved lists */
 .sd-browse-home { margin: 12px 12px 16px 12px; }
@@ -2036,8 +2039,6 @@ label.sd-me-initial {
     box-shadow: 0 0 0 2px var(--sd-win);
 }
 .sd-me-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-me-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-me-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* Search before searching: the last searches as chips, with ✕ */
 .sd-browse-home-card > .sd-search-home-chips { margin: 0 8px 4px 8px; }
@@ -2059,10 +2060,9 @@ image.sd-search-home-found { color: var(--sd-accent); }
 box.sd-chip.sd-chip-removable { min-height: 24px; padding: 0 2px 0 10px; font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chip.sd-chip-removable button.sd-chip-remove { min-width: 20px; min-height: 20px; margin: 0; border-radius: 4px; }
 /* Statistics: the rows are plain lines; only the pointer over them shows they open a menu */
-menubutton.sd-stat-row > button,
-menubutton.sd-stat-row > button:checked { background: none; box-shadow: none; border: none; }
-menubutton.sd-stat-row > button:hover { background-color: var(--sd-hover); }
-menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
+button.sd-stat-row { background: none; box-shadow: none; border: none; }
+button.sd-stat-row:hover { background-color: var(--sd-hover); }
+button.sd-stat-row:active { background-color: var(--sd-press); }
 
 /* Browse and Search before starting, inside a card like the rest: the blocks inside have a slightly lighter background
    and no border, so there are no cards inside cards */
@@ -2548,17 +2548,9 @@ label.sd-subtab-count {
     background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent);
 }
 
-/* The rows of Statistics you can click (genres, artists...) start at the same left edge as the card's title, Others and
-   the note, and their bars in the same column (the padding of the outer menubutton added to the inner button's put them
-   4 px further right). Only the inner button has padding, and the row moves left by the same amount, so the hover still
-   has room around the text */
-menubutton.sd-stat-row { padding: 0; margin: 0 -4px; min-height: 0; }
-menubutton.sd-stat-row > button,
-.sd-main menubutton.sd-stat-row.popup > button { padding: 2px 4px; min-height: 0; }
-/* The "popup" class GTK gives every menu button makes them 32 px tall in the main window (.sd-main menubutton.popup >
-   button): the clickable rows (genres, artists) were twice as tall as the plain rows beside them (who downloads from
-   you). All rows of Statistics are the same height: the rows you can't click get the same 2 px above and below as the
-   ones you can */
+/* The rows of Statistics you can click (genres, artists, users) start at the same left edge as the card's title and the
+   rows you can't (Others, countries), and their bars in the same column: the row moves left by its padding, so the
+   hover still has room around the text. All of them are the same height */
 .sd-profile-card > box.sd-stat-line { padding: 2px 0; }
 
 /* Thin dividers between the pieces of a selector, the same colour as the lines between the main tabs (.sd-tab-sep), 16
@@ -2622,7 +2614,9 @@ button.sd-me-item .sd-me-status-dot { min-width: 10px; min-height: 10px; border-
 button.sd-me-back { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
 box.sd-me-menu > separator { margin: 4px 0; }
-button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; }
+/* As tall as any other menu item, in the avatar's menu and in the status bar's */
+button.sd-me-item { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: var(--sd-fs-list); font-weight: normal; }
+button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-small); }
 
 /* The toolbar of the results (quick filters, "214 results", Save as Wish) inside the results box, at its top, with a
    thin line under it, like the command bar of File Explorer */
@@ -2676,6 +2670,8 @@ button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; 
 .sd-search-home { margin-top: 16px; }  /* 16 px under the box's header line */
 .sd-search-home > .sd-search-home-recent > .sd-search-home-chips { margin: 0; }
 .sd-search-home > .sd-search-home-recent > label.sd-search-home-empty { margin: 0; }
+/* Delete them all, after the last chip; when it doesn't fit it starts the next line, its letters level with the chips */
+.sd-search-home-chips button.sd-link { min-height: 24px; margin-left: -2px; }
 .sd-search-home > .sd-search-home-tip { margin: 4px 0 0 0; }
 /* 4 px corners like everything inside a page and the 16 px of space of every card: 8 + the 8 of the rows inside; the
    title row only grows when Clear shows, so title → text is 8 px as in the other cards */
@@ -2693,9 +2689,11 @@ button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; 
     box-shadow: none;
 }
 .sd-search-home .sd-search-home-chip:hover { background-color: color-mix(in srgb, var(--sd-t00) 12%, transparent); }
-.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 4px 0 12px; min-width: 0; }
+.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 2px 0 12px; min-width: 0; }
+/* The whole chip lights up; a second pill inside it, ending at the last letter, looked cut */
+.sd-search-home .sd-search-home-chip > button:first-child:hover { background-color: transparent; }
 .sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 14px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { opacity: .45; border-radius: 12px; margin-right: 4px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; padding: 0; opacity: .45; border-radius: 12px; margin-right: 4px; }
 .sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
 .sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
@@ -2752,8 +2750,6 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-person-avatar-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-person-avatar-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* The header of the list ends on the conversation's line (sdlayout.add_header_line), and the field keeps 12 px under it */
 .sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* 12 px sides; the title centred in the 48 px header, like the conversation and In the room beside it */
@@ -3018,6 +3014,10 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
     background-color: transparent;
     border: 1px dashed color-mix(in srgb, var(--sd-t00) 28%, transparent);
 }
+/* Its dashed line is a real border: 1 px less inside at each side, so it's as tall as the other chips */
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button { min-height: 26px; }
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-wish,
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 24px; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
 
@@ -3088,7 +3088,7 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bott
 /* The profile in the card beside a private chat, as wide as their folders. The square picture of 96 px (radius 4, like
    every picture of a profile), the tiles with a number that aren't buttons the same as the tiles of your own profile,
    and the artists as chips (in colour the ones you have too) */
-box.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
+box.sd-chat-profile-picture, overlay.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 28px; }
 box.sd-chat-profile-picture label.sd-profile-initial { font-size: var(--sd-fs-title); }  /* 72 px circle, 28 */
 box.sd-dash-tile-static {
@@ -3166,7 +3166,7 @@ menubutton.sd-tastes-source > button,
 .sd-access-filters { margin: 12px 12px 8px 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 box.sd-card-header { min-height: 48px; }  /* sdlayout.card_header, the header of every box */
-.sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* The ◫ of Access where the path bar has it */
+.sd-access-list-header { margin: 0 12px 0 16px; min-height: 48px; }  /* In line with the titles of the rows below */
 /* Icon only, square, beside buttons with text */
 button.sd-pane-icon-button, menubutton.sd-pane-icon-button > button { min-width: 32px; min-height: 32px; padding: 0; }
 .sd-access-row { min-height: 32px; }
@@ -3174,8 +3174,7 @@ button.sd-access-link { padding: 0; margin: 0; }
 .sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }
 
 /* The icons of the top bar move as what they stand for, like WinUI's AnimatedIcon (the Windows 11 Settings gear). Only
-   on hover, with Windows' timings and curves, no bounces. When pressed, the icon shrinks to 90 % in 83 ms. With
-   animations off, still. */
+   on hover, no bounces. When pressed, the icon shrinks to 90 % in 83 ms. With animations off, still. */
 .sd-anim-icon { transition: transform 83ms linear; }
 button:active > .sd-anim-icon,
 menubutton > button:active > .sd-anim-icon { transform: scale(0.9); }
@@ -3185,11 +3184,14 @@ menubutton > button:active > .sd-anim-icon { transform: scale(0.9); }
 .sd-anim-folder-front { transition: transform 250ms cubic-bezier(0, 0, 0, 1); }
 button > .sd-anim-folder.sd-moving .sd-anim-folder-front { transform: translate(1px, 1.2px) scale(1, 0.8); }
 
-/* Gear: half a turn when the pointer comes in (Windows' "point to point" curve). When it leaves it doesn't turn back,
-   like the folder and the bell: it goes back to 0° at once, which can't be seen because a gear turned half a turn is
-   the same shape. The transition is only on the sd-moving state, which is what GTK uses to get there. */
-.sd-anim-gear > image { transition: none; }
-button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); transition: transform 500ms cubic-bezier(0.55, 0.55, 0, 1); }
+/* Gear: it turns by one tooth, slowly, when the pointer comes in. The turn always finishes and doesn't go back: with six
+   teeth, a gear turned 60° is the same shape, so the return to 0° can't be seen. sdchrome.GEAR_MS has
+   to be a little longer than the turn */
+.sd-anim-gear.sd-moving > image { animation: sd-gear-turn 600ms cubic-bezier(0.33, 0, 0.67, 1) forwards; }
+@keyframes sd-gear-turn {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(60deg); }
+}
 
 /* Bell: it swings hanging from the top, less each time (only when the pointer comes in; set by sdbell.py) */
 .sd-anim-bell-shape.sd-ring { animation: sd-bell-ring 600ms ease-in-out; }
@@ -3207,7 +3209,7 @@ button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); transition
     button:active > .sd-anim-icon, menubutton > button:active > .sd-anim-icon { transform: none; }
 }
 
-/* Social, one list on the left (Following · Discover · Rooms · Requests, Opened, Conversations, Rooms you're in). Group
+/* The list of Conversations in Social (Requests, Opened, Rooms you're in, Conversations). Group
    titles like WinUI's NavigationView: 14 semibold (Body Strong) */
 box.sd-social-list { padding: 4px 0 8px 0; }
 /* The navigation stays and the rest scrolls under it; the two parts together keep the same space as one */
@@ -3225,6 +3227,7 @@ list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
+box.sd-social-section.sd-first { margin-top: 8px; }  /* 12 from the box: at the height of a 48 px header */
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
 separator.sd-social-separator { margin: 8px 12px 0 12px; background-color: var(--sd-l1); min-height: 1px; }
@@ -3232,7 +3235,7 @@ box.sd-social-list button.sd-social-nav-button { min-height: 36px; padding: 0 12
 box.sd-social-list button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
-/* Social's first row (field · New message · Profile|Folders) is as tall as the selector rows of the other sections, so
+/* Social's first row (the views · Profile|Folders · field · New message) is as tall as the selector rows of the other sections, so
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
@@ -3267,12 +3270,10 @@ image.sd-template-row-icon {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-box.sd-template-picture { background-color: var(--sd-l2); }  /* the room's circle, as the initial of someone with no picture */
-box.sd-template-picture image { color: var(--sd-t1); }
 
-/* Someone you banned, at a glance. Beside the name in every header of a person (their page, the card beside a chat,
-   Discover, Following): "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social, the
-   ⊘ alone after the name */
+/* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
+   "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
+   the 48 px header of Discover and Following, the ⊘ alone after the name */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;
@@ -3427,3 +3428,17 @@ menubutton.sd-chip.sd-country-picker > button {
 menubutton.sd-chip.sd-country-picker > button:hover { background-color: var(--sd-hover); }
 menubutton.sd-chip.sd-country-picker.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
 menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
+
+/* The status of a person has the same shape everywhere, that of the status icons of lists and the status bar: full circle
+   connected, moon away, ring disconnected. So it doesn't depend only on the colour. On a picture, the hollow part is
+   filled as the edge around it */
+.sd-dot.sd-absent, .sd-status-dot.sd-status-away, .sd-me-dot.sd-absent, .sd-person-avatar-dot.sd-absent {
+    background-color: transparent;
+    background-image: radial-gradient(ellipse 40% 40% at 87.5% 12.5%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
+}
+.sd-dot.sd-offline, .sd-status-dot.sd-status-offline, .sd-me-dot.sd-offline, .sd-person-avatar-dot.sd-offline {
+    background-color: transparent;
+    background-image: radial-gradient(ellipse 30% 30% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);
+}
+.sd-me-dot { --sd-dot-hollow: var(--sd-win); }
+.sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }

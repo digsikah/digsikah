@@ -14,6 +14,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
@@ -26,7 +27,7 @@ SCREEN_MARGIN = 12  # px from the edge of the work area, as the flyouts of Windo
 def _row(icon_name, title):
 
     box = Gtk.Box(spacing=12)
-    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.START)
+    icon = sdlayout.first_line_icon(icon_name)
     add_css_class(icon, "sd-t2")
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
     title_label = Gtk.Label(label=title, xalign=0)

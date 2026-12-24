@@ -255,10 +255,9 @@ def add_column_view_type_ahead(tree_view, column_id):
 
 
 def nav_list(items, on_activated):
-    """The navigation rows at the top of a side list, shared by Social (Following, Discover, Rooms) and Shared folders
-    (Requests, Users, Groups): 36 px rows with an icon, the text and a badge with the number of things waiting for
-    you, shown only above 0, as the items of Windows' NavigationView. Returns the list and its rows by id; each row
-    has sd_id, sd_texts and sd_count."""
+    """The navigation rows at the top of a side list, as the message requests in Social: 36 px rows with an icon,
+    the text and a badge with the number of things waiting for you, shown only above 0, as the items of Windows'
+    NavigationView. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -284,6 +283,34 @@ def nav_list(items, on_activated):
         rows[item_id] = row
 
     return list_box, rows
+
+
+def selector_bar(items, on_clicked):
+    """The views of a section in its first row, as "Downloads | Uploads": text, and a badge with the number of things
+    waiting for you, shown only above 0. Returns the bar and its buttons by id; each button has sd_count."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    selector = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
+    selector.add_css_class("sd-subtabs")
+    selector.add_css_class("sd-selector-bar")
+    buttons = {}
+
+    for item_id, text in items:
+        content = Gtk.Box(spacing=4, visible=True)
+        content.append(Gtk.Label(label=text, visible=True))
+        count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
+        count_label.add_css_class("sd-badge")
+        content.append(count_label)
+
+        button = Gtk.ToggleButton(child=content, visible=True)
+        button.add_css_class("sd-view-tab")
+        button.sd_count = count_label
+        button.connect("clicked", on_clicked, item_id)
+        selector.append(button)
+        buttons[item_id] = button
+
+    return selector, buttons
 
 
 def with_icon(button, icon_name):
@@ -393,6 +420,18 @@ def card_header(card, title=None, margin=16):
     card.prepend(header)
     add_header_line(card, header)
     return header, label
+
+
+def first_line_icon(icon_name):
+    """The icon at the start of a text that can take more than one line, level with its first line (an icon at the top
+    of its row stays higher than the text: it's smaller than the line). It takes its height from the size of the
+    letter it inherits, so a size set on the text goes on its box, not on the label alone."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.START, visible=True)
+    icon.add_css_class("sd-line-icon")
+    return icon
 
 
 def add_header_line(box, after_widget, min_space=0):
@@ -599,12 +638,14 @@ class ContextualCommands:
             self.label.set_visible(bool(text))
 
 
-def animated_icon(icon, kind, button=None):
+def animated_icon(icon, kind, button=None, once_ms=None):
     """The icons of the top bar move according to what they are, as WinUI's AnimatedIcon (folder, bell, gear). The CSS
     does the movement; the box around the icon is what shrinks a little while the button is pressed, so the two
-    transforms don't fight. With Windows' animations off, nothing moves."""
+    transforms don't fight. With Windows' animations off, nothing moves. With once_ms the movement plays once, whole,
+    each time the pointer comes in, even if it leaves before the end."""
 
-    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk   # pylint: disable=import-outside-toplevel
 
     box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, can_target=False)
     box.add_css_class("sd-anim-icon")
@@ -615,8 +656,21 @@ def animated_icon(icon, kind, button=None):
         # The class goes on and off from here, not with :hover in the CSS, so that with the animations off the icon
         # doesn't jump to its moved shape either (GTK only makes the transitions instant)
         motion = Gtk.EventControllerMotion()
-        motion.connect("enter", lambda *_args: animations_enabled() and box.add_css_class("sd-moving"))
-        motion.connect("leave", lambda *_args: box.remove_css_class("sd-moving"))
+
+        def on_enter(*_args):
+            if not animations_enabled() or box.has_css_class("sd-moving"):
+                return
+
+            box.add_css_class("sd-moving")
+
+            if once_ms is not None:
+                GLib.timeout_add(once_ms, box.remove_css_class, "sd-moving")
+
+        motion.connect("enter", on_enter)
+
+        if once_ms is None:
+            motion.connect("leave", lambda *_args: box.remove_css_class("sd-moving"))
+
         button.add_controller(motion)
 
     return box

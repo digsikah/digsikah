@@ -9,12 +9,24 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 LIST_WIDTH = 360  # Side lists are 360 px
+# The box on the right is no wider than this, and what's left of a wide window stays empty beside it. The name column of
+# the folders stretches up to about 470 px (an "Artist — 1971 - Album" name fits whole) and the format, the size and
+# Download stay right after it; the buttons of the header stay near the name
+DETAIL_MAX_WIDTH = 880
+DETAIL_SLACK = 120  # up to this much more, it reaches the edge of the window (as at 1366 px)
+
+
+def detail_width(widget):
+    """The box on the right of Discover, Following and Rooms, next to the list and no wider than DETAIL_MAX_WIDTH."""
+
+    return Clamp(widget, DETAIL_MAX_WIDTH, start=True, slack=DETAIL_SLACK)
 
 
 class ListCard:
@@ -168,8 +180,8 @@ def two_line_row(icon_name, title, line, tags=()):
 
 
 class DetailCard:
-    """The right box: the chosen item like the short header of Discover and Following: a 72 px circle, the name, a
-    grey line with what we know and the buttons under it. Under the header, one section: a title, a grey text and,
+    """The right box: the chosen item in the header of Discover and Following: a round icon, the name, a grey line
+    with what we know and the buttons at the end. Under the header, one section: a title, a grey text and,
     if there is one, a view that fills the rest (what you saw in a room). With nothing chosen, the state screen.
     No made-up blocks to fill the space."""
 
@@ -179,34 +191,21 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
+        # The header of a room or a conversation, its line level with the box on the left, with the buttons at the end
+        from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
+        self.header, self.line = create_chat_header("", icon_name=icon_name)
+        self.header.set_visible(False)
+        self.icon = self.header.sd_icon
+        self.title = self.header.sd_name_label
+        full_text_when_cut(self.line)
+        self.actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=True)
+        self.header.append(self.actions)
+        self.widget.append(self.header)
+
         # 16 px from the card's edges and 12 between blocks, like the profile beside a chat
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
                             margin_top=16, margin_bottom=16, vexpand=True, visible=False)
         self.widget.append(self.body)
-
-        head = Gtk.Box(spacing=16, vexpand=False, visible=True)  # the spacer in it fills only the circle's height
-        circle = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False, visible=True)
-        circle.set_size_request(72, 72)
-        add_css_class(circle, "sd-chat-profile-picture")
-        add_css_class(circle, "sd-template-picture")
-        self.icon = Gtk.Image(icon_name=icon_name, pixel_size=32, hexpand=True, halign=Gtk.Align.CENTER,
-                              valign=Gtk.Align.CENTER, visible=True)
-        circle.append(self.icon)
-        head.append(circle)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, vexpand=False,
-                        visible=True)
-        self.title = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=3, visible=True))
-        add_css_class(self.title, "sd-user-card-name")
-        texts.append(self.title)
-        self.line = Gtk.Label(xalign=0, wrap=True, visible=True)
-        add_css_class(self.line, "sd-t2")
-        texts.append(readable_text(self.line))
-        texts.append(Gtk.Box(vexpand=True, visible=True))
-        self.actions = Gtk.Box(spacing=8, visible=True)
-        texts.append(self.actions)
-        head.append(texts)
-        self.body.append(head)
 
         # The section under the head: the same title and grey text as the profile's sections (sdprofile)
         self.section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, vexpand=True,
@@ -236,6 +235,7 @@ class DetailCard:
     def show_item(self, title, line, section_title, section_text, note=None, show_view=False):
 
         self.state.widget.set_visible(False)
+        self.header.set_visible(True)
         self.body.set_visible(True)
         self.title.set_text(title)
         self.line.set_text(line)
@@ -251,6 +251,7 @@ class DetailCard:
     def show_nothing(self, text):
         """Nothing chosen: the state screen alone (empty text when the list on the left already says why)."""
 
+        self.header.set_visible(False)
         self.body.set_visible(False)
         # With no text the box is empty, as Following: a lone icon read as a broken screen
         self.state.widget.set_visible(bool(text))

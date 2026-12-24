@@ -362,7 +362,7 @@ class FollowingPage(RecordRows):
 
         self.selected_username = username
         has_person = username is not None
-        self.open_button.set_visible(has_person)
+        self.person_head.widget.set_visible(has_person)
         self.profile_holder.set_visible(has_person)
         self.folders_scrolled.set_visible(has_person)
         self.view_tabs.set_visible(False)
