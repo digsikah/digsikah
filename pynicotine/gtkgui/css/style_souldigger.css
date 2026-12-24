@@ -3273,7 +3273,7 @@ image.sd-template-row-icon {
 
 /* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
    "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
-   the 48 px header of Discover and Following, the ⊘ alone after the name */
+   the 48 px header of Discover and Following, and in History, the ⊘ alone after the name */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;
@@ -3282,7 +3282,8 @@ image.sd-template-row-icon {
     font-size: var(--sd-fs-small);
     font-weight: 600;
 }
-image.sd-banned-mark { color: var(--sd-red); }
+/* The second selector wins over the grey of the other icons of a chat row */
+image.sd-banned-mark, list.sd-chat-list > row image.sd-banned-mark { color: var(--sd-red); }
 
 /* ===== 14. CONTROL MICROANIMATIONS ===== */
 /* The small gestures of WinUI controls, with the values of their templates (microsoft-ui-xaml): 83 ms
