@@ -2811,8 +2811,8 @@ class OwnProfileView:
     def on_stats_discover(self, _action, parameter):
         """A genre: into your tastes, and to Discover, to find people who like it."""
 
-        core.interests.add_thing_i_like(parameter.get_string())
         self.users_view.window.search.show_discover()
+        self.users_view.discover_page.add_artist(parameter.get_string())
 
     def on_stats_customize(self, *_args):
 

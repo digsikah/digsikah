@@ -12,9 +12,11 @@ Nothing is sent anywhere else, and nothing is kept on disk."""
 
 import os
 import random
+import time
 
 from collections import Counter
 
+from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -35,11 +37,13 @@ from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import quality_rank
 from pynicotine.sdtastes import artist_from_folder_name
+from pynicotine.sdtastes import count_in_lines
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.sdtastes import is_artist_name
@@ -48,7 +52,7 @@ from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.sdtastes import remember_searched
-from pynicotine.sdtastes import SEARCH_POOL
+from pynicotine.sdtastes import SEARCHED_ARTISTS
 from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -66,7 +70,6 @@ HEAD_ICONS_BELOW = 560  # px at 100 %: the buttons of the person keep only their
 SEEDED_LIKES = 10
 # Who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
-SEARCHED_LIKES = 10
 SEARCH_INTERVAL = 45     # seconds between two background searches
 # The first ones go one after the other, or for the first minute every row would name the same artist
 FIRST_SEARCHES = 3
@@ -76,6 +79,7 @@ SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 MAX_USERS_PER_SEARCH = 30  # per artist, so the first artist doesn't fill the whole list
 MAX_PEOPLE = 50
 PEOPLE_PER_ARTIST = 8  # rows that name the same artist, while there are artists left to search
+ROUND_LIFETIME = 3600  # seconds: coming back to Discover after this long looks with other artists of yours
 STATUS_WAIT = 3  # seconds waiting to know who's connected, before opening someone anyway
 
 
@@ -99,8 +103,8 @@ def _artist_and_album(folder_path, artists=None):
     album = parts[-1]
     parents = parts[:-1]
 
-    if parents and DISC_FOLDER_PATTERN.match(album) and not parents[-1].startswith("@@"):
-        # "The Wall · CD1": "CD1" alone says nothing
+    if len(parents) > (2 if parents and parents[0].startswith("@@") else 1) and DISC_FOLDER_PATTERN.match(album):
+        # "The Wall · CD1": "CD1" alone says nothing. The folder they share ("music") isn't the name of a record
         album = f"{parents[-1]} · {album}"
         parents = parents[:-1]
 
@@ -596,6 +600,12 @@ class DiscoverPage(RecordRows):
         self.sources = {}  # username: (folders, files, last time), those you downloaded from and don't follow
         self._num_files = {}  # username: files they share, asked for the rows' grey line
         self.artist_matches = {}  # username: {like: files of it they share}
+        self._artists = []              # the artists of this round, by key, as the chips over the people
+        self._artist_chips = {}         # like key: its chip
+        self._shows_all_artists = False
+        self._lacks_own_artists = False  # the tags of your folders were still being read when the round started
+        self._is_adding = False         # the field to add an artist, under the chips
+        self._round_started_at = None
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
         self._searched_names = {}       # like key: "Parov Stelar", for artists that aren't among your likes
@@ -643,83 +653,61 @@ class DiscoverPage(RecordRows):
 
     def _create_toolbar(self):
 
-        # Your tastes go inside the box of people with similar tastes, at its top, so the box starts at the same height
-        # as in every section. "+ Add" is the last chip: it opens a flyout with the field
-        self.tastes_area = rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16,
-                                          margin_end=16, margin_top=0, margin_bottom=12)
+        # The artists of this round go inside the box of people, over them, so the box starts at the same height as in
+        # every section and nothing floats over the box beside it
+        self.artists_label = Gtk.Label(label=_("They share:"), xalign=0)
+        add_css_class(self.artists_label, "sd-t2")
 
-        self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre you like"), hexpand=True,
+        self.artists_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
+                                    margin_end=16, margin_bottom=12)
+        self.artists_area.append(self._create_call_to_action())
+        self.artists_box = _create_wrap_box()
+
+        if hasattr(self.artists_box, "set_natural_line_length"):
+            self.artists_box.set_natural_line_length(self._get_chips_width())
+
+        self.artists_area.append(self.artists_box)
+
+        self.more_button = Gtk.Button()
+        self.more_button.connect("clicked", self.on_show_all_artists)
+        self.add_button = with_icon(Gtk.Button(label=_("Add")), "sd-add-symbolic")
+        self.add_button.set_tooltip_text(_("Look for users by another artist or genre"))
+        self.add_button.connect("clicked", self.on_show_add)
+
+        for button in (self.more_button, self.add_button):
+            button.set_valign(Gtk.Align.CENTER)
+            add_css_class(button, "sd-chip")
+
+        self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre"), hexpand=True,
                                    primary_icon_name="sd-heart-symbolic", valign=Gtk.Align.CENTER)
+        # As wide as the box of people leaves it, instead of widening it
+        self.add_entry.set_width_chars(1)
+        self.add_entry.set_max_width_chars(1)
         self.add_entry.connect("activate", self.on_add_like)
+        key_controller = Gtk.EventControllerKey()
+        key_controller.connect("key-pressed", self.on_add_key_pressed)
+        self.add_entry.add_controller(key_controller)
 
-        add_content = Gtk.Box(spacing=8)
-        add_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
-        add_content.append(Gtk.Label(label=_("Add")))
-        add_button = Gtk.Button(child=add_content, valign=Gtk.Align.CENTER)
+        confirm_button = with_icon(Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER), "sd-add-symbolic")
         # The main action in the accent colour, right after the field
-        add_css_class(add_button, "suggested-action")
-        add_button.connect("clicked", self.on_add_like)
+        add_css_class(confirm_button, "suggested-action")
+        confirm_button.connect("clicked", self.on_add_like)
 
-        self.add_row = Gtk.Box(spacing=8, margin_start=4, margin_end=4, margin_top=4, margin_bottom=4)
+        self.add_row = Gtk.Box(spacing=8)
         self.add_row.append(self.add_entry)
-        sdlayout.cap_field(self.add_entry)
-        self.add_row.append(add_button)
-        self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER,
-                                         tooltip_text=_("Ask Soulseek again for people with your tastes"))
+        self.add_row.append(confirm_button)
+        self.artists_area.append(self.add_row)
+
+        self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.refresh_button, "flat")
         self.refresh_button.connect("clicked", self.on_refresh)
 
-        # Your tastes fold into a button on the box's header, so the people get the whole height; the flyout has the
-        # tastes, and the field to add one at its foot
-        tastes_row = self.tastes_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=4,
-                                               margin_end=4, margin_top=4, margin_bottom=4,
-                                               width_request=LEFT_WIDTH)
-        self.tastes_label = tastes_label = Gtk.Label(
-            label=_("Your tastes:"), xalign=0)
-        add_css_class(tastes_label, "sd-body-strong")
-        tastes_row.append(tastes_label)
+        self._update_artists()
 
-        # Said once, in the open, so nobody thinks they have to type their tastes in
-        self.tastes_hint = Gtk.Label(
-            label=_("They come by themselves from the folders you share. Add genres, or what you like and don't "
-                    "share."), xalign=0, wrap=True, max_width_chars=30)
-        add_css_class(self.tastes_hint, "sd-caption")
-        add_css_class(self.tastes_hint, "sd-t2")
-        tastes_row.append(self.tastes_hint)
-
-        self.likes_box = _create_wrap_box()
-
-        if hasattr(self.likes_box, "set_natural_line_length"):
-            # The chips wrap inside the flyout, instead of widening it
-            self.likes_box.set_natural_line_length(int((LEFT_WIDTH - 8) * get_ui_scale()))
-
-        tastes_row.append(self.likes_box)
-        self.add_row.set_margin_start(0)
-        self.add_row.set_margin_end(0)
-        self.add_row.set_margin_top(4)
-        tastes_row.append(self.add_row)
-        rows.append(self._create_call_to_action())
-
-        # A grey line under the title says, in words, where your tastes come from, as the line under the name in the box
-        # beside it
-        tastes_content = Gtk.Box(spacing=6)
-        self.tastes_source = Gtk.Label(label=_("Based on your collection"), xalign=0)
-        add_css_class(self.tastes_source, "sd-t2")
-        tastes_content.append(self.tastes_source)
-        self.tastes_count = Gtk.Label(valign=Gtk.Align.CENTER)
-        add_css_class(self.tastes_count, "sd-subtab-count")
-        tastes_content.append(self.tastes_count)
-        tastes_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12))
-        tastes_popover = Gtk.Popover(child=tastes_row)
-        tastes_popover.connect("map", lambda *_args: self.add_entry.grab_focus())
-        self.tastes_button = Gtk.MenuButton(
-            child=tastes_content, popover=tastes_popover, has_frame=False, halign=Gtk.Align.START,
-            tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the list updates by "
-                           "itself when your folders change; add or remove whatever you want. What you remove "
-                           "doesn't come back on its own."))
-        self.tastes_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Tastes")])
-
-        self._update_likes()
+    @staticmethod
+    def _get_chips_width():
+        """The box of people, less 16 px at each side and its border."""
+        return int((LEFT_WIDTH - 2 * 16 - 2) * get_ui_scale())
 
     def _create_call_to_action(self):
         """Without tastes, Soulseek finds nobody like you: a box asks for a few, with the artists you share most as
@@ -736,11 +724,16 @@ class DiscoverPage(RecordRows):
         title = Gtk.Label(label=_("Tell us what you like"), xalign=0)
         add_css_class(title, "sd-body-strong")
         texts.append(title)
-        self.call_to_action_text = Gtk.Label(xalign=0, wrap=True, max_width_chars=30)
+        self.call_to_action_text = Gtk.Label(xalign=0, wrap=True, max_width_chars=1, hexpand=True)
         add_css_class(self.call_to_action_text, "sd-t2")
         texts.append(self.call_to_action_text)
         self.call_to_action_chips = _create_wrap_box()
         self.call_to_action_chips.set_margin_top(4)
+
+        if hasattr(self.call_to_action_chips, "set_natural_line_length"):
+            # Beside the icon, instead of widening the box of people
+            self.call_to_action_chips.set_natural_line_length(self._get_chips_width() - round(40 * get_ui_scale()))
+
         texts.append(self.call_to_action_chips)
         card.append(texts)
         return card
@@ -775,8 +768,7 @@ class DiscoverPage(RecordRows):
     def on_call_to_action_chip(self, button, artist):
 
         button.set_sensitive(False)
-        self.add_like(artist)
-        self.on_refresh()
+        self.add_artist(artist)
 
     def _create_body(self):
 
@@ -788,8 +780,8 @@ class DiscoverPage(RecordRows):
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
         # The title says what the list really has; the long explanation is its tooltip. The 48 px header of every box
-        # has only the title and "Look again"; where your tastes come from goes under its line, as the field under the
-        # rows of Shared folders
+        # has only the title and "Look again"; the artists they share go under its line, as the field under the rows of
+        # Shared folders
         header, self.people_title = sdlayout.card_header(left, _("People with similar tastes"))
         self.people_title.set_tooltip_text(
             _("You don't need to follow anyone: click someone to see what they have. When you pick "
@@ -798,20 +790,18 @@ class DiscoverPage(RecordRows):
         sdlayout.full_text_when_cut(self.people_title)
         self.refresh_button.set_valign(Gtk.Align.CENTER)
         header.append(self.refresh_button)
-        add_css_class(self.tastes_button, "sd-tastes-source")
-        self.tastes_button.set_halign(Gtk.Align.START)
-        tastes_source_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
-        tastes_source_row.append(self.tastes_button)
-        tastes_source_row.append(Gtk.Box(hexpand=True))
+        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
+        artists_row.append(self.artists_label)
+        artists_row.append(Gtk.Box(hexpand=True))
 
         # The same country picker as the filters of Search, as a chip: only the people of these countries
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
         self.country_picker = CountryPicker(self.on_countries_picked, get_counts=self._get_people_countries,
                                             chip=True)
         self.country_picker.set_codes(config.sections["souldigger"]["discover_countries"])
-        tastes_source_row.append(self.country_picker.widget)
-        left.append(tastes_source_row)
-        left.append(self.tastes_area)
+        artists_row.append(self.country_picker.widget)
+        left.append(artists_row)
+        left.append(self.artists_area)
         left.append(Gtk.Separator())
 
         self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
@@ -888,71 +878,171 @@ class DiscoverPage(RecordRows):
     def _set_waiting(box, title, text):
         box.sd_state.show_waiting(title, text)
 
-    # Your tastes #
+    # The artists of this round #
 
-    def _update_likes(self):
+    def _get_artist_name(self, key):
+        """As it's written: "Parov Stelar", not "parov stelar". At least each word with a capital."""
+        return (config.sections["souldigger"]["likes_names"].get(key) or self._searched_names.get(key)
+                or _capitalize(key))
+
+    def _update_artists(self):
+        """The chips over the people: the artists this round looks for, in two lines; "+6" unfolds the rest there."""
 
         names = config.sections["souldigger"]["likes_names"]
-
-        while (child := self.likes_box.get_first_child()) is not None:
-            # A tooltip shown over a chip that goes away stayed in the corner of the window
-            remove_button = child.get_last_child()
-
-            if remove_button is not None:
-                remove_button.set_has_tooltip(False)
-
-            self.likes_box.remove(child)
 
         # Likes saved before the names were remembered: the spelling of the artists you share
         if any(item not in names for item in config.sections["interests"]["likes"]):
             from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
 
             # When the tags are still being read, this runs again when they are
-            for artist, _count in get_own_top_artists(SEEDED_LIKES * 20, self._update_likes):
-                key = " ".join(artist.split()).lower()
+            for artist, _count in get_own_top_artists(SEEDED_LIKES * 20, self._update_artists):
+                key = like_key(artist)
 
                 if key != artist and key in config.sections["interests"]["likes"]:
                     names[key] = " ".join(artist.split())
 
-        # No "Your tastes:" row with nothing in it, and nothing to look for again without tastes
         has_likes = bool(config.sections["interests"]["likes"])
-        self.tastes_label.set_visible(has_likes)
-        self.tastes_hint.set_visible(has_likes)
-        self.tastes_count.set_text(humanize(len(config.sections["interests"]["likes"])))
-        self.tastes_count.set_visible(has_likes)
-        self.tastes_source.set_text(_("Based on your collection") if has_likes else _("Tastes"))
-        # Without tastes the box itself asks for some: nothing above the list of people otherwise
-        self.tastes_area.set_visible(not has_likes)
+        has_artists = has_likes and bool(self._artists)
+
+        while (child := self.artists_box.get_first_child()) is not None:
+            self.artists_box.remove(child)
+
+        for chip in self._artist_chips.values():
+            # A tooltip shown over a chip that goes away stayed in the corner of the window
+            chip.set_has_tooltip(False)
+            chip.get_last_child().set_has_tooltip(False)
+
+        self._artist_chips = {key: self._create_artist_chip(key) for key in self._artists} if has_artists else {}
+
+        for chip in self._artist_chips.values():
+            self.artists_box.append(chip)
+
+        if has_artists:
+            self._fold_artists()
+
+        self._update_waiting_artists()
+        self._update_call_to_action()
+
+        # Without tastes the box itself asks for some, with the field in the open
+        self.artists_label.set_visible(has_artists)
+        self.artists_box.set_visible(has_artists)
+        self.add_row.set_visible(self._is_adding or not has_likes)
+        self.artists_area.set_visible(has_artists or not has_likes)
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
-            _("Ask Soulseek again for people with your tastes") if has_likes
-            else _("Add some tastes to be able to look"))
+            _("Look with other artists of yours") if has_likes else _("Add some tastes to be able to look"))
 
-        if hasattr(self, "call_to_action"):
-            self._update_call_to_action()
+    def _create_artist_chip(self, key):
 
-        for item in config.sections["interests"]["likes"]:
-            chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
-            add_css_class(chip, "sd-chip")
-            add_css_class(chip, "sd-chip-removable")  # 24 px high with room inside, as a Fluent token
-            # The ones that come by themselves from your folders carry a small folder, so it's clear you don't have to
-            # type them; the ones you added have nothing
-            if item in config.sections["souldigger"]["likes_auto"]:
-                folder = Gtk.Image(icon_name="sd-folder-symbolic", pixel_size=12)
-                add_css_class(folder, "sd-chip-origin")
-                chip.append(folder)
-                chip.set_tooltip_text(_("From your folders: it's one of the artists you share most"))
+        chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+        add_css_class(chip, "sd-chip")
+        add_css_class(chip, "sd-chip-removable")  # 24 px high with room inside, as a Fluent token
+
+        label = Gtk.Label(label=self._get_artist_name(key), ellipsize=Pango.EllipsizeMode.END, max_width_chars=30)
+        sdlayout.full_text_when_cut(label)
+        chip.append(label)
+
+        remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic",
+                                   tooltip_text=_("Don't look for users by this artist"))
+        add_css_class(remove_button, "flat")
+        add_css_class(remove_button, "sd-chip-remove")
+        remove_button.connect("clicked", self.on_remove_artist, key)
+        chip.append(remove_button)
+        return chip
+
+    def _fold_artists(self):
+
+        def get_width(widget):
+            return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+
+        def set_more_text(num_hidden):
+            self.more_button.set_label(f"+{humanize(num_hidden)}")
+
+        chips = list(self._artist_chips.values())
+        set_more_text(len(chips))
+        self.artists_box.append(self.more_button)
+        num_shown = count_in_lines([get_width(chip) for chip in chips], self._get_chips_width(),
+                                   get_width(self.more_button), spacing=round(8 * get_ui_scale()))
+        num_hidden = len(chips) - num_shown
+
+        if num_hidden and not self._shows_all_artists:
+            for chip in chips[num_shown:]:
+                self._remove_from_artists_box(chip)
+
+            set_more_text(num_hidden)
+            self.more_button.set_tooltip_text(_("Show all the artists"))
+            return
+
+        self._remove_from_artists_box(self.more_button)
+
+        if not self._is_adding:
+            self.artists_box.append(self.add_button)
+
+        if num_hidden:
+            self.more_button.set_label(_("Show less"))
+            self.more_button.set_tooltip_text(None)
+            self.artists_box.append(self.more_button)
+
+    def _remove_from_artists_box(self, widget):
+
+        parent = widget.get_parent()
+
+        if isinstance(parent, Gtk.FlowBoxChild):
+            # Without libadwaita, each chip is inside a child of the FlowBox
+            parent.set_child(None)
+            widget = parent
+
+        self.artists_box.remove(widget)
+
+    def _update_waiting_artists(self):
+        """They're searched one at a time: the ones whose turn hasn't come are dimmed."""
+
+        is_online = core.users.login_status != UserStatus.OFFLINE
+
+        for key, chip in self._artist_chips.items():
+            is_waiting = is_online and key in self._likes_to_search
+            label = chip.get_first_child()
+
+            if is_waiting:
+                add_css_class(chip, "sd-waiting")
+                label.set_tooltip_text(_("Its turn comes soon: artists are searched one at a time"))
             else:
-                chip.set_tooltip_text(_("Added by you"))
+                remove_css_class(chip, "sd-waiting")
+                label.set_tooltip_text(None)
 
-            # Not among your artists either: at least each word with a capital ("chase & status")
-            chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
-            remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
-            add_css_class(remove_button, "flat")
-            add_css_class(remove_button, "sd-chip-remove")
-            remove_button.connect("clicked", self.on_remove_like, item)
-            chip.append(remove_button)
-            self.likes_box.append(chip)
+            label.set_has_tooltip(True)
+
+    def on_show_all_artists(self, *_args):
+
+        self._shows_all_artists = not self._shows_all_artists
+
+        if not self._shows_all_artists:
+            self._is_adding = False
+
+        self._update_artists()
+
+        if self.more_button.get_parent() is not None:
+            self.more_button.grab_focus()
+
+    def on_show_add(self, *_args):
+
+        self._is_adding = True
+        self._update_artists()
+        self.add_entry.grab_focus()
+
+    def on_add_key_pressed(self, _controller, keyval, *_args):
+
+        if keyval != Gdk.KEY_Escape or not self._is_adding:
+            return False
+
+        self._is_adding = False
+        self.add_entry.set_text("")
+        self._update_artists()
+
+        if self.add_button.get_parent() is not None:
+            self.add_button.grab_focus()
+
+        return True
 
     @staticmethod
     def add_like(name):
@@ -981,23 +1071,77 @@ class DiscoverPage(RecordRows):
             return
 
         self.add_entry.set_text("")
-        self.add_like(item)
-        self.on_refresh()
+        self._is_adding = False
+        self.add_artist(item)
 
-    @staticmethod
-    def on_remove_like(button, item):
-        button.set_has_tooltip(False)
+    def add_artist(self, name):
+        """One you add by hand is searched at once, before the rest of the round."""
+
+        key = like_key(name)
+
+        if not key:
+            return
+
+        self._searched_names.setdefault(key, " ".join(name.split()))
+        self.add_like(name)
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            self._update_artists()
+            return
+
+        if not self._artists:
+            self.on_refresh()
+
+        self._nobody_found = False
+        self._artists = [key] + [artist for artist in self._artists if artist != key]
+
+        if key not in self._hidden_searches.values():
+            self._likes_to_search = [key] + [artist for artist in self._likes_to_search if artist != key]
+
+            if self._search_timer_id is not None:
+                GLib.source_remove(self._search_timer_id)
+
+            self._search_next_like()
+
+        self._update_artists()
+        self._update_people_empty()
+
+    def on_remove_artist(self, _button, key):
+        """The ✕ means one thing: don't look for people by this artist, now or in the next rounds."""
+
         settings = config.sections["souldigger"]
-        settings["likes_names"].pop(item, None)
+        settings["likes_names"].pop(key, None)
 
-        if item in settings["likes_auto"]:
-            # One of your artists that you don't want among your tastes: it doesn't come back by itself
-            settings["likes_auto"].remove(item)
+        if key in settings["likes_auto"]:
+            settings["likes_auto"].remove(key)
 
-        if item not in settings["likes_removed"]:
-            settings["likes_removed"].append(item)
+        if key not in settings["likes_removed"]:
+            settings["likes_removed"].append(key)
 
-        GLib.idle_add(core.interests.remove_thing_i_like, item)
+        if key in config.sections["interests"]["likes"]:
+            GLib.idle_add(core.interests.remove_thing_i_like, key)
+
+        self._artists = [artist for artist in self._artists if artist != key]
+        self._likes_to_search = [artist for artist in self._likes_to_search if artist != key]
+
+        for token in [token for token, artist in self._hidden_searches.items() if artist == key]:
+            self._hidden_searches.pop(token)
+            self._search_users.pop(token, None)
+            core.search.remove_hidden_search(token)
+
+        for username in list(self.artist_matches):
+            self.artist_matches[username].pop(key, None)
+
+            if not self.artist_matches[username]:
+                del self.artist_matches[username]
+
+        if not self._artists:
+            self.on_refresh()
+            return
+
+        # After the click, so the button isn't destroyed while it's being clicked
+        GLib.idle_add(self._update_artists)
+        self._merge_people()
 
     def seed_likes(self, *_args):
         """The artists you share most are your Likes by themselves, and follow your shares. The ones you add by hand
@@ -1044,7 +1188,7 @@ class DiscoverPage(RecordRows):
         self.own_library = None
 
     def on_likes_changed(self, *_args):
-        self._update_likes()
+        self._update_artists()
 
     # Similar people #
 
@@ -1053,7 +1197,12 @@ class DiscoverPage(RecordRows):
         # Your artists follow your shares; checked right after the first frame, not before it
         after_first_frame(self.container, self.seed_likes)
 
-        if not self.similar_users:
+        if self._round_started_at is not None and time.monotonic() - self._round_started_at > ROUND_LIFETIME:
+            # Back after a while: other artists of yours, and the list opens as the first time
+            self._picked_by_you = False
+            self.on_refresh()
+
+        elif not self.similar_users:
             self.on_refresh()
 
         self._update_people_empty()
@@ -1299,28 +1448,39 @@ class DiscoverPage(RecordRows):
 
         self._stop_searching()
         self.artist_matches = {}
-        self._likes_to_search = self._pick_artists()
+        self._artists = self._pick_artists()
+        self._likes_to_search = list(self._artists)
+        self._round_started_at = time.monotonic()
         self._num_searched = 0
         self._search_next_like()
+        self._update_artists()
 
     def _pick_artists(self):
         """A few artists from your whole collection each time, rarer ones first, and not the ones of the last rounds;
         your likes (public) don't change."""
 
         from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofile import own_artists_pending  # pylint: disable=import-outside-toplevel
 
         settings = config.sections["souldigger"]
         names = settings["likes_names"]
         likes = [names.get(like) or _capitalize(like) for like in config.sections["interests"]["likes"]]
-        own_artists = [artist for artist, _count in get_own_top_artists(SEARCH_POOL)]
+        own_artists = [artist for artist, _count in get_own_top_artists(None, self._on_own_artists_read)]
+        self._lacks_own_artists = own_artists_pending() and len(own_artists) < 3 * SEARCHED_ARTISTS
         picked = pick_searched_artists(own_artists, likes, settings["discover_artist_hits"],
-                                       settings["discover_recent"], random.Random())
+                                       settings["discover_recent"], random.Random(),
+                                       removed=settings["likes_removed"])
 
         for name in picked:
             self._searched_names[like_key(name)] = name
 
-        settings["discover_recent"] = remember_searched(settings["discover_recent"], picked)
-        return [like_key(name) for name in picked][:SEARCHED_LIKES]
+        return [like_key(name) for name in picked]
+
+    def _on_own_artists_read(self):
+        """A collection with its artists only in the tags: the first round had little more than your likes."""
+
+        if self._lacks_own_artists and not self._picked_by_you and self.container.get_mapped():
+            self.on_refresh()
 
     def _remember_hits(self, token):
         """How many people answered an artist: the next time, the rarer ones are searched more."""
@@ -1361,6 +1521,9 @@ class DiscoverPage(RecordRows):
         like = self._likes_to_search.pop(0)
         self._num_searched += 1
         token = core.search.do_hidden_search(like)
+        # Only what was really searched waits for the next rounds, not the ones you left before their turn
+        settings = config.sections["souldigger"]
+        settings["discover_recent"] = remember_searched(settings["discover_recent"], [like])
 
         if token is not None:
             self._hidden_searches[token] = like
@@ -1371,6 +1534,7 @@ class DiscoverPage(RecordRows):
                 FIRST_SEARCH_INTERVAL if self._num_searched < FIRST_SEARCHES else SEARCH_INTERVAL,
                 self._search_next_like)
 
+        self._update_waiting_artists()
         return False
 
     def _end_search(self, token):
@@ -1486,7 +1650,8 @@ class DiscoverPage(RecordRows):
                             _("When you're connected, you'll see people with tastes like yours here."))
 
         elif not config.sections["interests"]["likes"]:
-            self._set_empty(self.people_empty, _("Tell us what you like"),
+            # The box above already asks for them
+            self._set_empty(self.people_empty, _("Nobody found yet"),
                             _("Add a few artists or genres above. Soulseek finds people who like the same."))
         elif self._nobody_found:
             self._set_empty(self.people_empty, _("Nobody found yet"),
@@ -1668,7 +1833,7 @@ class DiscoverPage(RecordRows):
         elif matches:
             # "Parov Stelar" as on the chips, not "parov stelar"
             reason = _("Shares %s") % ", ".join(
-                names.get(like) or self._searched_names.get(like) or _capitalize(like) for like in matches[:3])
+                self._get_artist_name(like) for like in matches[:3])
 
         elif item_likes:
             # Soulseek said which of your likes they share: say it, not just "By Likes"

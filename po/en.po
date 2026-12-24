@@ -16667,3 +16667,35 @@ msgstr "You no longer follow %s"
 #, python-format
 msgid "You now follow %s"
 msgstr "You now follow %s"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "They share:"
+msgstr "They share:"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look for users by another artist or genre"
+msgstr "Look for users by another artist or genre"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Add an artist or a genre"
+msgstr "Add an artist or a genre"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look with other artists of yours"
+msgstr "Look with other artists of yours"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Don't look for users by this artist"
+msgstr "Don't look for users by this artist"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show all the artists"
+msgstr "Show all the artists"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Its turn comes soon: artists are searched one at a time"
+msgstr "Its turn comes soon: artists are searched one at a time"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."
+msgstr "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."

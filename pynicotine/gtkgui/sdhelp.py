@@ -128,8 +128,10 @@ def get_topics():
                "that you looked, as when you open their folders yourself.")),
             (_("Your tastes in Discover"),
              _("When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can "
-               "see, and they change when your folders change. The ones you add yourself stay. You can remove "
-               "them, and they don't come back."))
+               "see, and they change when your folders change. The ones you add yourself stay. Discover also "
+               "searches the other artists you share, a few each time, and those aren't added to your “Likes”. "
+               "With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
+               "either."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),

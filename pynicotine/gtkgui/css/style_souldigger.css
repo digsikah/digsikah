@@ -2055,7 +2055,7 @@ label.sd-search-home-empty { margin: 0 8px 4px 8px; }
 image.sd-search-home-found { color: var(--sd-accent); }
 /* Discover: the ✕ of a like right after the name, without a big gap */
 .sd-chip button.sd-chip-remove { min-width: 16px; min-height: 16px; padding: 0; margin: 0 -4px 0 0; }
-/* Your tastes in Discover: 24 px high like the filter chips, 10 px before the name, the ✕ in a 20 px square with 2 px
+/* The artists of Discover: 24 px high like the filter chips, 10 px before the name, the ✕ in a 20 px square with 2 px
    to the edge, the text in the normal colour, so the tags have room to breathe */
 box.sd-chip.sd-chip-removable { min-height: 24px; padding: 0 2px 0 10px; font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chip.sd-chip-removable button.sd-chip-remove { min-width: 20px; min-height: 20px; margin: 0; border-radius: 4px; }
@@ -2945,8 +2945,8 @@ menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border
 /* Teaching tip, like WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
 popover.sd-teaching-tip > contents { padding: 12px 8px 16px 16px; }
 
-/* The small folder on the tastes that come from your folders */
-box.sd-chip.sd-chip-removable image.sd-chip-origin { color: var(--sd-t2); margin-right: 2px; }
+/* An artist of Discover whose turn to be searched hasn't come */
+box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }
 
 /* Ideas for wishes, in the box on the right of Wishes */
 list.sd-wish-ideas { background: transparent; }
@@ -3165,15 +3165,6 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    leaves 4 px above and below */
 checkbutton.sd-row-check { padding: 0; min-height: 0; }
 checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
-
-/* "Based on your collection 10 ⌄" under the title of Discover's left box: a line of text you can click, its text where
-   the title's starts (the padding sits outside), and as tall as the line under the name beside it */
-menubutton.sd-tastes-source > button,
-.sd-main menubutton.sd-tastes-source.popup > button {
-    min-height: 0;
-    padding: 0 4px;
-    margin: 0 0 0 -4px;
-}
 
 /* Access like the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips under it,
    12 px from the edges like the Chat's list; on the right, a box with its 48 px header on the same line and the content
