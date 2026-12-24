@@ -1063,10 +1063,10 @@ class ChatSidebar:
     ROOM_PREVIEW_LINES = 40
 
     def _show_room_detail(self, row):
-        """The chosen room on the right, with the header of Discover and Following: the room's icon, its name, a grey
-        line with what we know, and Pin at the end. Soulseek says nothing about a room until you join it, so under
-        the head goes an empty page with Join in the middle, below what you saw there last time if it's in your
-        logs."""
+        """The chosen room on the right, with the header it will have once you're in: its icon, its name and a grey
+        line with what we know. Soulseek says nothing about a room until you join it, so under the head goes an empty
+        page with Join in the middle, below what you saw there last time if it's in your logs. Join is the only thing
+        to do here: Pin to top is in the right click on the list, and in the ··· of a room you're in."""
 
         detail = self.room_detail
 
@@ -1079,9 +1079,7 @@ class ChatSidebar:
 
         room_name, is_private = row.sd_room
         self._detail_room = row.sd_room
-        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
         detail.icon.set_from_icon_name("sd-myshares-symbolic" if is_private else "sd-chat-symbolic")
-        self.room_pin_label.set_text(_("Unpin") if is_pinned else _("Pin to top"))
 
         facts = []
 
@@ -1176,11 +1174,6 @@ class ChatSidebar:
 
         if row is not None:
             self.on_directory_row_activated(self.directory_list, row)
-
-    def on_room_pin_clicked(self, *_args):
-
-        if self._detail_room is not None:
-            self.on_toggle_room_pin_action(None, GLib.Variant("s", self._detail_room[0]))
 
     def on_directory_row_menu(self, controller, _num_press, x, y):
 
@@ -1353,19 +1346,11 @@ class ChatSidebar:
             self.directory_list.add_controller(gesture)
 
         self.room_detail = detail = DetailCard("sd-chat-symbolic")
-        pin_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
-        pin_content = Gtk.Box(spacing=8, visible=True)
-        pin_content.append(Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=True))
-        self.room_pin_label = Gtk.Label(visible=True)
-        pin_content.append(self.room_pin_label)
-        pin_button.set_child(pin_content)
-        pin_button.connect("clicked", self.on_room_pin_clicked)
-        detail.actions.append(pin_button)
         self._detail_room = None
         self._room_preview = None
 
         # The chosen room is a side column: in a narrow window it hides, and one click on a room joins it
-        # It takes the place of the conversation and the people of a room: the box doesn't change its edges when you join
+        # In the place of the conversation and the people of a room: the box keeps its edges when you join
         self.room_detail_column = Gtk.Box(hexpand=True, visible=True)
         self.room_detail_column.append(detail.widget)
         self.room_detail_column.set_margin_start(GAP)

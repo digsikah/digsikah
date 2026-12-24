@@ -207,10 +207,9 @@ def two_line_row(icon_name, title, line, tags=()):
 
 class DetailCard:
     """The right box: a room you haven't joined, with the header it will have once you're in: a round icon, the name, a
-    grey line with what we know and the buttons that aren't the main one. Under it, the same screen as every empty page
-    in the middle of the box, with the only accent button. If there's something to show (what you saw in the room), it
-    goes over that, as the end of a conversation where the box to write would be. With nothing chosen, the state
-    screen alone. No made-up blocks to fill the space."""
+    grey line with what we know. Under it, the same screen as every empty page in the middle of the box, with the only
+    button. If there's something to show (what you saw in the room), it goes under it, where the box to write would be.
+    With nothing chosen, the state screen alone. No made-up blocks to fill the space."""
 
     READING_WIDTH = 800  # The widest a conversation gets (sdchatperson.CONVERSATION_MAX_WIDTH)
     READING_SLACK = 160  # up to this much more, it starts on the line of the header (as at 1366 px)
@@ -221,15 +220,13 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
-        # The header of a room or a conversation, its line level with the box on the left, with the buttons at the end
+        # The header of a room or a conversation, its line level with the box on the left
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
         self.header, self.line = create_chat_header("", icon_name=icon_name)
         self.header.set_visible(False)
         self.icon = self.header.sd_icon
         self.title = self.header.sd_name_label
         full_text_when_cut(self.line)
-        self.actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=True)
-        self.header.append(self.actions)
         self.widget.append(self.header)
 
         # What there is to read: a small title, a grey text and the view, in a column as wide as a conversation and
