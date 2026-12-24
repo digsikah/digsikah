@@ -20296,6 +20296,18 @@ msgstr "Alle zuklappen"
 msgid "Expand all"
 msgstr "Alle aufklappen"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Animations"
+msgstr "Animationen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
+msgstr "Schalte sie aus, wenn dein PC langsam ist. Sind sie in Windows aus, bleiben sie aus"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "motion, movement, effects, slow, performance"
+msgstr "Bewegung, Effekte, langsam, Leistung"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Mica-Hintergrund"

@@ -119,6 +119,7 @@ OPTION_ICONS = {
     'Theme': "sd-theme-dark-symbolic",
     'Accent color': "sd-color-symbolic",
     'Font size': "sd-text-size-symbolic",
+    'Animations': "sd-fl-slide-transition-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-people-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
@@ -404,6 +405,11 @@ def _is_mica_supported():
 def _apply_mica():
     from pynicotine.gtkgui.widgets import sdmica  # pylint: disable=import-outside-toplevel
     sdmica.refresh()
+
+
+def _apply_animations():
+    from pynicotine.gtkgui.widgets import sdaccess  # pylint: disable=import-outside-toplevel
+    sdaccess.refresh()
 
 
 def _apply_css():
@@ -708,6 +714,9 @@ class SouldiggerSettings:
                    _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"),
                    "ui", "sd_mica", apply=_apply_mica)]
               if _is_mica_supported() else []),
+            Row("switch", _("Animations"),
+                _("Turn them off if your computer is slow. If they're off in Windows, they stay off"),
+                "ui", "sd_animations", apply=_apply_animations),
             # With arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
             # It's about how the tabs look, not about downloads

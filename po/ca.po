@@ -18934,6 +18934,18 @@ msgstr "Plega-ho tot"
 msgid "Expand all"
 msgstr "Desplega-ho tot"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Animations"
+msgstr "Animacions"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
+msgstr "Apaga-les si l'ordinador va lent. Si a Windows estan apagades, continuen apagades"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "motion, movement, effects, slow, performance"
+msgstr "moviment, efectes, lent, rendiment"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Fons Mica"

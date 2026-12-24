@@ -763,7 +763,7 @@ def animated_icon(icon, kind, button=None, once_ms=None):
 
 
 def animations_enabled():
-    """False when "Animation effects" are off in Windows (gtk-enable-animations follows that setting)."""
+    """False when animations are off in Windows or in Settings (gtk-enable-animations follows both)."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 

@@ -19256,6 +19256,18 @@ msgstr "Contraer todo"
 msgid "Expand all"
 msgstr "Expandir todo"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Animations"
+msgstr "Animaciones"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
+msgstr "Desactívalas si tu ordenador va lento. Si en Windows están desactivadas, siguen así"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "motion, movement, effects, slow, performance"
+msgstr "movimiento, efectos, lento, rendimiento"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Fondo Mica"

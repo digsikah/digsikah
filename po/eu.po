@@ -17345,6 +17345,18 @@ msgstr "Tolestu dena"
 msgid "Expand all"
 msgstr "Zabaldu dena"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Animations"
+msgstr "Animazioak"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
+msgstr "Desaktibatu PCa motel badabil. Windowsen desaktibatuta badaude, hala geratuko dira"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "motion, movement, effects, slow, performance"
+msgstr "mugimendua, efektuak, motela, errendimendua"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Mica atzeko planoa"
