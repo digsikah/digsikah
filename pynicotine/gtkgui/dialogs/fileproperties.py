@@ -11,11 +11,13 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
@@ -67,22 +69,20 @@ class FileProperties(Dialog):
         self.total_length = 0
         self.current_index = 0
 
-        close_button = Gtk.Button(label=_("Close"))
-        close_button.connect("clicked", lambda *_args: self.close())
-        content = sd_content_dialog_box("", self._create_body(), (close_button,))
+        content = sd_content_dialog_box("", self._create_body(), ())
 
         # The name of the file is the title, as in File Explorer
-        self.name_label = content.get_first_child()
+        self.name_label = content.sd_title_label
         self.name_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.name_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.name_label.set_lines(2)
         full_text_when_cut(self.name_label)
-        content.get_last_child().prepend(self._create_pager())
+        content.append(self._create_pager())
 
         super().__init__(
             application=application,
             content_box=content,
-            default_button=close_button,
+            default_button=content.sd_close_button,
             title=_("File Properties"),
             width=540,
             resizable=False
@@ -94,9 +94,9 @@ class FileProperties(Dialog):
 
     def _create_pager(self):
         """Several files selected: the arrows to go through them, which one is shown, and all of them together. At the
-        bottom, where it stays in place."""
+        bottom, below the places."""
 
-        self.pager = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+        self.pager = Gtk.Box(spacing=4, margin_start=24, margin_end=24, margin_bottom=24)
 
         for icon_name, tooltip_text, callback in (
             ("sd-chevron-left-symbolic", _("Previous File"), self.on_previous),
@@ -118,7 +118,14 @@ class FileProperties(Dialog):
 
         self.quality_label = Gtk.Label(xalign=0, wrap=True, selectable=True)
         add_css_class(self.quality_label, "sd-t2")
-        body.append(self.quality_label)
+        self.quality_note = Gtk.Label(xalign=0, wrap=True)
+        add_css_class(self.quality_note, "sd-t2")
+        add_css_class(self.quality_note, "sd-small")
+
+        quality_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        quality_box.append(self.quality_label)
+        quality_box.append(readable_text(self.quality_note))
+        body.append(quality_box)
 
         self.places_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(self.places_box, "sd-file-places")
@@ -178,9 +185,26 @@ class FileProperties(Dialog):
         self.quality_label.set_text(" · ".join(parts))
         self.quality_label.set_tooltip_text(_("%s bytes") % humanize(size))
 
-        self.computer_row.set_text(
-            _("On this computer") if properties.get("is_saved", True) else _("Will be saved on this computer"),
-            real_folder_path)
+        is_missing = properties.get("is_missing", False)
+        has_file = bool(properties.get("real_path")) and not is_missing
+        note = explain_missing_quality(
+            properties["basename"], attributes, username=None if is_own or has_file else username,
+            is_saved=properties.get("is_saved", True), is_missing=is_missing)
+        self.quality_note.set_text(note or "")
+        self.quality_note.set_visible(bool(note))
+
+        # The name too when the file was saved with another one
+        real_path = properties.get("real_path") or ""
+        shown_path = real_folder_path if os.path.basename(real_path) in ("", properties["basename"]) else real_path
+
+        if is_missing:
+            self.computer_row.set_text(
+                _("It's no longer in its folder"), _("Moved, renamed or deleted. It was at %s") % shown_path)
+        else:
+            self.computer_row.set_text(
+                _("On this computer") if properties.get("is_saved", True) else _("Will be saved on this computer"),
+                shown_path)
+
         self.computer_row.widget.get_parent().set_visible(bool(real_folder_path))
         self.computer_row.button.set_sensitive(
             bool(real_folder_path) and os.path.isdir(encode_path(real_folder_path)))

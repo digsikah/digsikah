@@ -18,8 +18,8 @@ from gi.repository import Gtk
 
 from pynicotine import sdaudio
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
-from pynicotine.utils import open_file_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 BAR_HEIGHT = 48  # Like the box headers
@@ -604,7 +604,7 @@ class MiniPlayer:
             backend.pause()
             self._update()
 
-        open_file_path(self.file_path)
+        open_file(self.file_path)
 
     def on_close(self, *_args):
         self.close()

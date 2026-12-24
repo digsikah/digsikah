@@ -73,7 +73,9 @@ class LicenseTextDialog(Dialog):
             web_button = Gtk.Button(label=_("Open in the browser"))
             add_css_class(web_button, "suggested-action")
             web_button.connect("clicked", lambda *_args: open_uri(sdlegal.LICENSE_URL))
-            buttons.append(web_button)
+            close_button = Gtk.Button(label=_("Close"))
+            close_button.connect("clicked", lambda *_args: self.close())
+            buttons.extend((web_button, close_button))
         else:
             view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR)
             add_css_class(view, "sd-report-text")
@@ -86,9 +88,6 @@ class LicenseTextDialog(Dialog):
 
             box.append(view)
 
-        close_button = Gtk.Button(label=_("Close"))
-        close_button.connect("clicked", lambda *_args: self.close())
-        buttons.append(close_button)
         title = title or _("License")
         content = sd_content_dialog_box(title, box, buttons)
         content.sd_body_scrolled.set_max_content_height(BODY_HEIGHT)
@@ -96,7 +95,7 @@ class LicenseTextDialog(Dialog):
         super().__init__(
             application=application,
             content_box=content,
-            default_button=close_button,
+            default_button=buttons[-1] if buttons else content.sd_close_button,
             title=title,
             width=540,
             resizable=False
@@ -133,15 +132,13 @@ class ThirdPartyDialog(Dialog):
 
         box.append(card)
 
-        close_button = Gtk.Button(label=_("Close"))
-        close_button.connect("clicked", lambda *_args: self.close())
-        content = sd_content_dialog_box(_("Third-party licenses"), box, (close_button,))
+        content = sd_content_dialog_box(_("Third-party licenses"), box, ())
         content.sd_body_scrolled.set_max_content_height(BODY_HEIGHT)
 
         super().__init__(
             application=application,
             content_box=content,
-            default_button=close_button,
+            default_button=content.sd_close_button,
             title=_("Third-party licenses"),
             width=540,
             resizable=False

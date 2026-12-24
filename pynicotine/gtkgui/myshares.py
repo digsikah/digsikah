@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
@@ -46,7 +47,6 @@ from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
-from pynicotine.utils import open_folder_path
 
 # The details pane hides by itself when the list beside it would be narrower than this
 FILES_MIN_WIDTH = 480
@@ -1473,7 +1473,7 @@ class MyShares:
 
     @staticmethod
     def on_open_folder_action(_action, parameter):
-        open_folder_path(parameter.get_string())
+        open_folder(parameter.get_string())
 
     def on_stop_sharing_action(self, _action, parameter):
         """Stop sharing a folder. Nothing is deleted from the computer, and its locks and access stay saved: if you

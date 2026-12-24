@@ -30,6 +30,9 @@ from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import LIVE_TREE_VIEWS
 from pynicotine.gtkgui.widgets.treeview import TreeView
+from pynicotine.i18n import elide_before_name
+from pynicotine.sdsongs import has_quality
+from pynicotine.sdsongs import is_song
 from pynicotine.utils import get_decimal_separator
 from pynicotine.utils import natural_sort_key
 
@@ -2222,6 +2225,28 @@ def format_quality(basename, attributes, markup=False):
         return f"<span foreground='{get_souldigger_accent_text_color()}'>{highlighted}</span>{separator}{rest}"
 
     return f"{file_format} {quality}".strip()
+
+
+def explain_missing_quality(basename, attributes, username=None, is_saved=True, is_missing=False):
+    """Why a song doesn't say its quality, or None if it does. username: who it comes from, or None for a file of
+    yours. is_saved: False while it hasn't been downloaded. is_missing: downloaded, and not in its place anymore."""
+
+    if not is_song(basename) or has_quality(attributes):
+        return None
+
+    if username is None:
+        return _("The quality can't be read from the file.")
+
+    if is_missing:
+        text = _("%s's program didn't say the quality, and the file isn't there to read it.")
+
+    elif not is_saved:
+        text = _("%s's program doesn't say the quality. You'll see it when it has downloaded.")
+
+    else:
+        text = _("%s's program doesn't say the quality.")
+
+    return elide_before_name(text % username, username)
 
 
 def get_list_view_class():

@@ -26,6 +26,8 @@ from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdnote import open_file
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -33,8 +35,6 @@ from pynicotine.sdsongs import get_album_quality
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
-from pynicotine.utils import open_file_path
-from pynicotine.utils import open_folder_path
 
 
 class Downloads(Transfers):
@@ -535,7 +535,7 @@ class Downloads(Transfers):
                 # Prioritize finished downloads
                 break
 
-        open_folder_path(folder_path)
+        open_folder(folder_path)
 
     def on_open_file(self, *_args):
 
@@ -590,7 +590,7 @@ class Downloads(Transfers):
             if response_id == "player":
                 play_in_small_player()
             else:
-                open_file_path(file_path)
+                open_file(file_path)
 
         OptionDialog(
             application=self.window.application,
@@ -618,7 +618,7 @@ class Downloads(Transfers):
                 programs.append(file_path)
                 continue
 
-            open_file_path(file_path)
+            open_file(file_path)
 
         if programs:
             self._sd_refuse_programs(programs)
@@ -633,7 +633,7 @@ class Downloads(Transfers):
 
         def on_response(_dialog, response_id, _data):
             if response_id == "folder":
-                open_folder_path(os.path.dirname(file_paths[0]))
+                open_folder(os.path.dirname(file_paths[0]))
 
         MessageDialog(
             application=self.window.application,

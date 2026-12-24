@@ -22034,3 +22034,39 @@ msgstr[1] "%(num)s nouveaux utilisateurs"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Not following anyone yet"
 msgstr "Vous ne suivez encore personne"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "It's no longer in its folder"
+msgstr "Il n'est plus dans son dossier"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+#, python-format
+msgid "Moved, renamed or deleted. It was at %s"
+msgstr "Déplacé, renommé ou supprimé. Il était dans %s"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program doesn't say the quality."
+msgstr "Le programme de %s n'indique pas la qualité."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program doesn't say the quality. You'll see it when it has downloaded."
+msgstr "Le programme de %s n'indique pas la qualité. Vous la verrez une fois le fichier téléchargé."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program didn't say the quality, and the file isn't there to read it."
+msgstr "Le programme de %s n'a pas indiqué la qualité, et le fichier n'est plus là pour la lire."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+msgid "The quality can't be read from the file."
+msgstr "Impossible de lire la qualité du fichier."
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File not found: moved, renamed or deleted"
+msgstr "Fichier introuvable : déplacé, renommé ou supprimé"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Folder not found: moved, renamed or deleted"
+msgstr "Dossier introuvable : déplacé, renommé ou supprimé"

@@ -29,6 +29,7 @@ from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
@@ -39,6 +40,8 @@ from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
 from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
+from pynicotine.gtkgui.widgets.sdnote import open_file
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -57,8 +60,6 @@ from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
-from pynicotine.utils import open_file_path
-from pynicotine.utils import open_folder_path
 from pynicotine.utils import natural_sort_key
 
 # The files are never narrower than this beside the folder tree; with less room the tree hides
@@ -2509,6 +2510,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if not file_attributes:
             return None
 
+        is_own = self.username == config.sections["server"]["login"]
+        explanation = explain_missing_quality(
+            treeview.get_row_value(iterator, "filename") or "", file_attributes,
+            username=None if is_own else self.username)
+
+        if explanation is not None:
+            return explanation
+
         # Always include bitrate in tooltip
         size = treeview.get_row_value(iterator, "size_data")
         h_quality, _bitrate, _h_length, _length = file_attributes.parse_quality_length(
@@ -2676,13 +2685,13 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         folder_path = core.shares.virtual2real(self.active_folder_path)
 
         for basename in self.selected_files:
-            open_file_path(os.path.join(folder_path, basename))
+            open_file(os.path.join(folder_path, basename))
 
     def on_file_manager(self, *_args):
 
         for iterator in self.folder_tree_view.get_selected_rows():
             folder_path = self.folder_tree_view.get_row_value(iterator, "folder_path_data")
-            open_folder_path(core.shares.virtual2real(folder_path))
+            open_folder(core.shares.virtual2real(folder_path))
             return
 
     def on_file_properties(self, _action, _state, all_files=False):

@@ -77,4 +77,6 @@ class DownloadFolderTest(TestCase):
     def test_file_properties(self):
         self.assertEqual(self.results["properties"], [
             ["0.flac", False, False], ["2.flac", True, False], ["0.flac", False, False], ["1.flac", True, False],
-            False])
+            False,
+            ["someone's program didn't say the quality, and the file isn't there to read it.",
+             "It's no longer in its folder", True, False]])

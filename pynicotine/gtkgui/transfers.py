@@ -30,6 +30,7 @@ from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
@@ -49,6 +50,7 @@ from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import UINT64_LIMIT
+from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import natural_sort_key
@@ -658,6 +660,33 @@ class Transfers:
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
         return " · ".join([format_quality(name, attributes, markup=markup), *others])
 
+    def _get_quality_tooltip(self, view, row):
+        """Only when a song doesn't say its quality: why."""
+
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if isinstance(transfer, Transfer):
+            transfers = [transfer]
+        else:
+            transfers = self.get_album_transfers(row) if self.sd_albums else []
+
+        if not transfers:
+            return None
+
+        name, attributes, _others = get_album_quality([
+            (transfer_i.virtual_path.rpartition("\\")[2], self._get_attributes(transfer_i))
+            for transfer_i in transfers])
+
+        if self.type == "upload":
+            return explain_missing_quality(name, attributes)
+
+        transfer = next(transfer_i for transfer_i in transfers
+                        if transfer_i.virtual_path.rpartition("\\")[2] == name)
+        file_path, is_missing = self._get_real_path(transfer)
+        return explain_missing_quality(
+            name, self._get_attributes(transfer), username=None if file_path and not is_missing else transfer.username,
+            is_saved=file_path is not None, is_missing=is_missing)
+
     def _get_attributes(self, transfer):
         return _own_file_attributes(transfer) if self.type == "upload" else transfer.file_attributes
 
@@ -831,7 +860,8 @@ class Transfers:
         return {
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0},
             "size": {"position": 1, "width": 100},
-            "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup},
+            "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup,
+                        "tooltip_callback": self._get_quality_tooltip},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
                        "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red",),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
@@ -2837,6 +2867,30 @@ class Transfers:
         if username:
             core.userinfo.show_user(username)
 
+    def _get_real_path(self, transfer):
+        """Where the file is on this computer and whether it's missing there. No path for one that hasn't arrived."""
+
+        basename = transfer.virtual_path.rpartition("\\")[2]
+
+        if self.type == "upload":
+            file_path = os.path.join(transfer.folder_path, basename) if transfer.folder_path else None
+
+        elif transfer.status == TransferStatus.FINISHED:
+            file_path = core.downloads.get_current_download_file_path(transfer)
+
+        else:
+            file_path = None
+
+        if file_path is None:
+            return None, False
+
+        is_missing = not os.path.isfile(encode_path(file_path))
+
+        if self.type == "download" and not is_missing:
+            core.downloads.read_missing_quality(transfer, file_path)
+
+        return file_path, is_missing
+
     def on_file_properties(self, *_args):
 
         data = []
@@ -2849,6 +2903,7 @@ class Transfers:
             speed = 0
             file_path = transfer.virtual_path
             file_size = transfer.size
+            real_path, is_missing = self._get_real_path(transfer)
             file_attributes = self._get_attributes(transfer)
             selected_size += file_size
 
@@ -2865,7 +2920,9 @@ class Transfers:
                 "file_path": file_path,
                 "basename": basename,
                 "virtual_folder_path": folder_path,
-                "real_folder_path": transfer.folder_path,
+                "real_folder_path": os.path.dirname(real_path) if real_path else transfer.folder_path,
+                "real_path": real_path,
+                "is_missing": is_missing,
                 "is_own": self.type == "upload",
                 "is_saved": self.type == "upload" or transfer.status == TransferStatus.FINISHED,
                 "queue_position": transfer.queue_position,

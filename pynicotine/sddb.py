@@ -1176,6 +1176,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 "modified_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [(local_path, *tags, modified_at) for local_path, (tags, modified_at) in found.items()])
 
+    def get_download_path(self, username: str, virtual_path: str) -> str | None:
+        """Where a download was saved the last time it finished, with the name and the folder it was given."""
+
+        row = next(iter(self._query(
+            "SELECT local_path FROM transfer_history WHERE direction = 'down' AND username = ? AND virtual_path = ? "
+            "AND result = 'done' AND local_path IS NOT NULL ORDER BY id DESC LIMIT 1", (username, virtual_path))), None)
+        return row["local_path"] if row is not None else None
+
     def set_missing_qualities(self, qualities: list[tuple[str, str, str]]) -> None:
         """(username, virtual path, quality) of downloads read later from their files."""
 

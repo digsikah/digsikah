@@ -6,7 +6,9 @@ import os
 import shutil
 import threading
 
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.events import events
@@ -505,6 +507,34 @@ class DownloadsTest(TestCase):
 
         finally:
             config.sections["souldigger"]["rename_enabled"] = False
+
+    def test_place_of_a_file_changed_outside(self):
+        """With its tags changed, a file has another size and is still the same one; once deleted, the place where it
+        was saved is known, not the folder it was going to, and only then Clear › Deleted takes it off the list."""
+
+        folder_path = os.path.join(DATA_FOLDER_PATH, "Renamed Album")
+        file_path = os.path.join(folder_path, "01 - Song.mp3")
+        os.makedirs(folder_path, exist_ok=True)
+
+        with open(file_path, "wb") as file_handle:
+            file_handle.write(b"with new tags")
+
+        core.downloads.transfers.clear()
+        core.downloads.enqueue_download(
+            "albumuser", "music\\Other\\01.mp3", folder_path=os.path.join(DATA_FOLDER_PATH, "Never Made"), size=1)
+        transfer = next(iter(core.downloads.transfers.values()))
+        core.downloads._abort_transfer(transfer, status=TransferStatus.FINISHED)  # pylint: disable=protected-access
+        database = SimpleNamespace(get_download_path=lambda _username, _virtual_path: file_path)
+
+        with patch.object(core, "souldigger", SimpleNamespace(db=database)):
+            self.assertEqual(core.downloads.get_current_download_file_path(transfer), file_path)
+            core.downloads.clear_downloads(clear_deleted=True)
+            self.assertEqual(len(core.downloads.transfers), 1)
+
+            os.remove(file_path)
+            self.assertEqual(core.downloads.get_current_download_file_path(transfer), file_path)
+            core.downloads.clear_downloads(clear_deleted=True)
+            self.assertEqual(len(core.downloads.transfers), 0)
 
     def test_delete_stale_incomplete_downloads(self):
         """Verify that only files matching the pattern for incomplete downloads are deleted."""
