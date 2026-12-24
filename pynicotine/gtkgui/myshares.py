@@ -3112,7 +3112,7 @@ class MyShares:
     def _create_list_header(title):
 
         header = Gtk.Box()
-        add_css_class(header, "sd-social-section")  # the title of a group of rows, as "Conversations" in Social
+        add_css_class(header, "sd-social-section")  # the title of a group of rows, as "Archived" in Social
         header.append(_label(title))
         return header
 

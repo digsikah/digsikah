@@ -121,7 +121,7 @@ class BanDialog(Dialog):
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
         content.append(self.note_entry)
         content.append(readable_text(_label(
-            _("You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end "
+            _("You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end "
               "date, it's lifted automatically on that day."), css_classes=("dim-label",), wrap=True)))
 
         # Buttons

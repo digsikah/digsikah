@@ -20394,8 +20394,8 @@ msgid "At the top, Users, Discover and Rooms. In Users you have the ones you fol
 msgstr "En haut, Utilisateurs, Découvrir et Salons. Dans Utilisateurs, vous avez ceux que vous suivez et ceux à qui vous écrivez : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Dans Découvrir, vous trouverez des utilisateurs qui ont vos goûts."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
-msgstr "Vous le trouverez dans Social › Suivi, dans le menu ··· (« Utilisateurs bannis… »). Si le bannissement a une date, il est levé automatiquement le jour où il se termine."
+msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Vous le trouverez dans Social › Utilisateurs, dans le menu ··· (« Utilisateurs bannis… »). Si le bannissement a une date, il est levé automatiquement le jour où il se termine."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: Users and Chat, together"

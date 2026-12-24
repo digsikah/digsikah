@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Social: its views in the first row, the list of Conversations (open profiles, rooms and chats) and the room or
+"""Social: its views in the first row, the list of each one (your users with their chats, or the rooms) and the
 conversation beside it.
 
 The room and conversation pages are Nicotine+'s own, with their tabs hidden. The same list widget is moved between
