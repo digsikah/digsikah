@@ -100,7 +100,7 @@ def main():
 
                 results["min_widths"] = {}
 
-                for page_id in ("profile", "stats", "history"):
+                for page_id in ("profile", "stats", "history", "edit"):
                     own.show(page_id)
                     results["min_widths"][page_id] = (
                         own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0] / get_ui_scale())

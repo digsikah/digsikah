@@ -1984,6 +1984,7 @@ class OwnProfileView:
     # Edit profile #
 
     PREVIEW_WIDTH = 320
+    PREVIEW_MIN_PAGE_WIDTH = 960
 
     def _build_edit_page(self):
         """At the left the cards to edit, at the right the card others see, as Discord's profile editor."""
@@ -2009,9 +2010,14 @@ class OwnProfileView:
 
         page = Gtk.Box(spacing=24, hexpand=True, vexpand=True)
         page.append(cards_scrolled)
-        # Without room for both, the cards that are edited
-        page.append(sdlayout.side_column(preview_scrolled, main_min=440))
-        return Clamp(page, self.CONTENT_WIDTH)
+        page.append(preview_scrolled)
+
+        def on_width(width):
+            # Without room for both, only the cards
+            preview_scrolled.set_visible(width >= round(self.PREVIEW_MIN_PAGE_WIDTH * get_ui_scale()))
+            return GLib.SOURCE_REMOVE
+
+        return Clamp(AdaptiveWidth(page, 480, on_width), self.CONTENT_WIDTH)
 
     def _fill_edit(self):
 
