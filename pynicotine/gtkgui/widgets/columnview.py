@@ -1476,7 +1476,9 @@ class ColumnTreeView:
         """Put the rows of a rebuild in the default order here, before any is opened: GTK then only has to check it,
         and doesn't call back to Python for thousands of comparisons."""
 
-        if self.default_sort_key_callback is None or self.sort_model.get_model() is self.tree_model:
+        sort_key_callback = self.default_sort_key_callback
+
+        if sort_key_callback is None or self.sort_model.get_model() is self.tree_model:
             return
 
         if self.widget.get_sorter().get_primary_sort_column() is not None:
@@ -1487,7 +1489,7 @@ class ColumnTreeView:
         sign = -1 if self._default_sort_descending else 1
 
         def get_key(row):
-            return self.default_sort_key_callback(row), sign * row.values[index]
+            return sort_key_callback(row), sign * row.values[index]
 
         def sort_store(store):
             rows = list(store)
