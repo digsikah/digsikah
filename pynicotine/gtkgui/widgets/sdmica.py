@@ -35,7 +35,10 @@ CSS_CLASS = "sd-mica"
 CORNER_RADIUS = 8        # Windows 11 top-level windows
 RESIZE_HANDLE_SIZE = 12  # gtkwindow.c: GTK keeps at least this much around a window that isn't maximized
 
+START_DELAY = 150        # ms after the first frame, so Windows has shown the window without Mica
+
 _windows = []
+_ready_windows = []      # Those already on screen, where Windows takes Mica
 
 
 def is_supported():
@@ -78,7 +81,8 @@ def _clip_wanted():
 
 
 def register(window):
-    """Called by Window when the main window is realized. Applies Mica now and whenever the setting changes."""
+    """Called by Window when the main window is realized. Applies Mica once it's on screen (_turn_on_when_shown), and
+    whenever the setting changes."""
 
     if window not in _windows:
         _windows.append(window)
@@ -90,15 +94,12 @@ def register(window):
             handlers.append((surface, surface.connect("layout", _guarded(window, _update_clip))))
             handlers.append((surface, surface.connect("notify::state", _guarded(window, _update_clip))))
 
-        # Set only at realize, Mica didn't show until the switch was turned off and on again. Windows may not take it
-        # before the window is on screen, so it's set again once it's shown
         widget = window.widget
-        handlers.append((widget, widget.connect("map", _guarded(window, _apply_soon))))
+        handlers.append((widget, widget.connect("map", _guarded(window, _turn_on_when_shown))))
 
         handlers.append((widget, widget.connect("notify::maximized", _guarded(window, _update_clip))))
         handlers.append((widget, widget.connect("notify::fullscreened", _guarded(window, _update_clip))))
-        # Back from the desktop, where the wallpaper may have changed
-        handlers.append((widget, widget.connect("notify::is-active", _guarded(window, _update_flyouts))))
+        handlers.append((widget, widget.connect("notify::is-active", _guarded(window, _on_active_changed))))
         # The edge follows light and dark
         try:
             from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
@@ -113,6 +114,9 @@ def register(window):
             # the window is gone
             if window in _windows:
                 _windows.remove(window)
+
+            if window in _ready_windows:
+                _ready_windows.remove(window)
 
             for obj, handler_id in handlers:
                 try:
@@ -147,26 +151,60 @@ def _guarded(window, function):
     return handler
 
 
-def _apply_soon(window):
+def _turn_on_when_shown(window):
+    """At start, Mica didn't show until its switch was turned off and on again, even when it was set a second time after
+    the window was mapped. Most likely Windows does nothing with a value it already has. So the start does what the
+    switch does: the window opens without Mica, and it's turned on once the first frame has been painted and the window
+    is active (Windows paints Mica as a plain colour in inactive windows, so nothing is missed)."""
+
+    if window in _ready_windows:
+        # Shown again, from the tray
+        apply(window)
+        return
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
 
-    def apply_once():
-        if window in _windows:
-            try:
-                apply(window)
-            except Exception as error:  # pylint: disable=broad-except
-                print(f"Digsikah: Mica: {error!r}")
-        return False
+    frame_clock = window.widget.get_frame_clock()
 
+    if frame_clock is None:
+        return
+
+    def turn_on(*_args):
+        window.sd_mica_painted = True
+        _turn_on_if_ready(window)
+
+    def on_painted(*_args):
+        frame_clock.disconnect(handler_id)
+        # Low priority: a maximized window gets its final size first
+        GLib.timeout_add(START_DELAY, _guarded(window, turn_on), priority=GLib.PRIORITY_DEFAULT_IDLE)
+
+    window.sd_mica_painted = False
+    handler_id = frame_clock.connect("after-paint", on_painted)
+
+
+def _turn_on_if_ready(window):
+
+    if window in _ready_windows or not getattr(window, "sd_mica_painted", False) or not window.widget.is_active():
+        return
+
+    _ready_windows.append(window)
     apply(window)
-    GLib.timeout_add(500, apply_once)
+
+
+def _on_active_changed(window):
+
+    _turn_on_if_ready(window)
+    # Back from the desktop, where the wallpaper may have changed
+    _update_flyouts(window)
 
 
 def refresh():
     """Settings › Appearance: the switch changed."""
 
     for window in list(_windows):
+        if window not in _ready_windows:
+            _ready_windows.append(window)
+
         apply(window)
 
 
@@ -195,7 +233,7 @@ def apply(window):
                     ("cyTopHeight", c_int), ("cyBottomHeight", c_int)]
 
     dwmapi = windll.dwmapi
-    wanted = is_wanted()
+    wanted = window in _ready_windows and is_wanted()
 
     value = c_int(_backdrop_type() if wanted else DWMSBT_NONE)
     result = dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_SYSTEMBACKDROP_TYPE, byref(value), sizeof(value))
