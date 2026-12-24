@@ -35,6 +35,9 @@ class Motion:
         self._last_time = None
         self._tick_id = None
 
+        # Off the screen there are no more frames, and what waits for the movement would wait for nothing
+        widget.connect_after("unmap", lambda *_args: self.stop())
+
     def is_running(self):
         return self._tick_id is not None
 

@@ -11,6 +11,11 @@ class FakeWidget:
 
     def __init__(self):
         self.on_tick = None
+        self.on_unmap = None
+
+    def connect_after(self, signal, callback):
+        assert signal == "unmap"
+        self.on_unmap = callback
 
     def add_tick_callback(self, callback):
         self.on_tick = callback
@@ -101,3 +106,18 @@ class MotionTest(TestCase):
         self.assertEqual(self.ends, 1)
         sdmotion.when_still(lambda: calls.append("now"))
         self.assertEqual(calls, ["later", "now"])
+
+    def test_ends_off_the_screen(self):
+        """Nothing keeps waiting for a movement that gets no more frames."""
+
+        self.motion.start()
+        self._frame(16)
+        self._frame(16)
+        self.widget.on_unmap()
+
+        self.assertFalse(self.motion.is_running())
+        self.assertEqual(self.ends, 1)
+
+        called = []
+        sdmotion.when_still(lambda: called.append(True))
+        self.assertEqual(called, [True])

@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdbell import time_ago
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
@@ -342,8 +343,16 @@ class PersonHead:
             place = Gtk.Box()
             place.set_size_request(32, 32)
             frame = Gtk.Overlay(child=place, overflow=Gtk.Overflow.HIDDEN)
-            frame.add_overlay(picture)
             add_css_class(frame, "sd-chat-profile-picture")
+
+            key = ("person", username, getattr(picture, "sd_key", None))
+
+            if fade_in(picture, key, on_end=lambda: frame.remove_overlay(initial)):
+                # The photo appears over their initial, which was there while it came
+                initial = PersonAvatar(username, size="small").widget
+                frame.add_overlay(initial)
+
+            frame.add_overlay(picture)
             self.avatar.widget.set_child(frame)
 
         text, self._info_tooltip = line
