@@ -86,6 +86,15 @@ def main():
                         "can still see what you downloaded and from whom.",
                 buttons=[("cancel", "Cancel"), ("ok", "Clear")])
 
+        def show_three_buttons():
+            # As wide as the longest, the three would need more than the widest dialog of Windows
+            from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+            return MessageDialog(
+                application=application, title=_("%s has this file locked") % "someone",
+                message=_("Their program got your request and said no. We can't tell if they've seen it."),
+                buttons=[("message", _("Write to them")), ("wish", _("Save as wish")), ("cancel", _("Close"))],
+                button_icons={"wish": "sd-star-symbolic"})
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
@@ -95,7 +104,8 @@ def main():
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
-            return (("message", show_message), ("ban", lambda: BanDialog(application, "someone")),
+            return (("message", show_message), ("three-buttons", show_three_buttons),
+                    ("ban", lambda: BanDialog(application, "someone")),
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)))

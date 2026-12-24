@@ -16080,7 +16080,11 @@ msgid "%s has this file locked"
 msgstr ""
 
 #: pynicotine/gtkgui/sdstatus.py
-msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgid "Their program got your request and said no. We can't tell if they've seen it."
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
 msgstr ""
 
 #: pynicotine/gtkgui/transfers.py

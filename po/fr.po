@@ -18971,8 +18971,12 @@ msgid "%s has this file locked"
 msgstr "%s a verrouillé ce fichier"
 
 #: pynicotine/gtkgui/sdstatus.py
-msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
-msgstr "Son programme a reçu la demande et a répondu non. Impossible de savoir si l’utilisateur l’a vue : écrivez-lui pour demander l’accès. Ou enregistrez-le comme souhait, et nous vous préviendrons quand quelqu’un l’aura déverrouillé."
+msgid "Their program got your request and said no. We can't tell if they've seen it."
+msgstr "Son programme a reçu la demande et a répondu non. Impossible de savoir si l’utilisateur l’a vue."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Écrivez-lui pour demander l’accès. Ou enregistrez le fichier comme souhait, et nous vous préviendrons quand quelqu’un l’aura déverrouillé."
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
