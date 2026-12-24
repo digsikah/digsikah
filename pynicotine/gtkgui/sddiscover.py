@@ -172,7 +172,7 @@ class PersonBlock:
         self.head = head
 
     def show_mode(self, _mode, path=None):
-        """A folder of theirs: at full width, in Social."""
+        """A folder of theirs: beside their conversation."""
 
         if self.page.selected_username:
             core.userbrowse.browse_user(self.page.selected_username, path=path)
@@ -215,6 +215,14 @@ class PersonHead:
         add_css_class(self.open_button, "sd-chat-person-open")
         self.open_button.connect("clicked", on_open_full)
         self.widget.append(self.open_button)
+
+    def set_is_full(self):
+        """The header of the card at full width: its last button, and the name, go back to the chat."""
+
+        self.open_button.set_icon_name("sd-full-screen-minimize-symbolic")
+        self.open_button.set_tooltip_text(_("Back to the chat"))
+        self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the chat")])
+        self.name_label.get_parent().set_tooltip_text(_("Back to the chat"))
 
     def _on_info_tooltip(self, label, _pos_x, _pos_y, _keyboard_mode, tooltip):
         """The whole line if it's cut, and what there is to say about it."""
@@ -1950,7 +1958,7 @@ class DiscoverPage(RecordRows):
     # The chosen person #
 
     def on_open_full(self, *_args):
-        """The person at full width, as a row of Open (as beside a chat)."""
+        """The person at full width, as beside a chat."""
 
         if self.selected_username:
-            self.window.userbrowse.sd_open_person(self.selected_username, subpage="profile")
+            self.window.userbrowse.sd_open_person(self.selected_username, is_full=True)

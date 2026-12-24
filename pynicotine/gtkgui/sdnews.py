@@ -27,14 +27,14 @@ def get_news():
             (_("Social: the same, at the top"),
              _("Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
-               "search field is on top of the list it looks in, also in Shared folders.")),
+               "button in the corner of that card gives it the whole width. The search field is on top of the list it "
+               "looks in, also in Shared folders.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
             (_("Social: Users and Chat, together"),
-             _("Your conversations, the rooms and the people you follow are now in one section, Social. The "
-               "people you open stay under “Opened”, with Profile and Folders. Your profile, history and "
-               "statistics open from your picture at the top right.")),
+             _("Your conversations, the rooms and the people you follow are now in one section, Social. Your "
+               "profile, history and statistics open from your picture at the top right.")),
         ]),
         (1, [
             (_("Small player"),

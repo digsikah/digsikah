@@ -536,6 +536,15 @@ class SouldiggerChrome:
             self._push_place(self._main_place(page))
             self.update_back_button()
 
+    def forget_current_place(self):
+        """You came back by yourself to the last place you were (someone's card at full width, made small again)."""
+
+        page = self.window.notebook.get_current_page()
+
+        if page is not None and self.back_stack and self.back_stack[-1] == self._main_place(page):
+            self.back_stack.pop()
+            self.update_back_button()
+
     def _local_back(self):
         """Back inside what you're looking at first, as Alt+Left does: the folders you came from in someone's
         Folders, as in File Explorer."""
@@ -641,8 +650,12 @@ class SouldiggerChrome:
 
         if (secondary_page is not None and isinstance(tab, IconNotebook)
                 and tab.page_num(secondary_page) < 0):
-            # The tab was closed (a search, someone's tab): skip it, as the docstring says
-            return False
+            # The tab was closed (a search, a conversation): skip it, as the docstring says
+            reopen = getattr(tab, "sd_reopen_place", None)
+            secondary_page = reopen(state) if reopen is not None else None
+
+            if secondary_page is None:
+                return False
 
         if self._is_settings_visible():
             self.content_stack.set_visible_child_name("main")

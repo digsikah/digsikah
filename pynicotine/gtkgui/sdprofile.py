@@ -211,25 +211,6 @@ def album_row(title, tooltip=None):
     return row
 
 
-def numbers_grid(rows):
-    """The numbers of a profile, two by two, at the end of the card. A value of None is a grey bar while it arrives."""
-
-    grid = Gtk.Grid(column_spacing=12, row_spacing=10, column_homogeneous=True)
-
-    for index, (title, value) in enumerate(rows):
-        cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        cell.append(new_label(title, css_classes=("sd-t2", "sd-small"), wrap=True))
-
-        if isinstance(value, Gtk.Widget):
-            cell.append(value)
-        else:
-            cell.append(new_label(value, css_classes=("sd-profile-value",), wrap=True))
-
-        grid.attach(cell, index % 2, index // 2, 1, 1)
-
-    return grid
-
-
 def no_picture(username, small=False, size=None):
     """No picture: the initial in a circle as big as the picture's circle. Returns the box and the column inside it,
     to add "Add a picture" under the circle."""

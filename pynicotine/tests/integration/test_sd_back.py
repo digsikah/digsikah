@@ -28,21 +28,21 @@ EXPECTED = {
     "settings-esc": [
         ["main", "search", "searches", 0], ["settings", "privacy", 1], ["main", "search", "searches", 0]],
     "search-someones-profile": [
-        ["main", "search", "searches", 0], ["main", "userbrowse", "someone", "profile", 1],
+        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
         ["main", "search", "searches", 0]],
     "chat-your-history": [
         # History › your profile first, then the chat
-        ["main", "private", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
-        ["main", "private", 0]],
+        ["main", "private", "someone", "beside", 0], ["own-profile", "history", "", 1],
+        ["own-profile", "profile", "", 1], ["main", "private", "someone", "beside", 0]],
     "someones-profile-history-between-you": [
-        ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "profile", 0],
-        ["own-profile", "history", "someone", 1], ["main", "userbrowse", "someone", "profile", 0]],
+        ["main", "private", "someone", "beside", 0], ["main", "private", "someone", "beside", 0],
+        ["own-profile", "history", "someone", 1], ["main", "private", "someone", "beside", 0]],
     "your-profile-wishes": [
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
-    "someones-folders-chat": [
-        ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "folders", 0],
-        ["main", "private", 1], ["main", "userbrowse", "someone", "folders", 0]],
+    "someones-folders-search": [
+        ["main", "private", "someone", "beside", 0], ["main", "private", "someone", "beside", 0],
+        ["main", "search", "searches", 1], ["main", "private", "someone", "beside", 0]],
     "shares-access-search": [
         ["main", "myshares", "files", 0], ["main", "myshares", "requests", 0],
         ["main", "search", "searches", 1], ["main", "myshares", "requests", 0]],
@@ -54,15 +54,26 @@ EXPECTED = {
         ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]],
     "discover-someone": [
         # With nobody open, the profiles give their place to your users and chats
-        ["main", "private", 0], ["main", "userbrowse", "home", "discover", 1],
-        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "home", "discover", 1]],
-    "someone-someone-else-closed": [
-        ["main", "userbrowse", "home", "discover", 0], ["main", "private", 1],
-        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "other", "profile", 3],
-        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "other", "profile", 3],
-        ["main", "userbrowse", "other", "profile", 3], ["main", "private", 1]],
+        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "discover", 1],
+        ["main", "private", "someone", "beside", 2], ["main", "userbrowse", "discover", 1]],
+    "someone-someone-else": [
+        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "beside", 1],
+        ["main", "private", "someone", "beside", 1], ["main", "private", "other", "beside", 2],
+        # Someone you only looked at closed by itself, and opens again
+        ["main", "private", "someone", "beside", 1], ["main", "private", "other", "beside", 2],
+        ["main", "private", "someone", "beside", 1]],
+    "conversation-closed": [
+        ["main", "search", "searches", 0], ["main", "private", "kept", "beside", 1],
+        ["main", "private", "other", "beside", 2], ["main", "private", "other", "beside", 2],
+        ["main", "search", "searches", 0]],
+    "full-width": [
+        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "full", 1],
+        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "beside", 1],
+        ["main", "private", "someone", "full", 2], ["main", "private", "someone", "beside", 1],
+        ["main", "private", "someone", "full", 2], ["main", "private", "someone", "beside", 1],
+        ["main", "userbrowse", "discover", 0]],
     "search-folders-mouse-back": [
-        ["main", "search", "searches", 0], ["main", "userbrowse", "third", "folders", 1],
+        ["main", "search", "searches", 0], ["main", "private", "third", "beside", 1],
         ["main", "search", "searches", 0]],
     "forward": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],

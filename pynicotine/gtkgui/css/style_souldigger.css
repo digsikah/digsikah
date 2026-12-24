@@ -535,6 +535,7 @@ popover.menu modelbutton.sd-mi-edit { background-image: -gtk-icontheme("sd-edit-
 popover.menu modelbutton.sd-mi-eye-off { background-image: -gtk-icontheme("sd-eye-off-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-document-copy { background-image: -gtk-icontheme("sd-fl-document-copy-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-gift { background-image: -gtk-icontheme("sd-fl-gift-symbolic"); }
+popover.menu modelbutton.sd-mi-key { background-image: -gtk-icontheme("sd-key-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
@@ -1699,12 +1700,6 @@ button.sd-artist-chip { min-height: 24px; padding: 0 8px; font-weight: normal; }
 button.sd-rating-star { min-height: 24px; min-width: 24px; padding: 0; color: var(--sd-t3); }
 button.sd-rating-star.sd-on { color: var(--sd-accent); }
 entry.sd-note-entry { background: transparent; box-shadow: none; padding: 0; min-height: 24px; }
-.sd-relationship { padding: 0; }
-/* The same 16 px of air as the other cards of the profile and the cards of Settings */
-label.sd-relationship-title { padding: 16px 16px 12px 16px; }
-.sd-relationship-row { padding: 12px 16px; box-shadow: inset 0 1px var(--sd-l3);  /* Visible line between rows */ }
-button.sd-ban-button { color: var(--sd-red); background-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-red) 45%, transparent); }
-button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 10%, transparent); }
 
 /* Measures of the controls in bars */
 .sd-compact-bar > button, .sd-compact-bar > menubutton > button { min-height: 26px; }
@@ -3064,18 +3059,11 @@ button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(
 dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
 popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bottom: 2px; }
 
-/* The profile in the card beside a private chat, as wide as their folders. The square picture of 96 px (radius 4, like
-   every picture of a profile), the tiles with a number that aren't buttons the same as the tiles of your own profile,
-   and the artists as chips (in colour the ones you have too) */
+/* The profile in the card beside a private chat, as wide as their folders: the picture round, and the artists as chips
+   (in colour the ones you have too) */
 box.sd-chat-profile-picture, overlay.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 28px; }
 box.sd-chat-profile-picture label.sd-profile-initial { font-size: var(--sd-fs-title); }  /* 72 px circle, 28 */
-box.sd-dash-tile-static {
-    padding: 12px 16px;
-    border-radius: 4px;
-    border: 1px solid var(--sd-card-stroke);
-    background-color: var(--sd-tile);
-}
 button.sd-chat-tag {
     padding: 0 12px;
     min-height: 24px;
@@ -3103,21 +3091,6 @@ menubutton.sd-me-button > button .sd-me-picture { transition: opacity 167ms ease
 menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transform: scale(0.8); }
 .sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
 .sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
-/* Your stars and note beside a chat, at the foot of Between you two under a line: their title, and under it the stars
-   and a real field as tall as them (24 px) */
-box.sd-private-footer {
-    padding: 8px 16px;
-    box-shadow: inset 0 1px var(--sd-l2);
-}
-box.sd-private-footer button.sd-rating-star { min-height: 24px; min-width: 24px; }
-box.sd-private-footer entry.sd-note-entry {
-    min-height: 24px;
-    padding: 0 8px;
-    border-radius: 4px;
-    background-color: var(--sd-ctl);
-    box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
-    font-size: var(--sd-fs-list);
-}
 
 /* The rows of the details pane of Shared folders (everything with a lock), like a WinUI list item: a hover background,
    the icon on the first line */
@@ -3206,18 +3179,16 @@ button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; 
 button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
-/* Social's first row (the views · Profile|Folders · field · New message) is as tall as the selector rows of the other sections, so
+/* Social's first row (the views · field · New message) is as tall as the selector rows of the other sections, so
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
-/* Your relationship has the header of the other boxes of the profile; its line is enough over the first row */
-.sd-relationship > box.sd-dash-header + .sd-relationship-row { box-shadow: none; }
 /* The profile beside a chat, short, over their folders: the numbers and what's between you as lines of text (the number
    white and semibold, the rest grey), the stars and note on a line of their own */
 label.sd-person-fact-value { font-weight: 600; color: var(--sd-t00); }
 box.sd-private-line button.sd-rating-star { min-height: 24px; min-width: 24px; }
 /* The first star, 16 px inside its 24, on the line of the title */
-box.sd-private-line box.sd-rating-stars, box.sd-private-footer box.sd-rating-stars { margin-left: -4px; }
+box.sd-private-line box.sd-rating-stars { margin-left: -4px; }
 box.sd-private-line entry.sd-note-entry {
     min-height: 24px;
     padding: 0 8px;
@@ -3235,8 +3206,10 @@ box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the tit
 /* The field that filters a list, below the header's line: 12 px of air on each side of it */
 .sd-template-field { margin: 12px 16px 0 16px; }
 .sd-template-field + scrolledwindow { margin-top: 8px; }
-/* The same on top of the folder tree, in a row as tall as the header of the card beside it */
-entry.sd-tree-search { margin: 8px 12px; }
+entry.sd-tree-search { margin: 12px 16px 8px 16px; }
+.sd-tree-header { margin-right: 16px; }  /* "+ Add" ends where the field under it ends */
+/* As tall as the bar of the box beside it, whose buttons are 32 px */
+.sd-tree-footer { min-height: 32px; padding-left: 16px; padding-right: 16px; }
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {

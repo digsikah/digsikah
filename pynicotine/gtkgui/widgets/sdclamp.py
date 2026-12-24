@@ -287,42 +287,6 @@ class FixedColumn(Gtk.Widget):
             self.child = None
 
 
-class FlexColumn(Gtk.Widget):
-    """The column that takes the rest of a row of columns, measured for its width alone. A box of columns measures
-    each one's width for the page's height, and a column of boxes then asked for its natural width as its minimum:
-    beside Social's list someone's page was 1137 px wide in 944 and its boxes went off the window's edge
-    (1366×768). The width a column asks for doesn't depend on the height it's given."""
-
-    __gtype_name__ = "DigsikahFlexColumn"
-
-    def __init__(self, child):
-
-        super().__init__(hexpand=True, vexpand=True, valign=Gtk.Align.FILL)
-        self.child = child
-        child.set_parent(self)
-
-    def do_get_request_mode(self):
-        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
-
-    def do_measure(self, orientation, for_size):
-
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, -1)
-            return minimum, natural, -1, -1
-
-        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
-        return minimum, natural, -1, -1
-
-    def do_size_allocate(self, width, height, baseline):
-        self.child.allocate(width, height, baseline, None)
-
-    def do_dispose(self):
-
-        if self.child is not None:
-            self.child.unparent()
-            self.child = None
-
-
 class ShrinkableWidth(Gtk.Widget):
     """A column of a fixed width that can still shrink in a narrow window: its natural width is `width`, its minimum
     `minimum`. All the rows of a list shrink the same, so they stay lined up; a fixed width request made the

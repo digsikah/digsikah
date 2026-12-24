@@ -246,15 +246,9 @@ class UsersView:
         self.view_stack.add_named(self.banned_page.container, "banned")
         self.people_widget.append(self.view_stack)
 
-        # Users and Browse are one section. This is its first tab (Your people); each person you open gets a tab of
-        # their own, with Profile and Folders. There is one person profile view, and it goes into the tab you're looking
-        # at
+        # There is one person profile view, and it goes into the card on screen: beside a chat, in a room, in Discover
         from pynicotine.gtkgui.sdpersonprofile import PersonProfileView
         self.person_profile = PersonProfileView(self)
-        Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
-
-        # Inside a tab, the tab says whose it is: no "← Users › name" row
-        self.person_profile.widget.get_first_child().set_visible(False)
 
         # What's yours (profile, history, statistics) isn't in Users. The avatar at the top right opens it in place of
         # the content, with ← in the title bar, like Settings
@@ -268,7 +262,10 @@ class UsersView:
         self.more_menu.add_items(
             ("#" + _("Send them a folder…"), self.on_send_folder),
             ("#" + _("Copy username"), self.on_copy_username),
-            ("#" + _("Gift privileges…"), self.on_gift_privileges)
+            ("#" + _("Gift privileges…"), self.on_gift_privileges),
+            ("", None),
+            ("#" + _("Access to locked files…"), self.on_change_access),
+            ("#" + _("Ban…"), self.on_ban_or_remove_ban)
         )
         self.more_menu.update_model()
 
@@ -307,7 +304,7 @@ class UsersView:
         after_first_frame(self.widget, self.refresh_list)
 
     def show_user(self, username, switch_page=True):
-        """Someone's profile, opened from anywhere: their tab in Users, on "Profile"."""
+        """Someone's profile, opened from anywhere: their conversation, with their profile beside it."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
 
@@ -321,31 +318,7 @@ class UsersView:
             self.show_own_profile(switch_page=switch_page)
             return
 
-        self.show_person(username)
         self.window.userbrowse.sd_open_person(username, "profile", switch_page=switch_page)
-
-    def hide_person_profile(self):
-        self.window.userbrowse.sd_show_home()
-
-    def _go_back_first(self):
-        """If you came from another section (a profile from the chat, for example), Esc takes you back there"""
-
-        chrome = getattr(self.window, "sd_chrome", None)
-        return chrome is not None and bool(chrome.back_stack) and chrome.go_back()
-
-    def on_person_profile_escape(self, *_args):
-
-        borrowed_by = getattr(self.person_profile, "sd_borrowed_by", None)
-
-        if borrowed_by is not None and self.person_profile.widget.is_ancestor(borrowed_by.widget):
-            # Beside a private chat the profile is the first tab (there's no overview to go back to): Esc is left to the
-            # chat
-            return False
-
-        if not self._go_back_first():
-            self.hide_person_profile()
-
-        return True
 
     def show_own_profile(self, page_id=None, switch_page=True):
         """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
@@ -710,102 +683,16 @@ class UsersView:
         content.append(Gtk.Label(label=text))
         return content
 
-    def _build_relationship(self, username, database):
+    def update_more_menu(self, username):
+        """The last item of the ··· of their profile is Ban or Remove ban."""
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        # A box like the others beside it (Between you two, Artists...), not a darker inset tile
-        add_css_class(box, "sd-card")
-        add_css_class(box, "sd-relationship")
-        # A header like the other boxes of the profile: icon, title and the line under it
-        header = Gtk.Box(spacing=12)
-        add_css_class(header, "sd-dash-header")
-        icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-dash-icon")
-        header.append(icon)
-        header.append(new_label(_("Your relationship"), css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
-        box.append(header)
+        database = get_database()
+        is_banned = database is not None and database.get_ban(username) is not None
+        self.more_menu.update_item_label(_("Ban…"), _("Remove ban") if is_banned else _("Ban…"))
 
-        # Access to locked files
-        access_text = _("They have no access to your locked files.")
-
-        if database is not None:
-            group_names = {}
-
-            for group_id in database.get_user_groups(username):
-                for row in database.get_groups():
-                    if row["id"] == group_id:
-                        group_names[group_id] = row["name"]
-
-            reasons = set()
-            expiry = None
-            has_expiry = False
-
-            for grant in database.get_grants():
-                if grant["username"] == username:
-                    reasons.add(None)
-                elif grant["group_id"] in group_names:
-                    reasons.add(group_names[grant["group_id"]])
-                else:
-                    continue
-
-                if grant["expires_at"]:
-                    has_expiry = True
-                    expiry = min(expiry or grant["expires_at"], grant["expires_at"])
-
-            if reasons:
-                groups = sorted(reason for reason in reasons if reason)
-
-                if groups:
-                    access_text = _("They have access because they're in the group “%s”.") % "», «".join(groups)
-                else:
-                    access_text = _("You gave them access yourself.")
-
-                if has_expiry:
-                    access_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(expiry).format("%x")
-                else:
-                    access_text += " " + _("No expiry.")
-
-            elif group_names:
-                access_text = _("They're in the group “%s”, which doesn't open anything yet.") % "», «".join(
-                    sorted(group_names.values()))
-
-        change_button = Gtk.Button(label=_("Change…"), valign=Gtk.Align.CENTER)
-        change_button.connect("clicked", self.on_change_access)
-        box.append(self._relationship_row("sd-key-symbolic", _("Access to locked files"), access_text,
-                                          change_button))
-
-        # What you asked them for, and how it went. Soulseek sends no denial: after a week without an answer it says so,
-        # and that you can try again
-        sent_row = self._build_sent_requests_row(username)
-
-        if sent_row is not None:
-            box.append(sent_row)
-
-        # Ban
-        ban = database.get_ban(username) if database is not None else None
-
-        if ban is not None:
-            # The same sentence as the badge and the Banned list, without repeating "Banned:" under the title
-            ban_text = get_ban_text(username, database) + "."  # full sentence, as the Access row above
-
-            ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
-            # ×, like the other remove buttons (a person with ✓ means Online)
-            with_icon(ban_button, "sd-dismiss-symbolic")
-            ban_button.connect("clicked", self.on_remove_ban, username)
-            title = _("Banned")
-        else:
-            ban_text = _("If you ban them, you choose whether to stop them downloading from you, to stop seeing "
-                         "their messages, or both. It can be temporary.")
-            ban_button = Gtk.Button(label=_("Ban…"), valign=Gtk.Align.CENTER)
-            with_icon(ban_button, "sd-prohibited-symbolic")
-            add_css_class(ban_button, "sd-ban-button")
-            ban_button.connect("clicked", self.on_ban, username)
-            title = _("Ban")
-
-        box.append(self._relationship_row("action-unavailable-symbolic", title, ban_text, ban_button))
-        return box
-
-    def _build_sent_requests_row(self, username):
+    def build_sent_requests(self, username):
+        """What you asked them for, and how it went. Soulseek sends no denial: after a week without an answer it says
+        so, and that you can try again. None if you asked for nothing."""
 
         if core.accessrequests is None:
             return None
@@ -843,23 +730,13 @@ class UsersView:
             with_icon(button, "sd-folder-symbolic")
             button.connect("clicked", lambda *_args: self.window.userbrowse.sd_open_person(username, "folders"))
 
-        return self._relationship_row("sd-lock-symbolic", _("Access you asked for"), "\n".join(lines), button)
-
-    @staticmethod
-    def _relationship_row(icon_name, title, text, button):
-
-        row = Gtk.Box(spacing=16)
-        add_css_class(row, "sd-relationship-row")
-        icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
-        add_css_class(icon, "dim-label")
-        row.append(icon)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(new_label(title, css_classes=("heading",)))
-        texts.append(readable_text(new_label(text, wrap=True)))
-        row.append(texts)
-        row.append(button)
-        return row
+        box = Gtk.Box(spacing=16)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+        texts.append(new_label(_("Access you asked for"), css_classes=("sd-list-strong",)))
+        texts.append(readable_text(new_label("\n".join(lines), css_classes=("sd-t2",), wrap=True)))
+        box.append(texts)
+        box.append(button)
+        return box
 
     # Actions #
 
@@ -929,6 +806,16 @@ class UsersView:
 
         from pynicotine.gtkgui.dialogs.ban import show_ban_dialog
         show_ban_dialog(self.window.application, username)
+
+    def on_ban_or_remove_ban(self, *_args):
+
+        username = self.selected_username
+        database = get_database()
+
+        if database is not None and database.get_ban(username) is not None:
+            self.on_remove_ban(None, username)
+        else:
+            self.on_ban(None, username)
 
     def on_remove_ban(self, _button, username):
         core.network_filter.remove_ban(username)

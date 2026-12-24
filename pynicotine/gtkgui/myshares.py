@@ -364,20 +364,14 @@ class MyShares:
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
         self.root_button.set_create_popup_func(self._update_root_menu)
 
-        # The accent colour goes to the button of the page you're on, one per screen: "Add folder" in your folders, the
-        # lock while something is selected, and the page's own button in Users and Groups (_update_accent)
-        self.add_folder_button = add_folder_button = Gtk.Button(
-            child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
-        add_folder_button.add_css_class("suggested-action")
-        add_folder_button.connect("clicked", self.on_add_folder)
-
         # "See it as…" is hidden for now; set it visible to bring it back
         preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")), visible=False)
         preview_button.connect("clicked", self.on_preview_clicked)
-        self.compact_labels += [(add_folder_button, add_folder_button.get_child().get_last_child()),
-                                (preview_button, preview_button.get_child().get_last_child())]
+        self.compact_labels += [(preview_button, preview_button.get_child().get_last_child())]
+        files_tools.append(preview_button)
+        preview_button.set_valign(Gtk.Align.CENTER)
 
-        watch_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
+        watch_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
         self.watch_dot = watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
         watch_dot.add_css_class("sd-status-dot")
         watch_box.append(watch_dot)
@@ -389,29 +383,15 @@ class MyShares:
         watch_box.append(self.watch_label)
 
         # If the rescan fails, the dot turns red, the reason goes to the tooltip and "Try again" shows
-        self.watch_retry = Gtk.Button(label=_("Try again"), visible=False, valign=Gtk.Align.CENTER)
-        with_icon(self.watch_retry, "sd-retry-symbolic")
+        self.watch_retry = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Try again"), visible=False,
+                                      valign=Gtk.Align.CENTER)
+        sdkeyboard.set_name(self.watch_retry, _("Try again"))
         self.watch_retry.add_css_class("flat")
-        self.watch_retry.add_css_class("sd-link")
+        self.watch_retry.add_css_class("sd-pane-icon-button")
         self.watch_retry.connect("clicked", lambda *_args: core.shares.rescan_shares())
         watch_box.append(self.watch_retry)
         self.watch_box = watch_box
-        files_tools.append(watch_box)
-
-        # Where you are goes on the left of the row and what you can do on the right, as in Transfers
-        files_tools.append(preview_button)
-        files_tools.append(add_folder_button)
-        self.compact_labels.append((watch_box, self.watch_label))
         sdlayout.connect_compact(self.on_compact_changed)
-
-        for container in (files_tools,):
-            child = container.get_first_child()
-
-            while child is not None:
-                if not isinstance(child, Gtk.Separator):
-                    child.set_valign(Gtk.Align.CENTER)
-
-                child = child.get_next_sibling()
 
         self.container.append(top_bar)
         self.container.append(self.stack)
@@ -594,6 +574,41 @@ class MyShares:
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
         return self.folder_search_entry
 
+    def _build_tree_header(self, box):
+        """The title of the folder tree and "+ Add", as "+ New room" in the list of rooms."""
+
+        header = Gtk.Box(spacing=8)
+        add_css_class(header, "sd-access-list-header")
+        add_css_class(header, "sd-tree-header")
+        title = _label(_("Folders"), css_classes=("sd-box-title",))
+        title.set_valign(Gtk.Align.CENTER)
+        title.set_hexpand(True)
+        header.append(title)
+
+        self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add")),
+                                            valign=Gtk.Align.CENTER, tooltip_text=_("Add folder"))
+        sdkeyboard.set_name(self.add_folder_button, _("Add folder"))
+        self.add_folder_button.connect("clicked", self.on_add_folder)
+        header.append(self.add_folder_button)
+        box.append(header)
+        sdlayout.add_header_line(box, header)
+
+    def _place_watch_state(self):
+        """"● Automatic rescan" is under the folder tree. With the tree hidden, in the bar of the folder's box."""
+
+        parent = self.tree_footer if self.tree_button.get_active() else self.action_bar
+
+        if self.watch_box.get_parent() is parent:
+            return
+
+        if self.watch_box.get_parent() is not None:
+            self.watch_box.get_parent().remove(self.watch_box)
+
+        if parent is self.action_bar:
+            parent.insert_child_after(self.watch_box, self.selection_label)
+        else:
+            parent.append(self.watch_box)
+
     def _build_files_view(self):
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, position=int(256 * get_ui_scale()),
@@ -631,8 +646,16 @@ class MyShares:
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
+        self._build_tree_header(left_box)
         left_box.append(self._build_folder_search())
         left_box.append(folder_scroll)
+
+        # Whether your folders are up to date goes under them, on the line of the bar of the box beside it
+        self.tree_footer = Gtk.Box()
+        self.tree_footer.add_css_class("toolbar")
+        self.tree_footer.add_css_class("sd-lock-bar")
+        self.tree_footer.add_css_class("sd-tree-footer")
+        left_box.append(self.tree_footer)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)
 
@@ -791,6 +814,7 @@ class MyShares:
         self.folder_paths = []
         self.file_rows = []
         self._update_action_bar()
+        self._place_watch_state()
         return paned
 
     def _build_path_box(self, tree_visible):
@@ -1513,6 +1537,7 @@ class MyShares:
             config.sections["souldigger"]["myshares_show_tree"] = is_visible
 
         self.tree_card.set_visible(is_visible and self.access_view is None)
+        self._place_watch_state()
 
     def _update_nav_buttons(self):
 
@@ -2168,19 +2193,14 @@ class MyShares:
                 if bitset.get_nth(index) < len(self.file_rows)]
 
     def _update_accent(self):
-        """One accent button per page: "Add folder", the lock while something is selected, or the page's own button in
-        Users and a request to answer."""
+        """One accent button per page: the lock while something is selected."""
 
         has_selection = hasattr(self, "file_selection") and bool(self._get_selected_paths())
-        page_has_its_own = self.access_view == "people" or (
-            self.access_view == "requests" and self.num_pending_requests > 0)
 
-        for button, is_main in ((self.add_folder_button, not has_selection and not page_has_its_own),
-                                (self.lock_button, has_selection)):
-            if is_main:
-                add_css_class(button, "suggested-action")
-            else:
-                button.remove_css_class("suggested-action")
+        if has_selection:
+            add_css_class(self.lock_button, "suggested-action")
+        else:
+            self.lock_button.remove_css_class("suggested-action")
 
     def on_file_selection_changed(self, *_args):
         self._sync_checks()

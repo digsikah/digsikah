@@ -185,6 +185,47 @@ class PrivateChats(IconNotebook):
             self.unhighlight_user(username)
             break
 
+    def is_page_on_screen(self, page):
+        """A conversation hidden by its user's card at full width isn't being read: what arrives is new."""
+
+        return super().is_page_on_screen(page) and not any(
+            tab.container == page and tab.sd_is_person_full for tab in self.pages.values())
+
+    # Back: the conversation, and whether its user's card had the whole width #
+
+    def sd_get_place_state(self):
+
+        page = self.get_current_page()
+
+        return next(((username, tab.sd_is_person_full) for username, tab in self.pages.items()
+                     if tab.container == page), None)
+
+    def sd_show_place_state(self, state):
+
+        username, is_full = state
+        page = self.pages.get(username)
+
+        if page is not None:
+            page.sd_set_person_full(is_full, remember=False)
+
+    def sd_reopen_place(self, state):
+        """Someone you only looked at: their conversation closed by itself when you moved on. Returns its page again, or
+        None if it was closed by you."""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if state is None or chrome is None or not chrome.chat_sidebar.reopen_visit(state[0]):
+            return None
+
+        return self.pages[state[0]].container
+
+    def sd_local_back(self):
+        """The mouse's back button in someone's folders: the folder you came from first, as Alt+Left."""
+
+        state = self.sd_get_place_state()
+        browse_page = self.window.userbrowse.pages.get(state[0]) if state is not None else None
+        return browse_page is not None and browse_page.sd_go_back_in_folders()
+
     def on_get_private_chat(self, *_args):
 
         username = self.window.private_entry.get_text().strip()
@@ -243,6 +284,8 @@ class PrivateChats(IconNotebook):
             page.set_label(self.get_tab_label_inner(page.container))
 
         if switch_page:
+            # Their messages, also if their card had the whole width
+            self.pages[username].sd_set_person_full(False)
             self.set_current_page(self.pages[username].container)
             self.window.change_main_page(self.window.private_page)
 
@@ -411,6 +454,7 @@ class PrivateChat:
 
         self.sd_status_label = None
         self.sd_person_pane = self.sd_pane_button = None
+        self.sd_is_person_full = self.sd_is_full_for_width = False
 
         if SOULDIGGER_THEME_ENABLED:
             # A header with the person, the conversation in a card
@@ -579,15 +623,17 @@ class PrivateChat:
         from pynicotine.gtkgui.sdlayout import split_in_half  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
 
-        self.sd_person_pane = ChatPersonPane(self.window, self.username, self.sd_head)
+        self.sd_person_pane = ChatPersonPane(self.window, self.username, self.sd_head,
+                                             on_full_changed=self.sd_set_person_full)
         # The card doesn't set the window's minimum width: it hides by itself when the conversation would be narrower
         # than CONVERSATION_MIN_WIDTH, also with Profile or Folders open in it
         self.sd_person_holder = side_column(self.sd_person_pane.widget, CONVERSATION_MIN_WIDTH,
-                                            on_change=lambda _is_hidden: self.sd_sync_person_pane())
+                                            on_change=self._sd_on_person_fits_changed)
         # In a narrower window the conversation shrinks first
         self.sd_conversation = self.container.get_first_child()
         self.container.remove(self.sd_conversation)
-        self.container.append(split_in_half(self.sd_conversation, self.sd_person_holder, CONVERSATION_MAX_WIDTH))
+        self.sd_conversation_half = split_in_half(self.sd_conversation, self.sd_person_holder, CONVERSATION_MAX_WIDTH)
+        self.container.append(self.sd_conversation_half)
         self.container.append(self.sd_person_holder)
 
         # The search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
@@ -639,26 +685,102 @@ class PrivateChat:
         owner, path = split_soulseek_url(url)
         pane = getattr(self, "sd_person_pane", None)
 
-        if (owner != self.username or pane is None or not pane.widget.get_visible()
-                or self.sd_person_holder.sd_hidden_by_width):
+        if owner != self.username or pane is None:
             return False
 
-        pane.show_mode("folders", path=path)
+        self.sd_show_person("folders", path=path)
         return True
 
-    def sd_show_person(self, mode):
-        """With the card beside the chat, their profile and folders open in it; without it, in Users."""
+    # The user's card, beside the chat or at full width #
+
+    def sd_show_person(self, mode, path=None, is_full=False, remember=True):
+        """Their profile or folders ("profile", "folders") in the card beside the chat. is_full gives the card the whole
+        width; so does a window too narrow for both, until there's room for the chat again. remember: Back returns to
+        the chat."""
 
         pane = getattr(self, "sd_person_pane", None)
 
-        if pane is not None and pane.widget.get_visible() and not self.sd_person_holder.sd_hidden_by_width:
-            pane.show_mode(mode)
+        if pane is None:
+            if mode == "profile":
+                core.userinfo.show_user(self.username)
+            else:
+                core.userbrowse.browse_user(self.username, path=path)
             return
 
-        if mode == "profile":
-            core.userinfo.show_user(self.username)
-        else:
-            core.userbrowse.browse_user(self.username)
+        if is_full:
+            self.sd_set_person_full(True, remember=remember)
+
+        elif not self.sd_is_person_full:
+            # A chat that has just opened knows whether both fit once it has a width
+            self.container.add_tick_callback(self._sd_make_room_for_person, {"frames": 0}, remember)
+
+        pane.show_mode(mode, path)
+
+    def _sd_make_room_for_person(self, container, _clock, state, remember):
+
+        if not self.__dict__:
+            # Conversation was closed
+            return False
+
+        # The holder looks at the width in the first frame that has one
+        if container.get_width() > 0:
+            state["frames"] += 1
+
+        if state["frames"] < 2:
+            return True
+
+        if self.sd_person_holder.sd_hidden_by_width and not self.sd_is_person_full:
+            self.sd_set_person_full(True, remember=remember)
+            self.sd_is_full_for_width = True
+
+        return False
+
+    def _sd_on_person_fits_changed(self, is_hidden):
+
+        if not is_hidden and self.sd_is_full_for_width:
+            self.sd_set_person_full(False)
+            return
+
+        self.sd_sync_person_pane()
+
+    def sd_set_person_full(self, is_full, remember=True):
+        """The card takes the place of the chat too, or goes back beside it. remember: Back returns to the chat."""
+
+        self.sd_is_full_for_width = False
+
+        if is_full == self.sd_is_person_full:
+            return
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if is_full and remember and chrome is not None and self.sd_is_current():
+            chrome.remember_current_place()
+
+        self.sd_is_person_full = is_full
+        self.sd_person_holder.sd_is_alone = is_full
+        self.sd_conversation_half.set_visible(not is_full)
+        # The chat gave the row its height
+        self.sd_person_holder.set_vexpand(is_full or self.sd_person_pane.widget.get_vexpand())
+        self.sd_person_holder.set_visible(is_full or not self.sd_person_holder.sd_hidden_by_width)
+        self.sd_person_pane.set_full(is_full)
+
+        if is_full:
+            return
+
+        if self.sd_is_current():
+            if chrome is not None:
+                chrome.forget_current_place()
+
+            # What arrived while the chat was hidden has now been seen
+            self.chats.remove_tab_changed(self.container)
+            self.chats.unhighlight_user(self.username)
+            self.on_focus()
+
+    def sd_is_current(self):
+        """This conversation is the one on screen (its card may be at full width)."""
+
+        return (self.chats.get_current_page() == self.container
+                and self.window.current_page_id == self.window.private_page.id)
 
     def _sd_add_header_actions(self, header):
         """··· on the right of the header. No Profile and Folders buttons here: with the card open they would repeat
@@ -748,8 +870,7 @@ class PrivateChat:
                 "user": self.username
             })
 
-        if (self.chats.get_current_page() == self.container
-                and self.window.current_page_id == self.window.private_page.id and self.window.is_active()):
+        if self.sd_is_current() and not self.sd_is_person_full and self.window.is_active():
             # Don't show notifications if the chat is open and the window is in use
             return
 
@@ -794,6 +915,10 @@ class PrivateChat:
         timestamp = msg.timestamp if not is_new_message else None
         timestamp_format = config.sections["logging"]["private_timestamp"]
         message = msg.message
+
+        if not is_outgoing_message and self.sd_is_person_full and not self.sd_is_current():
+            # When you come back you see what they wrote, not their card on top of it
+            self.sd_set_person_full(False)
 
         if not is_outgoing_message:
             self._show_notification(message, mention_type, mention_keyword)
@@ -846,7 +971,7 @@ class PrivateChat:
 
     def on_focus(self, *_args):
 
-        if self.window.current_page_id == self.window.private_page.id:
+        if self.window.current_page_id == self.window.private_page.id and not self.sd_is_person_full:
             widget = self.chats.message_entry if self.chats.message_entry.get_sensitive() else self.chat_view
             widget.grab_focus()
 

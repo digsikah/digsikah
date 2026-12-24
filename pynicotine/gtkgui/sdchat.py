@@ -101,7 +101,8 @@ class ChatSidebar:
         self.rooms_directory_shown = False  # a room you aren't in is chosen, with what we know about it
         self._last_chat = None  # what Users goes back to: (kind, name)
         self._opened_at = {}  # username: when you opened their profile
-        self._peeked_username = None  # someone without messages you're just looking at
+        self._visited = None  # someone you're just looking at, and how many lines their conversation had
+        self._closed_visits = set()  # the ones that closed by themselves when you moved on: Back opens them again
 
         # Leave a room or close a conversation from its row (right click or ✕), like Windows 11 tabs
         actions = Gio.SimpleActionGroup()
@@ -543,7 +544,11 @@ class ChatSidebar:
         page = self.window.userbrowse.pages.get(username)
 
         if page is not None:
+            was_shown = self._current() == ("person", username)
             page.on_close()
+
+            if was_shown:
+                self.show_users()
 
     def on_archived_clicked(self, *_args):
 
@@ -554,22 +559,61 @@ class ChatSidebar:
 
         self.refresh()
 
-    def _show_user(self, username):
+    def _show_user(self, username, is_visit=False):
         """Someone in the list: their conversation, with their profile beside it. Looking at someone you haven't
-        written to doesn't leave an empty conversation behind: it goes when you move on to someone else."""
+        written to doesn't leave an empty conversation behind: it goes when you move on to someone else. is_visit: you
+        opened their profile from somewhere else, so old messages of yours don't bring the conversation back either."""
 
-        page = self.window.privatechat.pages.get(username)
-        previous, self._peeked_username = self._peeked_username, username if page is None else None
+        pages = self.window.privatechat.pages
+        previous, previous_num_entries = self._visited or (None, 0)
+        is_new = username not in pages
         core.privatechat.show_user(username)
+        self._closed_visits.discard(username)
+
+        if is_new:
+            self._visited = (username, len(pages[username].chat_view.entries) if is_visit else 0)
+        elif previous != username:
+            self._visited = None
 
         if previous is None or previous == username:
             return
 
-        page = self.window.privatechat.pages.get(previous)
+        page = pages.get(previous)
 
-        if (page is not None and not page.chat_view.entries
+        if (page is not None and len(page.chat_view.entries) <= previous_num_entries
                 and not self.window.privatechat.message_entry.unsent_messages.get(previous)):
             core.privatechat.remove_user(previous)
+            self._closed_visits.add(previous)
+
+    def open_person(self, username, mode="profile", is_full=False):
+        """Someone opened from anywhere: always their conversation with their card beside it, on "profile" or on
+        "folders". is_full gives the card the whole width."""
+
+        window = self.window
+        chrome = window.sd_chrome
+        page = window.privatechat.pages.get(username)
+        is_shown = page is not None and page.sd_is_current()
+
+        if is_shown and is_full and page.sd_is_person_full:
+            return
+
+        if window.current_page_id == window.private_page.id and (not is_shown or is_full):
+            chrome.remember_current_place()
+
+        if not is_shown:
+            self._show_user(username, is_visit=True)
+
+        window.privatechat.pages[username].sd_show_person(mode, is_full=is_full, remember=False)
+        self.narrow.show_detail()
+
+    def reopen_visit(self, username):
+        """Back to someone you only looked at. False if you closed their conversation yourself."""
+
+        if username not in self._closed_visits:
+            return False
+
+        self._show_user(username, is_visit=True)
+        return True
 
     # A strip of pictures on a small screen #
 
@@ -1435,11 +1479,11 @@ class ChatSidebar:
         chats = {username: page for username, page in window.privatechat.pages.items()
                  if not core.privatechat.is_chat_request(username)}
         opened = {}
+        own_username = core.users.login_username or config.sections["server"]["login"]
 
-        for username, page in window.userbrowse.pages.items() if users_view is not None else ():
-            # Not the ones lent to the card beside a chat, which you didn't open
-            if not getattr(page, "sd_from_chat", False) and username not in chats and username not in following:
-                opened[username] = self._opened_at.setdefault(username, time.time())
+        if own_username in window.userbrowse.pages and own_username not in chats:
+            # Your own list, seen as others do. Everyone else opens as a conversation
+            opened[own_username] = self._opened_at.setdefault(own_username, time.time())
 
         for username in set(self._opened_at).difference(opened):
             del self._opened_at[username]
@@ -1457,7 +1501,7 @@ class ChatSidebar:
                 continue
 
             if username in opened:
-                people.append(("open", username, (_("Profile open"), opened[username], 0, False), None))
+                people.append(("open", username, (_("What others see"), opened[username], 0, False), None))
                 continue
 
             page = chats.get(username)
@@ -1855,14 +1899,9 @@ class ChatSidebar:
         count_label.set_visible(count_label.sd_shown)
 
     def _show_person_in_chat(self, username, mode):
-        """Right click › Profile or Folders on a conversation opens it, with that in the card beside it. Without room
-        for the card, sd_show_person goes to their full page."""
+        """Right click › Profile or Folders on a conversation opens it, with that in the card beside it."""
 
-        core.privatechat.show_user(username)
-        page = self.window.privatechat.pages.get(username)
-
-        if page is not None:
-            GLib.idle_add(lambda: page.sd_show_person(mode) and False)
+        self.open_person(username, mode)
 
     def on_row_right_click(self, gesture, _num_press, x, y, row):
 

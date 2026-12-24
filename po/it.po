@@ -7115,20 +7115,12 @@ msgstr "Non ha risposto. Forse si è appena disconnessa."
 msgid "Asking for their profile…"
 msgstr "Richiesta del profilo…"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:433
-msgid "Only for you"
-msgstr "Solo per te"
-
 #: pynicotine/gtkgui/sdpersonprofile.py:444
 #, python-format
 msgid "%(num)s star"
 msgid_plural "%(num)s stars"
 msgstr[0] "%(num)s stella"
 msgstr[1] "%(num)s stelle"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:460
-msgid "Your rating (private)"
-msgstr "La tua valutazione (privata)"
 
 #: pynicotine/gtkgui/sdpersonprofile.py:464
 msgid "Your note (private)"
@@ -7137,10 +7129,6 @@ msgstr "La tua nota (privata)"
 #: pynicotine/gtkgui/sdpersonprofile.py:479
 msgid "Between you two"
 msgstr "Tra voi due"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:507
-msgid "You haven't exchanged any files yet."
-msgstr "Non vi siete ancora scambiati nessun file."
 
 #: pynicotine/gtkgui/sdpersonprofile.py:510
 msgid "Show all in your history"
@@ -9934,37 +9922,6 @@ msgstr[1] "%(num)s nuove cartelle negli ultimi 30 giorni"
 #: pynicotine/gtkgui/sdusers.py:857
 msgid "away"
 msgstr "assente"
-
-#: pynicotine/gtkgui/sdusers.py:1023
-msgid "Your relationship"
-msgstr "Il vostro rapporto"
-
-#: pynicotine/gtkgui/sdusers.py:1026
-msgid "They have no access to your locked files."
-msgstr "Non ha accesso ai tuoi file con lucchetto."
-
-#: pynicotine/gtkgui/sdusers.py:1056
-#, python-format
-msgid "They have access because they're in the group “%s”."
-msgstr "Ha accesso perché è nel gruppo «%s»."
-
-#: pynicotine/gtkgui/sdusers.py:1058
-msgid "You gave them access yourself."
-msgstr "Gli hai dato accesso tu."
-
-#: pynicotine/gtkgui/sdusers.py:1061 pynicotine/gtkgui/sdusers.py:1089
-#, python-format
-msgid "Until %s."
-msgstr "Fino al %s."
-
-#: pynicotine/gtkgui/sdusers.py:1063
-msgid "No expiry."
-msgstr "Senza scadenza."
-
-#: pynicotine/gtkgui/sdusers.py:1066
-#, python-format
-msgid "They're in the group “%s”, which doesn't open anything yet."
-msgstr "È nel gruppo «%s», che non apre ancora niente."
 
 #: pynicotine/gtkgui/sdusers.py:1071
 msgid "Access to locked files"
@@ -20448,10 +20405,6 @@ msgid "Open at full width"
 msgstr "Apri a tutta larghezza"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to Social"
-msgstr "Torna a Social"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Next tab: searches, people in Social, conversations"
 msgstr "Scheda successiva: ricerche, utenti aperti, conversazioni"
 
@@ -20468,8 +20421,8 @@ msgid "Social: Users and Chat, together"
 msgstr "Social: Utenti e Chat insieme"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
-msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social. Gli utenti che apri restano in «Aperti», con Profilo e Cartelle. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
+msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
@@ -20484,8 +20437,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: lo stesso, in alto"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Anche Utenti, Scopri e Canali sono in alto. In Utenti ci sono quelli che segui e le tue chat in un unico elenco: scegline uno per parlarci, con il suo profilo e le sue nuove cartelle accanto alla chat. Il campo di ricerca è sopra l'elenco in cui cerca, anche in Cartelle condivise."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Anche Utenti, Scopri e Canali sono in alto. In Utenti ci sono quelli che segui e le tue chat in un unico elenco: scegline uno per parlarci, con il suo profilo e le sue nuove cartelle accanto alla chat. Il pulsante nell'angolo di quel riquadro gli dà tutta la larghezza. Il campo di ricerca è sopra l'elenco in cui cerca, anche in Cartelle condivise."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -21599,10 +21552,6 @@ msgid "Other rooms"
 msgstr "Altri canali"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Profile open"
-msgstr "Profilo aperto"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
 msgstr "Qui compaiono gli utenti che segui e quelli a cui scrivi. In Scopri ci sono utenti con gusti come i tuoi e chi scarica molto da te."
 
@@ -21642,6 +21591,14 @@ msgstr "Con una VPN che apre le porte"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "La VPN ti dà un numero di porta e Digsikah deve usare lo stesso. Guardalo nell'app della VPN, scrivilo in «Porta», in Impostazioni › Connessione, e disattiva «Apri la porta in automatico (UPnP)». Il numero di solito cambia quando ti ricolleghi alla VPN: in quel caso devi scrivere quello nuovo. Se smetti di usare la VPN, riattiva l'UPnP."
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Access to locked files…"
+msgstr "Accesso ai file con lucchetto…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Back to the chat"
+msgstr "Torna alla chat"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"

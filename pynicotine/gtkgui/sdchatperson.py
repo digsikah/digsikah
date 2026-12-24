@@ -32,20 +32,10 @@ def split_soulseek_url(url):
     return owner, file_path.replace("/", "\\") or None
 
 
-def mark_from_chat(window, username):
-    """A list opened by the card beside a chat isn't one you opened: it isn't among your opened profiles until
-    you open it at full width."""
-
-    page = window.userbrowse.pages.get(username)
-
-    if page is not None and not hasattr(page, "sd_from_chat"):
-        page.sd_from_chat = True
-
-
 class PersonViews:
-    """Someone's Profile and Folders inside a chat. They're the views of Users, borrowed: Users takes them back when
-    it shows them. owner has "widget" and "show_mode(mode, path=None)", with mode "card" (leave them), "profile"
-    or "folders"."""
+    """Someone's profile and folders in a card. There's one profile view for the whole program and one list of folders
+    per person, lent to the card on screen. owner has "widget" and "show_mode(mode, path=None)", with mode
+    "profile" or "folders"."""
 
     def __init__(self, window, owner):
 
@@ -104,7 +94,7 @@ class PersonViews:
                 and profile.widget.get_parent() is self.profile_holder and profile.widget.get_mapped()):
             profile.refresh()
 
-    def take_folders(self, username, path=None):
+    def take_folders(self, username, path=None, is_full=False):
 
         if self.username != username:
             self.return_folders()
@@ -113,10 +103,9 @@ class PersonViews:
         page = self.window.userbrowse.pages.get(username)
 
         if page is None or path is not None or username not in core.userbrowse.users:
-            # Their list is asked for only now, as in Users; their tab in Users is made, without going there
+            # Their list is asked for only now; its page is made, without going there
             core.userbrowse.browse_user(username, path=path, switch_page=False)
             page = self.window.userbrowse.pages.get(username)
-            mark_from_chat(self.window, username)
 
         if page is not None:
             # A list whose tab was closed while it was here (its page is gone) leaves no widget behind
@@ -130,7 +119,7 @@ class PersonViews:
 
                 child = next_child
 
-            page.sd_lend_folders(self.folders_holder)
+            page.sd_lend_folders(self.folders_holder, is_full=is_full)
 
     def return_folders(self):
 
@@ -143,9 +132,12 @@ class PersonViews:
 class ChatPersonPane:
     """The user's card on the right of a private chat: their profile, and under it their new folders, what you
     downloaded from them and everything they share. In a room (head_buttons, the place for them in chat_head), the
-    header that says who they are is the card's own."""
+    header that says who they are is the card's own.
 
-    def __init__(self, window, username, chat_head, head_buttons=None):
+    At full width (set_full) it's the same card with the chat hidden: its header says who they are, as the one of
+    Discover, with Message to go back to the chat. on_full_changed(is_full) shows and hides the chat."""
+
+    def __init__(self, window, username, chat_head, head_buttons=None, on_full_changed=None):
 
         self.window = window
         self.username = username
@@ -155,6 +147,9 @@ class ChatPersonPane:
         self.widget.set_size_request(PANE_MIN_WIDTH, -1)
         self.first_moment = None
         self.buttons = head_buttons
+        self.on_full_changed = on_full_changed
+        self.is_full = False
+        self.header = self.full_head = None
 
         if head_buttons is None:
             self._add_header()
@@ -184,8 +179,8 @@ class ChatPersonPane:
         # The card hides when what it needs doesn't fit, instead of being cut on the right
         self.widget.sd_min_width_func = self._get_content_min_width
 
-        # The views are one each: Users takes them back when it shows them, and this card takes them again
-        # when it's shown. Their folders go back to Users while you're not looking at this chat
+        # The views are one each: this card takes them when it's shown, and gives their folders back while you're not
+        # looking at this chat
         self.widget.connect("map", self.on_map)
         self.widget.connect("unmap", self.on_unmap)
 
@@ -196,7 +191,7 @@ class ChatPersonPane:
         self.widget.set_margin_end(GAP)
         self.widget.set_margin_bottom(GAP)
 
-        header, _title = card_header(self.widget, _("Profile"))
+        self.header = header = card_header(self.widget, _("Profile"))[0]
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
         header.append(self.buttons)
 
@@ -215,8 +210,47 @@ class ChatPersonPane:
     def show_buttons(self, buttons):
         """Follow, the bell and ···, built again with the profile."""
 
+        place = self.full_head.buttons if self.is_full else self.buttons
+        clear_box(place)
+        place.append(buttons)
+
+    def show_head(self, status, line, get_picture):
+        """Who they are, in the header of the chat and, at full width, in the one of the card."""
+
+        self.chat_head.show_person(self.username, status=status, line=line, picture=get_picture())
+
+        if self.is_full:
+            self.full_head.show_person(self.username, status=status, line=line, picture=get_picture())
+
+    # At full width #
+
+    def set_full(self, is_full):
+
+        if is_full == self.is_full:
+            return
+
+        self.is_full = is_full
+
+        if self.full_head is None:
+            from pynicotine.gtkgui.sddiscover import PersonHead  # pylint: disable=import-outside-toplevel
+
+            self.full_head = PersonHead(self.on_leave_full)
+            self.full_head.set_is_full()
+            self.widget.prepend(self.full_head.widget)
+
+        # The conversation leaves GAP before the card; alone, the card leaves it itself
+        self.widget.set_margin_start(GAP if is_full else 0)
+        self.header.set_visible(not is_full)
+        self.full_head.widget.set_visible(is_full)
+        # The ones of the header that hides would keep the ··· menu
         clear_box(self.buttons)
-        self.buttons.append(buttons)
+        clear_box(self.full_head.buttons)
+
+        if self.widget.get_mapped():
+            self._update()
+
+    def on_leave_full(self, *_args):
+        self.on_full_changed(False)
 
     # Profile and folders #
 
@@ -234,10 +268,14 @@ class ChatPersonPane:
         self._update()
 
     def on_open_full(self, *_args):
-        """The person at full width, as someone you opened."""
+        """The card at full width: here in a conversation, in their conversation from a room."""
+
+        if self.on_full_changed is not None:
+            self.on_full_changed(True)
+            return
 
         self._return_folders()
-        self.window.userbrowse.sd_open_person(self.username, subpage="profile")
+        self.window.userbrowse.sd_open_person(self.username, is_full=True)
 
     def _update(self):
 
@@ -250,12 +288,7 @@ class ChatPersonPane:
 
         username = self.username
 
-        had_page = username in self.window.userbrowse.pages
-
         if username in core.userbrowse.users or core.userbrowse.sd_show_saved(username):
-            if not had_page:
-                mark_from_chat(self.window, username)
-
             self._take_folders()
             self.folders_stack.set_visible_child_name("list")
             return
@@ -295,7 +328,7 @@ class ChatPersonPane:
         self.person_views.take_profile(self.username)
 
     def _take_folders(self, path=None):
-        self.person_views.take_folders(self.username, path)
+        self.person_views.take_folders(self.username, path, is_full=self.is_full)
 
     def _return_folders(self):
         self.person_views.return_folders()

@@ -73,6 +73,7 @@ MENU_ICONS = {
     "Send them a folder…": "sd-send-symbolic",
     "_Gift privilege days…": "sd-fl-gift-symbolic",
     "Gift privileges…": "sd-fl-gift-symbolic",
+    "Access to locked files…": "sd-key-symbolic",
 
     # Statistics
     "Search for “%s”": "sd-search-symbolic",

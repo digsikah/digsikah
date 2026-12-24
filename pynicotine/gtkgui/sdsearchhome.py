@@ -289,7 +289,7 @@ class WishesFlyout:
         add_css_class(self.button_count, "sd-t2")
         button_content.append(self.button_count)
 
-        # A standard button, like the other commands of a first row (Clear finished, Add folder)
+        # A standard button, like the other commands of a first row (Clear finished)
         self.toggle = Gtk.ToggleButton(child=button_content, valign=Gtk.Align.CENTER,
                                        tooltip_text=_("What we keep searching for you"))
         self.button = Gtk.Box(visible=True, valign=Gtk.Align.CENTER)
