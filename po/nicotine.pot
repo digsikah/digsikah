@@ -14847,7 +14847,7 @@ msgid "What you saw there"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "The last messages you have saved. Join to see what's being said now."
+msgid "The last messages you have saved."
 msgstr ""
 
 #: pynicotine/gtkgui/sdsearchhome.py

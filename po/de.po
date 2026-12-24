@@ -21228,8 +21228,8 @@ msgid "Join to see what's being said"
 msgstr "Tritt bei, um zu sehen, was gesagt wird"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Soulseek doesn't say who's in a room or what was said until you join it. Double-click a room to join it straight away."
-msgstr "Soulseek verrät erst nach dem Beitritt, wer in einem Raum ist und was gesagt wurde. Doppelklicke auf einen Raum, um direkt beizutreten."
+msgid "Soulseek doesn't say who's in a room or what was said until you join it."
+msgstr "Soulseek verrät erst nach dem Beitritt, wer in einem Raum ist und was gesagt wurde."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "There's no room with that name"
@@ -21335,8 +21335,8 @@ msgid "What you saw there"
 msgstr "Was du dort gesehen hast"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "The last messages you have saved. Join to see what's being said now."
-msgstr "Die letzten Nachrichten, die du gespeichert hast. Tritt bei, um zu sehen, was jetzt gesagt wird."
+msgid "The last messages you have saved."
+msgstr "Die letzten Nachrichten, die du gespeichert hast."
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "You share %(num)s file"

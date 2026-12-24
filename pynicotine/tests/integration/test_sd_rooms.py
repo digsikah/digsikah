@@ -91,12 +91,33 @@ class RoomHeaderTest(TestCase):
         self.assertEqual(head.widget.get_css_classes(), detail.header.get_css_classes())
         self.assertFalse(detail.header.get_visible())
 
-        detail.show_item("indie", "167 users", "Join", "")
+        # Join is always the button of the empty page: in the middle, or at the foot of what you saw there
+        joined = []
+        detail.show_item("indie", "167 users", "Join to see", "Soulseek doesn't say", "Join",
+                         lambda: joined.append("indie"))
         self.assertTrue(detail.header.get_visible())
         self.assertEqual(detail.title.get_text(), "indie")
+        self.assertFalse(detail.section.get_visible())
+        self.assertTrue(detail.state.icon.get_visible())
+        self.assertTrue(detail.state.widget.get_vexpand())
+        self.assertTrue(detail.state.button.has_css_class("suggested-action"))
+        detail.state.button.emit("clicked")
+        self.assertEqual(joined, ["indie"])
+
+        detail.show_item("indie", "167 users", "Join to see", "", "Join", lambda: None, section=("Seen", "Saved"))
+        self.assertTrue(detail.section.get_visible())
+        self.assertTrue(detail.state.button.get_visible())
+        self.assertFalse(detail.state.icon.get_visible())
+        self.assertFalse(detail.state.widget.get_vexpand())
 
         detail.show_nothing("Pick a room")
         self.assertFalse(detail.header.get_visible())
+        self.assertFalse(detail.section.get_visible())
+        self.assertFalse(detail.state.button.get_visible())
+        self.assertTrue(detail.state.icon.get_visible())
+
+        detail.show_nothing("")
+        self.assertFalse(detail.state.widget.get_visible())
 
         # A big picture of theirs doesn't make the header taller
         pixels = GLib.Bytes.new(bytes(1000 * 1000 * 3))
