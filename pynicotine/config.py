@@ -501,6 +501,7 @@ class Config:
                 "sd_mark_owned": True,  # "You have it" and "Better quality" in the results
                 "sd_music_only": True,  # The Only music chip starts on
                 "sd_group_same_album": True,  # The same album from several users in one row
+                "sd_show_flags": False,  # The flag of the country before each user of the results
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],
