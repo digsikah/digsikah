@@ -3273,7 +3273,7 @@ image.sd-template-row-icon {
 
 /* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
    "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
-   the 48 px header of Discover and Following, and in History, the ⊘ alone after the name */
+   the 48 px header of Discover and Following, the ⊘ alone after the name; in History, the name in red */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;

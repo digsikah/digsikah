@@ -875,7 +875,7 @@ class OwnProfileView:
         self.history_filter = ""
         self.crumb_box = None
         self._history_rows = []
-        self._ban_marks = []        # the ⊘ after each name of the page, to follow a ban without redrawing it
+        self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self._setting_toggle = False
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
@@ -1115,7 +1115,7 @@ class OwnProfileView:
 
         self.stack.set_visible_child_name(self.page_id)
         self._fill_crumb()
-        self._ban_marks = []
+        self._ban_signs = []
 
         if self.page_id == "profile":
             self._fill_profile()
@@ -1135,13 +1135,18 @@ class OwnProfileView:
         self._update_toolbar()
 
     def on_ban_changed(self, username, *_args):
-        """The ⊘ comes and goes in place: the list keeps its scroll position."""
+        """The red name (or ⊘) comes and goes in place: the list keeps its scroll position."""
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
 
-        for image in self._ban_marks:
-            if image.sd_username == username:
-                update_banned_mark(image, username)
+        for widget in self._ban_signs:
+            if widget.sd_username != username:
+                continue
+
+            if isinstance(widget, Gtk.Image):
+                update_banned_mark(widget, username)
+            else:
+                _update_banned_name(widget)
 
     def _load_data(self):
 
@@ -2001,7 +2006,7 @@ class OwnProfileView:
             return box
 
         grid = history_grid(rows, self.users_view.window.application, show_username=True, repeats=repeats)
-        self._ban_marks += grid.sd_ban_marks
+        self._ban_signs += grid.sd_names
         grid.set_row_spacing(12)  # rows of 28 px
         grid.set_valign(Gtk.Align.START)
         content.append(grid)
@@ -2268,6 +2273,9 @@ class OwnProfileView:
 
     def _build_top_people(self, data, is_up):
 
+        from pynicotine.gtkgui.sdusers import name_with_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+
         card = _card(_("Who downloads most from you") if is_up else _("Who you download most from"))
         card.set_size_request(320, -1)
         card.set_hexpand(False)
@@ -2286,10 +2294,13 @@ class OwnProfileView:
             line.append(position)
 
             name_label = new_label(username)
-            name_box, ban_mark = _name_and_ban_mark(name_label, username)
+            # The ⊘ and not a red name: red already means something else in this box
+            name_box, ban_mark = name_with_banned_mark(name_label)
+            ban_mark.sd_username = username
+            update_banned_mark(ban_mark, username)
             name_box.set_size_request(120, -1)  # name and ⊘ together, so the bars stay lined up
             line.append(name_box)
-            self._ban_marks.append(ban_mark)
+            self._ban_signs.append(ban_mark)
 
             is_leech = is_up and username in data.not_sharing
             level = _bar(num_files / maximum, "sd-profile-bar-red" if is_leech else None)
@@ -2414,22 +2425,18 @@ class OwnProfileView:
         # No extra margin: the cell's own padding puts the text under its column title
         label = new_label()
         label.sd_username = None
-        list_item.sd_label = label
-        cell = label
+        list_item.set_child(label)
 
         if key == "user":
-            cell, list_item.sd_ban_mark = _name_and_ban_mark(label, None)
-            sdlayout.full_text_when_cut(label)
-            self._ban_marks.append(list_item.sd_ban_mark)
-
-        list_item.set_child(cell)
+            _show_ban_in_name(label)
+            self._ban_signs.append(label)
 
         # The person's menu on any cell of the row, as in every list with names
-        add_person_menu(cell, self.users_view.window.application, lambda: label.sd_username)
+        add_person_menu(label, self.users_view.window.application, lambda: label.sd_username)
 
     def _bind_history_cell(self, _factory, list_item, key):
 
-        label = list_item.sd_label
+        label = list_item.get_child()
         row = self._history_rows[int(list_item.get_item().get_string())]
         label.sd_username = row["username"]
 
@@ -2443,10 +2450,8 @@ class OwnProfileView:
             add_css_class(label, "sd-t2")
 
         elif key == "user":
-            from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
             label.set_label(row["username"])
-            list_item.sd_ban_mark.sd_username = row["username"]
-            update_banned_mark(list_item.sd_ban_mark, row["username"])
+            _update_banned_name(label)
 
         elif key == "file":
             label.set_label(self._history_file_text(row["virtual_path"]))
@@ -3112,17 +3117,45 @@ def _when_label(times, **kwargs):
     return label
 
 
-def _name_and_ban_mark(name_label, username):
-    """A box with the name and the ⊘ after it, as in the lists of Social, and the ⊘, which remembers whose it is for
-    OwnProfileView.on_ban_changed."""
+def _show_ban_in_name(label):
+    """The name of someone you banned (label.sd_username) goes red in the lists of the history, where the same name
+    repeats on many rows and a ⊘ on each would be noise. The hover says it in words, after the whole name if it's
+    cut."""
 
-    from pynicotine.gtkgui.sdusers import name_with_banned_mark  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+    label.sd_ban_text = None
 
-    name_box, image = name_with_banned_mark(name_label)
-    image.sd_username = username
-    update_banned_mark(image, username)
-    return name_box, image
+    def on_query_tooltip(widget, _pos_x, _pos_y, _keyboard_mode, tooltip):
+
+        layout = widget.get_layout()
+        lines = [widget.get_text()] if layout is not None and layout.is_ellipsized() else []
+
+        if widget.sd_ban_text:
+            lines.append(widget.sd_ban_text)
+
+        if not lines:
+            return False
+
+        tooltip.set_text("\n".join(lines))
+        return True
+
+    label.set_has_tooltip(True)
+    label.connect("query-tooltip", on_query_tooltip)
+
+
+def _update_banned_name(label):
+
+    from pynicotine.gtkgui.sdusers import get_ban_text  # pylint: disable=import-outside-toplevel
+
+    text = get_ban_text(label.sd_username)
+    label.sd_ban_text = _("Banned by you") + " · " + text if text else None
+
+    if text:
+        add_css_class(label, "sd-red")
+    else:
+        remove_css_class(label, "sd-red")
+
+    # Not only a colour: screen readers say it too
+    label.update_property([Gtk.AccessibleProperty.DESCRIPTION], [label.sd_ban_text or ""])
 
 
 def history_grid(rows, application=None, show_username=True, two_lines=False, repeats=None):
@@ -3133,7 +3166,7 @@ def history_grid(rows, application=None, show_username=True, two_lines=False, re
 
     grid = Gtk.Grid(column_spacing=12, row_spacing=8)
     add_css_class(grid, "sd-dashboard-history")
-    grid.sd_ban_marks = []
+    grid.sd_names = []
 
     for row_num, row in enumerate(rows):
         times = repeats[row_num] if repeats else [row["finished_at"]]
@@ -3161,13 +3194,15 @@ def history_grid(rows, application=None, show_username=True, two_lines=False, re
             name_label = new_label(username, css_classes=("sd-t2",))
             name_label.set_max_width_chars(16)
 
-            name_box, ban_mark = _name_and_ban_mark(name_label, username)
-            grid.sd_ban_marks.append(ban_mark)
+            name_label.sd_username = username
+            _show_ban_in_name(name_label)
+            _update_banned_name(name_label)
+            grid.sd_names.append(name_label)
 
             if application is not None:
-                add_person_menu(name_box, application, lambda username=username: username)
+                add_person_menu(name_label, application, lambda username=username: username)
 
-            grid.attach(name_box, column, row_num, 1, 1)
+            grid.attach(name_label, column, row_num, 1, 1)
             column += 1
 
         if row["result"] in DONE_RESULTS:

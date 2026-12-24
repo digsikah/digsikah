@@ -67,18 +67,18 @@ def main():
                 results["box_height"] = own.profile_box.measure(
                     Gtk.Orientation.VERTICAL, max(own.profile_box.get_width(), 1000))[0]
 
-                # Banned from History: the ⊘ comes and goes on the row that is there
+                # Banned from History: the name goes red and back on the row that is there
                 database = core.souldigger.db
                 database.add_transfer("up", "leecher", "Music\\Album\\01.flac", "denied", reason="no_share")
                 own.show("history")
 
                 def marked():
-                    return [mark.sd_username for mark in own._ban_marks if mark.get_visible()]
+                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-red")]
 
                 marks = []
                 results["ban_marks"] = marks
 
-                while not any(mark.sd_username for mark in own._ban_marks) and GLib.MainContext.default().iteration():
+                while not any(label.sd_username for label in own._ban_signs) and GLib.MainContext.default().iteration():
                     pass
 
                 marks.append(marked())
