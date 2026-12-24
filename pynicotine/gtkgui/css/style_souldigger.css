@@ -191,6 +191,9 @@
    #f6f5f4, title bars with a gradient, and no .accent, .success, .warning or .numeric. The same rules as libadwaita's,
    with our variables, so the program looks the same with it and without it */
 .background { color: var(--window-fg-color); background-color: var(--window-bg-color); }
+/* Popovers have this class too, but their window also holds the margin for the shadow, which has to stay see-through:
+   painted, it's a dark rectangle around every menu and list. Only their contents have a colour and an edge */
+popover.background { border: none; background-color: transparent; }
 headerbar { background-image: none; background-color: var(--headerbar-bg-color); border-color: var(--sd-l1); }
 .accent { color: var(--accent-color); }
 .success { color: var(--success-color); }
@@ -792,6 +795,8 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
 dropdown > button:checked arrow { color: var(--sd-accent); }
+/* The list shows the colour of its flyout, which follows the wallpaper with Mica (sdflyouttint.py) */
+popover listview { background-color: transparent; }
 dropdown popover listview > row { min-height: 32px; border-radius: 4px; padding: 0 12px; }
 dropdown popover listview > row:selected {
     background-color: var(--sd-sel);
@@ -955,7 +960,7 @@ popover.sd-tooltip-above > contents {
     font-size: var(--sd-fs-small);
 }
 popover.sd-tooltip-above { margin: 0; padding: 0; box-shadow: none; }
-tooltip {
+tooltip, tooltip.background {
     border-radius: 4px;
     /* Opaque everywhere, also over Mica, where --sd-card is see-through */
     background-color: var(--sd-fly);
@@ -3002,8 +3007,6 @@ window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { backgr
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
-/* The list of a drop-down field shows the colour of its flyout, which follows the wallpaper (sdflyouttint.py) */
-window.sd-mica popover listview { background-color: transparent; }
 /* A field being written in keeps the hue of its flyout: WinUI's plain dark grey looked like another kind of field */
 @media (prefers-color-scheme: dark) {
     window.sd-mica popover { --sd-input-active: color-mix(in srgb, var(--sd-fly) 72%, black); }

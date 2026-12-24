@@ -30,7 +30,7 @@ def main():
 
     results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
                "submenu": {}, "groups": [], "person_menu": [], "unreadable": [], "texts": 0, "sizes": {},
-               "country_widths": []}
+               "country_widths": [], "margins": {}, "escape": {}}
     is_dark = True
     original_init = mainwindow.MainWindow.__init__
 
@@ -65,6 +65,17 @@ def main():
     def get_luminance(red, green, blue):
         return sum(weight * (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
                    for weight, value in ((0.2126, red), (0.7152, green), (0.0722, blue)))
+
+    def get_margin_opacity(popover):
+        """Of the corner of the popover's window, outside its box: the margin for the shadow, 0 when see-through."""
+
+        paintable = Gtk.WidgetPaintable(widget=popover)
+        snapshot = Gtk.Snapshot()
+        paintable.snapshot(snapshot, paintable.get_intrinsic_width(), paintable.get_intrinsic_height())
+        texture = popover.get_renderer().render_texture(snapshot.to_node(), None)
+        pixels, _stride = Gdk.TextureDownloader.new(texture).download_bytes()
+
+        return pixels.get_data()[3]
 
     def check_texts(place, popover):
         """Every text of an open flyout or menu against its background: 4.5:1, as in WCAG. Those on a colour of their
@@ -133,6 +144,7 @@ def main():
         nonlocal is_dark
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.dialogs import EntryDialog  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
@@ -245,6 +257,20 @@ def main():
             searches.sd_filters_button.set_active(False)
             yield
 
+        # Escape in the field of the countries closes them, and the filters stay open
+        searches.sd_filters_button.set_active(True)
+        yield
+        picker.button.popup()
+        yield
+        yield
+        was_open = picker.popover.get_visible()
+        picker.entry.emit("stop-search")
+        yield
+        results["escape"] = {"was open": was_open, "countries": picker.popover.get_visible(),
+                             "filters": searches.sd_filters_popover.get_visible()}
+        searches.sd_filters_button.set_active(False)
+        yield
+
         settings.props.gtk_enable_animations = animations
         picker.set_codes([])
 
@@ -268,6 +294,27 @@ def main():
         first.set_filters({})
         yield
 
+        # The list of a field in a dialog, a window with colours of its own
+        dialog = EntryDialog(window.application, title="#", message="#", droplist=["One", "Two"], callback=print)
+        dialog.present()
+        yield
+        dialog.entry_combobox.dropdown.activate()
+        yield
+        yield
+        popover = next(find_widgets(dialog.entry_combobox.dropdown, "popover"))
+
+        for _attempt in range(20):
+            if popover.get_mapped():
+                break
+
+            yield
+
+        results["margins"]["dialog"] = get_margin_opacity(popover)
+        popover.popdown()
+        yield
+        dialog.close()
+        yield
+
         # A menu with a submenu, opened by right click
         submenu = PopupMenu(window.application)
         submenu.add_items(("#" + "One", None), ("#" + "Two", None))
@@ -280,6 +327,7 @@ def main():
         popover.set_pointing_to(rectangle)
         popover.popup()
         yield
+        results["margins"]["menu"] = get_margin_opacity(popover)
         row = next(row for row in find_widgets(popover, "modelbutton") if any(find_widgets(row, "popover")))
         row.emit("clicked")
         yield
