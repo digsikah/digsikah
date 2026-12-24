@@ -160,10 +160,11 @@ def split_in_half(conversation, holder, maximum, end_gap=GAP):
         if parent is None or holder is None or not holder.get_visible() or parent.get_width() <= 0:
             return None
 
-        # The cards leave GAP before the conversation, between the two and (end_gap) at the end of the row; the first two
-        # are the conversation's own margins
+        # The cards leave GAP before the conversation and between the two, which are the conversation's own margins, and
+        # end_gap at the end of the row
         gap = round(GAP * get_ui_scale())
-        return min((parent.get_width() - 2 * gap - round(end_gap * get_ui_scale())) // 2, round(maximum * get_ui_scale())) + 2 * gap
+        half = (parent.get_width() - 2 * gap - round(end_gap * get_ui_scale())) // 2
+        return min(half, round(maximum * get_ui_scale())) + 2 * gap
 
     clamp = Clamp(conversation, 100000, start=True, maximum_callback=get_width)
     clamp.set_vexpand(True)
