@@ -406,11 +406,16 @@ class ChatSidebar:
 
         return "discover" if current == ("nav", "discover") else "users"
 
-    def shows_results(self):
-        """In Discover the list of your users is away, but the field looks in it: while you type, what it finds comes
-        back in its place. Rooms filters its own list."""
+    def has_own_list(self):
+        """Discover, Rooms and Banned users: the page has a list of its own in the place of your users."""
+        return self.get_view() != "users" or self._current() == ("nav", "banned")
 
-        return self.get_view() == "discover" and bool(self._filter_text) and self._has_results
+    def shows_results(self):
+        """In Discover and Banned users the list of your users is away, but the field looks in it: while you type, what
+        it finds comes back in its place. Rooms filters its own list."""
+
+        return (self.has_own_list() and self.get_view() != "rooms" and bool(self._filter_text)
+                and self._has_results)
 
     def has_room_for_results(self):
         return self._is_roomy
@@ -516,7 +521,8 @@ class ChatSidebar:
             return ChatCompact.RAIL_WIDTH
 
         # One narrower width for every page of Social, instead of whatever each page happens to leave
-        return self.INBOX_WIDTH if self._is_roomy else self.EXPLORE_WIDTH
+        # The margin on its left is part of what a widget asks for
+        return (self.INBOX_WIDTH if self._is_roomy else self.EXPLORE_WIDTH) + PAGE_MARGIN
 
     def _update_list_width(self):
 

@@ -28,15 +28,14 @@ WIDE = {
     "person": [["users"], True, False, PERSON],
     "rooms-from-person": [["rooms"], False, False, ROOMS],
     "back-to-person": [["users"], True, False, PERSON],
-    "banned": [["users"], True, False, ["nav", "banned"]],
+    "banned": [["users"], False, False, ["nav", "banned"]],
     "back-from-banned": [["users"], True, False, PERSON]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {
     **WIDE,
     "start": [["users"], False, True, CHAT],
-    "person": [["users"], False, True, PERSON],
-    "banned": [["users"], False, True, ["nav", "banned"]]
+    "person": [["users"], False, True, PERSON]
 }
 
 
