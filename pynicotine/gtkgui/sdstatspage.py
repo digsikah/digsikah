@@ -1987,8 +1987,9 @@ class StatisticsPage:
                                            is_selected=count is None or self.filters.get(kind) == key),
                 axis_text=self._get_axis_text(index, key, len(buckets)), is_empty=count is None))
 
-        self.days_chart.set_bars(bars, self.filters.get(kind))
-        average = sum(chart_bar.value for chart_bar in bars) / max(1, len(bars))
+        # Only since the history begins, as the average of the figures: the days before it aren't days without files
+        average = sum(chart_bar.value for chart_bar in bars) / max(1, self.period.count_buckets_with_history())
+        self.days_chart.set_bars(bars, self.filters.get(kind), average)
         text = human_size(average) if self.metric == "data" else humanize(round(average)) if average >= 1 else "<1"
         self.average_label.set_label("╌ " + _("Average: %s") % (text if average else "0"))
 

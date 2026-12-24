@@ -277,6 +277,16 @@ class Period:
 
         return list(range(self.start.toordinal(), self.today.toordinal() + 1))
 
+    def count_buckets_with_history(self):
+        """How many bars there are since the history begins, for the averages."""
+
+        first_day = max(self.start, self.first_day or self.start)
+
+        if self.by_month:
+            return (self.today.year - first_day.year) * 12 + self.today.month - first_day.month + 1
+
+        return (self.today - first_day).days + 1
+
 
 class Statistics:
     """The finished transfers of one direction, to count them by anything, with any filter."""

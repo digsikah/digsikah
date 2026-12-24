@@ -244,8 +244,8 @@ class BarChart(Gtk.Widget):
         keys.connect("key-pressed", self._on_key_pressed)
         self.add_controller(keys)
 
-    def set_bars(self, bars, selected=None):
-        """selected: the key of the chosen bar, or None; the others go paler."""
+    def set_bars(self, bars, selected=None, average=0):
+        """selected: the key of the chosen bar, or None; the others go paler. average: the value of the dashed line."""
 
         if len(bars) != len(self.bars):
             self._create_buttons(len(bars))
@@ -271,8 +271,7 @@ class BarChart(Gtk.Widget):
                     button.remove_css_class(css_class)
 
         if self.average_line is not None:
-            values = [chart_bar.value for chart_bar in bars]
-            self._average.go(sum(values) / len(values) / maximum if values else 0)
+            self._average.go(average / maximum)
 
         self.queue_allocate()
 

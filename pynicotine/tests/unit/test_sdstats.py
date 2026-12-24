@@ -8,6 +8,7 @@ import tempfile
 import time
 
 from datetime import date
+from datetime import timedelta
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -167,6 +168,16 @@ class PeriodTest(TestCase):
         self.assertEqual((long.bucket_kind, len(long.get_buckets())), ("month", 13))
         self.assertTrue(long.covers_everything)
         self.assertEqual(len(Period("all", TODAY).get_buckets()), 1)
+
+    def test_averages_count_since_the_history_begins(self):
+        """The days before the first file aren't days without files."""
+
+        for period_id, first_day, expected in (
+            ("30", TODAY - timedelta(days=11), 12), ("30", date(2020, 1, 1), 30), ("30", None, 30),
+            ("7", TODAY, 1), ("365", TODAY, 1), ("365", date(2020, 1, 1), 12)
+        ):
+            with self.subTest(period=period_id, first_day=first_day):
+                self.assertEqual(Period(period_id, TODAY, first_day).count_buckets_with_history(), expected)
 
 
 class StatisticsTest(TestCase):
