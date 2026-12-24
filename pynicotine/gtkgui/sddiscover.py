@@ -439,11 +439,7 @@ class RecordRows:
             can_download = self.view != "common"
 
         if not can_download:
-            # You already have it: nothing to download. The room of the button stays, so the format and the size are in
-            # the same place, and the rows as tall, as in the records you don't have
-            if not self._two_line_rows:
-                self._add_button_room(row)
-
+            # You already have it: nothing to download
             return row
 
         # The same buttons as the record rows of Search: Download shows when the pointer or the focus is on the row,
@@ -452,34 +448,17 @@ class RecordRows:
             button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
             with_icon(button, "sd-lock-symbolic")
             add_css_class(button, "sd-row-request")
-            add_css_class(button, "sd-row-button")
         else:
-            button = self._create_download_button()
+            content = Gtk.Box(spacing=6)
+            content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
+            content.append(Gtk.Label(label=_("Download")))
+            button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-row-download")
 
+        add_css_class(button, "sd-row-button")
         button.connect("clicked", self.on_download_folder, username, item)
         row.append(button)
         return row
-
-    @staticmethod
-    def _create_download_button():
-
-        content = Gtk.Box(spacing=6)
-        content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
-        content.append(Gtk.Label(label=_("Download")))
-        button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
-        add_css_class(button, "sd-row-download")
-        add_css_class(button, "sd-row-button")
-        return button
-
-    def _add_button_room(self, row):
-        """The size of Download, with nothing to see, press or read aloud."""
-
-        button = self._create_download_button()
-        button.set_sensitive(False)
-        button.set_can_target(False)
-        button.set_opacity(0)
-        button.update_state([Gtk.AccessibleState.HIDDEN], [True])
-        row.append(button)
 
     @staticmethod
     def on_download_folder(button, username, item):

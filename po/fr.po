@@ -4881,6 +4881,10 @@ msgstr "Vous aimez %s"
 msgid "By %s, an artist you also share"
 msgstr "De %s, que vous partagez aussi"
 
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversation with them and their profile open here."
+msgstr "Votre conversation et son profil s'ouvrent ici."
+
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
 msgstr "Choisissez quelqu'un à gauche"
@@ -21576,7 +21580,3 @@ msgstr "Avec un VPN qui ouvre des ports"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "Le VPN vous donne un numéro de port, et Digsikah doit utiliser le même. Regardez-le dans l'application du VPN, saisissez-le dans « Port », dans Paramètres › Connexion, et désactivez « Ouvrir le port automatiquement (UPnP) ». Le numéro change généralement quand vous vous reconnectez au VPN : il faut alors saisir le nouveau. Si vous n'utilisez plus le VPN, réactivez l'UPnP."
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Your conversation with them and their profile open here."
-msgstr "Votre conversation et son profil s'ouvrent ici."
