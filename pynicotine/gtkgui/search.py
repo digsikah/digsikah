@@ -2951,9 +2951,9 @@ class Search:  # pylint: disable=too-many-public-methods
         for folder_path, formats in folders.items():
             user_folder_path = username + folder_path
             num_tracks = sum(entry[0] for entry in formats.values())
-            best_extension = max(formats, key=lambda extension: formats[extension][2])
+            best_extension, best_entry = max(formats.items(), key=lambda item: item[1][2])
             self.sd_folder_qualities[user_folder_path] = (
-                formats[best_extension][2], summarize_songs({best_extension: formats[best_extension]}))
+                best_entry[2], summarize_songs({best_extension: best_entry}))
             self.sd_folder_formats[user_folder_path] = summarize_songs(formats)
             key = self.sd_album_keys.get(folder_path, num_tracks)
 
