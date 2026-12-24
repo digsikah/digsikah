@@ -196,6 +196,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             filters_content.append(self.sd_filters_count)
             self.sd_filters_button = Gtk.ToggleButton(child=filters_content, valign=Gtk.Align.CENTER,
                                                       visible=False)
+            add_css_class(self.sd_filters_button, "sd-chip")
             add_css_class(self.sd_filters_button, "sd-filters-proxy")
             self.sd_filters_button.connect("toggled", self._sd_on_filters_proxy_toggled)
             self.sd_filters_tab = None
