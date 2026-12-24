@@ -139,6 +139,7 @@ EVENT_NAMES = {
     "remove-search",
     "remove-wish",
     "rename-wish",
+    "repeat-search",
     "search-failed",
     "set-wishlist-interval",
     "show-search",

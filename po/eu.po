@@ -18997,3 +18997,7 @@ msgid "%(num)s song isn't counted: its tags don't say the artist."
 msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
 msgstr[0] "Abesti %(num)s ez da zenbatzen: etiketek ez dute artista esaten."
 msgstr[1] "%(num)s abesti ez dira zenbatzen: etiketek ez dute artista esaten."
+
+#: pynicotine/gtkgui/search.py
+msgid "More open searches"
+msgstr "Irekitako bilaketa gehiago"

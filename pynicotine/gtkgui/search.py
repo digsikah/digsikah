@@ -48,6 +48,7 @@ from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
 from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -111,7 +112,17 @@ def _shows_locked_results():
 
 class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
+    # How much of a long search text fits in its tab: less when there are many
+    TAB_MAX_CHARS = (26, 18, 14)
+
     def __init__(self, window):
+
+        self.sd_tabs_end = None  # "+5" and "+", after the last tab. Only with Digsikah's own layout
+        self.sd_tabs_state = None
+        self.sd_recent_pages = []
+
+        if get_list_view_class() is ColumnTreeView:
+            self.tab_label_class = SearchTabLabel
 
         super().__init__(
             window,
@@ -171,11 +182,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.file_properties = None
 
         if get_list_view_class() is ColumnTreeView:
-            # Searches as chips
+            # Searches as separate tabs, in the row of the field
             add_css_class(self.widget, "sd-search-tabs")
 
-            # "Filters 2" between the field and "Search". Each search has its own filters, so this button speaks for the
-            # open search
+            # "Filters 2", before the quick filters: it only acts on the open search, so it's in the box of its results.
+            # One button for all the searches, which moves to the one that opens
             filters_content = Gtk.Box(spacing=8)
             filters_content.append(Gtk.Image(icon_name="sd-filter-symbolic"))
             self.sd_filters_label = Gtk.Label(label=_("Filters"))
@@ -188,7 +199,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             add_css_class(self.sd_filters_button, "sd-filters-proxy")
             self.sd_filters_button.connect("toggled", self._sd_on_filters_proxy_toggled)
             self.sd_filters_tab = None
-            self.window.search_title.append(self.sd_filters_button)
+            self.sd_filters_button.set_margin_end(2)  # 8 px to the first quick filter, with the 6 of the bar
 
             # The same flyout as Wishes and the bell: 8 px under the button, no arrow
             self.sd_filters_popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM,
@@ -199,7 +210,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_popover.set_parent(self.sd_filters_button)
             self.sd_filters_popover.connect("closed", lambda *_args: self.sd_filters_button.set_active(False))
 
-            # The scope, the field, "Filters" and "Search" share one height, 8 px apart
+            # The scope and the field share one height, 8 px apart
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
 
@@ -230,6 +241,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("quit", self.quit),
             ("remove-search", self.remove_search),
             ("remove-wish", self.remove_wish),
+            ("repeat-search", self.repeat_search),
             ("rename-wish", self.rename_wish),
             ("search-failed", self.search_failed),
             ("server-login", self._sd_send_offline_searches),
@@ -326,18 +338,31 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         add_css_class(add_button, "flat")
         add_css_class(add_button, "sd-search-add")
         add_button.connect("clicked", self.on_new_search_tab)
-        self.pages_button_container.set_visible(True)
-        self.pages_button_container.prepend(add_button)
-        self.pages_button.set_visible(False)
 
-        # "+" right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
-        # its action widget at the far end, so "+" floats over the notebook, after the last tab; the action
-        # widget keeps an empty place of its size, for when the tabs fill the row
-        self.pages_button_container.remove(add_button)
-        add_css_class(add_button, "sd-search-add-floating")
+        # The searches that don't fit, in the menu of "+5", and then "+", right after the last tab, as in Windows
+        # Terminal, Edge and Notepad. The notebook always puts its action widget at the far end, so both float over the
+        # notebook; the action widget keeps an empty place of their size
+        self.pages_button_container.remove(self.pages_button)
+
+        more_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
+        self.sd_more_label = Gtk.Label()
+        self.sd_more_changed_icon = Gtk.Image(icon_name="nplus-tab-changed", visible=False)
+        add_css_class(self.sd_more_changed_icon, "sd-search-more-changed")
+        more_content.append(self.sd_more_label)
+        more_content.append(self.sd_more_changed_icon)
+        more_content.append(Gtk.Image(icon_name="pan-down-symbolic"))
+        self.pages_button.set_child(more_content)
+        self.pages_button.set_tooltip_text(_("More open searches"))
+        self.pages_button.set_visible(False)
+        remove_css_class(self.pages_button, "circular")
+        add_css_class(self.pages_button, "sd-search-more")
+
+        self.sd_tabs_end = Gtk.Box(spacing=4, halign=Gtk.Align.START, valign=Gtk.Align.START, visible=False)
+        self.sd_tabs_end.append(self.pages_button)
+        self.sd_tabs_end.append(add_button)
+        self.sd_add_button = add_button
         self.sd_add_placeholder = Gtk.Box(visible=True, can_target=False)
         self.pages_button_container.prepend(self.sd_add_placeholder)
-        self.sd_add_button = add_button
 
         notebook = self.widget
         notebook_parent = notebook.get_parent()
@@ -345,16 +370,14 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         notebook_parent.insert_child_after(overlay, notebook)
         notebook_parent.remove(notebook)
         overlay.set_child(notebook)
-        add_button.set_halign(Gtk.Align.START)
-        add_button.set_valign(Gtk.Align.START)
-        overlay.add_overlay(add_button)
+        overlay.add_overlay(self.sd_tabs_end)
         self.sd_add_overlay = overlay
-        overlay.add_tick_callback(self._sd_place_add_button)
+        overlay.add_tick_callback(self._sd_place_tabs)
 
         # Your wishes, discreet, at the end of the row (on the start page that row is otherwise empty)
         from pynicotine.gtkgui.sdsearchhome import WishesFlyout  # pylint: disable=import-outside-toplevel
         self.sd_wishes_flyout = WishesFlyout(self)
-        # Its own place at the end of the row: the box of the ˅ with all the tabs hides when there are few
+        # Its own place at the end of the row: the place of "+" hides when there are no searches
         end_box = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER, visible=True)
         end_box.set_margin_end(PAGE_MARGIN - 4)  # as the bar at the start: the header of the tabs already leaves 4 px
         self.widget.set_action_widget(end_box, Gtk.PackType.END)
@@ -367,68 +390,185 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         # Ctrl+T opens a new search, as in a web browser
         Accelerator("<Primary>t", self.window.search_page, self.on_new_search_tab)
 
-    def _sd_place_add_button(self, *_args):
+    def _update_pages_button_visibility(self):
+
+        if self.sd_tabs_end is None:
+            super()._update_pages_button_visibility()
+            return
+
+        # "+" next to the open searches. On the start page there is nothing to add to
+        self.pages_button_container.set_visible(self._sd_has_searches())
+
+    def update_pages_menu_button(self):
+
+        if self.sd_tabs_end is None:
+            super().update_pages_menu_button()
+
+    def on_pages_button_pressed(self, *_args):
+
+        if self.sd_tabs_end is None:
+            super().on_pages_button_pressed()
+            return
+
+        self.popup_menu_pages.clear()
+
+        for page in self.get_tab_pages():
+            if not page.get_visible():
+                # With "*", those with new results
+                text = ("*  " if page in self.unread_pages else "") + self.get_tab_label(page).get_text()
+                self.popup_menu_pages.add_items(("#" + text.replace("_", "__"), self.on_show_page, page))
+
+        self.popup_menu_pages.add_items(
+            ("", None),
+            ("#" + _("Re_open Closed Tab"), self.restore_removed_page),
+            ("#" + _("Close All Tabs…"), self.remove_all_pages)
+        )
+        self.popup_menu_pages.update_model()
+        self.popup_menu_pages.actions[_("Re_open Closed Tab")].set_enabled(bool(self.recently_removed_pages))
+
+    def set_current_page(self, page):
+
+        # GTK doesn't open a hidden page
+        page.set_visible(True)
+        super().set_current_page(page)
+
+    def set_current_page_num(self, page_num):
+
+        page = self.get_nth_page(page_num)
+
+        if page is not None:
+            page.set_visible(True)
+
+        super().set_current_page_num(page_num)
+
+    def _sd_get_tab_widget(self, page):
+        return self.get_tab_label(page).container.get_parent()
+
+    def get_tab_pages(self):
+        """The pages with a tab in the row, in order. The start page has none."""
+
+        has_searches = self._sd_has_searches()
+        pages = [self.get_nth_page(page_num) for page_num in range(self.get_n_pages())]
+        return [page for page in pages if self.get_tab_label(page) is not None
+                and (has_searches or page is not self.sd_new_search_page)]
+
+    def _sd_fit_tabs(self, pages, width):
+        """Long texts get shorter as the row fills up. When that isn't enough, the searches you haven't opened for the
+        longest time go to the menu of "+5". The open one always shows."""
+
+        current_page = self.get_current_page()
+
+        for page in pages:
+            page.set_visible(True)
+
+        for max_chars in self.TAB_MAX_CHARS:
+            for page in pages:
+                self.get_tab_label(page).set_max_chars(max_chars)
+
+            widths = {page: self._sd_get_tab_widget(page).measure(Gtk.Orientation.HORIZONTAL, -1)[1] for page in pages}
+
+            if sum(widths.values()) <= width:
+                self.pages_button.set_visible(False)
+                return
+
+        # The widest it can get
+        self.sd_more_label.set_text(f"+{len(pages)}")
+        self.sd_more_changed_icon.set_visible(True)
+        self.pages_button.set_visible(True)
+        width -= self.pages_button.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + self.sd_tabs_end.get_spacing()
+
+        shown_pages = []
+        by_last_opened = sorted(
+            pages, reverse=True,
+            key=lambda page: (page is current_page,
+                              self.sd_recent_pages.index(page) if page in self.sd_recent_pages else -1))
+
+        for page in by_last_opened:
+            if shown_pages and widths[page] > width:
+                break
+
+            shown_pages.append(page)
+            width -= widths[page]
+
+        hidden_pages = [page for page in pages if page not in shown_pages]
+
+        for page in hidden_pages:
+            # The page and not only its tab, which would leave 1 px in the row
+            page.set_visible(False)
+
+        self.sd_more_label.set_text(f"+{len(hidden_pages)}")
+        self.sd_more_changed_icon.set_visible(any(page in self.unread_pages for page in hidden_pages))
+        self.pages_button.set_visible(bool(hidden_pages))
+
+    def _sd_place_tabs(self, *_args):
 
         overlay = self.sd_add_overlay
         placeholder = self.sd_add_placeholder
-        button = self.sd_add_button
-        # Without the margins that put it in its place, which GTK counts too: with them, the empty place at the end grew
-        # with each tab, until it hid them behind arrows with half of the row free
-        button_width = (button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-                        - button.get_margin_start() - button.get_margin_end())
-        button_height = (button.measure(Gtk.Orientation.VERTICAL, -1)[1]
-                         - button.get_margin_top() - button.get_margin_bottom())
-
-        if placeholder.get_size_request()[0] != button_width:
-            # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
-            # searches grew taller with each frame)
-            set_size_request_unscaled(placeholder, button_width, button_height)
-
+        tabs_end = self.sd_tabs_end
         is_shown = placeholder.get_mapped()
 
-        if button.get_visible() != is_shown:
-            button.set_visible(is_shown)
+        if tabs_end.get_visible() != is_shown:
+            tabs_end.set_visible(is_shown)
 
         if not is_shown:
             return GLib.SOURCE_CONTINUE
 
-        is_ok, place = placeholder.compute_bounds(overlay)
+        is_bar_ok, bar_rect = self.window.search_toolbar.compute_bounds(overlay)
+        is_wishes_ok, wishes_rect = self.sd_wishes_flyout.button.compute_bounds(overlay)
 
-        if not is_ok:
+        if not is_bar_ok or not is_wishes_ok:
             return GLib.SOURCE_CONTINUE
 
-        last_tab_end = 0
-        tab_rect = None
+        scale = get_ui_scale()
+        pages = self.get_tab_pages()
+        row_width = int(wishes_rect.get_x() - bar_rect.get_x() - bar_rect.get_width() - 2 * GAP * scale
+                        - self.sd_add_button.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
+        state = (row_width, self.get_current_page(),
+                 [(page, self.get_tab_label(page).get_text(), page in self.unread_pages) for page in pages])
 
-        for page_num in range(self.get_n_pages()):
-            tab_label = self.get_tab_label(self.get_nth_page(page_num))
-            tab_widget = tab_label.container.get_parent() if tab_label is not None else None
+        if self.sd_tabs_state != state:
+            # Only when something changes, not in each frame
+            self.sd_tabs_state = state
+            self._sd_fit_tabs(pages, row_width)
 
-            if tab_widget is None or not tab_widget.get_mapped():
+        # Without the margins that put it in its place, which GTK counts too: with them, the empty place at the end grew
+        # with each tab
+        width = (tabs_end.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                 - tabs_end.get_margin_start() - tabs_end.get_margin_end())
+        height = (tabs_end.measure(Gtk.Orientation.VERTICAL, -1)[1]
+                  - tabs_end.get_margin_top() - tabs_end.get_margin_bottom())
+
+        if placeholder.get_size_request()[0] != width:
+            # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
+            # searches grew taller with each frame)
+            set_size_request_unscaled(placeholder, width, height)
+
+        last_rect = None
+
+        for page in pages:
+            tab_widget = self._sd_get_tab_widget(page)
+
+            if not tab_widget.get_mapped():
                 continue
 
             is_ok, rect = tab_widget.compute_bounds(overlay)
 
-            if is_ok and rect.get_x() + rect.get_width() > last_tab_end:
-                last_tab_end = rect.get_x() + rect.get_width()
-                tab_rect = rect
+            if is_ok and (last_rect is None or rect.get_x() > last_rect.get_x()):
+                last_rect = rect
 
-        if last_tab_end:
-            # In line with the tabs (they keep 12 px under them)
-            place_y, place_height = tab_rect.get_y(), tab_rect.get_height()
-        else:
-            place_y, place_height = place.get_y(), place.get_height()
+        if last_rect is None:
+            return GLib.SOURCE_CONTINUE
 
-        # After the last tab, 4 px apart; when the tabs fill the row, in the place kept at the end
-        start = int(min(last_tab_end + 4, place.get_x()) if last_tab_end else place.get_x())
-        top = int(place_y + (place_height - button_height) / 2)
+        # 4 px after the last tab and in line with it. Positions on screen: not scaled again for Windows (at 150 % the
+        # "+" fell far from the tabs)
+        start = round(last_rect.get_x() + last_rect.get_width() + 4 * scale)
+        top = max(round(last_rect.get_y() + (last_rect.get_height() - height) / 2), 0)
 
-        # Positions on screen: not scaled again for Windows (at 150 % the "+" fell far from the tabs)
-        if button.get_margin_start() != start:
-            set_margin_unscaled(button, "start", start)
+        if tabs_end.get_margin_start() != start:
+            set_margin_unscaled(tabs_end, "start", start)
 
-        if button.get_margin_top() != max(top, 0):
-            set_margin_unscaled(button, "top", max(top, 0))
+        if tabs_end.get_margin_top() != top:
+            set_margin_unscaled(tabs_end, "top", top)
 
         return GLib.SOURCE_CONTINUE
 
@@ -576,6 +716,14 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         search_bar.set_margin_top(0)
         search_bar.set_margin_bottom(0)
 
+        for tab_page, tab_label in self.tab_labels.items():
+            tab_label.set_current(tab_page is page)
+
+        if page in self.sd_recent_pages:
+            self.sd_recent_pages.remove(page)
+
+        self.sd_recent_pages.append(page)
+
         self.sd_filters_tab = next((tab for tab in self.pages.values() if tab.container is page), None)
         self.sd_update_filters_proxy()
 
@@ -645,7 +793,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         return True
 
     def sd_update_filters_proxy(self):
-        """"Filters 2" next to the field shows the filters of the open search."""
+        """"Filters 2" shows the filters of the open search, in the bar of its results."""
 
         button = getattr(self, "sd_filters_button", None)
 
@@ -653,6 +801,18 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             return
 
         tab = self.sd_filters_tab
+        old_bar = button.get_parent()
+        new_bar = tab.add_wish_button.get_parent() if tab is not None else None
+
+        if old_bar is not new_bar:
+            button.set_active(False)
+
+            if old_bar is not None:
+                old_bar.remove(button)
+
+            if new_bar is not None:
+                new_bar.prepend(button)
+
         button.set_visible(tab is not None)
 
         if tab is None:
@@ -693,12 +853,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         text = page.text if page.mode_label is None else f"({page.mode_label}) {page.text}"
 
-        if page.num_results_matching:
-            # The same figure as "2,500+ results" on the right, with its "+"
-            text = f"{text}  {page.get_count_text()}"
-
-        if tab_label.get_text() != text:
-            tab_label.set_text(text)
+        # The same figure as "2,500+ results" on the right, with its "+"
+        tab_label.set_name_and_count(text, page.get_count_text() if page.num_results_matching else "")
 
     def on_switch_search_page(self, _notebook, page, _page_num):
 
@@ -864,6 +1020,24 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.add_search_history_item(search.term_sanitized)
 
+    def repeat_search(self, token, search, switch_page=True):
+        """The same search as one that is open: its tab again, and whoever hasn't answered yet is added to it."""
+
+        page = self.pages.get(token)
+
+        if page is None:
+            return
+
+        page.wait_for_more_results()
+
+        if switch_page:
+            self.show_search(token)
+
+        if getattr(self, "sd_new_search_page", None) is not None:
+            self.remove_page(self.sd_new_search_page)
+
+        self.add_search_history_item(search.term_sanitized)
+
     def show_search(self, token):
 
         page = self.pages.get(token)
@@ -892,6 +1066,14 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             return
 
         page.clear()
+
+        if page.container in self.sd_recent_pages:
+            self.sd_recent_pages.remove(page.container)
+
+        if page is getattr(self, "sd_filters_tab", None):
+            # The button of the filters outlives the search it's in
+            self.sd_filters_tab = None
+            self.sd_update_filters_proxy()
 
         if page.show_page:
             self.remove_page(page.container, page_args=(page.text, page.mode, page.room_name, page.searched_users))
@@ -970,7 +1152,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             page = self.create_page(msg.token, search_term, mode, mode_label, show_page=False)
 
         # No more things to add because we've reached the result limit
-        if page.num_results_found >= config.sections["searches"]["max_displayed_results"]:
+        if page.num_results_found >= page.max_results:
             core.search.remove_allowed_token(msg.token)
             page.update_result_counter()
             return
@@ -1170,6 +1352,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # One row per user and folder
         self.sd_albums = list_view_class is ColumnTreeView
+        self.sd_num_result_rounds = 1
 
         self.tree_view = list_view_class(
             self.window, parent=self.tree_container, name="file_search",
@@ -1335,7 +1518,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.add_wish_button.get_parent().insert_child_after(
                 summary_box, self.results_button.get_parent())
 
-            # "Filters" lives next to the search field
+            # "Filters" is one button for all the searches, in Searches
             self.filters_button.set_visible(False)
 
             # A thin line between "214 results · 38 users" and the next button
@@ -2500,7 +2683,7 @@ class Search:  # pylint: disable=too-many-public-methods
         end_row_id = self.row_id = self.row_id + (len(result_list) * 3) + 1
 
         for file_data in reversed(result_list):
-            if self.num_results_found >= config.sections["searches"]["max_displayed_results"]:
+            if self.num_results_found >= self.max_results:
                 break
 
             file_path = file_data.path
@@ -3044,9 +3227,12 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_state = StateView("sd-search-symbolic")
         self.sd_state.widget.set_visible(False)
         self.tree_container.get_parent().append(self.sd_state.widget)
+        self._start_quiet_timer()
+        self._update_state_view()
+
+    def _start_quiet_timer(self):
         self.sd_quiet = False
         self.sd_quiet_timer_id = GLib.timeout_add_seconds(self.QUIET_SECONDS, self._on_search_quiet)
-        self._update_state_view()
 
     def _on_search_quiet(self):
         self.sd_quiet_timer_id = None
@@ -3703,7 +3889,7 @@ class Search:  # pylint: disable=too-many-public-methods
         )
 
         if SOULDIGGER_THEME_ENABLED:
-            # The button next to the field does the job; this one only keeps the state
+            # The button of Searches does the job; this one only keeps the state
             self.filters_button.set_visible(False)
             self.searches.sd_update_filters_proxy()
 
@@ -3976,6 +4162,26 @@ class Search:  # pylint: disable=too-many-public-methods
             self.select_result(iterator)
 
     @property
+    def max_results(self):
+        """The maximum of the preferences, once more for each time a full search was repeated."""
+        return config.sections["searches"]["max_displayed_results"] * self.sd_num_result_rounds
+
+    def wait_for_more_results(self):
+        """The search goes out again. What it already has stays, and whoever hasn't answered yet is added."""
+
+        self.info_bar.set_visible(False)
+
+        if self.num_results_found >= self.max_results:
+            # Full: without more room, nothing new would come in
+            self.sd_num_result_rounds += 1
+
+        if self.sd_quiet_timer_id is not None:
+            GLib.source_remove(self.sd_quiet_timer_id)
+
+        self._start_quiet_timer()
+        self.update_result_counter()
+
+    @property
     def num_results_matching(self):
         """The results that pass the filters: those in the list, and the late ones that wait for "Show new results"."""
         return self.num_results_visible + len(self.sd_held_rows)
@@ -3984,13 +4190,13 @@ class Search:  # pylint: disable=too-many-public-methods
         """"2,500+": the results that pass the filters, with "+" if there are more (filtered out, or past the
         maximum)."""
 
-        max_limit = config.sections["searches"]["max_displayed_results"]
+        max_limit = self.max_results
         is_more = self.num_results_found >= max_limit or self.num_results_found > self.num_results_matching
         return humanize(self.num_results_matching) + ("+" if is_more else "")
 
     def update_result_counter(self):
 
-        max_limit = config.sections["searches"]["max_displayed_results"]
+        max_limit = self.max_results
         max_limited = (self.num_results_found >= max_limit)
 
         if max_limited or self.num_results_found > self.num_results_matching:
@@ -4510,7 +4716,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.window.search_entry.grab_focus_without_selecting()
 
     def on_search_again(self, *_args):
-        self.info_bar.set_visible(False)
+        self.wait_for_more_results()
         core.search.send_search_request(self.token)
 
     def on_refilter(self, *_args):

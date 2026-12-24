@@ -1006,16 +1006,9 @@ class MainWindow(Window):
         current_page_num = notebook.get_current_page_num()
 
         if self.sd_chrome is not None:
-            # Only the tabs you can see (the searches, not Wishes or Discover), and from the last one back to the first,
-            # as in a web browser
-            shown_pages = []
-
-            for page_num in range(num_pages):
-                tab_label = notebook.get_tab_label(notebook.get_nth_page(page_num))
-                tab_widget = tab_label.container.get_parent() if tab_label is not None else None
-
-                if tab_widget is not None and tab_widget.get_visible():
-                    shown_pages.append(page_num)
+            # Only what has a tab (not the start page of Search), and from the last one back to the first, as in a web
+            # browser
+            shown_pages = [notebook.page_num(page) for page in notebook.get_tab_pages()]
 
             if not shown_pages:
                 return False
