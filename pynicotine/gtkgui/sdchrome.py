@@ -30,6 +30,7 @@ from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -203,7 +204,9 @@ class SouldiggerChrome:
         self.offline_button = Gtk.Button(label=_("Connect"), valign=Gtk.Align.CENTER)
         self.offline_button.connect("clicked", self.on_offline_connect)
 
-        for widget in (self.offline_icon, self.offline_spinner, readable_text(self.offline_label), self.offline_button):
+        tie_label_words(self.offline_label)
+
+        for widget in (self.offline_icon, self.offline_spinner, self.offline_label, self.offline_button):
             banner.append(widget)
 
         notebook = self.window.notebook.widget

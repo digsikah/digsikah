@@ -1975,7 +1975,7 @@ class MyShares:
             chips.append(button)
 
         text_box.append(title)
-        text_box.append(readable_text(self.health_text))
+        text_box.append(tie_label_words(self.health_text))
         text_box.append(chips)
 
         close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.START,
