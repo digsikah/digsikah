@@ -20934,3 +20934,7 @@ msgstr "Acceso a los archivos con candado…"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Back to the chat"
 msgstr "Volver al chat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Varios artistas"

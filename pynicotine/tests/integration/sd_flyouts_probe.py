@@ -29,7 +29,9 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
-               "submenu": {}, "groups": [], "person_menu": []}
+               "submenu": {}, "groups": [], "person_menu": [], "unreadable": [], "texts": 0, "sizes": {},
+               "country_widths": []}
+    is_dark = True
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -60,6 +62,46 @@ def main():
             yield from find_widgets(child, css_name)
             child = child.get_next_sibling()
 
+    def get_luminance(red, green, blue):
+        return sum(weight * (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
+                   for weight, value in ((0.2126, red), (0.7152, green), (0.0722, blue)))
+
+    def check_texts(place, popover):
+        """Every text of an open flyout or menu against its background: 4.5:1, as in WCAG. Those on a colour of their
+        own (a badge, a button with the accent) and the disabled ones don't count."""
+
+        base = (44 if is_dark else 249) / 255  # --sd-fly
+        behind = get_luminance(base, base, base)
+        sizes = set()
+
+        for label in find_widgets(popover, "label"):
+            if not label.get_mapped() or not label.get_label() or not label.is_sensitive():
+                continue
+
+            widget, on_colour = label, False
+
+            while widget is not popover:
+                on_colour = on_colour or any(
+                    widget.has_css_class(name) for name in ("sd-badge", "suggested-action", "sd-avatar"))
+                widget = widget.get_parent()
+
+            if on_colour:
+                continue
+
+            colour = label.get_color()
+            red, green, blue = (value * colour.alpha + base * (1 - colour.alpha)
+                                for value in (colour.red, colour.green, colour.blue))
+            text = get_luminance(red, green, blue)
+            contrast = (max(text, behind) + 0.05) / (min(text, behind) + 0.05)
+            results["texts"] += 1
+            sizes.add(round(label.get_pango_context().get_font_description().get_size() / 1024))
+
+            if contrast < 4.45:  # Links with the default accent are at 4.48
+                results["unreadable"].append([place, "dark" if is_dark else "light", label.get_label(),
+                                              round(contrast, 1)])
+
+        return sizes
+
     def get_screen_rect(widget):
         """Left, top, right and bottom of a widget on the screen, whatever window it's in."""
 
@@ -88,12 +130,15 @@ def main():
 
     def steps(window):
 
+        nonlocal is_dark
+
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
 
         from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.theme import set_dark_mode  # pylint: disable=import-outside-toplevel
 
         searches = window.search
         entry = window.search_entry
@@ -170,9 +215,38 @@ def main():
                     button.set_active(True)
                     yield
                     opened.append(popover.get_visible())
+                    results["sizes"][name] = sorted(check_texts(name, popover))
                     results["gaps"][name] = popover.get_offset()[1]
                     button.set_active(False)
                     yield
+
+        # The list of countries, as wide as its field and readable too, in both modes
+        picker = first.sd_country_picker
+        picker.get_counts = lambda: {"US": 32, "ES": 13}
+        picker.set_codes(["ES"])
+
+        # Without the fade between the colours of both modes: with the computer busy, it was measured halfway
+        settings = Gtk.Settings.get_default()
+        animations = settings.props.gtk_enable_animations
+        settings.props.gtk_enable_animations = False
+
+        for is_dark in (False, True):
+            set_dark_mode(is_dark)
+            searches.sd_filters_button.set_active(True)
+            yield
+            check_texts("filters", searches.sd_filters_popover)
+            picker.button.popup()
+            yield
+            yield
+            results["sizes"]["countries"] = sorted(check_texts("countries", picker.popover))
+            results["country_widths"] = [picker.button.get_width(), picker.popover.get_first_child().get_width()]
+            picker.button.popdown()
+            yield
+            searches.sd_filters_button.set_active(False)
+            yield
+
+        settings.props.gtk_enable_animations = animations
+        picker.set_codes([])
 
         # A filter picked in plain words, and one written by hand
         choices = first.sd_filter_choices
@@ -256,6 +330,10 @@ def main():
                 for _time in range(TIMES):
                     button.popup()
                     yield
+
+                    if button.get_popover() is not None and button.get_popover().get_mapped():
+                        check_texts(button.get_tooltip_text() or "menu", button.get_popover())
+
                     button.popdown()
                     yield
 

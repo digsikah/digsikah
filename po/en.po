@@ -16378,3 +16378,7 @@ msgstr ""
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Back to the chat"
 msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Various artists"

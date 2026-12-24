@@ -20611,3 +20611,7 @@ msgstr "Accés als fitxers amb candau…"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Back to the chat"
 msgstr "Torna al xat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Diversos artistes"

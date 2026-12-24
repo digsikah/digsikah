@@ -60,6 +60,9 @@ DAY = 24 * 60 * 60
 PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
+# In every list of Statistics, before and after "Show more". "Others", "No genre tag" and "Unknown country" are extra
+STATS_ROWS = 5
+STATS_MORE_ROWS = 10
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 
 
@@ -390,15 +393,12 @@ def show_not_shared(application):
     ).present()
 
 
-def _bar(fraction, css_class=None):
+def _bar(fraction):
     """A thin rounded bar (3 px), filled up to a fraction."""
 
     level = Gtk.LevelBar(min_value=0, max_value=1, value=max(0.0, min(1.0, fraction)), valign=Gtk.Align.CENTER,
                          hexpand=True)
     add_css_class(level, "sd-profile-bar")
-
-    if css_class:
-        add_css_class(level, css_class)
 
     for offset_name in ("low", "high", "full"):
         level.remove_offset_value(offset_name)
@@ -772,21 +772,12 @@ class HistoryData:
         self.num_albums = len({_folder_of(row["virtual_path"]) for row in done if _folder_of(row["virtual_path"])})
 
         people = defaultdict(lambda: [0, 0])
-        self.not_sharing = set()
-        self.num_refused_by_user = Counter()
 
-        for row in rows:
-            if row["result"] in DONE_RESULTS:
-                people[row["username"]][0] += 1
-                people[row["username"]][1] += row["size"] or 0
+        for row in done:
+            people[row["username"]][0] += 1
+            people[row["username"]][1] += row["size"] or 0
 
-            elif row["reason"] == "no_share":
-                people[row["username"]][0] += 0
-                self.not_sharing.add(row["username"])
-                self.num_refused_by_user[row["username"]] += 1
-
-        self.top_people = sorted(
-            people.items(), key=lambda item: (-item[1][0], -self.num_refused_by_user[item[0]], item[0]))[:8]
+        self.top_people = sorted(people.items(), key=lambda item: (-item[1][0], item[0]))[:STATS_MORE_ROWS]
 
         # Formats and hours from the paths and times. Artists, albums and genres come from the tags of the
         # files (OwnProfileView.tags): a folder name is never taken as an artist ("Playlists", "music")
@@ -816,9 +807,8 @@ class HistoryData:
             else:
                 self.num_unknown_country_files += num_user_files
 
-        self.countries = countries.most_common(5)
+        self.countries = countries
         self.num_country_files = sum(countries.values()) + self.num_unknown_country_files
-        self.num_other_country_files = sum(countries.values()) - sum(count for _code, count in self.countries)
 
     @staticmethod
     def _get_format(row):
@@ -856,6 +846,7 @@ class OwnProfileView:
         self.history_filter = ""
         self.crumb_box = None
         self._history_rows = []
+        self.stats_expanded = set()  # the lists of Statistics opened with "Show more"
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self._setting_toggle = False
         self.opened_from_person = False
@@ -2265,48 +2256,33 @@ class OwnProfileView:
             card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
-        maximum = max(numbers[0] for _username, numbers in data.top_people) or 1
+        maximum = max(numbers[0] for _username, numbers in data.top_people)
 
-        for index, (username, (num_files, num_bytes)) in enumerate(data.top_people, start=1):
-            line = Gtk.Box(spacing=12)
-            add_css_class(line, "sd-stat-line")
-            position = new_label(str(index), css_classes=("sd-t2",))
-            position.set_width_chars(2)
-            line.append(position)
+        def get_rows(num_rows):
+            for index, (username, (num_files, num_bytes)) in enumerate(data.top_people[:num_rows], start=1):
+                line = Gtk.Box(spacing=12)
+                add_css_class(line, "sd-stat-line")
+                position = new_label(str(index), css_classes=("sd-t2",))
+                position.set_width_chars(2)
+                line.append(position)
 
-            name_label = new_label(username)
-            # The ⊘ and not a red name: red already means something else in this box
-            name_box, ban_mark = name_with_banned_mark(name_label)
-            ban_mark.sd_username = username
-            update_banned_mark(ban_mark, username)
-            name_box.set_size_request(120, -1)  # name and ⊘ together, so the bars stay lined up
-            line.append(name_box)
-            self._ban_signs.append(ban_mark)
+                name_label = new_label(username)
+                name_box, ban_mark = name_with_banned_mark(name_label)
+                ban_mark.sd_username = username
+                update_banned_mark(ban_mark, username)
+                name_box.set_size_request(120, -1)  # name and ⊘ together, so the bars stay lined up
+                line.append(name_box)
+                self._ban_signs.append(ban_mark)
 
-            is_leech = is_up and username in data.not_sharing
-            level = _bar(num_files / maximum, "sd-profile-bar-red" if is_leech else None)
-            line.append(level)
-
-            if is_leech and not num_files:
-                num_refused = data.num_refused_by_user[username]
-                level.set_value(min(1.0, num_refused / maximum))
-                text = ngettext("%(num)s denied", "%(num)s denied", num_refused) % {"num": humanize(num_refused)}
-            else:
+                line.append(_bar(num_files / maximum))
                 files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                 text = f"{files_text} · {human_size(num_bytes)}"
+                line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
+                yield self._clickable(
+                    line, lambda widget, pos_x, pos_y, username=username: popup_person_menu(
+                        self.users_view.window.application, widget, username, pos_x, pos_y))
 
-            line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
-            card.append(self._clickable(
-                line, lambda widget, pos_x, pos_y, username=username: popup_person_menu(
-                    self.users_view.window.application, widget, username, pos_x, pos_y)))
-
-        if is_up and data.not_sharing:
-            note = new_label(_("In red, people who were denied a file because they don't share."),
-                             css_classes=("sd-t2", "sd-small"), wrap=True)
-            note.set_max_width_chars(40)  # A wrapping text asks for its whole width: the card grew to 450 px
-            note.set_margin_top(4)
-            card.append(note)
-
+        card.append(self._stat_rows("people", len(data.top_people), get_rows))
         return card
 
     def _build_history_list(self, data, is_up):
@@ -2594,12 +2570,16 @@ class OwnProfileView:
             card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
-        top = artists.most_common(6)
+        def get_artist_rows(num_rows):
 
-        for artist, count in top:
-            line = self._stat_line(artist, count / top[0][1],
-                                   ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)})
-            card.append(self._clickable_with_menu(line, self._item_menu(artist)))
+            top = artists.most_common(num_rows)
+
+            for artist, count in top:
+                line = self._stat_line(artist, count / top[0][1],
+                                       ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)})
+                yield self._clickable_with_menu(line, self._item_menu(artist))
+
+        card.append(self._stat_rows("artists", len(artists), get_artist_rows))
 
         num_without_artist = len(songs) - sum(artists.values())
 
@@ -2613,14 +2593,11 @@ class OwnProfileView:
             note.set_margin_top(4)
             card.append(note)
 
-        albums = count_albums(songs, self.tags, by_people=is_up)[:3]
+        albums = count_albums(songs, self.tags, by_people=is_up)
 
-        if albums:
-            title = new_label(_("Top albums"), css_classes=("sd-box-title",))
-            title.set_margin_top(12)
-            card.append(title)
+        def get_album_rows(num_rows):
 
-            for album in albums:
+            for album in albums[:num_rows]:
                 # Uploads: how many people took it. Downloads: how many of its files you have
                 if is_up:
                     num_users = len(album.usernames)
@@ -2630,11 +2607,24 @@ class OwnProfileView:
                         "num": humanize(album.num_files)}
 
                 line = Gtk.Box(spacing=12)
-                line.append(new_label(album.title, hexpand=True))
+                name_box = Gtk.Box(spacing=8, hexpand=True)
+                name_box.append(new_label(album.title))
+                artist = _("Various artists") if album.is_compilation else album.artist
+
+                if artist:
+                    name_box.append(new_label(artist, css_classes=("sd-t2",)))
+
+                line.append(name_box)
                 line.append(new_label(f"{text} · {human_size(album.num_bytes)}", css_classes=("sd-t2",),
                                       ellipsize=False))
                 term = f"{album.artist} {album.title}".strip()
-                card.append(self._clickable_with_menu(line, self._item_menu(term, users=album.usernames, is_up=is_up)))
+                yield self._clickable_with_menu(line, self._item_menu(term, users=album.usernames, is_up=is_up))
+
+        if albums:
+            title = new_label(_("Top albums"), css_classes=("sd-box-title",))
+            title.set_margin_top(12)
+            card.append(title)
+            card.append(self._stat_rows("albums", len(albums), get_album_rows))
 
         return card
 
@@ -2707,20 +2697,26 @@ class OwnProfileView:
         # The name of the country with its flag, as in the profiles, not its two letters; the files of people whose
         # country we don't know get a line of their own, so the percentages add up to every file
         country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
-        lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
-                 for country_code, count in data.countries]
 
-        if data.num_other_country_files:
-            lines.append((_("Others"), data.num_other_country_files))
+        def get_rows(num_rows):
 
-        if data.num_unknown_country_files:
-            lines.append((_("Unknown country"), data.num_unknown_country_files))
+            top = data.countries.most_common(num_rows)
+            lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
+                     for country_code, count in top]
+            others = sum(data.countries.values()) - sum(count for _country_code, count in top)
 
-        maximum = max(count for _name, count in lines)
+            if others:
+                lines.append((_("Others"), others))
 
-        for name, count in lines:
-            card.append(self._stat_line(name, count / maximum, format_percent(count, data.num_country_files)))
+            if data.num_unknown_country_files:
+                lines.append((_("Unknown country"), data.num_unknown_country_files))
 
+            maximum = max(count for _name, count in lines)
+
+            for name, count in lines:
+                yield self._stat_line(name, count / maximum, format_percent(count, data.num_country_files))
+
+        card.append(self._stat_rows("countries", len(data.countries), get_rows))
         return card
 
     def _build_hours_card(self, data, is_up):
@@ -2732,7 +2728,8 @@ class OwnProfileView:
             card.append(new_label(_("Busiest hour: %s") % f"{favourite_hour}–{(favourite_hour + 1) % 24} h",
                                   css_classes=("sd-t2",)))
 
-        card.append(self._build_hours(data, height=72))
+        # As tall as it takes for both columns to end at about the same height
+        card.append(self._build_hours(data, height=192))
         return card
 
     # Statistics menu #
@@ -2875,6 +2872,36 @@ class OwnProfileView:
         except OSError as error:
             log.add(_("Cannot write %(path)s: %(error)s"), {"path": file_path, "error": error})
 
+    def _stat_rows(self, list_id, num_found, get_rows):
+        """The rows of a list of Statistics: the first ones, and the others with "Show more", as in a long text.
+        get_rows(num_rows) gives the widgets."""
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(rows_box, "sd-stat-rows")
+        box.append(rows_box)
+        button = Gtk.Button(halign=Gtk.Align.START, visible=num_found > STATS_ROWS)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-link")
+        box.append(button)
+
+        def fill():
+            is_expanded = list_id in self.stats_expanded
+            clear_box(rows_box)
+
+            for row in get_rows(STATS_MORE_ROWS if is_expanded else STATS_ROWS):
+                rows_box.append(row)
+
+            button.set_label(_("Show less") if is_expanded else _("Show more"))
+
+        def on_clicked(*_args):
+            self.stats_expanded ^= {list_id}
+            fill()
+
+        button.connect("clicked", on_clicked)
+        fill()
+        return box
+
     @staticmethod
     def _stat_line(name, fraction, value_text):
 
@@ -2907,29 +2934,26 @@ class OwnProfileView:
 
         genres, total = genres
         untagged = total - sum(genres.values())
-        top = genres.most_common(7)
-        others = sum(genres.values()) - sum(count for _genre, count in top)
 
-        if others:
-            top.append((_("Others"), others))
+        def get_rows(num_rows):
 
-        if untagged:
-            # As one more row, so the percentages add up to 100
-            top.append((_("No genre tag"), untagged))
+            top = genres.most_common(num_rows)
+            others = sum(genres.values()) - sum(count for _genre, count in top)
+            # As more rows, so the percentages add up to 100
+            rest = [(name, count) for name, count in ((_("Others"), others), (_("No genre tag"), untagged)) if count]
+            maximum = max(count for _genre, count in top + rest)
 
-        maximum = max((count for _genre, count in top), default=1)
+            for genre, count in top:
+                # A genre: search for it, or find people who like it in Discover
+                menu = self._item_menu(genre)
+                self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
+                yield self._clickable_with_menu(
+                    self._stat_line(genre, count / maximum, format_percent(count, total)), menu)
 
-        for genre, count in top:
-            line = self._stat_line(genre, count / maximum, format_percent(count, total))
+            for name, count in rest:
+                yield self._stat_line(name, count / maximum, format_percent(count, total))
 
-            if genre in (_("Others"), _("No genre tag")):
-                card.append(line)
-                continue
-
-            # A genre: search for it, or find people who like it in Discover
-            menu = self._item_menu(genre)
-            self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
-            card.append(self._clickable_with_menu(line, menu))
+        card.append(self._stat_rows("genres", len(genres), get_rows))
 
         note = new_label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
         note.set_margin_top(4)

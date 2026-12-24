@@ -20,6 +20,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import animations_enabled
@@ -173,8 +174,8 @@ class ActivityBell:
 
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4)
         scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True, min_content_height=280,
-                                      max_content_height=520)
+                                      propagate_natural_height=True, min_content_height=round(280 * get_ui_scale()),
+                                      max_content_height=round(520 * get_ui_scale()))
         box.append(scrolled)
         self.popover.set_child(box)
 

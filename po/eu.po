@@ -19022,3 +19022,7 @@ msgstr "Giltzarrapoarekin dauden fitxategietarako sarbidea…"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Back to the chat"
 msgstr "Itzuli txatera"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Hainbat artista"

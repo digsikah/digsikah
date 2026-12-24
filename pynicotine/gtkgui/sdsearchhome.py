@@ -15,6 +15,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -386,7 +387,8 @@ class WishesFlyout:
 
         # The footer stays under the list, not at its end: with a long list it was cut in half at the bottom edge
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True, max_content_height=self.MAX_HEIGHT)
+                                      propagate_natural_height=True,
+                                      max_content_height=round(self.MAX_HEIGHT * get_ui_scale()))
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         outer.append(scrolled)
         outer.append(self.turns_label)

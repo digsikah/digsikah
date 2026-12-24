@@ -21971,3 +21971,7 @@ msgstr "Zugriff auf verschlossene Dateien…"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Back to the chat"
 msgstr "Zurück zum Chat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Verschiedene Künstler"
