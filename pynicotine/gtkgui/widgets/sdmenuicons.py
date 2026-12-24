@@ -25,7 +25,7 @@ MENU_ICONS_BY_ID = {
 MENU_ICONS = {
     # Open
     "_Open File": "sd-open-external-symbolic",
-    "Play": "sd-headphones-symbolic",
+    "Play": "sd-resume-symbolic",  # ▷, as in the player
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
 

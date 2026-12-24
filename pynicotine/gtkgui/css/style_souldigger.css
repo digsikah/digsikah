@@ -558,7 +558,7 @@ popover.menu modelbutton.sd-mi-fl-people-search { background-image: -gtk-iconthe
 popover.menu modelbutton.sd-mi-folder-arrow-down { background-image: -gtk-icontheme("sd-folder-arrow-down-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-up { background-image: -gtk-icontheme("sd-folder-arrow-up-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }
-popover.menu modelbutton.sd-mi-headphones { background-image: -gtk-icontheme("sd-headphones-symbolic"); }
+popover.menu modelbutton.sd-mi-resume { background-image: -gtk-icontheme("sd-resume-symbolic"); }
 popover.menu modelbutton.sd-mi-info { background-image: -gtk-icontheme("sd-info-symbolic"); }
 popover.menu modelbutton.sd-mi-link { background-image: -gtk-icontheme("sd-link-symbolic"); }
 popover.menu modelbutton.sd-mi-open-external { background-image: -gtk-icontheme("sd-open-external-symbolic"); }
