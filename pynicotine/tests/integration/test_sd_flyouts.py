@@ -101,6 +101,13 @@ class FlyoutsTest(TestCase):
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
 
+    def test_filter_count_is_what_you_see_on(self):
+        """"Only music" and "FLAC" said "Filters 3": the FLAC chip counted as lossless and as its format."""
+
+        self.assertEqual(self.results["filter_counts"], {
+            "music": ["1", 1, 1], "lossless": ["2", 2, 2], "flac": ["2", 2, 2], "flac 24": ["2", 2, 2],
+            "mp3 320": ["2", 2, 2], "all": ["4", 4, 4], "two fields": ["2", 2, 0], "none": ["0", 0, 0]})
+
     def test_person_menu_on_a_label_fits(self):
 
         self.assertEqual(len(self.results["person_menu"]), 2)
