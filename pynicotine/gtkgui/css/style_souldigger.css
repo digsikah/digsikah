@@ -215,6 +215,9 @@ button label:disabled, modelbutton label:disabled { color: inherit; }
 row.activatable:active, row.activatable:selected:active { box-shadow: none; }
 row.activatable:hover, row.activatable.has-open-popup { background-color: var(--sd-hover); }
 expander, expander-widget > box > title:hover > expander, treeexpander expander { color: inherit; }
+expander-widget > box > title { min-height: 24px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: 4px; }
+expander-widget > box > title:hover { background-color: var(--sd-hover); }
+expander-widget > box > title:active { background-color: var(--sd-press); }
 popover.menu modelbutton:selected { color: var(--sd-t0); background-color: var(--sd-hover); }
 /* Selected text: the accent while the field has the keyboard, grey when it's left (TextControlSelectionHighlightColor) */
 selection { color: var(--sd-t0); background-color: var(--sd-tile-hover); }
@@ -399,7 +402,7 @@ button.sd-link, button.link {
     background: transparent;
     box-shadow: none;
 }
-button.sd-link:hover    { background-color: var(--sd-hover); text-decoration: underline; }
+button.sd-link:hover    { background-color: var(--sd-hover); }
 button.sd-link:active   { color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 button.sd-link:disabled { color: var(--sd-td); }
 
@@ -669,6 +672,9 @@ columnview > header > button:not(:first-child) {
 columnview > header > button.sd-no-line { background-image: none; }
 columnview > header > button:hover { background-color: var(--sd-hover); }
 columnview > header > button:hover label { color: var(--sd-t0); }
+/* Lists that can't be sorted: a click on their titles does nothing, so they don't light up */
+columnview.sd-unsorted > header > button:hover { background-color: transparent; }
+columnview.sd-unsorted > header > button:hover label { color: inherit; }
 /* On the line between two titles only the ↔ cursor says something: the title doesn't light up as a button would, as in
    Windows lists */
 columnview > header.sd-on-resize-line > button:hover { background-color: transparent; }
@@ -911,6 +917,8 @@ entry > text > placeholder, spinbutton > text > placeholder,
 .dim-label, .dimmed { color: var(--sd-t2); opacity: 1; }
 entry > image { color: var(--sd-t2); }
 entry > image:hover, entry > image:active { color: var(--sd-t0); }
+/* The icon at the start only says what the field is for, and a click on it does nothing: it doesn't light up */
+entry > image.left:hover, entry > image.left:active { color: var(--sd-t2); }
 
 /* Number field, like WinUI's NumberBox with its buttons inside: ˄ and ˅ (as_number_field in theme.py puts them in that
    order), quiet until the pointer is on them. GTK draws a heavy − and + in two boxes of their own */
@@ -1787,7 +1795,6 @@ button.sd-chat-new-room {
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }
 button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
-button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underline; }
 .sd-chat-header-info { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 /* Name and status of a conversation, two lines in the 48 px header: with the line height of Segoe UI on Windows they
    filled it and the name touched the top. Lines at 90 % of the font's own (GTK multiplies the font's line height, not
@@ -3241,9 +3248,11 @@ button.sd-dash-cell, menubutton.sd-dash-cell > button, .sd-main menubutton.sd-da
     box-shadow: none;
     font-weight: normal;
 }
-button.sd-dash-cell:hover, .sd-dash-cell-over:hover > button.sd-dash-cell, menubutton.sd-dash-cell > button:hover { background-color: var(--sd-hover); }
+button.sd-dash-cell:hover, .sd-dash-cell-over:hover > button.sd-dash-cell, menubutton.sd-dash-cell > button:hover,
+.sd-main menubutton.sd-dash-cell.popup > button:hover { background-color: var(--sd-hover); }
 button.sd-dash-cell:active, .sd-dash-cell-over:active > button.sd-dash-cell, menubutton.sd-dash-cell > button:active,
-menubutton.sd-dash-cell > button:checked { background-color: var(--sd-press); }
+menubutton.sd-dash-cell > button:checked, .sd-main menubutton.sd-dash-cell.popup > button:active,
+.sd-main menubutton.sd-dash-cell.popup > button:checked { background-color: var(--sd-press); }
 button.sd-dash-cell:focus-visible, menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* The lines go between the numbers: the card already has its border */
 grid > .sd-dash-cell-after:not(.sd-card) { border-left: 1px solid var(--sd-l1); }
@@ -3263,7 +3272,9 @@ box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
 /* Your collection: its latest albums, and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; border-top: 1px solid var(--sd-l1); }
 button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }
-button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); }
+/* Only the cover answers, as in the covers of Statistics */
+button.sd-dash-album:hover, button.sd-dash-album:active { background: none; }
+button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
 .sd-dash-formats { min-height: 40px; padding: 0 16px; }
 .sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
@@ -3719,7 +3730,7 @@ listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none
 listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
 .sd-stats-cover image { -gtk-icon-size: 32px; }
-listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); }
+listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
 .sd-stats-album.sd-on > .sd-stats-cover { outline: 2px solid var(--sd-accent); outline-offset: 0; }
 
