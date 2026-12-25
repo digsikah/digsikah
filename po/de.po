@@ -20262,16 +20262,11 @@ msgstr "Album oder Song"
 msgid "Only if it's unlocked"
 msgstr "Nur wenn es nicht verschlossen ist"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr "Wer es verschlossen hat, zählt nicht: Wir suchen weiter, bis es jemand ohne Schloss hat"
-
 msgid "Download it when it shows up"
 msgstr "Automatisch herunterladen, sobald es auftaucht"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr ""
-"Wir suchen es selbst, abwechselnd mit deinen anderen Wünschen (gerade etwa "
-"alle %s). Wir sagen dir Bescheid, wenn jemand sie so hat, wie du sie willst."
+msgid "We search for it about every %s and let you know."
+msgstr "Wir suchen etwa alle %s danach und sagen dir Bescheid."
 
 msgid "Save wish"
 msgstr "Wunsch speichern"

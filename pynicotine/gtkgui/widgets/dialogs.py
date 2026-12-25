@@ -350,7 +350,7 @@ def _sd_title_row(title_label):
     return title_row, close_button
 
 
-def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True):
+def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True, icon_name=None):
     """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
     footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
     last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. Three buttons with a
@@ -358,6 +358,9 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     creating the Dialog, call sd_content_dialog_finish().
 
     The body gets the same margins in every dialog: 24 at the sides and 12 under the title (4 are of the title).
+
+    icon_name is only for a dialog that opens on its own and stands for one thing of the program, such as the star of a
+    wish: beside the title, as big as its letters. The rest have none.
 
     A dialog that only shows something, with nothing to decide, has no buttons: a × beside the title closes it
     (content.sd_close_button, its default_button) and there is no footer."""
@@ -407,7 +410,17 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     footer.append(action_area)
 
-    content.append(title_label)
+    if icon_name:
+        title_label.set_margin_start(0)
+        icon = Gtk.Image(icon_name=icon_name, pixel_size=20, margin_start=24)
+        add_css_class(icon, "sd-accent")
+        title_row = Gtk.Box(spacing=8)
+        title_row.append(icon)
+        title_row.append(title_label)
+        content.append(title_row)
+    else:
+        content.append(title_label)
+
     content.append(scrolled)
     content.append(footer)
     return content

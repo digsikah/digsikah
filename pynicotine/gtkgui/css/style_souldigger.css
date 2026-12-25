@@ -1015,6 +1015,8 @@ window.dialog.csd, window.messagedialog.csd, .sd-dialog {
 /* Confirmation dialogs like the Windows 11 ContentDialog: 20 px title on the left, text on the left, buttons in the
    band below, the main one in the accent */
 window.sd-content-dialog { min-width: 400px; }
+/* A form of a few short fields, down to the narrowest dialog of WinUI */
+window.sd-content-dialog.sd-dialog-narrow { min-width: 320px; }
 window.sd-content-dialog .dialog-vbox { padding-top: 8px; border-spacing: 0; }
 /* The strip to move it is the margin of 24 above the title: without this, it takes the height of a title bar */
 window.sd-content-dialog > windowhandle.sd-dialog-strip { min-height: 0; padding: 0; margin: 0; }

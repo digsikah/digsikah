@@ -86,20 +86,20 @@ class WishDialog(Dialog):
         self.quality.set_selected(QUALITIES.index(min_quality) if min_quality in QUALITIES else 0)
         self._add_field(box, _("Minimum quality"), self.quality)
 
-        self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), active=unlocked_only,
-                                              tooltip_text=_("Someone who has it locked doesn't count: we keep "
-                                                             "searching until someone has it without a lock"))
-        box.append(self.unlocked_check)
+        options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), active=unlocked_only)
+        options.append(self.unlocked_check)
         # As the bar of the wish
         self.auto_check = Gtk.CheckButton(label=_("Download automatically"), active=auto_download)
-        box.append(self.auto_check)
+        options.append(self.auto_check)
+        box.append(options)
 
         explanation = Gtk.Label(
-            label=_("We search for it on our own, taking turns with your other wishes (now about every %s). "
-                    "We'll tell you when someone has it as you asked.")
+            label=_("We search for it about every %s and let you know.")
             % human_duration_approx(get_turn_interval(get_num_active_wishes() + (0 if edit_query else 1))),
-            xalign=0, wrap=True, max_width_chars=56)
+            xalign=0, wrap=True, max_width_chars=1)
         add_css_class(explanation, "sd-t2")
+        add_css_class(explanation, "sd-small")
         box.append(explanation)
 
         cancel_button = Gtk.Button(label=_("Cancel"))
@@ -111,12 +111,14 @@ class WishDialog(Dialog):
         super().__init__(
             application=window.application,
             content_box=sd_content_dialog_box(
-                dialog_title, box, (self.save_button, cancel_button), even_buttons=False),
+                dialog_title, box, (self.save_button, cancel_button), even_buttons=False,
+                icon_name="sd-star-symbolic"),
             default_button=self.save_button,
             title=dialog_title,
             resizable=False
         )
         sd_content_dialog_finish(self)
+        add_css_class(self.widget, "sd-dialog-narrow")
 
         for entry in (self.artist_entry, self.title_entry):
             entry.connect("changed", self.on_changed)

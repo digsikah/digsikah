@@ -19729,14 +19729,11 @@ msgstr "Album o brano"
 msgid "Only if it's unlocked"
 msgstr "Solo se è senza lucchetto"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr "Se qualcuno ce l’ha con lucchetto non conta: continuiamo a cercare finché qualcuno non ce l’ha senza lucchetto"
-
 msgid "Download it when it shows up"
 msgstr "Scaricalo da solo quando compare"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr "Lo cerchiamo da soli, a turno con gli altri tuoi desideri (ora circa ogni %s). Ti avviseremo quando qualcuno ce l’avrà come chiedi."
+msgid "We search for it about every %s and let you know."
+msgstr "Lo cerchiamo circa ogni %s e ti avvisiamo."
 
 msgid "Save wish"
 msgstr "Salva il desiderio"

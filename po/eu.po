@@ -17298,14 +17298,11 @@ msgstr "Diskoa edo abestia"
 msgid "Only if it's unlocked"
 msgstr "Giltzarrapo gabe badago bakarrik"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr "Norbaitek giltzarrapoarekin badu, ez du balio: bilatzen jarraituko dugu norbaitek giltzarrapo gabe izan arte"
-
 msgid "Download it when it shows up"
 msgstr "Deskargatu berez agertzen denean"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr "Guk bilatuko dugu, txandaka zure beste nahiekin (orain, gutxi gorabehera %s behin). Abisatuko dizugu norbaitek eskatu bezala duenean."
+msgid "We search for it about every %s and let you know."
+msgstr "Gutxi gorabehera %s behin bilatzen dugu, eta abisatuko dizugu."
 
 msgid "Save wish"
 msgstr "Gorde nahia"

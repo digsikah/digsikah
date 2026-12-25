@@ -18923,18 +18923,11 @@ msgstr "Àlbum o cançó"
 msgid "Only if it's unlocked"
 msgstr "Només si és sense candau"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr ""
-"Si algú el té amb candau, no compta: continuem cercant fins que algú el "
-"tingui sense candau"
-
 msgid "Download it when it shows up"
 msgstr "Baixa'l sol quan aparegui"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr ""
-"El cercarem sol, per torns amb els altres desitjos (ara, més o menys cada "
-"%s). T'avisarem quan algú el tingui com demanes."
+msgid "We search for it about every %s and let you know."
+msgstr "El cerquem més o menys cada %s i t'avisem."
 
 msgid "Save wish"
 msgstr "Desa el desig"
