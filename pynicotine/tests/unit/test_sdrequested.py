@@ -6,6 +6,7 @@ import shutil
 import tempfile
 
 from unittest import TestCase
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine import sdrequested
@@ -52,15 +53,26 @@ class RequestedItemTest(TestCase):
         self.assertEqual((item.title, item.artist, item.year), ("Different Class", "Pulp", 1995))
         self.assertEqual((len(item.song_paths), item.num_files, item.size, item.num_albums), (3, 4, 20, 1))
         self.assertEqual(item.full_title, "Pulp — Different Class")
+        self.assertEqual((item.artists, item.genre), ((), None))
 
     def test_various_artists(self):
 
         for number, artist in enumerate(("One", "Two", "Three")):
-            self.add("[1996] Disco 2001", f"{number}.flac", tags=FileTags(None, artist))
+            self.add("[1996] Disco 2001", f"{number}.flac", tags=FileTags("Disco", artist))
 
         item = self.read("[1996] Disco 2001")
         self.assertEqual((item.title, item.artist, item.year), ("Disco 2001", "", 1996))
         self.assertEqual(item.full_title, "Disco 2001")
+        self.assertEqual((item.artists, item.genre), (("One", "Two", "Three"), "Disco"))
+
+    def test_label(self):
+        """Each program writes it in a different tag; most files don't have any."""
+
+        for other_tags, label in (({"LABEL": ["Blanco y Negro"]}, "Blanco y Negro"),
+                                  ({"publisher": [" ", "Max"]}, "Max"),
+                                  ({"comment": ["Max"]}, None)):
+            with patch("pynicotine.external.tinytag.TinyTag.get", return_value=Mock(other=other_tags)):
+                self.assertEqual(sdrequested._read_label("1.mp3"), label)  # pylint: disable=protected-access
 
     def test_no_tags(self):
         """The folder above can be the artist. When nothing says it, it isn't made up."""

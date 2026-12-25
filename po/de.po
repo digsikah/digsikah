@@ -22896,3 +22896,11 @@ msgstr "Teilst du gerade nicht"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Du hast schon eine Gruppe namens „%s“"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Genre"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Label"

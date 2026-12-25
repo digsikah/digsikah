@@ -4097,6 +4097,9 @@ class MyShares:
         grid.set_visible(True)
         contents, quality = get_facts(requested)
         rows = [
+            (_("Artists"), ", ".join(requested.artists)),
+            (_("Label"), requested.label),
+            (_("Genre"), requested.genre),
             (_("Contents"), contents if requested.is_folder else ""),
             (_("Quality"), quality),
             (_("Size"), human_size(requested.size)),

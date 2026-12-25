@@ -28,6 +28,9 @@ class RequestedItem(NamedTuple):
     title: str
     artist: "str | None" = None  # "" for various artists, None when nothing says it
     year: "int | None" = None
+    genre: "str | None" = None
+    artists: tuple = ()          # of a compilation, those with most songs first: which one it is
+    label: "str | None" = None   # who published a compilation, if the tags say it
     is_folder: bool = False
     exists: bool = False
     size: int = 0
@@ -62,6 +65,33 @@ def _get_artist(tags, virtual_path, is_folder):
 
     artist = _most_common(artists, len(artists))
     return artist if artist and is_artist_name(artist) else ""
+
+
+def _get_artists(tags):
+    """The artists of the songs of a compilation, those with most songs first."""
+    return tuple(name for name, _count in Counter(tag.artist for tag in tags if tag.artist).most_common())
+
+
+def _read_label(file_path):
+    """Who published it. Each program writes it in a different tag."""
+
+    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+
+    try:
+        other_tags = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False).other
+
+    except Exception:  # pylint: disable=broad-except
+        return None
+
+    values = {name.lower(): texts for name, texts in other_tags.items()}
+
+    for name in ("label", "publisher", "organization"):
+        text = next((str(text).strip() for text in values.get(name) or () if str(text).strip()), None)
+
+        if text:
+            return text
+
+    return None
 
 
 def _get_folder_name(path, artist):
@@ -118,7 +148,7 @@ def read_requested_item(path, virtual_path, name=None):
     tags = read_file_tags(path)
     title = _read_song_title(path) or get_song_title(path)
     return RequestedItem(
-        title, _get_artist([tags], virtual_path, is_folder=False), tags.year, exists=True, size=size,
+        title, _get_artist([tags], virtual_path, is_folder=False), tags.year, tags.genre, exists=True, size=size,
         song_paths=(path,), num_files=1, num_albums=1, folder_paths=(os.path.dirname(path),), file_path=path)
 
 
@@ -155,7 +185,11 @@ def _read_folder(path, virtual_path):
     else:
         title = os.path.basename(path)  # the folder of an artist or a genre, with one record or many
 
+    is_compilation = artist is not None and not artist
     return RequestedItem(
-        title, artist, year, is_folder=True, exists=True, size=sum(size for _path, size in files), song_paths=songs,
-        num_files=len(files), num_albums=len(albums), folder_paths=(path, *song_folders[:2]),
+        title, artist, year, _most_common([tag.genre for tag in tags if tag.genre], len(tags)),
+        _get_artists(tags) if is_compilation else (),
+        _read_label(songs[0]) if is_compilation and len(albums) == 1 else None, is_folder=True, exists=True,
+        size=sum(size for _path, size in files), song_paths=songs, num_files=len(files), num_albums=len(albums),
+        folder_paths=(path, *song_folders[:2]),
         file_path=songs[0] if songs else "")

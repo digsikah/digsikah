@@ -22367,3 +22367,11 @@ msgstr "Ora non la condividi"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Hai già un gruppo chiamato «%s»"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Genere"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Etichetta"
