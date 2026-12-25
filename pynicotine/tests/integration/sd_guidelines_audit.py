@@ -43,7 +43,7 @@ SMALL_BUTTON_CLASSES = {
     "sd-status-button", "sd-status-link", "sd-row-button", "sd-chat-header-link",
     "sd-person-crumb", "sd-link", "link", "sd-settings-expander"
 }
-SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar", "sd-search-home-chip"}
+SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
 CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link", "sd-wizard-inline-link"}
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}

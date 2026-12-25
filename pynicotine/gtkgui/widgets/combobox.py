@@ -281,6 +281,13 @@ class ComboBox:
         finally:
             self._is_updating_entry = False
 
+    def is_updating_entry(self):
+        """The text is changing from code, not typed."""
+        return self._is_updating_entry
+
+    def is_list_open(self):
+        return self._popover is not None and self._popover.get_visible()
+
     def _restore_typed_text_gtk4(self):
         """The arrows left the list, or it was closed, without picking anything."""
 

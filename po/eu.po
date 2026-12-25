@@ -8821,8 +8821,8 @@ msgid "Save the search history"
 msgstr "Gorde bilaketa-historia"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "They show up in “Recent searches”, in Search, and when you type in the search bar"
-msgstr "«Azken bilaketak» atalean agertzen dira, Bilaketan, eta bilaketa-barran idaztean"
+msgid "They show up under the search field when you click it, and while you type"
+msgstr "Bilaketa-eremuaren azpian agertzen dira, bertan klik egitean eta idatzi bitartean"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -18228,10 +18228,16 @@ msgid "You haven't searched for anything yet"
 msgstr "Oraindik ez duzu ezer bilatu"
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
-msgstr ""
-"Idatzi goian artista bat, album bat edo abesti bat. Zure bilaketak hemen "
-"agertuko dira, klik batekin errepikatzeko."
+msgid "Type an artist, an album or a song above."
+msgstr "Idatzi goian artista bat, album bat edo abesti bat."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
+msgstr "Idatzi goian artista bat, album bat edo abesti bat. Egin klik eremuan azken bilaketak ikusteko."
+
+#: pynicotine/gtkgui/sdrecentflyout.py
+msgid "Only locked files"
+msgstr "Giltzarrapodun fitxategiak soilik"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"

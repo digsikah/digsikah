@@ -1249,7 +1249,7 @@ button.sd-view-tab:checked {
 /* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
    its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
 button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
-.sd-group-chip label, .sd-search-home-chips label { transform: translateY(-1px); }
+.sd-group-chip label { transform: translateY(-1px); }
 /* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
    the size of the letter in Segoe UI, and level with its letters */
 image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
@@ -2208,19 +2208,6 @@ label.sd-me-initial {
 }
 .sd-me-dot.sd-online  { background-color: var(--sd-ok); }
 
-/* Search before searching: the last searches as chips, with ✕ */
-.sd-browse-home-card > .sd-search-home-chips { margin: 0 8px 4px 8px; }
-flowbox.sd-search-home-chips > flowboxchild { padding: 0; }
-.sd-search-home-chip {
-    border-radius: 4px;
-    background-color: var(--sd-row2);
-    box-shadow: inset 0 0 0 1px var(--sd-l2);
-}
-.sd-search-home-chip > button { min-height: 28px; padding: 0 4px 0 10px; border-radius: 4px; }
-.sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 2px; opacity: .6; }
-.sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
-label.sd-search-home-empty { margin: 0 8px 4px 8px; }
-image.sd-search-home-found { color: var(--sd-accent); }
 /* Discover: the ✕ of a like right after the name, without a big gap */
 .sd-chip button.sd-chip-remove { min-width: 16px; min-height: 16px; padding: 0; margin: 0 -4px 0 0; }
 /* The artists of Discover: 24 px high like the filter chips, 10 px before the name, the ✕ in a 20 px square with 2 px
@@ -2861,58 +2848,27 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 .sd-bubble-away label { color: var(--sd-accent); font-size: var(--sd-fs-small); font-weight: 600; }
 .sd-bubble-away separator { min-height: 1px; background-color: color-mix(in srgb, var(--sd-accent) 45%, transparent); }
 
-/* The start of Search, friendlier. A centred column like Settings, soft cards, round chips with a clock and a soft ✕
-   that shows on hover, Wishes with a star, the tip small and grey */
-.sd-search-home { margin-top: 16px; }  /* 16 px under the box's header line */
-.sd-search-home > .sd-search-home-recent > .sd-search-home-chips { margin: 0; }
-.sd-search-home > .sd-search-home-recent > label.sd-search-home-empty { margin: 0; }
-/* Delete them all, after the last chip; when it doesn't fit it starts the next line, its letters level with the chips */
-.sd-search-home-chips button.sd-link { min-height: 24px; margin-left: -2px; }
-.sd-search-home > .sd-search-home-tip { margin: 4px 0 0 0; }
-/* 4 px corners like everything inside a page and the 16 px of space of every card: 8 + the 8 of the rows inside; the
-   title row only grows when Clear shows, so title → text is 8 px as in the other cards */
-.sd-search-home > .sd-search-home-card {
-    border-radius: 4px;
-    background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
-    padding: 16px 8px 12px 8px;
+/* Recent searches, under the field: the rows of its suggestions (dropdown popover listview), with ☆ and a ✕ that shows on
+   the row under the pointer or marked with the arrows */
+popover.sd-recent-flyout > contents { padding: 0 0 4px 0; }
+.sd-recent-header { min-height: 40px; padding: 0 12px 0 16px; }
+.sd-recent-header button.sd-link { margin-right: -2px; }  /* Its letters end where the ✕ of the rows do */
+list.sd-recent-list { background: none; margin: 0 4px; }
+list.sd-recent-list > row { min-height: 32px; border-radius: 4px; padding: 0 4px 0 12px; font-size: var(--sd-fs-list); }
+list.sd-recent-list > row:hover { background-color: var(--sd-hover); }
+list.sd-recent-list > row:selected {
+    color: inherit;
+    background-color: var(--sd-sel);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 3px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
 }
-.sd-search-home > .sd-search-home-card > box:first-child { min-height: 0; }
-.sd-search-home-card > box:first-child > image { color: var(--sd-t2); margin-left: 0; }
-.sd-search-home .sd-search-home-chip {
-    border-radius: 16px;
-    background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
-    box-shadow: none;
-}
-.sd-search-home .sd-search-home-chip:hover { background-color: color-mix(in srgb, var(--sd-t00) 12%, transparent); }
-.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 2px 0 12px; min-width: 0; }
-/* The whole chip lights up; a second pill inside it, ending at the last letter, looked cut */
-.sd-search-home .sd-search-home-chip > button:first-child:hover { background-color: transparent; }
-/* The hands of the clock need 14 px. At 125 % that's 18, which can't be centred in the 35 px of the chip and stayed half a
-   pixel high; with 1 px over it, the half goes down, and at 100 % it's in the middle */
-.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 12px; }
-.sd-search-home .sd-search-home-chip > button:first-child image { -gtk-icon-size: 14px; padding-top: 1px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { padding: 0; opacity: .45; margin-right: 8px; }
-/* 20 px, as the ✕ of the tastes in Discover: 24 can't be centred in the chip at 125 % either */
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove,
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { min-width: 20px; min-height: 20px; border-radius: 10px; }
-.sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
-.sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
-.sd-search-home-wishes { margin: 0 8px; }
-box.sd-search-home image.sd-search-home-star {
-    min-width: 40px;
-    min-height: 40px;
-    border-radius: 20px;
-    -gtk-icon-size: 18px;
-    color: var(--sd-accent);
-    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
-}
-.sd-search-home-tip { margin: 4px 2px 0 2px; }
-.sd-search-home-tip label, .sd-search-home-tip image { font-size: var(--sd-fs-small); -gtk-icon-size: 12px; color: var(--sd-t3); }
-/* The same height as its text (16 px) plus 1 above and below: level with the first line at every scale (at 125 % the
-   pixel of image.sd-line-icon wasn't enough) */
-.sd-search-home-tip image.sd-line-icon { min-height: 18px; transform: none; }
+list.sd-recent-list button { min-width: 24px; min-height: 24px; padding: 0; border-radius: 4px; }
+list.sd-recent-list button image { -gtk-icon-size: 12px; color: var(--sd-t2); }
+list.sd-recent-list button.sd-recent-wish image { -gtk-icon-size: 16px; color: var(--sd-accent); }
+list.sd-recent-list button.sd-recent-remove { opacity: 0; }
+list.sd-recent-list > row:hover button.sd-recent-remove, list.sd-recent-list > row:selected button.sd-recent-remove { opacity: 1; }
 
 /* The Chat fills the whole width (list-detail). People with their initial in a coloured circle, like Windows 11's
    PersonPicture; the Messages inbox; rooms in tabs; a room's welcome */
@@ -3197,8 +3153,7 @@ window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd
 }
 window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fly); }
 
-/* "★ Wishes N" at the end of the row of searches and its flyout, like Edge's downloads flyout; a recent search that
-   found little has a dashed edge and a small ☆ */
+/* "★ Wishes N" at the end of the row of searches and its flyout, like Edge's downloads flyout */
 /* As the capsule of the selectors (2 px around 28 px buttons), so the row keeps their height at every scale */
 .sd-wishes-bar { padding: 2px; }
 /* A standard button (fill and border, like New message), 28 px inside the 2 px of the selectors' capsule so the row
@@ -3231,16 +3186,6 @@ popover.sd-wishes-flyout box.sd-wish-idea { min-height: 32px; padding: 8px 0; } 
 .sd-filters-flyout-box checkbutton { margin: 0; padding: 0; }
 .sd-filters-flyout-box checkbutton > check { margin: 0; }
 popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding: 0 12px; }
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea {
-    background-color: transparent;
-    border: 1px dashed color-mix(in srgb, var(--sd-t00) 28%, transparent);
-}
-/* Its dashed line is a real border: 1 px less inside at each side, so it's as tall as the other chips */
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button { min-height: 26px; }
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-wish,
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 20px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
 
 /* Rows drawn as pills (hover, selected) keep 4 px between them, like Windows 11's NavigationView and TreeView (WinUI:
    NavigationViewItemButtonMargin and TreeViewItemPresenterMargin "4,2", 2 px above and below each pill): a selected row
@@ -3319,7 +3264,7 @@ button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(
    the keyboard and the one under the mouse are two pills side by side (WinUI menu and combo items keep a margin around
    each pill as well) */
 dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
-popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bottom: 2px; }
+popover.sd-wishes-flyout list.sd-wish-ideas > row, list.sd-recent-list > row { margin-top: 2px; margin-bottom: 2px; }
 dropdown > popover.menu listview > row { margin-left: 0; margin-right: 0; }
 
 /* The profile in the card beside a private chat, as wide as their folders: the picture round, and the artists as chips

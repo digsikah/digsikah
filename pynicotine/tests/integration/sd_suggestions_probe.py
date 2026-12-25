@@ -17,6 +17,7 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
@@ -137,6 +138,46 @@ def main():
         yield 800
         results["repeated"] = {"field": field.entry.get_text(), "tabs": [page.text for page in search.pages.values()],
                                "history": config.sections["searches"]["history"][:2]}
+
+        # The recent ones, under the field before typing. An open tab isn't in them
+        recent = search.sd_recent_flyout
+
+        def get_recent():
+            return [row.sd_term for row in recent.list] if recent.is_open() else None
+
+        def press(key):
+            recent.on_key_pressed(None, getattr(Gdk, f"KEY_{key}"), 0, Gdk.ModifierType.NO_MODIFIER_MASK)
+
+        config.sections["searches"]["history"][:] = [
+            "AC/DC", "one two three four", "one two three", "tuesday", "Tues-day", "TUESDAY!", "nina"]
+        field.entry.grab_focus()
+        recent.open()
+        yield 300
+        results["recent"] = get_recent()
+        press("Down")
+        press("Down")
+        results["recent_marked"] = field.entry.get_text()
+        press("Delete")
+        yield 300
+        results["recent_after_delete"] = [get_recent(), field.entry.get_text(), list(
+            config.sections["searches"]["history"])]
+        press("Escape")
+        yield 300
+        results["recent_after_escape"] = get_recent()
+        field.entry.set_text("")
+        yield 300
+        results["recent_when_emptied"] = get_recent()
+        type_letter(field, "n")
+        yield 600
+        results["recent_while_typing"] = get_recent()
+        field.entry.set_text("")
+        yield 300
+        press("Down")
+        field.entry.emit("activate")
+        yield 800
+        results["recent_searched"] = [results["searched"].pop(), get_recent()]
+        recent.on_clear()
+        results["recent_after_clear"] = [config.sections["searches"]["history"], recent.open()]
 
         # The other fields that share the widget
         window.search.user_search_combobox.set_visible(True)

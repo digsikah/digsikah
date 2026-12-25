@@ -88,3 +88,22 @@ class SuggestionsTest(TestCase):
     def test_the_other_fields_keep_what_was_typed(self):
         self.assertEqual(self.results["fields"], dict.fromkeys(
             ("user_search", "user_browse", "user_info", "private_chat", "join_room"), "vin"))
+
+    def test_recent_searches_are_offered_before_typing(self):
+        self.assertEqual(self.results["recent"], ["one two three four", "tuesday", "Tues-day", "nina"])
+        self.assertIsNone(self.results["recent_while_typing"])
+        self.assertIsNone(self.results["recent_after_escape"])
+        self.assertEqual(self.results["recent_when_emptied"], ["one two three four", "Tues-day", "nina"])
+
+    def test_the_arrows_mark_a_recent_search_and_delete_forgets_it(self):
+        self.assertEqual(self.results["recent_marked"], "tuesday")
+        # With the text of the tab back, and without the same search written in another way
+        self.assertEqual(self.results["recent_after_delete"], [
+            ["one two three four", "Tues-day", "nina"], "AC/DC",
+            ["AC/DC", "one two three four", "one two three", "Tues-day", "nina"]])
+
+    def test_enter_searches_the_marked_recent_search(self):
+        self.assertEqual(self.results["recent_searched"], ["one two three four", None])
+
+    def test_without_history_there_is_no_list(self):
+        self.assertEqual(self.results["recent_after_clear"], [[], False])

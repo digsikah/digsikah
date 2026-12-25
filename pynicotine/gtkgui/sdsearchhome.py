@@ -1,16 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Search before searching: instead of an empty frame with a sentence in the middle, your last searches as chips (one
-click searches again), your wishes at a glance and a line of search tips."""
+"""Search before searching: the empty screen with how to search, and the flyout of your wishes."""
 
 from gi.repository import GLib
 from gi.repository import Gtk
 
-from pynicotine import sdwishideas
 from pynicotine.config import config
-from pynicotine.gtkgui import sdlayout
-from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -21,252 +17,42 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdfind import fold
 from pynicotine.utils import humanize
-from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
-
-MAX_RECENT = 16
-CONTENT_WIDTH = 720  # A search is short; 1000 px made the field too long to read
-
-
-def _link(text, callback):
-
-    button = Gtk.Button(label=text, valign=Gtk.Align.CENTER)
-    add_css_class(button, "flat")
-    add_css_class(button, "sd-link")
-    button.connect("clicked", callback)
-    return button
 
 
 class SearchHome:
+    """The page of a new search: the empty screen of the rest of the program (icon, title and a sentence, as in
+    Downloads), with how to search. Your recent searches are under the field (sdrecentflyout.py)."""
 
     def __init__(self, searches):
 
         self.searches = searches
-        self.window = searches.window
 
-        scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True,
-                                      visible=True)
-        self.widget = scrolled
-
-        # A column in the middle, as wide as Settings' cards, one card under the other: edge to edge looked crude on a
-        # big screen
-        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
-        add_css_class(content, "sd-browse-home")
-        add_css_class(content, "sd-search-home")
-        # The field is in the first row, so the column starts on the left, under Everyone and the field, where the
-        # results start too; centred, it floated away from the field. It ends where the field ends, so the field and
-        # Recent searches read as one column. The left keeps the 16 px of every card inside the big box
-        self.content = content
-        self.clamp = Clamp(content, CONTENT_WIDTH, start=True, maximum_callback=self._get_column_width)
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        page.append(self.clamp)
-
-        # Before your first search, the same empty screen as the rest of the program (icon, title, a sentence, as in
-        # Downloads), in the middle of the box, with the tip under it
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
-        self.empty_state = StateView(icon_name="sd-search-symbolic")
-        empty_tip = new_label(css_classes=("sd-t2",), wrap=True)
-        empty_tip.set_justify(Gtk.Justification.CENTER)
-        empty_tip.set_xalign(0.5)
-        empty_tip.set_max_width_chars(60)
-        empty_tip.set_margin_top(16)
-        add_css_class(empty_tip, "sd-search-home-empty-tip")
-        self.empty_tip = empty_tip
-        self.empty_state.widget.append(readable_text(empty_tip, centred=True))
-        page.append(self.empty_state.widget)
-        scrolled.set_child(page)
-        self._column_width = None
+        self.state_view = StateView(icon_name="sd-search-symbolic")
+        tip = new_label(_("How to search: \"exact phrase\" for words together, -word to leave a word out, "
+                          "*ord for part of a word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True)
+        tip.set_justify(Gtk.Justification.CENTER)
+        tip.set_xalign(0.5)
+        tip.set_max_width_chars(60)
+        tip.set_margin_top(16)
+        self.state_view.widget.append(readable_text(tip, centred=True))
 
-        # The field stays in the first row of the section, so the start page is what helps you search: your last
-        # searches and how to search.
-        # Last searches, as chips. Recent searches is the title of the box itself (its 48 px header with the line,
-        # set by install_header), not a card inside a big empty box; the chips start 16 px from the box's edge, as
-        # the content of every box with a header (Access, the details pane)
-        self.recent_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(self.recent_card, "sd-search-home-recent")
-        # After the last chip, not in the header: at the far right of a wide window it was too far from what it deletes
-        self.clear_button = _link(_("Delete them all"), self.on_clear_history)
-        self.clear_button.set_tooltip_text(_("Forget your search history"))
-        # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
-        from pynicotine.gtkgui.sddiscover import create_wrap_box
-        self.chips = create_wrap_box()
-        add_css_class(self.chips, "sd-search-home-chips")
-        self.recent_card.append(self.chips)
-        self.recent_empty = new_label(css_classes=("sd-t2",), wrap=True)
-        add_css_class(self.recent_empty, "sd-search-home-empty")
-        self.recent_card.append(readable_text(self.recent_empty))
-        content.append(self.recent_card)
-
-        # How to search, in one line, like the ⓘ of the field: small and grey, a hint and not a block
-        tips = Gtk.Box(spacing=6)
-        add_css_class(tips, "sd-search-home-tip")
-        tips.append(sdlayout.first_line_icon("sd-info-symbolic"))
-        tips.append(readable_text(new_label(
-            _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
-              "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True)))
-        content.append(tips)
-        self.tips = tips
-        self.empty_tip.set_text(_("How to search: \"exact phrase\" for words together, -word to leave a word out, "
-                                  "*ord for part of a word. More in Help (F1)"))
-
-        scrolled.connect("map", self.refresh)
-
-    def install_header(self, box):
-        """The 48 px header of the box the start page is in."""
-
-        header, _title = sdlayout.card_header(box, _("Recent searches"))
-        return header
-
-    def _get_column_width(self):
-        """As wide as from the left of the box to the end of the search field, plus the card's own margin."""
-
-        field = getattr(self.searches, "sd_field_width", None)
-
-        if field is None or not field.get_mapped() or not self.clamp.get_mapped():
-            return None
-
-        found_field, field_bounds = field.compute_bounds(self.clamp)
-        found_card, card_bounds = self.recent_card.compute_bounds(self.clamp)
-
-        if not found_field or not found_card:
-            return None
-
-        # The card's margin on the left is the same as on the right (.sd-browse-home)
-        width = int(field_bounds.get_x() + field_bounds.get_width() + card_bounds.get_x())
-
-        if width != self._column_width:
-            # The bar can be laid out after the page: once more with the field where it really is
-            if self._column_width is not None:
-                GLib.idle_add(self._relayout_idle)
-
-            self._column_width = width
-
-        return width
-
-    def _relayout_idle(self):
-        self.clamp.queue_resize()
-        return False
-
-    @staticmethod
-    def _card(title):
-
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(card, "sd-browse-home-card")
-        add_css_class(card, "sd-search-home-card")
-
-        title_row = Gtk.Box(spacing=8)
-        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
-        card.append(title_row)
-        return card, title_row
-
-    # Refresh #
+        self.widget = Gtk.ScrolledWindow(child=self.state_view.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                         hexpand=True, vexpand=True, visible=True)
+        self.widget.connect("map", self.refresh)
+        self.refresh()
 
     def refresh(self, *_args):
-        self._refresh_recent()
 
-    def _refresh_recent(self):
+        searches_config = config.sections["searches"]
+        is_first = (searches_config["enable_history"] and not searches_config["history"]
+                    and not self.searches.pages)
 
-        clear_box(self.chips)
-        history_enabled = config.sections["searches"]["enable_history"]
-        history = [str(term) for term in config.sections["searches"]["history"]][:MAX_RECENT] \
-            if history_enabled else []
-
-        # A recent search that found nothing, or only locked files, has a small ☆ to wish for it
-        ideas = self._get_search_ideas() if history else {}
-
-        for term in history:
-            chip = Gtk.Box(spacing=0)
-            add_css_class(chip, "sd-search-home-chip")
-            idea = ideas.get(" ".join(term.lower().split()))
-
-            search_button = Gtk.Button(tooltip_text=_("Search again"))
-            # A clock, like the recent searches of Windows search; a soft ✕ that darkens on hover or focus
-            search_content = Gtk.Box(spacing=6)
-            search_content.append(Gtk.Image(icon_name="sd-history-symbolic"))
-            search_content.append(new_label(term))
-            search_button.set_child(search_content)
-            add_css_class(search_button, "flat")
-            search_button.connect("clicked", self.on_search_again, term)
-            chip.append(search_button)
-
-            if idea is not None:
-                add_css_class(chip, "sd-search-home-chip-idea")
-                search_content.append(new_label(
-                    "· " + (_("only locked") if idea == sdwishideas.LOCKED else _("no results")),
-                    css_classes=("sd-t2",)))
-                wish_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER,
-                                         tooltip_text=_("Save as wish: we'll keep searching for it"))
-                add_css_class(wish_button, "flat")
-                add_css_class(wish_button, "sd-search-home-chip-wish")
-                wish_button.connect("clicked", self.on_wish_term, term, idea)
-                chip.append(wish_button)
-
-            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from history"),
-                                       valign=Gtk.Align.CENTER)
-            add_css_class(remove_button, "flat")
-            add_css_class(remove_button, "sd-search-home-chip-remove")
-            remove_button.connect("clicked", self.on_remove_term, term)
-            chip.append(remove_button)
-
-            self.chips.append(chip)
-
-        if history:
-            self.chips.append(self.clear_button)
-
-        self.chips.set_visible(bool(history))
-
-        if not history_enabled:
-            self.empty_state.show_empty(_("The search history is turned off"),
-                                        _("You can turn it on in Settings › Search."))
-        else:
-            self.empty_state.show_empty(
-                _("You haven't searched for anything yet"),
-                _("Type an artist, a record or a song above. Your searches will show up here, so you can repeat "
-                  "them with one click."))
-
-        # With no searches, the empty screen in the middle instead of the list and the tip at the top
-        self.recent_empty.set_visible(False)
-        self.recent_card.set_visible(bool(history))
-        self.tips.set_visible(bool(history))
-        self.empty_state.widget.set_visible(not history)
-
-    # Actions #
-
-    def on_search_again(self, _button, term):
-        self.searches.search_combobox.set_text(term)
-        self.searches.on_search()
-
-    def _get_search_ideas(self):
-        """{term in lower case: why it's an idea for a wish}."""
-
-        wishes_data = self.searches.wishes_data
-
-        if wishes_data is None:
-            return {}
-
-        return sdwishideas.get_ideas(wishes_data.get_wishes())
-
-    def on_wish_term(self, _button, term, reason):
-        # The wish dialog, to say what record it is
-        from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
-        open_for_text(self.searches.window, term, search_text=term, unlocked_only=reason == sdwishideas.LOCKED)
-
-    def on_remove_term(self, _button, term):
-
-        history = config.sections["searches"]["history"]
-
-        if term in history:
-            history.remove(term)
-            config.write_configuration()
-
-        self.searches.search_combobox.remove_id(term)
-        self._refresh_recent()
-
-    def on_clear_history(self, *_args):
-        self.searches.clear_search_history()
-        self._refresh_recent()
+        self.state_view.show_empty(
+            _("You haven't searched for anything yet") if is_first else _("New Search"),
+            _("Type an artist, an album or a song above. Click the field to see your recent searches.")
+            if self.searches.sd_recent_flyout.get_terms() else _("Type an artist, an album or a song above."))
 
 
 class WishesFlyout:
