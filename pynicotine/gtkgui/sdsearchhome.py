@@ -14,11 +14,13 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdfind import fold
+from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
@@ -315,7 +317,8 @@ class WishesFlyout:
 
         # Without a title: the button that opens it already says "Wishes"
         set_name(self.popover, _("Wishes"))
-        self.header = Gtk.Box(spacing=8, margin_start=14, margin_end=12, margin_top=8, margin_bottom=8)
+        self.header = Gtk.Box(spacing=8, margin_start=4, margin_end=4, margin_top=8, margin_bottom=8)
+        add_css_class(self.header, "sd-wishes-commands")
 
         # A wish by hand (artist and album or song)
         new_button = with_icon(Gtk.Button(label=_("New wish"), halign=Gtk.Align.START, valign=Gtk.Align.CENTER,
@@ -325,11 +328,19 @@ class WishesFlyout:
         new_button.connect("clicked", self.on_new_wish)
         self.header.append(new_button)
 
+        # With many wishes, in the line of the commands: as long as a name, not from side to side in a line of its own
+        self.filter_entry = Gtk.SearchEntry(placeholder_text=_("Search"), valign=Gtk.Align.CENTER, visible=False,
+                                            width_request=140, max_width_chars=1)
+        set_name(self.filter_entry, _("Search your wishes"))
+        self.filter_entry.connect("search-changed", self.refresh)
+        self.header.append(self.filter_entry)
+
         # "···" with Import and Export, as the old page of Wishes had
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         # Flat as "New wish" beside it (it kept a frame: the class doesn't reach the button inside a MenuButton)
         menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"),
                                      has_frame=False)
+        add_css_class(menu_button, "sd-icon-button")  # as wide as the ones of the rows, right under it
         wishes_data = searches.wishes_data
         menu = PopupMenu(searches.window.application)
         menu.add_items(
@@ -341,11 +352,6 @@ class WishesFlyout:
         self.header.append(menu_button)
         outer.append(self.header)
 
-        self.filter_entry = Gtk.SearchEntry(placeholder_text=_("Search your wishes"), hexpand=True, visible=False,
-                                            margin_start=16, margin_end=16, margin_bottom=12)
-        self.filter_entry.connect("search-changed", self.refresh)
-        outer.append(self.filter_entry)
-
         # Save this search lives here, not as a second ☆ button in the bar of the results (two buttons with the same
         # star a few pixels apart, doing different things). Only with a search open that found nothing you can
         # download
@@ -356,8 +362,8 @@ class WishesFlyout:
         save_row = Gtk.ListBoxRow(tooltip_text=_("What will count as found is shown before saving it"))
         save_line = Gtk.Box(spacing=12)
         add_css_class(save_line, "sd-wish-idea")
-        # A search icon: "+ New wish" is the wish by hand
-        save_line.append(Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER))
+        # The star, as wherever a search is saved as a wish
+        save_line.append(Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER))
         save_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         save_texts.append(new_label(_("Save this search as a wish")))
         self.save_term = new_label(css_classes=("sd-caption", "sd-t2"))
@@ -375,6 +381,7 @@ class WishesFlyout:
                                        margin_start=4, margin_end=4, margin_top=4, margin_bottom=4)
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
+        self.wishes_list.set_header_func(self._set_group_title)
         box.append(self.wishes_list)
 
         # The ··· of each wish and the right click on its row: the commands of an open wish, without opening it
@@ -400,9 +407,7 @@ class WishesFlyout:
         # A text whose natural width is over the flyout's makes GTK place it as if it were that wide, away from the
         # right edge of its button (with two wishes or more, 54 px): no text asks for more than it gets
         self.turns_label.set_max_width_chars(30)
-        self.turns_label.set_margin_start(16)
-        self.turns_label.set_margin_end(16)
-        self.turns_label.set_margin_top(12)
+        add_css_class(self.turns_label, "sd-wishes-footer")
 
         # The footer stays under the list, not at its end: with a long list it was cut in half at the bottom edge
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -425,29 +430,40 @@ class WishesFlyout:
         whose own button is."""
 
         empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=24, margin_end=24,
-                        margin_top=24, margin_bottom=12, visible=False)
+                        margin_top=24, margin_bottom=16, visible=False)
         icon = Gtk.Image(icon_name="sd-star-symbolic", pixel_size=32)
         add_css_class(icon, "sd-t3")
         empty.append(icon)
         title = Gtk.Label(label=_("No wishes yet"), justify=Gtk.Justification.CENTER)
         add_css_class(title, "sd-body-strong")
         empty.append(title)
-        text = Gtk.Label(label=_("When a search finds nothing, or only locked files, save it as a wish: we'll tell "
-                                 "you when you can download it."),
-                         wrap=True, max_width_chars=40, justify=Gtk.Justification.CENTER)
+        text = Gtk.Label(label=_("Save what you can't find and we'll tell you when it can be downloaded."),
+                         wrap=True, max_width_chars=30, justify=Gtk.Justification.CENTER,
+                         halign=Gtk.Align.CENTER)
         add_css_class(text, "sd-t2")
-        empty.append(readable_text(text, centred=True))
+        empty.append(text)
 
-        new_button = with_icon(Gtk.Button(label=_("New wish"), halign=Gtk.Align.CENTER, margin_top=8),
-                               "sd-add-symbolic")
+        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=8)
+        new_button = with_icon(Gtk.Button(label=_("New wish")), "sd-add-symbolic")
         new_button.connect("clicked", self.on_new_wish)
-        empty.append(new_button)
-        import_button = Gtk.Button(label=_("Import Wishes…"), halign=Gtk.Align.CENTER)
-        add_css_class(import_button, "flat")
-        add_css_class(import_button, "sd-link")
+        buttons.append(new_button)
+        import_button = Gtk.Button(label=_("Import a list…"))
         import_button.connect("clicked", lambda *_args: self._close_and(wishes_data.on_import))
-        empty.append(import_button)
+        buttons.append(import_button)
+        empty.append(buttons)
         return empty
+
+    @staticmethod
+    def _set_group_title(list_row, previous_row):
+        """Found first, then the ones still searched for: a title for each group, like the days of the bell."""
+
+        if previous_row is not None and previous_row.sd_is_found == list_row.sd_is_found:
+            list_row.set_header(None)
+            return
+
+        title = new_label(_("Found ones") if list_row.sd_is_found else _("Still searching"),
+                          css_classes=("sd-body-strong", "sd-wishes-group"))
+        list_row.set_header(title)
 
     def popup(self):
         self.toggle.set_active(True)
@@ -512,8 +528,10 @@ class WishesFlyout:
 
     def refresh(self, *_args):
 
-        from pynicotine.gtkgui.sdwishdialog import get_turns_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwishdialog import get_turn_interval  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import KIND_TEXT  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import get_kind  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
         wishes_data = self.searches.wishes_data
@@ -535,21 +553,28 @@ class WishesFlyout:
             self.wishes_list.remove(child)
 
         for row in shown:
+            is_found = row["state"] == FOUND
+            has_record = get_kind(row) != KIND_TEXT
             list_row = Gtk.ListBoxRow(tooltip_text=_("Open its results"))
             list_row.sd_query = row["query"]
-            line = Gtk.Box(spacing=12)
+            list_row.sd_is_found = is_found
+            line = Gtk.Box(spacing=8)
             add_css_class(line, "sd-wish-idea")
-            icon = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
-            add_css_class(icon, "accent" if row["state"] == FOUND else "sd-t2")
-            line.append(icon)
+
+            # The record first, as you'd look for it; under it the artist and only what is out of the ordinary: the
+            # title of the group already says whether it's found
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-            name = new_label(get_label(row))
+            name = new_label(row["title"] if has_record else row["query"])
             name.set_max_width_chars(30)
             texts.append(name)
-            status = new_label(wishes_data.get_status_text(row, in_list=True), css_classes=("sd-caption",))
-            status.set_max_width_chars(30)
-            add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
-            texts.append(status)
+            detail = " · ".join(part for part in (row["artist"] if has_record else "",
+                                                  wishes_data.get_list_detail(row)) if part)
+
+            if detail:
+                detail_label = new_label(detail, css_classes=("sd-caption", "accent" if is_found else "sd-t2"))
+                detail_label.set_max_width_chars(30)
+                texts.append(detail_label)
+
             line.append(texts)
             more_button = Gtk.Button(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
             add_css_class(more_button, "flat")
@@ -566,7 +591,8 @@ class WishesFlyout:
         self.save_list.set_margin_top(0 if active else 4)
         self.top_line.set_visible(bool(active) or page is not None)
         self.bottom_line.set_visible(bool(active))
-        self.turns_label.set_label(get_turns_text(len(active)))
+        self.turns_label.set_label(_("Each one is searched about every %s.")
+                                   % human_duration_approx(get_turn_interval(len(active))))
         self.turns_label.set_visible(bool(active))
 
     def _get_open_search(self):
@@ -621,11 +647,12 @@ class WishesFlyout:
 
     def on_search_wish_now(self, *_args):
 
-        # The flyout stays open: the state of the wish, under its name, says it's being searched
+        # The flyout stays open
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
 
         if self.menu_query:
             core.wishes.search_now(self.menu_query)
+            show_note(_("Searching…"))
 
     def on_edit_wish(self, *_args):
 

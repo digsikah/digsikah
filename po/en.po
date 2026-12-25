@@ -15911,10 +15911,6 @@ msgstr ""
 "so you can repeat them with one click."
 
 #: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr ""
-
-#: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr ""
 
@@ -17154,5 +17150,25 @@ msgstr ""
 msgid "No wishes yet"
 msgstr "No wishes yet"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
-msgstr "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
+msgid "Found ones"
+msgstr "Found"
+
+msgid "Still searching"
+msgstr "Still searching"
+
+msgid "Open it to see who has it"
+msgstr "Open it to see who has it"
+
+msgid "Each one is searched about every %s."
+msgstr "Each one is searched about every %s."
+
+msgid "Import a list…"
+msgstr "Import a list…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Save what you can't find and we'll tell you when it can be downloaded."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Only locked (%s user)"
+msgstr[1] "Only locked (%s users)"

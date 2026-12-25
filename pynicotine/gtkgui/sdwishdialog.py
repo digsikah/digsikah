@@ -47,22 +47,6 @@ def get_num_active_wishes():
     return sum(1 for row in database.get_wishes() if row["state"] in ACTIVE_STATES)
 
 
-def get_turns_text(num_wishes=None):
-    """The line that says how often wishes are searched: one every 12 minutes, taking turns."""
-
-    if num_wishes is None:
-        num_wishes = get_num_active_wishes()
-
-    every = human_duration_approx(get_turn_interval(1))
-
-    if num_wishes <= 1:
-        return _("We search for one wish every %s.") % every
-
-    return _("We search for one wish every %(every)s, taking turns: with %(num)s, each one about every "
-             "%(each)s.") % {"every": every, "num": num_wishes,
-                             "each": human_duration_approx(get_turn_interval(num_wishes))}
-
-
 class WishDialog(Dialog):
 
     def __init__(self, window, kind=KIND_ANY, artist="", title="", min_quality=QUALITY_ANY, unlocked_only=False,

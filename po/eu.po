@@ -17295,12 +17295,6 @@ msgstr "Guk bilatuko dugu, txandaka zure beste nahiekin (orain, gutxi gorabehera
 msgid "Save wish"
 msgstr "Gorde nahia"
 
-msgid "We search for one wish every %s."
-msgstr "Nahi bat bilatzen dugu %s behin."
-
-msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr "Nahi bat bilatzen dugu %(every)s behin, txandaka: %(num)s izanda, bakoitza gutxi gorabehera %(each)s behin."
-
 msgid "Tell me when it's unlocked"
 msgstr "Abisatu giltzarrapo gabe dagoenean"
 
@@ -18272,10 +18266,6 @@ msgid "Type an artist, a record or a song above. Your searches will show up here
 msgstr ""
 "Idatzi goian artista bat, album bat edo abesti bat. Zure bilaketak hemen "
 "agertuko dira, klik batekin errepikatzeko."
-
-#: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr "Aurkituta · ireki nork duen ikusteko"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
@@ -19944,5 +19934,25 @@ msgstr "Baduzu lehendik «%s» izeneko talde bat"
 msgid "No wishes yet"
 msgstr "Oraindik ez duzu nahirik"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
-msgstr "Bilaketa batek ezer aurkitzen ez badu, edo giltzarrapodun fitxategiak bakarrik, gorde nahi gisa: deskargatu ahal duzunean abisatuko dizugu."
+msgid "Found ones"
+msgstr "Aurkituak"
+
+msgid "Still searching"
+msgstr "Oraindik bilatzen"
+
+msgid "Open it to see who has it"
+msgstr "Ireki nork duen ikusteko"
+
+msgid "Each one is searched about every %s."
+msgstr "Bakoitza gutxi gorabehera %s behin bilatzen da."
+
+msgid "Import a list…"
+msgstr "Inportatu zerrenda…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Gorde aurkitzen ez duzuna eta deskargatu daitekeenean abisatuko dizugu."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Giltzarrapoarekin bakarrik (erabiltzaile %s)"
+msgstr[1] "Giltzarrapoarekin bakarrik (%s erabiltzaile)"

@@ -19816,12 +19816,6 @@ msgstr "Nous le cherchons tout seuls, à tour de rôle avec vos autres souhaits 
 msgid "Save wish"
 msgstr "Enregistrer le souhait"
 
-msgid "We search for one wish every %s."
-msgstr "Nous cherchons un souhait toutes les %s."
-
-msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr "Nous cherchons un souhait toutes les %(every)s, à tour de rôle : avec %(num)s, chacun environ toutes les %(each)s."
-
 msgid "Tell me when it's unlocked"
 msgstr "Me prévenir au déverrouillage"
 
@@ -20798,10 +20792,6 @@ msgid "Type an artist, a record or a song above. Your searches will show up here
 msgstr ""
 "Tapez en haut un artiste, un album ou une chanson. Vos recherches "
 "apparaîtront ici, pour les relancer en un clic."
-
-#: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr "Trouvé · ouvrez-le pour voir qui l'a"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
@@ -22467,5 +22457,25 @@ msgstr "Vous avez déjà un groupe nommé « %s »"
 msgid "No wishes yet"
 msgstr "Aucun souhait pour l'instant"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
-msgstr "Si une recherche ne trouve rien, ou seulement des fichiers verrouillés, enregistrez-la comme souhait : nous vous préviendrons quand vous pourrez le télécharger."
+msgid "Found ones"
+msgstr "Trouvés"
+
+msgid "Still searching"
+msgstr "Toujours recherchés"
+
+msgid "Open it to see who has it"
+msgstr "Ouvrez-le pour voir qui l'a"
+
+msgid "Each one is searched about every %s."
+msgstr "Chacun est recherché environ toutes les %s."
+
+msgid "Import a list…"
+msgstr "Importer une liste…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Enregistrez ce que vous ne trouvez pas : nous vous préviendrons quand ce sera téléchargeable."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Seulement verrouillé (%s utilisateur)"
+msgstr[1] "Seulement verrouillé (%s utilisateurs)"

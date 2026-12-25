@@ -18922,14 +18922,6 @@ msgstr ""
 msgid "Save wish"
 msgstr "Desa el desig"
 
-msgid "We search for one wish every %s."
-msgstr "Cerquem un desig cada %s."
-
-msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr ""
-"Cerquem un desig cada %(every)s, per torns: amb %(num)s, cadascun més o "
-"menys cada %(each)s."
-
 msgid "Tell me when it's unlocked"
 msgstr "Avisa'm quan estigui sense candau"
 
@@ -19907,10 +19899,6 @@ msgid "Type an artist, a record or a song above. Your searches will show up here
 msgstr ""
 "Escriu a dalt un artista, un àlbum o una cançó. Les teves cerques sortiran "
 "aquí, per repetir-les amb un clic."
-
-#: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr "Trobat · obre'l per veure qui el té"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
@@ -21586,5 +21574,25 @@ msgstr "Ja tens un grup que es diu «%s»"
 msgid "No wishes yet"
 msgstr "Encara no tens cap desig"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
-msgstr "Si una cerca no troba res, o només fitxers amb candau, desa-la com a desig: t'avisarem quan ho puguis baixar."
+msgid "Found ones"
+msgstr "Trobats"
+
+msgid "Still searching"
+msgstr "Encara els cerquem"
+
+msgid "Open it to see who has it"
+msgstr "Obre'l per veure qui el té"
+
+msgid "Each one is searched about every %s."
+msgstr "Cada un es cerca més o menys cada %s."
+
+msgid "Import a list…"
+msgstr "Importa una llista…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Desa el que no trobis i t'avisarem quan es pugui baixar."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Només amb candau (%s usuari)"
+msgstr[1] "Només amb candau (%s usuaris)"
