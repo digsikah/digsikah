@@ -7530,6 +7530,54 @@ msgstr "Chi scarica di più da te"
 msgid "Where I live"
 msgstr "Dove vivo"
 
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Everyone sees it, always round."
+msgstr "La vedono tutti, sempre rotonda."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Under your name, before the country."
+msgstr "Sotto il tuo nome, prima del paese."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "It can be read in any Soulseek program."
+msgstr "Si legge con qualsiasi programma Soulseek."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Favorite labels, gear, what you play…"
+msgstr "Etichette preferite, attrezzatura, cosa suoni…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Others read them before downloading from you."
+msgstr "Gli altri le leggono prima di scaricare da te."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Up to five of your shared folders."
+msgstr "Fino a cinque delle tue cartelle condivise."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The music you share, not your Statistics."
+msgstr "La musica che condividi, non le tue statistiche."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The 10 artists you share most, and any you add."
+msgstr "I 10 artisti che condividi di più e quelli che aggiungi."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Folders with a lock never count."
+msgstr "Le cartelle con il lucchetto non contano mai."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "You have unsaved changes"
+msgstr "Hai modifiche non salvate"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "This is how the people you follow see it."
+msgstr "Così lo vedono gli utenti che segui."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Each line needs a title and a text."
+msgstr "Ogni riga ha bisogno di un titolo e di un testo."
+
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid ""
 "Your city, if you want others to know it. Your country is shown anyway, from "
@@ -7566,12 +7614,6 @@ msgstr ""
 #: pynicotine/sdprofiletext.py:175
 msgid "Albums I recommend"
 msgstr "Album che consiglio"
-
-#: pynicotine/gtkgui/sdprofile.py:1098
-msgid "Up to five of your shared folders, to show others where to start."
-msgstr ""
-"Fino a cinque delle tue cartelle condivise, perché gli altri sappiano da dove"
-" cominciare."
 
 #: pynicotine/gtkgui/sdprofile.py:1106
 msgid "Remove from the profile"
@@ -19517,10 +19559,6 @@ msgid "Player: it can't start on this computer: %s"
 msgstr "Lettore: non può avviarsi su questo computer: %s"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "About you"
-msgstr "Su di te"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add a line"
 msgstr "Aggiungi una riga"
 
@@ -19545,24 +19583,12 @@ msgid "For example: Ask before taking a whole discography"
 msgstr "Per esempio: Chiedi prima di scaricare un'intera discografia"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Others read it in your profile, in any Soulseek program."
-msgstr "Gli altri lo leggono nel tuo profilo, con qualsiasi programma di Soulseek."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Picture"
 msgstr "Foto"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
 msgstr "La foto che gli altri vedono accanto al tuo testo. Viene ritagliata a 3:2, come nel tuo profilo."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Two columns in your profile: favourite labels, gear, what you play…"
-msgstr "Due colonne nel tuo profilo: etichette preferite, attrezzatura, cosa suoni…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Under your name, before the country. Empty, only the country shows."
-msgstr "Sotto il tuo nome, prima del paese. Se è vuoto, appare solo il paese."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Who you are"
@@ -19587,18 +19613,6 @@ msgstr "I tuoi desideri aperti, prima i più recenti."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Per esempio: Barcellona"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "How your profile looks"
-msgstr "Come appare il tuo profilo"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "It changes while you write. Nothing is saved until you press Save."
-msgstr "Cambia mentre scrivi. Non si salva nulla finché non premi Salva."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "One per row. Others read them before downloading from you."
-msgstr "Una per riga. Gli altri le leggono prima di scaricare da te."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Save the changes to your profile?"
@@ -20070,10 +20084,6 @@ msgstr "Conteggio dei file condivisi…"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "No music files"
 msgstr "Nessun file musicale"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "The picture others see in your profile. It's shown round everywhere."
-msgstr "La foto che gli altri vedono nel tuo profilo. Viene mostrata rotonda ovunque."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "You follow %(num)s user"
@@ -21574,10 +21584,6 @@ msgstr "Tra poco tocca a lui: gli artisti si cercano uno alla volta"
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Quando ti connetti, i 10 artisti che condividi di più diventano i tuoi «Mi piace» di Soulseek, che tutti possono vedere, e cambiano quando cambiano le tue cartelle. Quelli che aggiungi tu restano. Scopri cerca anche gli altri artisti che condividi, alcuni ogni volta, e questi non si aggiungono ai «Mi piace». Con la ✕ di un artista, non cerca più utenti a partire da lui e non è più nemmeno un «Mi piace». Li trovi tutti nel tuo profilo, in «Modifica il profilo»."
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The 10 artists you share most come by themselves. Add others, or remove any."
-msgstr "I 10 artisti che condividi di più ci sono già. Aggiungine altri o togli quelli che vuoi."
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Artisti e generi che ti piacciono."
@@ -22104,9 +22110,6 @@ msgstr "La mia collezione"
 msgid "Their collection"
 msgstr "La sua collezione"
 
-msgid "A summary of what you share, without the folders with a lock."
-msgstr "Un riepilogo di ciò che condividi, senza le cartelle con lucchetto."
-
 msgid "Size and formats"
 msgstr "Dimensione e formati"
 
@@ -22124,12 +22127,6 @@ msgstr "Altri programmi"
 
 msgid "The other Soulseek programs only show text"
 msgstr "Gli altri programmi Soulseek mostrano solo testo"
-
-msgid "Only the people you follow see “My collection”."
-msgstr "«La mia collezione» la vedono solo le persone che segui."
-
-msgid "“My collection” isn't shown: now it's “Only me”."
-msgstr "«La mia collezione» non compare: ora è «Solo io»."
 
 msgid "Only you"
 msgstr "Solo tu"

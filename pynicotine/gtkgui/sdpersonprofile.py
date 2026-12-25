@@ -140,6 +140,9 @@ def _split_number(text):
     return (number, rest) if number[:1].isdigit() else (text, "")
 
 
+MAX_ARTIST_CHIPS = 12
+
+
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile
@@ -258,11 +261,13 @@ class PersonProfileView:
 
     # Who they are #
 
-    def _get_status_line(self, username, city="", extra=None):
-        """("Barcelona, Spain · Online now", its tooltip or None)."""
+    def _get_status_line(self, username, city="", extra=None, status=None):
+        """("Barcelona, Spain · Online now", its tooltip or None). status: only for yourself, that nobody watches."""
 
         users_view = self.users_view
-        status = users_view._get_status(username)  # pylint: disable=protected-access
+
+        if status is None:
+            status = users_view._get_status(username)  # pylint: disable=protected-access
 
         # While you're not connected, "Reconnecting…" instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
@@ -353,13 +358,7 @@ class PersonProfileView:
             page.append(sections_grid(blocks["sections"]))
 
         if blocks.get("rules"):
-            rules_section = _section()
-            rules_section.append(section_header(_("Their rules")))
-
-            for rule in blocks["rules"]:
-                rules_section.append(rule_row(rule))
-
-            page.append(rules_section)
+            page.append(self._build_rules(blocks["rules"]))
 
         # One card with the folders under the profile, so the profile is short: their numbers on one line, what's
         # between you two on another, your stars and note, and their artists as chips
@@ -379,17 +378,10 @@ class PersonProfileView:
             page.append(self._build_recommended(blocks["recommended"], folders))
 
         if blocks.get("collection"):
-            collection_section = _section()
-            collection_section.append(section_header(_("Their collection")))
-            collection_section.append(collection_blocks(blocks["collection"]))
-            page.append(collection_section)
+            page.append(self._build_collection(blocks["collection"]))
 
         if blocks.get("wishes"):
-            # What they're looking for: maybe you have it
-            wishes_section = _section()
-            wishes_section.append(section_header(_("They're looking for"), _("From their Wishes")))
-            wishes_section.append(chips(blocks["wishes"]))
-            page.append(wishes_section)
+            page.append(self._build_wishes(blocks["wishes"]))
 
         wish_matches = self._build_wish_matches(folders)
 
@@ -400,6 +392,77 @@ class PersonProfileView:
 
         if artists is not None:
             page.append(artists)
+
+    @staticmethod
+    def _build_rules(rules):
+
+        section = _section()
+        section.append(section_header(_("Their rules")))
+
+        for rule in rules:
+            section.append(rule_row(rule))
+
+        return section
+
+    @staticmethod
+    def _build_collection(lines):
+
+        section = _section()
+        section.append(section_header(_("Their collection")))
+        section.append(collection_blocks(lines))
+        return section
+
+    @staticmethod
+    def _build_wishes(wishes):
+        """What they're looking for: maybe you have it."""
+
+        section = _section()
+        section.append(section_header(_("They're looking for"), _("From their Wishes")))
+        section.append(chips(wishes))
+        return section
+
+    def build_preview(self, username, text, likes, status, picture):
+        """Your own profile as others see it, for "Edit profile": the card beside a conversation, made with the same
+        pieces and the text they get. Without their numbers and what's between you two, which aren't yours to edit."""
+
+        from pynicotine.gtkgui.sddiscover import PersonHead  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import split_profile_text  # pylint: disable=import-outside-toplevel
+
+        description, blocks = split_profile_text(text)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-chat-person")
+        head = PersonHead(lambda *_args: None)
+        head.open_button.set_visible(False)
+        head.widget.set_visible(True)
+        head.show_person(username, status, self._get_status_line(
+            username, (blocks.get("city") or [""])[0], status=status), picture)
+        head.program_mark.set_visible(True)
+        card.append(head.widget)
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=16, margin_bottom=16,
+                       margin_start=16, margin_end=16)
+
+        if description:
+            about = _section()
+            about.append(long_text(description))
+            page.append(about)
+
+        for kind, build in (
+            ("sections", sections_grid),
+            ("rules", self._build_rules),
+            ("recommended", lambda titles: self._build_recommended(titles, None)),
+            ("collection", self._build_collection),
+            ("wishes", self._build_wishes)
+        ):
+            if blocks.get(kind):
+                page.append(build(blocks[kind]))
+
+        if likes:
+            page.append(self._build_chips(likes[:MAX_ARTIST_CHIPS], set(), from_likes=True))
+
+        card.append(page)
+        return card
 
     def _build_private_footer(self, username, person, database):
         """Your stars and note, under a line: what they are and that only you see them, then the stars and a real field,
@@ -626,21 +689,24 @@ class PersonProfileView:
         counts = get_artist_counts(username, self.users_view)
         # Before you open their Folders, their "I like" list on Soulseek (in Digsikah it's filled with the artists they
         # share most); their folders, once open, say it better
-        likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:12]
+        likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:MAX_ARTIST_CHIPS]
 
         if not counts and not likes:
             return None
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        add_css_class(content, "sd-person-chips")
+        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        artists = [artist for artist, _count in counts.most_common(MAX_ARTIST_CHIPS)] if counts else likes
+        return self._build_chips(artists, own_artists, from_likes=bool(likes))
+
+    def _build_chips(self, artists, own_artists, from_likes):
 
         from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
 
-        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        add_css_class(content, "sd-person-chips")
         wrap = create_wrap_box()
         wrap.set_size_request(-1, -1)
         has_common = False
-        artists = [artist for artist, _count in counts.most_common(12)] if counts else likes
 
         for artist in artists:
             button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
@@ -655,7 +721,7 @@ class PersonProfileView:
 
         content.append(wrap)
 
-        if likes:
+        if from_likes:
             note = (_("From their interests on Soulseek. In color, the ones you have too.") if has_common
                     else _("From their interests on Soulseek."))
             content.append(readable_text(new_label(note, css_classes=("sd-t2",), wrap=True)))

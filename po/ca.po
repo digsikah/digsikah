@@ -7517,6 +7517,54 @@ msgstr "Qui més et baixa"
 msgid "Where I live"
 msgstr "On visc"
 
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Everyone sees it, always round."
+msgstr "La veu tothom, sempre rodona."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Under your name, before the country."
+msgstr "Sota el teu nom, abans del país."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "It can be read in any Soulseek program."
+msgstr "Es llegeix amb qualsevol programa de Soulseek."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Favorite labels, gear, what you play…"
+msgstr "Segells preferits, equip, què toques…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Others read them before downloading from you."
+msgstr "Els altres les llegeixen abans de baixar-te res."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Up to five of your shared folders."
+msgstr "Fins a cinc de les teves carpetes compartides."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The music you share, not your Statistics."
+msgstr "La música que comparteixes, no les teves estadístiques."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The 10 artists you share most, and any you add."
+msgstr "Els 10 artistes que més comparteixes i els que hi afegeixis."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Folders with a lock never count."
+msgstr "Les carpetes amb candau no hi compten mai."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "You have unsaved changes"
+msgstr "Tens canvis sense desar"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "This is how the people you follow see it."
+msgstr "Així el veuen els usuaris que segueixes."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Each line needs a title and a text."
+msgstr "Cada línia necessita un títol i un text."
+
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid ""
 "Your city, if you want others to know it. Your country is shown anyway, from "
@@ -7553,12 +7601,6 @@ msgstr ""
 #: pynicotine/sdprofiletext.py:175
 msgid "Albums I recommend"
 msgstr "Àlbums que recomano"
-
-#: pynicotine/gtkgui/sdprofile.py:1098
-msgid "Up to five of your shared folders, to show others where to start."
-msgstr ""
-"Fins a cinc de les teves carpetes compartides, perquè els altres sàpiguen per"
-" on començar."
 
 #: pynicotine/gtkgui/sdprofile.py:1106
 msgid "Remove from the profile"
@@ -18708,10 +18750,6 @@ msgid "Player: it can't start on this computer: %s"
 msgstr "Reproductor: no pot arrencar en aquest ordinador: %s"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "About you"
-msgstr "Sobre tu"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add a line"
 msgstr "Afegeix una línia"
 
@@ -18736,24 +18774,12 @@ msgid "For example: Ask before taking a whole discography"
 msgstr "Per exemple: Demana abans de baixar una discografia sencera"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Others read it in your profile, in any Soulseek program."
-msgstr "Els altres ho llegeixen al teu perfil, amb qualsevol programa de Soulseek."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Picture"
 msgstr "Foto"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
 msgstr "La foto que veuen els altres al costat del teu text. Es retalla a 3:2, com al teu perfil."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Two columns in your profile: favourite labels, gear, what you play…"
-msgstr "Dues columnes al teu perfil: segells preferits, equip, què toques…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Under your name, before the country. Empty, only the country shows."
-msgstr "Sota el teu nom, abans del país. Si és buit, només surt el país."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Who you are"
@@ -18778,18 +18804,6 @@ msgstr "Els teus desitjos oberts, primer els més nous."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Per exemple: Barcelona"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "How your profile looks"
-msgstr "Com es veu el teu perfil"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "It changes while you write. Nothing is saved until you press Save."
-msgstr "Canvia mentre escrius. No es desa res fins que prems Desa."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "One per row. Others read them before downloading from you."
-msgstr "Una per fila. Els altres les llegeixen abans de baixar-te res."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Save the changes to your profile?"
@@ -19272,10 +19286,6 @@ msgstr "S'estan comptant els fitxers compartits…"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "No music files"
 msgstr "Cap fitxer de música"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "The picture others see in your profile. It's shown round everywhere."
-msgstr "La foto que veuen els altres al teu perfil. Es mostra rodona a tot arreu."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "You follow %(num)s user"
@@ -20791,10 +20801,6 @@ msgstr ""
 "cercar usuaris a partir d'ell i també deixa de ser un «M'agrada». Els tens "
 "tots al teu perfil, a «Edita el perfil»."
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The 10 artists you share most come by themselves. Add others, or remove any."
-msgstr "Els 10 artistes que més comparteixes hi surten sols. Afegeix-ne d'altres o treu els que vulguis."
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Artistes i gèneres que t'agraden."
@@ -21321,9 +21327,6 @@ msgstr "La meva col·lecció"
 msgid "Their collection"
 msgstr "La seva col·lecció"
 
-msgid "A summary of what you share, without the folders with a lock."
-msgstr "Un resum del que comparteixes, sense les carpetes amb candau."
-
 msgid "Size and formats"
 msgstr "Mida i formats"
 
@@ -21341,12 +21344,6 @@ msgstr "Altres programes"
 
 msgid "The other Soulseek programs only show text"
 msgstr "Els altres programes de Soulseek només ensenyen text"
-
-msgid "Only the people you follow see “My collection”."
-msgstr "«La meva col·lecció» només la veu qui segueixes."
-
-msgid "“My collection” isn't shown: now it's “Only me”."
-msgstr "«La meva col·lecció» no surt: ara és «Només jo»."
 
 msgid "Only you"
 msgstr "Només tu"

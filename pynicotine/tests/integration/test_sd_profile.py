@@ -74,6 +74,13 @@ class ProfileTest(TestCase):
     def test_the_row_under_the_numbers_opens_statistics(self):
         self.assertEqual(self.results["statistics_row"], [True, "stats"])
 
+    def test_edit_profile_edges(self):
+        """The icons, the texts and fields and the right edge line up in every card, and the bar to save is only there
+        with something to save."""
+
+        self.assertEqual([side for side, _position in self.results["edit_edges"]], ["left", "left", "right"])
+        self.assertEqual(self.results["save_bar"], [False, True])
+
     def test_private_statistics_link_to_what_others_see(self):
         """And back to Statistics from there; opened from the profile, back to the profile."""
         self.assertEqual(self.results["privacy_link"], ["edit", "stats", "profile"])

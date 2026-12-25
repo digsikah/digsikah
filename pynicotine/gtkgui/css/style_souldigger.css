@@ -2009,7 +2009,6 @@ notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; ba
 /* A ✓ before each rule, the icon on the first line of the text */
 box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-profile-section button.sd-link { margin-left: -2px; }
-.sd-profile-section button.sd-profile-add { margin-left: -11px; }
 /* Nicotine+'s info bars (e.g. "you're offline" in Search): an inset band with rounded corners like the other banners,
    not a red strip from edge to edge */
 .sd-main infobar { margin: 0 12px 8px 12px; border-radius: 4px; }
@@ -2977,19 +2976,26 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 /* The pin beside the time of a pinned conversation, small and grey like the time */
 list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
 
-/* Edit profile: a page of cards in three groups, Everyone with a lock where a field can't be hidden, the picture small,
-   lists edited row by row and a red line on what's missing */
+/* Edit profile: a page of cards in two groups, with three edges in every card (icons, texts and fields, right), lists
+   edited row by row and a red line on what's missing */
 /* As Windows 11's Settings: the group title in Body Strong */
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
-.sd-profile-everyone { padding: 0 12px; }
 /* Its text in line with the one above, the padding outside */
 .sd-profile-edit-card button.sd-link.sd-dash-link { margin-left: -4px; }
 .sd-profile-edit-picture { border-radius: 9999px; }  /* Round, as in the profile */
-.sd-profile-edit-album { min-height: 32px; }
-/* The parts of "My collection", in line with the title of their card */
-.sd-profile-edit-checks { padding-left: 32px; }
+/* An album as tall and with the same edges as a field, with its ✕ inside */
+.sd-profile-edit-album { min-height: 32px; padding: 0 4px 0 10px; border-radius: 4px; background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+entry.sd-profile-edit-last { padding-right: 36px; }  /* Its ✕ */
+button.sd-profile-edit-remove { min-width: 24px; min-height: 24px; padding: 0; }
+button.sd-profile-edit-remove image { -gtk-icon-size: 12px; }
+.sd-profile-edit-last + button.sd-profile-edit-remove { margin-right: 4px; }
+/* Both titles, the one of the cards and the one of the preview with its selector, equally tall */
+.sd-profile-edit-heading { min-height: 32px; margin-bottom: 4px; }
+label.sd-profile-edit-error { color: var(--sd-red); }
+.sd-profile-save-bar { padding: 16px; }
+/* The parts of "My collection" */
 .sd-profile-edit-checks > checkbutton { padding: 4px 0; }
-.sd-profile-edit-checks checkbutton:disabled label { color: var(--sd-td); }
 /* Its genres, without the padding of a list */
 .sd-profile-genres > box.sd-stats-row { padding: 0; min-height: 36px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
