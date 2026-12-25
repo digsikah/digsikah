@@ -90,6 +90,7 @@ class SouldiggerChrome:
         sdlayout.hide_tooltips_under_open_menus()
         self.group_buttons = {}
         self.group_badges = {}
+        self._divider_position = None  # of the divider with the focus, when it got it
         self.group_dots = {}
         self.group_labels = {}
         self.is_compact = None
@@ -519,6 +520,14 @@ class SouldiggerChrome:
 
         window.add_controller(controller)
 
+        # When what had the focus goes away, GTK can leave it in the divider between two panels, which keeps Esc to undo
+        # a resize with the keyboard: the first Esc did nothing. Without a resize to undo, Esc goes back from there too
+        divider_controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        divider_controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string("Escape"),
+                                                     action=Gtk.CallbackAction.new(self.on_escape_in_divider)))
+        window.add_controller(divider_controller)
+        window.connect("notify::focus-widget", self.on_focus_widget_changed)
+
         # The back button of the mouse: 8 on Linux, 4 on Windows (GTK gives XBUTTON1 the number 4 there)
         back_buttons = {8, 4} if sys.platform == "win32" else {8}
         forward_buttons = {9, 5} if sys.platform == "win32" else {9}
@@ -887,6 +896,20 @@ class SouldiggerChrome:
                 return False
 
         return self._leave_subview() or (self.go_back() if self.back_stack else False)
+
+    def on_focus_widget_changed(self, window, *_args):
+
+        focus = window.get_focus()
+        self._divider_position = focus.get_position() if isinstance(focus, Gtk.Paned) else None
+
+    def on_escape_in_divider(self, *_args):
+
+        focus = self.window.widget.get_focus()
+
+        if not isinstance(focus, Gtk.Paned) or focus.get_position() != self._divider_position:
+            return False
+
+        return self.on_escape_back()
 
     def on_forward_shortcut(self, *_args):
         return self.go_forward()
@@ -1980,6 +2003,10 @@ class SouldiggerChrome:
                 self.empty_buttons[page_id] = buttons
 
         self.update_empty_texts()
+
+        # The history can't be read until the database opens, after the window is made
+        from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        events.connect("start", self.update_empty_texts)
 
     def _get_empty_state_buttons(self, page_id):
 

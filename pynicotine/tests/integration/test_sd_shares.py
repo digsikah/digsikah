@@ -80,6 +80,8 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["selected"], [None, "details"])
         self.assertEqual(self.results["unselected"], [None, "details"])
+        # With one thing chosen the pane already says who has access, and the button comes back afterwards
+        self.assertEqual(self.results["access-button"], [False, True])
 
     def test_request(self):
 

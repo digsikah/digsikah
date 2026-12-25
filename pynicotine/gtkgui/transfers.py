@@ -2032,8 +2032,7 @@ class Transfers:
             self.tree_view.remove_row(iterator)
 
             if not self.tree_view.iterators:
-                # Show tab description
-                self.container.get_parent().set_visible(False)
+                self._show_empty_state()
 
             self.update_num_users_files()
             return
@@ -2521,8 +2520,17 @@ class Transfers:
             self.update_num_users_files()
 
         if not self.tree_view.iterators:
-            # Show tab description
-            self.container.get_parent().set_visible(False)
+            self._show_empty_state()
+
+    def _show_empty_state(self):
+
+        sd_chrome = getattr(self.window, "sd_chrome", None)
+
+        if sd_chrome is not None:
+            # "You haven't downloaded anything yet" isn't true any more after clearing the list
+            sd_chrome.update_empty_texts()
+
+        self.container.get_parent().set_visible(False)
 
     def clear_transfers(self, *_args):
         self.update_parent_rows()

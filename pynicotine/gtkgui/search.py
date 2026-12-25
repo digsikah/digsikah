@@ -30,6 +30,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
@@ -3332,8 +3333,10 @@ class Search:  # pylint: disable=too-many-public-methods
         if self.sd_download_tip is not None or was_seen(self.DOWNLOAD_TIP):
             return
 
-        if core.downloads.transfers:
-            # They have downloaded before
+        database = get_database()
+
+        if core.downloads.transfers or (database is not None and database.count_all_finished("down")):
+            # They have downloaded before, even if they cleared the list
             mark_as_seen(self.DOWNLOAD_TIP)
             return
 

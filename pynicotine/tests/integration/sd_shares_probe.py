@@ -86,8 +86,10 @@ def main():
         shares.show_groups(group_id)
         shares.file_selection.select_item(0, True)
         results["selected"] = pane()
+        results["access-button"] = [shares.access_button.get_visible()]
         shares.file_selection.unselect_all()
         results["unselected"] = pane()
+        results["access-button"].append(shares.access_button.get_visible())
 
         # A request: what you're writing stays while the rest refreshes, and once answered it's gone
         database.add_access_request("other", [locked_path])

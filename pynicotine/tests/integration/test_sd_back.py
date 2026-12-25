@@ -84,6 +84,9 @@ EXPECTED = {
         ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
         ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
         ["main", "myshares", "files", 0], ["main", "myshares", "files", 0], True, ["main", "myshares", "files", 0]],
+    "subview-shares-divider": [
+        ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
+        True, ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0]],
     "subview-shares-from-downloads": [
         ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
     "subview-banned": [

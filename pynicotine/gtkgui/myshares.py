@@ -2425,8 +2425,7 @@ class MyShares:
         self.access_count_label.set_visible(bool(grants))
 
         # With one thing selected and the details pane on screen, who has access is shown there
-        if num_selected == 1 and self._is_details_shown():
-            self.access_button.set_visible(False)
+        self.access_button.set_visible(num_selected != 1 or not self._is_details_shown())
 
         self.refresh_details()
 

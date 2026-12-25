@@ -95,6 +95,21 @@ def main():
 
             return None
 
+        def find_divider(widget):
+
+            if isinstance(widget, Gtk.Paned) and widget.get_mapped():
+                return widget
+
+            child = widget.get_first_child()
+
+            while child is not None:
+                if (divider := find_divider(child)) is not None:
+                    return divider
+
+                child = child.get_next_sibling()
+
+            return None
+
         def write(text):
 
             focus = window.widget.get_focus()
@@ -222,6 +237,12 @@ def main():
                 (window.myshares.on_preview_clicked, None),
                 (chrome.on_escape_back, None),
                 (lambda: results["subview-shares"].append(window.myshares.preview_as is None), None)]),
+            # What had the focus went away and GTK left it in the divider between two panels
+            ("subview-shares-divider", [
+                (lambda: by_tab(window.myshares_ui.page), None),
+                (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
+                (lambda: results["subview-shares-divider"].append(find_divider(window.widget).grab_focus()), None),
+                (chrome.on_escape_in_divider, None)]),
             # Opened from another section, it goes back there
             ("subview-shares-from-downloads", [
                 (lambda: by_tab(window.downloads_page), None),
