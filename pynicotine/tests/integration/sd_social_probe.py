@@ -154,10 +154,30 @@ def main():
             page = window.chatrooms.pages["Jazz"]
             return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows)]
 
+        def get_name_link():
+            """With the card hidden or beside the chat: whether the name in the header is a link, and ··· › Profile"""
+
+            page = window.privatechat.pages["other"]
+            menu = page.popup_menu_user_tab
+            menu.update_model()
+            menu.toggle_user_items()
+
+            return [page.sd_head.widget.sd_name_button.get_visible(), menu.actions["Profile"].get_enabled()]
+
+        def click_name():
+            """From the chat, also in a window where the card took its place"""
+
+            page = window.privatechat.pages["other"]
+            page.sd_set_person_full(False)
+
+            if page.sd_head.widget.sd_name_button.get_visible():
+                page.sd_head.widget.sd_name_button.emit("clicked")
+
         # What these steps leave, instead of what's on screen
         outcomes = {
             "show-someone": lambda: None,
             "list-rooms": lambda: None,
+            "name-link": get_name_link,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
             "offline-in-the-note": get_offline_profile,
             "reply": lambda: sidebar._get_last_message(window.privatechat.pages["someone"])[1],
@@ -183,6 +203,8 @@ def main():
             ("rooms-search", lambda: search("jazz")),
             ("back-to-chat", lambda: choose("users")),
             ("person", lambda: window.userbrowse.sd_open_person("other")),
+            ("name-link", lambda: None),
+            ("name-clicked", click_name),
             ("card-at-full-width", lambda: window.userbrowse.sd_open_person("other", is_full=True)),
             # The chat is hidden: a message is new until you go back to it
             ("message-while-hidden", receive_message),
@@ -245,7 +267,7 @@ def main():
             for index, orientation in enumerate((Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)):
                 minimum[index] = max(minimum[index], window.widget.measure(orientation, -1)[0])
 
-            if name in {"card-at-full-width", "message-while-hidden", "chat-again"}:
+            if name in {"name-clicked", "card-at-full-width", "message-while-hidden", "chat-again"}:
                 results[name] = [window.privatechat.pages["other"].sd_is_person_full,
                                  len(window.privatechat.unread_pages)]
 

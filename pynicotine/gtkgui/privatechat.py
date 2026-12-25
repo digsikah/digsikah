@@ -35,17 +35,41 @@ from pynicotine.slskmessages import UserStatus
 
 
 class _ConversationUserMenu(UserPopupMenu):
-    """In a conversation, Profile and Folders open in the card beside it when it's open."""
+    """In a conversation, Folders opens in the card beside it. Profile is only for a window too narrow for the card:
+    beside the chat, the profile is already on screen."""
 
     def __init__(self, *args, page=None, **kwargs):
         self.sd_page = page
         super().__init__(*args, **kwargs)
 
-    def on_user_profile(self, *_args):
+    def _is_other_user(self):
+        """Your own name in the messages."""
+        return self.username != self.sd_page.username
+
+    def on_user_profile(self, *args):
+
+        if self._is_other_user():
+            super().on_user_profile(*args)
+            return
+
         self.sd_page.sd_show_person("profile")
 
-    def on_browse_user(self, *_args):
+    def on_browse_user(self, *args):
+
+        if self._is_other_user():
+            super().on_browse_user(*args)
+            return
+
         self.sd_page.sd_show_person("folders")
+
+    def toggle_user_items(self):
+
+        super().toggle_user_items()
+
+        profile = _("Profile")
+
+        if SOULDIGGER_THEME_ENABLED and profile in self.actions:
+            self.actions[profile].set_enabled(self._is_other_user() or not self.sd_page.sd_is_person_beside())
 
 
 class PrivateChats(IconNotebook):
@@ -660,6 +684,17 @@ class PrivateChat:
         # The choice is the same for every conversation: each one follows it when it's shown
         self.container.connect("map", lambda *_args: self.sd_sync_person_pane())
         self.sd_sync_person_pane()
+        self._sd_update_name_link()
+
+    def sd_is_person_beside(self):
+        """Their card is on screen beside the chat, not hidden by a window too narrow for both."""
+
+        return self.sd_person_pane is not None and not self.sd_person_holder.sd_hidden_by_width
+
+    def _sd_update_name_link(self):
+        """The name in the header opens the card only when it isn't beside the chat."""
+
+        self.sd_head.widget.sd_set_name_link(not self.sd_is_person_beside())
 
     def sd_sync_person_pane(self):
 
@@ -745,6 +780,8 @@ class PrivateChat:
 
     def _sd_on_person_fits_changed(self, is_hidden):
 
+        self._sd_update_name_link()
+
         if not is_hidden and self.sd_is_full_for_width:
             self.sd_set_person_full(False)
             return
@@ -792,8 +829,7 @@ class PrivateChat:
 
     def _sd_add_header_actions(self, header):
         """··· on the right of the header. No Profile and Folders buttons here: with the card open they would repeat
-        its selector. The name and ··· › Profile / Folders open them, in the card when it's open, in Users when it
-        isn't."""
+        it. In a window too narrow for the card, the name and ··· › Profile open it at full width."""
 
         more_button = Gtk.Button(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
         add_css_class(more_button, "flat")
