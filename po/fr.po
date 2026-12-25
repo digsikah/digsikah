@@ -3792,10 +3792,6 @@ msgstr "Précédent (Alt+Gauche)"
 msgid "Up to the folder above (Alt+Up)"
 msgstr "Au dossier parent (Alt+Haut)"
 
-#: pynicotine/gtkgui/myshares.py:666 pynicotine/gtkgui/myshares.py:1413
-msgid "Select the checkboxes to choose more than one"
-msgstr "Cochez les cases pour en choisir plusieurs"
-
 #: pynicotine/gtkgui/myshares.py:718 pynicotine/gtkgui/myshares.py:1371
 #: pynicotine/gtkgui/sdrequestlib.py:182 pynicotine/gtkgui/sdrequestlib.py:202
 #: pynicotine/gtkgui/wishes.py:380
@@ -3881,10 +3877,6 @@ msgstr "Peut le télécharger"
 #: pynicotine/gtkgui/myshares.py:1387
 msgid "Anyone"
 msgstr "N'importe qui"
-
-#: pynicotine/gtkgui/myshares.py:1412
-msgid "View only: nothing can be changed here"
-msgstr "Uniquement pour regarder : rien ne peut être modifié ici"
 
 #: pynicotine/gtkgui/myshares.py:1419
 msgid "Banned: they can't see or download anything"
@@ -15787,8 +15779,8 @@ msgstr[0] "Ajouter Musique (%s fichier)"
 msgstr[1] "Ajouter Musique (%s fichiers)"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
-msgstr "Ceux qui vous demandent l'accès, ceux qui l'ont et vos groupes sont maintenant à côté de vos dossiers, dans le panneau de droite : cliquez sur l'un d'eux pour l'ouvrir sur place. « Verrouillés », en haut, montre tout ce que vous avez verrouillé dans une seule liste."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
+msgstr "Ceux qui vous demandent l'accès, ceux qui l'ont et vos groupes sont maintenant à côté de vos dossiers, dans le panneau de droite : cliquez sur l'un d'eux pour l'ouvrir sur place. « Verrouillés », au-dessus des dossiers, montre tout ce que vous avez verrouillé dans une seule liste. La barre d'adresse, en haut, vous dit où vous êtes."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -15797,10 +15789,6 @@ msgstr "Dans Dossiers partagés, le panneau de droite contient ce que les autres
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
 msgstr "Tout le monde voit ce qui est verrouillé et peut vous le demander. Vous décidez à qui vous faites confiance."
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet"
-msgstr "Rien n'est encore verrouillé"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nothing with a lock yet."
@@ -18808,14 +18796,6 @@ msgid "Everything you've locked, in one list"
 msgstr "Tout ce que vous avez verrouillé, dans une seule liste"
 
 #: souldigger
-msgid "Everything with a lock"
-msgstr "Tout ce qui est verrouillé"
-
-#: souldigger
-msgid "Lock something…"
-msgstr "Verrouiller quelque chose…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "pour %s"
@@ -20229,10 +20209,6 @@ msgid "Locks"
 msgstr "Verrous"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Rien n'est encore verrouillé. Choisissez un dossier ou un fichier et verrouillez-le dans la barre du bas."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
 msgstr "Revenir au dossier"
 
@@ -20282,17 +20258,8 @@ msgid "Based on your collection"
 msgstr "D'après votre collection"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "This is where you decide who can download what you've locked."
-msgstr ""
-"C'est ici que vous décidez qui peut télécharger ce que vous avez verrouillé."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Lock something"
 msgstr "Verrouiller quelque chose"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Choose something in Folders and give it a lock."
-msgstr "Choisissez quelque chose dans Dossiers et mettez-y un verrou."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -20486,12 +20453,6 @@ msgstr "groupe « %s »"
 #, python-format
 msgid "groups %s"
 msgstr "groupes %s"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
-msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
-msgstr[0] "Au total, ils verrouillent %(num)s fichier : le nombre à côté du cadenas dans la barre d'état"
-msgstr[1] "Au total, ils verrouillent %(num)s fichiers : le nombre à côté du cadenas dans la barre d'état"
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "%(num)s on its way or finished in the last hour"
@@ -22531,3 +22492,49 @@ msgstr "Vous a téléchargé ce fichier"
 #: pynicotine/gtkgui/dialogs/fileproperties.py
 msgid "Asked you for this file"
 msgstr "Vous a demandé ce fichier"
+
+msgid "Mixed"
+msgstr "Différents"
+
+msgid "Give access…"
+msgstr "Donner l'accès…"
+
+msgid "Add a note"
+msgstr "Ajouter une note"
+
+msgid "No pending requests"
+msgstr "Aucune demande en attente"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Accès à %(num)s sur %(total)s"
+
+msgid "Edit the note"
+msgstr "Modifier la note"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s morceau sélectionné"
+msgstr[1] "%(num)s morceaux sélectionnés"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "All your folders"
+msgstr "Tous vos dossiers"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Folders above"
+msgstr "Dossiers parents"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "How locks work"
+msgstr "Comment fonctionnent les verrous"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Select a folder or a file and choose its lock here."
+msgstr "Choisissez un dossier ou un fichier et verrouillez-le ici."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item"
+msgid_plural "%(num)s items"
+msgstr[0] "%(num)s élément"
+msgstr[1] "%(num)s éléments"

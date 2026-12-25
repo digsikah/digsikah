@@ -24,8 +24,8 @@ def get_news():
         (5, [
             (_("Shared folders: one screen"),
              _("Who asks you for access, who has it and your groups are now beside your folders, in the pane on the "
-               "right: click one to open it there. With a lock, at the top, shows everything you've locked in one "
-               "list.")),
+               "right: click one to open it there. With a lock, over your folders, shows everything you've locked in "
+               "one list. The address bar at the top says where you are.")),
             (_("Social: the same, at the top"),
              _("Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
