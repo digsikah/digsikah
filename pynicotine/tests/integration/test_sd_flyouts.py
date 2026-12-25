@@ -84,6 +84,11 @@ class FlyoutsTest(TestCase):
         self.assertLess(empty, 330)
         self.assertGreaterEqual(with_wishes, 360)
 
+    def test_wish_groups_only_with_both(self):
+        """A single group needs no title: it was bigger than the wishes and said nothing."""
+
+        self.assertEqual(self.results["wish_groups"], [0, 2])
+
     def test_bell_as_tall_as_its_notices(self):
         """With one notice, most of it was air; with many, it stops and scrolls. The command only with notices."""
 

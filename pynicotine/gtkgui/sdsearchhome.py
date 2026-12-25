@@ -20,7 +20,6 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdfind import fold
-from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
@@ -284,6 +283,7 @@ class WishesFlyout:
 
         self.searches = searches
         self.refresh_id = None
+        self.has_two_groups = False
         self.menu_query = None
         self.clicked_query = None
 
@@ -402,21 +402,10 @@ class WishesFlyout:
         self.wishes_empty = self._create_empty(wishes_data)
         box.append(self.wishes_empty)
 
-        # How often each one is searched: the server sets the pace, and it's better to say it
-        self.turns_label = new_label(css_classes=("sd-t2", "sd-caption"), wrap=True)
-        # A text whose natural width is over the flyout's makes GTK place it as if it were that wide, away from the
-        # right edge of its button (with two wishes or more, 54 px): no text asks for more than it gets
-        self.turns_label.set_max_width_chars(30)
-        add_css_class(self.turns_label, "sd-wishes-footer")
-
-        # The footer stays under the list, not at its end: with a long list it was cut in half at the bottom edge
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True,
                                       max_content_height=round(self.MAX_HEIGHT * get_ui_scale()))
         outer.append(scrolled)
-        self.bottom_line = Gtk.Separator()
-        outer.append(self.bottom_line)
-        outer.append(self.turns_label)
         self.popover.set_child(outer)
         self.popover.connect("show", self.refresh)
 
@@ -431,7 +420,7 @@ class WishesFlyout:
         isn't the accent one: the usual way to a wish is a search that finds nothing, whose own button is."""
 
         empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=16, margin_end=16,
-                        margin_top=16, margin_bottom=4, visible=False)
+                        margin_top=16, margin_bottom=12, visible=False)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         texts.append(new_label(_("No wishes yet"), css_classes=("sd-body-strong",)))
         text = new_label(_("Save what you can't find and we'll tell you when it can be downloaded."),
@@ -450,16 +439,20 @@ class WishesFlyout:
         empty.append(buttons)
         return empty
 
-    @staticmethod
-    def _set_group_title(list_row, previous_row):
-        """Found first, then the ones still searched for: a title for each group, like the days of the bell."""
+    def _set_group_title(self, list_row, previous_row):
+        """Found first, then the ones still searched for: a title for each group, like the days of the bell. Small and
+        grey, so the wishes stand out, and only with both groups: a single one says nothing."""
 
-        if previous_row is not None and previous_row.sd_is_found == list_row.sd_is_found:
+        if not self.has_two_groups or (previous_row is not None and previous_row.sd_is_found == list_row.sd_is_found):
             list_row.set_header(None)
             return
 
         title = new_label(_("Found ones") if list_row.sd_is_found else _("Still searching"),
-                          css_classes=("sd-body-strong", "sd-wishes-group"))
+                          css_classes=("sd-caption", "sd-t2", "sd-wishes-group"))
+
+        if previous_row is not None:
+            add_css_class(title, "sd-wishes-next-group")
+
         list_row.set_header(title)
 
     def popup(self):
@@ -525,11 +518,12 @@ class WishesFlyout:
 
     def refresh(self, *_args):
 
-        from pynicotine.gtkgui.sdwishdialog import get_turn_interval  # pylint: disable=import-outside-toplevel
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import KIND_TEXT  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_kind  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import is_unlocked_only  # pylint: disable=import-outside-toplevel
 
         wishes_data = self.searches.wishes_data
         _wishes, active = self._get_wishes()
@@ -549,6 +543,8 @@ class WishesFlyout:
         while (child := self.wishes_list.get_row_at_index(0)) is not None:
             self.wishes_list.remove(child)
 
+        self.has_two_groups = len({row["state"] == FOUND for row in shown}) == 2
+
         for row in shown:
             is_found = row["state"] == FOUND
             has_record = get_kind(row) != KIND_TEXT
@@ -558,19 +554,35 @@ class WishesFlyout:
             line = Gtk.Box(spacing=8)
             add_css_class(line, "sd-wish-idea")
 
-            # The record first, as you'd look for it; under it the artist and only what is out of the ordinary: the
-            # title of the group already says whether it's found
+            # The record stands out, as you'd look for it; under it the artist, and in a line of its own only what is
+            # out of the ordinary, which is the news of the wish
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-            name = new_label(row["title"] if has_record else row["query"])
+            name = new_label(row["title"] if has_record else row["query"], css_classes=("sd-list-strong",))
+            # A text whose natural width is over the flyout's makes GTK place it as if it were that wide, away from the
+            # right edge of its button (54 px): none asks for more than it gets
             name.set_max_width_chars(30)
             texts.append(name)
-            detail = " · ".join(part for part in (row["artist"] if has_record else "",
-                                                  wishes_data.get_list_detail(row)) if part)
+
+            if has_record and row["artist"]:
+                artist = new_label(row["artist"], css_classes=("sd-caption", "sd-t2"))
+                artist.set_max_width_chars(30)
+                texts.append(artist)
+
+            detail = wishes_data.get_list_detail(row)
 
             if detail:
-                detail_label = new_label(detail, css_classes=("sd-caption", "accent" if is_found else "sd-t2"))
+                detail_line = Gtk.Box(spacing=4)
+
+                if not is_found and is_unlocked_only(row) and core.wishes.get_status(row)[1]:
+                    lock = Gtk.Image(icon_name="sd-lock-symbolic", pixel_size=12)
+                    add_css_class(lock, "sd-t2")
+                    detail_line.append(lock)
+
+                detail_label = new_label(detail, css_classes=("sd-caption", "accent" if is_found else "sd-t2"),
+                                         hexpand=True)
                 detail_label.set_max_width_chars(30)
-                texts.append(detail_label)
+                detail_line.append(detail_label)
+                texts.append(detail_line)
 
             line.append(texts)
             more_button = Gtk.Button(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
@@ -589,10 +601,6 @@ class WishesFlyout:
         self.header.set_visible(bool(active))
         self.save_list.set_margin_top(0 if active else 4)
         self.top_line.set_visible(bool(active) or page is not None)
-        self.bottom_line.set_visible(bool(active))
-        self.turns_label.set_label(_("Each one is searched about every %s.")
-                                   % human_duration_approx(get_turn_interval(len(active))))
-        self.turns_label.set_visible(bool(active))
 
     def _get_open_search(self):
         """The search tab you're on, if it can become a wish: it found nothing, or only locked files (and it isn't

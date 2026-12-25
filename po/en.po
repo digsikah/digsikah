@@ -17183,9 +17183,6 @@ msgstr "Still searching"
 msgid "Open it to see who has it"
 msgstr "Open it to see who has it"
 
-msgid "Each one is searched about every %s."
-msgstr "Each one is searched about every %s."
-
 msgid "Import a list…"
 msgstr "Import a list…"
 

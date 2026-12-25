@@ -21877,9 +21877,6 @@ msgstr "Seguimos buscándolos"
 msgid "Open it to see who has it"
 msgstr "Ábrelo para ver quién lo tiene"
 
-msgid "Each one is searched about every %s."
-msgstr "Cada uno se busca más o menos cada %s."
-
 msgid "Import a list…"
 msgstr "Importar una lista…"
 

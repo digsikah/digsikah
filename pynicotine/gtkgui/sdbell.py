@@ -128,7 +128,7 @@ class ActivityBell:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=8, margin_top=8, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
-        add_css_class(title, "sd-subtitle")
+        add_css_class(title, "sd-body-strong")
         self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
         with_icon(self.read_button, "sd-checkmark-symbolic")
         add_css_class(self.read_button, "flat")
@@ -262,7 +262,9 @@ class ActivityBell:
             if day != current_day:
                 current_day = day
                 day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=4)
-                add_css_class(day_label, "sd-body-strong")  # A group title
+                # Small and grey, so the notices stand out, as the groups of Wishes
+                add_css_class(day_label, "sd-caption")
+                add_css_class(day_label, "sd-t2")
                 self.list_box.append(day_label)
 
             if len(group) > 1:
