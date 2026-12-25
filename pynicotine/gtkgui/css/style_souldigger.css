@@ -1736,8 +1736,9 @@ image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
     border: 2px solid transparent;
     background-clip: padding-box;
 }
-/* Which panes are open is a state, not the action of the page: a grey fill, as the toggles of File Explorer */
-.sd-address-bar button.sd-icon-button:checked { background-color: var(--sd-hover); color: var(--sd-t0); }
+/* An open pane is there to be seen, next to its button: it needs no fill to say so */
+.sd-address-bar button.sd-icon-button:checked:not(:hover) { background-color: transparent; color: var(--sd-t0); }
+.sd-address-bar button.sd-icon-button:checked:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
 .sd-address-divider { min-width: 1px; min-height: 16px; background-color: var(--sd-l1); }
 /* "With a lock", over the folders: a line like theirs */
 button.sd-tree-line { min-height: 36px; padding: 0 8px; margin: 2px 4px; border-radius: 4px; font-weight: 400; }

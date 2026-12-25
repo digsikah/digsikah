@@ -950,11 +950,18 @@ class MyShares:
         return self.locked_button
 
     def _build_path_bar(self):
-        """As File Explorer: back, up to the folder above, and the path, where each part opens that folder. At the end,
-        the buttons that show or hide the two panes."""
+        """As File Explorer: back, up to the folder above, and the path, where each part opens that folder. At each end,
+        the button that shows or hides the pane of that side."""
 
         self.path_bar = Gtk.Box(spacing=8, hexpand=True)
         self.path_bar.add_css_class("sd-address-bar")  # a surface as wide as the boxes under it
+
+        self.tree_button = Gtk.ToggleButton(
+            icon_name="sd-panel-left-symbolic", tooltip_text=_("Show the folder tree"),
+            active=config.sections["souldigger"].get("myshares_show_tree", True))
+        self.tree_button.connect("toggled", self.on_tree_toggled)
+        self.path_bar.append(self.tree_button)
+        self.path_bar.append(self._create_bar_divider())
 
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
@@ -967,9 +974,7 @@ class MyShares:
         nav_box.append(self.back_button)
         nav_box.append(self.up_button)
         self.path_bar.append(nav_box)
-        divider = Gtk.Box(valign=Gtk.Align.CENTER)
-        divider.add_css_class("sd-address-divider")
-        self.path_bar.append(divider)
+        self.path_bar.append(self._create_bar_divider())
 
         self.crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
         add_css_class(self.crumb_box, "sd-path-bar")
@@ -977,13 +982,6 @@ class MyShares:
         self.crumb_holder.get_hadjustment().connect(
             "notify::page-size", lambda *_args: GLib.idle_add(self._fit_crumbs))
         self.path_bar.append(self.crumb_holder)
-
-        panes_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
-        self.tree_button = Gtk.ToggleButton(
-            icon_name="sd-panel-left-symbolic", tooltip_text=_("Show the folder tree"),
-            active=config.sections["souldigger"].get("myshares_show_tree", True))
-        self.tree_button.connect("toggled", self.on_tree_toggled)
-        panes_box.append(self.tree_button)
 
         # The details pane, as the same button in File Explorer; it mirrors the tree's button
         details_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
@@ -995,14 +993,21 @@ class MyShares:
             tooltip_text=_("Show the details pane"))
         sdkeyboard.set_name(self.details_button, _("Show the details pane"))
         self.details_button.connect("toggled", self.on_details_toggled)
-        panes_box.append(self.details_button)
-        self.path_bar.append(panes_box)
+        self.path_bar.append(self.details_button)
 
         for button in (self.back_button, self.up_button, self.tree_button, self.details_button):
             button.add_css_class("flat")
             button.add_css_class("sd-icon-button")
+            button.set_valign(Gtk.Align.CENTER)
 
         return self.path_bar
+
+    @staticmethod
+    def _create_bar_divider():
+
+        divider = Gtk.Box(valign=Gtk.Align.CENTER)
+        divider.add_css_class("sd-address-divider")
+        return divider
 
     def _setup_folder_row(self, _factory, list_item):
 
