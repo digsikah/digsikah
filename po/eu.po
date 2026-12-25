@@ -19988,3 +19988,21 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Giltzarrapoarekin bakarrik (erabiltzaile %s)"
 msgstr[1] "Giltzarrapoarekin bakarrik (%s erabiltzaile)"
+
+msgid "Songs they download most"
+msgstr "Gehien deskargatzen dizkizuten abestiak"
+
+msgid "Songs on their own"
+msgstr "Abesti solteak"
+
+msgid "one by one, without the whole album"
+msgstr "banaka, album osorik gabe"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Inork ez du abesti solterik deskargatu: album osoak bakarrik."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "Ez duzu abesti solterik deskargatu: album osoak bakarrik."
+
+msgid "None in this period. The last ones:"
+msgstr "Bat ere ez aldi honetan. Azkenak:"

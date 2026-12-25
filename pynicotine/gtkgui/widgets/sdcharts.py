@@ -141,7 +141,9 @@ class Meter(Gtk.Widget):
     __gtype_name__ = "SdMeter"
 
     THICKNESS = 4
-    MAX_BAR_WIDTH = 16
+    BAR_WIDTH = 16          # thin, but with a few bars wider ones, so that they aren't lost far from each other
+    MAX_BAR_WIDTH = 36
+    BAR_SHARE = 0.65        # of its column
     MIN_LENGTH = 2
 
     def __init__(self, fraction=0.0, vertical=False):
@@ -183,7 +185,9 @@ class Meter(Gtk.Widget):
         none = Graphene.Size().init(0, 0)
 
         if self.vertical:
-            bar_width = min(width, round(self.MAX_BAR_WIDTH * get_ui_scale()))
+            scale = get_ui_scale()
+            bar_width = min(width, max(round(self.BAR_WIDTH * scale),
+                                       min(round(self.MAX_BAR_WIDTH * scale), round(width * self.BAR_SHARE))))
             bar_height = max(self.MIN_LENGTH, height * fraction)
             bounds = Graphene.Rect().init((width - bar_width) / 2, height - bar_height, bar_width, bar_height)
             corner = Graphene.Size().init(min(2, bar_width / 2), min(2, bar_width / 2))

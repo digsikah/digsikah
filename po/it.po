@@ -22415,3 +22415,21 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Solo con lucchetto (%s utente)"
 msgstr[1] "Solo con lucchetto (%s utenti)"
+
+msgid "Songs they download most"
+msgstr "Brani che ti scaricano di più"
+
+msgid "Songs on their own"
+msgstr "Brani singoli"
+
+msgid "one by one, without the whole album"
+msgstr "singoli, senza l'album intero"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Nessuno ha scaricato un brano singolo: solo album interi."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "Non hai scaricato alcun brano singolo: solo album interi."
+
+msgid "None in this period. The last ones:"
+msgstr "Nessuno in questo periodo. Gli ultimi:"

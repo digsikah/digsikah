@@ -21,6 +21,9 @@ from pynicotine.shares import FileTypes
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_percent
 
+# "05 - ", "05. ", "1-05 ", "05 ": the number of a song in the name of its file. "99 Luftballons" and "7 Seconds" are
+# titles
+TRACK_NUMBER_PATTERN = re.compile(r"^(?:\d{1,2}[-.]\d{2}\s*[-.)]?\s*|\d{1,3}\s*[-.)]\s*|(?:0\d|1\d|20)\s+)(?=\S)")
 YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
@@ -62,6 +65,7 @@ class Transfer(NamedTuple):
     format: tuple       # (extension, bits or None)
     size: int
     decade: "int | None" = None  # 1990: the year its tags say, so a reissue counts by its own
+    song: "str | None" = None    # its path, or None for what isn't a song
 
 
 class Count:
@@ -110,6 +114,21 @@ def clean_genre(text):
         genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
 
     return genre or None
+
+
+def get_song_title(local_path, artist=None):
+    """The name of the file without its number, its extension or the name of the artist before the title."""
+
+    name = os.path.splitext(re.split(r"[\\/]", local_path)[-1])[0]
+    title = TRACK_NUMBER_PATTERN.sub("", name.replace("_", " ")).strip()
+
+    if artist and title.casefold().startswith(artist.casefold()):
+        without_artist = re.sub(r"^\s*-\s*", "", title[len(artist):])
+
+        if without_artist != title[len(artist):]:
+            title = TRACK_NUMBER_PATTERN.sub("", without_artist).strip() or title
+
+    return title or name
 
 
 def read_file_tags(file_path):
@@ -231,6 +250,7 @@ class Period:
     the chart is half empty; everything, by days while it's short."""
 
     MAX_DAYS_BY_DAY = 45
+    MIN_BUCKETS = 7
 
     def __init__(self, period_id, today, first_day=None):
         """first_day: when the history begins, or None when it's empty."""
@@ -247,9 +267,10 @@ class Period:
             self.previous = (self.start - timedelta(days=num_days), self.start - timedelta(days=1))
 
         elif period_id == "365":
-            self.by_month = True
             month = today.year * 12 + today.month - 1 - 11
             self.start = date(month // 12, month % 12 + 1, 1)
+            # With a few weeks of history, a bar for each month would be only one or two
+            self.by_month = first_day is None or (today - max(self.start, first_day)).days > self.MAX_DAYS_BY_DAY
             last_day = date(today.year - 1, today.month, min(today.day, 28) if today.month == 2 else today.day)
             self.previous = (date(self.start.year - 1, self.start.month, 1), last_day)
 
@@ -271,12 +292,18 @@ class Period:
         return "month" if self.by_month else "day"
 
     def get_buckets(self):
+        """Since the history begins: before, half of the chart could be empty."""
+
+        first_day = max(self.start, self.first_day or self.start)
 
         if self.by_month:
-            return list(range(self.start.year * 12 + self.start.month - 1,
+            first_month = min(first_day.year * 12 + first_day.month - 1,
+                              self.today.year * 12 + self.today.month - self.MIN_BUCKETS)
+            return list(range(max(first_month, self.start.year * 12 + self.start.month - 1),
                               self.today.year * 12 + self.today.month))
 
-        return list(range(self.start.toordinal(), self.today.toordinal() + 1))
+        first = min(first_day.toordinal(), self.today.toordinal() + 1 - self.MIN_BUCKETS)
+        return list(range(max(first, self.start.toordinal()), self.today.toordinal() + 1))
 
     def count_buckets_with_history(self):
         """How many bars there are since the history begins, for the averages."""
@@ -293,6 +320,7 @@ class Statistics:
     """The finished transfers of one direction, to count them by anything, with any filter."""
 
     MAX_HIGHLIGHTS = 4
+    MAX_LOOSE_SONGS = 3  # of an album: whoever takes more of them wants the album
 
     def __init__(self, rows, tags, get_country):
         """rows: the whole history of the direction, newest first, not only of a period: a user is new the first time
@@ -339,7 +367,8 @@ class Statistics:
                 artist=artist,
                 genre=genres.get((file_tags.genre or "").casefold()),
                 album=album_key, format=self._get_format(row), size=row["size"] or 0,
-                decade=file_tags.year // 10 * 10 if file_tags.year else None))
+                decade=file_tags.year // 10 * 10 if file_tags.year else None,
+                song=local_path if local_path and is_audio_file(local_path) else None))
             self.first_days[username] = min(day, self.first_days.get(username, day))
 
             if artist is not None:
@@ -406,6 +435,27 @@ class Statistics:
                  if count.key is not None and self.artist_first_days[count.key] >= start]
         return sorted(found, key=lambda count: (
             -self.artist_first_days[count.key], -count.num_files, count.key.casefold()))
+
+    def get_last_new_artists(self, period, max_artists=5):
+        """The ones that came last before the period, for when there is none in it."""
+
+        start = period.start.toordinal()
+        found = [artist for artist, day in self.artist_first_days.items() if day < start]
+        return sorted(found, key=lambda artist: (-self.artist_first_days[artist], artist.casefold()))[:max_artists]
+
+    def select_loose_songs(self, transfers, all_transfers):
+        """The songs taken one by one. When someone takes a whole album all of its songs count the same, and the list
+        would only repeat the albums. all_transfers: without filters, as one can leave few songs of an album."""
+
+        songs = {}
+
+        for transfer in all_transfers:
+            if transfer.album is not None and transfer.song is not None:
+                songs.setdefault((transfer.username, transfer.album), set()).add(transfer.song)
+
+        return [transfer for transfer in transfers if transfer.song is not None and (
+            transfer.album is None
+            or len(songs[(transfer.username, transfer.album)]) <= self.MAX_LOOSE_SONGS)]
 
     def get_oldest_album(self, counts):
         """The count of the album whose tags say the earliest year, or None."""

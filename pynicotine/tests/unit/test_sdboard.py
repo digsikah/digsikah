@@ -27,9 +27,9 @@ class BoardTest(TestCase):
         self.assertEqual(arrange(SHAPES, list(SHAPES), is_default=True), [
             [("highlights", "wide"), ("artists", "wide"), ("genres", "narrow")],
             [("albums", "rest")],
-            [("new_artists", "wide"), ("formats", "wide"), ("decades", "narrow")],
+            [("songs", "wide"), ("new_artists", "wide"), ("decades", "narrow")],
             [("users", "wide"), ("map", "wide"), ("countries", "narrow")],
-            [("days", "rest"), ("hours", "narrow")]
+            [("days", "wide"), ("formats", "wide"), ("hours", "narrow")]
         ])
 
     def test_no_card_hidden_leaves_a_hole(self):
@@ -65,7 +65,7 @@ class BoardTest(TestCase):
 
         placed = place_rows(SHAPES, order, hidden={"artists"})
         shown = [card_id for card_id in placed if card_id != "artists"]
-        self.assertEqual(shown[:4], ["highlights", "genres", "new_artists", "albums"])
+        self.assertEqual(shown[:4], ["highlights", "genres", "songs", "albums"])
 
         # With fewer than three, they go last
         self.assertEqual(place_rows(SHAPES, ["albums", "users", "map"]), ["users", "map", "albums"])
