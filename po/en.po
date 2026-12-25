@@ -17150,3 +17150,21 @@ msgstr ""
 
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
 msgstr ""
+
+msgid "Songs they download most"
+msgstr ""
+
+msgid "Songs on their own"
+msgstr ""
+
+msgid "one by one, without the whole album"
+msgstr ""
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr ""
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr ""
+
+msgid "None in this period. The last ones:"
+msgstr ""

@@ -21,6 +21,7 @@ from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import get_change
+from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_total
 from pynicotine.sdstats import is_audio_file
 
@@ -178,6 +179,53 @@ class PeriodTest(TestCase):
         ):
             with self.subTest(period=period_id, first_day=first_day):
                 self.assertEqual(Period(period_id, TODAY, first_day).count_buckets_with_history(), expected)
+
+    def test_the_chart_starts_with_the_history(self):
+        """Half of it isn't empty when there are only two weeks, and it's never only two or three bars."""
+
+        period = Period("30", TODAY, first_day=TODAY - timedelta(days=13))
+        self.assertEqual(period.get_buckets()[0], TODAY.toordinal() - 13)
+        self.assertEqual(len(Period("30", TODAY, first_day=TODAY).get_buckets()), 7)
+        self.assertEqual(len(Period("7", TODAY, first_day=TODAY).get_buckets()), 7)
+
+        # A year with two weeks of history would be one month, or two
+        year = Period("365", TODAY, first_day=TODAY - timedelta(days=13))
+        self.assertEqual(year.bucket_kind, "day")
+        self.assertEqual(len(year.get_buckets()), 14)
+
+
+class SongsTest(TestCase):
+
+    TAGS = {f"/m/a/{number:02d} - Song {number}.flac": FileTags("House", "Daft Punk", "Discovery")
+            for number in range(1, 9)}
+
+    def test_whole_albums_dont_count_as_songs(self):
+
+        paths = list(self.TAGS)
+        statistics = Statistics(
+            [row(path, "anna") for path in paths] + [row(paths[2], "pol"), row(paths[2], "marta"), row("/m/b/x.mp3")],
+            self.TAGS, lambda _username: None)
+        transfers = statistics.transfers
+        loose = statistics.select_loose_songs(transfers, transfers)
+        self.assertEqual(sorted(transfer.song for transfer in loose), [paths[2], paths[2], "/m/b/x.mp3"])
+
+        # Filtered down to one song, it still comes from someone who took them all
+        only_anna = [transfer for transfer in transfers if transfer.username == "anna"][:1]
+        self.assertEqual(statistics.select_loose_songs(only_anna, transfers), [])
+
+    def test_song_title_comes_from_the_name_of_the_file(self):
+
+        for path, artist, title in (
+            ("/m/03 - One More Time.flac", "Daft Punk", "One More Time"),
+            ("C:\\m\\1-03. One_More Time.mp3", None, "One More Time"),
+            ("/m/Daft Punk - 03 - One More Time.flac", "Daft Punk", "One More Time"),
+            ("/m/99 Luftballons.mp3", None, "99 Luftballons"),
+            ("/m/04 7 Seconds.mp3", None, "7 Seconds"),
+            ("/m/1979.flac", None, "1979"),
+            ("/m/07.flac", None, "07")
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(get_song_title(path, artist), title)
 
 
 class StatisticsTest(TestCase):

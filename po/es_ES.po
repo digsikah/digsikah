@@ -21868,3 +21868,21 @@ msgstr "Ahora no la compartes"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Ya tienes un grupo que se llama «%s»"
+
+msgid "Songs they download most"
+msgstr "Canciones que más te descargan"
+
+msgid "Songs on their own"
+msgstr "Canciones sueltas"
+
+msgid "one by one, without the whole album"
+msgstr "sueltas, sin el álbum entero"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Nadie ha descargado ninguna canción suelta: solo álbumes enteros."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "No has descargado ninguna canción suelta: solo álbumes enteros."
+
+msgid "None in this period. The last ones:"
+msgstr "Ninguno en este período. Los últimos:"

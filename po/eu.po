@@ -19943,3 +19943,21 @@ msgstr "Orain ez duzu partekatzen"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Baduzu lehendik «%s» izeneko talde bat"
+
+msgid "Songs they download most"
+msgstr "Gehien deskargatzen dizkizuten abestiak"
+
+msgid "Songs on their own"
+msgstr "Abesti solteak"
+
+msgid "one by one, without the whole album"
+msgstr "banaka, album osorik gabe"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Inork ez du abesti solterik deskargatu: album osoak bakarrik."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "Ez duzu abesti solterik deskargatu: album osoak bakarrik."
+
+msgid "None in this period. The last ones:"
+msgstr "Bat ere ez aldi honetan. Azkenak:"
