@@ -504,10 +504,15 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_wishes_flyout = WishesFlyout(self)
         # Its own place at the end of the row: the place of "+" hides when there are no searches
         end_box = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER, visible=True)
-        end_box.set_margin_end(PAGE_MARGIN - 4)  # as the bar at the start: the header of the tabs already leaves 4 px
+        end_box.set_margin_end(PAGE_MARGIN - 8)  # the header of the tabs already leaves 8 px at the end
         self.widget.set_action_widget(end_box, Gtk.PackType.END)
         end_box.append(self.pages_button_container)
         end_box.append(self.sd_wishes_flyout.button)
+
+        # The empty strut of Social's first row, so this one is as tall as those with a selector at 125 % and 175 %
+        row_strut = Gtk.Box(can_target=False, visible=True)
+        add_css_class(row_strut, "sd-social-row-strut")
+        end_box.append(row_strut)
 
         self.widget.connect("page-removed", self._sd_on_page_removed)
         self.on_new_search_tab()

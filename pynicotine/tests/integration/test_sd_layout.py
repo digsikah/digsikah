@@ -28,8 +28,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class LayoutTest(TestCase):
-    """The space around the big boxes of every section is the same EDGE px on the four sides, and GAP px between
-    boxes."""
+    """The space around the big boxes of every section is the same: EDGE px at the sides and at the bottom, and GAP px
+    between boxes and from the tabs to the first row."""
 
     @classmethod
     def setUpClass(cls):
@@ -99,13 +99,13 @@ class LayoutTest(TestCase):
                     if banner:
                         # The You're not connected strip takes the place of the first row, with the same space, and the
                         # section goes on GAP px under it
-                        self.assertAlmostEqual(banner[1] - result["tab_row"][3], edge, delta=0.5, msg="banner top")
+                        self.assertAlmostEqual(banner[1] - result["tab_row"][3], gap, delta=0.5, msg="banner top")
                         self.assertAlmostEqual(banner[0], edge, delta=0.5, msg="banner left")
                         self.assertAlmostEqual(banner[2], width - edge, delta=0.5, msg="banner right")
                         self.assertAlmostEqual(result["top"] - banner[3], gap, delta=0.5,
                                                msg=f"top under the banner (what sets it: {result['top_chain']})")
                     else:
-                        self.assertAlmostEqual(result["top"] - result["tab_row"][3], edge, delta=0.5,
+                        self.assertAlmostEqual(result["top"] - result["tab_row"][3], gap, delta=0.5,
                                                msg=f"top (what sets it: {result['top_chain']})")
                     self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
                                            msg="bottom")

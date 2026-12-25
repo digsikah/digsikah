@@ -3,10 +3,10 @@
 
 """The spacing shared by every section, in one place.
 
-Every section's boxes keep EDGE px from the four sides of their area: the left and right of the window, the line
-under the tab bar and the status bar. Between boxes and rows, GAP px. The main notebook takes EDGE - PAGE_MARGIN at
-the four sides: the pages keep their own 12 px at the sides and at the bottom, and the window already leaves 12 px
-under the tab bar. test_sd_layout measures it in every section."""
+Every section's boxes keep EDGE px from the left and right of the window and from the status bar. Between boxes and
+rows, GAP px, and the same between the line under the tab bar and the first row, so the row is centred between that
+line and the box. The main notebook takes EDGE - PAGE_MARGIN at the sides and at the bottom: the pages keep their own
+12 px there, and the window already leaves GAP px under the tab bar. test_sd_layout measures it in every section."""
 
 EDGE = 20
 GAP = 12

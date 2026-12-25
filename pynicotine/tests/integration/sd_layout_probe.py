@@ -22,7 +22,7 @@ def main():
 
     box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
                    "sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
-    # ★ Wishes at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
+    # ★ Wishes, at the end of Search's first row, is a control of the row, not a box of the page
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.SearchEntry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
