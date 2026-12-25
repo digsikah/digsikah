@@ -75,6 +75,7 @@ from pynicotine.sdowned import BETTER
 from pynicotine.sdowned import OWNED
 from pynicotine.sdowned import is_lossless
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
+from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
@@ -87,7 +88,6 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import factorize
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
-from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 
@@ -2399,6 +2399,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
+                         "sort_value_callback": self.get_title_sort_value,
                          # Cut in the middle: a long path keeps the user at the start and the album at the end
                          "ellipsize": Pango.EllipsizeMode.MIDDLE,
                          "start_icon_callback": self.get_flag_icon, "start_icon_classes": ("sd-cell-flag",),
@@ -2406,16 +2407,18 @@ class Search:  # pylint: disable=too-many-public-methods
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
-                     "text_callback": self.get_size_text},
+                     "text_callback": self.get_size_text, "sort_value_callback": self.get_size_sort_value},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
+                        "sort_value_callback": self.get_quality_sort_value,
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Digsikah can check it and mark "
                                          "it “FLAC checked” or “Suspicious FLAC”.")},
             # Duration, as in Browse (same width, after Quality): an extended version or a radio edit stands apart at
-            # once; a folder or album row says the length of the whole disc
+            # once. Only on songs: a search brings the songs that match, so their total isn't that of the album
             "length": {"column_type": "text", "position": 3, "width": 64, "use_markup": True,
-                       "text_callback": self.get_length_text, "sensitive_column": None},
+                       "text_callback": self.get_length_text, "sensitive_column": None,
+                       "sort_value_callback": self.get_length_sort_value},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
                       "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
@@ -2618,25 +2621,75 @@ class Search:  # pylint: disable=too-many-public-methods
         return text
 
     @staticmethod
-    def get_size_text(tree_view, row):
-        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt. Album rows: how
-        many users have it."""
+    def get_folder_size(tree_view, row):
+        """What the files of a folder add up to. On an album row, the size of the copy that "Download" takes, the one
+        whose quality and queue the row shows."""
 
         file_data = tree_view.get_row_value(row, "file_data")
 
         if isinstance(file_data, SdAlbumGroup):
-            # A size, as every row of the column ("2 users" broke it): the size of
-            # the copy that "Download" takes, the one whose quality and queue the row shows. Its users are counted
-            # beside the title
-            best_row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
-            folder_size = getattr(best_row, "sd_size", 0)
-            return escape_markup(human_size(folder_size, config.sections["ui"]["file_size_unit"]),
-                                 quote=False) if folder_size else ""
+            row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
+
+        return getattr(row, "sd_size", 0)
+
+    @staticmethod
+    def get_title_sort_value(tree_view, row, _is_descending):
+        """The name that the row shows."""
+
+        filename = tree_view.get_row_value(row, "filename")
+
+        if filename:
+            return filename
+
+        file_data = tree_view.get_row_value(row, "file_data")
+
+        if isinstance(file_data, SdAlbumGroup):
+            return file_data.title
+
+        folder_path = file_data.path if file_data is not None else ""
+
+        if folder_path.startswith("@@"):
+            folder_path = folder_path.partition("\\")[2]
+
+        return f"{tree_view.get_row_value(row, 'user')} {folder_path}"
+
+    @staticmethod
+    def get_size_sort_value(tree_view, row, _is_descending):
+
+        if tree_view.get_row_value(row, "filename"):
+            return tree_view.get_row_value(row, "size_data")
+
+        return Search.get_folder_size(tree_view, row) or None
+
+    @staticmethod
+    def get_quality_sort_value(tree_view, row, _is_descending):
+
+        filename = tree_view.get_row_value(row, "filename")
+        file_data = tree_view.get_row_value(row, "file_data")
+
+        if filename:
+            return get_quality_sort_value(filename, file_data.attributes if file_data is not None else None)
+
+        quality = Search.get_row_quality(row, file_data)
+        return get_quality_sort_value(quality.name, quality.known_attributes) if quality is not None else None
+
+    @staticmethod
+    def get_length_sort_value(tree_view, row, is_descending):
+        """A folder goes where the first song you see in it goes: its shortest one, or its longest one if the list
+        starts with the longest."""
+
+        if tree_view.get_row_value(row, "filename"):
+            return tree_view.get_row_value(row, "length_data") or None
+
+        lengths = getattr(row, "sd_lengths", None)
+        return lengths[int(is_descending)] if lengths is not None else None
+
+    @staticmethod
+    def get_size_text(tree_view, row):
+        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt."""
 
         if not tree_view.get_row_value(row, "filename"):
-            # Folder rows: what their files add up to, so a folded folder says its size as an
-            # album row says its users
-            folder_size = getattr(row, "sd_size", 0)
+            folder_size = Search.get_folder_size(tree_view, row)
             return escape_markup(human_size(folder_size, config.sections["ui"]["file_size_unit"]),
                                  quote=False) if folder_size else ""
 
@@ -2649,21 +2702,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_length_text(tree_view, row):
-        """A file's length ("3:45"); on a folder or album row, the length of the whole disc, only when every file
-        gave its own (a partial total would be wrong). Empty when the other program doesn't send it."""
-
-        file_data = tree_view.get_row_value(row, "file_data")
-
-        if isinstance(file_data, SdAlbumGroup):
-            row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
-
-            if row is None:
-                return ""
-
-        if isinstance(file_data, SdAlbumGroup) or not tree_view.get_row_value(row, "filename"):
-            seconds = getattr(row, "sd_length", 0)
-            text = human_length(seconds) if seconds > 0 and not getattr(row, "sd_length_unknown", False) else ""
-            return escape_markup(text, quote=False)
+        """A song's length ("3:45"). Empty when the other program doesn't send it, and on folder and album rows."""
 
         text = escape_markup(tree_view.get_row_value(row, "length") or "", quote=False)
 
@@ -3817,14 +3856,6 @@ class Search:  # pylint: disable=too-many-public-methods
             # Its folder row shows what its files add up to; only its visible cells redraw
             parent_iterator.sd_size = getattr(parent_iterator, "sd_size", 0) + (row[14] or 0)
 
-            # and its length, unless a file didn't give its own
-            if (row[16] or 0) > 0:
-                parent_iterator.sd_length = getattr(parent_iterator, "sd_length", 0) + row[16]
-
-            elif row[7].rpartition(".")[2].lower() in sdsources.AUDIO_EXTENSIONS:
-                # A cover or a .cue doesn't count; a song without length does
-                parent_iterator.sd_length_unknown = True
-
             # Its album row too, which was drawn before the folder had any file
             size_iterators = [parent_iterator]
             album_iterator = getattr(parent_iterator, "sd_album_iterator", None)
@@ -3833,9 +3864,17 @@ class Search:  # pylint: disable=too-many-public-methods
                 size_iterators.append(album_iterator)
 
             for size_iterator in size_iterators:
+                if row[16]:
+                    # The shortest and the longest song, to sort by duration
+                    shortest, longest = getattr(size_iterator, "sd_lengths", (row[16], row[16]))
+                    size_iterator.sd_lengths = (min(shortest, row[16]), max(longest, row[16]))
+
                 for cell in size_iterator.cells:
-                    if cell.column_id in {"size", "length"}:
+                    if cell.column_id == "size":
                         cell.update()
+
+            if self.sd_albums:
+                self.tree_view.queue_column_resort()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
                 # The folder gets its "Request access", also when it has free files too
