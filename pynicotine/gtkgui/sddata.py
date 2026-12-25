@@ -99,7 +99,7 @@ class DeleteDataDialog(Dialog):
             content_box=sd_content_dialog_box(_("Delete my data"), box, (delete_button, cancel_button)),
             default_button=cancel_button,
             title=_("Delete my data"),
-            width=548,
+            width=400,
             resizable=False
         )
         sd_content_dialog_finish(self)
@@ -133,7 +133,7 @@ class ReportErrorDialog(Dialog):
         self.extra = extra
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        box.append(_label(_("What happened?"), "sd-wizard-field-title"))
+        box.append(_label(_("What happened?"), "sd-dialog-label"))
 
         self.description_view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,
                                              top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
@@ -189,7 +189,7 @@ class ReportErrorDialog(Dialog):
             default_button=open_button,
             show_callback=self.update_preview,
             title=_("Report an error"),
-            width=548,
+            width=448,
             resizable=False
         )
         sd_content_dialog_finish(self)

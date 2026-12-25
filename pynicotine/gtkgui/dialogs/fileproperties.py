@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -86,9 +87,7 @@ class FileProperties(Dialog):
         content = sd_content_dialog_box("", body, ())
 
         # The buttons of the rows are under the ×, with their icons at the edge of the text and the lines
-        body.set_margin_top(8)
-        body.set_margin_start(24)
-        body.set_margin_end(16)
+        body.set_margin_end(SD_DIALOG_MARGIN - 8)
 
         # The name of the file is the title, as in File Explorer
         self.name_label = content.sd_title_label
@@ -98,15 +97,15 @@ class FileProperties(Dialog):
         full_text_when_cut(self.name_label)
         content.append(self._create_pager())
 
-        # With the 8 px under the last row, the 24 of the other sides
-        content.sd_body_scrolled.set_margin_bottom(16)
+        # With the 8 px under the last row, the 16 of the other sides
+        content.sd_body_scrolled.set_margin_bottom(SD_DIALOG_MARGIN - 8)
 
         super().__init__(
             application=application,
             content_box=content,
             default_button=content.sd_close_button,
             title=_("File Properties"),
-            width=540,
+            width=480,
             resizable=False
         )
         sd_content_dialog_finish(self)
@@ -118,7 +117,7 @@ class FileProperties(Dialog):
         """Several files selected: the arrows to go through them, which one is shown, and all of them together. At the
         bottom, below the places."""
 
-        self.pager = Gtk.Box(spacing=4, margin_start=16, margin_end=24, margin_bottom=16)
+        self.pager = Gtk.Box(spacing=4, margin_start=8, margin_end=16, margin_bottom=8)
 
         for icon_name, tooltip_text, callback in (
             ("sd-chevron-left-symbolic", _("Previous File"), self.on_previous),

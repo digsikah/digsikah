@@ -88,7 +88,7 @@ class BanDialog(Dialog):
 
         # For how long
         duration_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        duration_field.append(_label(_("For how long"), css_classes=("heading",)))
+        duration_field.append(_label(_("For how long"), css_classes=("sd-dialog-label",)))
         duration_box = SelectorBar(halign=Gtk.Align.START)
         duration_box.add_css_class("sd-segmented")
         selected_duration = DEFAULT_DURATION
@@ -110,10 +110,7 @@ class BanDialog(Dialog):
 
         # Note
         note_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        note_title = Gtk.Box(spacing=8)
-        note_title.append(_label(_("Note"), css_classes=("heading",)))
-        note_title.append(_label(_("only you can see it"), css_classes=("dim-label",)))
-        note_field.append(note_title)
+        note_field.append(_label(_("Note") + " · " + _("only you can see it"), css_classes=("sd-dialog-label",)))
         self.note_entry = Gtk.Entry(
             placeholder_text=_("For example: “shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
@@ -136,7 +133,7 @@ class BanDialog(Dialog):
             content_box=sd_content_dialog_box(dialog_title, content, (self.ban_button, cancel_button)),
             default_button=self.ban_button,
             title=dialog_title,
-            width=540,
+            width=460,
             resizable=False
         )
         sd_content_dialog_finish(self)

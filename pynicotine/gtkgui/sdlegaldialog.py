@@ -88,7 +88,7 @@ class LicenseTextDialog(Dialog):
             box.append(view)
 
         title = title or _("License")
-        content = sd_content_dialog_box(title, box, buttons)
+        content = sd_content_dialog_box(title, box, buttons, is_reading=True)
         content.sd_body_scrolled.set_max_content_height(BODY_HEIGHT)
 
         super().__init__(
@@ -99,7 +99,7 @@ class LicenseTextDialog(Dialog):
             width=540,
             resizable=False
         )
-        sd_content_dialog_finish(self)
+        sd_content_dialog_finish(self, is_reading=True)
 
 
 class ThirdPartyDialog(Dialog):
@@ -138,7 +138,7 @@ class ThirdPartyDialog(Dialog):
             content_box=content,
             default_button=content.sd_close_button,
             title=_("Third-party licenses"),
-            width=540,
+            width=448,
             resizable=False
         )
         sd_content_dialog_finish(self)

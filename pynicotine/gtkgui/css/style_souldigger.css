@@ -257,11 +257,12 @@ popover.sd-tour-popover { font-size: var(--sd-fs-body); }
    (test_sd_type_ramp checks it), because the size chosen in Settings › Appearance must move everything
    at once. Weights: 400 and 600 (semibold), never 700.
      Caption       12  400   .sd-caption (= .sd-small)    counters, dates, paths, secondary text
-     List          12  400   .sd-list                     list rows and text of the main window
+     List          12  400   .sd-list                     list rows, text of the main window and of dialogs
      List Strong   12  600   .sd-list-strong              titles inside cards
-     Body          14  400   .sd-body                     Settings, dialogs
-     Body Strong   14  600   .sd-body-strong              group titles above cards, empty screens
-     Subtitle      20  600   .sd-subtitle                 dialog and section titles, the person's name
+     Body          14  400   .sd-body                     Settings, long texts to read
+     Body Strong   14  600   .sd-body-strong              titles of boxes and dialogs, group titles above cards,
+                                                          empty screens
+     Subtitle      20  600   .sd-subtitle                 section titles, the person's name
      Title         28  600   .sd-title                    page title (Settings, Help, assistant) */
 .sd-caption, .sd-small { font-size: var(--sd-fs-small); }
 .sd-list     { font-size: var(--sd-fs-list); }
@@ -1104,29 +1105,44 @@ window.dialog.csd, window.messagedialog.csd, .sd-dialog {
 }
 .sd-dialog { border: 1px solid var(--sd-l2); }
 
-/* Confirmation dialogs like the Windows 11 ContentDialog: 20 px title on the left, text on the left, buttons in the
-   band below, the main one in the accent */
-window.sd-content-dialog { min-width: 400px; }
-/* A form of a few short fields, down to the narrowest dialog of WinUI */
-window.sd-content-dialog.sd-dialog-narrow { min-width: 320px; }
-window.sd-content-dialog .dialog-vbox { padding-top: 8px; border-spacing: 0; }
-/* The strip to move it is the margin of 24 above the title: without this, it takes the height of a title bar */
+/* Dialogs like the Windows 11 ContentDialog: title and text on the left, buttons in the band below, the main one in the
+   accent. The sizes are those of the program behind it, whose text is 12: with the 14 and 20 of Windows, they looked
+   inflated beside it. Title of 14 as that of a box, all the rest 12, and 16 around as in the cards and the flyouts */
+window.sd-content-dialog { min-width: 320px; }
+window.sd-content-dialog:not(.sd-dialog-reading),
+window.sd-content-dialog:not(.sd-dialog-reading) button,
+window.sd-content-dialog:not(.sd-dialog-reading) entry,
+window.sd-content-dialog:not(.sd-dialog-reading) .heading,
+window.sd-content-dialog:not(.sd-dialog-reading) label.sd-box-title,
+window.sd-content-dialog:not(.sd-dialog-reading) label.sd-empty-title,
+window.sd-content-dialog:not(.sd-dialog-reading) .sd-body-strong { font-size: var(--sd-fs-list); }
+/* What each field is, as in the flyout of Filters: grey, so that the title is what stands out */
+.sd-dialog-label { color: var(--sd-t2); }
+window.sd-content-dialog .dialog-vbox { padding-top: 0; border-spacing: 0; }
+/* The strip to move it is the margin above the title: without this, it takes the height of a title bar */
 window.sd-content-dialog > windowhandle.sd-dialog-strip { min-height: 0; padding: 0; margin: 0; }
-label.sd-dialog-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
-/* The × of a dialog without buttons, centred on the first line of the title (28 px) */
-window.sd-content-dialog button.sd-dialog-close { margin-top: -2px; margin-bottom: 1px; }
-window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
+label.sd-dialog-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
+/* What's New and the licenses are long texts to read: the sizes and the margins of a ContentDialog */
+window.sd-dialog-reading label.sd-dialog-title { font-size: var(--sd-fs-subtitle); }
+/* The × of a dialog without buttons, centred on the first line of the title (20 px, or 28) */
+window.sd-content-dialog button.sd-dialog-close { margin-top: -6px; margin-bottom: -2px; }
+window.sd-dialog-reading button.sd-dialog-close { margin-top: -2px; margin-bottom: 1px; }
+window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 16px; }
+window.sd-dialog-reading .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
 window.sd-content-dialog .sd-dialog-footer > box,
 window.dialog.sd-content-dialog:not(.message) .sd-dialog-footer > box { border-spacing: 8px; }
-window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 96px; }  /* 120 with its padding */
+window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 72px; }  /* 96 with its padding: with
+   text of 12, the 120 of Windows made a dialog of three buttons much wider than its text */
 window.sd-content-dialog .sd-dialog-footer button.sd-icon-button { min-width: 32px; }
 window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padding: 0; }
 .sd-dialog-footer {
-    padding: 24px;
+    padding: 12px 16px;
     background-color: var(--sd-win);
     box-shadow: inset 0 1px var(--sd-l2);
     border-radius: 0 0 8px 8px;
 }
+
+window.sd-dialog-reading .sd-dialog-footer { padding: 24px; }
 
 /* Temporary notice with Undo (AdwToast): at the bottom, about 6 s */
 toast {
@@ -2658,7 +2674,7 @@ window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); bo
 /* The strip to move the dialogs without a title bar (What's new, pictures): no line under it, as a
  * ContentDialog, that has none */
 window.dialog > windowhandle.titlebar { border: none; box-shadow: none; background: none; }
-/* A check box starts at the same 24 px as the text above it */
+/* A check box starts at the same margin as the text above it */
 window.dialog checkbutton { padding-left: 0; margin-left: 0; }
 
 
@@ -2691,10 +2707,6 @@ button.sd-maintab image { -gtk-icon-size: 16px; }
 .sd-segmented > button:hover,
 .sd-segmented > button:checked,
 .sd-segmented > button:checked:hover { font-size: var(--sd-fs-list); }
-window.dialog .sd-segmented > button,
-window.dialog .sd-segmented > button:hover,
-window.dialog .sd-segmented > button:checked,
-window.dialog .sd-segmented > button:checked:hover { font-size: var(--sd-fs-body); }
 
 /* The chosen piece of every selector filled with the accent colour, with the text in the accent's own text colour
    (light and dark), not the short line of the main tabs, so the two levels don't look alike. Under the mouse, only a
@@ -3689,7 +3701,7 @@ menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px;
 /* A split button in the band of a dialog: 120 px with its arrow, which keeps its own 35 */
 window.sd-content-dialog .sd-dialog-footer .sd-split-button { border-spacing: 0; }
 window.sd-content-dialog .sd-dialog-footer .sd-split-button > menubutton > button { min-width: 19px; }
-window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width: 60px; }
+window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width: 36px; }
 /* Off, both parts look the same: libadwaita dims the main one once (--disabled-opacity), and without it nothing does */
 .sd-split-button > menubutton.suggested-action:disabled { filter: none; opacity: 1; }
 .sd-split-button > menubutton.suggested-action:disabled > button {

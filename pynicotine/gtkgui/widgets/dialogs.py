@@ -333,11 +333,17 @@ class Dialog(Window):
         GLib.idle_add(self._finish_present, super().present, priority=GLib.PRIORITY_HIGH_IDLE)
 
 
+# From the edge of a dialog to what it has inside, as in the cards and the flyouts of the program. The dialogs to read
+# (What's New, the licenses) keep the 24 of a ContentDialog, with larger text
+SD_DIALOG_MARGIN = 16
+SD_READING_DIALOG_MARGIN = 24
+
+
 def _sd_title_row(title_label):
     """The title of a dialog without buttons, and the × that closes it."""
 
     close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Close"),
-                              valign=Gtk.Align.START, margin_end=16, visible=True)
+                              valign=Gtk.Align.START, margin_end=SD_DIALOG_MARGIN - 8, visible=True)
     add_css_class(close_button, "sd-icon-button")
     add_css_class(close_button, "sd-dialog-close")
     close_button.connect("clicked", lambda button: button.get_root().close())
@@ -350,14 +356,16 @@ def _sd_title_row(title_label):
     return title_row, close_button
 
 
-def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True, icon_name=None):
-    """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
+def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True, icon_name=None,
+                          is_reading=False):
+    """The content of a dialog like the Windows 11 ContentDialog. Title of 14 px in the dialog, the text, and a
     footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
     last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. Three buttons with a
     long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
     creating the Dialog, call sd_content_dialog_finish().
 
-    The body gets the same margins in every dialog: 24 at the sides and 12 under the title (4 are of the title).
+    The body gets the same margins in every dialog: 16 at the sides and 8 under the title (4 are of the title).
+    is_reading, a dialog with a long text to read: 24, and a title of 20 (also in sd_content_dialog_finish).
 
     icon_name is only for a dialog that opens on its own and stands for one thing of the program, such as the star of a
     wish: beside the title, as big as its letters. The rest have none.
@@ -365,13 +373,14 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     A dialog that only shows something, with nothing to decide, has no buttons: a × beside the title closes it
     (content.sd_close_button, its default_button) and there is no footer."""
 
-    title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
+    margin = SD_READING_DIALOG_MARGIN if is_reading else SD_DIALOG_MARGIN
+    title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=margin, margin_end=margin)
     add_css_class(title_label, "sd-dialog-title")
 
-    body.set_margin_top(8)
+    body.set_margin_top(8 if is_reading else 4)
     body.set_margin_bottom(0)  # the footer has its own space above
-    body.set_margin_start(24)
-    body.set_margin_end(24)
+    body.set_margin_start(margin)
+    body.set_margin_end(margin)
 
     # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
     scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
@@ -383,7 +392,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     if not buttons:
         title_row, content.sd_close_button = _sd_title_row(title_label)
-        scrolled.set_margin_bottom(24)
+        scrolled.set_margin_bottom(margin)
         content.append(title_row)
         content.append(scrolled)
         return content
@@ -412,7 +421,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     if icon_name:
         title_label.set_margin_start(0)
-        icon = Gtk.Image(icon_name=icon_name, pixel_size=20, margin_start=24)
+        icon = Gtk.Image(icon_name=icon_name, pixel_size=16, margin_start=margin)
         add_css_class(icon, "sd-accent")
         title_row = Gtk.Box(spacing=8)
         title_row.append(icon)
@@ -426,15 +435,19 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     return content
 
 
-def sd_content_dialog_finish(dialog):
+def sd_content_dialog_finish(dialog, is_reading=False):
     """No title bar, only a strip to move the dialog, like the other ContentDialogs."""
 
-    strip = Gtk.WindowHandle(child=Gtk.Box(height_request=24))
+    strip = Gtk.WindowHandle(child=Gtk.Box(
+        height_request=SD_READING_DIALOG_MARGIN if is_reading else SD_DIALOG_MARGIN))
     add_css_class(strip, "sd-dialog-strip")
     dialog.widget.set_titlebar(strip)
 
     for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
         add_css_class(dialog.widget, css_class)
+
+    if is_reading:
+        add_css_class(dialog.widget, "sd-dialog-reading")
 
 
 class MessageDialog(Window):
@@ -499,7 +512,7 @@ class MessageDialog(Window):
             add_css_class(widget, css_class)
 
         header_bar = Gtk.Box(height_request=16, visible=True)
-        box = Gtk.Box(margin_start=24, margin_end=24, visible=True)
+        box = Gtk.Box(margin_start=SD_DIALOG_MARGIN, margin_end=SD_DIALOG_MARGIN, visible=True)
         message_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True, visible=True)
         action_box = Gtk.Box(visible=True)
         action_area = Gtk.Box(hexpand=True, homogeneous=True, visible=True)
@@ -554,17 +567,18 @@ class MessageDialog(Window):
 
         if SOULDIGGER_THEME_ENABLED:
             self.message_label.set_margin_bottom(0)
-            message_area.set_spacing(8)  # 12 under the title, as in the others
+            message_area.set_spacing(4)  # 8 under the title, as in the others
+            self.container.set_margin_top(4)  # 8 from the text to the field
             buttons = self._sd_arrange_content_dialog(widget, title_label, action_box, buttons)
 
             if GTK_API_VERSION >= 4 and all(response_type == "cancel" for response_type, _label in buttons):
                 # Nothing to answer: the × beside the title closes it, with no footer
                 message_area.remove(title_label)               # pylint: disable=no-member
-                title_label.set_margin_start(24)
+                title_label.set_margin_start(SD_DIALOG_MARGIN)
                 title_row, close_button = _sd_title_row(title_label)
                 internal_vbox.prepend(title_row)               # pylint: disable=no-member
-                message_area.set_margin_top(8)
-                box.set_margin_bottom(24)
+                message_area.set_margin_top(4)
+                box.set_margin_bottom(SD_DIALOG_MARGIN)
                 vbox.remove(action_box)                        # pylint: disable=no-member
                 self.sd_action_area = None
                 self.default_focus_widget = close_button
@@ -787,7 +801,7 @@ class OptionDialog(MessageDialog):
 
 class EntryDialog(OptionDialog):
 
-    ENTRY_WIDTH = 360  # form_field
+    ENTRY_WIDTH = 288  # As the fields of New Wish
 
     def __init__(self, *args, default="", use_second_entry=False, entry_editable=True, second_entry_editable=True,
                  second_default="", action_button_label=_("_OK"), droplist=None, second_droplist=None,

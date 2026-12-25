@@ -6,6 +6,7 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.widgets import sdtheme
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdcolorpicker import ColorPicker
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -19,7 +20,7 @@ class AccentPreview:
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         caption = Gtk.Label(label=_("How it will look"), xalign=0)
-        add_css_class(caption, "sd-body-strong")
+        add_css_class(caption, "sd-dialog-label")
         self.widget.append(caption)
 
         tiles = Gtk.Box(spacing=8, homogeneous=True)
@@ -82,7 +83,7 @@ class ColorDialog(Dialog):
             default_button=use_button,
             close_callback=self.on_close,
             title=title,
-            width=ColorPicker.WIDTH + 48,
+            width=ColorPicker.WIDTH + (2 * SD_DIALOG_MARGIN),
             resizable=False
         )
         sd_content_dialog_finish(self)

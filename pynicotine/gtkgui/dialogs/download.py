@@ -101,8 +101,8 @@ class DownloadFolderButton:
 
 class Download(Dialog):
 
-    WIDTH = 540
-    LIST_HEIGHT = 384
+    WIDTH = 480
+    LIST_HEIGHT = 320
     MIN_LIST_HEIGHT = 144
 
     def __init__(self, application):
@@ -253,7 +253,7 @@ class Download(Dialog):
         self.download_folder_button = DownloadFolderButton(self.application)
         destination_label = Gtk.Label(label=_("Save location"), xalign=0,
                                       mnemonic_widget=self.download_folder_button.widget)
-        add_css_class(destination_label, "sd-body-strong")
+        add_css_class(destination_label, "sd-dialog-label")
         destination_box.append(destination_label)
         destination_box.append(self.download_folder_button.widget)
         body.append(destination_box)

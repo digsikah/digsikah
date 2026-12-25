@@ -184,9 +184,9 @@ class CropArea(Gtk.Widget):
         scale = get_ui_scale()
 
         if orientation == Gtk.Orientation.HORIZONTAL:
-            return round(360 * scale), round(504 * scale), -1, -1
+            return round(360 * scale), round(448 * scale), -1, -1
 
-        return round(260 * scale), round(352 * scale), -1, -1
+        return round(260 * scale), round(288 * scale), -1, -1
 
     @staticmethod
     def _place(widget, x, y, width, height):
@@ -344,7 +344,7 @@ class PictureDialog(Dialog):
                 _("Profile picture"), box, (self.save_button, remove_button, cancel_button)),
             default_button=self.save_button,
             title=_("Profile picture"),
-            width=548,
+            width=480,
             resizable=False
         )
         sd_content_dialog_finish(self)
