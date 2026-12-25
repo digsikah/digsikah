@@ -4259,7 +4259,7 @@ class MyShares:
         self.reply_view.add_css_class("sd-reply")
         self.reply_view.set_size_request(-1, 64)
         reply_placeholder = _label(
-            _("For example: “I'll give it to you if you send me Haha Sound” · it's sent as a private message, "
+            _("For example: “It's open for you this week, enjoy it!” · it's sent as a private message, "
               "whether you accept or not"), css_classes=("dim-label",), wrap=True)
         reply_placeholder = readable_text(reply_placeholder)
         reply_placeholder.set_can_target(False)

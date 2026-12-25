@@ -1473,6 +1473,7 @@ button.sd-row-button.sd-row-more image { -gtk-icon-size: 16px; }
 /* "✓ you have it" / "↑ better quality" next to a result's name: a small icon in the accent and a grey text, without a
    border */
 label.sd-cell-tag {
+    font-weight: normal;
     font-size: var(--sd-fs-list);
     color: var(--sd-t2);
     margin-left: 2px;
@@ -2497,6 +2498,12 @@ image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
   opacity: 0;
 }
 
+.sd-note button {
+  min-height: 24px;
+  margin: -4px 0;  /* As tall as a note without it */
+  padding: 0 12px;
+}
+
 .sd-note image {
   color: var(--sd-accent);
 }
@@ -3486,6 +3493,11 @@ dropdown > button:active arrow, menubutton > button:active arrow, menubutton.sd-
 /* Expander: the arrow turns half a turn in 100 ms (ExpandCollapseChevron of WinUI's Expander); the content slides with
    a Gtk.Revealer (sdlayout.expander_revealer) */
 button.sd-settings-expander > image, image.sd-expander-chevron { transition: -gtk-icon-transform 100ms linear; }
+/* Open, it only turns its ˅ over, as the Expander of WinUI: without libadwaita it filled with the accent */
+button.sd-settings-expander:checked { background-color: transparent; color: var(--sd-t0); box-shadow: none; }
+button.sd-settings-expander:checked:hover { background-color: var(--sd-hover); }
+/* An option that doesn't apply now looks like it: its texts too, not only its control */
+.sd-settings-children label:disabled, .sd-settings-children togglebutton:disabled, .sd-settings-children button:disabled { color: var(--sd-td); }
 button.sd-settings-expander:checked > image, image.sd-expander-chevron.sd-open { -gtk-icon-transform: rotate(180deg); }
 
 /* Scroll bar: it widens when the pointer stays on it 0.4 s, and gets thin again 0.5 s after it leaves, in 167 ms

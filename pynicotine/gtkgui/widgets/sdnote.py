@@ -25,6 +25,7 @@ BUTTON_TIME = 1500  # ms
 SHORT_TIME = 1500   # one word: "Copied"
 LONG_TIME = 3000    # a sentence
 ERROR_TIME = 6000   # what went wrong and what to do
+ACTION_TIME = 10000  # with a button: time to read it and get there
 FADE_TIME = 167     # as in the CSS
 
 CHECK_ICON = "sd-checkmark-symbolic"
@@ -68,10 +69,15 @@ class Note:
         self.timer_id = None
         self.image = Gtk.Image()
         self.label = Gtk.Label()
+        self.callback = None
+        self.button = Gtk.Button(visible=False, margin_start=6)
+        add_css_class(self.button, "sd-row-neutral")
+        self.button.connect("clicked", self.on_button)
 
         box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
         box.append(self.image)
         box.append(self.label)
+        box.append(self.button)
 
         self.popover = Gtk.Popover(child=box, autohide=False, has_arrow=False, can_focus=False,
                                    can_target=False, position=Gtk.PositionType.TOP)
@@ -84,7 +90,20 @@ class Note:
     def show_copied(self):
         self.show(_("Copied"), show_time=SHORT_TIME)
 
-    def show(self, text, icon_name=CHECK_ICON, show_time=LONG_TIME):
+    def on_button(self, *_args):
+
+        callback = self.callback
+
+        if self.timer_id:
+            GLib.source_remove(self.timer_id)
+
+        self.hide()
+
+        if callback is not None:
+            callback()
+
+    def show(self, text, icon_name=CHECK_ICON, show_time=LONG_TIME, button_label=None, callback=None):
+        """button_label, callback: what to do next, when there's something to do."""
 
         if not self.anchor.get_mapped():
             return
@@ -94,6 +113,11 @@ class Note:
 
         self.image.set_from_icon_name(icon_name)
         self.label.set_label(text)
+        self.callback = callback
+        self.button.set_label(button_label or "")
+        self.button.set_visible(bool(button_label))
+        self.popover.set_can_target(bool(button_label))
+        self.popover.set_can_focus(bool(button_label))
         remove_css_class(self.popover, "sd-note-out")
 
         # Centred above the status bar
@@ -156,11 +180,26 @@ def show_download_note(results):
     return bool(num_added)
 
 
+def show_partial_folder_note():
+
+    if Note.current is not None:
+        Note.current.show(_("Only the files found by Search were added: the list of the folder didn't arrive"),
+                          INFO_ICON, show_time=ERROR_TIME)
+
+
 def show_access_note(username, results):
     """Downloading something locked is what asks for it. Nobody has been asked while one of the two is offline."""
 
     if True in results and UserStatus.OFFLINE not in (core.users.login_status, core.users.statuses.get(username)):
-        show_note(_("Access requested"))
+        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
+            show_note(_("Access requested"))
+
+        elif Note.current is not None:
+            # Other programs say no to the download without telling anyone that you asked
+            Note.current.show(
+                _("Access requested, but %s may not notice it") % username, INFO_ICON, show_time=ACTION_TIME,
+                button_label=_("Message"), callback=lambda: core.privatechat.show_user(username))
+
         return
 
     show_download_note(results)

@@ -3237,16 +3237,6 @@ msgid_plural "You have %(days)s days left to share at least %(minimum)s files"
 msgstr[0] "Egun %(days)s geratzen zaizu gutxienez %(minimum)s fitxategi partekatzeko"
 msgstr[1] "%(days)s egun geratzen zaizkizu gutxienez %(minimum)s fitxategi partekatzeko"
 
-#: pynicotine/gtkgui/downloads.py:343
-#, python-format
-msgid ""
-"You share %(num)s now. You can download anyway until %(date)s; after that, "
-"Digsikah asks you for the same minimum you ask of others."
-msgstr ""
-"Orain %(num)s partekatzen dituzu. %(date)s arte deskargatu dezakezu hala ere;"
-" ondoren, Digsikah-ek besteei eskatzen diezun gutxieneko bera eskatuko "
-"dizu."
-
 #: pynicotine/gtkgui/downloads.py:349
 #, python-format
 msgid "You can't download anything until you share at least %s files"
@@ -4095,14 +4085,6 @@ msgstr "Haren mezua"
 #: pynicotine/gtkgui/myshares.py:2265
 msgid "Your reply · optional"
 msgstr "Zure erantzuna · aukerakoa"
-
-#: pynicotine/gtkgui/myshares.py:2271
-msgid ""
-"For example: “I'll give it to you if you send me Haha Sound” · it's sent as a"
-" private message, whether you accept or not"
-msgstr ""
-"Adibidez: «Emango dizut Haha Sound bidaltzen badidazu» · mezu pribatu gisa "
-"bidaltzen da, onartu ala ez"
 
 #: pynicotine/gtkgui/myshares.py:2309
 msgid "Deny"
@@ -8270,17 +8252,9 @@ msgstr "Eginbide esperimentalak"
 msgid "If you close it while someone is downloading from you"
 msgstr "Norbait zuri deskargatzen ari dela ixten baduzu"
 
-#: pynicotine/gtkgui/sdsettings.py:581
-msgid "So their download isn't cut off halfway"
-msgstr "Haren deskarga erdizka moztu ez dadin"
-
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Ask me"
 msgstr "Galdetu niri"
-
-#: pynicotine/gtkgui/sdsettings.py:582
-msgid "Stay in the tray"
-msgstr "Geratu erretiluan"
 
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Close anyway"
@@ -19914,10 +19888,6 @@ msgstr "Idatzi nonbait: Soulseek-ek ezin du berreskuratu. Eta ez erabili beste g
 msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
 msgstr "Oraindik ez duzu saioa hasi. Bilatzeko eta deskargatzeko, hasi saioa edo sortu zure Soulseek kontua."
 
-#: pynicotine/gtkgui/search.py
-msgid "To download a song, double-click it."
-msgstr "Abesti bat deskargatzeko, egin klik bikoitza haren gainean."
-
 msgid "We can't open this folder"
 msgstr "Ezin dugu karpeta hau ireki"
 
@@ -20018,3 +19988,49 @@ msgid "%(num)s item"
 msgid_plural "%(num)s items"
 msgstr[0] "Elementu %(num)s"
 msgstr[1] "%(num)s elementu"
+
+#: pynicotine/gtkgui/downloads.py
+#, python-format
+msgid "You share %(num)s now. Until %(date)s, Digsikah lets you download anyway, but some people already ask for a minimum of their own. After that, you need the same minimum you ask of others."
+msgstr "Orain %(num)s partekatzen dituzu. %(date)s arte Digsikah-ek deskargatzen utziko dizu hala ere, baina erabiltzaile batzuek beren gutxienekoa eskatzen dute jada. Ondoren, besteei eskatzen diezun gutxieneko bera beharko duzu."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "For example: “It's open for you this week, enjoy it!” · it's sent as a private message, whether you accept or not"
+msgstr "Adibidez: «Aste honetan irekita daukazu, gozatu!» · mezu pribatu gisa bidaltzen da, onartu ala ez"
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song or an album, double-click it."
+msgstr "Abesti bat edo album bat deskargatzeko, egin klik bikoitza haren gainean."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
+msgstr "Erretiluan geratzen ez denean. Haren deskarga erdizka moztu ez dadin"
+
+#: pynicotine/gtkgui/search.py
+msgid "in Downloads"
+msgstr "Deskargetan"
+
+#: pynicotine/gtkgui/search.py
+msgid "requested"
+msgstr "eskatuta"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Only the files found by Search were added: the list of the folder didn't arrive"
+msgstr "Bilaketak aurkitutako fitxategiak soilik gehitu dira: karpetaren zerrenda ez da iritsi"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "Access requested, but %s may not notice it"
+msgstr "Sarbidea eskatuta, baina agian %s ez da konturatuko"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "They use Digsikah, so your request is waiting for them there. If they give you access, we'll tell you."
+msgstr "Digsikah erabiltzen du: zure eskaera han duzu zain. Sarbidea ematen badizu, abisatuko dizugu."
+
+#: pynicotine/gtkgui/mainwindow.py
+msgid "Digsikah is still open"
+msgstr "Digsikah irekita dago oraindik"
+
+#: pynicotine/gtkgui/mainwindow.py
+msgid "It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."
+msgstr "Erretilutik partekatzen eta deskargatzen jarraitzen du, erlojuaren ondoan. Ixteko, egin eskuineko klik ikonoan."

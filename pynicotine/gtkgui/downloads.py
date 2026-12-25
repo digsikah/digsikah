@@ -377,8 +377,9 @@ class Downloads(Transfers):
                          "You have %(days)s days left to share at least %(minimum)s files", days_left) % {
                     "days": humanize(days_left), "minimum": humanize(minimum)})
             self.own_minimum_text.set_text(
-                _("You share %(num)s now. You can download anyway until %(date)s; after that, Digsikah asks you "
-                  "for the same minimum you ask of others.") % {"num": humanize(num_files), "date": end_date})
+                _("You share %(num)s now. Until %(date)s, Digsikah lets you download anyway, but some people already "
+                  "ask for a minimum of their own. After that, you need the same minimum you ask of others.") % {
+                      "num": humanize(num_files), "date": end_date})
         else:
             self.own_minimum_banner.add_css_class("sd-blocked")
             self.own_minimum_icon.set_from_icon_name("dialog-warning-symbolic")

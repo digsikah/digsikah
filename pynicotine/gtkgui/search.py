@@ -52,6 +52,7 @@ from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
+from pynicotine.gtkgui.widgets.sdnote import show_partial_folder_note
 from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
@@ -78,6 +79,7 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
+from pynicotine.sdsongs import count_songs
 from pynicotine.sdsongs import is_song
 from pynicotine.sdsongs import note_song
 from pynicotine.sdsongs import summarize_songs
@@ -248,12 +250,18 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self._sd_set_up_tab_row()
 
         self.sd_offline_tokens = set()
+        self.sd_whole_folders = {}  # (user, folder): (number of files added, the locked ones) while its list arrives
+        self.sd_marked_downloads = set()
+        self.sd_marks_timer_id = None
 
         for event_name, callback in (
             ("add-search", self.add_search),
             ("add-wish", self.add_wish),
+            ("clear-download", self._sd_download_cleared),
             ("clear-wish-filters", self.update_wish_filters),
             ("file-search-response", self.file_search_response),
+            ("folder-contents-failed", self._sd_whole_folder_failed),
+            ("folder-contents-response", self._sd_whole_folder_response),
             ("quit", self.quit),
             ("remove-search", self.remove_search),
             ("remove-wish", self.remove_wish),
@@ -263,6 +271,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("server-disconnect", self._sd_keep_interrupted_searches),
             ("server-login", self._sd_send_offline_searches),
             ("show-search", self.show_search),
+            ("update-download", self._sd_download_updated),
             ("update-wish-filters", self.update_wish_filters)
         ):
             events.connect(event_name, callback)
@@ -272,7 +281,106 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def quit(self):
         self.freeze()
 
+    # Whole folders, and what is marked as already asked for #
+
+    MARKS_DELAY = 100  # ms
+
+    def sd_download_whole_folder(self, username, folder_path, files, locked_paths=()):
+        """"Download" on a folder: all of it, as in the dialog of a double click. The files that Search found go in at
+        once, and the rest as soon as the user sends the list of the folder. files: [(path, size, attributes)]."""
+
+        destination = core.downloads.get_folder_destination(username, folder_path)
+        results = [
+            core.downloads.enqueue_download(
+                username, file_path, folder_path=destination, size=size, file_attributes=file_attributes)
+            for file_path, size, file_attributes in files
+        ]
+        show_download_note(results)
+
+        self.sd_whole_folders[(username, folder_path)] = (results.count(True), frozenset(locked_paths))
+        core.downloads.request_folder(username, folder_path)
+
+    def _sd_add_whole_folder(self, username, folder_path, files, num_added):
+
+        destination = core.downloads.get_folder_destination(username, folder_path)
+        num_songs = count_songs(file_data.path for file_data in files)
+        num_new = [
+            core.downloads.enqueue_download(
+                username, "\\".join([folder_path, file_data.path]), folder_path=destination, size=file_data.size,
+                file_attributes=file_data.attributes, num_folder_songs=num_songs)
+            for file_data in files
+        ].count(True)
+        self._sd_queue_marks()
+
+        if num_new:
+            # One figure for the whole click, not only for what came now
+            show_download_note([True] * (num_added + num_new))
+
+    def _sd_whole_folder_response(self, msg):
+
+        num_added, locked_paths = self.sd_whole_folders.pop((msg.username, msg.folder_path), (None, None))
+
+        if num_added is None:
+            return
+
+        files = [
+            file_data for folder_path, folder_files in msg.folders if folder_path == msg.folder_path
+            for file_data in folder_files if "\\".join([folder_path, file_data.path]) not in locked_paths
+        ]
+
+        if not files:
+            show_partial_folder_note()
+            return
+
+        large_folder_files = config.sections["transfers"]["sd_large_folder_files"]
+
+        if large_folder_files and len(files) >= large_folder_files:
+            # Some people keep thousands of songs in one folder. The same question as in Browse
+            events.emit(
+                "download-large-folder", msg.username, msg.folder_path, len(files), self._sd_add_whole_folder,
+                (msg.username, msg.folder_path, files, num_added))
+            return
+
+        self._sd_add_whole_folder(msg.username, msg.folder_path, files, num_added)
+
+    def _sd_whole_folder_failed(self, username, folder_path, *_args, **_kwargs):
+        if self.sd_whole_folders.pop((username, folder_path), None) is not None:
+            show_partial_folder_note()
+
+    def _sd_download_updated(self, transfer, *_args):
+
+        key = transfer.username + transfer.virtual_path
+
+        if key not in self.sd_marked_downloads:
+            # Its progress changes nothing here
+            self.sd_marked_downloads.add(key)
+            self._sd_queue_marks()
+
+    def _sd_download_cleared(self, transfer, *_args):
+        self.sd_marked_downloads.discard(transfer.username + transfer.virtual_path)
+        self._sd_queue_marks()
+
+    def _sd_queue_marks(self):
+        """The results on the screen say what you have asked for. Once for all the files of an album."""
+
+        if self.sd_marks_timer_id is None:
+            self.sd_marks_timer_id = GLib.timeout_add(self.MARKS_DELAY, self._sd_update_marks)
+
+    def _sd_update_marks(self):
+
+        self.sd_marks_timer_id = None
+
+        for page in self.pages.values():
+            if page.sd_albums:
+                page.tree_view.update_cells()
+
+        return False
+
     def destroy(self):
+
+        if self.sd_marks_timer_id is not None:
+            GLib.source_remove(self.sd_marks_timer_id)
+            self.sd_marks_timer_id = None
 
         self.room_search_combobox.destroy()
         self.user_search_combobox.destroy()
@@ -2404,7 +2512,7 @@ class Search:  # pylint: disable=too-many-public-methods
                          "start_icon_callback": self.get_flag_icon, "start_icon_classes": ("sd-cell-flag",),
                          "start_icon_tooltip_callback": self.get_flag_tooltip,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
-                         "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
+                         "tag_callback": self._get_state_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
                      "text_callback": self.get_size_text},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
@@ -2512,20 +2620,24 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_row_action(tree_view, row):
-        """The button inside a file row: Download (on hover), or Request Access for locked files (downloading one is
-        what sends the request). A folder with locked files has one "Request access" for all of them, always
-        visible; on the locked files themselves it only shows on hover (CSS), so a folder of 12 locked files
-        doesn't show 12 buttons."""
+        """The button inside a row: Download (on hover) on albums and folders, always the whole folder, or Request
+        Access for locked files (downloading one is what sends the request). A folder with locked files has one
+        "Request access" for all of them, always visible; on the locked files themselves it only shows on hover (CSS),
+        so a folder of 12 locked files doesn't show 12 buttons. Nothing on what you have already asked for: its mark
+        says so (_get_state_tag)."""
+
+        if Search.is_asked_for(tree_view, row):
+            return "", None
 
         if not tree_view.get_row_value(row, "filename"):
-            if isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup):
-                # from whoever gives it first
-                return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
-
             if getattr(row, "sd_has_locked", False) or (
                     tree_view.get_row_value(row, "file_data") is not None
                     and not tree_view.get_row_value(row, "public_data")):
                 return _("Request access"), "sd-row-request"
+
+            if tree_view.get_row_value(row, "file_data") is not None:
+                # An album of several users: from whoever gives it first
+                return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
 
             return "", None
 
@@ -2541,7 +2653,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.selected_results.clear()
         self.selected_users.clear()
 
-        if self.is_album_row(tree_view, row):
+        if self.get_row_action(tree_view, row)[1] == "sd-row-download":
             self._sd_download_album(row)
             return
 
@@ -2556,34 +2668,66 @@ class Search:  # pylint: disable=too-many-public-methods
         self.on_download_files()
 
     def _sd_download_album(self, album_iterator):
-        """"Download" on an album row: the whole folder of who gives it first, in its own folder, as
-        "Download folder" does."""
+        """"Download" on an album or folder row: the whole folder, in its own folder, as "Download folder" does. Of an
+        album of several users, the folder of who gives it first."""
 
         self._sd_close_download_tip()
-        album = self.tree_view.get_row_value(album_iterator, "file_data")
+        folder_path = self.tree_view.get_row_value(album_iterator, "file_data").path
         username = self.tree_view.get_row_value(album_iterator, "user")
-        folder_data = self.folders.get(username + album.path)
+        folder_data = self.folders.get(username + folder_path)
 
         if folder_data is None:
             return
 
-        destination = core.downloads.get_folder_destination(username, album.path)
-        results = []
+        files = []
+        locked_paths = []
 
         for iterator in folder_data[1]:
             file_data = self.tree_view.get_row_value(iterator, "file_data")
 
             if not self.tree_view.get_row_value(iterator, "public_data"):
+                locked_paths.append(file_data.path)
                 continue
 
-            results.append(core.downloads.enqueue_download(
-                username, file_data.path, folder_path=destination,
-                size=self.tree_view.get_row_value(iterator, "size_data"), file_attributes=file_data.attributes))
-
+            files.append((file_data.path, self.tree_view.get_row_value(iterator, "size_data"), file_data.attributes))
             file_data.is_downloading = True
             self.tree_view.set_row_value(iterator, "downloading", "folder-download-symbolic")
 
-        show_download_note(results)
+        self.searches.sd_download_whole_folder(username, folder_path, files, locked_paths)
+
+    @staticmethod
+    def _get_download(tree_view, row):
+
+        file_data = tree_view.get_row_value(row, "file_data")
+
+        if core.downloads is None or file_data is None:
+            return None
+
+        return core.downloads.transfers.get(tree_view.get_row_value(row, "user") + file_data.path)
+
+    @staticmethod
+    def is_asked_for(tree_view, row):
+        """Whether it's in Downloads: a file, all the locked files of a folder, or a folder that you asked for whole
+        (one song of it doesn't count: the rest can still be downloaded)."""
+
+        if tree_view.get_row_value(row, "filename"):
+            return Search._get_download(tree_view, row) is not None
+
+        children = tuple(row.children or ())
+
+        if not children:
+            return False
+
+        if not tree_view.get_row_value(children[0], "filename"):
+            # An album, or a user: from any of their folders
+            return any(Search.is_asked_for(tree_view, child) for child in children)
+
+        if getattr(row, "sd_has_locked", False):
+            return all(Search._get_download(tree_view, child) is not None for child in children
+                       if not tree_view.get_row_value(child, "public_data"))
+
+        downloads = (Search._get_download(tree_view, child) for child in children)
+        return any(download is not None and download.num_folder_songs for download in downloads)
 
     @staticmethod
     def get_row_quality(row, file_data):
@@ -3560,7 +3704,7 @@ class Search:  # pylint: disable=too-many-public-methods
             return 100 * scale, 24 * scale, 200 * scale, 32 * scale  # under the names of the columns
 
         self.sd_download_tip = TeachingTip(
-            self.DOWNLOAD_TIP, self.tree_container, _("To download a song, double-click it."),
+            self.DOWNLOAD_TIP, self.tree_container, _("To download a song or an album, double-click it."),
             position=Gtk.PositionType.BOTTOM, get_area=get_first_row)
         self.sd_download_tip.show_when_mapped()
 
@@ -4124,17 +4268,27 @@ class Search:  # pylint: disable=too-many-public-methods
         return self.get_owned_state(file_data, size) != OWNED
 
     @staticmethod
-    def _get_owned_tag(tree_view, row):
-        """The pill next to a file's name: "you have it" or "↑ better quality"."""
+    def _get_state_tag(tree_view, row):
+        """What goes after a name: "you have it", "requested", "in Downloads" or "↑ better quality"."""
 
-        if not tree_view.get_row_value(row, "filename") or not config.sections["searches"]["sd_mark_owned"]:
-            return "", None
+        is_file = bool(tree_view.get_row_value(row, "filename"))
+        owned_state = None
 
-        owned_state = Search.get_owned_state(
-            tree_view.get_row_value(row, "file_data"), tree_view.get_row_value(row, "size_data"))
+        if is_file and config.sections["searches"]["sd_mark_owned"]:
+            owned_state = Search.get_owned_state(
+                tree_view.get_row_value(row, "file_data"), tree_view.get_row_value(row, "size_data"))
 
         if owned_state == OWNED:
             return _("you have it"), None, "sd-checkmark-symbolic"
+
+        if Search.is_asked_for(tree_view, row):
+            is_locked = (not tree_view.get_row_value(row, "public_data") if is_file
+                         else getattr(row, "sd_has_locked", False))
+
+            if is_locked:
+                return _("requested"), None, "sd-history-symbolic"
+
+            return _("in Downloads"), None, "sd-arrow-download-symbolic"
 
         if owned_state == BETTER:
             return _("↑ better quality"), "sd-cell-tag-accent"

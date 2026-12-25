@@ -250,6 +250,13 @@ def explain_download(transfer):
                 True, False)
 
     if is_refused_by_lock(transfer):
+        if core.souldigger is not None and core.souldigger.uses_souldigger(user):
+            # Their Digsikah keeps the request for them to answer
+            return (_("%s has this file locked") % user,
+                    _("They use Digsikah, so your request is waiting for them there. If they give you access, we'll "
+                      "tell you."),
+                    False, False)
+
         # What we know is that their program got the request and answered no. Soulseek doesn't say if they've seen it
         return (_("%s has this file locked") % user,
                 _("Their program got your request and said no. We can't tell if they've seen it.") + "\n\n"

@@ -462,6 +462,11 @@ class Application:
         elif response_id == "run_background":
             self.window.hide()
 
+    def can_stay_in_tray(self):
+        """Without its icon there would be no way back to the window."""
+        return (config.sections["ui"]["trayicon"] and self.tray_icon is not None and self.tray_icon.available
+                and self.tray_icon.implementation is not None)
+
     def on_confirm_quit(self):
 
         has_active_uploads = core.uploads.has_active_uploads()
@@ -484,9 +489,11 @@ class Application:
 
         buttons = [
             ("cancel", _("_Cancel")),
-            ("quit", _("_Quit")),
-            ("run_background", _("_Stay in the tray"))
+            ("quit", _("_Quit"))
         ]
+
+        if self.can_stay_in_tray():
+            buttons.append(("run_background", _("_Stay in the tray")))
 
         OptionDialog(
             application=self,
