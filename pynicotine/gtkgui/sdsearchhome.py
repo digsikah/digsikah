@@ -315,7 +315,7 @@ class WishesFlyout:
 
         # Without a title: the button that opens it already says "Wishes"
         set_name(self.popover, _("Wishes"))
-        self.header = Gtk.Box(spacing=8, margin_start=14, margin_end=8, margin_top=8, margin_bottom=8)
+        self.header = Gtk.Box(spacing=8, margin_start=14, margin_end=12, margin_top=8, margin_bottom=8)
 
         # A wish by hand (artist and album or song)
         new_button = with_icon(Gtk.Button(label=_("New wish"), halign=Gtk.Align.START, valign=Gtk.Align.CENTER,
