@@ -928,6 +928,13 @@ class Win32Implementation(BaseImplementation):
         else:
             self._notify_id.u_flags |= self.NIF_REALTIME
 
+        if title or message:
+            self._notify_id.u_flags |= self.NIF_INFO
+        else:
+            # With this flag and no text, Windows takes away the notification on screen: a change of the icon right
+            # after one would hide it
+            self._notify_id.u_flags &= ~self.NIF_INFO
+
         self._notify_id.h_icon = self._h_icon
         self._notify_id.sz_info_title = truncate_string_byte(title, byte_limit=63, ellipsize=True)
         self._notify_id.sz_info = truncate_string_byte(message, byte_limit=255, ellipsize=True)

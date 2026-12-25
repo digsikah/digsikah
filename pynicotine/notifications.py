@@ -35,8 +35,9 @@ def show_note(message: str, is_error: bool = False) -> None:
 class Notifications:
     __slots__ = ()
 
-    def show_notification(self, message: str, title=None, target: str | None = None) -> None:
-        events.emit("show-notification", message, title=title, target=target)
+    def show_notification(self, message: str, title=None, target: str | None = None,
+                          high_priority: bool = False) -> None:
+        events.emit("show-notification", message, title=title, target=target, high_priority=high_priority)
 
     def show_chatroom_notification(self, room_name: str, message, title=None, high_priority: bool = False) -> None:
         events.emit("show-chatroom-notification", room_name, message, title=title, high_priority=high_priority)

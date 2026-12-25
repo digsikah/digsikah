@@ -35,7 +35,7 @@ class AnswersTest(TestCase):
 
         self.notes, self.notices, self.dialogs = [], [], []
         events.connect("souldigger-note", lambda *args: self.notes.append(args))
-        events.connect("show-notification", lambda _text, title=None, target=None: self.notices.append(title))
+        events.connect("show-notification", lambda _text, title=None, **_kwargs: self.notices.append(title))
         events.connect("log-message", self._log_message)
 
     def tearDown(self):

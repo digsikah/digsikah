@@ -92,7 +92,7 @@ class ActivityTest(TestCase):
 
         shown = []
 
-        def on_notification(message, title=None, target=None):
+        def on_notification(message, title=None, target=None, **_kwargs):
             shown.append((message, title, target))
 
         events.connect("show-notification", on_notification)
@@ -127,7 +127,7 @@ class ActivityTest(TestCase):
     def test_full_disk(self):
 
         notices = []
-        events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, target)))
+        events.connect("show-notification", lambda text, title=None, target=None, **_: notices.append((title, target)))
         events.emit("souldigger-folder-error", "D:\\Music", True)
 
         item = core.activity.get_items()[0]

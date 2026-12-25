@@ -1622,13 +1622,15 @@ class MainWindow(Window):
     def _tell_about_tray(self):
         """The first time, so that nobody thinks it's closed."""
 
-        if was_seen(self.TRAY_TIP):
+        if was_seen(self.TRAY_TIP) or config.sections["notifications"].get("sd_dnd"):
+            # With Do Not Disturb it wouldn't show: it waits for the next time
             return
 
         mark_as_seen(self.TRAY_TIP)
         core.notifications.show_notification(
             _("It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."),
-            title=_("Digsikah is still open"), target=make_target("downloads"))
+            title=_("Digsikah is still open"), target=make_target("downloads"),
+            high_priority=True)  # otherwise Windows drops it when it can't show it right away
 
     def on_quit(self, *_args):
         self.save_window_state()

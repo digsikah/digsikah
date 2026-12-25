@@ -534,7 +534,7 @@ class DownloadsTest(TestCase):
         said, notices = [], []
         events.connect("folder-download-finished",
                        lambda _path, num_songs, is_album, _title, _is_wish: said.append((num_songs, is_album)))
-        events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, text)))
+        events.connect("show-notification", lambda text, title=None, **_kwargs: notices.append((title, text)))
         config.sections["notifications"]["notification_popup_folder"] = True
 
         for name in names:
