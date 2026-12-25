@@ -2242,8 +2242,8 @@ def get_room_icon_name(room_name, is_private=False):
 
 def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None):
     """The same header for a conversation and a room: a round picture, the name and a grey line below it ("Online now ·
-    Spain", "7 users"). In a conversation, the name is a link to the person's profile; a room has an icon in place of
-    the picture. Returns (header, grey line)."""
+    Spain", "7 users"). For a person, the name is a link to their profile (header.sd_set_name_link makes it plain
+    text); a room has an icon in place of the picture. Returns (header, grey line)."""
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
@@ -2277,6 +2277,25 @@ def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None
         header.sd_name_row = Gtk.Box(spacing=8, visible=True)
         header.sd_name_row.append(name_button)
         texts.append(header.sd_name_row)
+        full_text_when_cut(name_label)
+
+        def set_name_link(is_link):
+            """Plain text while the profile it opens is already on screen."""
+
+            if is_link == (name_label.get_parent() is name_button):
+                return
+
+            if is_link:
+                header.sd_name_row.remove(name_label)
+                name_button.set_child(name_label)
+            else:
+                name_button.set_child(None)
+                header.sd_name_row.prepend(name_label)
+
+            name_button.set_visible(is_link)
+
+        header.sd_name_button = name_button
+        header.sd_set_name_link = set_name_link
 
     header.sd_name_label = name_label
     texts.append(info_label)
