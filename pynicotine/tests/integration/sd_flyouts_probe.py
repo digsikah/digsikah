@@ -283,6 +283,17 @@ def main():
         queries = [row["query"] for row in flyout._get_wishes()[1]]  # pylint: disable=protected-access
         results["wish_menu"]["removed"] = len(queries) == 2 and query not in queries
         results["wish_menu"]["still open"] = flyout.popover.get_visible()
+
+        # The titles of the groups, with one group and with both
+        def count_titles():
+            rows = [flyout.wishes_list.get_row_at_index(index) for index in range(2)]
+            return sum(row.get_header() is not None for row in rows)
+
+        results["wish_groups"] = [count_titles()]
+        core.wishes.db.set_wish_state(queries[0], "found")
+        flyout.refresh()
+        yield
+        results["wish_groups"].append(count_titles())
         flyout.popover.popdown()
         yield
 

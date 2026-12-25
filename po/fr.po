@@ -22467,9 +22467,6 @@ msgstr "Toujours recherchés"
 msgid "Open it to see who has it"
 msgstr "Ouvrez-le pour voir qui l'a"
 
-msgid "Each one is searched about every %s."
-msgstr "Chacun est recherché environ toutes les %s."
-
 msgid "Import a list…"
 msgstr "Importer une liste…"
 

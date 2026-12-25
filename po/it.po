@@ -22375,9 +22375,6 @@ msgstr "Li cerchiamo ancora"
 msgid "Open it to see who has it"
 msgstr "Aprilo per vedere chi ce l'ha"
 
-msgid "Each one is searched about every %s."
-msgstr "Ognuno viene cercato all'incirca ogni %s."
-
 msgid "Import a list…"
 msgstr "Importa un elenco…"
 

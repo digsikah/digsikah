@@ -19947,9 +19947,6 @@ msgstr "Oraindik bilatzen"
 msgid "Open it to see who has it"
 msgstr "Ireki nork duen ikusteko"
 
-msgid "Each one is searched about every %s."
-msgstr "Bakoitza gutxi gorabehera %s behin bilatzen da."
-
 msgid "Import a list…"
 msgstr "Inportatu zerrenda…"
 

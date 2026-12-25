@@ -21580,9 +21580,6 @@ msgstr "Encara els cerquem"
 msgid "Open it to see who has it"
 msgstr "Obre'l per veure qui el té"
 
-msgid "Each one is searched about every %s."
-msgstr "Cada un es cerca més o menys cada %s."
-
 msgid "Import a list…"
 msgstr "Importa una llista…"
 
