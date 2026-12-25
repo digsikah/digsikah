@@ -86,10 +86,10 @@ def main():
         shares.show_groups(group_id)
         shares.file_selection.select_item(0, True)
         results["selected"] = pane()
-        results["access-button"] = [shares.access_button.get_visible()]
+        results["bar"] = [shares.lock_button.get_visible()]
         shares.file_selection.unselect_all()
         results["unselected"] = pane()
-        results["access-button"].append(shares.access_button.get_visible())
+        results["bar"].append(shares.lock_button.get_visible())
 
         # A request: what you're writing stays while the rest refreshes, and once answered it's gone
         database.add_access_request("other", [locked_path])
@@ -173,6 +173,50 @@ def main():
         shares.folder_search_entry.set_text("")
         shares.open_folder(music_path)
         results["broken-link"] = [row["name"] for row in shares.file_rows]
+
+        # Several things: the pane is about all of them, and says it when their locks differ
+        cover_path = os.path.join(music_path, "cover.jpg")
+        database.set_path_mode(cover_path, PathMode.INVISIBLE)
+        shares.open_folder(music_path)
+        shares.details_button.set_active(False)
+        shares.file_selection.select_all()
+        results["bar"].append(shares.lock_button.get_visible())
+        shares.details_button.set_active(True)
+        num_selected = len(shares.file_rows)
+        results["several"] = [pane(), str(num_selected) in shares.details_title.get_text(),
+                              shares.details_lock.get_selected_item().get_string()]
+        # What you're writing stays while the pane is filled again, and it's given to all of them
+        shares.show_access_panel()
+        shares.details_entries["access"].set_text("friend")
+        shares.refresh_details()
+        entry = shares.details_entries["access"]
+        results["writing"] = entry.get_text()
+        entry.emit("activate")
+        paths = [row["path"] for row in shares.file_rows]
+        results["given"] = [
+            [num_paths == num_selected for grants, num_paths in shares._selected_access(paths)  # pylint: disable=protected-access
+             if grants[0]["username"] == "friend"],
+            list(shares.details_entries)]
+
+        for grant in database.get_grants():
+            if grant["username"] == "friend":
+                database.revoke_grant(grant["id"])
+
+        # A lock chosen in the pane is for all of them
+        shares._set_lock_mode(PathMode.LOCKED)  # pylint: disable=protected-access
+        results["same-lock"] = shares.details_lock.get_selected_item().get_string()
+        core.shares.set_locked_paths([cover_path], None, rescan=False)
+
+        # A note is written in the pane too
+        shares.file_selection.unselect_all()
+        shares.file_selection.select_item(0, True)
+        shares.on_note_clicked()
+        shares.details_entries["note"].set_text("My own rip")
+        shares.details_entries["note"].emit("activate")
+        results["note"] = [database.get_public_note(paths[0]), list(shares.details_writing)]
+        database.set_public_note(paths[0], None)
+        shares.file_selection.unselect_all()
+        shares.refresh()
 
         # A list of the health of the collection from the one with everything with a lock; neither is what others see
         shares.set_locked_only(True)

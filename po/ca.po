@@ -19347,8 +19347,8 @@ msgid "Locks"
 msgstr "Candaus"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Encara no hi ha res amb candau. Tria una carpeta o un fitxer i posa-hi candau a la barra de sota."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Encara no hi ha res amb candau. Tria una carpeta o un fitxer i posa-li el candau aquí."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -21648,3 +21648,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Només amb candau (%s usuari)"
 msgstr[1] "Només amb candau (%s usuaris)"
+
+msgid "Mixed"
+msgstr "Diversos"
+
+msgid "Give access…"
+msgstr "Dona accés…"
+
+msgid "Add a note"
+msgstr "Afegeix una nota"
+
+msgid "No pending requests"
+msgstr "Cap petició pendent"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Té accés a %(num)s de %(total)s"
+
+msgid "Edit the note"
+msgstr "Edita la nota"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s cançó seleccionada"
+msgstr[1] "%(num)s cançons seleccionades"

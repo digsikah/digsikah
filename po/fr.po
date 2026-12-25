@@ -20235,8 +20235,8 @@ msgid "Locks"
 msgstr "Verrous"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Rien n'est encore verrouillé. Choisissez un dossier ou un fichier et verrouillez-le dans la barre du bas."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Rien n'est encore verrouillé. Choisissez un dossier ou un fichier et verrouillez-le ici."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -22529,3 +22529,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Seulement verrouillé (%s utilisateur)"
 msgstr[1] "Seulement verrouillé (%s utilisateurs)"
+
+msgid "Mixed"
+msgstr "Différents"
+
+msgid "Give access…"
+msgstr "Donner l'accès…"
+
+msgid "Add a note"
+msgstr "Ajouter une note"
+
+msgid "No pending requests"
+msgstr "Aucune demande en attente"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Accès à %(num)s sur %(total)s"
+
+msgid "Edit the note"
+msgstr "Modifier la note"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s morceau sélectionné"
+msgstr[1] "%(num)s morceaux sélectionnés"

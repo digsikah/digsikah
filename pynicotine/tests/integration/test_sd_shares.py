@@ -97,8 +97,16 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["selected"], [None, "details"])
         self.assertEqual(self.results["unselected"], [None, "details"])
-        # With one thing chosen the pane already says who has access, and the button comes back afterwards
-        self.assertEqual(self.results["access-button"], [False, True])
+        # The lock is in the pane: the bar only has it with the pane hidden
+        self.assertEqual(self.results["bar"], [False, False, True])
+
+    def test_several_things_are_one_selection(self):
+
+        self.assertEqual(self.results["several"], [[None, "details"], True, "Mixed"])
+        self.assertEqual(self.results["writing"], "friend")
+        self.assertEqual(self.results["given"], [[True], []])
+        self.assertEqual(self.results["same-lock"], "On request")
+        self.assertEqual(self.results["note"], ["My own rip", []])
 
     def test_request(self):
 

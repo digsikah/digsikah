@@ -17719,8 +17719,8 @@ msgid "Locks"
 msgstr "Giltzarrapoak"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Oraindik ez dago ezer giltzarrapoarekin. Aukeratu karpeta edo fitxategi bat eta jarri giltzarrapoa beheko barran."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Oraindik ez dago ezer giltzarrapoarekin. Aukeratu karpeta edo fitxategi bat eta jarri giltzarrapoa hemen."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -20008,3 +20008,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Giltzarrapoarekin bakarrik (erabiltzaile %s)"
 msgstr[1] "Giltzarrapoarekin bakarrik (%s erabiltzaile)"
+
+msgid "Mixed"
+msgstr "Hainbat"
+
+msgid "Give access…"
+msgstr "Eman sarbidea…"
+
+msgid "Add a note"
+msgstr "Gehitu ohar bat"
+
+msgid "No pending requests"
+msgstr "Ez dago eskaerarik zain"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "%(total)s(e)tik %(num)s(e)rako sarbidea"
+
+msgid "Edit the note"
+msgstr "Editatu oharra"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "Abesti %(num)s hautatuta"
+msgstr[1] "%(num)s abesti hautatuta"

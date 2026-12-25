@@ -20149,8 +20149,8 @@ msgid "Locks"
 msgstr "Lucchetti"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Non c'è ancora niente con il lucchetto. Scegli una cartella o un file e mettigli il lucchetto nella barra in basso."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Non c'è ancora niente con il lucchetto. Scegli una cartella o un file e mettigli il lucchetto qui."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -22435,3 +22435,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Solo con lucchetto (%s utente)"
 msgstr[1] "Solo con lucchetto (%s utenti)"
+
+msgid "Mixed"
+msgstr "Diversi"
+
+msgid "Give access…"
+msgstr "Dai l'accesso…"
+
+msgid "Add a note"
+msgstr "Aggiungi una nota"
+
+msgid "No pending requests"
+msgstr "Nessuna richiesta in sospeso"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Accesso a %(num)s di %(total)s"
+
+msgid "Edit the note"
+msgstr "Modifica la nota"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s brano selezionato"
+msgstr[1] "%(num)s brani selezionati"

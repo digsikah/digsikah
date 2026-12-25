@@ -19643,8 +19643,8 @@ msgid "Locks"
 msgstr "Candados"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Todavía no hay nada con candado. Elige una carpeta o un archivo y ponle candado en la barra de abajo."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Todavía no hay nada con candado. Elige una carpeta o un archivo y ponle el candado aquí."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -21933,3 +21933,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Solo con candado (%s usuario)"
 msgstr[1] "Solo con candado (%s usuarios)"
+
+msgid "Mixed"
+msgstr "Varios"
+
+msgid "Give access…"
+msgstr "Dar acceso…"
+
+msgid "Add a note"
+msgstr "Añadir una nota"
+
+msgid "No pending requests"
+msgstr "Ninguna petición pendiente"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Tiene acceso a %(num)s de %(total)s"
+
+msgid "Edit the note"
+msgstr "Editar la nota"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s canción seleccionada"
+msgstr[1] "%(num)s canciones seleccionadas"

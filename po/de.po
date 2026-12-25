@@ -20683,8 +20683,8 @@ msgid "Locks"
 msgstr "Schlösser"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Noch ist nichts verschlossen. Wähle einen Ordner oder eine Datei und setze in der Leiste unten ein Schloss."
+msgid "Nothing has a lock yet. Select a folder or a file and choose its lock here."
+msgstr "Noch ist nichts verschlossen. Wähle einen Ordner oder eine Datei und setze hier ein Schloss."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
@@ -22964,3 +22964,26 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Nur verschlossen (%s Benutzer)"
 msgstr[1] "Nur verschlossen (%s Benutzer)"
+
+msgid "Mixed"
+msgstr "Verschieden"
+
+msgid "Give access…"
+msgstr "Zugriff geben…"
+
+msgid "Add a note"
+msgstr "Notiz hinzufügen"
+
+msgid "No pending requests"
+msgstr "Keine offenen Anfragen"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Zugriff auf %(num)s von %(total)s"
+
+msgid "Edit the note"
+msgstr "Notiz bearbeiten"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s Titel ausgewählt"
+msgstr[1] "%(num)s Titel ausgewählt"

@@ -22,6 +22,7 @@ from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -30,6 +31,7 @@ from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
@@ -53,12 +55,14 @@ from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sdfind import fold
 from pynicotine.sdquality import get_shared_file
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.utils import encode_path
+from pynicotine.utils import human_length
 from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
@@ -259,7 +263,13 @@ class MyShares:
         self._subfolder_cache = {}
         self._match_cache = {}
         self.locked_only = False  # the flat list of everything with a lock
-        self.details_access_entry = None  # the field to give access, in the details pane
+        # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
+        # once you ask for them, and what's in them stays while the rest refreshes
+        self.details_writing = {}
+        self.details_entries = {}
+        self.details_paths = []
+        self.known_files = {}
+        self._is_filling_details = False
         self.file_properties = None
         self.health_view = None  # "untagged", "unrecognized" or "confusing": those folders, in one list
         self.health = None
@@ -526,7 +536,7 @@ class MyShares:
         if hasattr(self, "file_selection"):
             self.file_selection.unselect_all()  # with something selected the pane is about it
 
-        self.refresh_details()
+        self._update_action_bar()
         self.container.add_tick_callback(self._make_room_for_pane, {"frames": 0})
 
     def _make_room_for_pane(self, container, _clock, state):
@@ -732,10 +742,11 @@ class MyShares:
         folder_scroll = Gtk.ScrolledWindow(child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                            vexpand=True)
 
-        # No permanent "How do locks work?" line: a teaching tip explains it the first time the lock bar shows, and the
-        # same words stay as the tooltip of "Hidden"
+        # No permanent "How do locks work?" line: a teaching tip explains it the first time a lock can be chosen, and
+        # the same words stay as the tooltip of the lock
         help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
                       "can see it.")
+        self.locks_help_text = help_text
 
         left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
@@ -2335,6 +2346,10 @@ class MyShares:
         if len(paths) != 1:
             return
 
+        if self._is_details_shown():
+            self._write_in_details("note")
+            return
+
         path = paths[0]
         database = get_database()
         note = database.get_public_note(path) if database is not None else None
@@ -2473,12 +2488,13 @@ class MyShares:
         self.lock_icon.set_from_icon_name(icon_name)
         self.lock_state_label.set_text(text)
 
-        grants = self._selected_grants(selected_paths)
-        self.access_count_label.set_text(humanize(len(grants)))
-        self.access_count_label.set_visible(bool(grants))
+        num_people = len(self._selected_access(selected_paths))
+        self.access_count_label.set_text(humanize(num_people))
+        self.access_count_label.set_visible(bool(num_people))
 
-        # With one thing selected and the details pane on screen, who has access is shown there
-        self.access_button.set_visible(num_selected != 1 or not self._is_details_shown())
+        # The lock, who has access and the note are in the details pane while it's on screen
+        for button in (self.lock_button, self.access_button, self.note_button):
+            button.set_visible(not self._is_details_shown())
 
         self.refresh_details()
 
@@ -2494,21 +2510,33 @@ class MyShares:
         return modes.pop() if len(modes) == 1 else None
 
     @staticmethod
-    def _selected_grants(selected_paths):
-        """The grants that cover any of the selected things, once each."""
+    def _selected_access(selected_paths):
+        """Who has access to any of the selected things: (their grants, how many of the things they open), once for each
+        user or group."""
 
         database = get_database()
 
         if database is None:
             return []
 
-        grants = {}
+        access = {}
 
         for path in selected_paths:
-            for grant in database.get_grants(path):
-                grants[grant["id"]] = grant
+            path_grants = {}
 
-        return list(grants.values())
+            for grant in database.get_grants(path):
+                key = (grant["group_id"], None if grant["group_id"] is not None else grant["username"])
+                path_grants.setdefault(key, []).append(grant)
+
+            for key, grants in path_grants.items():
+                known_grants, num_paths = access.get(key, ({}, 0))
+                known_grants.update((grant["id"], grant) for grant in grants)
+                access[key] = (known_grants, num_paths + 1)
+
+        return sorted(
+            ((list(grants.values()), num_paths) for grants, num_paths in access.values()),
+            key=lambda item: (item[0][0]["group_id"] is None,
+                              (item[0][0]["group_name"] or item[0][0]["username"] or "").lower()))
 
     # The lock drop-down #
 
@@ -2570,9 +2598,8 @@ class MyShares:
     def show_access_panel(self):
         """From the right-click menu and from the "Who can download it" column."""
 
-        if self._is_details_shown() and len(self._get_selected_paths()) == 1:
-            if self.details_access_entry is not None:
-                self.details_access_entry.grab_focus()
+        if self._is_details_shown() and self._get_selected_paths():
+            self._write_in_details("access")
             return
 
         if self.access_button.get_mapped():
@@ -2585,93 +2612,101 @@ class MyShares:
         self.access_popover.set_child(box)
         self._fill_access_box(box, self._get_selected_paths())
 
-    def _fill_access_box(self, box, selected_paths, in_details=False):
-        """The people and groups of what you chose, in the popover of the bar or in the details pane. Returns the field
-        to add someone."""
+    def _fill_access_box(self, box, selected_paths):
+        """The popover of the bar: the people and groups of what you chose, and the field to add someone."""
 
         database = get_database()
 
         if database is None or not selected_paths:
-            return None
+            return
 
-        if not in_details:
-            if len(selected_paths) == 1:
-                subject = _real_name(selected_paths[0])
-            else:
-                subject = ngettext("%(num)s item selected", "%(num)s items selected", len(selected_paths)) % {
-                    "num": humanize(len(selected_paths))}
+        if len(selected_paths) == 1:
+            subject = _real_name(selected_paths[0])
+        else:
+            subject = ngettext("%(num)s item selected", "%(num)s items selected", len(selected_paths)) % {
+                "num": humanize(len(selected_paths))}
 
-            title = _label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False)
-            box.append(title)
-            box.append(_label(subject, css_classes=("dim-label",)))
+        box.append(_label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False))
+        box.append(_label(subject, css_classes=("dim-label",)))
+        box.append(self._create_access_people(selected_paths))
+        box.append(Gtk.Separator())
+        entry = self._add_access_field(box, selected_paths)
+        GLib.idle_add(entry.grab_focus)
+
+    def _create_access_people(self, selected_paths):
+        """Who has access to what you chose, a row for each one, or a line that says nobody has."""
+
+        database = get_database()
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        access = self._selected_access(selected_paths)
+        normalized = {database.normalize_path(path) for path in selected_paths}
 
         if self._selected_lock_mode(selected_paths) == PathMode.PUBLIC:
-            box.append(readable_text(_label(
+            rows.append(readable_text(_label(
                 _("It's open to everyone. If you add someone, it gets the “On request” lock."),
                 css_classes=("sd-t2", "sd-small"), wrap=True)))
 
-        normalized = {database.normalize_path(path) for path in selected_paths}
-        grants = self._selected_grants(selected_paths)
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8 if in_details else 4)
+        elif not access:
+            rows.append(_label(_("Nobody yet"), css_classes=("sd-t2",)))
 
-        if not grants:
-            rows.append(_label(_("Nobody yet"), css_classes=("dim-label",)))
-
-        for grant in sorted(grants, key=lambda grant: (grant["group_id"] is None,
-                                                       (grant["group_name"] or grant["username"] or "").lower())):
+        for grants, num_paths in access:
+            grant = grants[0]
+            own_grants = [grant for grant in grants if grant["path"] in normalized]
             row = Gtk.Box(spacing=8)
 
             if grant["group_id"] is not None:
                 members = database.get_group_members(grant["group_id"])
-                image = Gtk.Image(icon_name="sd-fl-people-team-symbolic", pixel_size=24)
+                image = self._round_icon("sd-fl-people-team-symbolic")
                 name = grant["group_name"]
                 detail = ngettext("Group · %(num)s user", "Group · %(num)s users", len(members)) % {
                     "num": humanize(len(members))}
             else:
                 image = self._avatar(grant["username"])
                 name = grant["username"]
-                detail = _format_expiry(grant)
+                detail = _format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf")))
 
-            if grant["path"] not in normalized:
+            if num_paths < len(selected_paths):
+                detail = _("Access to %(num)s of %(total)s") % {
+                    "num": humanize(num_paths), "total": humanize(len(selected_paths))}
+
+            elif not own_grants:
                 # Given to a folder above: it's removed there
                 detail = _("Through “%(folder)s”") % {"folder": _real_name(grant["path"])}
 
-            text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
             text_box.append(_label(name, css_classes=("heading",)))
             text_box.append(_label(detail, css_classes=("dim-label",)))
             row.append(image)
             row.append(text_box)
 
-            if grant["path"] in normalized:
+            if own_grants:
                 remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER,
                                            tooltip_text=_("Remove access"), css_classes=["flat"])
+                add_css_class(remove_button, "sd-pane-icon-button")
                 sdkeyboard.set_name(remove_button, _("Remove access"))
-                remove_button.connect("clicked", self.on_access_panel_remove, grant["id"])
+                remove_button.connect("clicked", self.on_access_panel_remove, [grant["id"] for grant in own_grants])
                 row.append(remove_button)
 
             rows.append(row)
 
-        box.append(rows)
+        return rows
 
-        if not in_details:
-            box.append(Gtk.Separator())
+    def _add_access_field(self, box, selected_paths):
+        """The field to give access to a user or a group, and your groups to choose one with a click."""
 
-        # Add a person, or one of your groups
+        database = get_database()
         add_box = Gtk.Box(spacing=8)
         entry = Gtk.Entry(placeholder_text=_("Username or group"), hexpand=True)
-        give_button = Gtk.Button(label=_("Give access"))
-
-        if not in_details:
-            # In the pane beside your folders the accent is on the lock button
-            give_button.add_css_class("suggested-action")
-
+        give_button = Gtk.Button(label=_("Give access"), css_classes=["suggested-action"], sensitive=False)
+        entry.connect("changed", lambda *_args: give_button.set_sensitive(bool(entry.get_text().strip())))
         entry.connect("activate", self.on_access_panel_add)
         give_button.connect("clicked", lambda *_args: self.on_access_panel_add(entry))
         add_box.append(entry)
         add_box.append(give_button)
         box.append(add_box)
 
-        given_groups = {grant["group_id"] for grant in grants if grant["group_id"] is not None}
+        given_groups = {grants[0]["group_id"] for grants, num_paths in self._selected_access(selected_paths)
+                        if num_paths == len(selected_paths)}
         groups = [group for group in database.get_groups() if group["id"] not in given_groups]
 
         if groups:
@@ -2679,20 +2714,17 @@ class MyShares:
                                 column_spacing=4, row_spacing=4)
 
             for group in groups:
-                chip = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", group["name"]))
+                chip = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", group["name"]), halign=Gtk.Align.START)
                 chip.add_css_class("sd-chip")
                 chip.set_tooltip_text(ngettext("%(num)s user", "%(num)s users", group["num_members"]) % {
                     "num": humanize(group["num_members"])})
                 chip.connect("clicked", lambda _button, group_id=group["id"]: self._give_access(group_id=group_id))
                 chips.append(chip)
 
-            groups_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8 if in_details else 4)
+            groups_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             groups_box.append(_label(_("Your groups"), css_classes=("dim-label",)))
             groups_box.append(chips)
             box.append(groups_box)
-
-        if not in_details:
-            GLib.idle_add(entry.grab_focus)
 
         return entry
 
@@ -2734,15 +2766,17 @@ class MyShares:
 
                 database.grant(path, username=username, group_id=group_id)
 
+        self.details_writing.pop("access", None)
         core.shares.rescan_shares()
         self._after_access_changed()
 
-    def on_access_panel_remove(self, _button, grant_id):
+    def on_access_panel_remove(self, _button, grant_ids):
 
         database = get_database()
 
         if database is not None:
-            database.revoke_grant(grant_id)
+            for grant_id in grant_ids:
+                database.revoke_grant(grant_id)
 
         self._after_access_changed()
 
@@ -2847,6 +2881,12 @@ class MyShares:
                                     vexpand=True)
         card.append(scroll)
 
+        # It points at the lock from the card, which stays while what's inside is filled again
+        self.details_card = card
+        self.details_lock = None
+        self.locks_tip = TeachingTip("locks", card, _("How do locks work?"), self.locks_help_text,
+                                     position=Gtk.PositionType.LEFT, get_area=self._get_details_lock_area)
+
         self.details_pane = Gtk.Stack(vexpand=True, hhomogeneous=False,
                                       visible=config.sections["souldigger"].get("myshares_show_details", True))
         self.details_pane.set_size_request(DETAILS_PANE_WIDTH, -1)
@@ -2861,20 +2901,41 @@ class MyShares:
         self.details_pane.add_named(answers_card, "answers")
         return self.details_pane
 
-    def _details_section(self, title=None):
+    def _get_details_lock_area(self):
+
+        is_inside, bounds = (self.details_lock.compute_bounds(self.details_card)
+                             if self.details_lock is not None and self.details_lock.get_mapped() else (False, None))
+
+        if not is_inside:
+            return 0, 0, self.details_card.get_width(), 48
+
+        return bounds.origin.x, bounds.origin.y, bounds.size.width, bounds.size.height
+
+    def _details_section(self, title=None, control=None, has_control_line=False):
+        """A group of the pane. Its control, if it has one, is at the end of the line of the title, as in the cards of
+        Windows Settings: one column of names and one of controls. has_control_line keeps the height of the line when
+        the control goes away, so nothing moves."""
 
         section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
         if title:
-            section.append(_label(title, css_classes=("sd-body-strong",)))
+            title_row = Gtk.Box(spacing=12, height_request=32 if control is not None or has_control_line else -1)
+            title_label = _label(title, css_classes=("sd-body-strong",))
+            title_label.set_hexpand(True)
+            title_row.append(title_label)
+
+            if control is not None:
+                control.set_valign(Gtk.Align.CENTER)
+                title_row.append(control)
+
+            section.append(title_row)
 
         self.details_content.append(section)
         return section
 
     def _is_details_shown(self):
-        pane = getattr(self, "details_pane", None)
-        return pane is not None and pane.get_visible() and pane.get_parent() is not None \
-            and pane.get_parent().get_visible()
+        # Its holder is what hides in a narrow window
+        return hasattr(self, "details_holder") and self.details_pane.get_visible() and self.details_holder.get_visible()
 
     _changing_pane = False
 
@@ -2903,9 +2964,18 @@ class MyShares:
         if not hasattr(self, "details_content"):
             return
 
-        _clear(self.details_content)
-        self.details_access_entry = None
         selected_paths = self._get_selected_paths() if self.preview_as is None else []
+
+        if selected_paths != self.details_paths:
+            self.details_paths = selected_paths
+            self.details_writing.clear()
+
+        focused = next((key for key, entry in self.details_entries.items()
+                        if entry.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN), None)
+        self._is_filling_details = True
+        _clear(self.details_content)
+        self._is_filling_details = False
+        self.details_entries.clear()
 
         if selected_paths:
             self.pane_view = None  # what you select in the list goes before what you had open here
@@ -2919,15 +2989,60 @@ class MyShares:
 
         self.shown_request_id = None
         self.details_pane.set_visible_child_name("details")
-        is_item = len(selected_paths) == 1
-        self.details_icon.set_visible(is_item)
-        self.access_menu_button.set_visible(not is_item)
+        self.details_icon.set_visible(bool(selected_paths))
+        self.access_menu_button.set_visible(not selected_paths)
         self.details_back_button.set_visible(self.is_pane_alone)
 
-        if is_item:
-            self._fill_details_item(selected_paths[0])
-        else:
+        if not selected_paths:
+            self.details_lock = None
+            self.locks_tip.close()
             self._fill_access_summary()
+            return
+
+        self._fill_details_items(selected_paths)
+
+        if focused in self.details_entries:
+            self._focus_details_entry(focused)
+
+    def _focus_details_entry(self, key):
+        self.details_entries[key].grab_focus()
+        self.details_entries[key].set_position(-1)
+
+    def _write_in_details(self, key, *_args):
+        """Opens a field of the pane: the one to give access, or the one of the note."""
+
+        if key not in self.details_writing:
+            database = get_database()
+
+            if database is None or not self.details_paths:
+                return
+
+            self.details_writing[key] = (
+                (database.get_public_note(self.details_paths[0]) or "") if key == "note" else "")
+            self.refresh_details()
+
+        if key in self.details_entries:
+            self._focus_details_entry(key)
+
+    def _add_details_entry(self, key, entry):
+        """What's written in it stays while the pane refreshes; Esc closes it without saving."""
+
+        entry.set_text(self.details_writing[key])
+        entry.connect("changed", lambda *_args: self.details_writing.update({key: entry.get_text()}))
+        self.details_entries[key] = entry
+
+        def on_key_pressed(_controller, keyval, _keycode, _state):
+
+            if keyval != Gdk.KEY_Escape:
+                return False
+
+            self.details_writing.pop(key, None)
+            GLib.idle_add(lambda: self.refresh_details() and False)
+            return True
+
+        controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        controller.connect("key-pressed", on_key_pressed)
+        entry.add_controller(controller)
 
     def _show_pane_view(self, kind, key):
         """The request, user or group open in the pane. False if it's gone."""
@@ -3015,7 +3130,11 @@ class MyShares:
 
         if self.pending_requests:
             self._add_access_list("requests", _("Requests"), [
-                (("request", request["id"]), self._create_request_row(request)) for request in self.pending_requests])
+                (("request", request["id"]), self._create_request_row(request)) for request in self.pending_requests],
+                are_waiting=True)
+
+        elif self.access_people:
+            self._details_section().append(_label(_("No pending requests"), css_classes=("sd-t2",)))
 
         if self.access_people:
             section = self._add_access_list("people", _("Who has access"), [
@@ -3033,7 +3152,7 @@ class MyShares:
         num_locked = len(self._locked_rows_inside(database)) if database is not None else 0
 
         if not num_locked:
-            text = _("Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below.")
+            text = _("Nothing has a lock yet. Select a folder or a file and choose its lock here.")
         elif not self.pending_requests and not self.access_people:
             text = _("Nobody has asked you for your locked files yet. This is where you decide who can download them.")
         else:
@@ -3053,18 +3172,23 @@ class MyShares:
                          num_files)
                 % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True)))
 
-    def _add_access_list(self, section_id, title, rows):
-        """A list of the pane with its title and how many there are. A long one starts with the first five."""
+    def _add_access_list(self, section_id, title, rows, are_waiting=False):
+        """A list of the pane with its title and how many there are. A long one starts with the first five. What's
+        waiting for your answer stands out from what's only there to be seen: each row is a card with a hint of the
+        accent, and the number is a badge."""
 
         section = self._details_section()
         heading = Gtk.Box(spacing=8)
         heading.append(_label(title, css_classes=("sd-body-strong",), ellipsize=False))
-        heading.append(_label(humanize(len(rows)), css_classes=("sd-t2",), ellipsize=False))
+        number = _label(humanize(len(rows)), css_classes=("sd-badge" if are_waiting else "sd-t2",),
+                        xalign=0.5 if are_waiting else 0, ellipsize=False)
+        number.set_valign(Gtk.Align.CENTER)
+        heading.append(number)
         section.append(heading)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(list_box, "sd-request-list")
-        add_css_class(list_box, "sd-pane-list")
+        add_css_class(list_box, "sd-pane-cards" if are_waiting else "sd-pane-list")
         sdkeyboard.set_name(list_box, title)
         list_box.connect("row-activated", lambda _list_box, row: self._open_in_pane(*row.sd_view))
         num_hidden = 0 if section_id in self.expanded_sections else len(rows) - ACCESS_MAX_ROWS
@@ -3137,33 +3261,27 @@ class MyShares:
 
         self.answers_content.append(list_box)
 
-    def _fill_details_item(self, path):
+    def _get_item_size(self, path):
 
-        database = get_database()
-        is_folder = os.path.isdir(encode_path(path, prefix=False))
-
-        self.details_icon.set_from_icon_name("sd-folder-symbolic" if is_folder else "sd-document-symbolic")
-        self.details_title.set_text(_real_name(path))
-        self.details_count.set_text("")
-
-        # Properties, as File Explorer's details: a name on the left and the value beside it
-        grid = Gtk.Grid(column_spacing=12, row_spacing=8)
-        properties = []
         row = next((row for row in self.file_rows if row["path"] == path), None)
 
         if row is not None and row.get("size") is not None:
-            properties.append((_("Size"), human_size(row["size"])))
-        elif is_folder:
-            folder_size = self._get_folder_sizes(os.path.dirname(path)).get(os.path.basename(path))
+            return row["size"]
 
-            if folder_size is not None:
-                properties.append((_("Size"), human_size(folder_size)))
+        return self._get_folder_sizes(os.path.dirname(path)).get(os.path.basename(path)) or 0
 
-        if is_folder:
-            num_folders = num_files = 0
+    def _get_details_facts(self, folder_paths, file_paths):
+        """"5:12 · FLAC 16-bit · 44.1 kHz · 48.7 MB" for a song, all of them together for several, and what's inside for
+        a folder."""
+
+        parts = []
+        num_folders, num_files = len(folder_paths), len(file_paths)
+
+        if num_folders == 1 and not num_files:
+            num_folders = 0
 
             try:
-                with os.scandir(encode_path(path, prefix=False)) as entries:
+                with os.scandir(encode_path(folder_paths[0], prefix=False)) as entries:
                     for entry in entries:
                         if entry.is_dir():
                             num_folders += 1
@@ -3172,63 +3290,105 @@ class MyShares:
             except OSError:
                 pass
 
-            parts = []
+        if folder_paths:
             if num_folders:
                 parts.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
                     "num": humanize(num_folders)})
+
             if num_files or not parts:
                 parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
-            properties.append((_("Contents"), " · ".join(parts)))
 
-        root_path = self._get_root_path(path)
+        elif num_files <= MAX_QUALITY_SONGS and core.shares is not None:
+            # While your folders are scanned again, as after a change of lock, what was known of them
+            files = [get_shared_file(core.shares.share_dbs, path) or self.known_files.get(path) for path in file_paths]
+            self.known_files = dict(zip(file_paths, files))
 
-        if root_path is not None:
-            where = os.path.relpath(os.path.dirname(path), os.path.dirname(root_path.rstrip(os.sep)))
-            if where not in (".", ""):
-                properties.append((_("Location"), where.replace(os.sep, " › ").replace("/", " › ")))
+            if all(files):
+                song_lengths = [attributes.length for path, (_name, attributes) in zip(file_paths, files)
+                                if is_song(path)]
 
-        for index, (name, value) in enumerate(properties):
-            grid.attach(_label(name, css_classes=("sd-t2",), ellipsize=False), 0, index, 1, 1)
-            value_label = _label(value)
-            value_label.set_hexpand(True)
-            grid.attach(value_label, 1, index, 1, 1)
+                if song_lengths and all(song_lengths):  # part of them would say less than there is
+                    seconds = sum(song_lengths)
+                    parts.append(human_length(seconds) if num_files == 1 or seconds < 60
+                                 else _("%s min") % humanize(round(seconds / 60)))
 
-        self._details_section().append(grid)
+                parts.append(format_album_quality(get_album_quality(files)))
+
+        size = sum(self._get_item_size(path) for path in (*folder_paths, *file_paths))
+
+        if size:
+            parts.append(human_size(size))
+
+        return " · ".join(parts)
+
+    def _fill_details_items(self, paths):
+        """What you selected: the same for one thing and for several."""
+
+        database = get_database()
+        folder_paths = [path for path in paths if os.path.isdir(encode_path(path, prefix=False))]
+        file_paths = [path for path in paths if path not in folder_paths]
+
+        if len(paths) == 1:
+            title = _real_name(paths[0])
+        elif all(is_song(path) for path in file_paths) and not folder_paths:
+            title = ngettext("%(num)s song selected", "%(num)s songs selected", len(paths)) % {
+                "num": humanize(len(paths))}
+        else:
+            title = ngettext("%(num)s item selected", "%(num)s items selected", len(paths)) % {
+                "num": humanize(len(paths))}
+
+        self.details_icon.set_from_icon_name("sd-document-symbolic" if file_paths else "sd-folder-symbolic")
+        self.details_title.set_text(title)
+        self.details_count.set_text("")
+
+        facts = self._get_details_facts(folder_paths, file_paths)
+
+        if facts:
+            self._details_section().append(_label(facts, css_classes=("sd-t2",), wrap=True))
 
         if database is None:
             return
 
-        # Lock: its three levels
-        section = self._details_section(_("Lock"))
-        modes = (PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE)
-        dropdown = create_dropdown([_("Open to everyone"), _("On request"), _("Hidden")])
-        current_mode = database.get_effective_rule(path)[1]
-        dropdown.set_selected(modes.index(current_mode) if current_mode in modes else 0)
+        # Lock: its three levels. With different ones it says so, and the one you choose is for all of them
+        modes = [PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE]
+        options = [_("Open to everyone"), _("On request"), _("Hidden")]
+        mode = self._selected_lock_mode(paths)
+
+        if mode is None:
+            modes.insert(0, None)
+            options.insert(0, _("Mixed"))
+
+        dropdown = create_dropdown(options, is_mixed=mode is None, tooltip_text=self.locks_help_text)
+        dropdown.set_selected(modes.index(mode))
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
         sdkeyboard.set_name(dropdown, _("Lock"))
-        section.append(dropdown)
+        self._details_section(_("Lock"), dropdown)
+        self.details_lock = dropdown
+
+        if self.details_card.get_mapped():
+            self.locks_tip.show_when_mapped()
 
         # Who has access
-        section = self._details_section(_("Who has access"))
-        access_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.details_access_entry = self._fill_access_box(access_box, [path], in_details=True)
-        section.append(access_box)
+        is_giving = "access" in self.details_writing
+        give_button = None
 
-        # Public note
-        section = self._details_section(_("Public note"))
-        note_entry = Gtk.Entry(text=database.get_public_note(path) or "", max_length=80,
-                               placeholder_text=_("Add a public note…"),
-                               tooltip_text=_("Only people who use Digsikah can see it"))
-        note_entry.connect("activate", self.on_details_note_saved, path)
-        focus = Gtk.EventControllerFocus()
-        focus.connect("leave", lambda *_args: self.on_details_note_saved(note_entry, path))
-        note_entry.add_controller(focus)
-        section.append(note_entry)
+        if not is_giving:
+            give_button = Gtk.Button(label=_("Give access…"))
+            give_button.connect("clicked", lambda *_args: self._write_in_details("access"))
 
-        if not is_folder:
+        section = self._details_section(_("Who has access"), give_button, has_control_line=True)
+        section.append(self._create_access_people(paths))
+
+        if is_giving:
+            field_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            self._add_details_entry("access", self._add_access_field(field_box, paths))
+            section.append(field_box)
+
+        if len(paths) > 1:
             return
 
-        inside = self._locked_rows_inside(database, path)
+        self._fill_details_note(paths[0])
+        inside = self._locked_rows_inside(database, paths[0]) if folder_paths else []
 
         if inside:
             section = self._details_section(_("Inside, with a lock"))
@@ -3239,13 +3399,34 @@ class MyShares:
 
             section.append(list_box)
 
+    def _fill_details_note(self, path):
+
+        note = get_database().get_public_note(path)
+
+        if "note" in self.details_writing:
+            entry = Gtk.Entry(max_length=80, placeholder_text=_("Add a public note…"),
+                              tooltip_text=_("Only people who use Digsikah can see it"))
+            self._add_details_entry("note", entry)
+            entry.connect("activate", self.on_details_note_saved, path)
+            focus = Gtk.EventControllerFocus()
+            focus.connect("leave", lambda *_args: self.on_details_note_saved(entry, path))
+            entry.add_controller(focus)
+            self._details_section(_("Public note"), has_control_line=True).append(entry)
+            return
+
+        button = Gtk.Button(label=_("Edit the note") if note else _("Add a note"),
+                            tooltip_text=_("Only people who use Digsikah can see it"))
+        button.connect("clicked", lambda *_args: self._write_in_details("note"))
+        section = self._details_section(_("Public note"), button)
+
+        if note:
+            section.append(readable_text(_label(note, wrap=True)))
+
     def on_details_lock_changed(self, dropdown, _param, modes):
 
         mode = modes[dropdown.get_selected()]
-        database = get_database()
-        paths = self._get_selected_paths()
 
-        if database is None or len(paths) != 1 or database.get_effective_rule(paths[0])[1] == mode:
+        if mode is None or self._selected_lock_mode(self._get_selected_paths()) == mode:
             return
 
         # After the drop-down has closed: changing the lock rebuilds the pane, the drop-down too
@@ -3253,14 +3434,20 @@ class MyShares:
 
     def on_details_note_saved(self, entry, path):
 
+        if self._is_filling_details or self.details_writing.pop("note", None) is None:
+            return
+
         database = get_database()
         note = entry.get_text().strip() or None
 
-        if database is None or note == database.get_public_note(path):
-            return
+        if database is not None and note != database.get_public_note(path):
+            database.set_public_note(path, note)
 
-        database.set_public_note(path, note)
-        GLib.idle_add(lambda: self.refresh_files() and False)
+        def refresh():
+            self.refresh_files()
+            self.refresh_details()
+
+        GLib.idle_add(refresh)
 
     # Who has access #
 
