@@ -21,7 +21,7 @@ CONTROLS = {
     ".sd-profile-edit-album", "entry.sd-profile-edit-last",  # A field: 10 to the text, and room for its ✕
     "entry, spinbutton", "button.sd-text-preview", "scale", "scale > trough > slider", "scale:active > trough > slider",
     "scale:hover > trough > slider", "switch > slider", "treeview.view > header > button", "button.sd-pill",
-    "button.sd-rowbtn", ".sd-chip", "box.sd-chip.sd-chip-removable", ".sd-search-home-chip > button",
+    "button.sd-rowbtn", ".sd-chip", "box.sd-chip.sd-chip-removable",
     "label.sd-cell-tag", "label.sd-subtab-count", ".sd-segmented",
     ".sd-selector-bar > button.sd-view-tab, .sd-selector-bar > button.sd-view-tab:hover",
     ".sd-users-tabs button.sd-view-tab", ".sd-tab-sep", ".sd-tabsep", ".sd-toolbar-actions separator.sd-bar-sep",

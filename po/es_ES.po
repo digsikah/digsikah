@@ -8796,8 +8796,8 @@ msgid "Save the search history"
 msgstr "Guardar el historial de búsquedas"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "They show up in “Recent searches”, in Search, and when you type in the search bar"
-msgstr "Salen en «Búsquedas recientes», en Búsqueda, y al escribir en la barra de búsqueda"
+msgid "They show up under the search field when you click it, and while you type"
+msgstr "Salen bajo el campo de búsqueda al hacer clic en él y mientras escribes"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -20157,10 +20157,16 @@ msgid "You haven't searched for anything yet"
 msgstr "Aún no has buscado nada"
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
-msgstr ""
-"Escribe arriba un artista, un álbum o una canción. Tus búsquedas aparecerán "
-"aquí, para repetirlas con un clic."
+msgid "Type an artist, an album or a song above."
+msgstr "Escribe arriba un artista, un álbum o una canción."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
+msgstr "Escribe arriba un artista, un álbum o una canción. Haz clic en el campo para ver tus búsquedas recientes."
+
+#: pynicotine/gtkgui/sdrecentflyout.py
+msgid "Only locked files"
+msgstr "Solo archivos con candado"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"

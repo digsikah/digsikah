@@ -8769,8 +8769,8 @@ msgid "Save the search history"
 msgstr "Desa l'historial de cerques"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "They show up in “Recent searches”, in Search, and when you type in the search bar"
-msgstr "Surten a «Cerques recents», a Cerca, i quan escrius a la barra de cerca"
+msgid "They show up under the search field when you click it, and while you type"
+msgstr "Surten sota el camp de cerca quan el cliques i mentre escrius"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -19863,10 +19863,16 @@ msgid "You haven't searched for anything yet"
 msgstr "Encara no has cercat res"
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
-msgstr ""
-"Escriu a dalt un artista, un àlbum o una cançó. Les teves cerques sortiran "
-"aquí, per repetir-les amb un clic."
+msgid "Type an artist, an album or a song above."
+msgstr "Escriu a dalt un artista, un àlbum o una cançó."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
+msgstr "Escriu a dalt un artista, un àlbum o una cançó. Clica el camp per veure les cerques recents."
+
+#: pynicotine/gtkgui/sdrecentflyout.py
+msgid "Only locked files"
+msgstr "Només fitxers amb candau"
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"

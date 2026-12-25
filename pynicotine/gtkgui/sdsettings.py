@@ -949,7 +949,7 @@ class SouldiggerSettings:
         search = [
             group(_("Search history")),
             Row("switch", _("Save the search history"),
-                _("They show up in “Recent searches”, in Search, and when you type in the search bar"),
+                _("They show up under the search field when you click it, and while you type"),
                 "searches", "enable_history",
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),

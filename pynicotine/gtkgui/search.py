@@ -597,13 +597,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             page = Gtk.Box(visible=True)
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
             page.append(content)
-            # Before searching: your last searches, your wishes and the search tips, in blocks under the search bar,
+            # Before searching: the empty screen, with how to search,
             # inside the same card as a search with results
             add_css_class(content, "sd-empty-card")
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)
             content.append(self.sd_search_home.widget)
-            self.sd_search_home.install_header(content)
 
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
@@ -620,7 +619,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             # showed the bar above the tabs and an empty page under it
             self.sd_new_search_page.get_first_child().set_visible(True)
             self._sd_move_bar(self.sd_new_search_page)
-        self.window.search_entry.set_text("")
+        self.search_combobox.set_text("")
         self.window.search_entry.grab_focus()
         return True
 
@@ -646,7 +645,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     def _sd_arrange_search_field(self):
         """A globe on the scope button, an info icon with the search tips inside the field, and no history button
-        next to it (past searches are offered while typing, and on the start page)."""
+        next to it (past searches are offered while typing, and the recent ones when you click the field)."""
 
         window = self.window
         scope_box = window.search_mode_label.get_parent()
@@ -685,6 +684,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
         self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
         self.sd_hero = False
+
+        # Your recent searches, under the field when you click it before typing
+        from pynicotine.gtkgui.sdrecentflyout import RecentSearchesFlyout  # pylint: disable=import-outside-toplevel
+        self.sd_recent_flyout = RecentSearchesFlyout(self)
 
         # A click that enters the field selects its text, as Ctrl+F does, so the next search can be typed right away
         clicks = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -785,11 +788,22 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         focus_widget = self.window.search_entry.get_root().get_focus()
         return focus_widget is not None and focus_widget.is_ancestor(self.window.search_entry)
 
-    def _sd_on_field_pressed(self, *_args):
+    def _sd_on_field_pressed(self, _gesture, _num_presses, pos_x, pos_y):
 
+        # Later, once the click has put the cursor where it was made, but before drawing: while results arrive, the
+        # ordinary idle time took most of a second to come
         if not self._sd_is_field_focused():
-            # Later, once the click has put the cursor where it was made
-            GLib.idle_add(self._sd_select_field_idle)
+            GLib.idle_add(self._sd_select_field_idle, priority=GLib.PRIORITY_HIGH_IDLE)
+
+        if self.window.search_entry.get_icon_at_pos(int(pos_x), int(pos_y)) != Gtk.EntryIconPosition.SECONDARY:
+            GLib.idle_add(self._sd_open_recent_idle, priority=GLib.PRIORITY_HIGH_IDLE)
+
+    def _sd_open_recent_idle(self):
+
+        if self._sd_is_field_focused():
+            self.sd_recent_flyout.open()
+
+        return False
 
     def _sd_select_field_idle(self):
 
@@ -951,7 +965,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.window.user_search_entry.grab_focus()
             return
 
-        self.window.search_entry.set_text("")
+        self.search_combobox.set_text("")
         core.search.do_search(text, mode, room=room_name, users=users)
 
     def on_search_suggestion(self, *_args):
@@ -1149,13 +1163,16 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def clear_search_history(self):
 
         self.search_combobox.freeze()
-        self.window.search_entry.set_text("")
+        self.search_combobox.set_text("")
 
         config.sections["searches"]["history"] = []
         config.write_configuration()
 
         self.search_combobox.clear()
         self.search_combobox.unfreeze()
+
+        if self.sd_search_home is not None:
+            self.sd_search_home.refresh()
 
     def add_filter_history_item(self, filter_id, value):
         for page in self.pages.values():

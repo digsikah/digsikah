@@ -46,10 +46,7 @@ ROUND = {
     ".sd-me-dot", ".sd-player button.sd-player-play", "button.sd-chat-arrow", ".sd-chat-arrow-count",
     ".sd-skeleton-bar.sd-skeleton-circle", "label.sd-subtab-count", "label.sd-me-header-initial",
     "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot", ".sd-bubble-day",
-    ".sd-search-home .sd-search-home-chip", ".sd-search-home .sd-search-home-chip > button",
-    ".sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove, "
-    ".sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish",
-    "box.sd-search-home image.sd-search-home-star", ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small",
+    ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small",
     ".sd-person-avatar.sd-person-avatar-large", ".sd-person-avatar-dot", "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-bubble-event", ".sd-profile-edit-picture", ".sd-profile-picture-frame", "label.sd-profile-initial",
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
