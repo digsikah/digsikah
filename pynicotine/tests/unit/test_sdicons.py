@@ -71,6 +71,19 @@ class IconsTest(TestCase):
                 with self.subTest(control=control, icon=name):
                     self.assertTrue(os.path.isfile(os.path.join(ICONS_PATH, f"{name}-symbolic.svg")))
 
+    def test_no_drawing_of_nicotine(self):
+        """Every icon is drawn by us or comes from Fluent. The program is a fork, but it has its own look."""
+
+        inherited = []
+
+        for folder_path, _folders, file_names in os.walk(SCALABLE_PATH):
+            for file_name in file_names:
+                with open(os.path.join(folder_path, file_name), encoding="utf-8") as file_handle:
+                    if "Nicotine+ Contributors" in file_handle.read():
+                        inherited.append(file_name)
+
+        self.assertEqual(inherited, [])
+
     def test_lines_are_equally_thick(self):
         """Fluent draws its regular icons with a line of 1 px at 16 and 20, and of 1.5 at 24. At our 16 px, those of
         20 come out thinner than the ones beside them, so only the drawings of 16 and 24 are used. The marks

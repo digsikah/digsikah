@@ -3663,11 +3663,11 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
    filled as the edge around it */
 .sd-dot.sd-absent, .sd-status-dot.sd-status-away, .sd-me-dot.sd-absent, .sd-person-avatar-dot.sd-absent {
     background-color: transparent;
-    background-image: radial-gradient(ellipse 40% 40% at 87.5% 12.5%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
+    background-image: radial-gradient(ellipse 40% 40% at 74% 26%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
 }
 .sd-dot.sd-offline, .sd-status-dot.sd-status-offline, .sd-me-dot.sd-offline, .sd-person-avatar-dot.sd-offline {
     background-color: transparent;
-    background-image: radial-gradient(ellipse 30% 30% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);
+    background-image: radial-gradient(ellipse 33% 33% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);
 }
 .sd-me-dot { --sd-dot-hollow: var(--sd-win); }
 .sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }

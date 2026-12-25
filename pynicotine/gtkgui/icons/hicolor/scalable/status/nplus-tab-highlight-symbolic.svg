@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
-  SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
+  SPDX-FileCopyrightText: 2026 Digsikah Contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path fill="#497ec2" d="M4 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>
+<!-- They name you: the same dot, bigger (8 px in a tab) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#2e3436" d="M2.7 8a5.3 5.3 0 1 1 10.6 0a5.3 5.3 0 1 1 -10.6 0z"/></svg>
