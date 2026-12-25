@@ -52,7 +52,7 @@ jobs:
       - name: Real menu
         run: |
           python3 exp/tray_overflow.py native || true
-          for v in before after; do
+          for v in before after after2; do
             mkdir -p exp/$v; printf "[server]\nlogin = 'traytest'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 900\nheight = 600\nlanguage = 'en'\ntrayicon = True\n" > exp/$v/config
             timeout 90 python3 exp/real_menu.py $v --config=exp/$v/config --user-data=exp/$v 2>&1 | tail -40 || true
           done
