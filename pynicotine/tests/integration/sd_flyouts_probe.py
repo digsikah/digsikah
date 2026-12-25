@@ -297,6 +297,14 @@ def main():
             yield
 
         results["bell"].append([bell.scrolled.get_height(), bell.read_button.get_visible()])
+
+        for number in range(20):
+            core.activity.add("done", folder=f"Album {number}", path="")
+
+        for _attempt in range(4):
+            yield
+
+        results["bell"].append([bell.scrolled.get_height(), bell.read_button.get_visible()])
         bell.popover.popdown()
         yield
 

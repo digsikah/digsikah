@@ -124,7 +124,7 @@ class ActivityBell:
         motion.connect("enter", self.on_bell_hovered)
         self.button.add_controller(motion)
 
-        # Taller than wide, like the Windows 11 notification panel; as wide as the flyouts of Wishes and Filters
+        # As wide as the flyouts of Wishes and Filters, and as tall as its notices, up to a limit
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=8, margin_top=8, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
@@ -242,7 +242,6 @@ class ActivityBell:
         items = core.activity.get_items() if core.activity is not None else []
         self.read_button.set_sensitive(any(not item["seen"] for item in items))
         self.read_button.set_visible(bool(items))
-        self.scrolled.set_min_content_height(round(280 * get_ui_scale()) if items else -1)
 
         if not items:
             # From the left and only as tall as its text, as Wishes without wishes. Without an icon: the button that
