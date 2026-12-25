@@ -1,23 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The drop-down list of the whole program, shaped like WinUI's ComboBox. The field is as wide as its longest option,
-so it doesn't change size when you pick another one, and its list is as wide as the field. The chosen option only has
-the accent pill: GTK adds a ✓ after the text as well."""
+"""The drop-down list of the whole program, shaped like WinUI's ComboBox. The field is as wide as the option
+it shows, without a gap before the ⌄, and its list as wide as the longest one, lined up with the field on the side where
+there's room. The chosen option only has the accent pill: GTK adds a ✓ after the text as well."""
 
 from gi.repository import Gtk
 from gi.repository import Pango
 
 
-def create_dropdown(options=(), can_shrink=False, is_mixed=False, **properties):
+def create_dropdown(options=(), can_shrink=False, is_mixed=False, keeps_width=False, **properties):
     """can_shrink is for options of any length (names of folders): the field cuts them with … when there's no room, and
     the list shows them whole. With is_mixed the first option only says that the things it's about
-    differ ("Mixed"): it can't be chosen from the list."""
+    differ ("Mixed"): it can't be chosen from the list. keeps_width makes the field as wide as its longest option,
+    whichever is chosen: for the ones with something to click right after them, which would move."""
 
     dropdown = Gtk.DropDown(model=Gtk.StringList.new(list(options)), **properties)
     ellipsize = Pango.EllipsizeMode.END if can_shrink else Pango.EllipsizeMode.NONE
 
-    # Never shown: it holds every option, one per line, so it's as wide as the longest one
+    # With keeps_width. Never shown: it holds every option, one per line, so it's as wide as the longest one
     sizer = Gtk.Label(ellipsize=ellipsize, max_width_chars=30 if can_shrink else -1,
                       accessible_role=Gtk.AccessibleRole.PRESENTATION)
 
@@ -28,13 +29,16 @@ def create_dropdown(options=(), can_shrink=False, is_mixed=False, **properties):
 
     def on_field_setup(_factory, list_item):
 
-        if sizer.get_parent() is not None:
-            sizer.get_parent().remove(sizer)
-
         stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=False, accessible_role=Gtk.AccessibleRole.GENERIC)
-        label = Gtk.Label(xalign=0, ellipsize=ellipsize)
+        label = Gtk.Label(xalign=0, ellipsize=ellipsize, max_width_chars=30 if can_shrink else -1)
         stack.add_named(label, "option")
-        stack.add_named(sizer, "sizer")
+
+        if keeps_width:
+            if sizer.get_parent() is not None:
+                sizer.get_parent().remove(sizer)
+
+            stack.add_named(sizer, "sizer")
+
         stack.sd_label = label
         list_item.set_child(stack)
 

@@ -459,7 +459,7 @@ def main():
         note_count("none")
         yield
 
-        # A drop-down is as wide as its longest option, whichever is chosen, and its list as wide as the field
+        # A drop-down is as wide as the option it shows, and its list as wide as the longest one
         short, long = "#", "# # # # # # # # # # # # # # # # # # # #"
         dropdown = create_dropdown([short, long])
         holder = Gtk.Window(child=Gtk.Box(halign=Gtk.Align.START), default_width=600, default_height=300)
@@ -488,6 +488,10 @@ def main():
             if popover.get_mapped() and popover.get_first_child().get_width():
                 break
 
+        results["dropdown_long_row"] = [
+            [label.get_width(), label.measure(Gtk.Orientation.HORIZONTAL, -1)[1]]
+            for label in find_widgets(popover, "label") if label.get_text() == long]
+
         widths.append(round(popover.get_first_child().compute_bounds(popover)[1].get_width()))
         popover.popdown()
         dropdown.set_selected(1)
@@ -497,6 +501,15 @@ def main():
         yield
         widths.append(dropdown.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
         results["dropdown_widths"] = widths
+
+        # One with something to click right after it keeps its width
+        steady = create_dropdown([short, long], keeps_width=True)
+        holder.get_child().append(steady)
+        yield
+        steady_widths = [steady.get_width()]
+        steady.set_selected(1)
+        yield
+        results["steady_widths"] = steady_widths + [steady.get_width()]
         holder.destroy()
         yield
 

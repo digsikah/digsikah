@@ -2100,7 +2100,7 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
 .sd-settings-card > * > label.sd-card-text { min-height: 36px; }
 /* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
 spinbutton.sd-settings-control { min-width: 120px; }
-/* A drop-down is as wide as its longest option (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
+/* A drop-down is as wide as the option it shows (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
    narrower than its list (ComboBoxPopupThemeMinWidth) */
 dropdown.sd-settings-control { min-width: 80px; }
 button.sd-settings-control { min-width: 96px; }
