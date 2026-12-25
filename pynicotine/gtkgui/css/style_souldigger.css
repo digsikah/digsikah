@@ -2658,9 +2658,8 @@ popover.sd-palette-popover > contents { padding: 8px; }
 
 /* The 24-hour bar of a schedule (PowerToys LightSwitch's Timeline) */
 .sd-timeline-bar { min-height: 8px; border-radius: 4px; background-color: var(--sd-l2); }
-.sd-timeline-slot { min-width: 1px; }
-.sd-timeline-slot.sd-on { background-color: var(--sd-accent); }
-.sd-timeline-slot.sd-now { box-shadow: inset 2px 0 var(--sd-t0); }
+.sd-timeline-lit { background-color: var(--sd-accent); }
+.sd-timeline-now { background-color: var(--sd-t0); }
 
 /* Quick access from the tray (PowerToys' Quick Access), a flyout above the taskbar */
 window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }
