@@ -115,6 +115,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["unselected"], [None, "details"])
         # The lock is in the pane: the bar only has it with the pane hidden
         self.assertEqual(self.results["bar"], [False, False, True])
+        self.assertEqual(self.results["accent"], [[True, False], [False, True]])
 
     def test_several_things_are_one_selection(self):
 

@@ -111,6 +111,26 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
     return label
 
 
+def _has_accent(widget):
+    """Whether it has an accent button that shows."""
+
+    if not widget.get_visible():
+        return False
+
+    if widget.has_css_class("suggested-action"):
+        return True
+
+    child = widget.get_first_child()
+
+    while child is not None:
+        if _has_accent(child):
+            return True
+
+        child = child.get_next_sibling()
+
+    return False
+
+
 def _fold(text):
     """Without case or accents, to look for it."""
     return strip_accents(text).casefold()
@@ -805,7 +825,7 @@ class MyShares:
         return rows
 
     def _build_tree_header(self, box):
-        """The title of the folder tree and "+ Add", as "+ New room" in the list of rooms."""
+        """The title of the folder tree and "Add", the main button of the page while there's no other."""
 
         header = Gtk.Box(spacing=8)
         add_css_class(header, "sd-access-list-header")
@@ -815,7 +835,7 @@ class MyShares:
         title.set_hexpand(True)
         header.append(title)
 
-        self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add")),
+        self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add")),
                                             valign=Gtk.Align.CENTER, tooltip_text=_("Add folder"))
         sdkeyboard.set_name(self.add_folder_button, _("Add folder"))
         self.add_folder_button.connect("clicked", self.on_add_folder)
@@ -2610,14 +2630,29 @@ class MyShares:
                 if bitset.get_nth(index) < len(self.file_rows)]
 
     def _update_accent(self):
-        """One accent button per page: the lock while something is selected."""
+        """One accent button per page: the lock of the bar while something is selected, the one of what's open in the
+        pane or of the empty page, and "Add" when none of them is on screen."""
 
-        has_selection = hasattr(self, "file_selection") and bool(self._get_selected_paths())
+        if not hasattr(self, "details_holder"):
+            return  # still being built
 
-        if has_selection:
+        if self._get_selected_paths():
             add_css_class(self.lock_button, "suggested-action")
         else:
             self.lock_button.remove_css_class("suggested-action")
+
+        places = [self.file_list_stack.get_visible_child()]
+
+        if self.action_bar_holder.get_visible():
+            places.append(self.action_bar)
+
+        if self._is_details_shown():
+            places.append(self.details_pane.get_visible_child())
+
+        if any(_has_accent(place) for place in places):
+            self.add_folder_button.remove_css_class("suggested-action")
+        else:
+            add_css_class(self.add_folder_button, "suggested-action")
 
     def on_file_selection_changed(self, *_args):
         self._sync_checks()
@@ -2646,8 +2681,6 @@ class MyShares:
         self.access_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
 
-        self._update_accent()
-
         # The button shows the lock of what you chose, or "Lock" if they differ
         mode = self._selected_lock_mode(selected_paths)
         icon_name, text = {
@@ -2669,6 +2702,7 @@ class MyShares:
 
     def _show_action_bar(self, *_args):
         self.action_bar_holder.set_visible(self.preview_as is None and not self._is_details_shown())
+        self._update_accent()
 
     def _selected_lock_mode(self, selected_paths):
         """PathMode of everything selected, or None if they're different (or nothing is selected)."""
@@ -3111,8 +3145,11 @@ class MyShares:
 
     def refresh_details(self):
 
-        if not hasattr(self, "details_content"):
-            return
+        if hasattr(self, "details_content"):
+            self._fill_details_pane()
+            self._update_accent()
+
+    def _fill_details_pane(self):
 
         selected_paths = self._get_selected_paths() if self.preview_as is None else []
 

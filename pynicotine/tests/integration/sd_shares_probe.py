@@ -290,8 +290,17 @@ def main():
         cover_path = os.path.join(music_path, "cover.jpg")
         database.set_path_mode(cover_path, PathMode.INVISIBLE)
         shares.open_folder(music_path)
+        def accents():
+            return [button.has_css_class("suggested-action") for button in (
+                shares.add_folder_button, shares.lock_button)]
+
+        # One accent button: "Add", unless the lock of the bar or what's open in the pane has it
+        shares.close_pane_view()
+        shares.file_selection.unselect_all()
+        results["accent"] = [accents()]
         holder.sd_hide_until_it_fits()
         shares.file_selection.select_all()
+        results["accent"].append(accents())
         results["bar"].append(shares.action_bar_holder.get_visible())
         give_room()
         num_selected = len(shares.file_rows)
