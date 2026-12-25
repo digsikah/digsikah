@@ -312,7 +312,7 @@ class WishesFlyout:
         self.popover.connect("closed", lambda *_args: self.toggle.set_active(False))
 
         # What stays (commands, field, save this search) over what scrolls, with a line between, like the bell
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=self.WIDTH)
+        outer = self.outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=self.WIDTH)
         add_css_class(outer, "sd-wishes-flyout-box")
 
         # Without a title: the button that opens it already says "Wishes"
@@ -425,25 +425,26 @@ class WishesFlyout:
         GLib.idle_add(self._update_button_idle)
 
     def _create_empty(self, wishes_data):
-        """No wishes: the same empty screen as the bell's flyout, with the commands that make sense now (there is
-        nothing to export). Its button isn't the accent one: the usual way to a wish is a search that finds nothing,
-        whose own button is."""
+        """No wishes: what goes here, with the commands that make sense now (there is nothing to export). Laid out as a
+        teaching tip of Windows (a small icon beside the title, everything from the left) and only as wide as its
+        buttons: centred in the 360 px of the list, most of it was air. Its button isn't the accent one: the usual way
+        to a wish is a search that finds nothing, whose own button is."""
 
-        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=24, margin_end=24,
-                        margin_top=24, margin_bottom=16, visible=False)
-        icon = Gtk.Image(icon_name="sd-star-symbolic", pixel_size=32)
-        add_css_class(icon, "sd-t3")
-        empty.append(icon)
-        title = Gtk.Label(label=_("No wishes yet"), justify=Gtk.Justification.CENTER)
-        add_css_class(title, "sd-body-strong")
-        empty.append(title)
-        text = Gtk.Label(label=_("Save what you can't find and we'll tell you when it can be downloaded."),
-                         wrap=True, max_width_chars=30, justify=Gtk.Justification.CENTER,
-                         halign=Gtk.Align.CENTER)
-        add_css_class(text, "sd-t2")
-        empty.append(text)
+        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=16, margin_end=16,
+                        margin_top=16, margin_bottom=4, visible=False)
+        # The icon and the texts, under the ones of "Save this search as a wish" when it shows
+        texts = Gtk.Grid(column_spacing=12, row_spacing=4)
+        icon = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-t2")
+        texts.attach(icon, 0, 0, 1, 1)
+        texts.attach(new_label(_("No wishes yet"), css_classes=("sd-body-strong",), hexpand=True), 1, 0, 1, 1)
+        text = new_label(_("Save what you can't find and we'll tell you when it can be downloaded."),
+                         css_classes=("sd-t2",), wrap=True)
+        text.set_max_width_chars(30)
+        texts.attach(text, 1, 1, 1, 1)
+        empty.append(texts)
 
-        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=8)
+        buttons = Gtk.Box(spacing=8)
         new_button = with_icon(Gtk.Button(label=_("New wish")), "sd-add-symbolic")
         new_button.connect("clicked", self.on_new_wish)
         buttons.append(new_button)
@@ -587,6 +588,8 @@ class WishesFlyout:
         self.wishes_list.set_visible(bool(shown))
         self.no_match.set_visible(bool(active) and not shown)
         self.wishes_empty.set_visible(not active)
+        # Without wishes, only as wide as its text and buttons
+        self.outer.set_size_request(self.WIDTH if active else -1, -1)
         self.header.set_visible(bool(active))
         self.save_list.set_margin_top(0 if active else 4)
         self.top_line.set_visible(bool(active) or page is not None)
