@@ -25,6 +25,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
+from pynicotine.gtkgui.sdrequestcard import get_full_title
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -3503,7 +3504,7 @@ class MyShares:
 
         def on_read(item):
             # "Pulp — Different Class" says more than the name of the folder
-            description.get_last_child().set_text(self._describe_things([item.full_title] + names[1:]))
+            description.get_last_child().set_text(self._describe_things([get_full_title(item)] + names[1:]))
 
         self._read_requested_item(items[0], on_read)
         return self._create_access_row(
@@ -4097,7 +4098,6 @@ class MyShares:
         grid.set_visible(True)
         contents, quality = get_facts(requested)
         rows = [
-            (_("Artists"), ", ".join(requested.artists)),
             (_("Label"), requested.label),
             (_("Genre"), requested.genre),
             (_("Contents"), contents if requested.is_folder else ""),

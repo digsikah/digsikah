@@ -53,7 +53,7 @@ class RequestedItemTest(TestCase):
         self.assertEqual((item.title, item.artist, item.year), ("Different Class", "Pulp", 1995))
         self.assertEqual((len(item.song_paths), item.num_files, item.size, item.num_albums), (3, 4, 20, 1))
         self.assertEqual(item.full_title, "Pulp — Different Class")
-        self.assertEqual((item.artists, item.genre), ((), None))
+        self.assertIsNone(item.genre)
 
     def test_various_artists(self):
 
@@ -63,7 +63,7 @@ class RequestedItemTest(TestCase):
         item = self.read("[1996] Disco 2001")
         self.assertEqual((item.title, item.artist, item.year), ("Disco 2001", "", 1996))
         self.assertEqual(item.full_title, "Disco 2001")
-        self.assertEqual((item.artists, item.genre), (("One", "Two", "Three"), "Disco"))
+        self.assertEqual(item.genre, "Disco")
 
     def test_label(self):
         """Each program writes it in a different tag; most files don't have any."""
