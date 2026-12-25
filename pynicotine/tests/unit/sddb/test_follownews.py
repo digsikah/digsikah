@@ -70,7 +70,7 @@ class FollowNewsTest(TestCase):
         self.db.add_transfer("up", "vinil_bcn", "@@b\\x.flac", "done")
         self.db.add_transfer("up", "laia_m", "@@b\\y.flac", "done")
 
-        self.assertEqual(self.db.summarize_people(), {"vinil_bcn": (2, 1), "laia_m": (0, 1)})
+        self.assertEqual(self.db.summarize_people(), {"vinil_bcn": (3, 1), "laia_m": (0, 1)})
 
     def test_download_sources(self):
         """Who you downloaded from, for You might want to follow: folders, files and when, newest first."""

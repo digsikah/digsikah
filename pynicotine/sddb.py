@@ -1245,24 +1245,24 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return row["num"]
 
     def summarize_people(self) -> dict[str, tuple[int, int]]:
-        """For the list in Users, in one go: username: (albums we downloaded from them, files they downloaded from
-        us). An album is a folder with at least one finished file."""
+        """For the list in Users, in one go: username: (files we downloaded from them, files they downloaded from
+        us)."""
 
-        albums = {}
+        files_down = {}
         files_up = {}
 
         for row in self._query(
-                "SELECT username, direction, virtual_path FROM transfer_history WHERE result = 'done'"):
+                "SELECT username, direction FROM transfer_history WHERE result = 'done'"):
             username = row["username"]
 
             if row["direction"] == "up":
                 files_up[username] = files_up.get(username, 0) + 1
 
-            elif row["virtual_path"]:
-                albums.setdefault(username, set()).add(row["virtual_path"].rpartition("\\")[0])
+            else:
+                files_down[username] = files_down.get(username, 0) + 1
 
-        return {username: (len(albums.get(username, ())), files_up.get(username, 0))
-                for username in set(albums) | set(files_up)}
+        return {username: (files_down.get(username, 0), files_up.get(username, 0))
+                for username in set(files_down) | set(files_up)}
 
     # New folders of the people you follow #
 

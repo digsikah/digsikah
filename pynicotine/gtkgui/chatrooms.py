@@ -1592,7 +1592,7 @@ class ChatRoom:
         self._sd_update_filter_choices()
 
     def _sd_get_exchanged(self):
-        """{username: (albums from them, files to them)}, read at most once a minute."""
+        """{username: (files from them, files to them)}, read at most once a minute."""
 
         from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
@@ -1615,11 +1615,11 @@ class ChatRoom:
         if username in core.buddies.users:
             return _("You follow them")
 
-        num_albums, num_files_up = self._sd_get_exchanged().get(username, (0, 0))
+        num_files_down, num_files_up = self._sd_get_exchanged().get(username, (0, 0))
 
-        if num_albums:
-            return ngettext("You downloaded %(num)s album from them", "You downloaded %(num)s albums from them",
-                            num_albums) % {"num": humanize(num_albums)}
+        if num_files_down:
+            return ngettext("You downloaded %(num)s file from them", "You downloaded %(num)s files from them",
+                            num_files_down) % {"num": humanize(num_files_down)}
 
         if num_files_up:
             return ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",

@@ -1507,7 +1507,6 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 .sd-statusbar menubutton > button > box { border-spacing: 4px; }
 /* What you share, ↓ and ↑ are plain buttons that open Shared folders, Downloads and Uploads */
 .sd-statusbar button.sd-status-link.error { color: var(--error-color); }
-.sd-page-summary { color: var(--sd-t3); }
 .sd-subtabs button.sd-view-tab { font-size: var(--sd-fs-list); min-height: 28px; padding: 0 12px; }
 
 /* Transfers bar: summary and actions on top */

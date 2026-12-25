@@ -1827,11 +1827,6 @@ class SouldiggerChrome:
         self._add_status_link(self.shares_button, window.myshares.page)
         self.status_bar.insert_child_after(self.shares_button, status_button)
 
-        # What the current page sums up, e.g. "9 albums" in Transfers
-        self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
-        add_css_class(self.page_summary_label, "sd-page-summary")
-        self.status_bar.insert_child_after(self.page_summary_label, self.shares_button)
-
         connections_button = window.download_status_button.get_parent().get_first_child()
 
         if connections_button is not window.download_status_button:
@@ -2197,13 +2192,6 @@ class SouldiggerChrome:
         is_scanning = getattr(shares, "_scanner_process", None) is not None
         self.shares_button.set_visible(bool(num_files) or not is_scanning)
 
-    def set_page_summary(self, text):
-
-        if self.page_summary_label.get_text() != text:
-            self.page_summary_label.set_text(text)
-
-        self.page_summary_label.set_visible(bool(text))
-
     # State #
 
     def set_active_page(self, page_id):
@@ -2214,7 +2202,6 @@ class SouldiggerChrome:
 
         if previous_page_id and previous_page_id != page_id:
             window.tabs[previous_page_id].toolbar.set_visible(False)
-            self.set_page_summary("")
 
         for widget in window.tabs[page_id].toolbar_end_content:
             if isinstance(widget, Gtk.Button):

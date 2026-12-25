@@ -28,7 +28,6 @@ class TransfersBarTest(TestCase):
         # As while the program starts: no page is the current one yet
         page.window = Mock(current_page_id="")
         page.transfer_page = Mock(id="downloads")
-        page.sd_summary_label = Gtk.Label()
         page.sd_toolbar_actions = Gtk.Box()
         page.sd_search_overlay = Gtk.Overlay()
         page.paths = {}
@@ -40,7 +39,7 @@ class TransfersBarTest(TestCase):
         config = Mock(sections={"souldigger": {"transfers_search_field": search_field}})
 
         with patch.object(self.module, "config", config):
-            self.page.update_album_summary()
+            self.page.update_album_bar()
 
         return self.page.sd_search_overlay.get_visible(), self.page.sd_toolbar_actions.get_visible()
 

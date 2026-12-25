@@ -2557,8 +2557,8 @@ class SouldiggerSettings:
 
         downloads = getattr(self.application.window, "downloads", None)
 
-        if downloads is not None and getattr(downloads, "sd_summary_label", None) is not None:
-            downloads.update_album_summary()
+        if downloads is not None and getattr(downloads, "sd_toolbar_actions", None) is not None:
+            downloads.update_album_bar()
 
     def _update_transfers_single_row(self):
 
