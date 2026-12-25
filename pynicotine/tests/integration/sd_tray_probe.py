@@ -45,13 +45,6 @@ def main():
             from pynicotine.gtkgui.widgets.trayicon import BaseImplementation  # pylint: disable=import-outside-toplevel
             from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
 
-            chosen = []
-
-            def set_away_mode(is_away, save_state=False):
-                chosen.append([is_away, save_state])
-                core.users.login_status = UserStatus.AWAY if is_away else UserStatus.ONLINE
-
-            type(core.users).set_away_mode = lambda _self, *args, **kwargs: set_away_mode(*args, **kwargs)
             tray = BaseImplementation(window.application)
 
             def read():
@@ -62,13 +55,8 @@ def main():
             results["offline"] = read()
             core.users.login_status = UserStatus.ONLINE
             results["online"] = read()
-            tray.online_item["callback"]()
-            results["same_status"] = list(chosen)
-            tray.away_item["callback"]()
+            core.users.login_status = UserStatus.AWAY
             results["away"] = read()
-            tray.online_item["callback"]()
-            results["back_online"] = read()
-            results["chosen"] = list(chosen)
             core.users.login_status = UserStatus.OFFLINE
 
         def check_settings():
@@ -100,7 +88,7 @@ def main():
                         continue
 
                     _icon, label, *rest = row.get_child()
-                    has_check = any(isinstance(widget, Gtk.Image) and widget.get_opacity() for widget in rest)
+                    has_check = any(isinstance(widget, Gtk.Switch) and widget.get_active() for widget in rest)
                     texts.append(("✓ " if has_check else "") + label.get_label())
 
                 return texts
@@ -122,7 +110,18 @@ def main():
             results["own_away"] = read()
             core.users.login_status = UserStatus.ONLINE
             results["own_online"] = read()
-            results["own_online_chosen"] = [choose(index) for index in range(5)]
+            results["own_online_chosen"] = [choose(index) for index in (0, 2, 3)]
+
+            read()
+            window.sd_chrome.show_status_menu(window.user_status_button)
+            results["away_switch"] = []
+
+            for _index in range(2):
+                application.sd_tray_menu.away_item.emit("clicked")
+                results["away_switch"].append([
+                    "away" if core.users.login_status == UserStatus.AWAY else "online",
+                    application.sd_tray_menu.window.get_visible(),
+                    [item.sd_switch.get_active() for item in window.sd_chrome.away_items]])
 
             read()
             menu = application.sd_tray_menu

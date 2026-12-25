@@ -3,7 +3,8 @@
 
 """The menu of the tray icon on Windows (right click), with the rows of the avatar's menu, only tighter, instead of the
 white menu of Windows. A small window of its own, because the one of the program may be hidden in the tray. It closes
-when you choose, click elsewhere or press Esc; the arrows, Home and End go through the rows, as in any menu.
+when you choose ("Away" is a switch, and leaves it open), click elsewhere or press Esc; the arrows, Home and End go
+through the rows, as in any menu.
 
 The other systems draw the menu of their tray themselves, from the items of widgets/trayicon.py."""
 
@@ -39,6 +40,7 @@ class TrayMenu:
     def __init__(self, application):
 
         self.application = application
+        self.away_item = None
 
         self.menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4,
                             margin_bottom=4)
@@ -84,16 +86,15 @@ class TrayMenu:
             connect_item.connect("clicked", self.on_item, self.application.on_connect)
             self.menu.append(connect_item)
         else:
-            for button in chrome.add_status_items(self.menu, status):
-                button.connect("clicked", self.close)
+            if self.away_item is None:
+                self.away_item = chrome.create_away_item()
 
-        self.menu.append(Gtk.Separator())
-
-        if status != UserStatus.OFFLINE:
+            self.menu.append(self.away_item)
             disconnect_item = chrome.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic")
             disconnect_item.connect("clicked", self.on_item, self.application.on_disconnect)
             self.menu.append(disconnect_item)
 
+        self.menu.append(Gtk.Separator())
         quit_item = chrome.create_menu_item(_("Quit Digsikah"), "sd-fl-power-symbolic")
         quit_item.connect("clicked", self.on_item, self.application.on_quit_request)
         self.menu.append(quit_item)

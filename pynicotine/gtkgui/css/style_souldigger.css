@@ -2801,8 +2801,8 @@ box.sd-me-picture { border-radius: 9999px; background-color: var(--sd-l1); }
 button.sd-me-header .sd-me-dot { margin: 0 -1px -1px 0; }
 button.sd-me-item image { -gtk-icon-size: 16px; }
 button.sd-me-item .sd-me-status-dot { min-width: 10px; min-height: 10px; border-radius: 5px; margin: 0 3px; }
-button.sd-me-back { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
+popover.sd-me-popover.sd-status-popover > contents { min-width: 0; }  /* Two short rows: as wide as its text */
 box.sd-me-menu > separator { margin: 4px 0; }
 /* As tall as any other menu item, in the avatar's menu and in the status bar's */
 button.sd-me-item { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: var(--sd-fs-list); font-weight: normal; }
@@ -3624,6 +3624,8 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
     background-color: transparent;
     background-image: radial-gradient(ellipse 40% 40% at 74% 26%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
 }
+/* "Away" in the menus, switched off */
+.sd-dot.sd-absent.sd-off { --sd-away: var(--sd-t2); }
 .sd-dot.sd-offline, .sd-status-dot.sd-status-offline, .sd-me-dot.sd-offline, .sd-person-avatar-dot.sd-offline {
     background-color: transparent;
     background-image: radial-gradient(ellipse 33% 33% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);

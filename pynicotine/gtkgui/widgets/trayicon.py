@@ -74,29 +74,13 @@ class BaseImplementation:
         # entries (Private Chat, Chat Rooms, Preferences...) had names Digsikah doesn't use
         self._create_item()
 
-        # Both, with ✓ on yours: "Away" alone could be what you are or what you'd become
-        self.online_item = self._create_item(_("Connected"), self.on_online, check=True)
-        self.away_item = self._create_item(_("Away"), self.on_away, check=True)
+        self.away_item = self._create_item(_("Away"), self.application.on_away, check=True)
         self.connect_item = self._create_item(_("Connect"), self.application.on_connect)
+        self.disconnect_item = self._create_item(_("Disconnect"), self.application.on_disconnect)
 
         self._create_item()
 
-        self.disconnect_item = self._create_item(_("Disconnect"), self.application.on_disconnect)
         self._create_item(_("Quit Digsikah"), self.application.on_quit_request)
-
-    @staticmethod
-    def _set_away(is_away):
-
-        status = core.users.login_status
-
-        if status != UserStatus.OFFLINE and is_away != (status == UserStatus.AWAY):
-            core.users.set_away_mode(is_away, save_state=True)
-
-    def on_online(self, *_args):
-        self._set_away(False)
-
-    def on_away(self, *_args):
-        self._set_away(True)
 
     def _update_window_visibility(self):
 
@@ -112,7 +96,8 @@ class BaseImplementation:
 
         should_update = False
         connect_visible = core.users.login_status == UserStatus.OFFLINE
-        is_away = core.users.login_status == UserStatus.AWAY
+        away_visible = not connect_visible
+        away_toggled = core.users.login_status == UserStatus.AWAY
 
         if self.connect_item.get("visible") != connect_visible:
             self._set_item_visible(self.connect_item, connect_visible)
@@ -122,14 +107,13 @@ class BaseImplementation:
             self._set_item_visible(self.disconnect_item, not connect_visible)
             should_update = True
 
-        for item, is_current in ((self.online_item, not is_away), (self.away_item, is_away)):
-            if item.get("visible") == connect_visible:
-                self._set_item_visible(item, not connect_visible)
-                should_update = True
+        if self.away_item.get("visible") != away_visible:
+            self._set_item_visible(self.away_item, away_visible)
+            should_update = True
 
-            if item.get("toggled") != is_current:
-                self._set_item_toggled(item, is_current)
-                should_update = True
+        if self.away_item.get("toggled") != away_toggled:
+            self._set_item_toggled(self.away_item, away_toggled)
+            should_update = True
 
         if should_update:
             self._update_icon()

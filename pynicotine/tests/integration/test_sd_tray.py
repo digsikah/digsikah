@@ -47,18 +47,11 @@ class TrayTest(TestCase):
     def test_menu(self):
 
         def menu(*status):
-            return ["Hide Digsikah", "-", *status, "Quit Digsikah"]
+            return ["Hide Digsikah", "-", *status, "-", "Quit Digsikah"]
 
-        self.assertEqual(self.results["offline"], menu("Connect", "-"))
-        self.assertEqual(self.results["online"], menu("✓ Connected", "Away", "-", "Disconnect"))
-        self.assertEqual(self.results["away"], menu("Connected", "✓ Away", "-", "Disconnect"))
-        self.assertEqual(self.results["back_online"], self.results["online"])
-
-    def test_choosing_a_status(self):
-        """The one you already have does nothing."""
-
-        self.assertEqual(self.results["same_status"], [])
-        self.assertEqual(self.results["chosen"], [[True, True], [False, True]])
+        self.assertEqual(self.results["offline"], menu("Connect"))
+        self.assertEqual(self.results["online"], menu("Away", "Disconnect"))
+        self.assertEqual(self.results["away"], menu("✓ Away", "Disconnect"))
 
     def test_settings_shows_the_window(self):
         self.assertTrue(self.results["hidden"])
@@ -73,10 +66,16 @@ class TrayTest(TestCase):
         self.assertEqual(self.results["own_offline_chosen"], [
             ["on_window_hide_unhide", False], ["on_connect", False], ["on_quit_request", False]])
         self.assertEqual(self.results["own_online_chosen"], [
-            ["on_window_hide_unhide", False], [False], [False], ["on_disconnect", False], ["on_quit_request", False]])
+            ["on_window_hide_unhide", False], ["on_disconnect", False], ["on_quit_request", False]])
+
+    def test_away_switch(self):
+        """The row stays there, the menu open, and the three menus say the same."""
+
+        self.assertEqual(self.results["away_switch"], [
+            ["away", True, [True, True, True]], ["online", True, [False, False, False]]])
 
     def test_own_menu_keys(self):
-        self.assertEqual(self.results["own_keys"], [0, 1, 4, 0, 4, 0])
+        self.assertEqual(self.results["own_keys"], [0, 1, 3, 0, 3, 0])
         self.assertFalse(self.results["own_escape"])
 
     def test_own_menu_position(self):
