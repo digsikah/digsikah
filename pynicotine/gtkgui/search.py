@@ -1796,7 +1796,6 @@ class Search:  # pylint: disable=too-many-public-methods
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sddropdown import create_dropdown  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdfilterchoice import FilterChoice  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.sdkeyboard import set_name  # pylint: disable=import-outside-toplevel
 
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         add_css_class(panel, "sd-filters-flyout-box")
