@@ -14,6 +14,8 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
@@ -22,9 +24,14 @@ from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
+TITLE_WIDTH = 280  # the column of the title...
+TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
+TITLE_MIN_WIDTH = 104  # ...and the least, in the smallest one: below that the bar was only its thumb
+POSITION_MIN_WIDTH = 100
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
 
@@ -121,6 +128,55 @@ def find_next_in_folder(file_path):
     return None
 
 
+class TitleRow(Gtk.Widget):
+    """The title and, after it, the rest of the player. The width of the title depends only on the window, never on the
+    text, so the song's bar is always in the same place and as long whatever is playing."""
+
+    __gtype_name__ = "DigsikahPlayerTitleRow"
+
+    def __init__(self, title, rest):
+
+        super().__init__(hexpand=True)
+        self.title = title
+        self.rest = rest
+
+        for child in (title, rest):
+            child.set_parent(self)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_measure(self, orientation, _for_size):
+
+        title_min, title_natural, _baseline, _natural_baseline = self.title.measure(orientation, -1)
+        rest_min, rest_natural, _baseline, _natural_baseline = self.rest.measure(orientation, -1)
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            title_width = int(TITLE_MIN_WIDTH * get_ui_scale())
+            return title_width + rest_min, title_width + rest_natural, -1, -1
+
+        return max(title_min, rest_min), max(title_natural, rest_natural), -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        scale = get_ui_scale()
+        title_width = int(max(TITLE_NARROW_WIDTH * scale, min(TITLE_WIDTH * scale, width * 0.3)))
+        title_width = min(title_width, max(0, width - self.rest.measure(Gtk.Orientation.HORIZONTAL, -1)[0]))
+        position = Graphene.Point()
+        position.x, position.y = title_width, 0
+        self.title.allocate(title_width, height, -1, None)
+        self.rest.allocate(width - title_width, height, -1, Gsk.Transform().translate(position))
+
+    def do_dispose(self):
+
+        for child in (self.title, self.rest):
+            if child is not None and child.get_parent() is self:
+                child.unparent()
+
+        self.title = self.rest = None
+        Gtk.Widget.do_dispose(self)
+
+
 class MiniPlayer:
 
     def __init__(self, window, status_bar):
@@ -147,8 +203,7 @@ class MiniPlayer:
         add_css_class(self.play_button, "sd-player-play")
         self.play_button.connect("clicked", self.on_toggle)
 
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=230, hexpand=False,
-                           valign=Gtk.Align.CENTER)
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
         add_css_class(self.title_label, "sd-player-title")
         self.details_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
@@ -156,7 +211,11 @@ class MiniPlayer:
         text_box.append(self.title_label)
         text_box.append(self.details_label)
 
-        self.position_label = Gtk.Label(xalign=1, width_chars=5)
+        # The times next to the bar, and the line between the song and its controls: with a long title, it and the
+        # time looked like one text
+        title_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
+                                        margin_start=16, margin_end=16)
+        self.position_label = Gtk.Label(xalign=1, width_chars=5, margin_end=8)
         self.duration_label = Gtk.Label(xalign=0, width_chars=5)
 
         for label in (self.position_label, self.duration_label):
@@ -164,21 +223,22 @@ class MiniPlayer:
 
         # The number on the right: the whole length, or (clicked) the time left counting down to 0, and back, as in
         # Windows Media Player. The choice is remembered
-        self.duration_button = Gtk.Button(child=self.duration_label, valign=Gtk.Align.CENTER)
+        self.duration_button = Gtk.Button(child=self.duration_label, margin_start=4, margin_end=12,
+                                          valign=Gtk.Align.CENTER)
         add_css_class(self.duration_button, "sd-player-time-button")
         self.duration_button.connect("clicked", self.on_duration_clicked)
         self._duration = self._position = None
         self._update_duration_button()
 
-        self.position_scale = Gtk.Scale(hexpand=True, valign=Gtk.Align.CENTER, draw_value=False,
-                                        adjustment=Gtk.Adjustment(lower=0, upper=1, step_increment=5))
+        self.position_scale = Gtk.Scale(hexpand=True, width_request=POSITION_MIN_WIDTH, valign=Gtk.Align.CENTER,
+                                        draw_value=False, adjustment=Gtk.Adjustment(lower=0, upper=1, step_increment=5))
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
         self.position_scale.connect("change-value", self.on_seek)
         ignore_wheel(self.position_scale)
 
         # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
         self.muted = False
-        self.volume_button = Gtk.Button(icon_name="sd-speaker-symbolic", margin_start=8, valign=Gtk.Align.CENTER)
+        self.volume_button = Gtk.Button(icon_name="sd-speaker-symbolic", margin_end=8, valign=Gtk.Align.CENTER)
         add_css_class(self.volume_button, "sd-icon-button")
         add_css_class(self.volume_button, "sd-player-volume-icon")
         self.volume_button.connect("clicked", self.on_mute_clicked)
@@ -191,13 +251,15 @@ class MiniPlayer:
         self._update_mute_button()
 
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
-                                  margin_start=8)
-        add_css_class(separator, "sd-bar-sep")
-        add_css_class(separator, "sd-player-separator")
+                                  margin_start=12, margin_end=12)
+
+        for line in (title_separator, separator):
+            add_css_class(line, "sd-bar-sep")
+            add_css_class(line, "sd-player-separator")
 
         open_label = (_("Open with the Windows player") if sys.platform == "win32"
                       else _("Open with your usual player"))
-        self.open_button = Gtk.Button(icon_name="sd-open-external-symbolic", tooltip_text=open_label,
+        self.open_button = Gtk.Button(icon_name="sd-open-external-symbolic", tooltip_text=open_label, margin_end=8,
                                       valign=Gtk.Align.CENTER)
         self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [open_label])
         self.open_button.connect("clicked", self.on_open_external)
@@ -210,9 +272,14 @@ class MiniPlayer:
         for button in (self.open_button, self.close_button):
             add_css_class(button, "sd-icon-button")
 
-        for widget in (self.play_button, text_box, self.position_label, self.position_scale, self.duration_button,
+        controls = Gtk.Box(valign=Gtk.Align.CENTER)
+
+        for widget in (title_separator, self.position_label, self.position_scale, self.duration_button,
                        self.volume_button, self.volume_scale, separator, self.open_button, self.close_button):
-            self.player_bar.append(widget)
+            controls.append(widget)
+
+        self.player_bar.append(self.play_button)
+        self.player_bar.append(TitleRow(text_box, controls))
 
         parent = status_bar.get_parent()
         parent.insert_child_after(self.player_bar, status_bar.get_prev_sibling())
