@@ -1682,8 +1682,7 @@ class SouldiggerSettings:
             box.append(texts)
 
         if row.kind == "order":
-            row.row_box = box
-            return box
+            return box  # its list goes under the ˅ (_create_page)
 
         if row.link is not None:
             # The whole card takes you there, with › (or ↗ for the web), as in Windows 11 Settings
