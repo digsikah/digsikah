@@ -83,7 +83,8 @@ def format_month(month):
 
 
 def get_short_decade(decade):
-    """90, 2000: how it's said in most languages. Before 1900, whole."""
+    """90, 2000: how it's said in most languages. Before 1900, whole. Not under the bars, where "90"
+    beside "2000" would look like another kind of number."""
     return decade % 100 if 1900 < decade < 2000 else decade
 
 

@@ -541,6 +541,7 @@ popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("
 popover.menu modelbutton.sd-mi-chevron-up { background-image: -gtk-icontheme("sd-chevron-up-symbolic"); }
 popover.menu modelbutton.sd-mi-clear { background-image: -gtk-icontheme("sd-clear-symbolic"); }
 popover.menu modelbutton.sd-mi-dismiss { background-image: -gtk-icontheme("sd-dismiss-symbolic"); }
+popover.menu modelbutton.sd-mi-document { background-image: -gtk-icontheme("sd-document-symbolic"); }
 popover.menu modelbutton.sd-mi-edit { background-image: -gtk-icontheme("sd-edit-symbolic"); }
 popover.menu modelbutton.sd-mi-eye-off { background-image: -gtk-icontheme("sd-eye-off-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-document-copy { background-image: -gtk-icontheme("sd-fl-document-copy-symbolic"); }
@@ -551,6 +552,7 @@ popover.menu modelbutton.sd-mi-lock-open { background-image: -gtk-icontheme("sd-
 popover.menu modelbutton.sd-mi-add { background-image: -gtk-icontheme("sd-add-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-gavel { background-image: -gtk-icontheme("sd-fl-gavel-symbolic"); }
 popover.menu modelbutton.sd-mi-history { background-image: -gtk-icontheme("sd-history-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-history-dismiss { background-image: -gtk-icontheme("sd-fl-history-dismiss-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }

@@ -72,6 +72,8 @@ class MenuIconsTest(TestCase):
             "sd-fl-sign-out-symbolic",
             # Who can download your locked files, from a user and from a folder
             "sd-key-symbolic",
+            # Ban someone, and the list of the banned ones
+            "sd-prohibited-symbolic",
             # Pause a download, and add downloads already paused
             "sd-pause-symbolic",
             # Hide a user's picture, a card of Statistics, and a file from everyone without access: all can be shown

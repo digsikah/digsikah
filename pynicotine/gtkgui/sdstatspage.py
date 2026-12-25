@@ -28,7 +28,6 @@ from pynicotine.gtkgui.sdstatsdata import format_month
 from pynicotine.gtkgui.sdstatsdata import format_short_day
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
-from pynicotine.gtkgui.sdstatsdata import get_short_decade
 from pynicotine.gtkgui.widgets import sdworldmap
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -1829,7 +1828,7 @@ class StatisticsPage:
             bars.append(Bar(
                 key, num_files, name=text, tooltip=self._join_tooltip(
                     text, detail, is_selected=count is None or self.filters.get("decade") == key),
-                axis_text=str(get_short_decade(key)), is_top=key == known[0].key, is_empty=count is None))
+                axis_text=str(key), is_top=key == known[0].key, is_empty=count is None))
 
         self.decades_chart.set_bars(bars, self.filters.get("decade"))
         self._show_decade_fact("decade", known[0].key, format_decade(known[0].key))

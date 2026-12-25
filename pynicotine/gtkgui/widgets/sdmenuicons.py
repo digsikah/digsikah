@@ -83,6 +83,11 @@ MENU_ICONS = {
     "Access to locked files…": "sd-key-symbolic",
     "Who has access…": "sd-key-symbolic",
 
+    # ··· of Users
+    "Banned users…": "sd-prohibited-symbolic",
+    "Open a saved list…": "sd-document-symbolic",  # a file you choose
+    "Forget recent names": "sd-fl-history-dismiss-symbolic",  # as "Clear the search history" in Settings
+
     # The three levels of the lock, as in its button
     "Open to everyone": "sd-lock-open-symbolic",
     "On request": "sd-lock-symbolic",
@@ -114,6 +119,8 @@ MENU_ICONS = {
     "Archive conversation": "sd-fl-archive-symbolic",
 
     # Wishes
+    "Search now": "sd-search-symbolic",
+    "Remove wish": "sd-remove-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
 
     # Others
