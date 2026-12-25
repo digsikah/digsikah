@@ -84,6 +84,16 @@ class FlyoutsTest(TestCase):
         self.assertLess(empty, 330)
         self.assertGreaterEqual(with_wishes, 360)
 
+    def test_bell_as_tall_as_its_notices(self):
+        """With one notice, most of it was air; with many, it stops and scrolls. The command only with notices."""
+
+        heights = [height for height, _command in self.results["bell"]]
+        self.assertLess(heights[0], 120)
+        self.assertLess(heights[1], 120)
+        self.assertGreater(heights[2], 280)
+        self.assertLessEqual(heights[2], 520)
+        self.assertEqual([command for _height, command in self.results["bell"]], [False, True, True])
+
     def test_menu_of_each_wish(self):
         """The ··· of a wish acts on its row, and removing one keeps the flyout open to remove more."""
 
