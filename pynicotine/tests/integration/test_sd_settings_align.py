@@ -36,6 +36,8 @@ class SettingsAlignTest(TestCase):
         with open(output_path, encoding="utf-8") as file_handle:
             cls.results = json.load(file_handle)
 
+        cls.own_cards = cls.results.pop("own_cards", {})
+
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
@@ -72,6 +74,22 @@ class SettingsAlignTest(TestCase):
         icons = [icon for result in self.results.values() for icon in result["icons"]]
         self.assertGreater(len(icons), 50)
         self.assertEqual(sorted({icon for icon in icons if icons.count(icon) > 1}), [])
+
+    def test_a_few_options_have_their_own_cards(self):
+        """A ˅ that hides one or two options isn't worth opening: they're cards below, only while they apply."""
+
+        self.assertTrue(self.own_cards["folded"])
+        self.assertGreaterEqual(min(self.own_cards["folded"]), 3)
+        # The filtered words, only while messages with them are hidden
+        self.assertEqual(self.own_cards["states"], [False, True, False])
+        self.assertFalse(self.own_cards["asks"])
+
+    def test_a_card_that_comes_and_goes_is_found_and_counted(self):
+        """From the search, you get to the option that brings it if it isn't there. The link counts what you see."""
+
+        self.assertEqual(self.own_cards["found"], [True, True])
+        first, second, last = self.own_cards["counts"]
+        self.assertEqual((second - first, last), (1, first))
 
     def test_options_under_a_card_end_under_its_control(self):
 

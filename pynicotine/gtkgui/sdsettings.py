@@ -118,11 +118,12 @@ OPTION_ICONS = {
     'Open hidden in the tray': "sd-eye-off-symbolic",
     'Language': "sd-fl-local-language-symbolic",
     'Small player': "sd-headphones-symbolic",
+    'Open songs with': "sd-fl-play-circle-symbolic",
     'When a song ends': "sd-fl-next-symbolic",
     'Check for new versions': "sd-retry-symbolic",
     "Show what's new after an update": "sd-fl-news-symbolic",
     "What's new": "sd-sparkle-symbolic",
-    'If you close it while someone is downloading from you': "sd-fl-door-arrow-right-symbolic",
+    'Ask before quitting if someone is downloading from you': "sd-fl-door-arrow-right-symbolic",
     'Tell me about beta versions too': "sd-fl-beaker-symbolic",
     'Theme': "sd-theme-dark-symbolic",
     'Accent color': "sd-color-symbolic",
@@ -169,6 +170,8 @@ OPTION_ICONS = {
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
     'On battery': "sd-battery-symbolic",
+    'Limit in full screen': "sd-fl-desktop-arrow-down-symbolic",
+    'Limit on battery': "sd-fl-plug-disconnected-symbolic",
     'Upload slots per user': "sd-fl-grid-symbolic",
     'Maximum in queue per user': "sd-fl-people-queue-symbolic",
     'Small files skip the queue': "sd-fl-fast-forward-symbolic",
@@ -188,6 +191,7 @@ OPTION_ICONS = {
     'Separate messages from strangers': "sd-fl-person-question-mark-symbolic",
     'Show who joins and leaves rooms': "sd-fl-door-symbolic",
     'Hide messages with filtered words': "sd-fl-text-strikethrough-symbolic",
+    'Filtered words': "sd-fl-text-quote-symbolic",
     'Hide junk in rooms': "sd-fl-shield-dismiss-symbolic",
     'Send pasted text line by line': "sd-fl-clipboard-paste-symbolic",
     'Accept invitations to private rooms': "sd-fl-chat-add-symbolic",
@@ -250,6 +254,10 @@ SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbol
 # screen, without the theme's padding: 320 is about 360 px once shown
 SEGMENTED_MAX_WIDTH = 320
 
+# When fewer options than this depend on another one, they aren't folded under a ˅: each gets a card of its own below,
+# only while it applies. Opening a card for one or two options isn't worth it, and the ˅ moves the switch out of line
+EXPANDER_MIN_OPTIONS = 3
+
 
 class Row:
     """One option: a title, a line that explains it, and its control."""
@@ -284,6 +292,8 @@ class Row:
         self.widget = None
         self.found_widget = None  # what lights up when you come from the search
         self.found_card = None  # the card it's folded in, if any
+        self.revealer = None  # shows its card only while the option above needs it
+        self.parent_card = None  # the card of that option
 
     changed_callback = None
 
@@ -565,6 +575,7 @@ class SouldiggerSettings:
         self.sidebar_rows = {}
         self.all_rows = []
         Row.changed_callback = self.update_sensitivity
+        self.advanced_link_updaters = []
 
         from pynicotine.events import events
         events.connect("souldigger-addon-changed", self.update_addons)
@@ -687,11 +698,9 @@ class SouldiggerSettings:
             Row("switch", _("When you close the window, stay in the tray"),
                 _("Keeps sharing and downloading with the window closed"), "ui", "trayicon",
                 apply=self._apply_tray),
-            Row("choice", _("If you close it while someone is downloading from you"),
-                _("When it doesn't stay in the tray. So their download isn't cut off halfway"), "ui", "exitdialog",
-                get=lambda: int(bool(config.sections["ui"]["exitdialog"])),
-                options=[(1, _("Ask me")), (0, _("Close anyway"))],
-                sensitive=lambda: not config.sections["ui"]["trayicon"]),
+            Row("switch", _("Ask before quitting if someone is downloading from you"),
+                _("When you quit from the tray or, if it doesn't stay there, when you close the window"), "ui",
+                "exitdialog"),
             Row("switch", _("Open hidden in the tray"),
                 _("Connects and shares without opening the window. If you open it yourself, it shows as usual"),
                 "ui", "startup_hidden"),
@@ -1288,11 +1297,20 @@ class SouldiggerSettings:
         add_css_class(title_label, "sd-settings-title")
         header.append(title_label)
 
-        num_advanced = self._count_cards(rows[rows.index(ADVANCED) + 1:]) if ADVANCED in rows else 0
+        own_card_rows = self._get_own_card_rows(rows)
+        advanced_rows = rows[rows.index(ADVANCED) + 1:] if ADVANCED in rows else []
+        num_advanced = self._count_cards(advanced_rows, own_card_rows)
 
         if num_advanced:
-            link = Gtk.Button(label=ngettext("%s advanced option below ↓", "%s advanced options below ↓",
-                                             num_advanced) % num_advanced, valign=Gtk.Align.CENTER)
+            link = Gtk.Button(valign=Gtk.Align.CENTER)
+
+            def update_link():
+                # A card that comes and goes with the option above counts while you see it
+                count = self._count_cards(advanced_rows, own_card_rows)
+                link.set_label(ngettext("%s advanced option below ↓", "%s advanced options below ↓", count) % count)
+
+            update_link()
+            self.advanced_link_updaters.append(update_link)
             add_css_class(link, "sd-link")
             add_css_class(link, "flat")
             header.append(link)
@@ -1336,6 +1354,11 @@ class SouldiggerSettings:
                 continue
 
             row.page_icon = None
+
+            if row in own_card_rows:
+                self._append_own_card(parent, last_card, row, section_id)
+                self.all_rows.append((section_id, row))
+                continue
 
             if row.sensitive is not None and last_card is not None:
                 # Options that depend on the switch above go inside its card, as the items of a Windows 11
@@ -1406,9 +1429,53 @@ class SouldiggerSettings:
         return scrolled
 
     @staticmethod
-    def _count_cards(rows):
-        """The link counts the options you see, one per card. An option that depends on the switch above is folded
-        inside that card, so it isn't counted again"""
+    def _get_own_card_rows(rows):
+        """The options that depend on the one above and are too few for a ˅ (EXPANDER_MIN_OPTIONS)."""
+
+        own_card_rows = []
+        dependent_rows = []
+        has_card = False
+
+        for row in (*rows, ADVANCED):
+            if row.sensitive is not None and has_card:
+                dependent_rows.append(row)
+                continue
+
+            if len(dependent_rows) < EXPANDER_MIN_OPTIONS:
+                own_card_rows += dependent_rows
+
+            dependent_rows = []
+            has_card = row.kind not in {"group", "advanced"}
+
+        return own_card_rows
+
+    def _append_own_card(self, parent, card_above, row, section_id):
+        """An option that depends on the one above, in a card like the others that slides out while it applies."""
+
+        if card_above.get_parent() is parent:
+            # Both in a box without spacing: the 4 px between them come and go with the second card
+            cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            parent.remove(card_above)
+            cards.append(card_above)
+            parent.append(cards)
+
+        row.page_icon = self._get_option_icon(row, section_id)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-settings-card")
+        card.append(self._create_row(row))
+
+        # The same slide as the options under a ˅ (333 ms to open, 167 ms to close)
+        row.revealer = Gtk.Revealer(child=card, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                    transition_duration=333, reveal_child=bool(row.sensitive()))
+        card_above.get_parent().append(row.revealer)
+        row.found_widget = card
+        row.parent_card = card_above
+
+    @staticmethod
+    def _count_cards(rows, own_card_rows):
+        """The link counts the options you see, one per card. An option that depends on the switch above and is folded
+        inside that card isn't counted again"""
 
         count = 0
         after_card = False
@@ -1418,7 +1485,7 @@ class SouldiggerSettings:
                 after_card = False
                 continue
 
-            if row.sensitive is not None and after_card:
+            if row.sensitive is not None and after_card and not (row in own_card_rows and row.sensitive()):
                 continue
 
             if row.kind != "note":
@@ -1667,7 +1734,15 @@ class SouldiggerSettings:
             box = getattr(row, "row_box", None)
 
             if box is not None:
-                box.set_sensitive(bool(row.sensitive()))
+                is_needed = bool(row.sensitive())
+                box.set_sensitive(is_needed)
+
+                if row.revealer is not None:
+                    row.revealer.set_transition_duration(333 if is_needed else 167)
+                    row.revealer.set_reveal_child(is_needed)
+
+        for update_link in self.advanced_link_updaters:
+            update_link()
 
     def _create_control(self, row):  # pylint: disable=too-many-return-statements
 
@@ -2441,7 +2516,11 @@ class SouldiggerSettings:
             # An option inside a folded card: it opens, so you see what you looked for
             expander.set_active(True)
 
-        if row.found_widget is not None:
+        if row.revealer is not None and not row.sensitive():
+            # Its card isn't there now, but the option that brings it is
+            show_found(self.section_boxes[section_id], row.parent_card)
+
+        elif row.found_widget is not None:
             show_found(self.section_boxes[section_id], row.found_widget, row.found_card)
 
     def go_back_to_results(self):
