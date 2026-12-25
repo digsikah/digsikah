@@ -113,6 +113,15 @@ def get_artist_text(item, with_year=True):
     return " · ".join(parts)
 
 
+def get_full_title(item):
+    """"Pulp — Different Class", "Various artists — Disco 2001"."""
+
+    if item.artist is not None and not item.artist:
+        return f"{_('Various artists')} — {item.title}"
+
+    return item.full_title
+
+
 def get_facts(item):
     """(contents, quality) of what's asked for, as the songs of a record in Discover: "11 songs · 47 min"."""
 
