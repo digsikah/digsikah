@@ -3071,6 +3071,8 @@ class Transfers:
                 "real_path": real_path,
                 "is_missing": is_missing,
                 "is_own": self.type == "upload",
+                "is_upload": self.type == "upload",
+                "is_finished": transfer.status == TransferStatus.FINISHED,
                 "is_saved": self.type == "upload" or transfer.status == TransferStatus.FINISHED,
                 "queue_position": transfer.queue_position,
                 "speed": speed,

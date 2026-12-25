@@ -1187,11 +1187,12 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
     border-radius: 4px;
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
-.sd-ban-options row:not(:last-child), .sd-file-places row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
-.sd-ban-options, .sd-ban-options row, .sd-file-places, .sd-file-places row { background: none; }
-.sd-file-places row { padding: 0; }
+.sd-ban-options row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
+.sd-ban-options, .sd-ban-options row { background: none; }
 .sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
-.sd-file-places { box-shadow: inset 0 1px var(--sd-l2); }
+.sd-dialog-rows, .sd-dialog-rows row { background: none; }
+.sd-dialog-rows row { padding: 0; }
+.sd-dialog-line { min-height: 1px; background-color: var(--sd-l2); }
 .sd-preview-bar {
     padding: 4px 12px;
     border-radius: 4px;

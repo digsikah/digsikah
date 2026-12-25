@@ -3,6 +3,7 @@
 
 from unittest import TestCase
 
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_path
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 
 
@@ -41,3 +42,12 @@ class LineBreaksTest(TestCase):
         self.assertEqual(tie_words(text, 40), tie_words(text))
         text = "Die Einstellungen stehen unter Benachrichtigungseinstellungen jetzt"
         self.assertEqual(tie_words(text, 18), tie_words(text))
+
+    def test_folder_names_of_a_path_stay_whole(self):
+
+        self.assertEqual(
+            tie_path("C:\\Music\\[1998] The Party Album!"),
+            "C:\\\u200bMusic\\\u200b[1998]\u00a0The\u00a0Party\u00a0Album!")
+        # Longer than a line: between words, with the last two together
+        name = "The Complete Recordings of a Very Long Orchestra Name Volume 12"
+        self.assertEqual(tie_path(f"Music/{name}"), f"Music/\u200b{name[:-3]}\u00a012")

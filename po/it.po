@@ -22430,3 +22430,11 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Solo con lucchetto (%s utente)"
 msgstr[1] "Solo con lucchetto (%s utenti)"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Downloaded this file from you"
+msgstr "Ha scaricato questo file da te"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Asked you for this file"
+msgstr "Ti ha chiesto questo file"
