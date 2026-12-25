@@ -1136,7 +1136,7 @@ button.sd-view-tab:checked {
 /* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
    its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
 button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
-.sd-search-home-chips label { transform: translateY(-1px); }
+.sd-group-chip label, .sd-search-home-chips label { transform: translateY(-1px); }
 /* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
    the size of the letter in Segoe UI, and level with its letters */
 image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
@@ -2750,8 +2750,14 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 .sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 2px 0 12px; min-width: 0; }
 /* The whole chip lights up; a second pill inside it, ending at the last letter, looked cut */
 .sd-search-home .sd-search-home-chip > button:first-child:hover { background-color: transparent; }
-.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 14px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; padding: 0; opacity: .45; border-radius: 12px; margin-right: 4px; }
+/* The hands of the clock need 14 px. At 125 % that's 18, which can't be centred in the 35 px of the chip and stayed half a
+   pixel high; with 1 px over it, the half goes down, and at 100 % it's in the middle */
+.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 12px; }
+.sd-search-home .sd-search-home-chip > button:first-child image { -gtk-icon-size: 14px; padding-top: 1px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { padding: 0; opacity: .45; margin-right: 8px; }
+/* 20 px, as the ✕ of the tastes in Discover: 24 can't be centred in the chip at 125 % either */
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove,
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { min-width: 20px; min-height: 20px; border-radius: 10px; }
 .sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
 .sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
@@ -2766,6 +2772,9 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-search-home-tip { margin: 4px 2px 0 2px; }
 .sd-search-home-tip label, .sd-search-home-tip image { font-size: var(--sd-fs-small); -gtk-icon-size: 12px; color: var(--sd-t3); }
+/* The same height as its text (16 px) plus 1 above and below: level with the first line at every scale (at 125 % the
+   pixel of image.sd-line-icon wasn't enough) */
+.sd-search-home-tip image.sd-line-icon { min-height: 18px; transform: none; }
 
 /* The Chat fills the whole width (list-detail). People with their initial in a coloured circle, like Windows 11's
    PersonPicture; the Messages inbox; rooms in tabs; a room's welcome */
@@ -3090,8 +3099,8 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 /* Its dashed line is a real border: 1 px less inside at each side, so it's as tall as the other chips */
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button { min-height: 26px; }
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-wish,
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 24px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 20px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
 
 /* Rows drawn as pills (hover, selected) keep 4 px between them, like Windows 11's NavigationView and TreeView (WinUI:
