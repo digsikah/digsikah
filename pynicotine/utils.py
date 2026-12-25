@@ -22,6 +22,8 @@ from pynicotine.sdsafety import strip_bidi_controls
 T = TypeVar("T")
 P = ParamSpec("P")
 
+REPLY_REGEX = re.compile(r'> (.+?): "([^"]*)" (.+)', re.DOTALL)
+
 UINT32_LIMIT = 4294967295
 UINT64_LIMIT = 18446744073709551615
 # "4,1 MB" and "310 kB/s", as in Windows (still 1024-based)
@@ -460,9 +462,30 @@ def replace_text(text: str, replacements: dict[str, str]) -> str:
     return text
 
 
+def quote_message(username: str, message: str, max_length: int = 60) -> str:
+    """The start of a reply: > name: "the beginning of what they said". The answer goes after it, in the same line, as
+    the server doesn't accept line breaks: the quotation marks tell them apart, here and in other programs."""
+
+    reply = split_reply(message)
+    text = " ".join((reply[2] if reply is not None else message).split())
+    text = text.replace('"', "'")
+
+    if len(text) > max_length:
+        text = text[:max_length - 1].rstrip() + "…"
+
+    return f'> {username}: "{text}"'
+
+
+def split_reply(message: str) -> tuple[str, str, str] | None:
+    """(who, what they said, the answer) of a reply made with quote_message, None if it isn't one."""
+
+    match = REPLY_REGEX.match(message)
+    return match.groups() if match is not None else None
+
+
 def split_message_lines(message: str, max_lines: int) -> list[str]:
     """A pasted text with line breaks goes out as one message per line, as the server doesn't accept line breaks. The
-    quote of a reply ("> name: ...") stays with the line under it, and what doesn't fit in max_lines goes together
+    quote of a reply (quote_message) stays with the line under it, and what doesn't fit in max_lines goes together
     in the last message."""
 
     lines = [line.strip() for line in message.replace("\r", "").split("\n") if line.strip()]

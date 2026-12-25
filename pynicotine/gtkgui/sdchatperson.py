@@ -307,6 +307,9 @@ class ChatPersonPane:
             # The server says in a moment whether they're connected: until then, nothing to ask for nor to regret
             state.show_waiting(_("Their folders"))
 
+        elif core.users.login_status == UserStatus.OFFLINE:
+            state.show_empty(_("You're not connected"), _("You'll see their list when you're connected."),
+                             icon_name="sd-globe-symbolic")
         elif status in {None, UserStatus.OFFLINE}:
             state.show_empty(_("You haven't seen their folders yet"),
                              _("They're offline. You'll see them when they connect, and then we keep a copy for "

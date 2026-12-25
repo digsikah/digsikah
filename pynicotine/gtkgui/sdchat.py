@@ -39,8 +39,11 @@ from pynicotine.logfacility import log
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_when
 from pynicotine.sddates import format_day_heading
+from pynicotine.sdfind import fold
+from pynicotine.sdfind import strip_accents
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
+from pynicotine.utils import split_reply
 
 
 def _conversation_time(moment):
@@ -898,7 +901,7 @@ class ChatSidebar:
         row.sd_room = (room_name, is_private)
         row.sd_num_users = num_users
         row.sd_reason = reason
-        row.sd_search = title.lower()
+        row.sd_search = fold(title)[0]
         row.sd_line_label = line_label
         row.sd_muted_icon = muted_icon
         row.sd_mention_dot = mention_dot
@@ -1202,10 +1205,11 @@ class ChatSidebar:
             # The strip has the rooms you're in, which are the ones with something new to say
             return False
 
-        if chip != "all" and row.sd_group != chip:
-            return False
+        if self._filter_text:
+            # In every room, whichever chip is on, as with users
+            return self._filter_text in row.sd_search
 
-        return not self._filter_text or self._filter_text in row.sd_search
+        return chip in {"all", row.sd_group}
 
     def _update_directory_state(self):
 
@@ -1456,7 +1460,7 @@ class ChatSidebar:
         people = []
 
         for username in shown:
-            if filter_text and filter_text not in username.lower():
+            if filter_text and filter_text not in fold(username)[0]:
                 continue
 
             if username in opened:
@@ -1518,7 +1522,7 @@ class ChatSidebar:
                      self._get_last_message(page) + (page.container in window.privatechat.unread_pages,), page)
                     for username, page in window.privatechat.pages.items()
                     if core.privatechat.is_chat_request(username)
-                    and (not filter_text or filter_text in username.lower())]
+                    and (not filter_text or filter_text in fold(username)[0])]
         requests = [(kind, name, (line, moment, 0, is_unread), page)
                     for kind, name, (moment, line, is_unread), page in requests]
         num_unread_users = sum(1 for page in window.privatechat.pages.values()
@@ -1536,7 +1540,7 @@ class ChatSidebar:
         if archive_view:
             # The archived conversations, newest first; opening one brings it back to the list
             users = [("archived", name, value, None) for name, value in archived
-                     if not filter_text or filter_text in name.lower()]
+                     if not filter_text or filter_text in fold(name)[0]]
 
         else:
             if requests:
@@ -1548,7 +1552,7 @@ class ChatSidebar:
                 # Looking for someone: the archived ones with that name show too, under their own title, and the
                 # messages that contain it, in every conversation (archived ones too)
                 users += [("archived", name, value, None) for name, value in archived
-                          if filter_text in name.lower() and ("user", name) not in {item[:2] for item in users}]
+                          if filter_text in fold(name)[0] and ("user", name) not in {item[:2] for item in users}]
 
                 if self._found_text == filter_text:
                     users += [("found", name, value, None) for name, value in self._found]
@@ -1630,9 +1634,9 @@ class ChatSidebar:
 
         message = " ".join((message or "").replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
 
-        if message.startswith("> "):
-            # A reply: the answer, not the quote
-            message = message.partition(" ")[2] if "\n" not in message else message
+        if (reply := split_reply(message)) is not None:
+            # The answer, not the quote
+            message = reply[2]
 
         if username and username == core.users.login_username:
             message = _("You: %s") % message
@@ -2055,7 +2059,7 @@ class ChatSidebar:
     # Search and new room #
 
     def on_search_changed(self, entry):
-        self._filter_text = entry.get_text().strip().lower()
+        self._filter_text = fold(entry.get_text().strip())[0]
         self.refresh()
         self._update_directory_state()
 
@@ -2094,7 +2098,7 @@ class ChatSidebar:
 
             for timestamp_string, line_username, message, _message_type in ChatView.decode_log_lines(
                     reversed(lines), login_username=login_username):
-                if message and text in message.lower():
+                if message and text in strip_accents(message).casefold():
                     moment = ChatView._sd_get_time(None, timestamp_string)  # pylint: disable=protected-access
                     found.append((username, (moment, line_username, message)))
                     break
@@ -2142,10 +2146,7 @@ class ChatSidebar:
             return
 
         if self._return_opens_room():
-            # With the rooms open, Return enters the room with that name (or creates it)
-            self.rooms_directory_shown = False
-            entry.set_text("")
-            core.chatrooms.show_room(text)
+            self._activate_room(text)
             return
 
         # The field finds, "New message" writes. Return does the same wherever you are: the conversation with that user
@@ -2156,6 +2157,33 @@ class ChatSidebar:
             self.window.userbrowse.sd_open_person(text)
 
         entry.set_text("")
+
+    def _activate_room(self, text):
+        """Return with the rooms open: the room with that name, whatever its case. With only part of a name, it goes to
+        the first room found, where Return again enters; when there's none, it's created."""
+
+        rooms = {name: False for name in self.window.chatrooms.pages}
+        # From the one with most users to the one with least
+        rooms.update((name, is_private) for _num_users, name, is_private in self.server_rooms)
+        room_name = text if text in rooms else next((name for name in rooms if name.lower() == text.lower()), None)
+
+        if room_name is None:
+            # Typed and entered fast, the list isn't filtered yet
+            self.on_search_changed(self.search_entry)
+            index = 0
+
+            while (row := self.directory_list.get_row_at_index(index)) is not None:
+                index += 1
+
+                if self._directory_filter(row):
+                    self.directory_list.select_row(row)
+                    row.grab_focus()
+                    return
+
+        is_private = rooms.get(room_name, False)
+        self.rooms_directory_shown = False
+        self.search_entry.set_text("")
+        core.chatrooms.show_room(room_name or text, is_private=is_private)
 
     def on_new_room(self, *_args):
         """Public or private, as in SoulseekQt. A public room exists as soon as someone enters it, so anyone can find it

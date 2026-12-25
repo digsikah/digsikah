@@ -543,6 +543,10 @@ class ChatRooms:
             if room_name in config.sections["server"]["autojoin"]:
                 config.sections["server"]["autojoin"].remove(room_name)
 
+            # Neither pinned, or it would be asked for again each time you open Digsikah
+            if room_name in config.sections["souldigger"]["pinned_rooms"]:
+                config.sections["souldigger"]["pinned_rooms"].remove(room_name)
+
         log.add(_("You have been removed from private room %(room)s"), {"room": room_name})
         show_note(_("You have been removed from private room %(room)s") % {"room": room_name})
 

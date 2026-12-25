@@ -14,6 +14,7 @@ from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.utils import quote_message
 
 
 class MessageEntry:
@@ -168,17 +169,14 @@ class MessageEntry:
         self.container.append(row)
 
     def reply_to(self, username, message):
-        """Answer one message. What's sent starts with "> name: the beginning of it"."""
+        """Answer one message. What's sent starts with > name: "the beginning of it"."""
 
         if self.sd_reply_bar is None or not username:
             return
 
-        first_line = message.partition("\n")[2] if message.startswith("> ") else message
-        first_line = " ".join(first_line.split())
-        short = first_line if len(first_line) <= 60 else first_line[:59] + "…"
-
-        self.sd_reply = f"> {username}: {short}"
-        self.sd_reply_label.set_text(_("Replying to %(user)s: %(message)s") % {"user": username, "message": short})
+        self.sd_reply = quote_message(username, message)
+        self.sd_reply_label.set_text(_("Replying to %(user)s: %(message)s") % {
+            "user": username, "message": self.sd_reply.partition(': "')[2][:-1]})
         self.sd_reply_bar.set_visible(True)
         self.widget.grab_focus()
 
@@ -399,7 +397,7 @@ class MessageEntry:
                 text = text[1:]
 
             if self.sd_reply is not None:
-                # The quote on a first line with ">", so other programs show it too
+                # The quote starts with ">", so other programs show it too
                 text = f"{self.sd_reply}\n{text}"
                 self.clear_reply()
 

@@ -15,6 +15,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdfind import fold
 
 
 class BannedPage:
@@ -71,7 +72,7 @@ class BannedPage:
     def refresh(self):
 
         database = get_database()
-        query = self.users.get_query().lower()
+        query = fold(self.users.get_query())[0]
         banned = [row["username"] for row in database.get_bans()] if database is not None else []
         lst = self.list_card.list
         self._filling = True
@@ -82,7 +83,7 @@ class BannedPage:
         self.rows = {}
 
         for username in banned:
-            if query and query not in username.lower():
+            if query and query not in fold(username)[0]:
                 continue
 
             core.users.watch_user(username, context="sdusers")

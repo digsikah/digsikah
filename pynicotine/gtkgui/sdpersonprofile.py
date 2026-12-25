@@ -155,6 +155,7 @@ class PersonProfileView:
         self._asked_at = {}  # username: when we asked for their profile
         self._asked_offline = set()  # asked while they were offline, to ask again when they connect
         self._answer_timer = None
+        self._built_username = None
 
         # The folders go under the profile, in the same card: the profile takes the height it needs (a long text scrolls
         # past MAX_HEIGHT) and the folders the rest
@@ -198,6 +199,10 @@ class PersonProfileView:
 
         self.refresh()
 
+    def on_server_login(self):
+        """What was asked before you lost the connection isn't coming."""
+        self._asked_at.clear()
+
     def refresh(self):
 
         username = self.username
@@ -208,16 +213,21 @@ class PersonProfileView:
         root = self.widget.get_root()
         focus = root.get_focus() if root is not None else None
 
-        if isinstance(focus, Gtk.Text) and focus.is_ancestor(self.page_box):
+        if (isinstance(focus, Gtk.Text) and focus.is_ancestor(self.page_box)
+                and self._built_username == username):
             # Typing the note: a new status or their numbers wait, or what you wrote would be lost
             return
 
-        if (username in self._asked_offline and username not in self.users_view.descriptions
-                and core.users.login_status != UserStatus.OFFLINE and not self._is_known_offline(username)):
-            # They've just connected: ask again for what didn't come while they were offline
-            self.show(username)
-            return
+        if username not in self.users_view.descriptions and core.users.login_status != UserStatus.OFFLINE:
+            if self._is_known_offline(username):
+                self._asked_offline.add(username)
 
+            elif username in self._asked_offline or username not in self._asked_at:
+                # They've just connected, or you have: ask for what couldn't come before
+                self.show(username)
+                return
+
+        self._built_username = username
         clear_box(self.page_box)
         database = get_database()
         person = database.get_person(username) if database is not None else None

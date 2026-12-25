@@ -46,7 +46,18 @@ WIDE = {
     # Whether the songs show beside the list and the person, and whether the window keeps the width it was given
     "three-columns": [True, False],
     "narrower-elsewhere": [True, True],
-    "discover-in-a-narrower-window": [False, True]
+    "discover-in-a-narrower-window": [False, True],
+    # Their profile, asked for as soon as you connect
+    "log-in": True,
+    # The answer in the list, without the quote
+    "reply": "You: yes, música",
+    "find-without-accents": ["someone"],
+    # Part of a name goes to the first room found, without creating one with what you wrote
+    "return-part-of-a-name": [[], "jazz fusion"],
+    "return-another-case": ["Jazz"],
+    # The people of the room that show and the ones left out; nobody once you're not connected
+    "hidden-people": [["laia"], ["pol"]],
+    "hidden-people-offline": [[], []]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {
@@ -85,6 +96,10 @@ class SocialTest(TestCase):
 
         with open(output_path, encoding="utf-8") as file_handle:
             results = json.load(file_handle)
+
+        # They only prepare the next ones
+        for name in ("show-someone", "list-rooms"):
+            del results[name]
 
         return results, results.pop("minimum")
 

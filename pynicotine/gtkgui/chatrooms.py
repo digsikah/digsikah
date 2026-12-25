@@ -872,6 +872,19 @@ class ChatRoom:
 
         self.users_list_view.add_row(values, select_row=False)
 
+    def _sd_set_hidden_values(self, username, column_ids, values):
+        """The same change as in a row of the list, for someone the filter leaves out."""
+
+        hidden_values = self.sd_hidden_rows.get(username)
+
+        if hidden_values is None:
+            return
+
+        indexes = self.users_list_view._column_ids  # pylint: disable=protected-access
+
+        for column_id, value in zip(column_ids, values):
+            hidden_values[indexes[column_id]] = value
+
     def read_room_logs_finished(self):
 
         if not hasattr(self, "chat_view"):
@@ -917,10 +930,10 @@ class ChatRoom:
             owner = private_room.owner
 
             for username in private_room.members:
-                if username not in self.users_list_view.iterators:
+                if username not in self.users_list_view.iterators and username not in self.sd_hidden_rows:
                     self.add_user(username)
 
-            if owner and owner not in self.users_list_view.iterators:
+            if owner and owner not in self.users_list_view.iterators and owner not in self.sd_hidden_rows:
                 self.add_user(owner)
 
         self.users_list_view.unfreeze()
@@ -1148,9 +1161,7 @@ class ChatRoom:
         username = msg.username
         iterator = self.users_list_view.iterators.get(username)
 
-        if iterator is None:
-            if self.sd_hidden_rows.pop(username, None) is not None:
-                self.update_user_count()
+        if iterator is None and username not in self.sd_hidden_rows:
             return
 
         # Remove from completion list, and completion drop-down
@@ -1168,12 +1179,17 @@ class ChatRoom:
             empty_str = ""
             empty_int = 0
 
-            self.users_list_view.set_row_values(
-                iterator,
-                column_ids=["status", "files", "files_data", "folders_data", "speed", "speed_data", "country",
-                            "country_code"],
-                values=[status_icon_name, empty_str, empty_int, empty_int, empty_str, empty_int, empty_str, empty_str]
-            )
+            column_ids = ["status", "files", "files_data", "folders_data", "speed", "speed_data", "country",
+                          "country_code"]
+            values = [status_icon_name, empty_str, empty_int, empty_int, empty_str, empty_int, empty_str, empty_str]
+
+            if iterator is None:
+                self._sd_set_hidden_values(username, column_ids, values)
+            else:
+                self.users_list_view.set_row_values(iterator, column_ids=column_ids, values=values)
+
+        elif iterator is None:
+            del self.sd_hidden_rows[username]
         else:
             self.users_list_view.remove_row(iterator)
 
@@ -1186,9 +1202,8 @@ class ChatRoom:
     def add_room_member(self, msg):
 
         username = msg.username
-        iterator = self.users_list_view.iterators.get(username)
 
-        if iterator is not None:
+        if username in self.users_list_view.iterators or username in self.sd_hidden_rows:
             return
 
         self.add_user(username)
@@ -1200,14 +1215,14 @@ class ChatRoom:
 
         iterator = self.users_list_view.iterators.get(msg.username)
 
+        column_ids = ["username_weight_data", "username_underline_data"]
+        values = [Pango.Weight.BOLD, Pango.Underline.NONE]
+
         if iterator is None:
+            self._sd_set_hidden_values(msg.username, column_ids, values)
             return
 
-        self.users_list_view.set_row_values(
-            iterator,
-            column_ids=["username_weight_data", "username_underline_data"],
-            values=[Pango.Weight.BOLD, Pango.Underline.NONE]
-        )
+        self.users_list_view.set_row_values(iterator, column_ids=column_ids, values=values)
 
     def room_operatorship_revoked(self):
         self.add_room_member_button.set_visible(False)
@@ -1217,10 +1232,11 @@ class ChatRoom:
         username = msg.username
         iterator = self.users_list_view.iterators.get(username)
 
-        if iterator is None:
-            return
+        if iterator is not None:
+            self.users_list_view.remove_row(iterator)
 
-        self.users_list_view.remove_row(iterator)
+        elif self.sd_hidden_rows.pop(username, None) is None:
+            return
 
         self.chat_view.update_user_tag(username)
         self.update_user_count()
@@ -1229,14 +1245,14 @@ class ChatRoom:
 
         iterator = self.users_list_view.iterators.get(msg.username)
 
+        column_ids = ["username_weight_data", "username_underline_data"]
+        values = [Pango.Weight.NORMAL, Pango.Underline.NONE]
+
         if iterator is None:
+            self._sd_set_hidden_values(msg.username, column_ids, values)
             return
 
-        self.users_list_view.set_row_values(
-            iterator,
-            column_ids=["username_weight_data", "username_underline_data"],
-            values=[Pango.Weight.NORMAL, Pango.Underline.NONE]
-        )
+        self.users_list_view.set_row_values(iterator, column_ids=column_ids, values=values)
 
     def room_ticker_added(self, msg):
 
@@ -1857,6 +1873,7 @@ class ChatRoom:
         iterator = self.users_list_view.iterators.get(username)
 
         if iterator is None:
+            self._sd_set_hidden_values(username, ["is_unignored_data"], [False])
             return
 
         if self.users_list_view.get_row_value(iterator, "is_unignored_data"):
@@ -1866,11 +1883,12 @@ class ChatRoom:
 
         iterator = self.users_list_view.iterators.get(username)
 
-        if iterator is None:
-            return
-
         if (core.network_filter.is_user_ignored(username)
                 or core.network_filter.is_user_ip_ignored(username)):
+            return
+
+        if iterator is None:
+            self._sd_set_hidden_values(username, ["is_unignored_data"], [True])
             return
 
         if not self.users_list_view.get_row_value(iterator, "is_unignored_data"):
@@ -2074,8 +2092,9 @@ class ChatRoom:
 
     def leave_room(self):
 
-        was_in = bool(self.users_list_view.iterators)
+        was_in = bool(self.users_list_view.iterators or self.sd_hidden_rows)
         self.users_list_view.clear()
+        self.sd_hidden_rows.clear()
         self.update_user_count()
         self.add_room_member_button.set_visible(False)
 

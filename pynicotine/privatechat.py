@@ -112,7 +112,8 @@ class PrivateChat:
     @staticmethod
     def _is_known(username: str) -> bool:
 
-        if username in core.buddies.users:
+        if username == SERVER_USERNAME or username in core.buddies.users:
+            # What the server itself says isn't a request from a stranger
             return True
 
         return core.uploads is not None and core.uploads.is_in_my_groups(username)
@@ -492,14 +493,14 @@ class PrivateChat:
             if user_text is None:
                 raise StopEventPropagation()
 
-            if (username not in self.users and config.sections["souldigger"]["separate_strangers"]
-                    and not self._is_known(username)
-                    and username not in config.sections["souldigger"]["chat_requests"]):
-                config.sections["souldigger"]["chat_requests"].append(username)
-
             # A CTCP query (their program asking ours its version) is answered by itself, and doesn't open a
             # conversation that would only show what you sent them automatically
             if not (message.startswith("\x01") and message.endswith("\x01")):
+                if (username not in self.users and config.sections["souldigger"]["separate_strangers"]
+                        and not self._is_known(username)
+                        and username not in config.sections["souldigger"]["chat_requests"]):
+                    config.sections["souldigger"]["chat_requests"].append(username)
+
                 self.show_user(username, switch_page=False)
 
             _username, msg.message = user_text

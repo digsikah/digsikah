@@ -655,6 +655,7 @@ class UsersView:
     # Server events #
 
     def on_server_login(self, *_args):
+        self.person_profile.on_server_login()
 
         self._watch_following()
         self.queue_refresh()

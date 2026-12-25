@@ -653,6 +653,7 @@ class DiscoverPage(RecordRows):
         self._wait_timer_id = None
         self._item_counts = {}          # username: how many of your likes they share (from ItemSimilarUsers)
         self._item_likes = {}  # username: which of your likes, to say it
+        self._is_new_round = False
         self._collapsed_groups = set()  # the groups of "Only X has it" you folded
         self._nobody_found = False
         self.downloaders = {}  # username: files they downloaded from you
@@ -1407,6 +1408,10 @@ class DiscoverPage(RecordRows):
         for row in self._rows.values():
             row.sd_avatar.set_status(None)
 
+        # "You're not connected" instead of still looking for people
+        self._update_waiting_artists()
+        self._update_people_empty()
+
     def on_refresh(self, *_args):
 
         self._load_downloaders()
@@ -1417,6 +1422,7 @@ class DiscoverPage(RecordRows):
             return
 
         self._nobody_found = False
+        self._is_new_round = True
         self._start_searching()
         core.interests.request_similar_users()
 
@@ -1436,14 +1442,22 @@ class DiscoverPage(RecordRows):
     def _ask_each_like(self):
 
         self._wait_timer_id = None
-        self._item_counts = {}
-        self._item_likes = {}
+        self._forget_last_round()
 
         for item in config.sections["interests"]["likes"][:10]:
             core.interests.request_item_similar_users(item)
 
         self._restart_wait(10, self._on_nobody_found)
         return False
+
+    def _forget_last_round(self):
+        """The server's first answer in each round replaces those of the last one. Added up, the same people went up in
+        the list each time you looked again, and those who had left never went away."""
+
+        if self._is_new_round:
+            self._is_new_round = False
+            self._item_counts = {}
+            self._item_likes = {}
 
     def _on_nobody_found(self):
 
@@ -1711,10 +1725,12 @@ class DiscoverPage(RecordRows):
         users = [user.username for user in msg.users if user.username != core.users.login_username]
 
         if not users:
-            if self._wait_timer_id is not None and not self._item_counts:
+            if self._wait_timer_id is not None and (self._is_new_round or not self._item_counts):
                 self._restart_wait(0, None)
                 self._ask_each_like()
             return
+
+        self._forget_last_round()
 
         for username in users:
             self._item_counts[username] = self._item_counts.get(username, 0) + 1

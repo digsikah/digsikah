@@ -22,6 +22,7 @@ from pynicotine.sddates import format_day_heading
 from pynicotine.slskmessages import MessageType, UserStatus
 from pynicotine.utils import find_whole_word
 from pynicotine.utils import open_uri
+from pynicotine.utils import split_reply
 
 
 AUTOMATIC_MESSAGE_PREFIX = "[Automatic Message] "
@@ -486,7 +487,7 @@ class ChatView(TextView):
             pixels_below_lines=round(2 * scale), scale=0.86, weight=600)
 
         # A message that mentions you, on a band of the accent colour; watched words in the accent colour; the quoted
-        # part of a reply ("> name: text") in grey; automatic messages say so
+        # part of a reply (> name: "text") in grey; automatic messages say so
         self.sd_mention_tag = self.textbuffer.create_tag()
         self.sd_keyword_tag = self.textbuffer.create_tag(weight=600)
         self.sd_quote_tag = self.textbuffer.create_tag(style=Pango.Style.ITALIC)
@@ -768,9 +769,9 @@ class ChatView(TextView):
     def _sd_generate_message(self, message, tag, message_type):
         """The message, with the quote of a reply in grey and watched words in the accent colour."""
 
-        if message.startswith("> ") and "\n" in message:
-            quote, _newline, message = message.partition("\n")
-            yield (quote, self.sd_quote_tag)
+        if (reply := split_reply(message)) is not None:
+            quoted_name, quoted_text, message = reply
+            yield (f"> {quoted_name}: {quoted_text}", self.sd_quote_tag)
 
             # The answer under the quote
             yield ("\n", tag)

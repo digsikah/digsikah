@@ -21,6 +21,7 @@ def main():
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.events import events  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine import slskmessages  # pylint: disable=import-outside-toplevel
     from pynicotine.slskmessages import MessageUser  # pylint: disable=import-outside-toplevel
 
     minimum = [0, 0]
@@ -102,6 +103,56 @@ def main():
             window.change_main_page(window.search_page)
             window.widget.set_default_size(round(1024 * get_ui_scale()), 720)
 
+        def log_in():
+            address = slskmessages.Address("127.0.0.1", 2234)
+            events.emit("server-login", slskmessages.Login(
+                username="socialtest", password="", major_version=0, minor_version=0, success=True,
+                local_address=address, server_address=address))
+
+        def show_someone():
+            """Their profile, asked for while you weren't connected"""
+            choose("users")
+            core.privatechat.show_user("someone")
+
+        def reply():
+            entry = window.privatechat.message_entry
+            entry.reply_to("someone", "Do you have it?")
+            entry.widget.set_text("yes, música")
+            entry.on_send_message()
+
+        def list_rooms():
+            choose("rooms")
+            events.emit("room-list", slskmessages.RoomList(rooms=[
+                slskmessages.RoomStats("Jazz", 100), slskmessages.RoomStats("jazz fusion", 20)]))
+
+        def press_return(text):
+            search(text)
+            sidebar.search_entry.emit("activate")
+
+        def fill_room():
+            """Only the ones from France show; then one of the others leaves"""
+            events.emit("join-room", slskmessages.JoinRoom("Jazz", users=[
+                slskmessages.UserStats(username=username, status=2, country_code=country_code)
+                for username, country_code in (("anna", "ES"), ("pol", "ES"), ("laia", "FR"))]))
+            window.chatrooms.pages["Jazz"].sd_set_filter("FR")
+            events.emit("user-left-room", slskmessages.UserLeftRoom("Jazz", "anna"))
+
+        def get_room_people():
+            page = window.chatrooms.pages["Jazz"]
+            return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows)]
+
+        # What these steps leave, instead of what's on screen
+        outcomes = {
+            "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
+            "reply": lambda: sidebar._get_last_message(window.privatechat.pages["someone"])[1],
+            "find-without-accents": lambda: (sidebar._search_messages(), [name for name, _value in sidebar._found])[1],
+            "return-part-of-a-name": lambda: [sorted(core.chatrooms.joined_rooms),
+                                              sidebar.directory_list.get_selected_row().sd_room[0]],
+            "return-another-case": lambda: sorted(core.chatrooms.joined_rooms),
+            "hidden-people": get_room_people,
+            "hidden-people-offline": get_room_people
+        }
+
         # (name, what to do); what it leaves on screen is written after a moment
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
@@ -130,10 +181,25 @@ def main():
             ("three-columns", show_three_columns),
             ("narrower-elsewhere", make_narrower_elsewhere),
             ("discover-in-a-narrower-window", lambda: (window.change_main_page(window.private_page),
-                                                       choose("discover")))
+                                                       choose("discover"))),
+            ("show-someone", show_someone),
+            ("log-in", log_in),
+            ("reply", reply),
+            ("find-without-accents", lambda: search("MUSICA")),
+            ("list-rooms", list_rooms),
+            ("return-part-of-a-name", lambda: press_return("fus")),
+            ("return-another-case", lambda: press_return("jazz")),
+            ("hidden-people", fill_room),
+            ("hidden-people-offline", lambda: events.emit("server-disconnect", slskmessages.ServerDisconnect()))
         ]
 
         def record(name):
+
+            if name in outcomes:
+                results[name] = outcomes[name]()
+                GLib.timeout_add(50, step)
+                return False
+
             current = sidebar.get_current_key()
             results[name] = [
                 [view_id for view_id, button in sidebar.view_buttons.items() if button.get_active()],

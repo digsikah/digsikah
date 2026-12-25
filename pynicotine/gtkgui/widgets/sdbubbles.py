@@ -32,8 +32,10 @@ from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
+from pynicotine.sdfind import strip_accents
 from pynicotine.slskmessages import MessageType
 from pynicotine.utils import open_uri
+from pynicotine.utils import split_reply
 
 # Messages of the same person closer than this go in the same group
 GROUP_SECONDS = 300
@@ -584,22 +586,18 @@ class BubbleChatView:
             add_css_class(name_label, f"sd-person-name-colour-{get_colour_index(username)}")
             bubble.append(name_label)
 
-        if text.startswith("> ") and "\n" in text:
+        reply = split_reply(text)
+
+        if reply is not None:
             # The quote of a reply, in a box above the answer
-            quote, _newline, text = text.partition("\n")
-            quoted_name, separator, quoted_text = quote[2:].partition(": ")
-
-            if not separator:
-                quoted_name, quoted_text = None, quote[2:]
-
+            quoted_name, quoted_text, text = reply
             quote_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             add_css_class(quote_box, "sd-bubble-quote")
 
-            if quoted_name:
-                name_label = self._create_label(quoted_name, wrap=False)
-                name_label.set_ellipsize(Pango.EllipsizeMode.END)
-                add_css_class(name_label, "sd-bubble-quote-name")
-                quote_box.append(name_label)
+            quoted_name_label = self._create_label(quoted_name, wrap=False)
+            quoted_name_label.set_ellipsize(Pango.EllipsizeMode.END)
+            add_css_class(quoted_name_label, "sd-bubble-quote-name")
+            quote_box.append(quoted_name_label)
 
             quote_label = self._create_label(quoted_text)
             quote_label.set_lines(3)
@@ -795,7 +793,7 @@ class BubbleChatView:
             self.found_bubble = None
             return
 
-        query = query.lower()
+        query = strip_accents(query).casefold()
         start = -1 if backwards else 0
 
         if not from_start and self.found_bubble in bubbles:
@@ -807,7 +805,7 @@ class BubbleChatView:
             list(range(start, len(bubbles))) + list(range(0, start))
 
         for index in order:
-            if 0 <= index < len(bubbles) and query in bubbles[index].sd_message[1].lower():
+            if 0 <= index < len(bubbles) and query in strip_accents(bubbles[index].sd_message[1]).casefold():
                 self.found_bubble = bubbles[index]
                 add_css_class(self.found_bubble, "sd-bubble-found")
                 self.was_at_bottom = False
