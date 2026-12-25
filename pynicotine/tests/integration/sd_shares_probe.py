@@ -214,8 +214,9 @@ def main():
         results["writing"] = entry.get_text()
         entry.emit("activate")
         paths = [row["path"] for row in shares.file_rows]
+        access = shares._selected_access(paths)  # pylint: disable=protected-access
         results["given"] = [
-            [num_paths == num_selected for grants, num_paths in shares._selected_access(paths)  # pylint: disable=protected-access
+            [num_paths == num_selected for grants, num_paths in access
              if grants[0]["username"] == "friend"],
             list(shares.details_entries)]
 
