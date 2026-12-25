@@ -116,6 +116,11 @@ class FlyoutsTest(TestCase):
         self.assertLessEqual(abs(field_width - list_width), 1)
         self.assertLess(width_after_removing_it, field_width)
 
+    def test_dropdown_lights_up_once(self):
+        """With the mouse over a drop-down, a second rectangle came out behind its text."""
+
+        self.assertEqual(self.results["dropdown_row_looks"], [True, True, True, True])
+
     def test_submenu_beside_its_row(self):
         """As in WinUI: over the margin of the menu but not over the highlight of the row, with its first row level
         with it."""

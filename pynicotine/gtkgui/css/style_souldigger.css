@@ -866,6 +866,11 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
 dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
+/* GTK puts the chosen option inside a list row: only the whole field lights up, not a second rectangle behind the text */
+dropdown > button row, dropdown > button row.activatable:hover, dropdown > button row.activatable:active {
+    background: none;
+    box-shadow: none;
+}
 /* The list shows the colour of its flyout, which follows the wallpaper with Mica (sdflyouttint.py) */
 popover listview { background-color: transparent; }
 /* 5 px around the rows, as ComboBoxItem; libadwaita adds 6 more and makes no list narrower than 120 px, and
