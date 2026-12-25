@@ -98,6 +98,15 @@ def main():
         shares.reply_view.get_buffer().set_text("Hello")
         shares.refresh()
         results["request"] = [pane(), shares._get_reply()]  # pylint: disable=protected-access
+        # What they ask for opens in the list, and the request stays with what you were writing
+        shares.on_open_requested(None, locked_path)
+        results["requested"] = [pane(), shares._get_reply(),  # pylint: disable=protected-access
+                                shares.current_folder == locked_path]
+        # On Windows the paths are stored without case: the real one is found from the shared folders down
+        database.case_insensitive_paths = True
+        results["real-path"] = (
+            shares._real_path(database.normalize_path(locked_path)) == locked_path)  # pylint: disable=protected-access
+        database.case_insensitive_paths = False
         database.answer_access_request(shares.pane_view[1], [])
         shares.refresh_requests()
         results["answered"] = pane()

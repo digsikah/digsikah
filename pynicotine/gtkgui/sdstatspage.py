@@ -1003,6 +1003,25 @@ class Highlights(Gtk.Box):
         return image
 
 
+def get_change_texts(period, value, value_before):
+    """How much more or less than before a period, in words, and what "before" is, for the tooltip."""
+
+    tooltip = {
+        "7": _("Compared with the 7 days before"), "30": _("Compared with the 30 days before"),
+        "365": _("Compared with the same months a year before")
+    }[period.period_id]
+    change = get_change(value, value_before)
+
+    if change is None:
+        return _("None before"), tooltip
+
+    if not change:
+        return _("The same as before"), tooltip
+
+    text = _("%s more than before") if change > 0 else _("%s less than before")
+    return text % human_percent(abs(change)), tooltip
+
+
 class TileGrid(Gtk.Grid):
     """Pieces of the same size side by side, in half the columns when each would be narrower than min_tile_width.
     Not a flow box, which puts the fourth one alone in a second row as soon as one title is long."""
@@ -1713,7 +1732,7 @@ class StatisticsPage:
             elif before is None:
                 texts = (self._get_figure_detail(metric, total), None)
             else:
-                texts = self._get_change_texts(value, get_value(before))
+                texts = get_change_texts(self.period, value, get_value(before))
 
             self.figures[metric].show(title, value, *texts)
             self.figures[metric].set_trend([get_value(count) if count is not None else 0 for count in days])
@@ -1747,24 +1766,6 @@ class StatisticsPage:
 
         return ngettext("%(num)s on more than one day", "%(num)s on more than one day", num_back) % {
             "num": humanize(num_back)}
-
-    def _get_change_texts(self, value, value_before):
-        """What it was before, in words, and what "before" is, for the tooltip."""
-
-        tooltip = {
-            "7": _("Compared with the 7 days before"), "30": _("Compared with the 30 days before"),
-            "365": _("Compared with the same months a year before")
-        }[self.period.period_id]
-        change = get_change(value, value_before)
-
-        if change is None:
-            return _("None before"), tooltip
-
-        if not change:
-            return _("The same as before"), tooltip
-
-        text = _("%s more than before") if change > 0 else _("%s less than before")
-        return text % human_percent(abs(change)), tooltip
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):

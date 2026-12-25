@@ -17029,9 +17029,6 @@ msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s folder on its way or finished in the last hour"
 msgstr[1] "%(num)s folders on their way or finished in the last hour"
 
-msgid "Map, albums, users, countries, days and hours"
-msgstr "Map, albums, users, countries, days and hours"
-
 msgid "Songs they download most"
 msgstr ""
 
@@ -17195,6 +17192,14 @@ msgid "No downloads in the list"
 msgstr ""
 
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
 msgstr ""
 
 msgid "No wishes yet"

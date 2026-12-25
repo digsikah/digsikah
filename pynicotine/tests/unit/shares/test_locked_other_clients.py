@@ -5,6 +5,7 @@
 Nicotine+) see and get when one big shared folder has some locked albums and
 some locked single files inside it?"""
 
+import json
 import os
 import shutil
 import tempfile
@@ -245,6 +246,11 @@ class LockedFilesOtherClientsTest(TestCase):
         self.assertEqual(len(requests), 1)
         items = core.souldigger.db.get_access_request_items(requests[0]["id"])
         self.assertEqual({item["name"] for item in items}, {"Locked Album", "02 Rare.flac"})
+
+        # The bell says whose they are, from the folders here: the songs have no tags
+        titles = {json.loads(row["data"])["title"] for row in core.souldigger.db.get_activity()
+                  if row["kind"] == "request"}
+        self.assertEqual(titles, {"Artist — Locked Album", "Artist — 02 Rare"})
 
         # The second file of the album is a repeat of the same request (ignored for 24 h)
         self.assertEqual(len(added_requests), 2)

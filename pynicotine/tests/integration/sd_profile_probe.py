@@ -150,10 +150,10 @@ def main():
             wait(2000)
             selector.append([own.period, own.dash_period_box.is_sliding(), own.dash_period_box is selector_bar])
 
-            # The row under the numbers
-            row = own.dash_period_box.get_parent().get_parent().get_last_child()
-            row.emit("clicked")
-            results["statistics_row"] = [row.has_css_class("sd-dash-row"), own.page_id]
+            # The link beside the selector
+            link = own.dash_period_box.get_next_sibling()
+            link.emit("clicked")
+            results["statistics_link"] = [link.has_css_class("sd-dash-link"), own.page_id]
             check_collection(own)
             check_reading(own, wait)
             finish()

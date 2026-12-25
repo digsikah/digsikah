@@ -21548,9 +21548,6 @@ msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s carpeta en curso o terminada hace menos de una hora"
 msgstr[1] "%(num)s carpetas en curso o terminadas hace menos de una hora"
 
-msgid "Map, albums, users, countries, days and hours"
-msgstr "Mapa, álbumes, usuarios, países, días y horas"
-
 msgid "Songs they download most"
 msgstr "Canciones que más te descargan"
 
@@ -21902,6 +21899,14 @@ msgstr "Ahora no la compartes"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Ya tienes un grupo que se llama «%s»"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Género"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Sello"
 
 msgid "No wishes yet"
 msgstr "Aún no tienes ningún deseo"

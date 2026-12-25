@@ -187,7 +187,12 @@ class Activity:
         if request is None:
             return
 
-        names = [item["name"] or os.path.basename(item["path"]) for item in db.get_access_request_items(request_id)]
+        # A request can grow with more things: the newest line is about the last one
+        items = [item for item in self.get_items()
+                 if item["kind"] == "request" and item["data"].get("request_id") == request_id]
+        title = max(items, key=lambda item: item["id"])["data"].get("title") if items else None
+        names = [title] if title else [
+            item["name"] or os.path.basename(item["path"]) for item in db.get_access_request_items(request_id)]
         core.notifications.show_notification(
             _("Wants “%s”") % ", ".join(names) if names else "",
             title=_("%s asks you for access") % request["username"], target=make_target("requests"))

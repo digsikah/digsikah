@@ -243,6 +243,7 @@ def main():
         # The flyout of Wishes, its right edge on its button's: without wishes, and with several and a long name
         flyout = searches.sd_wishes_flyout
         results["wishes_off_edge"] = []
+        results["wishes_width"] = []
 
         for records in ((), (("Can", "Tago Mago"), ("Laika", "Silver Apples of the Moon " * 5), ("Pram", "Helium"))):
             for artist, title in records:
@@ -260,6 +261,7 @@ def main():
             flyout_edge = (flyout.popover.get_surface().get_position_x() + flyout.popover.get_surface_transform()[0]
                            + inside.get_x() + inside.get_width())
             results["wishes_off_edge"].append(round(button_edge - flyout_edge))
+            results["wishes_width"].append(round(inside.get_width()))
             flyout.popover.popdown()
             yield
 

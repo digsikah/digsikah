@@ -10,6 +10,8 @@ is given.
 
 Requests are kept in Digsikah's database (pynicotine/sddb.py)."""
 
+import json
+import os
 import time
 
 from pynicotine.config import config
@@ -18,10 +20,14 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sddb import DAY
 from pynicotine.sddb import PathMode
+from pynicotine.sdsongs import is_song
+from pynicotine.sdtitles import DISC_FOLDER_PATTERN
 from pynicotine.sdtitles import get_folder_title
+from pynicotine.sdtitles import get_full_song_title
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import TransferStatus
+from pynicotine.utils import encode_path
 
 # In English, since people of any client receive them
 REQUEST_RECEIVED_MESSAGE = ("Hey! The files you tried to download are locked. I've received your access "
@@ -30,6 +36,7 @@ ACCESS_GRANTED_MESSAGE = "Hey! I've unlocked «%item%» for you. Try downloading
 ACCESS_GRANTED_SEVERAL_ITEMS = "what you asked for"
 
 HOUR = 3600
+MAX_TITLE_SONGS = 12
 
 # Don't send the "request received" message to the same person more than once a day
 MESSAGE_INTERVAL = DAY
@@ -103,7 +110,7 @@ class AccessRequests:
         return is_reached
 
     def _locked_file_requested(
-        self, username: str, _virtual_path: str, real_path: str, ip_address: str | None = None
+        self, username: str, virtual_path: str, real_path: str, ip_address: str | None = None
     ) -> None:
 
         database = self._get_database()
@@ -142,9 +149,10 @@ class AccessRequests:
             self.answer(request_id, [rule_path], duration=options["last_grant_duration"])
             return
 
-        item_id = database.add_activity("request", f'{{"request_id": {request_id:d}}}')
+        data = {"request_id": request_id, "title": self._get_title(virtual_path, real_path, rule_path, name, database)}
+        item_id = database.add_activity("request", json.dumps(data))
         events.emit("access-request-added", request_id)
-        events.emit("souldigger-activity-added", item_id, "request", {"request_id": request_id})
+        events.emit("souldigger-activity-added", item_id, "request", data)
         self._send_request_received_message(username)
 
     @staticmethod
@@ -160,6 +168,33 @@ class AccessRequests:
             real_rule_path = rule_path
 
         return real_rule_path.replace("\\", "/").rstrip("/").rpartition("/")[2]
+
+    @staticmethod
+    def _get_title(virtual_path: str, real_path: str, rule_path: str, name: str, database) -> str:
+        """"Pulp — Different Class", for the notifications. Only the name for a folder with more than one record."""
+
+        if not is_song(real_path):
+            return name
+
+        if database.normalize_path(real_path) == rule_path:
+            return get_full_song_title(virtual_path, real_path)
+
+        folder_path = os.path.dirname(real_path)
+        folder_name = os.path.basename(folder_path)
+        parent_path = os.path.dirname(folder_path) if DISC_FOLDER_PATTERN.match(folder_name) else folder_path
+
+        if rule_path not in (database.normalize_path(folder_path), database.normalize_path(parent_path)):
+            return name
+
+        # A single song would give its artist to a compilation
+        try:
+            song_names = sorted(file_name for file_name in map(os.fsdecode, os.listdir(
+                encode_path(folder_path, prefix=False))) if is_song(file_name))
+        except OSError:
+            return name
+
+        song_paths = [os.path.join(folder_path, file_name) for file_name in song_names[:MAX_TITLE_SONGS]]
+        return get_folder_title(virtual_path.rpartition("\\")[0], song_paths, folder_name=name)
 
     @staticmethod
     def _should_accept_automatically(username: str, database) -> bool:

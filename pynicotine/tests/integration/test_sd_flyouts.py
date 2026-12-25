@@ -77,6 +77,13 @@ class FlyoutsTest(TestCase):
 
         self.assertEqual(self.results["wishes_off_edge"], [0, 0])
 
+    def test_no_wishes_takes_less_room(self):
+        """Without wishes the flyout was as wide as the list, most of it air."""
+
+        empty, with_wishes = self.results["wishes_width"]
+        self.assertLess(empty, 330)
+        self.assertGreaterEqual(with_wishes, 360)
+
     def test_menu_of_each_wish(self):
         """The ··· of a wish acts on its row, and removing one keeps the flyout open to remove more."""
 

@@ -1136,7 +1136,7 @@ button.sd-view-tab:checked {
 /* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
    its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
 button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
-.sd-search-home-chips label { transform: translateY(-1px); }
+.sd-group-chip label, .sd-search-home-chips label { transform: translateY(-1px); }
 /* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
    the size of the letter in Segoe UI, and level with its letters */
 image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
@@ -1822,7 +1822,11 @@ list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1)
 list.sd-request-list > row:selected { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; color: inherit; }
 label.sd-request-name { font-weight: 600; color: var(--sd-t00); }
 label.sd-request-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-label.sd-request-item { font-size: var(--sd-fs-body); font-weight: 600; }
+/* What they ask for: a card that opens it, as a clickable SettingsCard of WinUI, 8 px around the 48 px cover */
+button.sd-requested-card { padding: 8px 12px 8px 8px; min-height: 0; border: none; border-radius: 4px; background: var(--sd-tile); box-shadow: inset 0 0 0 1px var(--sd-card-stroke); font-weight: normal; }
+button.sd-requested-card:hover { background: var(--sd-tile-hover); }
+button.sd-requested-card:active { background: var(--sd-tile-press); }
+button.sd-requested-card .sd-stats-cover image { -gtk-icon-size: 20px; }
 image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
@@ -2745,8 +2749,14 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 .sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 2px 0 12px; min-width: 0; }
 /* The whole chip lights up; a second pill inside it, ending at the last letter, looked cut */
 .sd-search-home .sd-search-home-chip > button:first-child:hover { background-color: transparent; }
-.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 14px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; padding: 0; opacity: .45; border-radius: 12px; margin-right: 4px; }
+/* The hands of the clock need 14 px. At 125 % that's 18, which can't be centred in the 35 px of the chip and stayed half a
+   pixel high; with 1 px over it, the half goes down, and at 100 % it's in the middle */
+.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 12px; }
+.sd-search-home .sd-search-home-chip > button:first-child image { -gtk-icon-size: 14px; padding-top: 1px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { padding: 0; opacity: .45; margin-right: 8px; }
+/* 20 px, as the ✕ of the tastes in Discover: 24 can't be centred in the chip at 125 % either */
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove,
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { min-width: 20px; min-height: 20px; border-radius: 10px; }
 .sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
 .sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
@@ -2761,6 +2771,9 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-search-home-tip { margin: 4px 2px 0 2px; }
 .sd-search-home-tip label, .sd-search-home-tip image { font-size: var(--sd-fs-small); -gtk-icon-size: 12px; color: var(--sd-t3); }
+/* The same height as its text (16 px) plus 1 above and below: level with the first line at every scale (at 125 % the
+   pixel of image.sd-line-icon wasn't enough) */
+.sd-search-home-tip image.sd-line-icon { min-height: 18px; transform: none; }
 
 /* The Chat fills the whole width (list-detail). People with their initial in a coloured circle, like Windows 11's
    PersonPicture; the Messages inbox; rooms in tabs; a room's welcome */
@@ -3085,8 +3098,8 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 /* Its dashed line is a real border: 1 px less inside at each side, so it's as tall as the other chips */
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button { min-height: 26px; }
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-wish,
-.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 24px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 20px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
 
 /* Rows drawn as pills (hover, selected) keep 4 px between them, like Windows 11's NavigationView and TreeView (WinUI:
@@ -3139,18 +3152,15 @@ grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
 button.sd-dash-flag-button { min-width: 0; min-height: 0; padding: 0 2px; margin: -2px 0; border-radius: 4px; }
 button.sd-dash-flag-button:hover { background-color: var(--sd-hover); }
 .sd-dash-top { padding-bottom: 4px; }
-.sd-dash-top > box.sd-dash-header { margin-bottom: 4px; }
+.sd-dash-top > label.sd-box-title { min-height: 40px; margin: 4px 16px 0; }
+/* Under the numbers, in the same card */
+.sd-dash-part { border-top: 1px solid var(--sd-l1); }
 button.sd-stats-row-button { padding: 0 8px; margin: 0 8px; min-height: 40px; border-radius: 4px; font-weight: normal; background: none; }
 button.sd-stats-row-button:hover { background-color: var(--sd-hover); }
 button.sd-stats-row-button:active { background-color: var(--sd-press); }
 .sd-dash-recent { padding: 4px 0; }
 box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
 /* The way to Statistics, under the numbers: like a card of Settings that opens a page */
-button.sd-dash-row { min-height: 60px; padding: 0 16px; border: none; border-top: 1px solid var(--sd-l1); border-radius: 0 0 4px 4px; background: none; box-shadow: none; font-weight: normal; }
-button.sd-dash-row:hover { background-color: var(--sd-hover); }
-button.sd-dash-row:active { background-color: var(--sd-press); }
-button.sd-dash-row:focus-visible { outline-offset: -2px; }
-image.sd-dash-row-icon { -gtk-icon-size: 20px; color: var(--sd-accent); }
 /* Your collection: its latest albums, and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; border-top: 1px solid var(--sd-l1); }
 button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }
