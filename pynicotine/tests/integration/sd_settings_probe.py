@@ -19,7 +19,9 @@ def main():
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import sdsettings  # pylint: disable=import-outside-toplevel
 
     results = {}
 
@@ -94,7 +96,45 @@ def main():
             if child.has_css_class("sd-settings-expander"):
                 child.set_active(True)
             else:
+                if isinstance(child, Gtk.Revealer):
+                    child.set_reveal_child(True)  # the card of an option that only shows while it applies
+
                 open_expanders(child)
+
+    def check_own_cards(settings):
+        """The options that depend on another one: folded under a ˅ or in a card of their own that comes and goes."""
+
+        folded = {}
+
+        for _section_id, row in settings.all_rows:
+            if hasattr(row, "expander"):
+                folded[row.expander] = folded.get(row.expander, 0) + 1
+
+        words = next(row for _section_id, row in settings.all_rows if row.key == "censorwords")
+        field = next(row for section_id, row in settings.all_rows if section_id == "chat" and row.revealer is not None)
+        ask = next(row for _section_id, row in settings.all_rows if row.key == "exitdialog")
+        advanced = next(rows for section_id, _title, _icon, rows in settings.sections if section_id == "chat")
+        advanced = advanced[advanced.index(sdsettings.ADVANCED) + 1:]
+        states = []
+        counts = []
+        lit = []
+        original = sdsettings.show_found
+        sdsettings.show_found = lambda _scrolled, widget, *_args: lit.append(widget)
+
+        for is_active in (False, True, False):
+            words.widget.set_active(is_active)
+            states.append(field.revealer.get_reveal_child())
+            counts.append(settings._count_cards(  # pylint: disable=protected-access
+                advanced, settings._get_own_card_rows(advanced)))  # pylint: disable=protected-access
+            settings.on_open_found("chat", field)
+
+        sdsettings.show_found = original
+        ask.widget.set_active(False)
+        asks = config.sections["ui"]["exitdialog"]
+        ask.widget.set_active(True)
+
+        return {"folded": list(folded.values()), "states": states, "asks": bool(asks),
+                "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts}
 
     def get_card_icons(widget):
         if widget.has_css_class("sd-settings-row-icon"):
@@ -145,6 +185,7 @@ def main():
                 if index == -1:
                     application.on_preferences()
                     state["sections"] = [section[0] for section in application.sd_settings.sections]
+                    results["own_cards"] = check_own_cards(application.sd_settings)
                 else:
                     section_id = state["sections"][index - 1] if index > 0 else None
 

@@ -8199,16 +8199,12 @@ msgid "Experimental features"
 msgstr "Funcions experimentals"
 
 #: pynicotine/gtkgui/sdsettings.py:580
-msgid "If you close it while someone is downloading from you"
-msgstr "Si tanques mentre algú t'està baixant"
+msgid "Ask before quitting if someone is downloading from you"
+msgstr "Pregunta abans de sortir si algú t'està baixant"
 
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Ask me"
 msgstr "Pregunta'm"
-
-#: pynicotine/gtkgui/sdsettings.py:582
-msgid "Close anyway"
-msgstr "Tanca igualment"
 
 #: pynicotine/gtkgui/sdsettings.py:583
 msgid "Tell me about beta versions too"
@@ -21651,8 +21647,8 @@ msgid "To download a song or an album, double-click it."
 msgstr "Per baixar una cançó o un àlbum, fes-hi doble clic."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
-msgstr "Quan no es queda a la safata. Per no tallar-los la baixada a mitges"
+msgid "When you quit from the tray or, if it doesn't stay there, when you close the window"
+msgstr "En sortir des de la safata o, si no s'hi queda, en tancar la finestra"
 
 #: pynicotine/gtkgui/search.py
 msgid "in Downloads"

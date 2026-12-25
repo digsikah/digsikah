@@ -1237,21 +1237,10 @@ class SouldiggerChrome:
         # attaching it again freezes the program
         self.me_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self.me_menu, "sd-me-menu")
-        # "Status ›" slides to its own page inside the same menu, as the submenus of Windows 11
-        self.me_status_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(self.me_status_menu, "sd-me-menu")
-        self.me_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=167,
-                                  hhomogeneous=True, vhomogeneous=False, interpolate_size=True)
-        self.me_stack.add_named(self.me_menu, "main")
-        self.me_stack.add_named(self.me_status_menu, "status")
-        me_popover = Gtk.Popover(child=self.me_stack, has_arrow=False)
-        me_popover.connect("closed", lambda *_args: self.me_stack.set_visible_child_name("main"))
-
-        # The status, chosen from the avatar's menu and from "● Connected" in the status bar
-        self.status_action = Gio.SimpleAction.new_stateful(
-            "sd-status", GLib.VariantType.new("s"), GLib.Variant("s", "online"))
-        self.status_action.connect("change-state", self.on_status_chosen)
-        self.window.application.add_action(self.status_action)
+        self.me_menu_offline = None
+        self.away_items = []
+        self.me_away_item = self.create_away_item()
+        me_popover = Gtk.Popover(child=self.me_menu, has_arrow=False)
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
         self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("Your profile"))
@@ -1456,73 +1445,77 @@ class SouldiggerChrome:
         add_css_class(self.me_header_dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(
             status, "sd-offline"))
 
-        if status != UserStatus.OFFLINE:
-            self.status_action.set_state(GLib.Variant("s", "away" if status == UserStatus.AWAY else "online"))
+        for away_item in self.away_items:
+            self._update_away_item(away_item)
 
-        self.status_action.set_enabled(status != UserStatus.OFFLINE)
+        is_offline = (status == UserStatus.OFFLINE)
 
-        for box in (self.me_menu, self.me_status_menu):
-            while (child := box.get_first_child()) is not None:
-                box.remove(child)
+        if is_offline == self.me_menu_offline:
+            # The same rows: made again, the one with the keyboard would lose it, and the switch would not slide
+            return
+
+        self.me_menu_offline = is_offline
+
+        while (child := self.me_menu.get_first_child()) is not None:
+            self.me_menu.remove(child)
 
         self.me_menu.append(self.me_header)
         self.me_menu.append(Gtk.Separator())
+        self._append_status_rows(self.me_menu, self.me_away_item)
 
-        if status == UserStatus.OFFLINE:
-            self.me_menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
-            self.me_stack.set_visible_child_name("main")
-            return
-
-        # "Status   Connected ›": the value on the right, as a Windows 11 settings row that opens a page
-        status_item = self._me_menu_item(
-            _("Status"), "sd-fl-person-clock-symbolic" if status == UserStatus.AWAY
-            else "sd-fl-person-available-symbolic", trailing=status_text, has_page=True)
-        status_item.connect("clicked", lambda *_args: self.me_stack.set_visible_child_name("status"))
-        self.me_menu.append(status_item)
-        self.me_menu.append(Gtk.Separator())
-        self.me_menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
-
-        # The status page: ← Status, then each status with its dot, ✓ on yours
-        back = Gtk.Button(tooltip_text=_("Back"))
-        back_content = Gtk.Box(spacing=12)
-        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
-        back_content.append(Gtk.Label(label=_("Status"), xalign=0, hexpand=True))
-        back.set_child(back_content)
-        add_css_class(back, "flat")
-        add_css_class(back, "sd-me-item")
-        add_css_class(back, "sd-me-back")
-        back.connect("clicked", lambda *_args: self.me_stack.set_visible_child_name("main"))
-        self.me_status_menu.append(back)
-        self.me_status_menu.append(Gtk.Separator())
-
-        self._add_status_items(self.me_status_menu, status)
-
-    def _add_status_items(self, menu, status):
-        """Each status with its dot in its own colour, and ✓ on yours, so the colour is not the only sign of it. The
-        same rows in the avatar's menu and in the status bar's."""
+    def _append_status_rows(self, menu, away_item):
 
         from pynicotine.slskmessages import UserStatus
 
-        for value, label, dot_class in (("online", _("Connected"), "sd-online"), ("away", _("Away"), "sd-absent")):
-            is_current = (value == "away") == (status == UserStatus.AWAY)
-            content = Gtk.Box(spacing=12)
-            dot = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
-            add_css_class(dot, "sd-dot")
-            add_css_class(dot, "sd-me-status-dot")
-            add_css_class(dot, dot_class)
-            content.append(dot)
-            content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
-            check = Gtk.Image(icon_name="sd-checkmark-symbolic")
-            check.set_opacity(1 if is_current else 0)
-            content.append(check)
-            button = Gtk.Button(child=content, action_name="app.sd-status",
-                                action_target=GLib.Variant("s", value), accessible_role=Gtk.AccessibleRole.RADIO)
-            # Screen readers say which one is yours
-            button.update_state([Gtk.AccessibleState.CHECKED], [int(is_current)])
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-me-item")
-            button.connect("clicked", self._close_status_menus)
-            menu.append(button)
+        if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+            menu.append(self.create_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+            return
+
+        menu.append(away_item)
+        menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+
+    def create_away_item(self):
+        """"Away" with a switch: off is connected. The same row in the avatar's menu, the status bar's and the tray's.
+        The menu stays open, so you see it change; the moon has its colour only when you're away."""
+
+        content = Gtk.Box(spacing=12)
+        moon = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
+
+        for css_class in ("sd-dot", "sd-me-status-dot", "sd-absent"):
+            add_css_class(moon, css_class)
+
+        # The whole row is the control: the switch only shows it
+        switch = Gtk.Switch(valign=Gtk.Align.CENTER, can_target=False, can_focus=False, focusable=False,
+                            accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        add_css_class(switch, "sd-dense")
+
+        content.append(moon)
+        content.append(Gtk.Label(label=_("Away"), xalign=0, hexpand=True))
+        content.append(switch)
+
+        button = Gtk.Button(child=content, accessible_role=Gtk.AccessibleRole.SWITCH)
+        button.sd_moon, button.sd_switch = moon, switch
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-me-item")
+        button.connect("clicked", self.window.application.on_away)
+
+        self.away_items.append(button)
+        self._update_away_item(button)
+        return button
+
+    @staticmethod
+    def _update_away_item(button):
+
+        from pynicotine.slskmessages import UserStatus
+
+        is_away = core.users is not None and core.users.login_status == UserStatus.AWAY
+        button.sd_switch.set_active(is_away)
+        button.update_state([Gtk.AccessibleState.CHECKED], [int(is_away)])
+
+        if is_away:
+            remove_css_class(button.sd_moon, "sd-off")
+        else:
+            add_css_class(button.sd_moon, "sd-off")
 
     def _close_status_menus(self, *_args):
         """Not from the clicked row: a change of status may have already replaced it."""
@@ -1534,9 +1527,7 @@ class SouldiggerChrome:
 
     def show_status_menu(self, parent):
         """The menu of "● Connected" in the status bar: the same rows as the avatar's menu, not a menu model, which
-        can't draw a dot in the colour of each status."""
-
-        from pynicotine.slskmessages import UserStatus
+        can't draw a switch."""
 
         if self.status_popover is None:
             menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -1544,53 +1535,26 @@ class SouldiggerChrome:
             self.status_popover = Gtk.Popover(child=menu, has_arrow=False, position=Gtk.PositionType.TOP)
             add_css_class(self.status_popover, "menu")
             add_css_class(self.status_popover, "sd-me-popover")
+            add_css_class(self.status_popover, "sd-status-popover")
+            self.status_away_item = self.create_away_item()
             self.status_popover.set_parent(parent)
             self._close_as_flyout(self.status_popover)
 
         menu = self.status_popover.get_child()
-        status = core.users.login_status
 
         while (child := menu.get_first_child()) is not None:
             menu.remove(child)
 
-        if status == UserStatus.OFFLINE:
-            menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
-        else:
-            self._add_status_items(menu, status)
-            menu.append(Gtk.Separator())
-            menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
-
+        self._append_status_rows(menu, self.status_away_item)
         self.status_popover.popup()
 
-    def on_status_chosen(self, action, value):
-
-        from pynicotine.slskmessages import UserStatus
-
-        if core.users is None or core.users.login_status == UserStatus.OFFLINE:
-            return
-
-        is_away = (value.get_string() == "away")
-
-        if is_away != (core.users.login_status == UserStatus.AWAY):
-            core.users.set_away_mode(is_away, save_state=True)
-
-        action.set_state(value)
-
-    def _me_menu_item(self, label, icon_name, action_name=None, trailing=None, has_page=False):
-        """A row of the avatar's menu, as a menu item: its icon and name, and on the right its shortcut, or its value
-        and › when it opens a page."""
+    def create_menu_item(self, label, icon_name, action_name=None):
+        """A row of the avatar's menu and of the tray's, as a menu item: its icon and name, and on the right its
+        shortcut."""
 
         content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name=icon_name))
         content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
-
-        if trailing:
-            trailing_label = Gtk.Label(label=trailing)
-            add_css_class(trailing_label, "dim-label")
-            content.append(trailing_label)
-
-        if has_page:
-            content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
 
         accels = self.window.application.get_accels_for_action(action_name) if action_name else []
 
