@@ -68,8 +68,8 @@ class SpaceScaleTest(TestCase):
                                     "the same job gets the same space everywhere")
 
     def test_lists_of_one_line_have_rows_of_36_px(self):
-        """The rows of every one-line list are 36 px, Windows 11's standard density; the tables of files keep their
-        24 px."""
+        """The rows of every one-line list are 36 px, Windows 11's standard density, and those of the folder trees 28 px,
+        as its TreeView; the tables of files keep their 24 px."""
 
         with open(CSS_PATH, encoding="utf-8") as file_handle:
             css = re.sub(r"/\*.*?\*/", "", file_handle.read(), flags=re.S)
@@ -82,8 +82,12 @@ class SpaceScaleTest(TestCase):
             for value in re.findall(r"(?<![a-z-])min-height\s*:\s*(\d+)px", match.group(2)):
                 heights[selector] = int(value)  # the last rule wins, as in CSS
 
-        for selector in ("list.sd-chat-list > row", "listview.sd-folder-tree > row",
-                         "columnview.sd-browse-tree > listview > row", "list.sd-settings-sidebar > row",
+        for selector in ("listview.sd-folder-tree > row", "columnview.sd-browse-tree > listview > row",
+                         "button.sd-tree-line"):
+            with self.subTest(selector=selector):
+                self.assertEqual(heights.get(selector), 28, "folder trees have WinUI's TreeViewItemMinHeight")
+
+        for selector in ("list.sd-chat-list > row", "list.sd-settings-sidebar > row",
                          "list.sd-users-list > row", "list.sd-order-list > row", "list.sd-browse-home-list > row",
                          "list.sd-nav > row"):
             with self.subTest(selector=selector):

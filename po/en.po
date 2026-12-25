@@ -15505,8 +15505,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: the same, at the top"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -15836,10 +15836,6 @@ msgid "You share %(num)s file"
 msgid_plural "You share %(num)s files"
 msgstr[0] ""
 msgstr[1] ""
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Search the folders"
-msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you"
@@ -16444,8 +16440,8 @@ msgstr[0] "And %s more song"
 msgstr[1] "And %s more songs"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
-msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
+msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -17250,3 +17246,16 @@ msgid "%(num)s item"
 msgid_plural "%(num)s items"
 msgstr[0] "%(num)s item"
 msgstr[1] "%(num)s items"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Search your files"
+msgstr "Search your files"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "None of your files or folders has that in its name."
+msgstr "None of your files or folders has that in its name."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "The first %(num)s of %(total)s"
+msgstr "The first %(num)s of %(total)s"

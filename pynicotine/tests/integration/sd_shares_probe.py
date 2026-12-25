@@ -7,6 +7,7 @@ python3 sd_shares_probe.py out.json music-folder [args]."""
 
 import json
 import os
+import shutil
 import sys
 
 
@@ -35,7 +36,6 @@ def main():
 
     def run_steps(window):
 
-        from pynicotine.config import config  # pylint: disable=import-outside-toplevel
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
 
@@ -68,7 +68,8 @@ def main():
         for _index in range(2):  # a click on the chosen one leaves it chosen
             shares.locked_button.emit("clicked")
             results["views"].append(view()[:2] + [shares.files_title.get_text() != folder_name,
-                                                  shares.locked_count_label.get_text()])
+                                                  shares.locked_count_label.get_text() == (
+                                                      str(len(core.shares.share_dbs.get("buddy_files") or {}) or ""))])
 
         # Without its last lock the list goes away, and you're back in the folder
         database.set_path_mode(locked_path, PathMode.PUBLIC)
@@ -132,14 +133,24 @@ def main():
         shares.refresh_requests()
         results["answered"] = pane()
 
-        # From a notification with the pane hidden: it shows, and stays hidden the next time
-        shares.details_button.set_active(False)
+        # With no room for the pane, a button in the header opens it and says how many requests wait
+        holder = shares.details_holder
+
+        def pane_buttons():
+            return [holder.get_visible(), shares.details_button.get_visible(), shares.details_count_label.get_visible(),
+                    shares.action_bar_holder.get_visible()]
+
+        def give_room():
+            holder.sd_hidden_by_width = False
+            holder.set_visible(True)
+            shares.on_pane_fits_changed(False)
+
         database.add_access_request("other", [locked_path])
+        holder.sd_hide_until_it_fits()
         shares.refresh_requests()
-        results["hidden"] = [shares.details_pane.get_visible(), shares.details_count_label.get_visible()]
-        shares.show_requests()
-        results["shown"] = [shares.details_pane.get_visible(), shares.details_count_label.get_visible(),
-                            config.sections["souldigger"]["myshares_show_details"]]
+        results["no-room"] = pane_buttons()
+        give_room()
+        results["room"] = pane_buttons()[:2]
 
         # The dialog of the files of the list, from the menu or with Alt+Enter; a folder has the pane instead
         shares.open_folder(music_path)
@@ -187,22 +198,70 @@ def main():
         shares.refresh()
         results["gone"] = current()
 
-        # Found without typing the accents. A broken link doesn't hide what comes after it
-        shares.folder_search_entry.set_text("bjork")
-        shares.refresh_folders()
-        results["found"] = [os.path.relpath(path, music_path) for _depth, path, _mode in shares.folder_paths][:2]
-        shares.folder_search_entry.set_text("")
+        # A broken link doesn't hide what comes after it
         shares.open_folder(music_path)
         results["broken-link"] = [row["name"] for row in shares.file_rows]
+
+        # A search in everything that's shared, without typing the accents or the whole path, in place of the folder
+        song_path = os.path.join(music_path, "Björk", "Homogenic", "01 - Jóga.mp3")
+        scanned = core.shares.share_dbs.get("public_files")
+        core.shares.share_dbs["public_files"] = {song_path: ["01 - Jóga.mp3", 0, None, None]}
+        os.makedirs(os.path.dirname(song_path))
+        with open(song_path, "wb"):
+            pass
+        shares._search_index = None  # pylint: disable=protected-access
+
+        def search(text):
+            shares.search_entry.set_text(text)
+            shares.on_search_changed()
+            return [row["name"] for row in shares.file_rows]
+
+        results["found"] = [search("bjork"), search("bjork joga"), search("homogenic"), search("homogenic nothing")]
+        results["not-found"] = shares.file_list_stack.get_visible_child_name()
+        search("joga")
+        results["found-where"] = [shares.file_rows[0]["where"].endswith("Björk › Homogenic"),
+                                  shares.file_columns["where"].get_visible(), shares.crumb_box.get_visible()]
+        shares.go_to_path(song_path)
+        results["found-open"] = [shares.current_folder == os.path.dirname(song_path), shares.search_entry.get_text(),
+                                 shares.crumb_box.get_visible(), shares.file_columns["where"].get_visible()]
+        shares.open_folder(music_path)
+        search("joga")
+        shares.leave_search()
+        results["found-left"] = [shares.search_entry.get_text(), [row["name"] for row in shares.file_rows]]
+        core.shares.share_dbs["public_files"] = scanned
+        shares._search_index = None  # pylint: disable=protected-access
+        shutil.rmtree(os.path.dirname(song_path))
+
+        # From a long list to a short one with something downloaded: its column shows once the list has its new rows
+        many_path, few_path = os.path.join(music_path, "Long"), os.path.join(music_path, "Short")
+        for path, num_files in ((many_path, 12), (few_path, 1)):
+            os.makedirs(path)
+            for number in range(num_files):
+                with open(os.path.join(path, f"{number}.mp3"), "wb"):
+                    pass
+        shares.open_folder(many_path)
+        describe_origin = shares._describe_origin  # pylint: disable=protected-access
+        shares._describe_origin = lambda *_args: "someone"  # pylint: disable=protected-access
+        num_bound = []
+        origin_column = shares.file_columns["origin"]
+        handler_id = origin_column.connect(
+            "notify::visible", lambda *_args: num_bound.append(shares.file_store.get_n_items()))
+        shares.open_folder(few_path)
+        origin_column.disconnect(handler_id)
+        results["origin-column"] = [origin_column.get_visible(), num_bound]
+        shares._describe_origin = describe_origin  # pylint: disable=protected-access
+        shutil.rmtree(many_path)
+        shutil.rmtree(few_path)
+        shares.open_folder(music_path)
 
         # Several things: the pane is about all of them, and says it when their locks differ
         cover_path = os.path.join(music_path, "cover.jpg")
         database.set_path_mode(cover_path, PathMode.INVISIBLE)
         shares.open_folder(music_path)
-        shares.details_button.set_active(False)
+        holder.sd_hide_until_it_fits()
         shares.file_selection.select_all()
         results["bar"].append(shares.action_bar_holder.get_visible())
-        shares.details_button.set_active(True)
+        give_room()
         num_selected = len(shares.file_rows)
         results["several"] = [pane(), str(num_selected) in shares.details_title.get_text(),
                               shares.details_lock.get_selected_item().get_string()]

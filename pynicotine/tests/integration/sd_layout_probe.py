@@ -24,7 +24,7 @@ def main():
                    "sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     # ★ Wishes at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
-    row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
+    row_types = (Gtk.Button, Gtk.Entry, Gtk.SearchEntry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
 
     def bounds(widget, root):

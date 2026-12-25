@@ -49,11 +49,12 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
-from pynicotine.sdfind import fold
+from pynicotine.sdfind import strip_accents
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
@@ -70,6 +71,8 @@ from pynicotine.utils import natural_sort_key
 
 # The details pane hides by itself when the list beside it would be narrower than this
 FILES_MIN_WIDTH = 480
+# At most this many results of a search: what's in each row is read from the disk and the database
+MAX_SEARCH_RESULTS = 500
 DETAILS_PANE_WIDTH = 360  # as the side pane of Social and the people of a room
 ACCESS_MAX_ROWS = 5  # of each list of the pane; the rest, with "Show N more"
 DETAILS_MAX_LOCKED_ROWS = 50
@@ -106,6 +109,11 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
         label.add_css_class(css_class)
 
     return label
+
+
+def _fold(text):
+    """Without case or accents, to look for it."""
+    return strip_accents(text).casefold()
 
 
 def _clear(box):
@@ -238,7 +246,6 @@ class MyShares:
         self.is_compact = False  # window under 1008 px
         self.num_locked = 0
         self.crumbs = []  # the parts of the path: (folder, separator, button)
-        self._compact_changing = False
         self.compact_labels = []
         self.access_people = {}  # username: their grants, through groups too
         self.access_groups = []
@@ -260,10 +267,9 @@ class MyShares:
         self._is_marking_folder = False  # the tree marks the folder on screen: nothing opens
         self._shown_folders = self._shown_files = None  # what the lists were filled with
         self.folder_expanders = {}
-        self.folder_matches = {}  # while filtering: "match", "parent" (grey, on the way to a match) or None
-        self.filter_collapsed = set()
-        self._subfolder_cache = {}
-        self._match_cache = {}
+        self.search_query = ""  # what you're looking for in your files: its results take the place of the folder
+        self.num_search_results = 0
+        self._search_index = None  # what's shared, ready to look in: (path, name, folder), without case or accents
         self.locked_only = False  # the flat list of everything with a lock
         # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
         # once you ask for them, and what's in them stays while the rest refreshes
@@ -321,15 +327,15 @@ class MyShares:
         self.top_bar = top_bar = Gtk.Box(spacing=0)
         top_bar.add_css_class("sd-compact-bar")  # 26 px buttons
 
-        # The path of the folder you're in goes in the first row, over the boxes, as the address bar of File Explorer
-
+        # What you look at is chosen in the first row, as in every section: here, a search in your files
         # An empty strut with the sizes of a selector (28 px buttons inside 2 px of padding), so this row is as tall as
         # the first row of the other sections, also at 125 % and 175 %
         row_strut = Gtk.Box(can_target=False)
         add_css_class(row_strut, "sd-social-row-strut")
         top_bar.append(row_strut)
 
-        top_bar.append(self._build_path_bar())
+        top_bar.append(self._build_file_search())
+        self._build_path_title()
 
         # The shared folder you're in, and "Add Folder"
         actions = Gio.SimpleActionGroup()
@@ -337,6 +343,8 @@ class MyShares:
         for action_name, callback in (("open-folder", self.on_open_folder_action),
                                       ("stop-sharing", self.on_stop_sharing_action),
                                       ("go-to-folder", lambda _action, parameter: self.open_folder(
+                                          parameter.get_string())),
+                                      ("go-to-path", lambda _action, parameter: self.go_to_path(
                                           parameter.get_string()))):
             action = Gio.SimpleAction(name=action_name, parameter_type=GLib.VariantType.new("s"))
             action.connect("activate", callback)
@@ -372,7 +380,7 @@ class MyShares:
         preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")), visible=False)
         preview_button.connect("clicked", self.on_preview_clicked)
         self.compact_labels += [(preview_button, preview_button.get_child().get_last_child())]
-        self.path_bar.insert_child_after(preview_button, self.crumb_holder)
+        top_bar.append(preview_button)
         preview_button.set_valign(Gtk.Align.CENTER)
 
         watch_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
@@ -432,6 +440,8 @@ class MyShares:
 
     def show_files_view(self):
         """Back to the folder you were in: the tree marks it again and the list shows it."""
+
+        self.leave_search()
         self.set_locked_only(False)
 
     def set_locked_only(self, is_locked_only):
@@ -448,31 +458,37 @@ class MyShares:
 
         if is_locked_only:
             self._leave_preview()
+            self.leave_search(refresh=False)
 
         if is_locked_only and self.health_view is not None:
             self.set_health_view(None, refresh=False)
 
         self._mark_view()
-        self._is_marking_folder = True
-
-        try:
-            self._mark_folder()
-        finally:
-            self._is_marking_folder = False
-
+        self._mark_folder()
         self.file_selection.unselect_all()
         self.refresh_files()
 
     def _mark_folder(self):
-        """The folder on screen is marked in the tree; with the list of everything with a lock, none is."""
+        """The folder on screen is marked in the tree; with the list of everything with a lock, or the results of a
+        search, none is."""
 
-        if self.locked_only:
+        self._is_marking_folder = True  # marking isn't choosing: nothing opens
+
+        try:
+            self._select_folder_row()
+        finally:
+            self._is_marking_folder = False
+
+    def _select_folder_row(self):
+
+        if self.locked_only or self.search_query:
             self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
             return
 
         for position, (_depth, folder_path, _is_locked) in enumerate(self.folder_paths):
             if folder_path == self.current_folder:
                 self.folder_selection.set_selected(position)
+                self.folder_list.scroll_to(position, Gtk.ListScrollFlags.NONE, None)
                 break
 
     def _mark_view(self):
@@ -480,7 +496,6 @@ class MyShares:
 
         self.locked_button.set_visible(bool(self.root_paths and self.num_locked))
         self.locked_button.set_active(self.locked_only)
-        self.folder_search_entry.set_visible(bool(self.root_paths))
 
     def show_locked(self, *_args):
 
@@ -516,16 +531,11 @@ class MyShares:
         self.show_access(("request", pending[0]["id"]) if len(pending) == 1 else None)
 
     def show_access(self, pane_view=None):
-        """Who asks and who has access, in the pane on the right, or one of them. The pane comes back if you had it
-        hidden, only for now, and with no room for it beside the folder it takes the folder's place."""
+        """Who asks and who has access, in the pane on the right, or one of them. With no room
+        for it beside the folder it takes the folder's place."""
 
         self.is_pane_view_from_pane = False
         self.pane_view = pane_view
-        self._changing_pane = True
-        self.details_button.set_active(True)
-        self._changing_pane = False
-        self.details_pane.set_visible(True)
-        self._update_pane_count()
 
         if hasattr(self, "file_selection"):
             self.file_selection.unselect_all()  # with something selected the pane is about it
@@ -567,11 +577,11 @@ class MyShares:
         self._update_action_bar()
 
     def _update_pane_count(self):
-        """With the pane hidden, its button says how many requests are waiting in it."""
+        """With no room for the pane, the button that opens it is in the header, and says how many requests wait."""
 
-        is_shown = self.details_button.get_active() and not self.details_holder.sd_hidden_by_width
+        self.details_button.set_visible(self.details_holder.sd_hidden_by_width)
         self.details_count_label.set_text(humanize(self.num_pending_requests))
-        self.details_count_label.set_visible(bool(self.num_pending_requests) and not is_shown)
+        self.details_count_label.set_visible(bool(self.num_pending_requests))
 
     def _open_in_pane(self, kind, key=None):
         """A click on a row of the pane."""
@@ -617,6 +627,7 @@ class MyShares:
 
         self.update_watch_state(successful)
         self.requested_items.forget()
+        self._search_index = None
 
         if self.window.current_page_id == self.page.id:
             self.refresh()
@@ -632,6 +643,7 @@ class MyShares:
         self.watch_label.set_label(
             ngettext("Rescanning… %(num)s folder", "Rescanning… %(num)s folders", folder_count)
             % {"num": humanize(folder_count)} if folder_count else _("Rescanning…"))
+        self._place_watch_state()
 
     def update_watch_state(self, successful):
         """"● Automatic rescan" in green, or in red with the reason when the last rescan failed."""
@@ -652,6 +664,7 @@ class MyShares:
             self.watch_box.set_tooltip_text(error)
 
         self.watch_retry.set_visible(not successful)
+        self._place_watch_state()
 
     def _requests_changed(self, *_args):
         self.refresh_requests()
@@ -659,19 +672,133 @@ class MyShares:
 
     # Files and locks #
 
-    def _build_folder_search(self):
-        """The field that filters the folder tree, on top of it, as in the lists of Social."""
+    def _build_file_search(self):
+        """The field that looks in everything you share, as wide as the box of the folders under it."""
 
-        self.folder_search_entry = Gtk.SearchEntry(
-            placeholder_text=_("Search the folders"), valign=Gtk.Align.CENTER, width_chars=8)
-        self.folder_search_entry.add_css_class("sd-panel-search")
-        self.folder_search_entry.add_css_class("sd-tree-search")
-        self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
-        self.folder_search_entry.set_search_delay(250)  # the filter reads the disk, so not at every key
+        self.search_entry = Gtk.SearchEntry(
+            placeholder_text=_("Search your files"), valign=Gtk.Align.CENTER, width_chars=8)
+        self.search_entry.add_css_class("sd-panel-search")
+        self.search_entry.set_search_delay(250)
+        self.search_entry.connect("search-changed", self.on_search_changed)
+        self.search_entry.connect("stop-search", lambda *_args: self.leave_search())  # Esc
+        self.search_entry.connect("activate", lambda *_args: self.file_view.grab_focus())
         # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.folder_search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
-        Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
-        return self.folder_search_entry
+        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
+        Accelerator("<Primary>f", self.container, self.on_search_accelerator)
+        return self.search_entry
+
+    def _fit_search(self, paned, *_args):
+        """The field ends where the box of the folders ends, also when you make it wider."""
+        set_size_request_unscaled(self.search_entry, paned.get_position(), -1)
+
+    def on_search_accelerator(self, *_args):
+
+        self._set_pane_alone(False)
+        self.search_entry.grab_focus()
+        return True
+
+    def on_search_changed(self, *_args):
+
+        query = self.search_entry.get_text().strip()
+
+        if query == self.search_query:
+            return
+
+        if not query:
+            self.leave_search()
+            return
+
+        self.search_query = query
+        self._leave_preview()
+        self.locked_only = False
+
+        if self.health_view is not None:
+            self.set_health_view(None, refresh=False)
+
+        self._set_pane_alone(False)
+        self._mark_view()
+        self._mark_folder()
+        self.refresh_files()
+
+    def leave_search(self, refresh=True):
+        """Back to the folder you were in, with the field empty, as in File Explorer."""
+
+        is_searching = bool(self.search_query)
+        self.search_query = ""
+
+        if self.search_entry.get_text():
+            self.search_entry.set_text("")
+
+        if not is_searching:
+            return
+
+        self._mark_folder()
+
+        if refresh:
+            self.file_selection.unselect_all()
+            self.refresh_files()
+
+    def _get_search_index(self):
+        """Everything shared, from the last scan, with its folders: [(path, name, where it is, is a folder)], the name
+        and the place without case or accents."""
+
+        if self._search_index is not None:
+            return self._search_index
+
+        folders = {}  # {folder: its path from the shared folder, folded}
+        self._search_index = []
+
+        def add_folder(folder_path):
+
+            if folder_path in folders:
+                return folders[folder_path]
+
+            name = _fold(os.path.basename(folder_path.rstrip(os.sep)) or folder_path)
+            place = "" if folder_path in self.root_paths else add_folder(os.path.dirname(folder_path))
+            folders[folder_path] = f"{place}/{name}"
+            self._search_index.append((folder_path, name, place, True))
+            return folders[folder_path]
+
+        for destination in ("public_files", "buddy_files", "trusted_files"):
+            for path in core.shares.share_dbs.get(destination) or ():
+                if self._get_root_path(path) is not None:
+                    folder_path, name = os.path.split(path)
+                    self._search_index.append((path, _fold(name), add_folder(folder_path), False))
+
+        return self._search_index
+
+    def _get_search_rows(self, database):
+        """What has every word you wrote in its name or in the folders above it, and at least one in its name: "pulp
+        disco" finds the song inside the folder of Pulp. Folders first."""
+
+        words = _fold(self.search_query).split()
+        found = [(path, name, is_folder) for path, name, place, is_folder in self._get_search_index()
+                 if any(word in name for word in words) and all(word in name or word in place for word in words)]
+        found.sort(key=lambda item: (not item[2], not is_song(item[1]), natural_sort_key(item[1])))
+        self.num_search_results = len(found)
+        rows = []
+
+        for path, _name, is_folder in found[:MAX_SEARCH_RESULTS]:
+            try:
+                size = None if is_folder else os.path.getsize(encode_path(path, prefix=False))
+            except OSError:
+                continue  # gone since the last scan
+
+            mode, who = self._describe_who(path, database)
+            rows.append({
+                "path": path,
+                "name": os.path.basename(path.rstrip(os.sep)) or path,
+                "is_folder": is_folder,
+                "size": size,
+                "mode": mode,
+                "who": who,
+                "locked_look": mode != PathMode.PUBLIC,
+                "origin": "—",
+                "note": database.get_public_note(path) if database is not None else None,
+                "where": self._where(path)
+            })
+
+        return rows
 
     def _build_tree_header(self, box):
         """The title of the folder tree and "+ Add", as "+ New room" in the list of rooms."""
@@ -693,9 +820,12 @@ class MyShares:
         sdlayout.add_header_line(box, header)
 
     def _place_watch_state(self):
-        """"● Automatic rescan" is under the folder tree. With the tree hidden, in the header of the folder's box."""
+        """"● Automatic rescan" is under the folder tree. With no room for the tree, it's in
+        the header of the folder's box, only while it rescans or if that failed: the path needs the room."""
 
         parent = self.tree_footer if self.tree_button.get_active() else self.files_header
+        self.watch_box.set_visible(parent is self.tree_footer or self.watch_spinner.get_visible()
+                                   or self.watch_retry.get_visible())
 
         if self.watch_box.get_parent() is parent:
             return
@@ -703,7 +833,10 @@ class MyShares:
         if self.watch_box.get_parent() is not None:
             self.watch_box.get_parent().remove(self.watch_box)
 
-        parent.append(self.watch_box)
+        if parent is self.files_header:
+            parent.insert_child_after(self.watch_box, self.path_holder)
+        else:
+            parent.append(self.watch_box)
 
     def _build_files_view(self):
 
@@ -721,7 +854,7 @@ class MyShares:
         factory.connect("setup", self._setup_folder_row)
         factory.connect("bind", self._bind_folder_row)
 
-        folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
+        folder_list = self.folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
         # Type to jump to a folder, as in File Explorer
         sdlayout.add_type_ahead(
             folder_list, lambda: len(self.folder_paths),
@@ -739,12 +872,10 @@ class MyShares:
                       "can see it.")
         self.locks_help_text = help_text
 
-        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
-                           visible=config.sections["souldigger"].get("myshares_show_tree", True))
+        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
         self._build_tree_header(left_box)
-        left_box.append(self._build_folder_search())
         left_box.append(self._build_locked_line())
         left_box.append(folder_scroll)
 
@@ -758,6 +889,8 @@ class MyShares:
         paned.set_shrink_start_child(False)
         # In a narrower window the files get narrower, not the tree: its title and field were cut
         paned.set_resize_start_child(False)
+        paned.connect("notify::position", self._fit_search)
+        self._fit_search(paned)
 
         # Contents of the selected folder
         self.file_store = Gtk.StringList()
@@ -782,6 +915,7 @@ class MyShares:
         for title, key, expand in (
             (_("Name"), "name", True),
             (_("Size"), "size", False),
+            (_("Folder"), "where", False),
             (_("Origin"), "origin", False),
             (_("Who can download it"), "who", True),
             ("", "chevron", False)
@@ -883,15 +1017,16 @@ class MyShares:
         right_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         add_css_class(right_box, "sd-card")
 
-        # Which folder it is and what's in it, on the line of the other boxes' headers
-        header, self.files_title = sdlayout.card_header(right_box)
-        sdlayout.add_header_reference(header)
-        self.files_title.set_hexpand(False)
-        sdlayout.full_text_when_cut(self.files_title)
-        self.files_facts = _label(css_classes=("sd-t2",))
-        self.files_facts.set_hexpand(True)
-        header.append(self.files_facts)
-        self.files_header = header
+        # The path of the folder is the title of its box, with what's in it, on the line of the other boxes' headers
+        self.files_header = Gtk.Box(spacing=8, margin_start=12, margin_end=16)  # the text of the path, 16 px in
+        self.files_header.add_css_class("sd-card-header")
+        self.files_header.add_css_class("sd-path-header")
+        self.files_header.append(self.tree_button)
+        self.files_header.append(self.path_holder)
+        self.files_header.append(self.details_button)
+        right_box.append(self.files_header)
+        sdlayout.add_header_line(right_box, self.files_header)
+        sdlayout.add_header_reference(self.files_header)
 
         right_box.append(self.health_banner)
         right_box.append(self.preview_bar)
@@ -901,6 +1036,16 @@ class MyShares:
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-folder-symbolic", _("This folder is empty"),
             _("Put music in it and it will be shared on its own: rescanning is automatic.")), "empty")
+        add_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
+        add_button.add_css_class("suggested-action")
+        add_button.connect("clicked", self.on_add_folder)
+        self.file_list_stack.add_named(self._create_empty_state(
+            "sd-shared-folder-symbolic", _("You don't share anything yet"),
+            _("Share your music folders. You choose what's open to everyone and what's locked."), button=add_button),
+            "nothing-shared")
+        self.file_list_stack.add_named(self._create_empty_state(
+            "sd-search-symbolic", _("No results"),
+            _("None of your files or folders has that in its name.")), "not-found")
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-folder-symbolic", _("We can't open this folder"),
             _("It may have been moved or deleted, or its drive may not be connected.")), "unreadable")
@@ -949,65 +1094,42 @@ class MyShares:
         self.locked_button.connect("clicked", self.show_locked)
         return self.locked_button
 
-    def _build_path_bar(self):
-        """As File Explorer: back, up to the folder above, and the path, where each part opens that folder. At each end,
-        the button that shows or hides the pane of that side."""
-
-        self.path_bar = Gtk.Box(spacing=8, hexpand=True)
-        self.path_bar.add_css_class("sd-address-bar")  # a surface as wide as the boxes under it
+    def _build_path_title(self):
+        """The path of the folder, as the title of its box: each part opens that folder, and the last one, which is
+        where you are, looks as the title of any box. The lists that aren't of one folder have a title in its place.
+        With no room for the tree or for the pane, the buttons that open them are at its ends."""
 
         self.tree_button = Gtk.ToggleButton(
-            icon_name="sd-panel-left-symbolic", tooltip_text=_("Show the folder tree"),
-            active=config.sections["souldigger"].get("myshares_show_tree", True))
+            icon_name="sd-panel-left-symbolic", tooltip_text=_("Show the folder tree"), active=True, visible=False)
         self.tree_button.connect("toggled", self.on_tree_toggled)
-        self.path_bar.append(self.tree_button)
-        self.path_bar.append(self._create_bar_divider())
 
-        nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
-        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
-                                      sensitive=False)
-        add_css_class(self.back_button, "sd-back-arrow")  # the arrow narrows while pressed
-        self.back_button.connect("clicked", self.on_back)
-        self.up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
-                                    tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
-        self.up_button.connect("clicked", self.on_up)
-        nav_box.append(self.back_button)
-        nav_box.append(self.up_button)
-        self.path_bar.append(nav_box)
-        self.path_bar.append(self._create_bar_divider())
+        self.crumb_box = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER)
+        add_css_class(self.crumb_box, "sd-path-title")
+        self.files_title = _label(css_classes=("sd-box-title",))
+        self.files_title.set_margin_start(4)  # where the text of the path starts
+        self.files_facts = _label(css_classes=("sd-t2",), ellipsize=False)
+        path_row = Gtk.Box(spacing=8, hexpand=True)
 
-        self.crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
-        add_css_class(self.crumb_box, "sd-path-bar")
-        self.crumb_holder = sdlayout.shrinkable(self.crumb_box)
-        self.crumb_holder.get_hadjustment().connect(
+        for widget in (self.crumb_box, self.files_title, self.files_facts):
+            path_row.append(widget)
+
+        self.path_holder = sdlayout.shrinkable(path_row)
+        self.path_holder.get_hadjustment().connect(
             "notify::page-size", lambda *_args: GLib.idle_add(self._fit_crumbs))
-        self.path_bar.append(self.crumb_holder)
 
-        # The details pane, as the same button in File Explorer; it mirrors the tree's button
+        # As the details button of File Explorer; it mirrors the tree's button
         details_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
         details_content.append(Gtk.Image(icon_name="sd-panel-right-symbolic"))
         self.details_count_label = Gtk.Label(visible=False)
         details_content.append(self.details_count_label)
-        self.details_button = Gtk.ToggleButton(
-            child=details_content, active=config.sections["souldigger"].get("myshares_show_details", True),
-            tooltip_text=_("Show the details pane"))
+        self.details_button = Gtk.Button(child=details_content, tooltip_text=_("Show the details pane"), visible=False)
         sdkeyboard.set_name(self.details_button, _("Show the details pane"))
-        self.details_button.connect("toggled", self.on_details_toggled)
-        self.path_bar.append(self.details_button)
+        self.details_button.connect("clicked", lambda *_args: self.show_access(self.pane_view))
 
-        for button in (self.back_button, self.up_button, self.tree_button, self.details_button):
+        for button in (self.tree_button, self.details_button):
             button.add_css_class("flat")
             button.add_css_class("sd-icon-button")
             button.set_valign(Gtk.Align.CENTER)
-
-        return self.path_bar
-
-    @staticmethod
-    def _create_bar_divider():
-
-        divider = Gtk.Box(valign=Gtk.Align.CENTER)
-        divider.add_css_class("sd-address-divider")
-        return divider
 
     def _setup_folder_row(self, _factory, list_item):
 
@@ -1051,25 +1173,7 @@ class MyShares:
         name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
         box.set_tooltip_text(folder_path)
 
-        # While filtering, the matching text is highlighted, and the folders above it are grey
-        query = self.folder_search_entry.get_text().strip()
-        match = self.folder_matches.get(folder_path)
-
-        if match == "match" and query:
-            folded_name, positions = fold(name)
-            folded_query = fold(query)[0]
-            first = folded_name.find(folded_query)
-            start = positions[first]
-            end = positions[first + len(folded_query) - 1] + 1
-            label.set_markup(GLib.markup_escape_text(name[:start]) + "<b>" + GLib.markup_escape_text(name[start:end])
-                             + "</b>" + GLib.markup_escape_text(name[end:]))
-        else:
-            label.set_text(name)
-
-        if match == "parent":
-            label.add_css_class("dim-label")
-        else:
-            label.remove_css_class("dim-label")
+        label.set_text(name)
         lock_icon.set_visible(mode != PathMode.PUBLIC)
         lock_icon.set_from_icon_name(
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
@@ -1179,6 +1283,12 @@ class MyShares:
         elif key == "size":
             label.set_text("—" if row["size"] is None else human_size(row["size"]))
 
+        elif key == "where":
+            # The folder it's in, with the whole path under the pointer
+            label.set_text(os.path.basename(os.path.dirname(row["path"].rstrip(os.sep))) if row.get("where") else "")
+            label.add_css_class("sd-t2")
+            box.set_tooltip_text(row.get("where") or None)
+
         elif key == "origin":
             label.set_text(row["origin"])
 
@@ -1214,19 +1324,13 @@ class MyShares:
         self.folder_paths = []
         self.root_paths = []
         self.folder_expanders = {}
-        self.folder_matches = {}
-        query = fold(self.folder_search_entry.get_text().strip())[0]
-
-        if not query:
-            self._subfolder_cache.clear()
-            self._match_cache.clear()
 
         for shares in core.shares.get_shared_folders():
             for _virtual_name, root_path, *_unused in shares:
                 self.root_paths.append(root_path)
-                self._add_folder_rows(root_path, 0, database, query)
+                self._add_folder_rows(root_path, 0, database)
 
-        shown_folders = (self.folder_paths, self.folder_expanders, self.folder_matches)
+        shown_folders = (self.folder_paths, self.folder_expanders)
 
         if shown_folders != self._shown_folders:
             self._shown_folders = shown_folders
@@ -1234,11 +1338,12 @@ class MyShares:
                 0, self.folder_store.get_n_items(), [path for _depth, path, _l in self.folder_paths])
 
         self.files_stack.set_visible_child_name("files" if self.root_paths else "empty")
-        self.path_bar.set_visible(bool(self.root_paths))  # nowhere to go without folders
+        self.search_entry.set_visible(bool(self.root_paths))  # nothing to look in without folders
         self._mark_view()
 
-        if self.locked_only:
-            # With everything that has a lock nothing in the tree is marked; the folder comes back when you go back
+        if self.locked_only or self.search_query:
+            # With everything that has a lock, or the results of a search, nothing in the tree is marked; the folder
+            # comes back when you go back
             self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
 
             if self.current_folder is None and self.folder_paths:
@@ -1251,11 +1356,11 @@ class MyShares:
                 break
         else:
             if selected_path is not None and self._get_root_path(selected_path) is not None:
-                # Deeper than what the tree shows, or inside one you closed or filtered out: it stays open, and nothing
-                # in the tree is marked
+                # Deeper than what the tree shows, or inside one you closed: it stays open, and nothing in the tree is
+                # marked
                 self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
 
-            elif self.folder_paths and not query:
+            elif self.folder_paths:
                 self.folder_selection.set_selected(0)
                 self.current_folder = self.folder_paths[0][1]
 
@@ -1263,51 +1368,24 @@ class MyShares:
         """Only what you opened yourself. Opening or closing a folder doesn't depend on which one is selected."""
         return folder_path in self.expanded_paths
 
-    def _get_subfolders(self, folder_path, depth):
-        """The subfolders of a folder (6 levels at most). While you filter, they're read from the disk once."""
+    @staticmethod
+    def _get_subfolders(folder_path, depth):
+        """The subfolders of a folder (6 levels at most)."""
 
         if depth >= 6:
             return []
 
-        subfolders = self._subfolder_cache.get(folder_path)
-
-        if subfolders is not None:
-            return subfolders
-
         try:
             with os.scandir(encode_path(folder_path, prefix=False)) as entries:
-                subfolders = sorted(
+                return sorted(
                     (entry.name.decode("utf-8", "replace") for entry in entries
                      if entry.is_dir() and not entry.name.startswith(b".")), key=natural_sort_key
                 )
 
         except OSError:
-            subfolders = []
+            return []
 
-        self._subfolder_cache[folder_path] = subfolders
-        return subfolders
-
-    def _has_match(self, folder_path, depth, query):
-        """Whether the folder or any folder inside it has the text of the filter in its name."""
-
-        key = (folder_path, query)
-        found = self._match_cache.get(key)
-
-        if found is None:
-            found = (query in fold(os.path.basename(folder_path.rstrip(os.sep)))[0]
-                     or any(self._has_match(os.path.join(folder_path, name), depth + 1, query)
-                            for name in self._get_subfolders(folder_path, depth)))
-            self._match_cache[key] = found
-
-        return found
-
-    def _add_folder_rows(self, folder_path, depth, database, query=""):
-        """With a filter, a folder that matches shows with the folders above it (in grey), and opens and closes as
-        usual, whether its subfolders match or not, as in File Explorer. A folder that neither matches nor contains a
-        match is hidden."""
-
-        if query and not self._has_match(folder_path, depth, query):
-            return
+    def _add_folder_rows(self, folder_path, depth, database):
 
         mode = PathMode.PUBLIC
 
@@ -1315,61 +1393,23 @@ class MyShares:
             mode = database.get_effective_rule(folder_path)[1]
 
         subfolders = self._get_subfolders(folder_path, depth)
-        matches = bool(query) and query in fold(os.path.basename(folder_path.rstrip(os.sep)))[0]
-
-        if query and not matches:
-            # Only on the way to a match: open, unless you closed it
-            expanded = folder_path not in self.filter_collapsed
-            self.folder_matches[folder_path] = "parent"
-        else:
-            expanded = self._is_expanded(folder_path)
-            self.folder_matches[folder_path] = "match" if matches else None
-
+        expanded = self._is_expanded(folder_path)
         self.folder_paths.append((depth, folder_path, mode))
         self.folder_expanders[folder_path] = (bool(subfolders), expanded)
 
         if not expanded:
             return
 
-        # Inside a folder that matches, everything shows, as without a filter
-        inner_query = "" if matches else query
-
         for name in subfolders:
-            self._add_folder_rows(os.path.join(folder_path, name), depth + 1, database, inner_query)
-
-    def on_folder_search_changed(self, *_args):
-        self.filter_collapsed.clear()
-        self.refresh_folders()
-
-    def on_folder_search_accelerator(self, *_args):
-
-        if self.stack.get_visible_child_name() != "files":
-            return False
-
-        # The field filters the tree: show it again
-        self.show_files_view()
-        self.tree_button.set_active(True)
-        self.folder_search_entry.grab_focus()
-        return True
+            self._add_folder_rows(os.path.join(folder_path, name), depth + 1, database)
 
     def on_expander_clicked(self, gesture, _num_p, _pos_x, _pos_y):
 
         folder_path = gesture.get_widget().sd_folder_path
         _has_children, expanded = self.folder_expanders.get(folder_path, (False, False))
 
-        if self.folder_matches.get(folder_path) == "parent":
-            # A grey folder on the way to a match closes and opens only while you filter
-            if expanded:
-                self.filter_collapsed.add(folder_path)
-            else:
-                self.filter_collapsed.discard(folder_path)
-
-            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-            self.refresh_folders()
-            return
-
         # Closing a folder with the one you're in inside goes to it, as in File Explorer
-        goes_to_folder = expanded and not self.locked_only and (self.current_folder or "").startswith(
+        goes_to_folder = expanded and not self.locked_only and not self.search_query and (self.current_folder or "").startswith(
             folder_path.rstrip(os.sep) + os.sep)
 
         if expanded:
@@ -1494,6 +1534,9 @@ class MyShares:
         if not row["is_folder"] and sdspectrogram.can_show(row["path"]):
             # With the FLAC Detective add-on
             section.append_item(self._menu_item(_("View spectrogram"), "app.sd-spectrogram", row["path"]))
+
+        if self._is_in_list() and len(selected_paths) == 1:
+            section.append_item(self._menu_item(_("Show it in its folder"), "myshares.go-to-path", row["path"]))
 
         section.append_item(self._menu_item(
             _("Open in File Manager") if row["is_folder"] else _("Open folder"), "myshares.open-folder",
@@ -1666,6 +1709,10 @@ class MyShares:
 
         self.current_folder = folder_path
 
+        if self.search_query:
+            self.leave_search()
+            return
+
         if self.locked_only:
             self.set_locked_only(False)
             return
@@ -1677,7 +1724,9 @@ class MyShares:
         self.refresh_files()
 
     def open_folder(self, folder_path):
-        """Opens a folder from the list, the path or the buttons, and keeps the tree on it."""
+        """Opens a folder from the list or the path, and keeps the tree on it."""
+
+        self.leave_search(refresh=False)
 
         if self.locked_only:
             self.set_locked_only(False)
@@ -1706,7 +1755,13 @@ class MyShares:
 
         for index, (_depth, path, _mode) in enumerate(self.folder_paths):
             if path == folder_path:
+                was_marked = self.folder_selection.get_selected() == index and self.current_folder == path
                 self.folder_selection.set_selected(index)
+                self.folder_list.scroll_to(index, Gtk.ListScrollFlags.NONE, None)  # it may be further down
+
+                if was_marked:
+                    self.refresh_files()  # it was already marked, but a list was on screen in its place
+
                 return
 
         if self.current_folder and folder_path != self.current_folder and not self._going_back:
@@ -1730,11 +1785,8 @@ class MyShares:
 
                 break
         else:
-            # No folder to go back to: Alt+Left goes on to the program-wide back
-            self._update_nav_buttons()
-            return False
+            return False  # no folder to go back to: Alt+Left goes on to the program-wide back
 
-        self._update_nav_buttons()
         return True
 
     def on_back_accelerator(self, *_args):
@@ -1777,19 +1829,8 @@ class MyShares:
 
     def on_tree_toggled(self, button):
 
-        is_visible = button.get_active()
-
-        if not self._compact_changing:
-            config.sections["souldigger"]["myshares_show_tree"] = is_visible
-
-        self.tree_card.set_visible(is_visible)
+        self.tree_card.set_visible(button.get_active())
         self._place_watch_state()
-
-    def _update_nav_buttons(self):
-
-        root_path = self._get_root_path(self.current_folder)
-        self.back_button.set_sensitive(bool(self.back_history))
-        self.up_button.set_sensitive(bool(self.current_folder and root_path and self.current_folder != root_path))
 
     def _clear_crumbs(self):
 
@@ -1800,7 +1841,8 @@ class MyShares:
         """The whole path while it fits. When it doesn't, the first folders go into a "…" with their menu, as in a
         Windows BreadcrumbBar: the end, which is where you are, always shows."""
 
-        width = self.crumb_holder.get_width()
+        # The path has what's left by the facts beside it
+        width = self.path_holder.get_width() - self.files_facts.measure(Gtk.Orientation.HORIZONTAL, -1)[1] - 8
 
         if len(self.crumbs) < 2 or width <= 0:
             return False
@@ -1874,6 +1916,7 @@ class MyShares:
 
             if index == len(paths) - 1:
                 button.add_css_class("sd-crumb-current")
+                button.get_child().add_css_class("sd-box-title")
 
             if index == 0:
                 # The menu of the shared folder (and the others, to go to them) is on its name, also with the tree
@@ -1884,11 +1927,9 @@ class MyShares:
             self.crumb_box.append(button)
             self.crumbs.append((path, separator, button))
 
-        self._fit_crumbs()
-
     def on_crumb_clicked(self, button, path):
 
-        if path == self.current_folder and path in self.root_paths and not self.locked_only:
+        if path == self.current_folder and path in self.root_paths:
             self._show_root_menu(button)
             return
 
@@ -2010,10 +2051,8 @@ class MyShares:
         else:
             self._populate_crumbs(None)
 
-        self._update_nav_buttons()
-
         # A folder open to everyone with locked things inside says how many, as the details pane does
-        if database is not None and self.current_folder and not self.locked_only and self.health_view is None:
+        if database is not None and self.current_folder and not self._is_in_list():
             locked_keys = [database.normalize_path(row["path"]) for row in locked_rows]
 
             for row in self.file_rows:
@@ -2022,23 +2061,25 @@ class MyShares:
                     row["locked_inside"] = sum(1 for key in locked_keys
                                                if key != folder_key and database.is_inside(key, folder_key))
 
-        if self.locked_only:
+        if self.search_query:
+            self.file_rows = self._get_search_rows(database)
+
+        elif self.locked_only:
             self.file_rows = locked_rows
-            self._populate_list_crumb()
 
         elif self.health_view is not None:
             self.file_rows = self._get_health_rows(database)
-            self._populate_list_crumb()
-
-        # "Origin" only means something for what you downloaded with Digsikah; when nothing in the folder has one, the
-        # column is hidden
-        self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
         shown_files = (self.file_rows, self.preview_as)
 
         if shown_files != self._shown_files:
             self._shown_files = shown_files
             self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
+
+        # The lists of things from everywhere say in which folder each one is. "Origin" only means something for what you
+        # downloaded with Digsikah; when nothing in the folder has one, the column is hidden. After the list has its new rows: showing a column draws the ones it holds at that moment
+        self.file_columns["where"].set_visible(any(row.get("where") for row in self.file_rows))
+        self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
         for index, row in enumerate(self.file_rows):
             if row["path"] in selected_paths:
@@ -2049,6 +2090,11 @@ class MyShares:
 
         if self.file_rows or not self.current_folder:
             self.file_list_stack.set_visible_child_name("files")
+        elif self.search_query:
+            self.file_list_stack.set_visible_child_name("not-found")
+        elif not self._get_search_index() and can_read_folder and self.current_folder in self.root_paths:
+            # Only the folder of the downloads, with nothing in it yet: what's missing is your music
+            self.file_list_stack.set_visible_child_name("nothing-shared")
         elif not can_read_folder and self.health_view is None:
             self.file_list_stack.set_visible_child_name("unreadable")
         else:
@@ -2057,23 +2103,28 @@ class MyShares:
         self._update_files_header()
         self._update_action_bar()
 
+    def _is_in_list(self):
+        """A list of things from everywhere is on screen, in place of a folder."""
+        return bool(self.search_query) or self.locked_only or self.health_view is not None
+
     def _set_num_locked(self, num_locked):
         """How many things have a lock of their own: the rows of their list. With the last one gone, the list goes too
-        and you're back in the folder."""
+        and you're back in the folder. The number beside its name is of files, the same as in the status bar."""
 
+        num_files = self._get_num_locked_files()
         self.num_locked = num_locked
-        self.locked_count_label.set_text(humanize(num_locked))
+        self.locked_count_label.set_text(humanize(num_files) if num_files else "")
 
         if self.locked_only and not num_locked:
             self.locked_only = False
-            self._is_marking_folder = True
-
-            try:
-                self._mark_folder()
-            finally:
-                self._is_marking_folder = False
+            self._mark_folder()
 
         self._mark_view()
+
+    @staticmethod
+    def _get_num_locked_files():
+        """The files under every lock: the number next to the lock in the status bar."""
+        return len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
 
     def _update_files_header(self):
         """"Disco 2001   11 files · 27.6 MB": which folder it is, and what's in it."""
@@ -2082,13 +2133,19 @@ class MyShares:
         num_files = len(self.file_rows) - num_folders
         facts = []
 
-        if self.locked_only:
+        if self.search_query:
+            title = _("Results for “%s”") % self.search_query
+
+            if self.num_search_results > len(self.file_rows):
+                facts.append(_("The first %(num)s of %(total)s") % {
+                    "num": humanize(len(self.file_rows)), "total": humanize(self.num_search_results)})
+                num_folders = num_files = 0
+
+        elif self.locked_only:
             title = _("With a lock")
-            # The files under those locks are the number next to the lock in the status bar
-            num_locked_files = len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
             facts.append(ngettext("%(num)s item", "%(num)s items", len(self.file_rows))
                          % {"num": humanize(len(self.file_rows))})
-            num_folders, num_files = 0, num_locked_files
+            num_folders, num_files = 0, self._get_num_locked_files()
 
         elif self.health_view is not None:
             title = self.HEALTH_TITLES[self.health_view]()
@@ -2105,11 +2162,14 @@ class MyShares:
 
         size = sum(row["size"] or 0 for row in self.file_rows)
 
-        if size and not self.locked_only:
+        if size and not self.locked_only and not self.search_query:
             facts.append(human_size(size))
 
         self.files_title.set_text(title)
+        self.files_title.set_visible(self._is_in_list())
+        self.crumb_box.set_visible(not self._is_in_list())
         self.files_facts.set_text(" · ".join(facts))
+        self._fit_crumbs()
 
     def _get_locked_rows(self, database):
         """Everything with its own lock (or hidden) under the folders you share, in one list."""
@@ -2159,15 +2219,6 @@ class MyShares:
 
         rows.sort(key=lambda row: natural_sort_key(row["path"]))
         return rows
-
-    def _populate_list_crumb(self):
-        """The lists of everything with a lock and of the health of the collection aren't of one folder."""
-
-        self._clear_crumbs()
-        label = _label(_("All your folders"))
-        label.add_css_class("sd-crumb-current")
-        label.set_margin_start(4)  # where the name of a folder starts
-        self.crumb_box.append(label)
 
     # The health of your collection #
 
@@ -2291,15 +2342,13 @@ class MyShares:
             if kind is not None and self.locked_only:
                 self.locked_only = False
                 self._mark_view()
-                # Marking the folder isn't choosing it, which closes these lists
-                self._is_marking_folder = True
                 self._mark_folder()
         finally:
             self._updating_health_buttons = False
-            self._is_marking_folder = False
 
         if kind is not None:
             self._leave_preview()
+            self.leave_search(refresh=False)
 
         if refresh:
             self.file_selection.unselect_all()
@@ -2962,6 +3011,7 @@ class MyShares:
         self.details_icon = Gtk.Image(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER)
         self.details_title = _label(css_classes=("sd-box-title",))
         self.details_title.set_valign(Gtk.Align.CENTER)
+        self.details_title.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # cut before the extension: "…" next to its dot
         self.details_count = _label(css_classes=("sd-t2",), ellipsize=False)
         self.details_count.set_valign(Gtk.Align.CENTER)
         self.details_count.set_hexpand(True)
@@ -3004,8 +3054,7 @@ class MyShares:
         self.locks_tip = TeachingTip("locks", card, _("How do locks work?"), self.locks_help_text,
                                      position=Gtk.PositionType.LEFT, get_area=self._get_details_lock_area)
 
-        self.details_pane = Gtk.Stack(vexpand=True, hhomogeneous=False,
-                                      visible=config.sections["souldigger"].get("myshares_show_details", True))
+        self.details_pane = Gtk.Stack(vexpand=True, hhomogeneous=False)
         self.details_pane.set_size_request(DETAILS_PANE_WIDTH, -1)
         self.details_pane.add_named(card, "details")
         self._build_request_card()
@@ -3051,30 +3100,8 @@ class MyShares:
         return section
 
     def _is_details_shown(self):
-        # Its holder is what hides in a narrow window
-        return hasattr(self, "details_holder") and self.details_pane.get_visible() and self.details_holder.get_visible()
-
-    _changing_pane = False
-
-    def on_details_toggled(self, button):
-
-        if self._changing_pane:
-            return
-
-        if self.details_holder.sd_hidden_by_width:
-            # No room beside the folder: the pane takes its place
-            self.show_access(self.pane_view)
-            return
-
-        is_visible = button.get_active()
-        config.sections["souldigger"]["myshares_show_details"] = is_visible
-        button.set_tooltip_text(_("Hide the details pane") if is_visible else _("Show the details pane"))
-        self.details_pane.set_visible(is_visible)
-        self._update_pane_count()
-        self._update_action_bar()
-
-        if is_visible:
-            self.container.add_tick_callback(self._make_room_for_pane, {"frames": 0})
+        # Its holder hides in a narrow window
+        return hasattr(self, "details_holder") and self.details_holder.get_visible()
 
     def refresh_details(self):
 
@@ -3455,7 +3482,7 @@ class MyShares:
         if facts:
             section.append(_label(facts, css_classes=("sd-t2",), wrap=True))
 
-        if len(paths) == 1 and (self.locked_only or self.health_view is not None):
+        if len(paths) == 1 and self._is_in_list():
             # The lists of things from everywhere don't say where each one is; a folder has it in the path above
             where = self._where(paths[0])
 
@@ -3655,11 +3682,10 @@ class MyShares:
             if button is not None:
                 button.set_tooltip_text(label.get_label() if is_compact else None)
 
-        # As File Explorer in a narrow window: the tree hides by itself (the button shows it again), and
-        # comes back as you left it when there's room
-        self._compact_changing = True
-        self.tree_button.set_active(not is_compact and config.sections["souldigger"].get("myshares_show_tree", True))
-        self._compact_changing = False
+        # As File Explorer in a narrow window: the tree hides by itself, a button shows it, and it comes back when
+        # there's room
+        self.tree_button.set_visible(is_compact)
+        self.tree_button.set_active(not is_compact)
 
     @staticmethod
     def _avatar(username, large=False, valign=Gtk.Align.CENTER):
