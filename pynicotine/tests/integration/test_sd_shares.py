@@ -79,7 +79,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["origin-column"], [True, [1]])
 
     def test_search(self):
-        """A search finds what has all the words in its name or in the folders above it, and at least one in its name."""
+        """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
 
         self.assertEqual(self.results["found"], [["Björk"], ["01 - Jóga.mp3"], ["Homogenic"], []])
         self.assertEqual(self.results["not-found"], "not-found")

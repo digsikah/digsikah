@@ -1409,8 +1409,8 @@ class MyShares:
         _has_children, expanded = self.folder_expanders.get(folder_path, (False, False))
 
         # Closing a folder with the one you're in inside goes to it, as in File Explorer
-        goes_to_folder = expanded and not self.locked_only and not self.search_query and (self.current_folder or "").startswith(
-            folder_path.rstrip(os.sep) + os.sep)
+        goes_to_folder = (expanded and not self.locked_only and not self.search_query
+                          and (self.current_folder or "").startswith(folder_path.rstrip(os.sep) + os.sep))
 
         if expanded:
             self.expanded_paths.discard(folder_path)
@@ -2076,8 +2076,9 @@ class MyShares:
             self._shown_files = shown_files
             self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
 
-        # The lists of things from everywhere say in which folder each one is. "Origin" only means something for what you
-        # downloaded with Digsikah; when nothing in the folder has one, the column is hidden. After the list has its new rows: showing a column draws the ones it holds at that moment
+        # The lists of things from everywhere say in which folder each one is. "Origin" only means something for what
+        # you downloaded with Digsikah; when nothing in the folder has one, the column is hidden. After the list has
+        # its new rows: showing a column draws the ones it holds at that moment
         self.file_columns["where"].set_visible(any(row.get("where") for row in self.file_rows))
         self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 

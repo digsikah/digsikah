@@ -69,8 +69,8 @@ class SpaceScaleTest(TestCase):
                                     "the same job gets the same space everywhere")
 
     def test_lists_of_one_line_have_rows_of_36_px(self):
-        """The rows of every one-line list are 36 px, Windows 11's standard density, and those of the folder trees 28 px,
-        as its TreeView; the tables of files keep their 24 px."""
+        """The rows of every one-line list are 36 px, Windows 11's standard density, and those of the folder trees
+        28 px, as its TreeView; the tables of files keep their 24 px."""
 
         with open(CSS_PATH, encoding="utf-8") as file_handle:
             css = re.sub(r"/\*.*?\*/", "", file_handle.read(), flags=re.S)
