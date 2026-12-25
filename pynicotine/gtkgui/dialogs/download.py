@@ -53,7 +53,8 @@ class DownloadFolderButton:
         add_css_class(arrow, "sd-field-arrow")
         content.append(arrow)
 
-        self.widget = Gtk.MenuButton(child=content)
+        # As wide as the path, not as the dialog
+        self.widget = Gtk.MenuButton(child=content, halign=Gtk.Align.START)
         add_css_class(self.widget, "sd-field-button")
 
         self.menu = PopupMenu(application)

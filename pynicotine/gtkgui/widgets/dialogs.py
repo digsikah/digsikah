@@ -774,6 +774,8 @@ class OptionDialog(MessageDialog):
 
 class EntryDialog(OptionDialog):
 
+    ENTRY_WIDTH = 360  # form_field
+
     def __init__(self, *args, default="", use_second_entry=False, entry_editable=True, second_entry_editable=True,
                  second_default="", action_button_label=_("_OK"), droplist=None, second_droplist=None,
                  visibility=True, second_visibility=True, max_length=0, second_max_length=0,
@@ -811,7 +813,6 @@ class EntryDialog(OptionDialog):
             entry = combobox.entry
             entry.set_activates_default(True)
             entry.set_max_length(max_length)
-            entry.set_width_chars(45)
             entry.set_visibility(visibility)
 
         if self.entry_combobox is None:
@@ -824,7 +825,7 @@ class EntryDialog(OptionDialog):
 
         if GTK_API_VERSION >= 4 and not visibility:
             entry = child = mnemonic_widget = Gtk.PasswordEntry(
-                activates_default=True, show_peek_icon=True, width_chars=50, visible=True
+                activates_default=True, show_peek_icon=True, visible=True
             )
             text_widget = next(iter(entry))
             text_widget.set_truncate_multiline(True)
@@ -833,7 +834,7 @@ class EntryDialog(OptionDialog):
         elif multiline:
             box = Gtk.Box(visible=True)
             child = Gtk.Frame(child=box, visible=True)
-            scrolled_window = Gtk.ScrolledWindow(hexpand=True, height_request=100, width_request=450, visible=True)
+            scrolled_window = Gtk.ScrolledWindow(hexpand=True, height_request=100, visible=True)
 
             if GTK_API_VERSION >= 4:
                 box.append(scrolled_window)  # pylint: disable=no-member
@@ -848,7 +849,7 @@ class EntryDialog(OptionDialog):
         else:
             entry = child = mnemonic_widget = Gtk.Entry(
                 activates_default=True, visibility=visibility, show_emoji_icon=show_emoji_icon,
-                truncate_multiline=(not visibility), max_length=max_length, width_chars=50, visible=True)
+                truncate_multiline=(not visibility), max_length=max_length, visible=True)
 
             if show_emoji_icon:
                 entry.props.secondary_icon_name = "sd-emoji-symbolic"
@@ -868,7 +869,9 @@ class EntryDialog(OptionDialog):
                             max_length=0, multiline=False, show_emoji_icon=False, droplist=None):
 
         if self.entry_container is None:
-            self.entry_container = Gtk.Box(hexpand=True, orientation=Gtk.Orientation.VERTICAL, spacing=12, visible=True)
+            # As wide as what goes in them, not as the dialog, which can have a longer message or buttons
+            self.entry_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.START,
+                                           width_request=self.ENTRY_WIDTH, visible=True)
 
             if GTK_API_VERSION >= 4:
                 self.container.prepend(self.entry_container)                    # pylint: disable=no-member

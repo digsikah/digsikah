@@ -812,6 +812,9 @@ check.view:checked, check.view:indeterminate {
     border-color: var(--sd-accent);
     color: var(--sd-onA);
 }
+/* WinUI's mark, a thin line that leaves air around it: GTK's own is thick and nearly fills the box */
+checkbutton check:checked, check.view:checked, popover.menu modelbutton check:checked { -gtk-icon-source: -gtk-icontheme("sd-tick-symbolic"); }
+checkbutton check:indeterminate, check.view:indeterminate { -gtk-icon-source: -gtk-icontheme("sd-tick-mixed-symbolic"); }
 checkbutton check:checked:hover, checkbutton check:indeterminate:hover, checkbutton radio:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 checkbutton check:checked:active, checkbutton check:indeterminate:active, checkbutton radio:checked:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, checkbutton radio:checked:disabled { background-color: var(--sd-accent-off); border-color: transparent; color: var(--sd-onA-off); }

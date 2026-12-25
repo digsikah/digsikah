@@ -2341,7 +2341,7 @@ class MyShares:
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=8, margin_end=8,
                       margin_top=8, margin_bottom=8)
-        box.set_size_request(380, -1)
+        box.set_size_request(360, -1)
         box.append(_label(_("Public note of “%(item)s”") % {"item": os.path.basename(path)},
                           css_classes=("heading",)))
         entry = Gtk.Entry(text=note or "", max_length=80, activates_default=True)

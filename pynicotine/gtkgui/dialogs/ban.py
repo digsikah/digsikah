@@ -12,6 +12,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
 from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
@@ -114,9 +115,10 @@ class BanDialog(Dialog):
         note_title.append(_label(_("only you can see it"), css_classes=("dim-label",)))
         note_field.append(note_title)
         self.note_entry = Gtk.Entry(
-            placeholder_text=_("Why did you ban them? For example: “downloads everything and shares nothing”"),
+            placeholder_text=_("For example: “shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
-        note_field.append(self.note_entry)
+        self.note_entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Note")])
+        note_field.append(form_field(self.note_entry))
         note_field.append(readable_text(_label(
             _("You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."),
             css_classes=("dim-label", "sd-small"), wrap=True)))

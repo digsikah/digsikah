@@ -12,6 +12,7 @@ from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -137,13 +138,13 @@ class ReportErrorDialog(Dialog):
         self.description_view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,
                                              top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
         add_css_class(self.description_view, "sd-report-text")
-        description_scrolled = Gtk.ScrolledWindow(child=self.description_view, min_content_height=64,
+        description_scrolled = Gtk.ScrolledWindow(child=self.description_view, min_content_height=96,
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER)
         add_css_class(description_scrolled, "sd-report-field")
-        box.append(description_scrolled)
+        box.append(form_field(description_scrolled))
         self.description_view.get_buffer().connect("changed", self.update_preview)
 
-        log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=4, margin_bottom=4)
         add_css_class(log_card, "sd-wizard-note")
         log_row = Gtk.Box(spacing=12)
         log_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)

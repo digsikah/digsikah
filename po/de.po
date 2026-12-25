@@ -1194,11 +1194,8 @@ msgid "only you can see it"
 msgstr "nur du siehst es"
 
 #: pynicotine/gtkgui/dialogs/ban.py:114
-msgid ""
-"Why did you ban them? For example: “downloads everything and shares nothing”"
-msgstr ""
-"Warum hast du die Person gesperrt? Zum Beispiel: „lädt alles herunter und "
-"teilt nichts“"
+msgid "For example: “shares nothing”"
+msgstr "Zum Beispiel: „teilt nichts“"
 
 #: pynicotine/gtkgui/dialogs/ban.py:117
 msgid ""

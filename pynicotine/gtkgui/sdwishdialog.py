@@ -75,7 +75,7 @@ class WishDialog(Dialog):
             dialog_title = _("New wish")
             title_label = _("Album or song")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=440)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=300)
 
         self.artist_entry = self._add_entry(box, _("Artist"), artist)
         self.title_entry = self._add_entry(box, title_label, title)
