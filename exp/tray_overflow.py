@@ -41,20 +41,30 @@ def key(*v):
 POPUP, TOPMOST, TOOL, NOACT = 0x80000000, 8, 0x80, 0x08000000
 def on_click():
     p = w.POINT(); u.GetCursorPos(byref(p)); x, y = p.x, p.y - 200
-    if VARIANT == "native":
+    if VARIANT.startswith("native"):
         m = u.CreatePopupMenu()
         for i in range(8): u.AppendMenuW(m, 0, i + 1, "Item of the menu %d" % i)
-        u.SetForegroundWindow(H); u.TrackPopupMenu(m, 0x20, p.x, p.y, 0, H, None); return
+        if "nofg" not in VARIANT: u.SetForegroundWindow(H)
+        u.TrackPopupMenu(m, 0x20, p.x, p.y, 0, H, None); return
     ex = TOPMOST | TOOL | (0 if VARIANT.startswith("active") else NOACT)
     owner = overflow()[0] if "owned" in VARIANT else None
-    m = state["m"] = u.CreateWindowExW(ex, "exp", "menu", POPUP, x, y, 180, 200, owner, None, None, None)
+    m = state["m"] = u.CreateWindowExW(ex, "#32768" if "class" in VARIANT else "exp", "menu", POPUP, x, y, 180, 200, owner, None, None, None)
     if "hiddenfg" in VARIANT: u.SetForegroundWindow(H)
     u.ShowWindow(m, 5 if VARIANT.startswith("active") else 4)
     if VARIANT.startswith("active"): u.SetForegroundWindow(m)
+    if "event" in VARIANT:
+        t = m if "self" in VARIANT else H
+        u.NotifyWinEvent.argtypes = (w.DWORD, w.HWND, w.LONG, w.LONG)
+        u.NotifyWinEvent(4, t, -1, 0); u.NotifyWinEvent(6, m, -4, 0)
+    if "later" in VARIANT:
+        def go(): time.sleep(.3); u.PostMessageW(H, 0x8002, 0, 0)
+        threading.Thread(target=go).start()
     if "capture" in VARIANT: u.SetCapture(m)
 @PROC
 def proc(h, m, wp, lp):
     if m == 0x8001 and (lp & 0xffff) == 0x205: state["clicked"] = True; on_click(); return 0
+    if m == 0x8002: log("later", bool(u.SetForegroundWindow(state["m"]))); return 0
+    if m in (0x100, 0x104): log("KEY", hex(wp))
     return u.DefWindowProcW(h, m, wp, lp)
 wc = WC(proc=proc, name="exp", bg=6); u.RegisterClassW(byref(wc))
 H = u.CreateWindowExW(0, "exp", "exp", 0x80000, 0, 0, 10, 10, None, None, None, None)
@@ -72,6 +82,7 @@ def driver():
     u.mouse_event(8, 0, 0, 0, 0); time.sleep(.05); u.mouse_event(16, 0, 0, 0, 0); time.sleep(1)
     log("clicked", state["clicked"], "overflow", overflow()[1], "foreground", cls(u.GetForegroundWindow())); shot("1")
     for n in range(30): u.SetCursorPos(cx + n * 2, cy - n * 5); time.sleep(.03)
+    key(0x28)
     seen = []
     for n in range(16): seen.append(int(overflow()[1])); u.SetCursorPos(cx + 60 + n % 3, cy - 150 + n % 5); time.sleep(.25)
     log("RESULT overflow while on the menu", "".join(map(str, seen)), "foreground", cls(u.GetForegroundWindow())); shot("2")
