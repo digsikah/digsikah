@@ -21263,9 +21263,6 @@ msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s carpeta en curs o acabada fa menys d'una hora"
 msgstr[1] "%(num)s carpetes en curs o acabades fa menys d'una hora"
 
-msgid "Map, albums, users, countries, days and hours"
-msgstr "Mapa, àlbums, usuaris, països, dies i hores"
-
 msgid "Songs they download most"
 msgstr "Cançons que més et baixen"
 

@@ -75,6 +75,7 @@ from pynicotine.gtkgui.sdstatspage import Row
 from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
 from pynicotine.gtkgui.sdstatspage import create_reading_notice
+from pynicotine.gtkgui.sdstatspage import get_change_texts
 from pynicotine.gtkgui.sdstatspage import TileGrid
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
@@ -757,6 +758,8 @@ class OwnProfileView:
     WIDE_CONTENT_WIDTH = 1320
     PROFILE_CARD_WIDTH = 320
     MIN_CARD_WIDTH = 316
+    WIDE_STATS_WIDTH = 940  # the numbers have room for what they were before
+    STATS_LINK_WIDTH = 640
     STACKED_WIDTH = 900  # with less, the profile goes over the activity, not beside it
 
     def __init__(self, users_view):
@@ -804,6 +807,8 @@ class OwnProfileView:
         # When they don't fit, the four numbers go in two rows of two, and the cards one under the other; in an even
         # narrower window, half a small screen, also who you are and your activity
         self.dash_grids = []
+        self.dash_changes = []
+        self.stats_link = None
         self.profile_width = self.WIDE_CONTENT_WIDTH
         self.is_profile_stacked = False
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
@@ -1243,6 +1248,7 @@ class OwnProfileView:
         had_focus = self._is_focus_in_period_selector()
         clear_box(self.profile_box)
         self.dash_grids.clear()
+        self.dash_changes.clear()
         self.latest_covers.clear()
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
@@ -1259,19 +1265,6 @@ class OwnProfileView:
         period = self.source.get_period(self.period)
         uploads = self.source.get_statistics("up").get_period_transfers(period)
         right.append(self._build_stats_box(period, uploads))
-
-        if uploads:
-            top = self._cards_grid()
-            top.set_vexpand(True)
-            top.add_tile(self._build_top_card("artist", period, uploads))
-            top.add_tile(self._build_top_card("genre", period, uploads))
-            right.append(top)
-        else:
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            add_css_class(box, "sd-card")
-            self.fill_empty_activity(box, True, period, bool(self.source.get_statistics("up").transfers),
-                                     lambda: self.set_period("all"))
-            right.append(box)
 
         # When the card on the left is taller, the artists and the genres grow, with more rows, to end at the same
         # height. The covers of the collection don't grow: it only does when there are no more rows to show
@@ -1659,6 +1652,9 @@ class OwnProfileView:
         for grid in self.dash_grids:
             grid.set_width(self._get_tiles_width())
 
+        if self.stats_link is not None:
+            self._fit_stats_box()
+
         for cover in self.latest_covers:
             cover.set_size(self._get_latest_cover_size())
 
@@ -1783,9 +1779,12 @@ class OwnProfileView:
     # Statistics #
 
     def _build_stats_box(self, period, uploads):
+        """All that the period changes, in one card: the numbers and, under them, what they download most."""
 
         self.dash_period_box = self._create_period_selector()
-        box = self._dash_box(_("Statistics"), (self.dash_period_box,))
+        self.stats_link = self._dash_link(_("All statistics"), self._open_statistics)
+        self.stats_link.update_property([Gtk.AccessibleProperty.LABEL], [_("All statistics")])
+        box = self._dash_box(_("Statistics"), (self.dash_period_box, self.stats_link))
         self.dash_period_box.set_sensitive(self.source.has_history)
 
         up_total = get_total(uploads)
@@ -1794,40 +1793,56 @@ class OwnProfileView:
 
         for title, total, direction in ((_("Files uploaded"), up_total, "up"),
                                         (_("Files downloaded"), down_total, "down")):
-            cells.add_tile(self._cell_button(
-                self._cell_content(title, humanize(total.num_files), human_size(total.num_bytes)),
-                lambda direction=direction: self._open_statistics(direction)))
+            cells.add_tile(self._build_files_cell(title, direction, period, total))
 
         cells.add_tile(self._cell_with_buttons(
             self._build_people_cell(uploads, up_total), lambda: self._open_statistics(card_id="users")))
         cells.add_tile(self._build_denied_cell(period))
         box.append(cells)
-        box.append(self._build_statistics_row())
+        self._fit_stats_box()
+
+        if uploads:
+            top = self._tiles(2, min_tile_width=self.MIN_CARD_WIDTH)
+            top.set_vexpand(True)
+            top.add_tile(self._build_top_list("artist", period, uploads))
+            top.add_tile(self._build_top_list("genre", period, uploads))
+        else:
+            top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.fill_empty_activity(top, True, period, bool(self.source.get_statistics("up").transfers),
+                                     lambda: self.set_period("all"))
+
+        add_css_class(top, "sd-dash-part")
+        box.append(top)
         return box
 
-    def _build_statistics_row(self):
-        """The way to Statistics, as a card of Settings that opens a page: it says what is there, which the link of the
-        other cards doesn't, because it's a lot more than what the profile shows."""
+    def _build_files_cell(self, title, direction, period, total):
+        """Files uploaded or downloaded: how much they are and, where it fits, if there are more or less than before."""
 
-        content = Gtk.Box(spacing=16)
-        icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-dash-row-icon")
-        content.append(icon)
+        size = human_size(total.num_bytes)
+        content = self._cell_content(title, humanize(total.num_files), size)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(new_label(_("All statistics"), css_classes=("sd-list-strong",)))
-        texts.append(new_label(_("Map, albums, users, countries, days and hours"), css_classes=("sd-t2", "sd-small")))
-        content.append(texts)
+        if period.previous is not None:
+            before = get_total(self.source.get_statistics(direction).get_period_transfers(period, previous=True))
 
-        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(chevron, "sd-dash-opens")
-        content.append(chevron)
+            if before.num_files:
+                change, tooltip = get_change_texts(period, total.num_files, before.num_files)
+                content.set_tooltip_text(f"{change}\n{tooltip}")
+                self.dash_changes.append((content.get_last_child(), size, f"{size} · {change}"))
 
-        button = Gtk.Button(child=content)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-dash-row")
-        button.connect("clicked", lambda *_args: self._open_statistics())
-        return button
+        return self._cell_button(content, lambda: self._open_statistics(direction))
+
+    def _fit_stats_box(self):
+        """In a narrow window, the header and the numbers say less."""
+
+        width = self._get_tiles_width()
+
+        for label, short, long in self.dash_changes:
+            label.set_label(long if width >= self.WIDE_STATS_WIDTH else short)
+
+        # Only the chevron
+        has_room = width >= self.STATS_LINK_WIDTH
+        self.stats_link.get_child().get_first_child().set_visible(has_room)
+        self.stats_link.set_tooltip_text(None if has_room else _("All statistics"))
 
     def _build_people_cell(self, uploads, total):
         """"Users who downloaded from you": how many, from how many countries, and the flags of the first ones: each
@@ -1902,11 +1917,13 @@ class OwnProfileView:
         self.history_only_refused = True
         self.show("history", direction="up")
 
-    def _build_top_card(self, kind, period, uploads):
+    def _build_top_list(self, kind, period, uploads):
         """The first three artists or genres, as on Statistics, where a click goes with only that one."""
 
-        box = self._dash_box(_("Artists they download most") if kind == "artist" else _("Genres they download most"))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-dash-top")
+        box.append(new_label(_("Artists they download most") if kind == "artist" else _("Genres they download most"),
+                             css_classes=("sd-box-title",)))
         box.set_vexpand(True)
 
         if self.source.is_reading("up", period):

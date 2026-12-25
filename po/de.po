@@ -22579,9 +22579,6 @@ msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s Ordner läuft oder vor weniger als einer Stunde fertig geworden"
 msgstr[1] "%(num)s Ordner laufen oder vor weniger als einer Stunde fertig geworden"
 
-msgid "Map, albums, users, countries, days and hours"
-msgstr "Karte, Alben, Benutzer, Länder, Tage und Uhrzeiten"
-
 msgid "Songs they download most"
 msgstr "Songs, die am meisten bei dir heruntergeladen werden"
 

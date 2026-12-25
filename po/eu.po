@@ -19623,9 +19623,6 @@ msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "Karpeta %(num)s bidean edo duela ordubete baino gutxiago amaitua"
 msgstr[1] "%(num)s karpeta bidean edo duela ordubete baino gutxiago amaituak"
 
-msgid "Map, albums, users, countries, days and hours"
-msgstr "Mapa, albumak, erabiltzaileak, herrialdeak, egunak eta orduak"
-
 msgid "Songs they download most"
 msgstr "Gehien deskargatzen dizkizuten abestiak"
 
