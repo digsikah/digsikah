@@ -214,8 +214,6 @@ label:disabled, row:disabled, .view:disabled, textview > text:disabled, expander
 button label:disabled, modelbutton label:disabled { color: inherit; }
 row.activatable:active, row.activatable:selected:active { box-shadow: none; }
 row.activatable:hover, row.activatable.has-open-popup { background-color: var(--sd-hover); }
-/* The value a closed dropdown shows is a row too: without this, a second, darker rectangle inside the button */
-dropdown > button row.activatable:hover, dropdown > button row.activatable.has-open-popup { background-color: transparent; }
 expander, expander-widget > box > title:hover > expander, treeexpander expander { color: inherit; }
 expander-widget > box > title { min-height: 24px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: 4px; }
 expander-widget > box > title:hover { background-color: var(--sd-hover); }
