@@ -34,7 +34,6 @@ from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.gtkgui.widgets.theme import format_country
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_when
 from pynicotine.search import SearchMode
@@ -348,8 +347,9 @@ class PersonProfileView:
                 get_picture=lambda: self._get_picture(username))
             pane.show_buttons(self._build_beside_buttons(username))
 
-        # Four groups, 24 px apart: what they wrote, their numbers (what you look at first, so the only large text), what's
-        # between you two and the rest of what they say about themselves, which can be long. Their folders come under them
+        # Four groups, 24 px apart: what they wrote, their numbers (what you look at first, so the only large text),
+        # what's between you two and the rest of what they say about themselves, which can be long. Their folders come
+        # under them
         self._append_group(self._build_about(username, description))
         self._append_group(self._build_beside_facts(username))
         self._append_group(self._build_between(username, person, database),
@@ -533,7 +533,8 @@ class PersonProfileView:
             # "3 · one free now": the number, and the rest under it without its dot
             number, _separator, rest = ((_("%s · one free now") if slot_available else _("%s · all busy"))
                                         % humanize(num_slots)).partition(" ")
-            tiles.append((_("Upload slots"), (number, rest.removeprefix("· ")) if number[:1].isdigit() else (number + " " + rest, "")))
+            tiles.append((_("Upload slots"), (number, rest.removeprefix("· ")) if number[:1].isdigit()
+                          else (number + " " + rest, "")))
             tiles.append((_("In Queue"), (humanize(num_queued), "")))
         else:
             tiles.append((_("Upload slots"), value_or_wait(None)))
