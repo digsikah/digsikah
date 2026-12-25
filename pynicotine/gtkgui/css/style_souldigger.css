@@ -112,7 +112,7 @@
 
         --sd-win: #202020;
         --sd-card: #2b2b2b;
-        --sd-card-stroke: #363636;
+        --sd-card-stroke: rgba(0, 0, 0, 0.1);  /* WinUI's CardStrokeColorDefault: darker than the page, not lighter */
         /* Dark mode stays as it was */
         --sd-frame: #202020;
         --sd-card-shadow: none;
@@ -631,6 +631,7 @@ popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-
 
 .sd-card, .sd-list-card {
     background-color: var(--sd-card);
+    background-clip: padding-box;  /* The edge is over the page, not over the card, as in WinUI */
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
     box-shadow: var(--sd-card-shadow);
@@ -1658,6 +1659,8 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 list.sd-settings-sidebar { background-color: transparent; }
 list.sd-settings-sidebar > row { border-radius: 4px; margin: 2px 0; min-height: 36px; }
 list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color: inherit; }
+/* As big as the titles of the cards it leads to (NavigationViewItem, 14) */
+list.sd-settings-sidebar > row label { font-size: var(--sd-fs-body); }
 /* The mark of the chosen row is a rounded pill (WinUI NavigationView), not a square bar */
 list.sd-settings-sidebar > row .sd-pill { min-width: 3px; min-height: 16px; border-radius: 2px; }
 list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-accent); }
@@ -1784,12 +1787,13 @@ button.sd-chat-new-room {
     margin: 0 0 12px 12px;
     border-radius: 4px;
     background-color: var(--sd-card);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    background-clip: padding-box;
+    border: 1px solid var(--sd-card-stroke);
 }
 /* A room's header as tall as a conversation's (two lines with the picture), so nothing jumps between Messages and
    Rooms, and its bottom border is the line of the whole screen */
-/* Every box header is 48 px, and its line is the pixel under them (min-height counts it) */
-.sd-chat-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+/* Every box header is 48 px, and its line is the pixel under them */
+.sd-chat-header { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--sd-l1); }
 .sd-header-line { min-height: 1px; background-color: var(--sd-l1); }
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -2005,7 +2009,7 @@ button.sd-swatch-windows image { -gtk-icon-size: 14px; }
 button.sd-swatch-custom { background-color: transparent; background-image: none; border: 1px dashed var(--sd-l3); color: var(--sd-t2); }
 button.sd-swatch-custom image { -gtk-icon-size: 14px; }
 button.sd-swatch-custom.sd-swatch-on { border: none; box-shadow: 0 0 0 2px var(--sd-win), 0 0 0 4px var(--sd-t0); }
-label.sd-settings-row-title { font-size: var(--sd-fs-body); color: var(--sd-t00); }
+label.sd-settings-row-title { font-size: var(--sd-fs-body); color: var(--sd-t00); margin-bottom: -2px;  /* the description as close as in Windows 11 Settings: GTK gives each line more air than WinUI */ }
 /* Search: "Filters 2", as tall as the quick filters beside it. It opens a flyout, so pressed it isn't filled like them */
 button.sd-chip.sd-filters-proxy:checked { background-color: transparent; color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 button.sd-chip.sd-filters-proxy .sd-badge { transform: none; }  /* The number has a box of its own, already centred */
@@ -2063,9 +2067,6 @@ box.sd-chat-notice image { color: var(--sd-accent); }
 box.sd-chat-notice button { min-height: 32px; padding: 0 12px; }
 menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
-.sd-order-preview { padding: 8px 8px; border-radius: 4px; background-color: var(--sd-win); border: 1px solid var(--sd-card-stroke); }
-.sd-order-preview-tab { padding: 0 8px; color: var(--sd-t0); font-size: var(--sd-fs-list); }
-.sd-order-preview .sd-tab-sep { margin: 2px 4px; }
 list.sd-order-list { min-width: 360px; padding: 4px; border-radius: 4px; background-color: var(--sd-ctl); border: 1px solid var(--sd-ctl-stroke); }
 list.sd-order-list > row { border-radius: 4px; padding: 0 4px 0 8px; min-height: 36px; }
 list.sd-order-list > row:hover { background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent); }
@@ -2101,9 +2102,9 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
 /* Settings close to Windows 11 Settings. A big page title, cards of the same height (WinUI SettingsCard: 68 px with 16
    px inside), On / Off before the switches, whole cards that take you somewhere with ›, and a roomier sidebar with 20
    px icons */
-.sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
+.sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 50px; }  /* + 16 + the border */
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
-.sd-settings-card > * > label.sd-card-text { min-height: 36px; }
+.sd-settings-card > * > label.sd-card-text { min-height: 34px; }
 /* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
 spinbutton.sd-settings-control { min-width: 120px; }
 /* A drop-down is as wide as the option it shows (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
@@ -2478,6 +2479,7 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
     margin: 0 20px 20px 20px;
     padding: 0 16px;
     background-color: var(--sd-card);
+    background-clip: padding-box;
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
 }
@@ -2616,7 +2618,7 @@ button.sd-chat-arrow {
   padding: 0;
   border-radius: 18px;
   background-color: var(--sd-fly);
-  border: 1px solid var(--sd-card-stroke);
+  border: 1px solid var(--sd-l2);  /* it floats: the edge of a flyout, not of a card */
   box-shadow: var(--sd-e1);
   font-weight: 600;
 }
@@ -2641,7 +2643,7 @@ button.sd-chat-arrow:hover {
 .sd-keycap {
   min-width: 16px;
   padding: 2px 8px;
-  border: 1px solid var(--sd-card-stroke);
+  border: 1px solid var(--sd-l2);
   border-bottom-width: 2px;
   border-radius: 4px;
   background-color: var(--sd-card);
@@ -3391,6 +3393,7 @@ list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
 /* The same row as the sections of Settings (its NavigationView): GTK adds the CSS border-spacing to the box's own 12
    px, so the text was 24 px from the icon; the icon is 18 px and as light as the text, and the chosen row is semibold.
    The number is a badge only where something waits for you */
+list.sd-social-nav > row label:not(.sd-badge) { font-size: var(--sd-fs-body); }
 list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* One column for the icons and one for the names in the whole list of Social */

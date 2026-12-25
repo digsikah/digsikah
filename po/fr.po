@@ -19695,8 +19695,8 @@ msgid "Mica background"
 msgstr "Arrière-plan Mica"
 
 #: pynicotine/sdexperimental.py
-msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
-msgstr "La fenêtre prend une légère teinte du fond d'écran du bureau, comme les applications de Windows 11"
+msgid "The window takes a faint tint from your desktop wallpaper"
+msgstr "La fenêtre prend une légère teinte du fond d'écran du bureau"
 
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
