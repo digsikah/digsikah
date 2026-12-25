@@ -573,6 +573,10 @@ class Application:
     def on_preferences(self, *_args, page_id=None):
         """Settings in 12 sections. Nicotine+'s preferences window is gone."""
 
+        if not self.window.is_visible():
+            # Settings is a page of the window: with the window in the tray, it opened where nobody could see it
+            self.activate()
+
         if page_id == "ignored-users":
             # Bans are in Social › ··· › Banned users
             if self.window.sd_users is not None:
