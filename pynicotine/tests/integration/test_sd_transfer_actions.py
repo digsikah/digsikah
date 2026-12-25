@@ -77,6 +77,15 @@ class TransferActionsTest(TestCase):
                 self.assertEqual((width, height, icon_centre), (24, 24, 12))
                 self.assertLess(gap, 10)
 
+    def test_menu_of_the_more_button_like_any_other(self):
+        """8 px under it and with the right edges level. It opened as a right click under the button: 4 px away, and up
+        to the edge of the screen."""
+
+        for page in ("download", "upload"):
+            with self.subTest(page=page):
+                self.assertEqual(self.results[f"{page} more menu"], [8, 0])
+                self.assertEqual(self.results[f"{page} right click"], [0, True])
+
     def test_files_stay_on_the_disk(self):
 
         self.assertEqual([self.results["download left"], self.results["upload left"]], [0, 0])

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import TRANSLATE_PUNCTUATION
 from pynicotine.utils import humanize
@@ -362,6 +363,9 @@ class PopupMenu:
             # https://gitlab.gnome.org/GNOME/gtk/-/issues/5712
             rectangle.width = rectangle.height = 4
 
+            # At the pointer, also after popup_from_button()
+            menu.set_halign(Gtk.Align.START)
+            menu.set_offset(0, 0)
             menu.set_pointing_to(rectangle)
             self._hide_tooltip_under_menu(pos_x, pos_y, menu)
             menu.popup()
@@ -376,6 +380,35 @@ class PopupMenu:
                 event = controller.get_last_event(sequence)
 
         menu.popup_at_pointer(event)
+
+    def popup_from_button(self, button):
+        """The menu of the right click, opened from the ··· of a row (GTK 4). It's placed like the menu of any other
+        button: 8 px below, or above when there's no room, and lined up with the side of the button that has room."""
+
+        self.update_model()
+
+        if self.callback is not None:
+            self.callback(self, self.parent)
+
+        menu = self.create_context_menu(self.parent)
+        has_bounds, bounds = button.compute_bounds(menu.get_parent())
+        has_root_bounds, root_bounds = button.compute_bounds(button.get_root())
+        has_center, center = button.compute_point(
+            self.parent, Graphene.Point().init(button.get_width() / 2, button.get_height() / 2))
+
+        if not has_bounds or not has_root_bounds or not has_center:
+            return
+
+        rectangle = Gdk.Rectangle()
+        rectangle.x, rectangle.y = round(bounds.get_x()), round(bounds.get_y())
+        rectangle.width, rectangle.height = round(bounds.get_width()), round(bounds.get_height())
+
+        is_right_half = root_bounds.get_x() + root_bounds.get_width() / 2 > button.get_root().get_width() / 2
+        menu.set_halign(Gtk.Align.END if is_right_half else Gtk.Align.START)
+        set_flyout_gap(menu)
+        menu.set_pointing_to(rectangle)
+        self._hide_tooltip_under_menu(center.x, center.y, menu)
+        menu.popup()
 
     # Events #
 

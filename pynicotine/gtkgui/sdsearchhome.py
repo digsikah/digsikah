@@ -13,10 +13,10 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
-from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdfind import fold
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -300,7 +300,7 @@ class WishesFlyout:
         # The same flyout as the bell's: its right edge on the button's, 8 px under it, 360 px wide and
         # the rows as the items of Activity
         self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.END)
-        self.popover.set_offset(0, FLYOUT_GAP)
+        set_flyout_gap(self.popover)
         add_css_class(self.popover, "sd-wishes-flyout")
         self.popover.set_parent(self.toggle)
         self.toggle.connect("toggled", self._on_toggled)

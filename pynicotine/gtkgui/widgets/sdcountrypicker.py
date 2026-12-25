@@ -18,6 +18,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.utils import humanize
 
@@ -72,7 +73,7 @@ class CountryPicker:
             add_css_class(self.button, "sd-chip")
 
         self.popover = Gtk.Popover(has_arrow=False)
-        self.popover.set_offset(0, FLYOUT_GAP if chip else FIELD_LIST_GAP)
+        set_flyout_gap(self.popover, FLYOUT_GAP if chip else FIELD_LIST_GAP)
         add_css_class(self.popover, "sd-wishes-flyout")
         add_css_class(self.popover, "sd-country-flyout")
         self.button.set_popover(self.popover)

@@ -1459,14 +1459,7 @@ class Transfers:
         view.unselect_all_rows()
         view.select_row(row, expand_rows=False, should_scroll=False)
 
-        success, bounds = button.compute_bounds(view.widget)
-
-        if not success:
-            return
-
-        pos_x = bounds.get_x() + bounds.get_width() / 2
-        pos_y = bounds.get_y() + bounds.get_height()
-        self.popup_menu._callback(pos_x=pos_x, pos_y=pos_y)  # pylint: disable=protected-access
+        self.popup_menu.popup_from_button(button)
 
     def find_missing(self, transfers):
         """Find Missing: who else has the album, as "Find another source". Only downloads have it."""

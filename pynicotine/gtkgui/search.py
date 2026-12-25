@@ -57,12 +57,12 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.sdteachingtip import mark_as_seen
 from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
-from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
@@ -219,7 +219,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             # The same flyout as Wishes and the bell: 8 px under the button, no arrow
             self.sd_filters_popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM,
                                                   halign=Gtk.Align.START)
-            self.sd_filters_popover.set_offset(0, FLYOUT_GAP)
+            set_flyout_gap(self.sd_filters_popover)
             add_css_class(self.sd_filters_popover, "sd-wishes-flyout")
             set_name(self.sd_filters_popover, _("Filters"))
             self.sd_filters_popover.set_parent(self.sd_filters_button)

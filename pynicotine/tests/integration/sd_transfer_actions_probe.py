@@ -67,6 +67,22 @@ def main():
                         and shortcut.get_action().activate(Gtk.ShortcutActionFlags(0), widget, None)):
                     return
 
+    def get_screen_rect(widget):
+        """Left, top, right and bottom of a widget on the screen, whatever window it's in."""
+
+        native = widget.get_native()
+        surface = native.get_surface()
+        transform = native.get_surface_transform()
+        _is_valid, bounds = widget.compute_bounds(native)
+        left, top = bounds.get_x() + transform.x, bounds.get_y() + transform.y
+
+        while surface is not None and hasattr(surface, "get_position_x"):
+            left += surface.get_position_x()
+            top += surface.get_position_y()
+            surface = surface.get_parent()
+
+        return left, top, left + bounds.get_width(), top + bounds.get_height()
+
     def show_transfers(window):
 
         # pylint: disable=import-outside-toplevel
@@ -112,6 +128,21 @@ def main():
             results[f"{page.type} more"] = [
                 button.get_width(), button.get_height(), bounds.get_x() + bounds.get_width() / 2,
                 view.widget.get_width() - edge.get_x() - edge.get_width()]
+
+            # Its menu, and then the one of the right click, which is the same one at the pointer
+            button.emit("clicked")
+            yield
+            menu = page.popup_menu.popup_menu
+            _left, _top, button_right, button_bottom = get_screen_rect(button)
+            _left, menu_top, menu_right, _bottom = get_screen_rect(menu.get_first_child())
+            results[f"{page.type} more menu"] = [menu_top - button_bottom, menu_right - button_right]
+            menu.popdown()
+            yield
+            page.popup_menu.popup(100, 40)
+            results[f"{page.type} right click"] = [menu.get_offset()[1], menu.get_halign() == Gtk.Align.START]
+            menu.popdown()
+            yield
+
             focus_places = {
                 "list": view.widget.grab_focus,
                 "nowhere": lambda window=window: window.widget.set_focus(None),

@@ -1310,6 +1310,13 @@ FIELD_LIST_GAP = 4  # Between a field and its own list, which belongs to it
 SUBMENU_RISE = 2  # How far above its row a submenu starts, so its first row is level with it (WinUI, 3 px lower)
 
 
+def set_flyout_gap(popover, gap=FLYOUT_GAP):
+    """The distance between a flyout and its button, or a field and its list, at the Windows scale: GTK takes the
+    offset as it is, so at 125 % the 8 px were 6.4."""
+
+    popover.set_offset(0, _scale_px(gap, get_ui_scale()))
+
+
 def _shape_as_flyout(popover, parent, has_pointing_to):
     """Windows 11 flyouts and menus have no arrow pointing at their button; only teaching tips (and the guided tour,
     which is made of them) have a tail. GTK puts the arrow by default, so it's removed here for every flyout
@@ -1333,17 +1340,17 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
     gap = FIELD_LIST_GAP if isinstance(parent, (Gtk.DropDown, Gtk.ComboBox)) else FLYOUT_GAP
 
     if position == Gtk.PositionType.BOTTOM:
-        popover.set_offset(0, gap)
+        set_flyout_gap(popover, gap)
 
     elif position == Gtk.PositionType.TOP:
-        popover.set_offset(0, -gap)
+        popover.set_offset(0, -_scale_px(gap, get_ui_scale()))
 
 
 def _attach_submenu(popover, row):
     """A submenu goes beside its row, as in WinUI (CascadingMenuHelper): over the margin of its menu, up to the edge of
     the row's highlight without covering it. GTK already places it there, and on the left when there's no room."""
 
-    popover.set_offset(0, -SUBMENU_RISE)
+    popover.set_offset(0, -_scale_px(SUBMENU_RISE, get_ui_scale()))
     row.add_css_class("sd-submenu-open")
 
     if not getattr(popover, "sd_submenu_attached", False):
