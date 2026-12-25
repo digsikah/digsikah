@@ -74,9 +74,10 @@ def main():
         if chevron is not None:
             # Its drawing, 16 px in the middle of the button
             result["space"] = card_end - (sum(get_ends(chevron, root)) // 2 + 8)
-            control_end = get_ends(control, root)[1]
+            # The order of the tabs has only the ˅: nothing over it to line up with
+            control_end = get_ends(control, root)[1] if control is not None else None
 
-            for option in children(card.sd_expander_children):
+            for option in children(card.sd_expander_children) if control is not None else ():
                 option_control, _chevron = last_widgets(option.get_last_child())
 
                 if option_control is not None:

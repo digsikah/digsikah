@@ -127,6 +127,7 @@ OPTION_ICONS = {
     'Theme': "sd-theme-dark-symbolic",
     'Accent color': "sd-color-symbolic",
     'Font size': "sd-text-size-symbolic",
+    'Mica background': "sd-fl-transparency-square-symbolic",
     'Animations': "sd-fl-slide-transition-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-multiple-symbolic",
@@ -744,14 +745,14 @@ class SouldiggerSettings:
                 apply=_apply_css),
             # Only where Windows can paint it (Windows 11 22H2 or later)
             *([Row("switch", _("Mica background"),
-                   _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"),
+                   _("The window takes a faint tint from your desktop wallpaper"),
                    "ui", "sd_mica", apply=_apply_mica)]
               if _is_mica_supported() else []),
             Row("switch", _("Animations"),
                 _("Turn them off if your computer is slow. If they're off in Windows, they stay off"),
                 "ui", "sd_animations", apply=_apply_animations),
-            # With arrows, the usual way on Windows and with the keyboard (no dragging)
-            Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
+            # Its line says the order there is now; the list to change it is under the ˅
+            Row("order", _("Tab order"), "", "souldigger", "tab_order"),
             # It's about how the tabs look, not about downloads
             Row("switch", _("Number on the Transfers tab"),
                 _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
@@ -1283,7 +1284,9 @@ class SouldiggerSettings:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
                       margin_top=EDGE, margin_bottom=EDGE)
 
-        header = Gtk.Box(spacing=12, margin_bottom=8)
+        # The sentence under the title goes close to it and further from the cards: it explains the title
+        has_intro = section_id in self._get_page_intros()
+        header = Gtk.Box(spacing=12, margin_bottom=0 if has_intro else 12)
         title_label = Gtk.Label(label=title, xalign=0, hexpand=True)
         add_css_class(title_label, "sd-settings-title")
         header.append(title_label)
@@ -1390,6 +1393,14 @@ class SouldiggerSettings:
             row.found_widget = card
             self.all_rows.append((section_id, row))
             last_card = card
+
+            if row.kind == "order":
+                self._add_expander(card, lambda: False)
+                child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                add_css_class(child_box, "sd-settings-child")
+                child_box.append(Gtk.Separator())
+                child_box.append(self._create_order(row))
+                card.sd_expander_children.append(child_box)
 
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings
             card = None
@@ -1520,7 +1531,7 @@ class SouldiggerSettings:
         if not description:
             return
 
-        intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=8)
+        intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=12)
         label = Gtk.Label(label=description, xalign=0, wrap=True)
         add_css_class(label, "sd-t2")
         intro.append(card_text(label))
@@ -1559,7 +1570,8 @@ class SouldiggerSettings:
 
         # 24 px between the texts and the control, as a Windows 11 SettingsCard
         box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        # No space of their own between the title and its line, as in a SettingsCard: each brings the air of its line
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=row.title, xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
         texts.append(card_text(title))
@@ -1574,7 +1586,7 @@ class SouldiggerSettings:
             self._set_folder_label(row)
             texts.append(card_width(row.widget))
 
-        if row.subtitle or row.kind == "addon":
+        if row.subtitle or row.kind in {"addon", "order"}:
             text = row.summary() if row.summary is not None and row.get_value() else row.subtitle
             subtitle = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=70)
             add_css_class(subtitle, "sd-t2")
@@ -1603,17 +1615,7 @@ class SouldiggerSettings:
             box.append(texts)
 
         if row.kind == "order":
-            # The title above and the control below, full width: a list on the right would be lost
-            box.set_orientation(Gtk.Orientation.VERTICAL)
-            box.set_spacing(12)
-            order = self._create_order(row)
-            box.append(order)
-            sdkeyboard.label_control(order, title, getattr(row, "subtitle_label", None))
-
-            if row.sensitive is not None:
-                row.row_box = box
-                box.set_sensitive(bool(row.sensitive()))
-
+            row.row_box = box
             return box
 
         if row.link is not None:
@@ -1779,24 +1781,18 @@ class SouldiggerSettings:
         label.set_label(_("On") if switch.get_active() else _("Off"))
 
     def _create_order(self, row):
-        """The order of the tabs at the top: a preview of the bar as it will look, and a list that can be dragged by
-        its handle, or moved with the ··· menu or Alt+Up/Down, as in Windows 11 lists."""
+        """The list with the order of the tabs at the top, under the ˅ of its card. It can be dragged by its handle, or
+        moved with the ··· menu or Alt+Up/Down, as in Windows 11 lists."""
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        # Under the texts of the card, not under its icon
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=48, margin_end=16,
+                       margin_top=12, margin_bottom=12)
         add_css_class(card, "sd-order")
 
-        # The preview and the list share one width, so their edges line up
-        same_width = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
-        card.append(same_width)
-
-        row.order_preview = Gtk.Box(spacing=0)
-        add_css_class(row.order_preview, "sd-order-preview")
-        # In half a screen the preview is cut at the end instead of widening the window
-        same_width.append(sdlayout.shrinkable(row.order_preview))
-
-        row.widget = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        row.widget = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.START)
         add_css_class(row.widget, "sd-order-list")
-        same_width.append(row.widget)
+        row.widget.update_property([Gtk.AccessibleProperty.LABEL], [row.title])
+        card.append(row.widget)
 
         restore = Gtk.Button(label=_("Restore classic order"), halign=Gtk.Align.START)
         with_icon(restore, "sd-fl-arrow-reset-symbolic")
@@ -1821,29 +1817,8 @@ class SouldiggerSettings:
 
         order, groups = self._get_order(row)
 
-        # The preview: the tabs as they'll be at the top, with their lines between them
-        child = row.order_preview.get_first_child()
+        row.subtitle_label.set_label(" · ".join(groups[group_id][1] for group_id in order))
 
-        while child is not None:
-            next_child = child.get_next_sibling()
-            row.order_preview.remove(child)
-            child = next_child
-
-        for index, group_id in enumerate(order):
-            _group_id, label, icon_name, *_rest = groups[group_id]
-
-            if index:
-                separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-                add_css_class(separator, "sd-tab-sep")
-                row.order_preview.append(separator)
-
-            tab = Gtk.Box(spacing=6)
-            add_css_class(tab, "sd-order-preview-tab")
-            tab.append(Gtk.Image(icon_name=icon_name))
-            tab.append(Gtk.Label(label=label))
-            row.order_preview.append(tab)
-
-        # The list
         row.widget.remove_all()
         last = len(order) - 1
 
