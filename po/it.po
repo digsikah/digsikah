@@ -3233,15 +3233,6 @@ msgid_plural "You have %(days)s days left to share at least %(minimum)s files"
 msgstr[0] "Ti resta %(days)s giorno per condividere almeno %(minimum)s file"
 msgstr[1] "Ti restano %(days)s giorni per condividere almeno %(minimum)s file"
 
-#: pynicotine/gtkgui/downloads.py:343
-#, python-format
-msgid ""
-"You share %(num)s now. You can download anyway until %(date)s; after that, "
-"Digsikah asks you for the same minimum you ask of others."
-msgstr ""
-"Ora ne condividi %(num)s. Fino al %(date)s puoi scaricare comunque; dopo, "
-"Digsikah ti chiede lo stesso minimo che tu chiedi agli altri."
-
 #: pynicotine/gtkgui/downloads.py:349
 #, python-format
 msgid "You can't download anything until you share at least %s files"
@@ -4087,14 +4078,6 @@ msgstr "Il suo messaggio"
 #: pynicotine/gtkgui/myshares.py:2265
 msgid "Your reply · optional"
 msgstr "La tua risposta · facoltativa"
-
-#: pynicotine/gtkgui/myshares.py:2271
-msgid ""
-"For example: “I'll give it to you if you send me Haha Sound” · it's sent as a"
-" private message, whether you accept or not"
-msgstr ""
-"Per esempio: «Te lo do se mi mandi Haha Sound» · arriva come messaggio "
-"privato, sia che accetti sia che no"
 
 #: pynicotine/gtkgui/myshares.py:2309
 msgid "Deny"
@@ -8232,17 +8215,9 @@ msgstr "Funzionalità sperimentali"
 msgid "If you close it while someone is downloading from you"
 msgstr "Se chiudi mentre qualcuno sta scaricando da te"
 
-#: pynicotine/gtkgui/sdsettings.py:581
-msgid "So their download isn't cut off halfway"
-msgstr "Per non interrompere a metà i loro upload"
-
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Ask me"
 msgstr "Chiedimelo"
-
-#: pynicotine/gtkgui/sdsettings.py:582
-msgid "Stay in the tray"
-msgstr "Resta nell'area di notifica"
 
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Close anyway"
@@ -22344,10 +22319,6 @@ msgstr "Annotala: Soulseek non può recuperarla. E non riusarne una di un altro 
 msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
 msgstr "Non hai ancora effettuato l'accesso. Per cercare e scaricare, accedi o crea il tuo account Soulseek."
 
-#: pynicotine/gtkgui/search.py
-msgid "To download a song, double-click it."
-msgstr "Per scaricare un brano, fai doppio clic su di esso."
-
 msgid "We can't open this folder"
 msgstr "Impossibile aprire questa cartella"
 
@@ -22458,3 +22429,49 @@ msgstr "Nessun tuo file o cartella ha questo nel nome."
 #, python-format
 msgid "The first %(num)s of %(total)s"
 msgstr "I primi %(num)s di %(total)s"
+
+#: pynicotine/gtkgui/downloads.py
+#, python-format
+msgid "You share %(num)s now. Until %(date)s, Digsikah lets you download anyway, but some people already ask for a minimum of their own. After that, you need the same minimum you ask of others."
+msgstr "Ora ne condividi %(num)s. Fino al %(date)s Digsikah ti lascia scaricare comunque, ma alcuni utenti chiedono già un loro minimo. Dopo, ti servirà lo stesso minimo che tu chiedi agli altri."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "For example: “It's open for you this week, enjoy it!” · it's sent as a private message, whether you accept or not"
+msgstr "Per esempio: «Te lo apro questa settimana, buon ascolto!» · arriva come messaggio privato, sia che accetti sia che no"
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song or an album, double-click it."
+msgstr "Per scaricare un brano o un album, fai doppio clic."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
+msgstr "Quando non resta nell'area di notifica. Per non interrompere a metà il loro download"
+
+#: pynicotine/gtkgui/search.py
+msgid "in Downloads"
+msgstr "nei Download"
+
+#: pynicotine/gtkgui/search.py
+msgid "requested"
+msgstr "richiesto"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Only the files found by Search were added: the list of the folder didn't arrive"
+msgstr "Sono stati aggiunti solo i file trovati dalla ricerca: l'elenco della cartella non è arrivato"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "Access requested, but %s may not notice it"
+msgstr "Accesso richiesto, ma forse %s non se ne accorge"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "They use Digsikah, so your request is waiting for them there. If they give you access, we'll tell you."
+msgstr "Usa Digsikah: la tua richiesta lo aspetta lì. Se ti dà accesso, ti avviseremo."
+
+#: pynicotine/gtkgui/mainwindow.py
+msgid "Digsikah is still open"
+msgstr "Digsikah è ancora aperto"
+
+#: pynicotine/gtkgui/mainwindow.py
+msgid "It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."
+msgstr "Continua a condividere e scaricare dall'area di notifica, accanto all'orologio. Per chiuderlo, fai clic destro sulla sua icona."

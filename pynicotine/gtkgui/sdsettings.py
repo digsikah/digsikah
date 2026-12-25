@@ -668,6 +668,11 @@ class SouldiggerSettings:
             Row("switch", _("When you close the window, stay in the tray"),
                 _("Keeps sharing and downloading with the window closed"), "ui", "trayicon",
                 apply=self._apply_tray),
+            Row("choice", _("If you close it while someone is downloading from you"),
+                _("When it doesn't stay in the tray. So their download isn't cut off halfway"), "ui", "exitdialog",
+                get=lambda: int(bool(config.sections["ui"]["exitdialog"])),
+                options=[(1, _("Ask me")), (0, _("Close anyway"))],
+                sensitive=lambda: not config.sections["ui"]["trayicon"]),
             Row("switch", _("Open hidden in the tray"),
                 _("Connects and shares without opening the window. If you open it yourself, it shows as usual"),
                 "ui", "startup_hidden"),
@@ -703,9 +708,6 @@ class SouldiggerSettings:
             group(_("Experimental features")),
             *self._get_experimental_rows(),
             ADVANCED,
-            Row("choice", _("If you close it while someone is downloading from you"),
-                _("So their download isn't cut off halfway"), "ui", "exitdialog",
-                options=[(1, _("Ask me")), (2, _("Stay in the tray")), (0, _("Close anyway"))]),
             Row("switch", _("Tell me about beta versions too"),
                 _("Test versions, before anyone else. They may have bugs. They're never installed on their "
                   "own"), "souldigger", "beta_updates")
@@ -1319,7 +1321,7 @@ class SouldiggerSettings:
             if row.sensitive is not None and last_card is not None:
                 # Options that depend on the switch above go inside its card, as the items of a Windows 11
                 # SettingsExpander: folded under a chevron, greyed out while the switch is off
-                expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card)
+                expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card, row.sensitive)
                 row.expander = expander
                 row_widget = self._create_row(row)
                 row_widget.set_margin_start(48)
@@ -1389,7 +1391,7 @@ class SouldiggerSettings:
         return count
 
     @staticmethod
-    def _add_expander(card):
+    def _add_expander(card, is_needed):
         """The ˅ at the end of an option's card that shows the options that depend on it (SettingsExpander)."""
 
         button = Gtk.ToggleButton(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER,
@@ -1417,14 +1419,15 @@ class SouldiggerSettings:
         # The button has 8 px around its drawing: with half the margin, the ˅ is as far from the edge as a › or a switch
         row_box.set_margin_end(8)
 
-        # Turning the option on unfolds what goes with it (the hours of a schedule…), so you see what to set
+        # Turning the option on unfolds what goes with it (the hours of a schedule…), so you see what to set. Or turning
+        # it off, when that's when it applies
         widgets = [row_box]
 
         while widgets:
             widget = widgets.pop()
 
             if isinstance(widget, Gtk.Switch):
-                widget.connect("notify::active", lambda switch, _param: switch.get_active() and button.set_active(True))
+                widget.connect("notify::active", lambda switch, _param: is_needed() and button.set_active(True))
                 break
 
             child = widget.get_first_child()

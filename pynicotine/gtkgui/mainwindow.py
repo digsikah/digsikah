@@ -40,6 +40,8 @@ from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdteachingtip import mark_as_seen
+from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import TextView
@@ -55,6 +57,7 @@ from pynicotine.gtkgui.widgets.theme import set_global_style
 from pynicotine.gtkgui.widgets.theme import set_use_header_bar
 from pynicotine.gtkgui.widgets.window import Window
 from pynicotine.logfacility import log
+from pynicotine.notifications import make_target
 from pynicotine.slskmessages import MentionType
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -1597,16 +1600,35 @@ class MainWindow(Window):
 
     def on_close_window_request(self, *_args):
 
-        if not config.sections["ui"]["exitdialog"]:     # 'Quit Program'
+        ui_config = config.sections["ui"]
+
+        if self.application.can_stay_in_tray():
+            # "When you close the window, stay in the tray"
+            self.hide()
+            self._tell_about_tray()
+
+        elif not ui_config["exitdialog"] or not (ui_config["trayicon"] or core.uploads.has_active_uploads()):
+            # You turned that off, and nobody is halfway through a download. With it on but without a tray, as in some
+            # Linux desktops, closing asks first
             core.quit()
 
-        elif config.sections["ui"]["exitdialog"] == 1:  # 'Show Confirmation Dialog'
+        else:
             core.confirm_quit()
 
-        elif config.sections["ui"]["exitdialog"] >= 2:  # 'Run in Background'
-            self.hide()
-
         return True
+
+    TRAY_TIP = "closed-to-tray"
+
+    def _tell_about_tray(self):
+        """The first time, so that nobody thinks it's closed."""
+
+        if was_seen(self.TRAY_TIP):
+            return
+
+        mark_as_seen(self.TRAY_TIP)
+        core.notifications.show_notification(
+            _("It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."),
+            title=_("Digsikah is still open"), target=make_target("downloads"))
 
     def on_quit(self, *_args):
         self.save_window_state()
