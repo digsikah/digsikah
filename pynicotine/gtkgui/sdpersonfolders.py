@@ -12,6 +12,7 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
 from pynicotine.gtkgui.sddiscover import _artist_and_album
@@ -89,7 +90,7 @@ class PersonFolders(RecordRows):
         self._shown = None                # what the rows show, so they aren't built again for nothing
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        tabs = self.view_tabs = SelectorBar(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
+        tabs = self.view_tabs = SelectorBar(halign=Gtk.Align.END)
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         add_css_class(tabs, "sd-card-tabs")
@@ -110,8 +111,13 @@ class PersonFolders(RecordRows):
             self.view_buttons[view] = (button, count)
             group = group or button
 
+        # The title of the group, as "Between you two" above it, and what to see of them at the right
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
-        self.widget.append(shrinkable(tabs))
+        self.header = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=16)
+        add_css_class(self.header, "sd-person-folders-header")
+        self.header.append(new_label(_("Folders"), css_classes=("sd-box-title",), hexpand=True, ellipsize=False))
+        self.header.append(shrinkable(tabs))
+        self.widget.append(self.header)
 
         self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(self.folder_list, "sd-discover-folders")
@@ -161,6 +167,9 @@ class PersonFolders(RecordRows):
             _button, count = self.view_buttons[view]
             count.set_text(humanize(num))
             count.set_visible(bool(num))
+
+        # With nothing new nor downloaded there's nothing to choose
+        self.view_tabs.set_visible(bool(self._news or self._downloaded) or self.view != "all")
 
         # Someone you don't follow has no news
         self.view_buttons["news"][0].set_visible(is_following)
