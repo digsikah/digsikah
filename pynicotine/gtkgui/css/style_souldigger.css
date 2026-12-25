@@ -1059,8 +1059,8 @@ scale.sd-color-value:active > trough > slider {
 .sd-accent-preview-button { min-height: 24px; padding: 0 12px; border-radius: 4px; }
 
 /* Thin scroll bar, as in Windows 11 */
-scrollbar { background: transparent; }
-scrollbar slider { min-width: 2px; min-height: 2px; border-radius: 2px; background-color: var(--sd-t3); }
+scrollbar { background: transparent; border-color: transparent; }
+scrollbar slider { min-width: 2px; min-height: 2px; border-radius: 2px; border-color: transparent; background-color: var(--sd-t3); }
 scrollbar:hover slider { min-width: 6px; min-height: 6px; border-radius: 3px; }
 
 /* ===== 11. FLYOUTS, DIALOGS, NOTICES AND STRIPS ===== */

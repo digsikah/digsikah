@@ -174,7 +174,12 @@ def create_controls():
         Gtk.DropDown.new_from_strings(["One", "Two"]), Gtk.Button(label="Button"),
         Gtk.ToggleButton(label="On", active=True),
         Gtk.Button(label="Main", css_classes=["suggested-action"]), Gtk.Button(label="Flat", css_classes=["flat"]),
-        Gtk.Button(icon_name="edit-find-symbolic"), Gtk.MenuButton(label="Menu"), list_box
+        Gtk.Button(icon_name="edit-find-symbolic"), Gtk.MenuButton(label="Menu"), list_box,
+        # The bars that appear over a list as it moves, thin and with the pointer over them: in the places of the
+        # program they're only caught by chance
+        *(Gtk.Scrollbar(orientation=Gtk.Orientation.VERTICAL, height_request=80, css_classes=css_classes,
+                        adjustment=Gtk.Adjustment(upper=100, page_size=20))
+          for css_classes in (["right", "overlay-indicator"], ["right", "overlay-indicator", "hovering"]))
     ):
         grid.append(widget)
 
