@@ -18,6 +18,7 @@ pynicotine/locale/
 
 # Temporary test files
 pynicotine/tests/**/*temp_config*
+pynicotine/tests/**/temp_*_data/
 pynicotine/tests/**/*.db
 pynicotine/tests/**/*.dbn
 pynicotine/tests/**/*.json
