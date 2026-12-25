@@ -1,0 +1,29 @@
+name: Tray overflow experiment (temporary)
+on:
+  push:
+    paths: [exp/**]
+permissions: {}
+jobs:
+  exp:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -q pillow
+          cd exp
+          foreach ($v in "native","active","noact","noact-hiddenfg","noact-hiddenfg-capture","active-owned","noact-hiddenfg-owned") {
+            python tray_overflow.py $v
+            Start-Sleep 2
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.os }}
+          path: exp/*.png
