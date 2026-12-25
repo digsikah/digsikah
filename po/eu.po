@@ -20015,8 +20015,8 @@ msgid "To download a song or an album, double-click it."
 msgstr "Abesti bat edo album bat deskargatzeko, egin klik bikoitza haren gainean."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
-msgstr "Erretiluan geratzen ez denean. Haren deskarga erdizka moztu ez dadin"
+msgid "So their download isn't cut off halfway"
+msgstr "Haren deskarga erdizka moztu ez dadin"
 
 #: pynicotine/gtkgui/search.py
 msgid "in Downloads"

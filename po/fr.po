@@ -22535,8 +22535,8 @@ msgid "To download a song or an album, double-click it."
 msgstr "Pour télécharger un titre ou un album, double-cliquez dessus."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
-msgstr "Sans la zone de notification. Pour ne pas couper leur téléchargement en cours"
+msgid "So their download isn't cut off halfway"
+msgstr "Pour ne pas couper son téléchargement en cours"
 
 #: pynicotine/gtkgui/search.py
 msgid "in Downloads"

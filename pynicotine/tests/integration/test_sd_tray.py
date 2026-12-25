@@ -57,6 +57,16 @@ class TrayTest(TestCase):
         self.assertTrue(self.results["hidden"])
         self.assertEqual(self.results["settings"], [True, "settings"])
 
+    def test_quitting_with_the_window_hidden(self):
+        """It asks if somebody is downloading from you, unless you chose "Close anyway"."""
+
+        asked = "asked over the window"
+        self.assertEqual(self.results["quitting"], {
+            "nobody": ["quit", False], "anyway": ["quit", False], "cancel": [asked, False],
+            "escape": [asked, False], "quit": [asked, "quit"],
+            "wait": [asked, "wait", False], "stay": [asked, False]
+        })
+
     def test_own_menu(self):
         """The one Digsikah draws on Windows says the same, and closes before doing what you chose."""
 

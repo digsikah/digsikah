@@ -17256,7 +17256,7 @@ msgid "To download a song or an album, double-click it."
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
+msgid "So their download isn't cut off halfway"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py

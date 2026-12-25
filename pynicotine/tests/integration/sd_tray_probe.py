@@ -31,6 +31,7 @@ def main():
             try:
                 check_menu()
                 check_settings()
+                check_quitting()
                 check_own_menu()
             except Exception as error:  # pylint: disable=broad-except
                 results["errors"].append(repr(error))
@@ -64,6 +65,57 @@ def main():
             results["hidden"] = not window.is_visible()
             window.application.on_preferences()
             results["settings"] = [window.is_visible(), window.sd_chrome.content_stack.get_visible_child_name()]
+
+        def check_quitting():
+            """Quit from the tray menu, with the window hidden: what happened, and whether the window ended visible."""
+
+            from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.window import Window  # pylint: disable=import-outside-toplevel
+
+            done = []
+            quit_core, has_active_uploads = type(core).quit, type(core.uploads).has_active_uploads
+            request_shutdown = type(core.uploads).request_shutdown
+            type(core).quit = lambda _self: done.append("quit")
+            type(core.uploads).request_shutdown = lambda _self: done.append("wait")
+
+            def pump():
+                for _index in range(100):
+                    GLib.MainContext.default().iteration(False)
+
+            def quit_from_tray(has_uploads, exit_dialog=1, answer=None, wait=False):
+                type(core.uploads).has_active_uploads = lambda _self: has_uploads
+                config.sections["ui"]["exitdialog"] = exit_dialog
+                window.hide()
+                done.clear()
+                window.application.on_quit_request()
+                asked = bool(Window.active_dialogs)
+
+                if asked:
+                    dialog = Window.active_dialogs[-1]
+                    dialog.toggle.set_active(wait)
+                    done.append("asked over the window" if window.is_visible() else "asked over nothing")
+                    pump()
+
+                    if answer == "Esc":
+                        dialog.close()
+                    else:
+                        dialog._on_button_pressed(None, answer)  # pylint: disable=protected-access
+
+                    pump()
+
+                return [*done, window.is_visible()]
+
+            results["quitting"] = {
+                "nobody": quit_from_tray(False), "anyway": quit_from_tray(True, exit_dialog=0),
+                "cancel": quit_from_tray(True, answer="cancel"),
+                "escape": quit_from_tray(True, answer="Esc"), "quit": quit_from_tray(True, answer="quit")[:2],
+                "wait": quit_from_tray(True, answer="quit", wait=True),
+                "stay": quit_from_tray(True, answer="run_background")
+            }
+            type(core).quit, type(core.uploads).has_active_uploads = quit_core, has_active_uploads
+            type(core.uploads).request_shutdown = request_shutdown
+            window.application.activate()
 
         def check_own_menu():
             from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
