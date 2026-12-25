@@ -11,6 +11,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -22,6 +23,8 @@ VISIBILITY = ("everyone", "following", "nobody")
 MAX_RULES = 10
 MAX_SECTIONS = 8
 PICTURE_SIZE = 40
+CITY_WIDTH = 200
+TITLE_WIDTH = 112
 
 
 def _icon_and_label(icon_name, text):
@@ -51,18 +54,17 @@ class RowsEditor:
     """A list you edit row by row: My rules (one box) and More about me (title and text), with ✕ on each row and Add
     at the end, like the lists in Windows 11 Settings, instead of a text with a hidden format."""
 
-    def __init__(self, rows, add_text, max_rows, placeholders, on_changed, title_width=None):
+    def __init__(self, rows, add_text, max_rows, placeholders, on_changed):
 
         self.add_text = add_text
         self.max_rows = max_rows
         self.placeholders = placeholders
         self.on_changed = on_changed
-        self.title_width = title_width
         self.rows = []
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.widget.append(self.rows_box)
+        self.widget.append(form_field(self.rows_box))
         self.error_label = readable_text(new_label(
             _("Each line needs a title and a text."), css_classes=("sd-small", "sd-profile-edit-error"), wrap=True))
         self.error_label.set_visible(False)
@@ -91,7 +93,9 @@ class RowsEditor:
             if is_title:
                 from pynicotine.sdprofiletext import MAX_SECTION_TITLE  # pylint: disable=import-outside-toplevel
                 entry.set_max_length(MAX_SECTION_TITLE)
-                entry.set_size_request(self.title_width or 150, -1)
+                entry.set_size_request(TITLE_WIDTH, -1)
+                entry.set_width_chars(1)  # Its own 20 letters don't widen it
+                entry.set_max_width_chars(1)
 
             entry.connect("changed", self.on_entry_changed)
             entries.append(entry)
@@ -211,15 +215,16 @@ class ProfileForm:
         about_overlay = Gtk.Overlay(child=self.about_view)
         about_overlay.add_overlay(self.about_placeholder)
         self.about = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=about_overlay,
-                                        min_content_height=80)
+                                        min_content_height=64)
         add_css_class(self.about, "sd-report-field")
         self.about_view.get_buffer().connect("changed", self._on_about_changed)
         self._on_about_changed(notify=False)
 
         from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
 
-        self.city_entry = Gtk.Entry(text=get_city(), max_length=60, hexpand=True,
+        self.city_entry = Gtk.Entry(text=get_city(), max_length=60, width_chars=1, hexpand=False,
                                     placeholder_text=_("For example: Barcelona"))
+        self.city_entry.set_size_request(CITY_WIDTH, -1)
         self.city_entry.connect("changed", self._changed)
 
         self.sections = RowsEditor(
@@ -234,7 +239,7 @@ class ProfileForm:
                                      halign=Gtk.Align.START)
         self.add_button.connect("clicked", self.on_add_recommended)
         self.recommended_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.recommended_content.append(self.recommended_box)
+        self.recommended_content.append(form_field(self.recommended_box))
         self.recommended_content.append(self.add_button)
         self._fill_recommended()
 
@@ -254,7 +259,7 @@ class ProfileForm:
         like_row = Gtk.Box(spacing=8)
         like_row.append(self.like_entry)
         like_row.append(like_button)
-        self.likes_content.append(like_row)
+        self.likes_content.append(form_field(like_row))
         self._fill_likes()
 
         # "Looking for" is written in Wishes: here the same chips others see, and the way there
@@ -574,11 +579,12 @@ def build_edit_cards(form):
     box.append(group_title(_("Who you are")))
     add_card("picture", "sd-fl-image-symbolic", _("Picture"),
              _("Everyone sees it, always round."), form.picture_box)
-    add_card("city", "sd-fl-location-symbolic", _("Where I live"),
-             _("Under your name, before the country."),
-             form.visibility_dropdown("profile_city_visible"), form.city_entry)
+    city_side = Gtk.Box(spacing=8)
+    city_side.append(form.city_entry)
+    city_side.append(form.visibility_dropdown("profile_city_visible"))
+    add_card("city", "sd-fl-location-symbolic", _("Where I live"), _("It's shown under your name."), city_side)
     add_card("about", "sd-fl-contact-card-symbolic", _("About me"),
-             _("It can be read in any Soulseek program."), form.everyone_badge(), form.about)
+             _("It can be read in any Soulseek program."), form.everyone_badge(), form_field(form.about))
     add_card("sections", "sd-fl-person-tag-symbolic", _("More about me"),
              _("Favorite labels, gear, what you play…"),
              form.visibility_dropdown("profile_sections_visible"), form.sections.widget)

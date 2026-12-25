@@ -36,6 +36,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
@@ -3781,7 +3782,7 @@ class MyShares:
             row.append(remove_button)
             content.append(row)
 
-        line = Gtk.Box(spacing=8, margin_top=4)  # as wide as the 360 px pane
+        line = Gtk.Box(spacing=8, margin_top=4)
         entry = self.group_member_entry = Gtk.Entry(placeholder_text=_("Username"), hexpand=True, width_chars=8)
         add_button = Gtk.Button(label=_("Add"))  # "Give access" under it has the accent: only one per screen
 
@@ -3798,7 +3799,7 @@ class MyShares:
         add_button.connect("clicked", on_add)
         line.append(entry)
         line.append(add_button)
-        content.append(line)
+        content.append(form_field(line))
 
         self._give_more_box(self.group_content, {grant["path"] for grant in group["grants"]}, group_id=group["id"])
         return True
@@ -3991,9 +3992,10 @@ class MyShares:
         reply_placeholder.set_margin_top(8)
         reply_overlay = Gtk.Overlay(child=self.reply_view)
         reply_overlay.add_overlay(reply_placeholder)
+        reply_overlay.set_measure_overlay(reply_placeholder, True)  # In some languages it takes three lines
         self.reply_view.get_buffer().connect(
             "changed", lambda buffer: reply_placeholder.set_visible(buffer.get_char_count() == 0))
-        self.request_detail.append(reply_overlay)
+        self.request_detail.append(form_field(reply_overlay))
 
         # "Give access for 7 days" with the duration menu (a Windows 11 SplitButton, the same piece as "Clear finished"
         # in Transfers), and Deny

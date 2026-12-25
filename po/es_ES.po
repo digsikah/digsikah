@@ -7545,8 +7545,8 @@ msgid "Everyone sees it, always round."
 msgstr "La ve todo el mundo, siempre redonda."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Under your name, before the country."
-msgstr "Debajo de tu nombre, antes del país."
+msgid "It's shown under your name."
+msgstr "Sale debajo de tu nombre."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "It can be read in any Soulseek program."
