@@ -185,6 +185,12 @@ class SearchTest(TestCase):
         self.assertEqual(config.sections["server"]["autosearch"][1], SEARCH_TEXT)
         self.assertEqual(config.sections["server"]["autosearch"][0], f"{SEARCH_TEXT}1")
 
+    def test_load_public_filter(self):
+        """The filter of files without a lock is saved as true or false, and comes back."""
+
+        filters = ResultFilters(is_public=True)
+        self.assertEqual(core.search._load_wishlist_filters(filters.serialize()), filters)
+
     def test_wishlist_add(self):
         """Test that items are added to the wishlist properly."""
 

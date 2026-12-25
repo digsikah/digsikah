@@ -15659,6 +15659,12 @@ msgid_plural "Show %(num)s more"
 msgstr[0] "Erakutsi %(num)s gehiago"
 msgstr[1] "Erakutsi %(num)s gehiago"
 
+msgid "This search only goes to the users you follow."
+msgstr "Bilaketa hau jarraitzen dituzun erabiltzaileei bakarrik doakie."
+
+msgid "Search everyone"
+msgstr "Bilatu denengan"
+
 #~ msgid "Chat History"
 #~ msgstr "Txat-historia"
 

@@ -290,7 +290,7 @@ class Search:
         if num_filters >= 9:
             is_public = loaded_filters[8]
 
-            if isinstance(is_public, str):
+            if isinstance(is_public, bool):
                 custom_filters.is_public = is_public
 
         return custom_filters

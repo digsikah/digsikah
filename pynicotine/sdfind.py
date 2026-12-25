@@ -31,6 +31,15 @@ def fold(text):
     return "".join(folded), positions
 
 
+def strip_accents(text):
+    """The text without accents, with its case. Quick with what has none, as most file names."""
+
+    if text.isascii():
+        return text
+
+    return "".join(char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char))
+
+
 def get_words(text):
     return _WORD.findall(fold(text)[0])
 

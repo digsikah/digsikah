@@ -15723,6 +15723,12 @@ msgid_plural "Show %(num)s more"
 msgstr[0] "%(num)s weitere anzeigen"
 msgstr[1] "%(num)s weitere anzeigen"
 
+msgid "This search only goes to the users you follow."
+msgstr "Diese Suche geht nur an die Benutzer, denen du folgst."
+
+msgid "Search everyone"
+msgstr "Bei allen suchen"
+
 #~ msgid "Chat History"
 #~ msgstr "Chat-Verlauf"
 

@@ -17,6 +17,7 @@ from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.sdfind import fold
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
@@ -371,8 +372,7 @@ class WishesFlyout:
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
-        self.wishes_empty = new_label(_("When a search finds nothing, or only locked files, save it as a wish here. "
-                                        "We'll keep searching and tell you when you can download it."),
+        self.wishes_empty = new_label("",
                                       css_classes=("sd-t2",), wrap=True)
         self.wishes_empty.set_max_width_chars(44)
         self.wishes_empty.set_margin_start(16)
@@ -477,9 +477,9 @@ class WishesFlyout:
             self.save_term.set_label(page.text)
 
         self.filter_entry.set_visible(len(active) > self.FILTER_FROM or bool(self.filter_entry.get_text()))
-        filter_text = self.filter_entry.get_text().strip().lower()
-        shown = [row for row in active if filter_text in get_label(row).lower()
-                 or filter_text in row["query"].lower()] if filter_text else active
+        filter_text = fold(self.filter_entry.get_text().strip())[0]
+        shown = [row for row in active if filter_text in fold(get_label(row))[0]
+                 or filter_text in fold(row["query"])[0]] if filter_text else active
 
         while (child := self.wishes_list.get_row_at_index(0)) is not None:
             self.wishes_list.remove(child)
@@ -502,7 +502,10 @@ class WishesFlyout:
             self.wishes_list.append(list_row)
 
         self.wishes_list.set_visible(bool(shown))
-        self.wishes_empty.set_visible(not active)
+        self.wishes_empty.set_visible(not shown)
+        self.wishes_empty.set_text(_("No results") if active else _(
+            "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell "
+            "you when you can download it."))
         self.turns_label.set_label(get_turns_text(len(active)))
         self.turns_label.set_visible(bool(active))
 

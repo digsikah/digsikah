@@ -15562,6 +15562,12 @@ msgid_plural "Show %(num)s more"
 msgstr[0] "Mostra'n %(num)s més"
 msgstr[1] "Mostra'n %(num)s més"
 
+msgid "This search only goes to the users you follow."
+msgstr "Aquesta cerca només va als usuaris que segueixes."
+
+msgid "Search everyone"
+msgstr "Cerca a tothom"
+
 #~ msgid "Chat History"
 #~ msgstr "Historial de xat"
 

@@ -143,6 +143,10 @@ class WishesTest(WishesTestBase):
         for transfer in transfers:
             transfer.status = TransferStatus.FINISHED
 
+        # A file your filters skip never arrives: it isn't missing
+        transfers[-1].status = TransferStatus.FILTERED
+        self.assertEqual(core.wishes.get_progress(row), 1)
+
         events.emit("souldigger-download-finished", "dubwise", transfers[0].virtual_path, "", 1000)
         self.assertEqual(self.db.get_wish("cluster zuckerzeit")["state"], DOWNLOADED)
         self.assertFalse(core.search.is_wish("cluster zuckerzeit"))

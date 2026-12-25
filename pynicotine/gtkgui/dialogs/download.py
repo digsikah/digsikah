@@ -710,12 +710,12 @@ class Download(Dialog):
 
         self.tree_view.freeze()
 
-        selected = True
-
         for folder_path, files in msg.folders:
             if folder_path != msg.folder_path:
                 continue
 
+            # You may have left out the whole folder while its list was on its way
+            selected = self.num_selected_files[username][folder_path] > 0
             parent_iterator, child_iterators = self.parent_iterators[username + folder_path]
             unselected_parent = False
 
@@ -745,8 +745,9 @@ class Download(Dialog):
                 child_iterators.appendleft(iterator)
                 self.num_files[username][folder_path] += 1
 
-                self.total_selected_size += size
-                self.num_selected_files[username][folder_path] += 1
+                if selected:
+                    self.total_selected_size += size
+                    self.num_selected_files[username][folder_path] += 1
 
                 if not unselected_parent:
                     self.initial_selected_iterators.discard(parent_iterator)

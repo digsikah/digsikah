@@ -70,6 +70,7 @@ from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine import sdsources
+from pynicotine.sdfind import strip_accents
 from pynicotine.sdowned import BETTER
 from pynicotine.sdowned import OWNED
 from pynicotine.sdowned import is_lossless
@@ -258,6 +259,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("repeat-search", self.repeat_search),
             ("rename-wish", self.rename_wish),
             ("search-failed", self.search_failed),
+            ("server-disconnect", self._sd_keep_interrupted_searches),
             ("server-login", self._sd_send_offline_searches),
             ("show-search", self.show_search),
             ("update-wish-filters", self.update_wish_filters)
@@ -943,6 +945,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if mode == SearchMode.ROOMS and not room_name:
             return
 
+        if mode == SearchMode.USER and not username.strip():
+            # Who to search is missing (without a name, it would search your own files)
+            self.window.user_search_entry.grab_focus()
+            return
+
         self.window.search_entry.set_text("")
         core.search.do_search(text, mode, room=room_name, users=users)
 
@@ -1121,7 +1128,22 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         for token in sorted(tokens):
             if token in core.search.searches:
+                if token in self.pages:
+                    self.pages[token].wait_for_more_results()
+
                 core.search.send_search_request(token)
+
+        for page in self.pages.values():
+            page.update_connection()
+
+    def _sd_keep_interrupted_searches(self, _msg):
+        """A search that was still waiting for its first results goes out again when you connect."""
+
+        for token, page in self.pages.items():
+            if page.is_waiting_for_results():
+                self.sd_offline_tokens.add(token)
+
+            page.update_connection()
 
     def clear_search_history(self):
 
@@ -1498,6 +1520,7 @@ class Search:  # pylint: disable=too-many-public-methods
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         self.sd_held_users = set()
+        self.sd_answered_users = set()  # also those whose results the filters hide: a repeated search skips them
         # The same album from several users in one row
         self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
@@ -2707,6 +2730,14 @@ class Search:  # pylint: disable=too-many-public-methods
         self.populate_default_filters()
         self.store_filters_button.set_sensitive(False)
 
+    def is_waiting_for_results(self):
+        """It went out a moment ago and nobody has answered yet."""
+        return self.mode != SearchMode.WISHLIST and not self.sd_quiet and not self.num_results_found
+
+    def update_connection(self):
+        """You have connected, or lost the connection."""
+        self._update_state_view()
+
     def search_failed(self, is_offline=False):
         if is_offline:
             # No red error bar as well: the strip at the top and the empty page already say it, with "Connect", and the
@@ -2807,7 +2838,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         username = msg.username
 
-        if username in self.users or username in self.sd_held_users:
+        if username in self.sd_answered_users:
             return
 
         self.initialized = True
@@ -2866,6 +2897,7 @@ class Search:  # pylint: disable=too-many-public-methods
     def append(self, row):
 
         self.all_data.append(row)
+        self.sd_answered_users.add(row[0])
 
         if not self.check_filter(row):
             return False
@@ -3279,12 +3311,18 @@ class Search:  # pylint: disable=too-many-public-methods
                                  _("There are results, but the filters hide them all."),
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
-            elif core.users.login_status == UserStatus.OFFLINE:
+            elif self._goes_out_on_connect():
                 # The bar above says why; no ring turning for nothing. What it is, why and what to do
                 state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
                                                               "connection. This one goes out when you connect."),
                                  icon_name="sd-globe-symbolic", button_label=_("Connect"),
                                  callback=lambda: self.window.application.lookup_action("connect").activate())
+            elif self.mode == SearchMode.BUDDIES and not core.search.get_followed_users():
+                # It went to nobody
+                state.show_empty(_("You don't follow anyone yet"),
+                                 _("This search only goes to the users you follow."),
+                                 icon_name="sd-users-symbolic", button_label=_("Search everyone"),
+                                 callback=self.on_search_everyone, primary=True)
             elif self.sd_quiet and core.search.is_wish(self.text):
                 # A wish with nothing yet. The bar on top says it keeps looking
                 state.show_empty(_("No results yet"),
@@ -3324,8 +3362,19 @@ class Search:  # pylint: disable=too-many-public-methods
             still_arriving = (has_rows and not self.sd_quiet and core.users.login_status != UserStatus.OFFLINE)
             self.sd_summary_spinner.set_visible(still_arriving)
             self.sd_summary_spinner.set_spinning(still_arriving)
-            self.sd_summary_label.set_visible(self.num_results_found > 0)
+            # With all of them hidden, the page under it says so
+            self.sd_summary_label.set_visible(has_rows)
             self.sd_summary_separator.set_visible(False)
+
+    def _goes_out_on_connect(self):
+        """You aren't connected and it's waiting for that. One that already went out and found nothing isn't."""
+
+        return core.users.login_status == UserStatus.OFFLINE and (
+            not self.sd_quiet or self.token in self.searches.sd_offline_tokens or core.search.is_wish(self.text))
+
+    def on_search_everyone(self, *_args):
+        self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(SearchMode.GLOBAL))
+        core.search.do_search(self.text, SearchMode.GLOBAL)
 
     def _sd_show_download_tip(self):
         """Nothing on the screen says how a song is downloaded: a tip does, once, under the first result."""
@@ -3780,6 +3829,11 @@ class Search:  # pylint: disable=too-many-public-methods
         return False if blocked else allowed
 
     @staticmethod
+    def check_text(result_filter, row):
+        """In the path, or the whole name of the user. The accents don't count: "joga" finds "Jóga"."""
+        return result_filter.search(strip_accents(row[18].path)) or result_filter.fullmatch(strip_accents(row[0]))
+
+    @staticmethod
     def check_country(result_filter, value):
 
         allowed = False
@@ -3843,10 +3897,10 @@ class Search:  # pylint: disable=too-many-public-methods
             if filter_id == "filtercc" and not self.check_country(filter_value, row[1][-2:].upper()):
                 return False
 
-            if filter_id == "filterin" and not filter_value.search(row[18].path) and not filter_value.fullmatch(row[0]):
+            if filter_id == "filterin" and not self.check_text(filter_value, row):
                 return False
 
-            if filter_id == "filterout" and (filter_value.search(row[18].path) or filter_value.fullmatch(row[0])):
+            if filter_id == "filterout" and self.check_text(filter_value, row):
                 return False
 
             if filter_id == "filterslot" and row[13] > 0:
@@ -3957,6 +4011,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if stored_results:
             self.all_data.clear()
+            self.sd_answered_users.clear()
             self.num_results_found = 0
             self.sd_album_keys.clear()
             self.sd_folder_keys.clear()
@@ -4839,13 +4894,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if filter_in_str:
             try:
-                filter_in = re.compile(filter_in_str, flags=re.IGNORECASE)
+                filter_in = re.compile(strip_accents(filter_in_str), flags=re.IGNORECASE)
             except re.error:
                 error_entries.add(self.filter_include_entry)
 
         if filter_out_str:
             try:
-                filter_out = re.compile(filter_out_str, flags=re.IGNORECASE)
+                filter_out = re.compile(strip_accents(filter_out_str), flags=re.IGNORECASE)
             except re.error:
                 error_entries.add(self.filter_exclude_entry)
 

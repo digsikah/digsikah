@@ -97,6 +97,25 @@ class SearchTabsTest(TestCase):
     def test_every_search_can_be_reached(self):
         self.assertEqual(len(set(self.results["cycled"])), 10)
 
+    def test_what_waits_for_the_connection(self):
+        """[search, whether results have stopped coming, whether it says that it goes out when you connect]"""
+
+        self.assertEqual(self.results["states"], {
+            "offline": ["without connection", True, True],
+            "connected": ["without connection", False, False],
+            "nobody": ["without connection", True, False],
+            "interrupted": ["interrupted", False, True],
+            "sent again": ["interrupted", False, False]
+        })
+
+    def test_search_of_a_user_needs_the_user(self):
+        self.assertEqual(self.results["no user"], [])
+
+    def test_filters_and_repeated_search(self):
+        """Accents don't count, and a user whose files are hidden isn't added twice."""
+
+        self.assertEqual(self.results["accents"], [1, 0, 1])
+
     def test_closing(self):
 
         self.assertEqual(self.results["one left"]["shown"], ["first search"])

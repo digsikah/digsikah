@@ -671,6 +671,10 @@ class Wishes:
             if transfer.username != username or not transfer.virtual_path.startswith(prefix):
                 continue
 
+            if transfer.status == TransferStatus.FILTERED:
+                # Your filters skip it, so it never arrives
+                continue
+
             size += transfer.size or 0
             current_size += (transfer.size or 0) if transfer.status == TransferStatus.FINISHED \
                 else (transfer.current_byte_offset or 0)
@@ -897,7 +901,7 @@ class Wishes:
 
             unfinished = any(
                 transfer.username == username and transfer.virtual_path.startswith(prefix)
-                and transfer.status != TransferStatus.FINISHED
+                and transfer.status not in {TransferStatus.FINISHED, TransferStatus.FILTERED}
                 for transfer in core.downloads.transfers.values()
             )
 

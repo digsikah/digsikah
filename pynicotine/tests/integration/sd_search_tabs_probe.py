@@ -157,6 +157,79 @@ def main():
         yield
         results["filters after closing all"] = searches.sd_filters_button.get_mapped()
 
+        # What the empty page says, without a connection and with it
+        yield from show_states(window, get_page, answer)
+
+    def show_states(window, get_page, answer):
+
+        # pylint: disable=import-outside-toplevel
+        from pynicotine import slskmessages
+        from pynicotine.core import core
+        from pynicotine.events import events
+        from pynicotine.gtkgui.search import Search
+
+        def add_state(name):
+            page = get_page()
+            results.setdefault("states", {})[name] = [page.text, page.sd_quiet, page._goes_out_on_connect()]
+
+        def log_in():
+            events.emit("server-login", slskmessages.Login(
+                username="tabstest", password="", major_version=0, minor_version=0, success=True,
+                local_address=slskmessages.Address("1.2.3.4", 2234),
+                server_address=slskmessages.Address("server.slsknet.org", 2242)))
+
+        # pylint: disable=protected-access
+        Search.QUIET_SECONDS = 1
+        searches = window.search
+        core.search.do_search("without connection", "global")
+
+        for _number in range(10):
+            yield
+
+        add_state("offline")
+        log_in()
+        add_state("connected")
+
+        for _number in range(10):
+            yield
+
+        add_state("nobody")
+        core.search.do_search("interrupted", "global")
+        events.emit("server-disconnect", slskmessages.ServerDisconnect())
+        add_state("interrupted")
+        log_in()
+        add_state("sent again")
+
+        # Without saying whose files
+        window.search_entry.set_text("whose")
+        searches.on_search_mode(window.lookup_action("search-mode"), GLib.Variant.new_string("user"))
+        searches.on_search()
+        results["no user"] = [page.text for page in searches.pages.values() if page.text == "whose"]
+        searches.on_search_mode(window.lookup_action("search-mode"), GLib.Variant.new_string("global"))
+
+        # Someone whose files the filters hide answers once too
+        core.search.do_search("jóga", "global")
+        page = get_page()
+        answer(page, "one")
+        yield
+        page.filter_include_combobox.set_text("JOGA")
+        page.on_refilter()
+
+        for _number in range(4):
+            yield
+
+        results["accents"] = [page.num_results_visible]
+        page.filter_include_combobox.set_text("nothing")
+        page.on_refilter()
+
+        for _number in range(4):
+            yield
+
+        core.search.do_search("jóga", "global")
+        answer(page, "one")
+        results["accents"] += [page.num_results_visible, page.num_results_found]
+        yield
+
     def init(window, *args, **kwargs):
 
         original_init(window, *args, **kwargs)

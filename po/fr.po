@@ -15778,6 +15778,12 @@ msgid_plural "Show %(num)s more"
 msgstr[0] "En afficher %(num)s de plus"
 msgstr[1] "En afficher %(num)s de plus"
 
+msgid "This search only goes to the users you follow."
+msgstr "Cette recherche ne va qu'aux utilisateurs que vous suivez."
+
+msgid "Search everyone"
+msgstr "Chercher chez tout le monde"
+
 #~ msgid "Chat History"
 #~ msgstr "Historique de discussions"
 
