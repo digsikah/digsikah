@@ -1216,7 +1216,7 @@ class Application:
     def on_quit_request(self, *_args):
 
         if not core.uploads.has_active_uploads() or not config.sections["ui"]["exitdialog"]:
-            # Nobody is halfway through a download, or you chose "Close anyway" in Settings
+            # Nobody is halfway through a download, or you turned the question off in Settings
             core.quit()
             return
 
