@@ -21615,6 +21615,14 @@ msgstr "Ara no la comparteixes"
 msgid "You already have a group called “%s”"
 msgstr "Ja tens un grup que es diu «%s»"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Gènere"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Segell"
+
 msgid "No wishes yet"
 msgstr "Encara no tens cap desig"
 

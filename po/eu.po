@@ -19975,6 +19975,14 @@ msgstr "Orain ez duzu partekatzen"
 msgid "You already have a group called “%s”"
 msgstr "Baduzu lehendik «%s» izeneko talde bat"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Generoa"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Zigilua"
+
 msgid "No wishes yet"
 msgstr "Oraindik ez duzu nahirik"
 

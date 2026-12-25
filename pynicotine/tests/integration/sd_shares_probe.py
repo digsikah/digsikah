@@ -98,6 +98,10 @@ def main():
         shares.reply_view.get_buffer().set_text("Hello")
         shares.refresh()
         results["request"] = [pane(), shares._get_reply()]  # pylint: disable=protected-access
+        # What they ask for opens in the list, and the request stays with what you were writing
+        shares.on_open_requested(None, locked_path)
+        results["requested"] = [pane(), shares._get_reply(),  # pylint: disable=protected-access
+                                shares.current_folder == locked_path]
         database.answer_access_request(shares.pane_view[1], [])
         shares.refresh_requests()
         results["answered"] = pane()

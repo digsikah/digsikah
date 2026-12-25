@@ -17194,6 +17194,14 @@ msgstr ""
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
 msgstr ""
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr ""
+
 msgid "No wishes yet"
 msgstr "No wishes yet"
 

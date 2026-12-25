@@ -21900,6 +21900,14 @@ msgstr "Ahora no la compartes"
 msgid "You already have a group called “%s”"
 msgstr "Ya tienes un grupo que se llama «%s»"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Genre"
+msgstr "Género"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Label"
+msgstr "Sello"
+
 msgid "No wishes yet"
 msgstr "Aún no tienes ningún deseo"
 
