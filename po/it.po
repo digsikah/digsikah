@@ -19740,9 +19740,6 @@ msgstr "Album e brani che vuoi"
 msgid "New"
 msgstr "Nuovo"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
-msgstr "Quando una ricerca non trova nulla, o solo file con lucchetto, salvala qui come desiderio. Continueremo a cercare e ti avviseremo quando potrai scaricarlo."
-
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Prova altre parole. Oppure salvalo come desiderio: continueremo a cercarlo e ti avviseremo quando qualcuno ce l’avrà."
 
@@ -22370,3 +22367,9 @@ msgstr "Ora non la condividi"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Hai già un gruppo chiamato «%s»"
+
+msgid "No wishes yet"
+msgstr "Ancora nessun desiderio"
+
+msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
+msgstr "Se una ricerca non trova nulla, o solo file con lucchetto, salvala come desiderio: ti avviseremo quando potrai scaricarlo."

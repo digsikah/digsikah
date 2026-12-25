@@ -18939,11 +18939,6 @@ msgstr "Àlbums i cançons que vols"
 msgid "New"
 msgstr "Nou"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
-msgstr ""
-"Quan una cerca no trobi res, o només fitxers amb candau, desa-la aquí com a "
-"desig. Continuarem cercant i t'avisarem quan ho puguis baixar."
-
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr ""
 "Prova altres paraules. O desa-ho com a desig: ho continuarem cercant i "
@@ -21587,3 +21582,9 @@ msgstr "Ara no la comparteixes"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Ja tens un grup que es diu «%s»"
+
+msgid "No wishes yet"
+msgstr "Encara no tens cap desig"
+
+msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
+msgstr "Si una cerca no troba res, o només fitxers amb candau, desa-la com a desig: t'avisarem quan ho puguis baixar."

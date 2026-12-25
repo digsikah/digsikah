@@ -2963,7 +2963,7 @@ box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }
 /* Ideas for wishes, in the box on the right of Wishes */
 list.sd-wish-ideas { background: transparent; }
 list.sd-wish-ideas > row { padding: 0; }
-box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
+box.sd-wish-idea { min-height: 40px; padding: 4px 0; }  /* 48, like every row of two lines */
 
 /* The two cards of the side pane of Users, the same inside (16 px, like every card) */
 .sd-users-side-card .sd-users-news-content { padding: 16px 16px 8px 16px; }

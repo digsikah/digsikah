@@ -17150,3 +17150,9 @@ msgstr ""
 
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
 msgstr ""
+
+msgid "No wishes yet"
+msgstr "No wishes yet"
+
+msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
+msgstr "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."

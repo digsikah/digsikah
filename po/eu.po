@@ -17310,9 +17310,6 @@ msgstr "Nahi dituzun albumak eta abestiak"
 msgid "New"
 msgstr "Berria"
 
-msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
-msgstr "Bilaketa batek ezer aurkitzen ez duenean, edo giltzarrapodun fitxategiak bakarrik, gorde hemen nahi gisa. Bilatzen jarraituko dugu eta deskargatu ahal duzunean abisatuko dizugu."
-
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Saiatu beste hitz batzuekin. Edo gorde nahi gisa: bilatzen jarraituko dugu eta norbaitek duenean abisatuko dizugu."
 
@@ -19943,3 +19940,9 @@ msgstr "Orain ez duzu partekatzen"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Baduzu lehendik «%s» izeneko talde bat"
+
+msgid "No wishes yet"
+msgstr "Oraindik ez duzu nahirik"
+
+msgid "When a search finds nothing, or only locked files, save it as a wish: we'll tell you when you can download it."
+msgstr "Bilaketa batek ezer aurkitzen ez badu, edo giltzarrapodun fitxategiak bakarrik, gorde nahi gisa: deskargatu ahal duzunean abisatuko dizugu."

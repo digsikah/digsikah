@@ -240,6 +240,29 @@ def main():
                     button.set_active(False)
                     yield
 
+        # The flyout of Wishes, its right edge on its button's: without wishes, and with several and a long name
+        flyout = searches.sd_wishes_flyout
+        results["wishes_off_edge"] = []
+
+        for records in ((), (("Can", "Tago Mago"), ("Laika", "Silver Apples of the Moon " * 5), ("Pram", "Helium"))):
+            for artist, title in records:
+                core.wishes.add_record(artist, title, search_now=False)
+
+            yield
+            flyout.popup()
+            yield
+            yield
+            root = flyout.toggle.get_root()
+            contents = flyout.popover.get_first_child()
+            _has_bounds, button = flyout.toggle.compute_bounds(root)
+            _has_bounds, inside = contents.compute_bounds(flyout.popover)
+            button_edge = root.get_surface_transform()[0] + button.get_x() + button.get_width()
+            flyout_edge = (flyout.popover.get_surface().get_position_x() + flyout.popover.get_surface_transform()[0]
+                           + inside.get_x() + inside.get_width())
+            results["wishes_off_edge"].append(round(button_edge - flyout_edge))
+            flyout.popover.popdown()
+            yield
+
         # The list of countries, as wide as its field and readable too, in both modes
         picker = first.sd_country_picker
         picker.get_counts = lambda: {"US": 32, "ES": 13}

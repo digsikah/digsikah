@@ -69,7 +69,13 @@ class FlyoutsTest(TestCase):
         self.assertEqual(self.results["unreadable"], [])
 
     def test_text_as_big_as_the_rest_of_the_window(self):
-        self.assertEqual(self.results["sizes"], {"filters": [12], "wishes": [12], "countries": [12]})
+        # 14 is the title of the empty screen of Wishes, as in every empty screen
+        self.assertEqual(self.results["sizes"], {"filters": [12], "wishes": [12, 14], "countries": [12]})
+
+    def test_wishes_line_up_with_their_button(self):
+        """With two wishes or more, or a long name, the flyout was drawn 54 px to the left of its button's edge."""
+
+        self.assertEqual(self.results["wishes_off_edge"], [0, 0])
 
     def test_countries_as_wide_as_their_field(self):
 
