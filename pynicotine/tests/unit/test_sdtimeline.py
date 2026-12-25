@@ -32,3 +32,25 @@ class ScheduleTimelineTest(TestCase):
         self.assertEqual(get_lit_ranges(1080, 0), [(1080, 1440)])
         self.assertEqual(get_lit_ranges(540, 540), [])
         self.assertEqual(get_lit_ranges(None, 540), [])
+
+    def test_time_picker(self):
+        """A click on a minute is enough, and a minute set by hand in the config file stays on the list."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdtimepicker import format_time  # pylint: disable=import-outside-toplevel
+
+        Gtk.init_check()
+        values = []
+        picker = TimePicker("From", "09:07", values.append)
+        self.assertEqual(picker.label.get_label(), "9:07")
+        self.assertIn(7, picker.minute_values)
+
+        picker.hour_list.select_row(picker.hour_list.get_row_at_index(22))
+        picker.minute_list.select_row(picker.minute_list.get_row_at_index(picker.minute_values.index(30)))
+        self.assertEqual(values, ["22:07", "22:30"])
+
+        picker.set_time("18:00")
+        self.assertEqual(picker.label.get_label(), "18:00")
+        self.assertEqual(values, ["22:07", "22:30"])
+        self.assertEqual(format_time("00:05"), "0:05")

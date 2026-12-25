@@ -8684,8 +8684,13 @@ msgid "From"
 msgstr "Desde"
 
 #: pynicotine/gtkgui/sdsettings.py:754
-msgid "To"
-msgstr "Hasta"
+msgid "to"
+msgstr "hasta"
+
+#: pynicotine/gtkgui/sdsettings.py:341
+#, python-format
+msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
+msgstr "Cada día de %(start)s a %(end)s, a %(speed)s como máximo"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -16990,9 +16995,6 @@ msgstr "Buscar en todos"
 
 #~ msgid "First Port"
 #~ msgstr "Puerto Principal"
-
-#~ msgid "to"
-#~ msgstr "a"
 
 #~ msgid "Last Port"
 #~ msgstr "Último Puerto"

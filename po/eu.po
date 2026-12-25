@@ -8712,8 +8712,13 @@ msgid "From"
 msgstr "Noiztik"
 
 #: pynicotine/gtkgui/sdsettings.py:754
-msgid "To"
-msgstr "Noiz arte"
+msgid "to"
+msgstr "noiz arte"
+
+#: pynicotine/gtkgui/sdsettings.py:341
+#, python-format
+msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
+msgstr "Egunero %(start)s-(e)tik %(end)s-(e)ra, gehienez %(speed)s"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"

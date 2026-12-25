@@ -2099,6 +2099,8 @@ spinbutton.sd-settings-control { min-width: 120px; }
    narrower than its list (ComboBoxPopupThemeMinWidth) */
 dropdown.sd-settings-control { min-width: 80px; }
 button.sd-settings-control { min-width: 96px; }
+/* With the control right after it, the title is only the lead-in: what you read is the value */
+label.sd-settings-row-title.sd-lead-in { color: var(--sd-t2); }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
 /* What you opened from the search of Settings or Help lights up for a moment, so you see where it is */
@@ -2660,6 +2662,19 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-bar { min-height: 8px; border-radius: 4px; background-color: var(--sd-l2); }
 .sd-timeline-lit { background-color: var(--sd-accent); }
 .sd-timeline-now { background-color: var(--sd-t0); }
+
+/* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
+menubutton.sd-field-button.sd-time-picker > button { min-width: 60px; padding: 0 14px 0 12px; }  /* as wide as its flyout */
+menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
+menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
+popover.sd-time-flyout > contents { padding: 4px; }
+list.sd-time-list { background-color: transparent; }
+list.sd-time-list > row { min-width: 32px; min-height: 32px; padding: 0; margin: 0; border-radius: 4px; }
+list.sd-time-list > row:hover { background-color: var(--sd-hover); }
+list.sd-time-list > row:selected {
+    color: var(--sd-t0);
+    background: linear-gradient(var(--sd-accent), var(--sd-accent)) left center / 3px 16px no-repeat var(--sd-sel);
+}
 
 /* Quick access from the tray (PowerToys' Quick Access), a flyout above the taskbar */
 window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }

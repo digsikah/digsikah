@@ -8073,15 +8073,20 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "From"
-msgstr ""
+msgstr "From"
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "For example, 09:00"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:586
-msgid "To"
-msgstr ""
+msgid "to"
+msgstr "to"
+
+#: pynicotine/gtkgui/sdsettings.py:341
+#, python-format
+msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
+msgstr "Every day from %(start)s to %(end)s, at %(speed)s at most"
 
 #: pynicotine/gtkgui/sdsettings.py:586
 msgid "For example, 18:00"

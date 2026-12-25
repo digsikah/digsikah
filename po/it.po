@@ -8671,11 +8671,16 @@ msgstr "Ogni giorno, in queste ore, gli upload vengono frenati fino al limite ch
 
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
-msgstr "Da"
+msgstr "Dalle"
 
 #: pynicotine/gtkgui/sdsettings.py:754
-msgid "To"
-msgstr "Fino a"
+msgid "to"
+msgstr "alle"
+
+#: pynicotine/gtkgui/sdsettings.py:341
+#, python-format
+msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
+msgstr "Ogni giorno dalle %(start)s alle %(end)s, al massimo a %(speed)s"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -16914,9 +16919,6 @@ msgstr "Cerca tra tutti"
 
 #~ msgid "First Port"
 #~ msgstr "Prima porta"
-
-#~ msgid "to"
-#~ msgstr "a"
 
 #~ msgid "Last Port"
 #~ msgstr "Ultima porta"
