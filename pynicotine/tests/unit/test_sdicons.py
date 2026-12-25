@@ -7,7 +7,23 @@ import re
 from unittest import TestCase
 
 BASE_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "gtkgui")
-ICONS_PATH = os.path.join(BASE_PATH, "icons", "hicolor", "scalable", "actions")
+SCALABLE_PATH = os.path.join(BASE_PATH, "icons", "hicolor", "scalable")
+ICONS_PATH = os.path.join(SCALABLE_PATH, "actions")
+
+# The icons that GTK puts by itself inside the controls we use, by its own names. Without a file of ours with that name,
+# GTK draws its own
+GTK_CONTROL_ICONS = {
+    "arrows of menus, lists and fields": (
+        "pan-down", "pan-end", "pan-start", "pan-up", "go-next", "go-previous", "open-menu"),
+    "number field": ("value-decrease", "value-increase"),
+    "search and text fields": ("system-search", "edit-find", "edit-clear", "caps-lock", "view-reveal", "view-conceal"),
+    "emoji chooser": (
+        "emoji-recent", "emoji-people", "emoji-body", "emoji-nature", "emoji-food", "emoji-travel", "emoji-activities",
+        "emoji-objects", "emoji-symbols", "emoji-flags"),
+    "touch menu of a field": ("edit-cut", "edit-copy", "edit-paste"),
+    "chosen item of a list": ("object-select",),
+    "close button": ("window-close",)
+}
 
 
 class IconsTest(TestCase):
@@ -29,6 +45,44 @@ class IconsTest(TestCase):
                                if not os.path.isfile(os.path.join(ICONS_PATH, name + ".svg")))
 
         self.assertEqual(missing, set())
+
+    def test_every_other_name_is_ours_too(self):
+        """An icon asked for by a general name (edit-find-symbolic) comes from GTK, or from the system, if we don't have
+        it."""
+
+        ours = {os.path.splitext(file_name)[0]
+                for _folder_path, _folders, file_names in os.walk(SCALABLE_PATH) for file_name in file_names}
+        missing = set()
+
+        for folder_path, _folders, file_names in os.walk(BASE_PATH):
+            for file_name in file_names:
+                if file_name.endswith((".py", ".css", ".ui")):
+                    with open(os.path.join(folder_path, file_name), encoding="utf-8") as file_handle:
+                        names = re.findall(r"[\"'>]([a-z0-9_]+(?:-[a-z0-9_]+)*-symbolic)[\"'<]", file_handle.read())
+
+                    missing.update((name, file_name) for name in names if name not in ours)
+
+        self.assertEqual(missing, set())
+
+    def test_icons_inside_the_controls_of_gtk_are_ours(self):
+
+        for control, names in GTK_CONTROL_ICONS.items():
+            for name in names:
+                with self.subTest(control=control, icon=name):
+                    self.assertTrue(os.path.isfile(os.path.join(ICONS_PATH, f"{name}-symbolic.svg")))
+
+    def test_no_drawing_of_nicotine(self):
+        """Every icon is drawn by us or comes from Fluent. The program is a fork, but it has its own look."""
+
+        inherited = []
+
+        for folder_path, _folders, file_names in os.walk(SCALABLE_PATH):
+            for file_name in file_names:
+                with open(os.path.join(folder_path, file_name), encoding="utf-8") as file_handle:
+                    if "Nicotine+ Contributors" in file_handle.read():
+                        inherited.append(file_name)
+
+        self.assertEqual(inherited, [])
 
     def test_lines_are_equally_thick(self):
         """Fluent draws its regular icons with a line of 1 px at 16 and 20, and of 1.5 at 24. At our 16 px, those of

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  SPDX-FileCopyrightText: 2020 Microsoft Corporation (Fluent UI System Icons)
-  SPDX-License-Identifier: MIT
+  SPDX-FileCopyrightText: 2026 Digsikah Contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#2e3436" d="M5.75 3C4.78 3 4 3.78 4 4.75v14.5c0 .97.78 1.75 1.75 1.75h3.5c.96 0 1.75-.78 1.75-1.75V4.75C11 3.78 10.2 3 9.25 3zm9 0C13.78 3 13 3.78 13 4.75v14.5c0 .97.78 1.75 1.75 1.75h3.5c.96 0 1.75-.78 1.75-1.75V4.75C20 3.78 19.2 3 18.25 3z"/></svg>
+<!-- Fluent's filled pause has bars of 7 with 2 between them: at 16 px, a block with a slit. These bars and their gap
+     are equally wide, like the ones Fluent draws inside a circle, and land on whole pixels at 125 % -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#2e3436" d="M4.2 2.4h1.2a1 1 0 0 1 1 1v9.2a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1V3.4a1 1 0 0 1 1-1zm6.4 0h1.2a1 1 0 0 1 1 1v9.2a1 1 0 0 1-1 1h-1.2a1 1 0 0 1-1-1V3.4a1 1 0 0 1 1-1z"/></svg>
