@@ -364,7 +364,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
     creating the Dialog, call sd_content_dialog_finish().
 
-    The body gets the same margins in every dialog: 16 at the sides and 12 under the title (4 are of the title).
+    The body gets the same margins in every dialog: 16 at the sides and 8 under the title (4 are of the title).
     is_reading, a dialog with a long text to read: 24, and a title of 20 (also in sd_content_dialog_finish).
 
     icon_name is only for a dialog that opens on its own and stands for one thing of the program, such as the star of a
@@ -377,7 +377,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=margin, margin_end=margin)
     add_css_class(title_label, "sd-dialog-title")
 
-    body.set_margin_top(8)
+    body.set_margin_top(8 if is_reading else 4)
     body.set_margin_bottom(0)  # the footer has its own space above
     body.set_margin_start(margin)
     body.set_margin_end(margin)
@@ -567,7 +567,8 @@ class MessageDialog(Window):
 
         if SOULDIGGER_THEME_ENABLED:
             self.message_label.set_margin_bottom(0)
-            message_area.set_spacing(8)  # 12 under the title, as in the others
+            message_area.set_spacing(4)  # 8 under the title, as in the others
+            self.container.set_margin_top(4)  # 8 from the text to the field
             buttons = self._sd_arrange_content_dialog(widget, title_label, action_box, buttons)
 
             if GTK_API_VERSION >= 4 and all(response_type == "cancel" for response_type, _label in buttons):
@@ -576,7 +577,7 @@ class MessageDialog(Window):
                 title_label.set_margin_start(SD_DIALOG_MARGIN)
                 title_row, close_button = _sd_title_row(title_label)
                 internal_vbox.prepend(title_row)               # pylint: disable=no-member
-                message_area.set_margin_top(8)
+                message_area.set_margin_top(4)
                 box.set_margin_bottom(SD_DIALOG_MARGIN)
                 vbox.remove(action_box)                        # pylint: disable=no-member
                 self.sd_action_area = None
