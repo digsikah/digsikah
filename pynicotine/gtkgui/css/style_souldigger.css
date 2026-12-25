@@ -1473,11 +1473,11 @@ button.sd-row-button.sd-row-more image { -gtk-icon-size: 16px; }
 /* "✓ you have it" / "↑ better quality" next to a result's name: a small icon in the accent and a grey text, without a
    border */
 label.sd-cell-tag {
-    font-weight: normal;
     font-size: var(--sd-fs-list);
     color: var(--sd-t2);
     margin-left: 2px;
 }
+columnview > listview > row > cell.sd-group-row:first-child label.sd-cell-tag { font-weight: normal; }
 image.sd-cell-tag-icon { -gtk-icon-size: 12px; color: var(--sd-accent); margin-left: 4px; }
 label.sd-cell-tag.sd-cell-tag-accent { color: var(--sd-accent); }
 
