@@ -730,6 +730,14 @@ def _scroll_page(page, controller, delta_y):
     adjustment.set_value(adjustment.get_value() + delta_y * step)
 
 
+def ignore_wheel(widget):
+    """The wheel over a bar or a number field doesn't change its value. The page under it, if any, scrolls instead."""
+
+    for controller in widget.observe_controllers():
+        if isinstance(controller, Gtk.EventControllerScroll):
+            controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
+
+
 def scroll_beside(side, page):
     """The wheel over "side", a column next to the page, scrolls the page while the column fits whole: there is nothing
     else to move, and the wheel seemed broken there. A column that doesn't fit scrolls by itself."""

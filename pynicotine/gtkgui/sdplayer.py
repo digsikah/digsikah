@@ -18,6 +18,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdaudio
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -173,6 +174,7 @@ class MiniPlayer:
                                         adjustment=Gtk.Adjustment(lower=0, upper=1, step_increment=5))
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
         self.position_scale.connect("change-value", self.on_seek)
+        ignore_wheel(self.position_scale)
 
         # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
         self.muted = False
