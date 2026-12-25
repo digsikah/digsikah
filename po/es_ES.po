@@ -15642,8 +15642,8 @@ msgstr[0] "Añadir Música (%s archivo)"
 msgstr[1] "Añadir Música (%s archivos)"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
-msgstr "Quién te pide acceso, quién lo tiene y tus grupos están ahora al lado de tus carpetas, en el panel de la derecha: haz clic en uno para abrirlo allí mismo. «Con candado», encima de las carpetas, muestra todo lo que has cerrado en una sola lista. La barra de direcciones de arriba te dice dónde estás."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
+msgstr "Quién te pide acceso, quién lo tiene y tus grupos están ahora al lado de tus carpetas, en el panel de la derecha: haz clic en uno para abrirlo allí mismo. «Con candado», encima de las carpetas, muestra todo lo que has cerrado en una sola lista. El campo de arriba busca en todo lo que compartes, también las canciones."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -19781,8 +19781,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: lo mismo, arriba"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Usuarios, Salas y Descubrir también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El botón de la esquina de esa caja le da todo el ancho. El campo de búsqueda está encima de la lista en la que busca, también en Carpetas compartidas."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Usuarios, Salas y Descubrir también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El botón de la esquina de esa caja le da todo el ancho. El campo de búsqueda está encima de la lista en la que busca."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -20111,10 +20111,6 @@ msgid "You share %(num)s file"
 msgid_plural "You share %(num)s files"
 msgstr[0] "Compartes %(num)s archivo"
 msgstr[1] "Compartes %(num)s archivos"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Search the folders"
-msgstr "Buscar en las carpetas"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you"
@@ -21944,3 +21940,16 @@ msgid "%(num)s item"
 msgid_plural "%(num)s items"
 msgstr[0] "%(num)s elemento"
 msgstr[1] "%(num)s elementos"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Search your files"
+msgstr "Buscar en tus archivos"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "None of your files or folders has that in its name."
+msgstr "Ningún archivo ni carpeta tuya tiene eso en el nombre."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "The first %(num)s of %(total)s"
+msgstr "Los primeros %(num)s de %(total)s"

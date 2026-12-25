@@ -80,7 +80,9 @@ class MenuIconsTest(TestCase):
             # again
             "sd-eye-off-symbolic",
             # Edit a wish or a rule, and the public note of a file
-            "sd-edit-symbolic"
+            "sd-edit-symbolic",
+            # Where something is, in a list from many folders: yours, and other people's
+            "sd-fl-folder-arrow-right-symbolic"
         }
         counts = {}
 

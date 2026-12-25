@@ -25,12 +25,12 @@ def get_news():
             (_("Shared folders: one screen"),
              _("Who asks you for access, who has it and your groups are now beside your folders, in the pane on the "
                "right: click one to open it there. With a lock, over your folders, shows everything you've locked in "
-               "one list. The address bar at the top says where you are.")),
+               "one list. The field at the top looks in everything you share, songs too.")),
             (_("Social: the same, at the top"),
              _("Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
                "button in the corner of that card gives it the whole width. The search field is on top of the list it "
-               "looks in, also in Shared folders.")),
+               "looks in.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [

@@ -351,7 +351,6 @@ class Config:
                 "room_joins": "followed",
                 "myshares_tree": "folded",
                 "collection_health_hidden": "",  # The counts when the card was closed with its close button
-                "myshares_show_tree": True,  # The folder tree next to the folders and files
                 "myshares_expanded": [],
                 "tab_order": ["transfers", "social", "search", "myshares"],
                 "backup_weekly": True,

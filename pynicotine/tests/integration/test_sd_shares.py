@@ -55,7 +55,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["views"], [[True, False], [True, True, True, True], [True, True, True, True]])
         self.assertTrue(self.results["last-lock"])
 
-    def test_address_bar(self):
+    def test_path(self):
         self.assertTrue(self.results["path"])
         self.assertTrue(self.results["path-click"])
 
@@ -75,9 +75,17 @@ class SharesTest(TestCase):
 
     def test_folder_list(self):
 
-        self.assertEqual(self.results["found"], [".", "Björk"])
         self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
         self.assertEqual(self.results["origin-column"], [True, [1]])
+
+    def test_search(self):
+        """A search finds what has all the words in its name or in the folders above it, and at least one in its name."""
+
+        self.assertEqual(self.results["found"], [["Björk"], ["01 - Jóga.mp3"], ["Homogenic"], []])
+        self.assertEqual(self.results["not-found"], "not-found")
+        self.assertEqual(self.results["found-where"], [True, True, False])
+        self.assertEqual(self.results["found-open"], [True, "", True, False])
+        self.assertEqual(self.results["found-left"], ["", ["Björk", "Locked", "cover.jpg"]])
 
     def test_lists_that_are_yours(self):
         self.assertEqual(self.results["health"], ["untagged", False])
@@ -124,5 +132,5 @@ class SharesTest(TestCase):
 
     def test_hidden_pane_says_how_many_requests(self):
 
-        self.assertEqual(self.results["hidden"], [False, True])
-        self.assertEqual(self.results["shown"], [True, False, False])
+        self.assertEqual(self.results["no-room"], [False, True, True, True])
+        self.assertEqual(self.results["room"], [True, False])
