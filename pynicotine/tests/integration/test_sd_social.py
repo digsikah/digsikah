@@ -33,7 +33,10 @@ WIDE = {
     "rooms-search": [["rooms"], False, False, ROOMS, ["rooms", "jazz"]],
     "back-to-chat": [["users"], True, False, CHAT, USERS_FIELD],
     "person": [["users"], True, False, PERSON, USERS_FIELD],
+    # Whether the name in the header is a link to the card and ··· › Profile can be chosen: not with the card beside it
+    "name-link": [False, False],
     # Whether the card has the whole width, and the conversations with something new
+    "name-clicked": [False, 0],
     "card-at-full-width": [True, 0],
     "message-while-hidden": [True, 1],
     "chat-again": [False, 0],
@@ -66,6 +69,8 @@ NARROW = {
     **WIDE,
     "start": [["users"], False, True, CHAT, None],
     "person": [["users"], False, True, PERSON, None],
+    "name-link": [True, True],
+    "name-clicked": [True, 0],
     "discover-person": [False, True, True],
     "discover-list": [True, False, False],
     "banned-person": [False, True, True],

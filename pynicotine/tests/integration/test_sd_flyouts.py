@@ -69,7 +69,18 @@ class FlyoutsTest(TestCase):
         self.assertEqual(self.results["unreadable"], [])
 
     def test_text_as_big_as_the_rest_of_the_window(self):
-        self.assertEqual(self.results["sizes"], {"filters": [12], "wishes": [12], "countries": [12]})
+        # 14 is the title of the empty screen of Wishes, as in every empty screen
+        self.assertEqual(self.results["sizes"], {"filters": [12], "wishes": [12, 14], "countries": [12]})
+
+    def test_wishes_line_up_with_their_button(self):
+        """With two wishes or more, or a long name, the flyout was drawn 54 px to the left of its button's edge."""
+
+        self.assertEqual(self.results["wishes_off_edge"], [0, 0])
+
+    def test_menu_of_each_wish(self):
+        """The ··· of a wish acts on its row, and removing one keeps the flyout open to remove more."""
+
+        self.assertEqual(self.results["wish_menu"], {"of the row": True, "removed": True, "still open": True})
 
     def test_countries_as_wide_as_their_field(self):
 
@@ -100,6 +111,30 @@ class FlyoutsTest(TestCase):
 
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
+
+    def test_fields_follow_the_type(self):
+        """With FLAC, "Bitrate" still offered the 320 kbps of an MP3."""
+
+        # Bitrate and resolution shown, bitrate and duration on, the bitrate, and the "Lossless" chip
+        fields = self.results["filter_fields"]
+        self.assertEqual(fields["any 320"], [True, False, True, True, ">=320", "Lossless", False])
+        self.assertEqual(fields["flac"], [False, True, True, True, "", "FLAC", True])
+        self.assertEqual(fields["flac 16"], [False, True, True, True, "", "FLAC · 16-bit", True])
+        self.assertEqual(fields["lossless 24"], [False, True, True, True, "", "Lossless · 24-bit", True])
+        self.assertEqual(fields["mp3"], [True, False, True, True, "", "Lossless", False])
+        self.assertEqual(fields["image"], [True, False, False, False, "", "Lossless", False])
+        self.assertTrue(self.results["flac_name"].startswith("FLAC · 16-bit"))
+        self.assertEqual(self.results["resolution_follows_chip"], 2)
+        self.assertEqual(self.results["type_follows_chip"], "flac")
+
+    def test_written_filters(self):
+        """The list of the field had conditions such as "!0" and "128 <=192", and an empty row."""
+
+        self.assertEqual(self.results["written"], ["", ">=320", ">=192 <320", "<192", ">200"])
+        self.assertEqual(self.results["written_picked"], [">=192 <320", 2, "list"])
+
+    def test_clear_filters_only_with_filters(self):
+        self.assertEqual(self.results["clear"], [True, False])
 
     def test_filter_count_is_what_you_see_on(self):
         """"Only music" and "FLAC" said "Filters 3": the FLAC chip counted as lossless and as its format."""

@@ -523,12 +523,16 @@ popover.menu modelbutton radio:checked {
    the same column, as in Windows */
 popover.menu modelbutton.sd-mi-pad { padding-left: 40px; }
 popover.menu modelbutton.sd-mi-ind > box { margin-right: 6px; }  /* Check box column (22 px) + 6 = 28, like 16 + 12 */
+/* Options with an icon each: the dot of the chosen one in its column, and then the icon (36 px = 12 + 18 + 6) */
+popover.menu modelbutton.sd-mi-dot > box { margin-right: 34px; }
 popover.menu modelbutton.sd-mi-pad,
+popover.menu modelbutton.sd-mi-dot,
 popover.menu modelbutton.sd-mi-ind {
     background-repeat: no-repeat;
     background-position: 12px center;
     background-size: 16px 16px;
 }
+popover.menu modelbutton.sd-mi-dot { background-position: 36px center; }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
@@ -569,6 +573,8 @@ popover.menu modelbutton.sd-mi-open-external { background-image: -gtk-icontheme(
 popover.menu modelbutton.sd-mi-pause { background-image: -gtk-icontheme("sd-pause-symbolic"); }
 popover.menu modelbutton.sd-mi-person-add { background-image: -gtk-icontheme("sd-person-add-symbolic"); }
 popover.menu modelbutton.sd-mi-person-remove { background-image: -gtk-icontheme("sd-person-remove-symbolic"); }
+popover.menu modelbutton.sd-mi-globe { background-image: -gtk-icontheme("sd-globe-symbolic"); }
+popover.menu modelbutton.sd-mi-users { background-image: -gtk-icontheme("sd-users-symbolic"); }
 popover.menu modelbutton.sd-mi-person { background-image: -gtk-icontheme("sd-person-symbolic"); }
 popover.menu modelbutton.sd-mi-prohibited { background-image: -gtk-icontheme("sd-prohibited-symbolic"); }
 popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-remove-symbolic"); }
@@ -815,6 +821,7 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 /* The ⌄ of a ComboBox is 14 px from the edge */
 dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
+dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
 /* The list shows the colour of its flyout, which follows the wallpaper with Mica (sdflyouttint.py) */
 popover listview { background-color: transparent; }
 /* 5 px around the rows, as ComboBoxItem; libadwaita adds 6 more and makes no list narrower than 120 px, and
@@ -1785,7 +1792,6 @@ label.sd-section-title { color: var(--sd-t2); }
 button.sd-artist-chip { min-height: 24px; padding: 0 8px; font-weight: normal; }
 button.sd-rating-star { min-height: 24px; min-width: 24px; padding: 0; color: var(--sd-t3); }
 button.sd-rating-star.sd-on { color: var(--sd-accent); }
-entry.sd-note-entry { background: transparent; box-shadow: none; padding: 0; min-height: 24px; }
 
 /* Measures of the controls in bars */
 .sd-compact-bar > button, .sd-compact-bar > menubutton > button { min-height: 26px; }
@@ -2966,7 +2972,7 @@ box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }
 /* Ideas for wishes, in the box on the right of Wishes */
 list.sd-wish-ideas { background: transparent; }
 list.sd-wish-ideas > row { padding: 0; }
-box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
+box.sd-wish-idea { min-height: 40px; padding: 4px 0; }  /* 48, like every row of two lines */
 
 /* The two cards of the side pane of Users, the same inside (16 px, like every card) */
 .sd-users-side-card .sd-users-news-content { padding: 16px 16px 8px 16px; }
@@ -3071,6 +3077,11 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
 .sd-wishes-bar image { -gtk-icon-size: 16px; }
 /* The same flyout as the bell's (sd-activity-popover): no inner padding, the rows as its items */
 popover.sd-wishes-flyout > contents { padding: 0 0 12px 0; }
+/* Its commands, the titles of its groups and its footer start and end where the rows do, at every scale */
+.sd-wishes-commands { padding: 0 12px; }
+.sd-wishes-commands button.sd-link { margin-left: -2px; }
+label.sd-wishes-group { padding: 8px 12px 4px 12px; }
+label.sd-wishes-footer { padding: 12px 12px 0 12px; margin: 0 4px; }
 /* The boxes and "Clear all" start where the fields above them do */
 .sd-filters-flyout-box button.sd-link { margin-left: -2px; }
 .sd-filters-flyout-box checkbutton { margin: 0; padding: 0; }
@@ -3284,20 +3295,28 @@ label.sd-rooms-all-title { margin: 0 16px; }
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
-/* The profile beside a chat, short, over their folders: the numbers and what's between you as lines of text (the number
-   white and semibold, the rest grey), the stars and note on a line of their own */
-label.sd-person-fact-value { font-weight: 600; color: var(--sd-t00); }
-box.sd-private-line button.sd-rating-star { min-height: 24px; min-width: 24px; }
-/* The first star, 16 px inside its 24, on the line of the title */
-box.sd-private-line box.sd-rating-stars { margin-left: -4px; }
-box.sd-private-line entry.sd-note-entry {
-    min-height: 24px;
-    padding: 0 8px;
+/* The profile beside a chat, over their folders. Three levels: their numbers (20), the titles of the groups and what they
+   wrote (14) and the rest (12). The facts go in boxes of four equal columns, one under the other */
+box.sd-person-facts {
+    padding: 12px 0;
     border-radius: 4px;
-    background-color: var(--sd-ctl);
+    background-color: var(--sd-tile);
     box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
-    font-size: var(--sd-fs-list);
 }
+box.sd-person-facts label { font-feature-settings: "tnum"; }
+box.sd-person-facts box.vertical { padding: 0 16px; }
+box.sd-person-facts.sd-narrow { padding: 12px 8px; }
+box.sd-person-facts.sd-narrow box.vertical { padding: 0 8px; }
+box.sd-person-facts.sd-narrow.vertical { border-spacing: 12px; }
+box.sd-person-fact { min-height: 28px; }  /* the line of a 20 px number, the stars and the note */
+box.sd-person-group-header { min-height: 24px; }  /* as tall without its link */
+box.sd-person-folders-header { min-height: 32px; }  /* and this one without its selector */
+.sd-person-about label { font-size: var(--sd-fs-body); }
+.sd-chat-person label.sd-profile-card-title { font-size: var(--sd-fs-body); }
+.sd-chat-person box.sd-profile-rule-row { min-height: 24px; }  /* as the albums beside them */
+/* The first star, 16 px inside its 24, on the line of the title */
+box.sd-rating-stars { margin-left: -4px; }
+entry.sd-note-entry { margin-top: 4px; font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
    its line, rows of Discover with a round 32 px icon in place of a picture, and the facts of the chosen item with the
@@ -3622,8 +3641,8 @@ button.sd-chart-column:hover { background-color: var(--sd-tile); }
 button.sd-chart-column.sd-empty:not(.sd-on):hover, button.sd-chart-column.sd-empty:not(.sd-on):active { background: none; }
 button.sd-chart-column:focus-visible { outline-offset: -2px; }
 .sd-chart-average { border-top: 1px dashed var(--sd-t2); min-height: 0; }
-.sd-quiet-chart .sd-meter-bar { color: color-mix(in srgb, var(--sd-t2) 45%, var(--sd-card)); }
-.sd-quiet-chart button.sd-top .sd-meter-bar, .sd-quiet-chart button.sd-on .sd-meter-bar { color: var(--sd-accent); }
+.sd-quiet-chart .sd-meter-bar, .sd-stats-trend .sd-meter-bar { color: color-mix(in srgb, var(--sd-t2) 45%, var(--sd-card)); }
+.sd-stats-trend .sd-meter-bar.sd-top, .sd-quiet-chart button.sd-top .sd-meter-bar, .sd-quiet-chart button.sd-on .sd-meter-bar { color: var(--sd-accent); }
 /* The number and its chart, as the tabs of a Pivot */
 .sd-stats-tabs { box-shadow: inset 0 -1px var(--sd-l1); }
 .sd-main button.sd-stats-tab { padding: 8px 16px; min-height: 0; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }

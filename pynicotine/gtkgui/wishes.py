@@ -70,8 +70,25 @@ class WishesData:
         database = self.get_database()
         return database.get_wishes() if database is not None else []
 
-    def get_status_text(self, row, in_list=False):
-        """in_list: for the list of the "Wishes" flyout, where a click opens the wish (and searches it again)."""
+    def get_list_detail(self, row):
+        """What a wish has to tell in the flyout of Wishes, where found and searched ones are in groups: who has the
+        found one, and why another is taking long (only locked, slow). Nothing for one that is searched as usual."""
+
+        if row["state"] == FOUND:
+            if not row["source_user"] and not core.wishes.get_sources(row["query"]):
+                # Who had it went away with an earlier session; a click searches it again
+                return _("Open it to see who has it")
+
+            return self.get_status_text(row)
+
+        num_locked = core.wishes.get_status(row)[1] if is_unlocked_only(row) else 0
+
+        if num_locked:
+            return ngettext("Only locked (%s user)", "Only locked (%s users)", num_locked) % humanize(num_locked)
+
+        return self.get_status_text(row) if core.wishes.is_slow(row) else ""
+
+    def get_status_text(self, row):
 
         state = row["state"]
 
@@ -104,11 +121,8 @@ class WishesData:
             sources = core.wishes.get_sources(row["query"])
 
             if not sources:
-                # Found in an earlier session: who had it went away with that session's results. "Search again" under
-                # a lit star read as a contradiction; a click on the row (or the tab, already open) searches it again
-                if in_list:
-                    return _("Found · open it to see who has it")
-
+                # Found in an earlier session: who had it went away with that session's results, and opening the tab
+                # searches it again
                 return _("Found · looking again for who has it…")
 
             if is_unlocked_only(row):
@@ -334,19 +348,12 @@ class WishBar:
 
     def on_edit(self, *_args):
 
-        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwishdialog import open_to_edit  # pylint: disable=import-outside-toplevel
 
         row = self.get_row()
 
-        if row is None:
-            return
-
-        artist = row["artist"] or ""
-        title = row["title"] or row["query"]
-        WishDialog(self.page.window, kind=get_kind(row), artist=artist, title=title,
-                   min_quality=row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY,
-                   unlocked_only=is_unlocked_only(row), auto_download=bool(row["auto_download"]),
-                   edit_query=row["query"]).present()
+        if row is not None:
+            open_to_edit(self.page.window, row)
 
     def on_search_now(self, *_args):
 

@@ -1410,7 +1410,7 @@ def decorate_menu_icons(popover):
             child = child.get_next_sibling()
 
     for buttons in pages:
-        has_icons = False
+        has_icons = has_options_with_icon = False
 
         for button in buttons:
             arrow = button.get_last_child()
@@ -1430,10 +1430,15 @@ def decorate_menu_icons(popover):
             if isinstance(icon, Gio.ThemedIcon) and icon.get_names()[0].startswith("sd-"):
                 button.add_css_class(get_css_class(icon.get_names()[0]))
                 has_icons = True
+                has_options_with_icon = has_options_with_icon or _has_menu_indicator(button)
 
         if has_icons:
-            # With a check item, the icons go in the column of the check (as in Windows), else a gap of their own
-            pad_class = "sd-mi-ind" if id(buttons) in page_indicators else "sd-mi-pad"
+            # With a check item, the icons go in the column of the check (as in Windows), else a gap of their own. An
+            # option that has an icon as well needs both columns
+            if has_options_with_icon:
+                pad_class = "sd-mi-dot"
+            else:
+                pad_class = "sd-mi-ind" if id(buttons) in page_indicators else "sd-mi-pad"
 
             for button in buttons:
                 button.add_css_class(pad_class)

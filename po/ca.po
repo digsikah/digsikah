@@ -10146,6 +10146,10 @@ msgstr "En una _sala"
 msgid "A _user"
 msgstr "Un _usuari"
 
+#: pynicotine/gtkgui/search.py
+msgid "A _user…"
+msgstr "Un _usuari…"
+
 #: pynicotine/gtkgui/search.py:273 pynicotine/gtkgui/search.py:480
 msgid "New Search"
 msgstr "Cerca nova"
@@ -18936,14 +18940,6 @@ msgstr ""
 msgid "Save wish"
 msgstr "Desa el desig"
 
-msgid "We search for one wish every %s."
-msgstr "Cerquem un desig cada %s."
-
-msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr ""
-"Cerquem un desig cada %(every)s, per torns: amb %(num)s, cadascun més o "
-"menys cada %(each)s."
-
 msgid "Tell me when it's unlocked"
 msgstr "Avisa'm quan estigui sense candau"
 
@@ -18952,11 +18948,6 @@ msgstr "Àlbums i cançons que vols"
 
 msgid "New"
 msgstr "Nou"
-
-msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
-msgstr ""
-"Quan una cerca no trobi res, o només fitxers amb candau, desa-la aquí com a "
-"desig. Continuarem cercant i t'avisarem quan ho puguis baixar."
 
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr ""
@@ -19924,10 +19915,6 @@ msgstr ""
 "aquí, per repetir-les amb un clic."
 
 #: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr "Trobat · obre'l per veure qui el té"
-
-#: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trobat · tornem a mirar qui el té…"
 #: pynicotine/gtkgui/sdhelp.py
@@ -20129,10 +20116,6 @@ msgid "What will count as found is shown before saving it"
 msgstr "Abans de desar-lo veuràs què comptarà com a trobat"
 
 #: pynicotine/gtkgui/search.py
-msgid "Clear all"
-msgstr "Neteja-ho tot"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Ha de tenir"
 
@@ -20267,6 +20250,38 @@ msgstr "Qualsevol resolució"
 #: pynicotine/gtkgui/search.py
 msgid "24 bits or more"
 msgstr "24 bits o més"
+
+#: pynicotine/gtkgui/search.py
+msgid "16 bits"
+msgstr "16 bits"
+
+#: pynicotine/gtkgui/search.py
+msgid "16-bit"
+msgstr "16 bits"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any of several words: live|remix"
+msgstr "Una de diverses paraules: live|remix"
+
+#: pynicotine/gtkgui/search.py
+msgid "None of several words: karaoke|cover"
+msgstr "Cap de diverses paraules: karaoke|cover"
+
+#: pynicotine/gtkgui/search.py
+msgid "Several types: flac wav. All but one: !mp3"
+msgstr "Diversos tipus: flac wav. Tots menys un: !mp3"
+
+#: pynicotine/gtkgui/search.py
+msgid "In kbps. More than 192 and less than 320: >192 <320"
+msgstr "En kbps. Més de 192 i menys de 320: >192 <320"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 10 MB and less than 1 GB: >10m <1g"
+msgstr "Més de 10 MB i menys d'1 GB: >10m <1g"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 6 min and less than 12: >6:00 <12:00"
+msgstr "Més de 6 min i menys de 12: >6:00 <12:00"
 
 #: pynicotine/gtkgui/search.py
 msgid "Resolution"
@@ -21251,6 +21266,24 @@ msgstr[1] "%(num)s carpetes en curs o acabades fa menys d'una hora"
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Mapa, àlbums, usuaris, països, dies i hores"
 
+msgid "Songs they download most"
+msgstr "Cançons que més et baixen"
+
+msgid "Songs on their own"
+msgstr "Cançons soltes"
+
+msgid "one by one, without the whole album"
+msgstr "soltes, sense l'àlbum sencer"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Ningú no ha baixat cap cançó solta: només àlbums sencers."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "No has baixat cap cançó solta: només àlbums sencers."
+
+msgid "None in this period. The last ones:"
+msgstr "Cap en aquest període. Els últims:"
+
 msgid "New artists"
 msgstr "Artistes nous"
 
@@ -21592,3 +21625,29 @@ msgstr "Gènere"
 #: pynicotine/gtkgui/myshares.py
 msgid "Label"
 msgstr "Segell"
+
+msgid "No wishes yet"
+msgstr "Encara no tens cap desig"
+
+msgid "Found ones"
+msgstr "Trobats"
+
+msgid "Still searching"
+msgstr "Encara els cerquem"
+
+msgid "Open it to see who has it"
+msgstr "Obre'l per veure qui el té"
+
+msgid "Each one is searched about every %s."
+msgstr "Cada un es cerca més o menys cada %s."
+
+msgid "Import a list…"
+msgstr "Importa una llista…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Desa el que no trobis i t'avisarem quan es pugui baixar."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Només amb candau (%s usuari)"
+msgstr[1] "Només amb candau (%s usuaris)"

@@ -31,7 +31,8 @@ CONTROLS = {
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
     "button.sd-users-me",
     # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
-    "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box"
+    "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
+    "popover.menu modelbutton.sd-mi-dot > box"
 }
 
 # The chat bubbles: their own measures, set with the bubbles

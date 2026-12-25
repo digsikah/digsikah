@@ -10269,6 +10269,10 @@ msgstr "Dans un _salon"
 msgid "A _user"
 msgstr "Un _utilisateur"
 
+#: pynicotine/gtkgui/search.py
+msgid "A _user…"
+msgstr "Un _utilisateur…"
+
 #: pynicotine/gtkgui/search.py:273 pynicotine/gtkgui/search.py:480
 msgid "New Search"
 msgstr "Nouvelle recherche"
@@ -19830,12 +19834,6 @@ msgstr "Nous le cherchons tout seuls, à tour de rôle avec vos autres souhaits 
 msgid "Save wish"
 msgstr "Enregistrer le souhait"
 
-msgid "We search for one wish every %s."
-msgstr "Nous cherchons un souhait toutes les %s."
-
-msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr "Nous cherchons un souhait toutes les %(every)s, à tour de rôle : avec %(num)s, chacun environ toutes les %(each)s."
-
 msgid "Tell me when it's unlocked"
 msgstr "Me prévenir au déverrouillage"
 
@@ -19844,9 +19842,6 @@ msgstr "Les albums et morceaux que vous voulez"
 
 msgid "New"
 msgstr "Nouveau"
-
-msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
-msgstr "Quand une recherche ne trouve rien, ou seulement des fichiers verrouillés, enregistrez-la ici comme souhait. Nous continuerons à chercher et vous préviendrons quand vous pourrez le télécharger."
 
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Essayez d’autres mots. Ou enregistrez-le comme souhait : nous continuerons à le chercher et vous préviendrons quand quelqu’un l’aura."
@@ -20811,10 +20806,6 @@ msgstr ""
 "apparaîtront ici, pour les relancer en un clic."
 
 #: pynicotine/gtkgui/wishes.py
-msgid "Found · open it to see who has it"
-msgstr "Trouvé · ouvrez-le pour voir qui l'a"
-
-#: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trouvé · on regarde à nouveau qui l'a…"
 #: pynicotine/gtkgui/sdhelp.py
@@ -21011,10 +21002,6 @@ msgid "What will count as found is shown before saving it"
 msgstr "Avant de l'enregistrer, vous verrez ce qui comptera comme trouvé"
 
 #: pynicotine/gtkgui/search.py
-msgid "Clear all"
-msgstr "Tout effacer"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Doit contenir"
 
@@ -21149,6 +21136,38 @@ msgstr "Toute résolution"
 #: pynicotine/gtkgui/search.py
 msgid "24 bits or more"
 msgstr "24 bits ou plus"
+
+#: pynicotine/gtkgui/search.py
+msgid "16 bits"
+msgstr "16 bits"
+
+#: pynicotine/gtkgui/search.py
+msgid "16-bit"
+msgstr "16 bits"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any of several words: live|remix"
+msgstr "Un mot parmi plusieurs : live|remix"
+
+#: pynicotine/gtkgui/search.py
+msgid "None of several words: karaoke|cover"
+msgstr "Aucun mot parmi plusieurs : karaoke|cover"
+
+#: pynicotine/gtkgui/search.py
+msgid "Several types: flac wav. All but one: !mp3"
+msgstr "Plusieurs types : flac wav. Tous sauf un : !mp3"
+
+#: pynicotine/gtkgui/search.py
+msgid "In kbps. More than 192 and less than 320: >192 <320"
+msgstr "En kbps. Plus de 192 et moins de 320 : >192 <320"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 10 MB and less than 1 GB: >10m <1g"
+msgstr "Plus de 10 Mo et moins de 1 Go : >10m <1g"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 6 min and less than 12: >6:00 <12:00"
+msgstr "Plus de 6 min et moins de 12 : >6:00 <12:00"
 
 #: pynicotine/gtkgui/search.py
 msgid "Resolution"
@@ -22128,6 +22147,24 @@ msgstr[1] "%(num)s dossiers en cours ou terminés il y a moins d'une heure"
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Carte, albums, utilisateurs, pays, jours et heures"
 
+msgid "Songs they download most"
+msgstr "Morceaux les plus téléchargés chez vous"
+
+msgid "Songs on their own"
+msgstr "Morceaux isolés"
+
+msgid "one by one, without the whole album"
+msgstr "un par un, sans l'album entier"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Personne n'a téléchargé de morceau isolé : seulement des albums entiers."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "Vous n'avez téléchargé aucun morceau isolé : seulement des albums entiers."
+
+msgid "None in this period. The last ones:"
+msgstr "Aucun sur cette période. Les derniers :"
+
 msgid "New artists"
 msgstr "Nouveaux artistes"
 
@@ -22469,3 +22506,29 @@ msgstr "Genre"
 #: pynicotine/gtkgui/myshares.py
 msgid "Label"
 msgstr "Label"
+
+msgid "No wishes yet"
+msgstr "Aucun souhait pour l'instant"
+
+msgid "Found ones"
+msgstr "Trouvés"
+
+msgid "Still searching"
+msgstr "Toujours recherchés"
+
+msgid "Open it to see who has it"
+msgstr "Ouvrez-le pour voir qui l'a"
+
+msgid "Each one is searched about every %s."
+msgstr "Chacun est recherché environ toutes les %s."
+
+msgid "Import a list…"
+msgstr "Importer une liste…"
+
+msgid "Save what you can't find and we'll tell you when it can be downloaded."
+msgstr "Enregistrez ce que vous ne trouvez pas : nous vous préviendrons quand ce sera téléchargeable."
+
+msgid "Only locked (%s user)"
+msgid_plural "Only locked (%s users)"
+msgstr[0] "Seulement verrouillé (%s utilisateur)"
+msgstr[1] "Seulement verrouillé (%s utilisateurs)"

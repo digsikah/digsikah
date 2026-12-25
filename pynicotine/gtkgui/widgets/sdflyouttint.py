@@ -185,4 +185,5 @@ def _read_wallpaper(path, key):
             show(average)
         return False
 
-    GLib.idle_add(finish)
+    # Before painting, or it could wait for as long as something moves
+    GLib.idle_add(finish, priority=GLib.PRIORITY_HIGH_IDLE)

@@ -240,6 +240,50 @@ def main():
                     button.set_active(False)
                     yield
 
+        # The flyout of Wishes, its right edge on its button's: without wishes, and with several and a long name
+        flyout = searches.sd_wishes_flyout
+        results["wishes_off_edge"] = []
+
+        for records in ((), (("Can", "Tago Mago"), ("Laika", "Silver Apples of the Moon " * 5), ("Pram", "Helium"))):
+            for artist, title in records:
+                core.wishes.add_record(artist, title, search_now=False)
+
+            yield
+            flyout.popup()
+            yield
+            yield
+            root = flyout.toggle.get_root()
+            contents = flyout.popover.get_first_child()
+            _has_bounds, button = flyout.toggle.compute_bounds(root)
+            _has_bounds, inside = contents.compute_bounds(flyout.popover)
+            button_edge = root.get_surface_transform()[0] + button.get_x() + button.get_width()
+            flyout_edge = (flyout.popover.get_surface().get_position_x() + flyout.popover.get_surface_transform()[0]
+                           + inside.get_x() + inside.get_width())
+            results["wishes_off_edge"].append(round(button_edge - flyout_edge))
+            flyout.popover.popdown()
+            yield
+
+        # The ··· of a wish: its menu is of that row, and removing it leaves the flyout open with the others
+        flyout.popup()
+        yield
+        list_row = flyout.wishes_list.get_row_at_index(1)
+        query = list_row.sd_query
+        list_row.get_child().get_last_child().emit("clicked")
+        yield
+        results["wish_menu"] = {"of the row": flyout.menu_query == query}
+        flyout.wish_menu.popup_menu.popdown()
+        yield
+        flyout.on_remove_wish()
+
+        for _attempt in range(4):
+            yield
+
+        queries = [row["query"] for row in flyout._get_wishes()[1]]  # pylint: disable=protected-access
+        results["wish_menu"]["removed"] = len(queries) == 2 and query not in queries
+        results["wish_menu"]["still open"] = flyout.popover.get_visible()
+        flyout.popover.popdown()
+        yield
+
         # The list of countries, as wide as its field and readable too, in both modes
         picker = first.sd_country_picker
         picker.get_counts = lambda: {"US": 32, "ES": 13}
@@ -299,6 +343,55 @@ def main():
         results["filters"].append([choice.widget.get_visible_child_name() for choice in choices.values()])
         first.set_filters({"sd_lossless_format": (None, "flac")})
         results["filters"].append(first.sd_extra_filters["sd_lossless_format"])
+        first.set_filters({})
+        yield
+
+        # The type says what the field next to it asks for: the bits of a FLAC, the kbps of an MP3, nothing of an image
+        def note_fields(name):
+            fields = first.sd_filter_fields
+            results["filter_fields"][name] = [
+                fields["filterbr"].get_visible(), fields["resolution"].get_visible(),
+                fields["filterbr"].get_sensitive(), fields["filterlength"].get_sensitive(),
+                first.filters["filterbr"][1], first.sd_lossless_chip.get_label(), first.sd_lossless_chip.get_active()]
+
+        def pick_type(condition):
+            options = [option for option, _text in choices["filtertype"].options]
+            choices["filtertype"].dropdown.set_selected(options.index(condition) + 1)
+
+        results["filter_fields"] = {}
+        choices["filterbr"].dropdown.set_selected(1)
+        note_fields("any 320")
+        pick_type("flac")
+        note_fields("flac")
+        first.sd_resolution_dropdown.set_selected(1)
+        note_fields("flac 16")
+        results["flac_name"] = first._get_quick_filter_name(first._get_quick_filter_values())
+        first.sd_lossless_resolution_action.change_state(GLib.Variant("s", "24"))
+        results["resolution_follows_chip"] = first.sd_resolution_dropdown.get_selected()
+        pick_type("lossless")
+        note_fields("lossless 24")
+        first.sd_lossless_format_action.change_state(GLib.Variant("s", "flac"))
+        results["type_follows_chip"] = choices["filtertype"].get_condition()
+        pick_type("mp3")
+        note_fields("mp3")
+        pick_type("image")
+        note_fields("image")
+        first.set_filters({})
+        results["clear"] = [first.sd_clear_filters_button.get_sensitive()]
+        first.filters_undo = first.FILTERS_EMPTY
+        first.update_filter_widgets()
+        results["clear"].append(first.sd_clear_filters_button.get_sensitive())
+
+        # The list of a field to write in says words too, and picking one goes back to the list
+        first.push_history("filterbr", ">=320")
+        first.push_history("filterbr", ">200")
+        combobox = first.filter_bitrate_combobox
+        results["written"] = [combobox._ids[position] for position in range(combobox.get_num_items())]
+        choices["filterbr"].dropdown.set_selected(len(choices["filterbr"].options) + 1)
+        yield
+        first.on_filter_item_selected(combobox, ">=192 <320")
+        results["written_picked"] = [first.filters["filterbr"][1], choices["filterbr"].dropdown.get_selected(),
+                                     choices["filterbr"].widget.get_visible_child_name()]
         first.set_filters({})
         yield
 
