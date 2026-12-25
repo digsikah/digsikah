@@ -34,6 +34,7 @@ from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -64,6 +65,7 @@ from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_time_ago
+from pynicotine.sdfind import fold
 from pynicotine.utils import human_percent
 
 
@@ -483,10 +485,18 @@ class Transfers:
             self.popup_menu.set_accel_label(_("Play"), "<Primary>space")
 
     def _on_sd_clear_failed(self, *_args):
-        self.clear_with_undo(statuses={
-            TransferStatus.CANCELLED, TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED,
-            TransferStatus.CONNECTION_TIMEOUT, TransferStatus.DOWNLOAD_FOLDER_ERROR,
-            TransferStatus.LOCAL_FILE_ERROR, TransferStatus.NOT_ENOUGH_SHARED_FILES})
+        """What says so in red, and what the other end stopped. A download that goes on by itself (the user isn't
+        connected, or doesn't answer) hasn't failed; an upload in that state isn't tried again."""
+
+        statuses = {TransferStatus.CANCELLED}
+
+        if self.type == "upload":
+            statuses |= {TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED,
+                         TransferStatus.CONNECTION_TIMEOUT}
+
+        self.clear_with_undo(transfers=[
+            transfer for transfer in self._get_core_transfers().values()
+            if transfer.status in statuses or self._is_failed_transfer(transfer)])
 
     def _get_sd_unexplained_transfer(self):
         """The first selected download that isn't downloading or finished, with its explanation."""
@@ -1098,7 +1108,11 @@ class Transfers:
             if album_transfers and all(transfer in pending for transfer in album_transfers):
                 hidden_rows.add(album_iterator)
 
-        self.sd_pending_clear = transfers
+        self.sd_pending_clear = {transfer: transfer.status for transfer in transfers}
+
+        if self.type == "download":
+            core.downloads.downloads_being_cleared = pending
+
         self.sd_undo_start = time.monotonic()
         self.tree_view.set_hidden_rows(hidden_rows)
 
@@ -1130,15 +1144,53 @@ class Transfers:
         if self.sd_undo_revealer is not None:
             self.sd_undo_revealer.set_reveal_child(False)
 
+    def _take_pending_clear(self):
+
+        transfers = self.sd_pending_clear
+        self.sd_pending_clear = None
+
+        if self.type == "download":
+            core.downloads.downloads_being_cleared = frozenset()
+
+        return transfers
+
     def finish_pending_clear(self):
 
         self._stop_undo_timer()
-        transfers = self.sd_pending_clear
-        self.sd_pending_clear = None
+        transfers = self._take_pending_clear()
 
         if transfers:
             self._commit_clear(transfers)
             self.tree_view.set_hidden_rows(())
+
+    WAITING_OR_MOVING_STATUSES = {
+        TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
+        TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING
+    }
+
+    def _keep_requested_again(self, transfer):
+        """Someone asks again for a file that was over when you took it off the list, while "Undo" is still there: it's
+        a new upload, so it comes back and isn't cleared (that would stop it)."""
+
+        if (self.type != "upload" or not self.sd_pending_clear or transfer not in self.sd_pending_clear
+                or transfer.status not in self.WAITING_OR_MOVING_STATUSES
+                or self.sd_pending_clear[transfer] in self.WAITING_OR_MOVING_STATUSES):
+            return
+
+        del self.sd_pending_clear[transfer]
+        self._show_hidden_row(transfer)
+
+    def _show_hidden_row(self, transfer):
+        """A row hidden while "Undo" is there, and its album's, are seen again."""
+
+        rows = {transfer.iterator}
+        album = self.paths.get(transfer.username + self.get_transfer_folder_path(transfer))
+
+        if album is not None:
+            rows.add(album[0])
+
+        if not self.tree_view.hidden_rows.isdisjoint(rows):
+            self.tree_view.set_hidden_rows(self.tree_view.hidden_rows - rows)
 
     def on_undo_clear(self, *_args):
 
@@ -1146,7 +1198,7 @@ class Transfers:
             return False
 
         self._stop_undo_timer()
-        self.sd_pending_clear = None
+        self._take_pending_clear()
         self.tree_view.set_hidden_rows(())
         return True
 
@@ -1195,10 +1247,33 @@ class Transfers:
         self.sd_show_bar = show_bar
         # The field is always open
         self.sd_search_overlay = search_overlay
+        self._create_no_match_state()
         self.toolbar_start_content.append(show_bar)  # pylint: disable=no-member
         self.toolbar_end_content.prepend(search_overlay)  # pylint: disable=no-member
         self.tree_view.set_root_filter(self.is_album_shown)
         self.update_show_chips()
+
+    def _create_no_match_state(self):
+        """Over the empty list, when nothing in it matches what you search."""
+
+        self.sd_no_match_state = StateView()
+        self.sd_no_match_state.widget.set_visible(False)
+        parent = self.tree_container.get_parent()
+        parent.remove(self.tree_container)
+        overlay = Gtk.Overlay(child=self.tree_container, hexpand=True, vexpand=True)
+        overlay.add_overlay(self.sd_no_match_state.widget)
+        parent.append(overlay)
+
+    def update_no_match_state(self):
+
+        search_text = self.sd_search_entry.get_text().strip()
+        is_visible = bool(search_text and self.paths) and not any(
+            self.is_album_shown(iterator) for iterator, _children in self.paths.values())
+
+        if is_visible:
+            self.sd_no_match_state.show_empty(_("Nothing in Downloads matches “%s”") % search_text)
+
+        self.sd_no_match_state.widget.set_visible(is_visible)
 
     @staticmethod
     def get_database():
@@ -1229,12 +1304,13 @@ class Transfers:
     def _count_missing(transfers):
         """Files that won't arrive by themselves: they failed, or the other user
         doesn't share them any more. Files that are paused, queued or waiting for
-        the user to come back are still on their way."""
+        the user to come back are still on their way, and the ones your filters skip aren't
+        missed."""
 
         on_their_way = {
             TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
             TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING, TransferStatus.PAUSED,
-            TransferStatus.USER_LOGGED_OFF, TransferStatus.FINISHED
+            TransferStatus.USER_LOGGED_OFF, TransferStatus.FINISHED, TransferStatus.FILTERED
         }
         return sum(1 for transfer in transfers if transfer.status not in on_their_way)
 
@@ -1249,13 +1325,14 @@ class Transfers:
         if self.sd_show == "incomplete" and not self.is_album_incomplete(transfers):
             return False
 
-        search_text = self.sd_search_entry.get_text().strip().lower() if self.sd_search_entry else ""
+        # Without case or accents, as every search of the program
+        search_text = fold(self.sd_search_entry.get_text().strip())[0] if self.sd_search_entry else ""
 
         if search_text:
             transfer = self.tree_view.get_row_value(row, "transfer_data")
-            haystack = " ".join(
+            haystack = fold(" ".join(
                 [transfer.username, transfer.folder_path]
-                + [file_transfer.virtual_path.rpartition("\\")[2] for file_transfer in transfers]).lower()
+                + [file_transfer.virtual_path.rpartition("\\")[2] for file_transfer in transfers]))[0]
 
             if not all(word in haystack for word in search_text.split()):
                 return False
@@ -1282,12 +1359,16 @@ class Transfers:
                 column.set_visible(visible)
                 return
 
+    def _get_album_rows(self):
+        """The albums of the list, without the ones you have just taken off it."""
+        return [iterator for iterator, _children in self.paths.values() if iterator not in self.tree_view.hidden_rows]
+
     def update_show_chips(self):
 
         if not self.sd_show_chips:
             return
 
-        albums = [self.get_album_transfers(iterator) for iterator, _children in self.paths.values()]
+        albums = [self.get_album_transfers(iterator) for iterator in self._get_album_rows()]
         incomplete = frozenset(id(transfers) for transfers in albums if self.is_album_incomplete(transfers))
 
         if incomplete != self.sd_incomplete and self.sd_show == "incomplete":
@@ -1304,6 +1385,7 @@ class Transfers:
 
         self.sd_incomplete = incomplete
         self.sd_num_albums = len(albums)
+        self.update_no_match_state()
         counts = {
             "all": len(albums),
             "incomplete": len(incomplete)
@@ -1331,9 +1413,11 @@ class Transfers:
 
         self.sd_show = show_id
         self.tree_view.refilter()
+        self.update_no_match_state()
 
     def on_show_search_changed(self, *_args):
         self.tree_view.refilter()
+        self.update_no_match_state()
 
     def on_show_search_accelerator(self, *_args):
         """Ctrl+F: search the downloads."""
@@ -1484,7 +1568,7 @@ class Transfers:
         if self.window.current_page_id != self.transfer_page.id:
             return True
 
-        num_albums = len(self.paths)
+        num_albums = len(self._get_album_rows())
         text = _("%(num)s albums") % {"num": humanize(num_albums)} if num_albums != 1 else _("1 album")
 
         if not num_albums:
@@ -1747,6 +1831,9 @@ class Transfers:
 
     def update_model(self, transfer=None, update_parent=True):
 
+        if transfer is not None and self.sd_pending_clear:
+            self._keep_requested_again(transfer)
+
         if self.window.current_page_id != self.transfer_page.id:
             if transfer is not None and transfer.iterator is None:
                 self.window.notebook.request_tab_changed(self.transfer_page)
@@ -1921,6 +2008,13 @@ class Transfers:
     def get_album_status(self, child_transfers, speed, total_size, current_byte_offset):
         """Album row status, as "2 of 18 · 19 % · about 9 min left"."""
 
+        # What your filters skip isn't part of the album
+        child_transfers = [transfer for transfer in child_transfers
+                           if transfer.status != TransferStatus.FILTERED]
+
+        if not child_transfers:
+            return self.translate_status(TransferStatus.FILTERED)
+
         num_files = len(child_transfers)
         num_finished = sum(1 for transfer in child_transfers if transfer.status == TransferStatus.FINISHED)
         num_missing = self._count_missing(child_transfers) if self.type == "download" else 0
@@ -1937,6 +2031,15 @@ class Transfers:
             # "9 of 11 · 2 missing" and the "Find Missing" button
             return _("%(finished)s of %(total)s · %(missing)s missing") % {
                 "finished": num_finished, "total": num_files, "missing": num_missing}
+
+        left_statuses = {transfer.status for transfer in child_transfers} - {TransferStatus.FINISHED}
+
+        if left_statuses == {TransferStatus.PAUSED}:
+            # A folded album also says why it isn't moving
+            return _("%(finished)s of %(total)s · paused") % {"finished": num_finished, "total": num_files}
+
+        if self.type == "upload" and left_statuses.isdisjoint(self.WAITING_OR_MOVING_STATUSES):
+            return _("%(finished)s of %(total)s · stopped") % {"finished": num_finished, "total": num_files}
 
         text = _("%(finished)s of %(total)s · %(percent)s") % {
             "finished": num_finished,
@@ -2434,6 +2537,10 @@ class Transfers:
         ], select_row=False, parent_iterator=parent_iterator)
         self.row_id += 1
 
+        if self.sd_pending_clear:
+            # A new file of an album you have just taken off the list
+            self._show_hidden_row(transfer)
+
         if expand_user and user_iterator is not None:
             self.tree_view.expand_row(user_iterator)
 
@@ -2720,20 +2827,27 @@ class Transfers:
     def _sd_update_popup_sensitivity(self, menu):
         """As in Windows 11 menus, what would do nothing is greyed out."""
 
+        from pynicotine.gtkgui.sdstatus import resumes_by_itself  # pylint: disable=import-outside-toplevel
+
         is_downloads = (type(self).__name__ == "Downloads")
         statuses = {transfer.status for transfer in self.selected_transfers}
         finished = {TransferStatus.FINISHED, TransferStatus.FILTERED}
-        running = {TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
-                   TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING}
+        running = self.WAITING_OR_MOVING_STATUSES
+        # A skipped file is downloaded anyway when it's the only one selected (Downloads.retry_downloads)
+        is_skipped_file = is_downloads and statuses == {TransferStatus.FILTERED} and len(self.selected_transfers) == 1
 
         for label, enabled in (
-            (_("Pause") if is_downloads else _("Abort"), bool(statuses & running)),
-            (_("Try again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
+            # Also what would start again by itself, such as when its user comes back
+            (_("Pause") if is_downloads else _("Abort"),
+             any(resumes_by_itself(transfer) for transfer in self.selected_transfers) if is_downloads
+             else bool(statuses & running)),
+            (_("Try again") if is_downloads else _("Retry"),
+             is_skipped_file or bool(statuses - running - finished)),
             (_("Find another source"), bool(statuses - finished)),
             (_("Tell me when it's unlocked"), is_downloads and bool(self._get_sd_locked_transfers())),
             (_("Why isn't it downloading?"), is_downloads and self._get_sd_unexplained_transfer()[0] is not None),
             # Only finished downloads can be opened; an album header opens its folder instead
-            ("open_file", not is_downloads or bool(statuses & finished)),
+            ("open_file", not is_downloads or TransferStatus.FINISHED in statuses),
             (_("Play"), is_downloads and self._has_sd_playable_file()),
             (_("View spectrogram"), is_downloads and self._get_sd_spectrogram_file() is not None)
         ):

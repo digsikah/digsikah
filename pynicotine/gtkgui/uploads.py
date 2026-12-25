@@ -80,6 +80,7 @@ class Uploads(Transfers):
             ("clear-upload", self.clear_transfer),
             ("clear-uploads", self.clear_transfers),
             ("remove-buddy", self.update_buddy),
+            ("schedule-quit", self.finish_pending_clear),
             ("set-connection-stats", self.set_connection_stats),
             ("start", self.start),
             ("update-upload", self.update_model),

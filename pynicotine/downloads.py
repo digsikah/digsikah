@@ -106,7 +106,10 @@ class Downloads(Transfers):
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
-                 "_unverified_requests", "_folder_errors")
+                 "_unverified_requests", "_folder_errors", "downloads_being_cleared")
+
+    # Nothing else of the album is on its way: a file your filters skip never arrives
+    ALBUM_DONE_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
 
     MAX_UNVERIFIED_REQUESTS = 200
 
@@ -131,6 +134,7 @@ class Downloads(Transfers):
         self._queue_full_timer_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
         self._folder_errors = {}  # whether the disk is full: when we told you
+        self.downloads_being_cleared = frozenset()  # off the list on the screen, while "Undo" can bring them back
 
         for event_name, callback in (
             ("download-file-error", self._download_file_error),
@@ -427,7 +431,7 @@ class Downloads(Transfers):
 
         return any(
             other is not transfer and other.folder_path == transfer.folder_path
-            and other.status != TransferStatus.FINISHED
+            and other.status not in self.ALBUM_DONE_STATUSES
             for other in self.transfers.values()
         )
 
@@ -491,7 +495,7 @@ class Downloads(Transfers):
             return False
 
         if any(
-            transfer.folder_path == folder_path and transfer.status != TransferStatus.FINISHED
+            transfer.folder_path == folder_path and transfer.status not in self.ALBUM_DONE_STATUSES
             for transfer in self.transfers.values()
         ):
             return False
@@ -1505,8 +1509,11 @@ class Downloads(Transfers):
             folder_path = self.get_loose_file_folder(
                 Transfer(username=username, virtual_path=virtual_path, folder_path="", size=0))
 
-        if transfer is not None and transfer.folder_path != folder_path and transfer.status == TransferStatus.FINISHED:
-            # Only one user + virtual path transfer possible at a time, remove the old one
+        if transfer is not None and (
+                transfer in self.downloads_being_cleared
+                or (transfer.folder_path != folder_path and transfer.status == TransferStatus.FINISHED)):
+            # Only one user + virtual path transfer possible at a time, remove the old one. Also one you have just taken
+            # off the list, which only waits for "Undo"
             self._clear_transfer(transfer, update_parent=False)
             transfer = None
 

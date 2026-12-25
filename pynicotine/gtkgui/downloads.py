@@ -93,6 +93,8 @@ class Downloads(Transfers):
             ("download-large-folder", self.download_large_folder),
             ("folder-download-finished", self.folder_download_finished),
             ("remove-buddy", self.update_buddy),
+            # Before the list is saved: what you took off it doesn't come back next time
+            ("schedule-quit", self.finish_pending_clear),
             ("set-connection-stats", self.set_connection_stats),
             ("shares-ready", self.update_own_minimum_banner),
             ("start", self.start),
@@ -554,7 +556,8 @@ class Downloads(Transfers):
         self.clear_with_undo(statuses={TransferStatus.QUEUED})
 
     def on_clear_finished(self, *_args):
-        self.clear_with_undo(statuses={TransferStatus.FINISHED})
+        """Also what your filters skipped: it would stay behind as an album of its own, with nothing left to do."""
+        self.clear_with_undo(statuses={TransferStatus.FINISHED, TransferStatus.FILTERED})
 
     def on_clear_paused(self, *_args):
         self.clear_with_undo(statuses={TransferStatus.PAUSED})

@@ -95,24 +95,30 @@ def describe_transfers(transfers):
         "running": len(running), "speed": human_speed(speed), "waiting": num_waiting}
 
 
-def has_downloads_on_their_way():
+def resumes_by_itself(transfer):
+    """A download that moves, waits, or is tried again without you (their user comes back, the connection, a full
+    disk…): what Pause stops."""
 
+    from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
 
-    on_their_way = _get_waiting_statuses() | {TransferStatus.TRANSFERRING}
-    return any(transfer.status in on_their_way
+    return transfer.status in _get_waiting_statuses() | {
+        TransferStatus.TRANSFERRING, TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED,
+        TransferStatus.CONNECTION_TIMEOUT, TransferStatus.DOWNLOAD_FOLDER_ERROR, TransferStatus.LOCAL_FILE_ERROR,
+        TransferStatus.NOT_ENOUGH_SHARED_FILES, TransferRejectReason.PENDING_SHUTDOWN,
+        TransferRejectReason.FILE_READ_ERROR}
+
+
+def has_downloads_on_their_way():
+    return any(resumes_by_itself(transfer)
                for transfer in (core.downloads.transfers.values() if core.downloads is not None else []))
 
 
 def pause_downloads():
-    """Stops the downloads on their way; they stay in the list, to resume them (also the command palette)."""
+    """Stops the downloads on their way, and those that would start later by themselves; they stay in the list, to
+    resume them (also the command palette)."""
 
-    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-
-    on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
-                    TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
-    downloads = {transfer: None for transfer in core.downloads.transfers.values()
-                 if transfer.status in on_their_way}
+    downloads = {transfer: None for transfer in core.downloads.transfers.values() if resumes_by_itself(transfer)}
     core.downloads.abort_downloads(downloads)
 
 

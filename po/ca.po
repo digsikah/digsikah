@@ -18111,6 +18111,21 @@ msgstr ""
 msgid "%(finished)s of %(total)s · locked"
 msgstr "%(finished)s de %(total)s · amb candau"
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · paused"
+msgstr "%(finished)s de %(total)s · en pausa"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · stopped"
+msgstr "%(finished)s de %(total)s · aturada"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "Nothing in Downloads matches “%s”"
+msgstr "Res de Baixades coincideix amb «%s»"
+
 msgid "%s's program can't read the file"
 msgstr "El programa de %s no pot llegir el fitxer"
 

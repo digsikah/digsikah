@@ -19472,6 +19472,21 @@ msgstr "Schreib ihm und bitte um Zugriff. Oder speichere die Datei als Wunsch, d
 msgid "%(finished)s of %(total)s · locked"
 msgstr "%(finished)s von %(total)s · verschlossen"
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · paused"
+msgstr "%(finished)s von %(total)s · pausiert"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · stopped"
+msgstr "%(finished)s von %(total)s · abgebrochen"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "Nothing in Downloads matches “%s”"
+msgstr "Nichts in den Downloads passt zu „%s“"
+
 msgid "%s's program can't read the file"
 msgstr "Das Programm von %s kann die Datei nicht lesen"
 

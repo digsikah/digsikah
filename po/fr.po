@@ -19025,6 +19025,21 @@ msgstr "Écrivez-lui pour demander l’accès. Ou enregistrez le fichier comme s
 msgid "%(finished)s of %(total)s · locked"
 msgstr "%(finished)s sur %(total)s · verrouillé"
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · paused"
+msgstr "%(finished)s sur %(total)s · en pause"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · stopped"
+msgstr "%(finished)s sur %(total)s · arrêté"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "Nothing in Downloads matches “%s”"
+msgstr "Rien dans Téléchargements ne correspond à « %s »"
+
 msgid "%s's program can't read the file"
 msgstr "Le programme de %s ne peut pas lire le fichier"
 

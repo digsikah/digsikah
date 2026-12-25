@@ -441,6 +441,41 @@ class DownloadsTest(TestCase):
         self.assertEqual(qualities, {"01.mp3": "16/44100", "02.mp3": "24/44100", "03.mp3": "16/44100"})
         self.assertFalse(os.path.isdir(staging))
 
+    def test_album_with_a_skipped_file(self):
+        """A file that your filters skip never arrives: the album doesn't wait for it."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "Filtered Album")
+        config.sections["transfers"]["enablefilters"] = True
+        config.sections["transfers"]["downloadfilters"] = [["*.db", 1]]
+        core.downloads.transfers.clear()
+        core.downloads.update_download_filters()
+
+        for basename in ("01.mp3", "02.mp3", "Thumbs.db"):
+            core.downloads.enqueue_download("albumuser", f"music\\Album\\{basename}", folder_path=destination, size=1)
+
+        first, second, skipped = core.downloads.transfers.values()
+
+        self.assertEqual(skipped.status, TransferStatus.FILTERED)
+        self._finish_with_file(first)
+        self.assertFalse(os.path.isdir(destination))
+        self._finish_with_file(second)
+        self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3"])
+
+    def test_download_again_while_undo_waits(self):
+        """Taken off the list and downloaded again before it's really cleared: it's a new download."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "Again")
+        core.downloads.transfers.clear()
+        core.downloads.enqueue_download("someone", "music\\Again\\01.mp3", folder_path=destination, size=1)
+        old_transfer = next(iter(core.downloads.transfers.values()))
+        core.downloads.abort_downloads([old_transfer], status=TransferStatus.FINISHED)
+        core.downloads.downloads_being_cleared = frozenset([old_transfer])
+        core.downloads.enqueue_download("someone", "music\\Again\\01.mp3", folder_path=destination, size=1)
+        transfer = next(iter(core.downloads.transfers.values()))
+
+        self.assertIsNot(transfer, old_transfer)
+        self.assertNotEqual(transfer.status, TransferStatus.FINISHED)
+
     def test_quality_read_from_the_file(self):
         """Nobody said the quality (many clients don't with a whole folder): the song itself says it when it finishes,
         and those finished before are read when the program starts."""

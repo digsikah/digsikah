@@ -18426,6 +18426,21 @@ msgstr "Escríbele para pedirle acceso. O guarda el archivo como deseo y te avis
 msgid "%(finished)s of %(total)s · locked"
 msgstr "%(finished)s de %(total)s · con candado"
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · paused"
+msgstr "%(finished)s de %(total)s · en pausa"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · stopped"
+msgstr "%(finished)s de %(total)s · detenida"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "Nothing in Downloads matches “%s”"
+msgstr "Nada de Descargas coincide con «%s»"
+
 msgid "%s's program can't read the file"
 msgstr "El programa de %s no puede leer el archivo"
 

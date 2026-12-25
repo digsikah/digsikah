@@ -82,6 +82,18 @@ class TransferActionsTest(TestCase):
         self.assertEqual([self.results["download left"], self.results["upload left"]], [0, 0])
         self.assertEqual(self.results["files"], MUSIC)
 
+    def test_clear_failed(self):
+        """A download that waits for its user goes on by itself; an upload doesn't."""
+
+        self.assertEqual(self.results["download failed"], ["File not shared."])
+        self.assertEqual(self.results["upload failed"], ["File not shared.", "User logged off"])
+
+    def test_nothing_matches(self):
+        self.assertEqual(self.results["no match"], [False, True, False])
+
+    def test_quit_while_undo_waits(self):
+        self.assertEqual([self.results["download left on quit"], self.results["upload left on quit"]], [2, 2])
+
     def test_red_stays_red(self):
 
         self.assertEqual(len(self.results["red"]), 12)

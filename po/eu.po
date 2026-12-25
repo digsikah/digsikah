@@ -16504,6 +16504,21 @@ msgstr "Idatzi sarbidea eskatzeko. Edo gorde fitxategia nahi gisa, eta norbaitek
 msgid "%(finished)s of %(total)s · locked"
 msgstr "%(finished)s/%(total)s · giltzarrapoarekin"
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · paused"
+msgstr "%(finished)s/%(total)s · pausatuta"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · stopped"
+msgstr "%(finished)s/%(total)s · etenda"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "Nothing in Downloads matches “%s”"
+msgstr "Deskargetan ez dago «%s» bilaketarekin bat datorren ezer"
+
 msgid "%s's program can't read the file"
 msgstr "%s erabiltzailearen programak ezin du fitxategia irakurri"
 

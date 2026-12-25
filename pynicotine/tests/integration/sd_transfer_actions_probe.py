@@ -139,6 +139,31 @@ def main():
             press(window, "Delete")
             results[f"{page.type} nothing"] = len(page.sd_pending_clear or ())
 
+            # What has failed: the one of a user who isn't connected goes on by itself
+            waiting_transfer = Transfer(
+                username="away", virtual_path=f"{FOLDER}\\{FILES[0]}", folder_path=music_folder_path, size=10,
+                status=TransferStatus.USER_LOGGED_OFF, file_attributes=FileAttributes())
+            component.transfers["away" + waiting_transfer.virtual_path] = waiting_transfer
+            page.update_model(waiting_transfer)
+            yield
+            page._on_sd_clear_failed()  # pylint: disable=protected-access
+            results[f"{page.type} failed"] = sorted(str(transfer.status) for transfer in page.sd_pending_clear or ())
+            page.on_undo_clear()
+            yield
+
+            if page.sd_search_entry is not None:
+                for text in ("bänd", "nothing like this", ""):
+                    page.sd_search_entry.set_text(text)
+                    yield
+                    yield
+                    results.setdefault("no match", []).append(page.sd_no_match_state.widget.get_visible())
+
+            # Quitting while "Undo" is there: what you took off the list doesn't come back
+            page.clear_with_undo([waiting_transfer])
+            page.finish_pending_clear()
+            yield
+            results[f"{page.type} left on quit"] = len(component.transfers)
+
             # Taken off the list for good: the file stays on the disk
             view.selection.select_all()
             press(window, "Delete")
