@@ -78,6 +78,10 @@ class IconsTest(TestCase):
 
         for folder_path, _folders, file_names in os.walk(SCALABLE_PATH):
             for file_name in file_names:
+                if not file_name.endswith(".svg"):
+                    # Among others, what Python compiles from each __init__.py
+                    continue
+
                 with open(os.path.join(folder_path, file_name), encoding="utf-8") as file_handle:
                     if "Nicotine+ Contributors" in file_handle.read():
                         inherited.append(file_name)
