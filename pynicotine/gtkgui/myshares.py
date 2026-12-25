@@ -473,6 +473,7 @@ class MyShares:
         for position, (_depth, folder_path, _is_locked) in enumerate(self.folder_paths):
             if folder_path == self.current_folder:
                 self.folder_selection.set_selected(position)
+                self.folder_list.scroll_to(position, Gtk.ListScrollFlags.NONE, None)
                 break
 
     def _mark_view(self):
@@ -721,7 +722,7 @@ class MyShares:
         factory.connect("setup", self._setup_folder_row)
         factory.connect("bind", self._bind_folder_row)
 
-        folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
+        folder_list = self.folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
         # Type to jump to a folder, as in File Explorer
         sdlayout.add_type_ahead(
             folder_list, lambda: len(self.folder_paths),
@@ -1707,6 +1708,7 @@ class MyShares:
         for index, (_depth, path, _mode) in enumerate(self.folder_paths):
             if path == folder_path:
                 self.folder_selection.set_selected(index)
+                self.folder_list.scroll_to(index, Gtk.ListScrollFlags.NONE, None)  # it may be further down
                 return
 
         if self.current_folder and folder_path != self.current_folder and not self._going_back:
@@ -2962,6 +2964,7 @@ class MyShares:
         self.details_icon = Gtk.Image(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER)
         self.details_title = _label(css_classes=("sd-box-title",))
         self.details_title.set_valign(Gtk.Align.CENTER)
+        self.details_title.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # cut before the extension: "…" next to its dot
         self.details_count = _label(css_classes=("sd-t2",), ellipsize=False)
         self.details_count.set_valign(Gtk.Align.CENTER)
         self.details_count.set_hexpand(True)
