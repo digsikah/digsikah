@@ -27,6 +27,9 @@ class ChatRequestsTest(TestCase):
         core.start()
         config.sections["souldigger"]["separate_strangers"] = True
 
+        # Windows can't delete the folder while a chat log is open
+        config.sections["logging"]["privatechat"] = False
+
     def tearDown(self):
         core.quit()
         shutil.rmtree(self.temp_path)
