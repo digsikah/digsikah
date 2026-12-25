@@ -9,11 +9,14 @@ address too."""
 from gi.repository import Gtk
 
 from pynicotine.core import core
-from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
@@ -52,14 +55,12 @@ class BanDialog(Dialog):
         ban = database.get_ban(username) if database is not None and database.is_open else None
 
         dialog_title = _("Ban %(user)s") % {"user": username}
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
-                          margin_end=24)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         content.append(readable_text(_label(
             _("Choose what you want to block."), wrap=True)))
 
         # What to block
-        switches_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        switches_box.add_css_class("sd-ban-options")
+        options = DialogRows()
 
         for key, icon_name, title, description, active in (
             ("hide_messages", "sd-fl-mail-symbolic", _("I don't want to see their messages"),
@@ -73,22 +74,21 @@ class BanDialog(Dialog):
                "their connection."),
              ban is not None and ban["ip_address"] is not None)
         ):
-            row = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=4, margin_end=4)
-            row.append(sdlayout.first_line_icon(icon_name))
-            text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-            text_box.append(_label(title))
-            text_box.append(readable_text(_label(description, css_classes=("dim-label", "sd-small"), wrap=True)))
-            row.append(text_box)
-            switch = Gtk.Switch(active=active, valign=Gtk.Align.CENTER)
+            switch = Gtk.Switch(active=active)
             switch.connect("notify::active", self.on_switch_changed)
-            row.append(switch)
             self.switches[key] = switch
-            switches_box.append(row)
+            options.append(DialogRow(
+                dialog_row_icon(icon_name), switch, title=title,
+                text_widget=readable_text(_label(description, css_classes=("dim-label", "sd-small"), wrap=True))))
 
-        content.append(switches_box)
+        options_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        options_box.append(options.widget)
+        options_box.append(options.create_line())
+        content.append(options_box)
 
         # For how long
-        content.append(_label(_("For how long"), css_classes=("heading",)))
+        duration_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        duration_field.append(_label(_("For how long"), css_classes=("heading",)))
         duration_box = SelectorBar(halign=Gtk.Align.START)
         duration_box.add_css_class("sd-segmented")
         selected_duration = DEFAULT_DURATION
@@ -105,20 +105,24 @@ class BanDialog(Dialog):
             self.duration_buttons[duration] = button
             group_button = group_button or button
 
-        content.append(duration_box)
+        duration_field.append(duration_box)
+        content.append(duration_field)
 
         # Note
-        note_title = Gtk.Box(spacing=6)
+        note_field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        note_title = Gtk.Box(spacing=8)
         note_title.append(_label(_("Note"), css_classes=("heading",)))
         note_title.append(_label(_("only you can see it"), css_classes=("dim-label",)))
-        content.append(note_title)
+        note_field.append(note_title)
         self.note_entry = Gtk.Entry(
-            placeholder_text=_("Why did you ban them? For example: “downloads everything and shares nothing”"),
+            placeholder_text=_("For example: “shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
-        content.append(self.note_entry)
-        content.append(readable_text(_label(
+        self.note_entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Note")])
+        note_field.append(form_field(self.note_entry))
+        note_field.append(readable_text(_label(
             _("You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."),
             css_classes=("dim-label", "sd-small"), wrap=True)))
+        content.append(note_field)
 
         # Buttons
         self.ban_button = Gtk.Button(label=_("Ban"))

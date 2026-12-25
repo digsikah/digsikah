@@ -53,7 +53,8 @@ class DownloadFolderButton:
         add_css_class(arrow, "sd-field-arrow")
         content.append(arrow)
 
-        self.widget = Gtk.MenuButton(child=content)
+        # As wide as the path, not as the dialog
+        self.widget = Gtk.MenuButton(child=content, halign=Gtk.Align.START)
         add_css_class(self.widget, "sd-field-button")
 
         self.menu = PopupMenu(application)
@@ -230,7 +231,7 @@ class Download(Dialog):
 
     def _create_body(self):
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24, margin_end=24)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         # Which folder, and whose
         source_box = Gtk.Box(spacing=12)
@@ -252,7 +253,7 @@ class Download(Dialog):
         self.download_folder_button = DownloadFolderButton(self.application)
         destination_label = Gtk.Label(label=_("Save location"), xalign=0,
                                       mnemonic_widget=self.download_folder_button.widget)
-        add_css_class(destination_label, "sd-t2")
+        add_css_class(destination_label, "sd-body-strong")
         destination_box.append(destination_label)
         destination_box.append(self.download_folder_button.widget)
         body.append(destination_box)
@@ -267,10 +268,6 @@ class Download(Dialog):
 
         self.select_all_check = Gtk.CheckButton(tooltip_text=_("Select All"), valign=Gtk.Align.CENTER)
         add_css_class(self.select_all_check, "sd-row-check")
-
-        if get_ui_scale() < 1.125:
-            add_css_class(self.select_all_check, "sd-at-100")
-
         self.select_all_check.connect("toggled", self.on_toggle_all)
         header.prepend(self.select_all_check)
 

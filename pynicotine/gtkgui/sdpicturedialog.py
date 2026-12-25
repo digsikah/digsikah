@@ -18,6 +18,7 @@ from gi.repository import Gtk
 from pynicotine import sdprofilepicture
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -295,11 +296,7 @@ class PictureDialog(Dialog):
 
         # Windows 11 ContentDialog, like the confirmation dialogs: title and text on the left, the buttons in the band
         # below
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_bottom=24,
-                      margin_start=24, margin_end=24)
-        title_label = Gtk.Label(label=_("Profile picture"), xalign=0)
-        add_css_class(title_label, "sd-dialog-title")
-        box.append(title_label)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(Gtk.Label(label=_("Drag the picture to place it, and zoom in or out. Others will see what's "
                                      "inside the frame."), xalign=0, wrap=True, max_width_chars=60))
 
@@ -307,14 +304,14 @@ class PictureDialog(Dialog):
         box.append(self.crop_area)
 
         zoom_row = Gtk.Box(spacing=8)
-        zoom_row.append(Gtk.Image(icon_name="zoom-out-symbolic"))
+        zoom_row.append(Gtk.Image(icon_name="sd-subtract-symbolic"))
         self.zoom_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1.0, sdprofilepicture.MAX_ZOOM, 0.05)
         self.zoom_scale.set_draw_value(False)
         self.zoom_scale.set_hexpand(True)
         self.zoom_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Zoom")])
         self.zoom_scale.connect("value-changed", self.on_zoom_changed)
         zoom_row.append(self.zoom_scale)
-        zoom_row.append(Gtk.Image(icon_name="zoom-in-symbolic"))
+        zoom_row.append(Gtk.Image(icon_name="sd-add-symbolic"))
         box.append(zoom_row)
 
         self.size_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
@@ -341,23 +338,10 @@ class PictureDialog(Dialog):
         cancel_button.connect("clicked", lambda *_args: self.close())
 
         # The main button first, in the accent colour, and cancelling last, on the right
-        footer = Gtk.Box()
-        add_css_class(footer, "dialog-action-box")
-        add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(homogeneous=True, hexpand=True, halign=Gtk.Align.END)
-        add_css_class(action_area, "dialog-action-area")
-
-        for button in (self.save_button, remove_button, cancel_button):
-            action_area.append(button)
-
-        footer.append(action_area)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        content.append(box)
-        content.append(footer)
-
         super().__init__(
             application=application,
-            content_box=content,
+            content_box=sd_content_dialog_box(
+                _("Profile picture"), box, (self.save_button, remove_button, cancel_button)),
             default_button=self.save_button,
             title=_("Profile picture"),
             width=548,

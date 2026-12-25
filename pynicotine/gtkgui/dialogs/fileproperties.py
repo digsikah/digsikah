@@ -10,6 +10,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
@@ -18,6 +19,11 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
+from pynicotine.gtkgui.widgets.sdlinebreaks import ZERO_WIDTH_SPACE
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
@@ -27,37 +33,44 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 
 
-class PlaceRow:
-    """Where the file is, or who it comes from: a name, what there is to know in grey, and where to go from there."""
+class PlaceRow(DialogRow):
+    """Where the file is, or who it comes from, and where to go from there."""
 
     def __init__(self, start_widget, action_icon_name, action_text, callback):
 
-        self.widget = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=4, margin_end=4)
-        start_widget.set_size_request(32, 32)
-        start_widget.set_valign(Gtk.Align.START)
-        self.widget.append(start_widget)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-        self.title_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
-        full_text_when_cut(self.title_label)
-        texts.append(self.title_label)
+        self.text = ""
         self.text_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True)
+        self.text_label.connect("copy-clipboard", self.on_copy_text)
 
         for css_class in ("sd-t2", "sd-small", "sd-path"):
             add_css_class(self.text_label, css_class)
 
-        texts.append(self.text_label)
-        self.widget.append(texts)
-
-        self.button = Gtk.Button(icon_name=action_icon_name, tooltip_text=action_text, valign=Gtk.Align.CENTER)
+        self.button = Gtk.Button(icon_name=action_icon_name, tooltip_text=action_text)
         add_css_class(self.button, "sd-icon-button")
         self.button.connect("clicked", callback)
-        self.widget.append(self.button)
+        super().__init__(start_widget, self.button, text_widget=self.text_label)
 
-    def set_text(self, title, text):
+    def set_text(self, title, text, path=""):
+
+        self.text = text
         self.title_label.set_text(title)
-        self.text_label.set_text(text)
+        self.text_label.set_text(text.replace(path, tie_path(path)) if path else text)
         self.text_label.set_visible(bool(text))
+
+    def on_copy_text(self, label, *_args):
+        """A copied path is the real one, without the characters that say where its lines break."""
+
+        shown_text = label.get_text()
+        is_selected, start, end = label.get_selection_bounds()
+
+        if not is_selected or shown_text == self.text:
+            return
+
+        start -= shown_text.count(ZERO_WIDTH_SPACE, 0, start)
+        end -= shown_text.count(ZERO_WIDTH_SPACE, 0, end)
+
+        label.stop_emission_by_name("copy-clipboard")
+        clipboard.copy_text(self.text[start:end], notify=False)
 
 
 class FileProperties(Dialog):
@@ -69,7 +82,13 @@ class FileProperties(Dialog):
         self.total_length = 0
         self.current_index = 0
 
-        content = sd_content_dialog_box("", self._create_body(), ())
+        body = self._create_body()
+        content = sd_content_dialog_box("", body, ())
+
+        # The buttons of the rows are under the ×, with their icons at the edge of the text and the lines
+        body.set_margin_top(8)
+        body.set_margin_start(24)
+        body.set_margin_end(16)
 
         # The name of the file is the title, as in File Explorer
         self.name_label = content.sd_title_label
@@ -78,6 +97,9 @@ class FileProperties(Dialog):
         self.name_label.set_lines(2)
         full_text_when_cut(self.name_label)
         content.append(self._create_pager())
+
+        # With the 8 px under the last row, the 24 of the other sides
+        content.sd_body_scrolled.set_margin_bottom(16)
 
         super().__init__(
             application=application,
@@ -96,7 +118,7 @@ class FileProperties(Dialog):
         """Several files selected: the arrows to go through them, which one is shown, and all of them together. At the
         bottom, below the places."""
 
-        self.pager = Gtk.Box(spacing=4, margin_start=24, margin_end=24, margin_bottom=24)
+        self.pager = Gtk.Box(spacing=4, margin_start=16, margin_end=24, margin_bottom=16)
 
         for icon_name, tooltip_text, callback in (
             ("sd-chevron-left-symbolic", _("Previous File"), self.on_previous),
@@ -114,7 +136,7 @@ class FileProperties(Dialog):
 
     def _create_body(self):
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=24, margin_end=24)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         self.quality_label = Gtk.Label(xalign=0, wrap=True, selectable=True)
         add_css_class(self.quality_label, "sd-t2")
@@ -122,30 +144,27 @@ class FileProperties(Dialog):
         add_css_class(self.quality_note, "sd-t2")
         add_css_class(self.quality_note, "sd-small")
 
-        quality_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        quality_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_end=8)
         quality_box.append(self.quality_label)
         quality_box.append(readable_text(self.quality_note))
         body.append(quality_box)
 
-        self.places_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        add_css_class(self.places_box, "sd-file-places")
+        self.places = DialogRows(end_space=8)
 
         self.computer_row = PlaceRow(
-            Gtk.Image(icon_name="sd-fl-desktop-symbolic"), "sd-folder-open-symbolic", _("Open folder"),
+            dialog_row_icon("sd-fl-desktop-symbolic"), "sd-folder-open-symbolic", _("Open folder"),
             self.on_open_folder)
         self.folder_row = PlaceRow(
-            Gtk.Image(icon_name="sd-folder-symbolic"), "sd-fl-folder-arrow-right-symbolic", _("Show in their folders"),
+            dialog_row_icon("sd-folder-symbolic"), "sd-fl-folder-arrow-right-symbolic", _("Show in their folders"),
             self.on_browse_folder)
         self.avatar = PersonAvatar("", size="small")
         self.user_row = PlaceRow(
             self.avatar.widget, "sd-person-symbolic", _("View profile"), self.on_user_profile)
 
         for row in (self.computer_row, self.folder_row, self.user_row):
-            self.places_box.append(row.widget)
-            row.widget.get_parent().set_activatable(False)
-            row.widget.get_parent().set_focusable(False)
+            self.places.append(row)
 
-        body.append(self.places_box)
+        body.append(self.places.widget)
         return body
 
     def update_pager(self):
@@ -199,11 +218,12 @@ class FileProperties(Dialog):
 
         if is_missing:
             self.computer_row.set_text(
-                _("It's no longer in its folder"), _("Moved, renamed or deleted. It was at %s") % shown_path)
+                _("It's no longer in its folder"), _("Moved, renamed or deleted. It was at %s") % shown_path,
+                path=shown_path)
         else:
             self.computer_row.set_text(
                 _("On this computer") if properties.get("is_saved", True) else _("Will be saved on this computer"),
-                shown_path)
+                shown_path, path=shown_path)
 
         self.computer_row.widget.get_parent().set_visible(bool(real_folder_path))
         self.computer_row.button.set_sensitive(
@@ -211,7 +231,10 @@ class FileProperties(Dialog):
 
         self.folder_row.set_text(
             _("In your shared folders") if is_own else _("In the folders of %s") % username,
-            properties["virtual_folder_path"])
+            properties["virtual_folder_path"], path=properties["virtual_folder_path"])
+
+        # A file of ours is in one place: its folder on this computer already says it
+        self.folder_row.widget.get_parent().set_visible(not (is_own and real_folder_path))
         self.folder_row.button.set_visible(not is_own)
 
         # Who it comes from, or who it goes to
@@ -224,6 +247,10 @@ class FileProperties(Dialog):
 
         if queue_position:
             details.append(_("Queue: %s") % humanize(queue_position))
+
+        if properties.get("is_upload"):
+            details.insert(0, _("Downloaded this file from you") if properties.get("is_finished")
+                           else _("Asked you for this file"))
 
         self.avatar.set_username(username)
         self.user_row.set_text(username, " · ".join(detail for detail in details if detail))

@@ -852,6 +852,9 @@ check.view:checked, check.view:indeterminate {
     border-color: var(--sd-accent);
     color: var(--sd-onA);
 }
+/* WinUI's mark, a thin line that leaves air around it: GTK's own is thick and nearly fills the box */
+checkbutton check:checked, check.view:checked, popover.menu modelbutton check:checked { -gtk-icon-source: -gtk-icontheme("sd-tick-symbolic"); }
+checkbutton check:indeterminate, check.view:indeterminate { -gtk-icon-source: -gtk-icontheme("sd-tick-mixed-symbolic"); }
 checkbutton check:checked:hover, checkbutton check:indeterminate:hover, checkbutton radio:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 checkbutton check:checked:active, checkbutton check:indeterminate:active, checkbutton radio:checked:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, checkbutton radio:checked:disabled { background-color: var(--sd-accent-off); border-color: transparent; color: var(--sd-onA-off); }
@@ -1102,12 +1105,14 @@ window.dialog.csd, window.messagedialog.csd, .sd-dialog {
 /* Confirmation dialogs like the Windows 11 ContentDialog: 20 px title on the left, text on the left, buttons in the
    band below, the main one in the accent */
 window.sd-content-dialog { min-width: 400px; }
-window.sd-content-dialog .dialog-vbox { padding-top: 8px; }
+/* A form of a few short fields, down to the narrowest dialog of WinUI */
+window.sd-content-dialog.sd-dialog-narrow { min-width: 320px; }
+window.sd-content-dialog .dialog-vbox { padding-top: 8px; border-spacing: 0; }
 /* The strip to move it is the margin of 24 above the title: without this, it takes the height of a title bar */
 window.sd-content-dialog > windowhandle.sd-dialog-strip { min-height: 0; padding: 0; margin: 0; }
 label.sd-dialog-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
 /* The × of a dialog without buttons, centred on the first line of the title (28 px) */
-window.sd-content-dialog button.sd-dialog-close { margin-top: -2px; margin-bottom: 2px; }
+window.sd-content-dialog button.sd-dialog-close { margin-top: -2px; margin-bottom: 1px; }
 window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
 window.sd-content-dialog .sd-dialog-footer > box,
 window.dialog.sd-content-dialog:not(.message) .sd-dialog-footer > box { border-spacing: 8px; }
@@ -1284,11 +1289,9 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
     border-radius: 4px;
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
-.sd-ban-options row:not(:last-child), .sd-file-places row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
-.sd-ban-options, .sd-ban-options row, .sd-file-places, .sd-file-places row { background: none; }
-.sd-file-places row { padding: 0; }
-.sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
-.sd-file-places { box-shadow: inset 0 1px var(--sd-l2); }
+.sd-dialog-rows, .sd-dialog-rows row { background: none; }
+.sd-dialog-rows row { padding: 0; }
+.sd-dialog-line { min-height: 1px; background-color: var(--sd-l2); }
 .sd-preview-bar {
     padding: 4px 12px;
     border-radius: 4px;
@@ -1642,7 +1645,7 @@ label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-s
 .sd-wizard-page { padding: 8px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
-.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 8px; padding: 12px 16px; }
+.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
 .sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-l1); }
 .sd-souldigger-mark { color: var(--sd-accent); }
 button.sd-swatch-turquesa { background-color: #2a9d8f; background-image: none; }
@@ -1710,7 +1713,7 @@ button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-ac
 /* The empty page inside a card, 12 px from the edges like the lists */
 .sd-empty-card {
     margin: 0 12px 12px 12px;  /* the page already starts 12 px under the tabs, like the chat cards */
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
@@ -1748,7 +1751,7 @@ button.sd-chat-new-room {
 /* In the middle, the conversation in a card with a header; on the right, the people in the room */
 .sd-chat-card {
     margin: 0 0 12px 12px;
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
@@ -1815,18 +1818,52 @@ listview.sd-folder-tree > row:selected {
     background-repeat: no-repeat;
 }
 image.sd-tree-expander { color: var(--sd-t2); -gtk-icon-size: 12px; min-width: 16px; }
-image.sd-tree-lock { color: var(--sd-accent); -gtk-icon-size: 12px; }
+image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
+/* The address bar over the boxes: the same surface and edges as them, as tall as the first row of every section */
+.sd-address-bar {
+    background-color: var(--sd-card);
+    border-radius: 4px;
+    outline: 1px solid var(--sd-card-stroke);  /* drawn inside: the buttons are as tall as the bar */
+    outline-offset: -1px;
+    box-shadow: var(--sd-card-shadow);
+    padding: 0 8px;
+    min-height: 32px;
+}
+/* 32 px to click, 28 px painted, so that the fill doesn't touch the edges of the bar */
+.sd-address-bar button.sd-icon-button {
+    min-width: 28px;
+    min-height: 28px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+/* An open pane is there to be seen, next to its button: it needs no fill to say so */
+.sd-address-bar button.sd-icon-button:checked:not(:hover) { background-color: transparent; color: var(--sd-t0); }
+.sd-address-bar button.sd-icon-button:checked:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
+.sd-address-divider { min-width: 1px; min-height: 16px; background-color: var(--sd-l1); }
+/* "With a lock", over the folders: a line like theirs */
+button.sd-tree-line { min-height: 36px; padding: 0 8px; margin: 2px 4px; border-radius: 4px; font-weight: 400; }
+button.sd-tree-line:checked {
+    background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 3px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+/* "Who can download it" opens who has access: it says so under the pointer */
+box.sd-who:hover > label, box.sd-who:hover > image { color: var(--sd-accent); }
 button.sd-link-button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; }
 menubutton.sd-link-button > button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; background: transparent; box-shadow: none; }
 label.sd-folder-name { font-weight: 600; }
 .sd-breadcrumb-bar { padding: 8px 12px; box-shadow: inset 0 -1px var(--sd-l1); }  /* The line of every box header */
-.sd-lock-bar { padding: 8px 12px; box-shadow: inset 0 1px var(--sd-l2); }
+.sd-lock-bar { min-height: 32px; padding: 8px 12px; box-shadow: inset 0 1px var(--sd-l2); }
 
 /* Browse */
 entry.sd-browse-entry { min-height: 32px; }
 entry.sd-browse-entry > image.right { color: var(--sd-accent); }
 button.sd-browse-button { min-height: 32px; padding: 0 16px; }
 button.sd-crumb { padding: 0 4px; min-height: 24px; }
+menubutton.sd-crumb-more > button { min-width: 24px; min-height: 24px; padding: 0 4px; color: var(--sd-t2); background: none; box-shadow: none; }
+menubutton.sd-crumb-more > button:hover { background-color: var(--sd-hover); }
 button.sd-crumb-current, button.sd-crumb-current label { color: var(--sd-t00); font-weight: 600; }
 columnview.sd-browse-tree, columnview.sd-browse-tree > listview { background: transparent; }
 columnview.sd-browse-tree > listview { padding: 4px; }
@@ -1918,6 +1955,11 @@ list.sd-request-list { background-color: transparent; }
    rows of the pane */
 list.sd-request-list.sd-pane-list { margin: 0 -12px; }
 list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1); }
+/* Requests waiting for your answer: cards with a hint of the accent, over the plain lists of the same pane */
+list.sd-request-list.sd-pane-cards > row { border: 1px solid color-mix(in srgb, var(--sd-accent) 45%, transparent); border-radius: 4px; background-color: var(--sd-tint); }
+list.sd-request-list.sd-pane-cards > row:not(:last-child) { margin-bottom: 8px; }
+list.sd-request-list.sd-pane-cards > row:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
+list.sd-request-list.sd-pane-cards > row:active { background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent); }
 list.sd-request-list > row:selected { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; color: inherit; }
 label.sd-request-name { font-weight: 600; color: var(--sd-t00); }
 label.sd-request-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -2301,9 +2343,6 @@ notebook.sd-search-tabs:focus:focus-visible > header > tabs > tab:checked { outl
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
 }
 
-/* Windows 11 guidelines (Geometry): "in-page elements... 4px corner radius"; 8 px only for windows, menus, dialogs and
-   notices. The big cards of the sections go from 8 to 4 px, like .sd-card */
-.sd-empty-card, .sd-chat-card { border-radius: 4px; }
 /* "16epx between surface and edge text" (Content layout and spacing): the text of a card, at 16 px */
 .sd-browse-home { margin: 16px; }
 
@@ -2494,7 +2533,7 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 /* Drop a folder on My shares */
 .sd-drop-zone {
     border: 2px dashed var(--sd-accent);
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, var(--sd-card));
 }
 .sd-drop-zone-icon { color: var(--sd-accent); }
@@ -2997,7 +3036,7 @@ button.sd-chat-intro-link { padding: 4px 8px; min-height: 0; border-radius: 4px;
 .sd-bubble-transfer-icon {
     min-width: 40px;
     min-height: 40px;
-    border-radius: 6px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
@@ -3325,6 +3364,9 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    leaves 4 px above and below */
 checkbutton.sd-row-check { padding: 0; min-height: 0; }
 checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
+/* The ones a Gtk.TreeView draws take their size from the icon plus what is around it: 14 + 2 + 2 of border, the same
+   18 px */
+check.view { padding: 1px; margin: 0; -gtk-icon-size: 14px; }
 
 /* Access like the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips under it,
    12 px from the edges like the Chat's list; on the right, a box with its 48 px header on the same line and the content
@@ -3633,10 +3675,8 @@ menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
 menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
-/* GTK always draws the boxes of a GtkTreeView at 20 px, at any scale: the one that selects everything follows them at
-   100 %; at 125 % its 16 px are those 20 */
-.sd-download-files checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; padding: 0; margin: 0; -gtk-icon-size: 12px; }
-.sd-download-files checkbutton.sd-row-check.sd-at-100 > check { min-width: 20px; min-height: 20px; border-radius: 6px; -gtk-icon-size: 14px; }
+/* The one that selects everything, like those of the rows under it */
+.sd-download-files checkbutton.sd-row-check > check { padding: 0; margin: 0; -gtk-icon-size: 14px; }
 .sd-download-files treeview.view > header > button.sd-icon-column { padding: 0; min-width: 0; }
 .sd-download-files treeview.view > header > button { border: none; letter-spacing: 0.03em; box-shadow: inset 0 -1px var(--sd-l3); }
 .sd-download-files treeview.view > header > button > box { box-shadow: none; font-size: var(--sd-fs-list); }

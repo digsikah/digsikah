@@ -14,6 +14,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -71,11 +72,7 @@ class SwitchSourceDialog(Dialog):
         self.give_up_timer_id = None
         self.refresh_timer_id = None
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_bottom=24, margin_start=24,
-                      margin_end=24)
-        title_label = Gtk.Label(label=_("Switch source"), xalign=0)
-        add_css_class(title_label, "sd-dialog-title")
-        box.append(title_label)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         explanation = explain_download(first)
         reason = (explanation[0] + ". ") if explanation is not None else ""
@@ -88,12 +85,12 @@ class SwitchSourceDialog(Dialog):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(card, "sd-card")
         header = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
-        user_title = _label(_("User"), ("dim-label",), hexpand=True)
-        user_title.set_margin_start(36)
+        user_title = _label(_("User"), ("dim-label", "sd-small"), hexpand=True)
+        user_title.set_margin_start(44)  # as the names, after the picture
         header.append(user_title)
 
         for title, width in self.COLUMNS:
-            header.append(_label(title, ("dim-label",), width))
+            header.append(_label(title, ("dim-label", "sd-small"), width))
 
         card.append(header)
         card.append(Gtk.Separator())
@@ -113,27 +110,14 @@ class SwitchSourceDialog(Dialog):
         box.append(hint)
 
         search_button = Gtk.Button(label=_("Do a full search"))
-        add_css_class(search_button, "flat")
         search_button.connect("clicked", self.on_full_search)
         close_button = Gtk.Button(label=_("Close"))
         close_button.connect("clicked", lambda *_args: self.close())
 
-        footer = Gtk.Box()
-        add_css_class(footer, "dialog-action-box")
-        add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(hexpand=True, halign=Gtk.Align.END)
-        add_css_class(action_area, "dialog-action-area")
-        action_area.append(search_button)
-        action_area.append(close_button)
-        footer.append(action_area)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        content.append(box)
-        content.append(footer)
-
         super().__init__(
             application=downloads_view.window.application,
-            content_box=content,
+            content_box=sd_content_dialog_box(
+                _("Switch source"), box, (search_button, close_button), even_buttons=False),
             default_button=close_button,
             title=_("Switch source"),
             width=780,

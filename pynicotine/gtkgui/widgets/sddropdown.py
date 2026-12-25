@@ -9,9 +9,10 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 
-def create_dropdown(options=(), can_shrink=False, **properties):
+def create_dropdown(options=(), can_shrink=False, is_mixed=False, **properties):
     """can_shrink is for options of any length (names of folders): the field cuts them with … when there's no room, and
-    the list shows them whole."""
+    the list shows them whole. With is_mixed the first option only says that the things it's about
+    differ ("Mixed"): it can't be chosen from the list."""
 
     dropdown = Gtk.DropDown(model=Gtk.StringList.new(list(options)), **properties)
     ellipsize = Pango.EllipsizeMode.END if can_shrink else Pango.EllipsizeMode.NONE
@@ -44,6 +45,10 @@ def create_dropdown(options=(), can_shrink=False, **properties):
         list_item.set_child(Gtk.Label(xalign=0))
 
     def on_list_bind(_factory, list_item):
+        is_choice = not is_mixed or list_item.get_position() > 0
+        list_item.set_activatable(is_choice)
+        list_item.set_selectable(is_choice)
+        list_item.get_child().set_sensitive(is_choice)
         list_item.get_child().set_text(list_item.get_item().get_string())
 
     field_factory = Gtk.SignalListItemFactory()

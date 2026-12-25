@@ -46,12 +46,18 @@ class SharesTest(TestCase):
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
-    def test_one_view_is_always_chosen(self):
-        """A click on the chosen view leaves it chosen. With nothing locked, the list says what locks are for."""
+    def test_locked_line(self):
+        """"With a lock" is over the folders only while something has one, and a click on it when chosen leaves it
+        chosen."""
 
         self.assertNotIn("error", self.results)
-        self.assertEqual(self.results["views"], [
-            [["locked"], "empty-locked"], [["locked"], "empty-locked"], [["files"], "files"], [["files"], "files"]])
+        self.assertTrue(self.results["no-locks"])
+        self.assertEqual(self.results["views"], [[True, False], [True, True, True, "1"], [True, True, True, "1"]])
+        self.assertTrue(self.results["last-lock"])
+
+    def test_address_bar(self):
+        self.assertTrue(self.results["path"])
+        self.assertTrue(self.results["path-click"])
 
     def test_groups(self):
 
@@ -73,11 +79,11 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
 
     def test_lists_that_are_yours(self):
-        self.assertEqual(self.results["health"], ["untagged", ["files"]])
+        self.assertEqual(self.results["health"], ["untagged", False])
         self.assertEqual(self.results["preview"], [None, False])
 
     def test_locked_list_keeps_the_pane(self):
-        self.assertEqual(self.results["locked"], [[["locked"], "files"], ["Locked"], "group"])
+        self.assertEqual(self.results["locked"], [[True, True], ["Locked"], "group"])
 
     def test_pane_opens_and_goes_back(self):
 
@@ -97,8 +103,16 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["selected"], [None, "details"])
         self.assertEqual(self.results["unselected"], [None, "details"])
-        # With one thing chosen the pane already says who has access, and the button comes back afterwards
-        self.assertEqual(self.results["access-button"], [False, True])
+        # The lock is in the pane: the bar only has it with the pane hidden
+        self.assertEqual(self.results["bar"], [False, False, True])
+
+    def test_several_things_are_one_selection(self):
+
+        self.assertEqual(self.results["several"], [[None, "details"], True, "Mixed"])
+        self.assertEqual(self.results["writing"], "friend")
+        self.assertEqual(self.results["given"], [[True], []])
+        self.assertEqual(self.results["same-lock"], "On request")
+        self.assertEqual(self.results["note"], ["My own rip", []])
 
     def test_request(self):
 

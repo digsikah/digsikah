@@ -9,6 +9,7 @@ from gi.repository import Gtk
 from pynicotine import sdrename
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 SAMPLE_FOLDER = "[FLAC] stereolab__dots_and_loops (1997) www.musicz.ru"
@@ -51,7 +52,7 @@ class RenamePatterns:
             focus.connect("enter", self.on_entry_focused, entry)
             entry.add_controller(focus)
             row.append(title)
-            row.append(entry)
+            row.append(form_field(entry))
 
             if has_restore:
                 restore = Gtk.Button(label=_("Restore"))

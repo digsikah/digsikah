@@ -10,6 +10,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk     # noqa: E402  pylint: disable=wrong-import-position
 from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-position
 
+from pynicotine.gtkgui.widgets.sdclamp import FieldWidth  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
 
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
@@ -17,7 +18,8 @@ STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum")
 LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
 SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"
-FIELD_WIDTH = 400          # Forms: a name takes 400, a city 200. Never the room there is
+FIELD_WIDTH = 360          # The widest thing you write in, in a page or in a dialog. Never the room there is
+BAR_FIELD_WIDTH = 480      # The main field of a bar, as the AutoSuggestBox of Windows
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
 STRETCH_TOLERANCE = 8
 TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
@@ -266,6 +268,31 @@ def get_place_problems(widget, classes):
     return problems
 
 
+def get_field_problems(widget):
+    """A field is as wide as what goes in it, and a drop-down as its longest option: never as the room there is."""
+
+    is_field = (isinstance(widget, (Gtk.Entry, Gtk.PasswordEntry, Gtk.SearchEntry, Gtk.SpinButton))
+                or isinstance(widget, Gtk.TextView) and widget.get_editable())
+    width = get_size(widget)[0]
+
+    if is_field:
+        is_main_field = any(isinstance(ancestor, FieldWidth) for ancestor in get_ancestors(widget))
+
+        if width > (BAR_FIELD_WIDTH if is_main_field else FIELD_WIDTH):
+            name = (widget.get_tooltip_text() or getattr(widget.props, "placeholder_text", None)
+                    or str(sorted(widget.get_css_classes())))
+            return [("field-width", f"{name}: {width} px")]
+
+    if isinstance(widget, Gtk.DropDown) or widget.has_css_class("sd-field-button"):
+        natural_width = widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale()
+
+        if width > natural_width + STRETCH_TOLERANCE:
+            return [("field-stretched", f"{get_button_text(widget.get_first_child())}: {width} px, "
+                                        f"its text needs {natural_width:.0f}")]
+
+    return []
+
+
 def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
@@ -282,10 +309,7 @@ def audit(root):
         if len(tooltip) > TOOLTIP_LENGTH:
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))
 
-        # A field as wide as what goes in it. In a dialog, 548 px at most, it takes the width of the dialog
-        if (isinstance(widget, (Gtk.Entry, Gtk.TextView)) and get_size(widget)[0] > FIELD_WIDTH
-                and not _is_inside(widget, "dialog")):
-            problems.append(("field-width", f"{widget.get_tooltip_text()}: {get_size(widget)[0]} px"))
+        problems += get_field_problems(widget)
 
         if isinstance(widget, Gtk.Label):
             text = widget.get_text().strip()

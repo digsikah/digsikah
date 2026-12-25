@@ -25,7 +25,7 @@ from pynicotine.sddates import format_date_ago
 from pynicotine.utils import humanize
 
 
-def _label(text="", css_class=None, wrap=True, **kwargs):
+def _label(text, *css_classes, wrap=True, **kwargs):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap, **kwargs)
 
@@ -33,7 +33,7 @@ def _label(text="", css_class=None, wrap=True, **kwargs):
         label.set_max_width_chars(70)
         tie_label_words(label)
 
-    if css_class:
+    for css_class in css_classes:
         add_css_class(label, css_class)
 
     return label
@@ -45,6 +45,9 @@ def _card(*children, css_class="sd-wizard-note"):
     add_css_class(card, css_class)
 
     for child in children:
+        if not isinstance(child, Gtk.Label):
+            child.set_margin_top(4)  # 8 between the text and the buttons
+
         card.append(child)
 
     return card
@@ -76,8 +79,7 @@ class ImportDialog(Dialog):
         self.is_running = False
         self.running_card = None
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
-                          margin_start=24, margin_end=24)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         # The steps: the one you are on in semibold and the main text colour, the others grey (it showed
         # "[Where from] › What you import › Done", with the brackets)
         self.steps_box = Gtk.Box(spacing=6)
@@ -87,7 +89,7 @@ class ImportDialog(Dialog):
             if index:
                 self.steps_box.append(_label("›", "dim-label", wrap=False))
 
-            step_label = _label(name, None, wrap=False)
+            step_label = _label(name, wrap=False)
             self.step_labels.append(step_label)
             self.steps_box.append(step_label)
 
@@ -151,15 +153,16 @@ class ImportDialog(Dialog):
         else:
             subtitle = _("Not found on this computer. If you have it in another folder, choose it below")
 
-        page.append(_card(_label("Nicotine+", "sd-wizard-field-title"), _label(subtitle, "dim-label"),
-                          *([_label(found.label, "dim-label")] if found is not None else []), nicotine_button))
+        page.append(_card(_label("Nicotine+", "sd-wizard-field-title"), _label(subtitle, "dim-label", "sd-small"),
+                          *([_label(found.label, "dim-label", "sd-small")] if found is not None else []),
+                          nicotine_button))
 
         qt_button = Gtk.Button(label=_("Choose the file…"), halign=Gtk.Align.START)
         qt_button.connect("clicked", self.on_choose_soulseekqt)
         page.append(_card(
             _label("SoulseekQt", "sd-wizard-field-title"),
             _label(_("First export your data there: in SoulseekQt, Options › Extras › Export Client Configuration "
-                     "Data. Then choose the file it saved here."), "dim-label"),
+                     "Data. Then choose the file it saved here."), "dim-label", "sd-small"),
             qt_button))
 
         other_buttons = Gtk.Box(spacing=8)
@@ -172,7 +175,7 @@ class ImportDialog(Dialog):
         page.append(_card(
             _label(_("Another folder or a backup"), "sd-wizard-field-title"),
             _label(_("Nicotine+ portable, a folder from another computer or a backup of its settings "
-                     "(.tar.bz2)"), "dim-label"),
+                     "(.tar.bz2)"), "dim-label", "sd-small"),
             other_buttons))
 
         self.source_error_label = _label("", "error", visible=False)
@@ -329,7 +332,7 @@ class ImportDialog(Dialog):
             self.items_box.remove(child)
 
         self.checks.clear()
-        self.items_box.append(_label(_("What you import from %s") % self.source_name, "sd-wizard-title"))
+        self.items_box.append(_label(_("What you import from %s") % self.source_name, "sd-wizard-field-title"))
 
         if self.has_data:
             self.items_box.append(_card(_label(
@@ -342,7 +345,7 @@ class ImportDialog(Dialog):
             _label(_("Close Nicotine+ first"), "sd-wizard-field-title"),
             _label(_("Nicotine+ is open. Close it before you continue: this way it saves its latest data and you "
                      "won't disconnect each other (Soulseek only lets you in once with the same username).")))
-        check_again_button = Gtk.Button(label=_("Check again"), halign=Gtk.Align.START)
+        check_again_button = Gtk.Button(label=_("Check again"), halign=Gtk.Align.START, margin_top=4)
         check_again_button.connect("clicked", lambda *_args: self.update_running())
         self.running_card.append(check_again_button)
         self.items_box.append(self.running_card)
@@ -362,9 +365,9 @@ class ImportDialog(Dialog):
             active = not (self.has_data and key in {"options", "download_folders"})
             check = Gtk.CheckButton(active=active, valign=Gtk.Align.START)
             check.connect("toggled", self.update_bring_button)
-            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-            text.append(_label(title, "sd-wizard-field-title"))
-            text.append(_label(explanation, "dim-label"))
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            text.append(_label(title))
+            text.append(_label(explanation, "dim-label", "sd-small"))
             row = Gtk.Box(spacing=12)
             row.append(check)
             row.append(text)
@@ -441,7 +444,7 @@ class ImportDialog(Dialog):
         while child := self.done_box.get_first_child():
             self.done_box.remove(child)
 
-        self.done_box.append(_label(_("Done!"), "sd-wizard-title"))
+        self.done_box.append(_label(_("Done!"), "sd-wizard-field-title"))
         self.done_box.append(_label(_("Digsikah now has what you used in %s.") % self.source_name))
 
         lines = []
