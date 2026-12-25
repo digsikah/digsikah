@@ -3279,20 +3279,28 @@ label.sd-rooms-all-title { margin: 0 16px; }
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
-/* The profile beside a chat, over their folders. Three levels: the numbers of the strip (20), the titles of the groups
-   (14, semibold) and the rest (12). The strip is the one of Statistics, without a card of its own */
-box.sd-person-facts > box { padding: 0 12px; }
-box.sd-person-facts > box:first-child { padding-left: 0; }
-box.sd-person-facts > box:not(:first-child) { border-left: 1px solid var(--sd-l1); }
+/* The profile beside a chat, over their folders. Three levels: their numbers (20), the titles of the groups and what they
+   wrote (14) and the rest (12). The facts go in boxes of four equal columns, one under the other */
+box.sd-person-facts {
+    padding: 12px 0;
+    border-radius: 4px;
+    background-color: var(--sd-tile);
+    box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
+}
 box.sd-person-facts label { font-feature-settings: "tnum"; }
-box.sd-person-fact-wait { min-height: 27px; }  /* the line of a 20 px number */
+box.sd-person-facts box.vertical { padding: 0 16px; }
+box.sd-person-facts.sd-narrow { padding: 12px 8px; }
+box.sd-person-facts.sd-narrow box.vertical { padding: 0 8px; }
+box.sd-person-facts.sd-narrow.vertical { border-spacing: 12px; }
+box.sd-person-fact { min-height: 28px; }  /* the line of a 20 px number, the stars and the note */
 box.sd-person-group-header { min-height: 24px; }  /* as tall without its link */
 box.sd-person-folders-header { min-height: 32px; }  /* and this one without its selector */
-label.sd-person-fact-value { font-weight: 600; color: var(--sd-t00); }
+.sd-person-about label { font-size: var(--sd-fs-body); }
+.sd-chat-person label.sd-profile-card-title { font-size: var(--sd-fs-body); }
+.sd-chat-person box.sd-profile-rule-row { min-height: 24px; }  /* as the albums beside them */
 /* The first star, 16 px inside its 24, on the line of the title */
 box.sd-rating-stars { margin-left: -4px; }
-/* The same field as everywhere */
-entry.sd-note-entry { font-size: var(--sd-fs-list); }
+entry.sd-note-entry { margin-top: 4px; font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
    its line, rows of Discover with a round 32 px icon in place of a picture, and the facts of the chosen item with the
