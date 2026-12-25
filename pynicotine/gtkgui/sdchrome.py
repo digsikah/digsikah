@@ -133,10 +133,6 @@ class SouldiggerChrome:
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
 
-        # The download speed of the last 3 minutes, next to it at the bottom
-        from pynicotine.gtkgui.widgets.sdspeedgraph import SpeedGraph
-        self.speed_graph = SpeedGraph(window.download_status_label.get_parent())
-
         # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
         from pynicotine.gtkgui.widgets.sdnote import Note
         self.note = Note(self.status_bar)
@@ -372,9 +368,6 @@ class SouldiggerChrome:
 
         if getattr(self, "copied_toast", None) is not None:
             self.copied_toast.destroy()
-
-        if getattr(self, "speed_graph", None) is not None:
-            self.speed_graph.destroy()
 
         if getattr(self, "command_palette", None) is not None:
             self.command_palette.destroy()
