@@ -133,10 +133,6 @@ class SouldiggerChrome:
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
 
-        # The download speed of the last 3 minutes, next to it at the bottom
-        from pynicotine.gtkgui.widgets.sdspeedgraph import SpeedGraph
-        self.speed_graph = SpeedGraph(window.download_status_label.get_parent())
-
         # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
         from pynicotine.gtkgui.widgets.sdnote import Note
         self.note = Note(self.status_bar)
@@ -372,9 +368,6 @@ class SouldiggerChrome:
 
         if getattr(self, "copied_toast", None) is not None:
             self.copied_toast.destroy()
-
-        if getattr(self, "speed_graph", None) is not None:
-            self.speed_graph.destroy()
 
         if getattr(self, "command_palette", None) is not None:
             self.command_palette.destroy()
@@ -1827,11 +1820,6 @@ class SouldiggerChrome:
         self._add_status_link(self.shares_button, window.myshares.page)
         self.status_bar.insert_child_after(self.shares_button, status_button)
 
-        # What the current page sums up, e.g. "9 albums" in Transfers
-        self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
-        add_css_class(self.page_summary_label, "sd-page-summary")
-        self.status_bar.insert_child_after(self.page_summary_label, self.shares_button)
-
         connections_button = window.download_status_button.get_parent().get_first_child()
 
         if connections_button is not window.download_status_button:
@@ -2197,13 +2185,6 @@ class SouldiggerChrome:
         is_scanning = getattr(shares, "_scanner_process", None) is not None
         self.shares_button.set_visible(bool(num_files) or not is_scanning)
 
-    def set_page_summary(self, text):
-
-        if self.page_summary_label.get_text() != text:
-            self.page_summary_label.set_text(text)
-
-        self.page_summary_label.set_visible(bool(text))
-
     # State #
 
     def set_active_page(self, page_id):
@@ -2214,7 +2195,6 @@ class SouldiggerChrome:
 
         if previous_page_id and previous_page_id != page_id:
             window.tabs[previous_page_id].toolbar.set_visible(False)
-            self.set_page_summary("")
 
         for widget in window.tabs[page_id].toolbar_end_content:
             if isinstance(widget, Gtk.Button):

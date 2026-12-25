@@ -662,7 +662,6 @@ class PersonProfileView:
         rows = database.get_transfers(username=username, limit=5000) if database is not None else []
         done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
         done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
-        num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
 
         section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         header = Gtk.Box(spacing=16)
@@ -689,7 +688,7 @@ class PersonProfileView:
             self._build_fact(title, humanize(number), human_size(size) if size else no_size, "sd-body-strong")
             for title, number, size in (
                 (_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
-                (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down)))
+                (_("You downloaded"), len(done_down), sum(row["size"] or 0 for row in done_down)))
         ]
         facts.append(self._build_fact(_("Your rating"), stars_box, _("only you can see it"), None))
         facts.append(self._build_fact(_("Your note (private)"), note_entry, None, None))

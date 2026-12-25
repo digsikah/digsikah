@@ -330,11 +330,10 @@ class Transfers:
             }
         )
 
-        self.sd_summary_label = None
         self.sd_selection_buttons = []
         self.sd_search_overlay = None
         self.sd_show_bar = self.sd_toolbar_actions = None
-        self.sd_summary_timer_id = None
+        self.sd_bar_timer_id = None
         self.sd_show = "all"
         self.sd_show_chips = {}
         self.sd_search_entry = None
@@ -902,12 +901,9 @@ class Transfers:
         if not self.sd_albums:
             return
 
-        # Users / Files counters → summary
+        # No Users / Files counters: the list already says it
         for counter in (self.user_counter, self.file_counter):
             counter.get_parent().get_parent().set_visible(False)
-
-        # "9 albums" goes to the status bar; this label only keeps the text
-        self.sd_summary_label = Gtk.Label()
 
         # Expand and grouping buttons: albums are opened and closed one by one
         self.expand_button.get_parent().set_visible(False)
@@ -1020,8 +1016,8 @@ class Transfers:
         self.create_undo_bar()
 
         self._ago_refreshed_at = time.monotonic()
-        self.update_album_summary()
-        self.sd_summary_timer_id = GLib.timeout_add_seconds(1, self.update_album_summary)
+        self.update_album_bar()
+        self.sd_bar_timer_id = GLib.timeout_add_seconds(1, self.update_album_bar)
 
     # Clear and remove with Undo for about 6 seconds, and Ctrl+Z #
 
@@ -1550,9 +1546,9 @@ class Transfers:
             self.sd_search_overlay.set_visible(
                 has_albums and config.sections["souldigger"]["transfers_search_field"])
 
-    def update_album_summary(self):
+    def update_album_bar(self):
 
-        if self.sd_summary_label is None:
+        if self.sd_toolbar_actions is None:
             return False
 
         # Also while the page isn't shown: otherwise what doesn't belong there is seen for a moment when it opens
@@ -1561,23 +1557,7 @@ class Transfers:
         if self.window.current_page_id != self.transfer_page.id:
             return True
 
-        num_albums = len(self._get_album_rows())
-        text = _("%(num)s albums") % {"num": humanize(num_albums)} if num_albums != 1 else _("1 album")
-
-        if not num_albums:
-            # Nothing next to the tabs: the empty card already says it
-            text = ""
-
-        if self.sd_summary_label.get_text() != text:
-            self.sd_summary_label.set_text(text)
-
         self.update_sd_fold_button()
-
-        sd_chrome = getattr(self.window, "sd_chrome", None)
-
-        if sd_chrome is not None:
-            sd_chrome.set_page_summary(text)
-
         self.update_show_chips()
         self._refresh_finished_ago()
         return True
@@ -1612,9 +1592,9 @@ class Transfers:
         # What Undo was still keeping is cleared for real
         self.finish_pending_clear()
 
-        if self.sd_summary_timer_id is not None:
-            GLib.source_remove(self.sd_summary_timer_id)
-            self.sd_summary_timer_id = None
+        if self.sd_bar_timer_id is not None:
+            GLib.source_remove(self.sd_bar_timer_id)
+            self.sd_bar_timer_id = None
 
         self.clear_model()
         self.tree_view.destroy()
@@ -1876,7 +1856,7 @@ class Transfers:
 
         if transfer is None:
             # The page has just opened: its bar goes with its list, without waiting for the timer
-            self.update_album_summary()
+            self.update_album_bar()
 
         self.tree_view.redraw()
 
