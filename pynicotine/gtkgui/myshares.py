@@ -331,12 +331,6 @@ class MyShares:
 
         top_bar.append(self._build_path_bar())
 
-        # The path is of the folder: its bar ends where the folder's box does, not over the pane beside it
-        self.path_bar_end = Gtk.Box(margin_start=12, can_target=False)
-        pane_space = Gtk.Box()  # as wide as the pane; a size group counts the margins, so they're on the outer box
-        self.path_bar_end.append(pane_space)
-        top_bar.append(self.path_bar_end)
-
         # The shared folder you're in, and "Add Folder"
         actions = Gio.SimpleActionGroup()
 
@@ -563,11 +557,7 @@ class MyShares:
         self.details_holder.sd_is_alone = is_alone
         self.files_card.set_visible(not is_alone)
         self.details_holder.set_hexpand(is_alone)
-        self._end_path_bar()
         self.refresh_details()
-
-    def _end_path_bar(self, *_args):
-        self.path_bar_end.set_visible(self.details_holder.get_visible() and not self.is_pane_alone)
 
     def on_pane_fits_changed(self, is_hidden):
 
@@ -931,10 +921,6 @@ class MyShares:
         self.details_holder = sdlayout.side_column(
             self._build_details_pane(), FILES_MIN_WIDTH, on_change=self.on_pane_fits_changed, fixed_width=True)
         self.details_holder.connect("notify::visible", self._show_action_bar)
-        self.details_holder.connect("notify::visible", self._end_path_bar)
-        self.pane_width_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
-        self.pane_width_group.add_widget(self.details_holder)
-        self.pane_width_group.add_widget(self.path_bar_end.get_first_child())
         files_area.append(self.details_holder)
         paned.set_end_child(files_area)
 
