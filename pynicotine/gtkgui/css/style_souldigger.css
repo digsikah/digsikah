@@ -2099,6 +2099,8 @@ spinbutton.sd-settings-control { min-width: 120px; }
    narrower than its list (ComboBoxPopupThemeMinWidth) */
 dropdown.sd-settings-control { min-width: 80px; }
 button.sd-settings-control { min-width: 96px; }
+/* What a control says is as big as the title beside it (ControlContentThemeFontSize, 14), not smaller; its list too */
+.sd-settings-control, .sd-settings-control popover { font-size: var(--sd-fs-body); }
 /* With the control right after it, the title is only the lead-in: what you read is the value */
 label.sd-settings-row-title.sd-lead-in { color: var(--sd-t2); }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
