@@ -17,6 +17,7 @@ from pynicotine import sdspectrogram
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -121,7 +122,7 @@ class SpectrogramDialog(Dialog):
             default_button=content.sd_close_button,
             close_callback=self.on_close,
             title=_("Spectrogram of %s") % os.path.basename(file_path),
-            width=self.WIDTH + 48,
+            width=self.WIDTH + (2 * SD_DIALOG_MARGIN),
             resizable=False
         )
         sd_content_dialog_finish(self)

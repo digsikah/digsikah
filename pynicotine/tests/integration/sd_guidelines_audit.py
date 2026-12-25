@@ -30,6 +30,8 @@ SETTINGS_DROPDOWN_WIDTH = 80   # ComboBoxPopupThemeMinWidth
 CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
+DIALOG_TITLE_SIZE = 14         # As the title of a box; the rest of a dialog, as the text of the program behind it
+DIALOG_TEXT_SIZE = 12
 SENTENCE_END = (".", "!", "?", "…", ":")
 
 # Buttons that are whole rows, cards, tabs or tiles: they fill their list or grid, as in WinUI
@@ -293,6 +295,27 @@ def get_field_problems(widget):
     return []
 
 
+def get_type_problems(root, label):
+    """The text of a dialog is as large as that of the program, except in the ones with a long text to read."""
+
+    if not root.has_css_class("sd-content-dialog") or root.has_css_class("sd-dialog-reading"):
+        return []
+
+    if _is_inside(label, "sd-person-avatar-box"):
+        return []  # The initial follows its circle
+
+    description = label.get_pango_context().get_font_description()
+    size = description.get_size() / Pango.SCALE
+
+    if not description.get_size_is_absolute():
+        size = size * 96 / 72
+
+    size = round(size / get_ui_scale())
+    expected_size = DIALOG_TITLE_SIZE if label.has_css_class("sd-dialog-title") else DIALOG_TEXT_SIZE
+
+    return [("dialog-type", f"{size} px: {label.get_text()}")] if size != expected_size else []
+
+
 def audit(root):
     """The problems under a widget (a window, a page or a popover), as a list of [rule, what]."""
 
@@ -318,6 +341,7 @@ def audit(root):
                 continue
 
             problems += get_line_problems(widget)
+            problems += get_type_problems(root, widget)
 
             if tooltip == text and not widget.get_layout().is_ellipsized():
                 problems.append(("tooltip-repeats", text))

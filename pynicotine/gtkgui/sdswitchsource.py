@@ -120,7 +120,7 @@ class SwitchSourceDialog(Dialog):
                 _("Switch source"), box, (search_button, close_button), even_buttons=False),
             default_button=close_button,
             title=_("Switch source"),
-            width=780,
+            width=700,
             resizable=False,
             close_callback=self.on_close
         )

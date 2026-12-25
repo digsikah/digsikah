@@ -75,7 +75,7 @@ class WishDialog(Dialog):
             dialog_title = _("New wish")
             title_label = _("Album or song")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=300)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=288)
 
         self.artist_entry = self._add_entry(box, _("Artist"), artist)
         self.title_entry = self._add_entry(box, title_label, title)
@@ -118,7 +118,6 @@ class WishDialog(Dialog):
             resizable=False
         )
         sd_content_dialog_finish(self)
-        add_css_class(self.widget, "sd-dialog-narrow")
 
         for entry in (self.artist_entry, self.title_entry):
             entry.connect("changed", self.on_changed)
@@ -135,7 +134,7 @@ class WishDialog(Dialog):
 
         field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         caption_label = Gtk.Label(label=caption, xalign=0)
-        add_css_class(caption_label, "sd-body-strong")
+        add_css_class(caption_label, "sd-dialog-label")
         field.append(caption_label)
         field.append(control)
         box.append(field)

@@ -128,7 +128,7 @@ class WhatsNewDialog(Dialog):
         ok_button.connect("clicked", lambda *_args: self.close())
 
         content = sd_content_dialog_box(
-            _("What's new in Digsikah"), box, (ok_button,), start_buttons=(self.show_check,))
+            _("What's new in Digsikah"), box, (ok_button,), start_buttons=(self.show_check,), is_reading=True)
         content.sd_body_scrolled.set_max_content_height(480)
 
         super().__init__(
@@ -139,7 +139,7 @@ class WhatsNewDialog(Dialog):
             width=548,
             resizable=False
         )
-        sd_content_dialog_finish(self)
+        sd_content_dialog_finish(self, is_reading=True)
 
     @staticmethod
     def on_show_toggled(check_button):
