@@ -14,6 +14,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine import sdspectrogram
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
@@ -139,10 +140,10 @@ class SpectrogramDialog(Dialog):
 
         except Exception as error:  # pylint: disable=broad-except
             log.add_debug("Can't draw the spectrogram of %s: %s", (self.file_path, error))
-            GLib.idle_add(self._show_error)
+            call_from_thread(self._show_error)
             return
 
-        GLib.idle_add(self._show_result, result)
+        call_from_thread(self._show_result, result)
 
     def _show_error(self):
 
