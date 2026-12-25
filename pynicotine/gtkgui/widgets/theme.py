@@ -1297,6 +1297,7 @@ def _on_popover_show(popover, *_args):
     GLib.idle_add(_fix_accelerators, popover)
 
     if isinstance(popover, Gtk.PopoverMenu):
+        _adapt_field_menu(popover)
         decorate_menu_icons(popover)
         GLib.idle_add(decorate_menu_icons, popover)
 
@@ -1375,6 +1376,68 @@ def _play_popover_entrance(popover):
     popover.add_css_class(f"sd-pop-{direction}-{turn}")
 
 
+def _adapt_field_menu(popover):
+    """The right-click menu of a text field comes made by GTK: without icons, and with "Change direction", which no
+    field of Windows has. Its items are known by their action, since their texts are GTK's own translations."""
+
+    from pynicotine.gtkgui.widgets.sdmenuicons import FIELD_MENU_ICONS  # pylint: disable=import-outside-toplevel
+
+    parent = popover.get_parent()
+    model = popover.get_menu_model()
+
+    if not isinstance(parent, (Gtk.Text, Gtk.TextView, Gtk.Label)) or model is None:
+        return
+
+    popover.sd_field_icons = icons = {}
+    variant_type = GLib.VariantType("s")
+    menus = [model]
+
+    while menus:
+        menu = menus.pop()
+
+        for i in reversed(range(menu.get_n_items())):
+            section = menu.get_item_link(i, Gio.MENU_LINK_SECTION)
+
+            if section is not None:
+                menus.append(section)
+                continue
+
+            action = menu.get_item_attribute_value(i, Gio.MENU_ATTRIBUTE_ACTION, variant_type)
+            label = menu.get_item_attribute_value(i, Gio.MENU_ATTRIBUTE_LABEL, variant_type)
+
+            if action is None or label is None:
+                continue
+
+            if action.get_string() == "misc.toggle-direction" and isinstance(menu, Gio.Menu):
+                menu.remove(i)
+
+            elif action.get_string() in FIELD_MENU_ICONS:
+                icons[label.get_string().replace("_", "")] = FIELD_MENU_ICONS[action.get_string()]
+
+
+def as_number_field(spin_button):
+    """A number field like WinUI's NumberBox: ˄ and ˅ inside it, in this order. GTK puts the one that takes away
+    first. The look is in the CSS (spinbutton)."""
+
+    if GTK_API_VERSION < 4:
+        return spin_button
+
+    child = spin_button.get_first_child()
+    buttons = {}
+
+    while child is not None:
+        for css_class in ("up", "down"):
+            if child.has_css_class(css_class):
+                buttons[css_class] = child
+
+        child = child.get_next_sibling()
+
+    if len(buttons) == 2:
+        buttons["up"].insert_before(spin_button, buttons["down"])
+
+    return spin_button
+
+
 def decorate_menu_icons(popover):
     """GTK 4 doesn't draw the icon of a menu item that has text, so CSS draws it (class sd-mi-<icon>). In a page of
     the menu where some item has an icon, every item gets the gap (sd-mi-pad), so all the texts start in the same
@@ -1382,6 +1445,7 @@ def decorate_menu_icons(popover):
 
     from pynicotine.gtkgui.widgets.sdmenuicons import get_css_class  # pylint: disable=import-outside-toplevel
 
+    field_icons = getattr(popover, "sd_field_icons", {})
     pages = []
     page_indicators = set()
     stack = [(popover, None)]
@@ -1426,9 +1490,13 @@ def decorate_menu_icons(popover):
                     button.remove_css_class(css_class)
 
             icon = button.get_property("icon")
+            icon_name = field_icons.get((button.get_property("text") or "").replace("_", ""))
 
             if isinstance(icon, Gio.ThemedIcon) and icon.get_names()[0].startswith("sd-"):
-                button.add_css_class(get_css_class(icon.get_names()[0]))
+                icon_name = icon.get_names()[0]
+
+            if icon_name is not None:
+                button.add_css_class(get_css_class(icon_name))
                 has_icons = True
                 has_options_with_icon = has_options_with_icon or _has_menu_indicator(button)
 

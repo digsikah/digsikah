@@ -21,6 +21,17 @@ MENU_ICONS_BY_ID = {
     "upload_folder": "sd-folder-arrow-up-symbolic"
 }
 
+# The menu of a text field, which GTK makes: by the action of each item, since GTK translates its texts by itself
+FIELD_MENU_ICONS = {
+    "clipboard.cut": "sd-fl-cut-symbolic",
+    "clipboard.copy": "sd-fl-document-copy-symbolic",
+    "clipboard.paste": "sd-fl-clipboard-paste-symbolic",
+    "selection.delete": "sd-remove-symbolic",
+    "text.undo": "sd-fl-arrow-undo-symbolic",
+    "text.redo": "sd-fl-arrow-redo-symbolic",
+    "misc.insert-emoji": "sd-emoji-symbolic"
+}
+
 # The other items: by the English text, as written in the code (with its _ for the access key)
 MENU_ICONS = {
     # Open

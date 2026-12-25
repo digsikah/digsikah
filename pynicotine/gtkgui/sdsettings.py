@@ -43,6 +43,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import as_number_field
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -1656,7 +1657,7 @@ class SouldiggerSettings:
             return row.widget
 
         if row.kind == "number":
-            row.widget = Gtk.SpinButton.new_with_range(row.minimum, row.maximum, 1)
+            row.widget = as_number_field(Gtk.SpinButton.new_with_range(row.minimum, row.maximum, 1))
             row.widget.set_value(row.get_value())
             row.widget.connect("value-changed", lambda spin: row.set_value(spin.get_value_as_int()))
             return row.widget

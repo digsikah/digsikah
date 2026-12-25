@@ -10,6 +10,7 @@ from unittest import TestCase
 
 import pynicotine
 
+from pynicotine.gtkgui.widgets.sdmenuicons import FIELD_MENU_ICONS
 from pynicotine.gtkgui.widgets.sdmenuicons import MENU_ICONS
 from pynicotine.gtkgui.widgets.sdmenuicons import MENU_ICONS_BY_ID
 from pynicotine.gtkgui.widgets.sdmenuicons import get_css_class
@@ -39,7 +40,7 @@ class MenuIconsTest(TestCase):
         with open(CSS_PATH, encoding="utf-8") as file_handle:
             css = file_handle.read()
 
-        for icon_name in set(MENU_ICONS.values()) | set(MENU_ICONS_BY_ID.values()):
+        for icon_name in {*MENU_ICONS.values(), *MENU_ICONS_BY_ID.values(), *FIELD_MENU_ICONS.values()}:
             self.assertTrue(os.path.isfile(os.path.join(ICONS_PATH, icon_name + ".svg")), icon_name)
             self.assertIn(f'modelbutton.{get_css_class(icon_name)} {{ background-image: -gtk-icontheme("{icon_name}")',
                           css)

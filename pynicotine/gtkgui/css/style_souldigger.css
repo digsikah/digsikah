@@ -201,6 +201,41 @@ headerbar { background-image: none; background-color: var(--headerbar-bg-color);
 .error, label.error { color: var(--error-color); }
 .numeric { font-feature-settings: "tnum"; }
 
+/* What GTK draws by itself inside its own controls, in the greys and the blue of its theme: they show wherever we don't
+   say otherwise, also under libadwaita. Early in the file, so any rule below with its own colour still wins.
+   test_sd_gtk_leftovers paints GTK's theme in magenta and fails if some shows */
+listview, list, row:selected, .view, textview > text, .view:selected, textview > text:selected, label:selected,
+flowbox > flowboxchild:selected, gridview > child:selected { color: var(--sd-t0); }
+row:selected, row.activatable:selected:hover { background-color: var(--sd-sel); }
+label:selected, modelbutton.flat:selected, flowbox > flowboxchild:selected, gridview > child:selected { background-color: transparent; }
+listview, list, listview:backdrop, list:backdrop { background-color: transparent; }
+label:disabled, row:disabled, .view:disabled, textview > text:disabled, expander:disabled { color: var(--sd-td); }
+.view:disabled, textview > text:disabled { background-color: transparent; }
+button label:disabled, modelbutton label:disabled { color: inherit; }
+row.activatable:active, row.activatable:selected:active { box-shadow: none; }
+row.activatable:hover, row.activatable.has-open-popup { background-color: var(--sd-hover); }
+expander, expander-widget > box > title:hover > expander, treeexpander expander { color: inherit; }
+popover.menu modelbutton:selected { color: var(--sd-t0); background-color: var(--sd-hover); }
+/* Selected text: the accent while the field has the keyboard, grey when it's left (TextControlSelectionHighlightColor) */
+selection { color: var(--sd-t0); background-color: var(--sd-tile-hover); }
+selection:focus-within { color: var(--sd-onA); background-color: var(--sd-accent); }
+rubberband { border: 1px solid var(--sd-accent); background-color: var(--sd-tint); }
+link, link:visited, link:active, button.link:visited { color: var(--sd-accent); }
+link:hover { color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00)); }
+link:disabled { color: var(--sd-td); }
+/* WinUI's ProgressRing is always in the accent */
+spinner { color: var(--sd-accent); }
+.toolbar { background-color: transparent; }
+infobar > revealer > box { border: none; }
+/* The glow at the end of a list with a touchpad. Windows doesn't have it */
+overshoot { background: none; box-shadow: none; }
+frame, .frame { border-color: var(--sd-card-stroke); }
+frame { border-radius: 4px; }
+textview > border, frame textview, frame textview > text { background-color: transparent; }
+/* Something dragged over a place that takes it: the accent, not GTK's green */
+textview:drop(active) { caret-color: var(--sd-accent); }
+entry:drop(active), spinbutton:drop(active), button:drop(active) { border-color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
+
 /* ===== 2. FONTS ===== */
 
 window {
@@ -553,6 +588,11 @@ popover.menu modelbutton.sd-mi-fl-gift { background-image: -gtk-icontheme("sd-fl
 popover.menu modelbutton.sd-mi-key { background-image: -gtk-icontheme("sd-key-symbolic"); }
 popover.menu modelbutton.sd-mi-lock { background-image: -gtk-icontheme("sd-lock-symbolic"); }
 popover.menu modelbutton.sd-mi-lock-open { background-image: -gtk-icontheme("sd-lock-open-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-cut { background-image: -gtk-icontheme("sd-fl-cut-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-clipboard-paste { background-image: -gtk-icontheme("sd-fl-clipboard-paste-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-arrow-undo { background-image: -gtk-icontheme("sd-fl-arrow-undo-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-arrow-redo { background-image: -gtk-icontheme("sd-fl-arrow-redo-symbolic"); }
+popover.menu modelbutton.sd-mi-emoji { background-image: -gtk-icontheme("sd-emoji-symbolic"); }
 popover.menu modelbutton.sd-mi-add { background-image: -gtk-icontheme("sd-add-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-gavel { background-image: -gtk-icontheme("sd-fl-gavel-symbolic"); }
 popover.menu modelbutton.sd-mi-history { background-image: -gtk-icontheme("sd-history-symbolic"); }
@@ -848,19 +888,69 @@ entry, spinbutton {
     box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
     outline: none;
 }
-entry:hover { background-color: var(--sd-ctl-hover); }
-entry:focus-within {
+entry:hover, spinbutton:hover { background-color: var(--sd-ctl-hover); }
+entry:focus-within, spinbutton:focus-within {
     background-color: var(--sd-input-active);
     box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-accent);
     outline: none;
 }
-entry:disabled { color: var(--sd-td); }
+entry:disabled, spinbutton:disabled { color: var(--sd-td); background-color: var(--sd-ctl-press); }
 /* libadwaita also dims these with opacity 55%, so the hint in a field ("Search users", "Write to...") came out at
    1.5-2.5:1 in light and ~3:1 in dark. Fluent draws them in TextFillColorSecondary, solid: our --sd-t2 (7:1). Early in
    the file, so a later rule with its own colour still wins */
 entry > text > placeholder, spinbutton > text > placeholder,
 .dim-label, .dimmed { color: var(--sd-t2); opacity: 1; }
 entry > image { color: var(--sd-t2); }
+entry > image:hover, entry > image:active { color: var(--sd-t0); }
+
+/* Number field, like WinUI's NumberBox with its buttons inside: ˄ and ˅ (as_number_field in theme.py puts them in that
+   order), quiet until the pointer is on them. GTK draws a heavy − and + in two boxes of their own */
+spinbutton > text { padding: 0; }
+spinbutton > button.image-button, spinbutton > button.image-button:not(.flat) {
+    min-width: 24px;
+    min-height: 24px;
+    margin: 4px 0;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    color: var(--sd-t2);
+    background: none;
+    box-shadow: none;
+    -gtk-icon-size: 12px;
+}
+spinbutton > button.image-button:last-child { margin-right: -4px; }
+spinbutton > button.image-button:not(.flat):hover { background-color: var(--sd-hover); }
+spinbutton > button.image-button:not(.flat):active { background-color: var(--sd-press); }
+spinbutton > button.image-button:not(.flat):disabled { color: var(--sd-td); }
+
+/* GTK's emoji chooser and its list while typing :name, with the hover of every list and a pill under the group */
+.emoji-searchbar { padding: 12px 12px 8px 12px; border-bottom: none; }
+.emoji-toolbar { padding: 4px 8px; border-top: 1px solid var(--sd-l2); }
+button.emoji-section {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    color: var(--sd-t2);
+    background: none;
+    box-shadow: none;
+    -gtk-icon-size: 16px;
+}
+button.emoji-section:hover { background-color: var(--sd-hover); }
+button.emoji-section:checked {
+    color: var(--sd-t0);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 16px 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+popover.emoji-picker scrolledwindow.view { background-color: transparent; }
+popover.emoji-picker emoji { border-radius: 4px; }
+popover.emoji-picker emoji:hover, popover.emoji-picker emoji:focus { background: var(--sd-hover); }
+emoji-completion-row { border-radius: 4px; }
+emoji-completion-row:hover, emoji-completion-row:focus { color: var(--sd-t0); background-color: var(--sd-hover); }
+emoji-completion-row emoji:hover, emoji-completion-row emoji:focus { background: none; }
 
 /* Editable ComboBox (widgets/combobox.py): one field, like WinUI's. The box is the field; the text and the ⌄ go inside
    it without a look of their own. The ⌄ only gets a soft background on hover, 4 px from the edges, like
@@ -1168,9 +1258,16 @@ image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
     background-color: var(--sd-inset);
     box-shadow: inset 3px 0 var(--sd-accent);
 }
+/* Several lines of text: the same look as a field of one line */
 textview.sd-reply {
     border-radius: 4px;
-    box-shadow: inset 0 0 0 1px var(--sd-l3), inset 0 -1px var(--sd-t3);
+    background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+}
+textview.sd-reply:hover { background-color: var(--sd-ctl-hover); }
+textview.sd-reply:focus-within {
+    background-color: var(--sd-input-active);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-accent);
 }
 button.sd-crumb { color: var(--sd-t2); padding-left: 0; }
 menubutton.suggested-action > button {
