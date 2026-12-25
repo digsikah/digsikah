@@ -2649,6 +2649,7 @@ class OwnProfileView:
         view = Gtk.ColumnView(model=selection, show_column_separators=False, show_row_separators=False,
                               reorderable=False, vexpand=True)
         add_css_class(view, "sd-profile-history-view")
+        add_css_class(view, "sd-unsorted")
 
         for title, key, expand in (
             (_("When"), "when", False),

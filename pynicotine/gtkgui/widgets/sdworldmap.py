@@ -102,6 +102,10 @@ class WorldMap(Gtk.Widget):
         click = Gtk.GestureClick()
         click.connect("released", self._on_released)
         self.add_controller(click)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", self._on_motion)
+        motion.connect("leave", self._on_leave)
+        self.add_controller(motion)
         self.connect("query-tooltip", self._on_query_tooltip)
 
     def set_values(self, values, selected=None):
@@ -129,7 +133,7 @@ class WorldMap(Gtk.Widget):
         self.queue_draw()
 
     def set_highlighted(self, code):
-        """The country of the user under the pointer, in another list."""
+        """The country under the pointer, here or in the list of users."""
 
         if code != self.highlighted:
             self.highlighted = code
@@ -172,6 +176,14 @@ class WorldMap(Gtk.Widget):
 
         if code is not None:
             self.on_click(code)
+
+    def _on_motion(self, _controller, pos_x, pos_y):
+        """A country that can be clicked shows its outline under the pointer."""
+
+        self.set_highlighted(self.get_country_at(pos_x, pos_y))
+
+    def _on_leave(self, *_args):
+        self.set_highlighted(None)
 
     def _on_query_tooltip(self, _widget, pos_x, pos_y, _keyboard_mode, tooltip):
 

@@ -900,6 +900,7 @@ class MyShares:
         self.file_view = Gtk.ColumnView(model=self.file_selection, show_column_separators=False,
                                         show_row_separators=False, reorderable=False,
                                         enable_rubberband=True)
+        self.file_view.add_css_class("sd-unsorted")
 
         # Checkboxes, which follow the row selection
         self.bound_checks = {}
