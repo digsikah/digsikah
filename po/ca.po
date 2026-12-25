@@ -21574,3 +21574,16 @@ msgstr "Encara no has iniciat la sessió. Per cercar i baixar, inicia-la o crea 
 #: pynicotine/gtkgui/search.py
 msgid "To download a song, double-click it."
 msgstr "Per baixar una cançó, fes-hi doble clic."
+
+msgid "We can't open this folder"
+msgstr "No podem obrir aquesta carpeta"
+
+msgid "It may have been moved or deleted, or its drive may not be connected."
+msgstr "Potser l'han mogut o esborrat, o el disc on és no està connectat."
+
+msgid "You don't share it now"
+msgstr "Ara no la comparteixes"
+
+#, python-format
+msgid "You already have a group called “%s”"
+msgstr "Ja tens un grup que es diu «%s»"

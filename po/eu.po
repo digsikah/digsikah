@@ -19930,3 +19930,16 @@ msgstr "Oraindik ez duzu saioa hasi. Bilatzeko eta deskargatzeko, hasi saioa edo
 #: pynicotine/gtkgui/search.py
 msgid "To download a song, double-click it."
 msgstr "Abesti bat deskargatzeko, egin klik bikoitza haren gainean."
+
+msgid "We can't open this folder"
+msgstr "Ezin dugu karpeta hau ireki"
+
+msgid "It may have been moved or deleted, or its drive may not be connected."
+msgstr "Agian lekuz aldatu edo ezabatu da, edo bere diskoa ez dago konektatuta."
+
+msgid "You don't share it now"
+msgstr "Orain ez duzu partekatzen"
+
+#, python-format
+msgid "You already have a group called “%s”"
+msgstr "Baduzu lehendik «%s» izeneko talde bat"

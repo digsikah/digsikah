@@ -138,6 +138,41 @@ def main():
         groups.on_remove_member(group_id, "someone")
         results["emptied"] = group()
 
+        # A name another group has: it isn't changed
+        other_id = database.get_or_create_group("Others")
+        groups.on_rename_response(Answer("Others"), None, group_id)
+        results["taken-name"] = [group()[0], database.get_group_id("Others") == other_id]
+
+        # A folder deeper than what the tree shows stays open, and so does one that's gone, which says it
+        def current():
+            return [os.path.relpath(shares.current_folder, music_path), shares.file_list_stack.get_visible_child_name()]
+
+        deep_path = os.path.join(music_path, "Björk", *"abcdefg")
+        os.makedirs(deep_path)
+        os.symlink(os.path.join(music_path, "nothing"), os.path.join(music_path, "a link to nothing"))
+        shares.open_folder(deep_path)
+        shares.refresh()
+        results["deep"] = current()
+        os.rmdir(deep_path)
+        shares.refresh()
+        results["gone"] = current()
+
+        # Found without typing the accents. A broken link doesn't hide what comes after it
+        shares.folder_search_entry.set_text("bjork")
+        shares.refresh_folders()
+        results["found"] = [os.path.relpath(path, music_path) for _depth, path, _mode in shares.folder_paths][:2]
+        shares.folder_search_entry.set_text("")
+        shares.open_folder(music_path)
+        results["broken-link"] = [row["name"] for row in shares.file_rows]
+
+        # A list of the health of the collection from the one with everything with a lock; neither is what others see
+        shares.set_locked_only(True)
+        shares.set_health_view("untagged")
+        results["health"] = [shares.health_view, view()[0]]
+        shares.on_preview_clicked()
+        shares.set_locked_only(True)
+        results["preview"] = [shares.preview_as, shares.preview_bar.get_visible()]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

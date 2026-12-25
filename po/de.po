@@ -22886,3 +22886,16 @@ msgstr "Du bist noch nicht angemeldet. Zum Suchen und Herunterladen melde dich a
 #: pynicotine/gtkgui/search.py
 msgid "To download a song, double-click it."
 msgstr "Doppelklicke auf einen Titel, um ihn herunterzuladen."
+
+msgid "We can't open this folder"
+msgstr "Dieser Ordner lässt sich nicht öffnen"
+
+msgid "It may have been moved or deleted, or its drive may not be connected."
+msgstr "Vielleicht wurde er verschoben oder gelöscht, oder sein Laufwerk ist nicht angeschlossen."
+
+msgid "You don't share it now"
+msgstr "Teilst du gerade nicht"
+
+#, python-format
+msgid "You already have a group called “%s”"
+msgstr "Du hast schon eine Gruppe namens „%s“"

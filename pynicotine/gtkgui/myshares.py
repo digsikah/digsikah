@@ -46,6 +46,7 @@ from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
+from pynicotine.sdfind import fold
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import LOCK_LIMIT
@@ -433,6 +434,9 @@ class MyShares:
             return
 
         self.locked_only = is_locked_only
+
+        if is_locked_only:
+            self._leave_preview()
 
         if is_locked_only and self.health_view is not None:
             self.set_health_view(None, refresh=False)
@@ -879,6 +883,9 @@ class MyShares:
             "sd-folder-symbolic", _("This folder is empty"),
             _("Put music in it and it will be shared on its own: rescanning is automatic.")), "empty")
         self.file_list_stack.add_named(self._create_empty_state(
+            "sd-folder-symbolic", _("We can't open this folder"),
+            _("It may have been moved or deleted, or its drive may not be connected.")), "unreadable")
+        self.file_list_stack.add_named(self._create_empty_state(
             "sd-eye-off-symbolic", _("They don't see anything here"),
             _("Everything in this folder is hidden from this person.")), "empty-preview")
         # Nothing with a lock yet: what locks are for, in three steps
@@ -1006,8 +1013,11 @@ class MyShares:
         match = self.folder_matches.get(folder_path)
 
         if match == "match" and query:
-            start = name.casefold().find(query.casefold())
-            end = start + len(query)
+            folded_name, positions = fold(name)
+            folded_query = fold(query)[0]
+            first = folded_name.find(folded_query)
+            start = positions[first]
+            end = positions[first + len(folded_query) - 1] + 1
             label.set_markup(GLib.markup_escape_text(name[:start]) + "<b>" + GLib.markup_escape_text(name[start:end])
                              + "</b>" + GLib.markup_escape_text(name[end:]))
         else:
@@ -1158,7 +1168,7 @@ class MyShares:
         self.root_paths = []
         self.folder_expanders = {}
         self.folder_matches = {}
-        query = self.folder_search_entry.get_text().strip().casefold()
+        query = fold(self.folder_search_entry.get_text().strip())[0]
 
         if not query:
             self._subfolder_cache.clear()
@@ -1193,7 +1203,12 @@ class MyShares:
                 self.folder_selection.set_selected(position)
                 break
         else:
-            if self.folder_paths and not query:
+            if selected_path is not None and self._get_root_path(selected_path) is not None:
+                # Deeper than what the tree shows, or inside one you closed or filtered out: it stays open, and nothing
+                # in the tree is marked
+                self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
+
+            elif self.folder_paths and not query:
                 self.folder_selection.set_selected(0)
                 self.current_folder = self.folder_paths[0][1]
 
@@ -1232,7 +1247,7 @@ class MyShares:
         found = self._match_cache.get(key)
 
         if found is None:
-            found = (query in os.path.basename(folder_path.rstrip(os.sep)).casefold()
+            found = (query in fold(os.path.basename(folder_path.rstrip(os.sep)))[0]
                      or any(self._has_match(os.path.join(folder_path, name), depth + 1, query)
                             for name in self._get_subfolders(folder_path, depth)))
             self._match_cache[key] = found
@@ -1253,7 +1268,7 @@ class MyShares:
             mode = database.get_effective_rule(folder_path)[1]
 
         subfolders = self._get_subfolders(folder_path, depth)
-        matches = bool(query) and query in os.path.basename(folder_path.rstrip(os.sep)).casefold()
+        matches = bool(query) and query in fold(os.path.basename(folder_path.rstrip(os.sep)))[0]
 
         if query and not matches:
             # Only on the way to a match: open, unless you closed it
@@ -1306,6 +1321,10 @@ class MyShares:
             self.refresh_folders()
             return
 
+        # Closing a folder with the one you're in inside goes to it, as in File Explorer
+        goes_to_folder = expanded and not self.locked_only and (self.current_folder or "").startswith(
+            folder_path.rstrip(os.sep) + os.sep)
+
         if expanded:
             self.expanded_paths.discard(folder_path)
         else:
@@ -1316,7 +1335,11 @@ class MyShares:
             config.write_configuration()
 
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-        self.refresh_folders()
+
+        if goes_to_folder:
+            self.open_folder(folder_path)
+        else:
+            self.refresh_folders()
 
     @staticmethod
     def _menu_item(label, action_name, path=None):
@@ -1831,6 +1854,7 @@ class MyShares:
         # keep working on it
         selected_paths = set(self._get_selected_paths()) if hasattr(self, "file_selection") else set()
         self.file_rows = []
+        can_read_folder = True
         database = get_database()
         origins = self._get_origins(database)
 
@@ -1861,12 +1885,18 @@ class MyShares:
                                 # Invisible for this person
                                 continue
 
+                        try:
+                            size = (folder_sizes.get(entry.name.decode("utf-8", "replace")) if entry.is_dir()
+                                    else entry.stat().st_size)
+                        except OSError:
+                            # A link to something that's gone, or a file deleted just now: the rest still show
+                            continue
+
                         self.file_rows.append({
                             "path": path,
                             "name": os.path.basename(path),
                             "is_folder": entry.is_dir(),
-                            "size": folder_sizes.get(entry.name.decode("utf-8", "replace"))
-                            if entry.is_dir() else entry.stat().st_size,
+                            "size": size,
                             "mode": mode,
                             "who": who,
                             "locked_look": locked_look,
@@ -1875,7 +1905,7 @@ class MyShares:
                         })
 
             except OSError:
-                pass
+                can_read_folder = False
         else:
             self._populate_crumbs(None)
 
@@ -1922,6 +1952,8 @@ class MyShares:
             _clear(self.locked_empty)
             self.locked_empty.append(self._create_how_locks_work())
             self.file_list_stack.set_visible_child_name("empty-locked")
+        elif not can_read_folder and self.health_view is None:
+            self.file_list_stack.set_visible_child_name("unreadable")
         else:
             self.file_list_stack.set_visible_child_name("empty" if self.preview_as is None else "empty-preview")
         self._update_action_bar()
@@ -2111,9 +2143,15 @@ class MyShares:
             if kind is not None and self.locked_only:
                 self.locked_only = False
                 self._mark_view()
+                # Marking the folder isn't choosing it, which closes these lists
+                self._is_marking_folder = True
                 self._mark_folder()
         finally:
             self._updating_health_buttons = False
+            self._is_marking_folder = False
+
+        if kind is not None:
+            self._leave_preview()
 
         if refresh:
             self.file_selection.unselect_all()
@@ -2254,7 +2292,14 @@ class MyShares:
         self.preview_as = None
         self._set_preview_mode(False)
 
-    def _set_preview_mode(self, active):
+    def _leave_preview(self):
+        """The lists of everything with a lock and of the health of the collection are yours, not what others see."""
+
+        if self.preview_as is not None:
+            self.preview_as = None
+            self._set_preview_mode(False, refresh=False)
+
+    def _set_preview_mode(self, active, refresh=True):
 
         self.preview_bar.set_visible(active)
         self.action_bar.set_visible(not active)
@@ -2273,7 +2318,8 @@ class MyShares:
         else:
             self.preview_hint.set_text(_("Locked items can be seen; hidden ones can't"))
 
-        self.refresh_files()
+        if refresh:
+            self.refresh_files()
 
     def on_note_clicked(self, *_args):
 
@@ -3398,10 +3444,17 @@ class MyShares:
             granted_paths = {database.normalize_path(grant["path"]) for grant in database.get_grants()}
             locked_files = (core.shares.share_dbs.get("buddy_files") or {}) if core.shares is not None else {}
 
-            for file_path in locked_files:
-                normalized_path = database.normalize_path(file_path)
+            covered_folders = {}  # the files of an album are together: each folder is looked up once
 
-                if not any(database.is_inside(normalized_path, granted_path) for granted_path in granted_paths):
+            for file_path in locked_files:
+                folder_path = os.path.dirname(file_path)
+
+                if folder_path not in covered_folders:
+                    folder_key = database.normalize_path(folder_path)
+                    covered_folders[folder_path] = any(
+                        database.is_inside(folder_key, granted_path) for granted_path in granted_paths)
+
+                if not covered_folders[folder_path] and database.normalize_path(file_path) not in granted_paths:
                     self.locked_without_access.append(os.path.basename(file_path))
 
         self.refresh_details()
@@ -3501,14 +3554,20 @@ class MyShares:
         row.append(Gtk.Image(icon_name="sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic",
                              valign=Gtk.Align.START, margin_top=4))
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, hexpand=True)
-        link = Gtk.Button(label=_real_name(path), halign=Gtk.Align.START,
-                          tooltip_text=_("Show it in its folder"))
-        add_css_class(link, "sd-link")
-        add_css_class(link, "sd-access-link")
-        link.get_child().set_ellipsize(Pango.EllipsizeMode.END)
-        link.connect("clicked", lambda *_args: self.show_item(grant["path"]))
-        text_box.append(link)
-        where = self._where(path)
+        if self._get_root_path(path) is not None:
+            link = Gtk.Button(label=_real_name(path), halign=Gtk.Align.START,
+                              tooltip_text=_("Show it in its folder"))
+            add_css_class(link, "sd-link")
+            add_css_class(link, "sd-access-link")
+            link.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+            link.connect("clicked", lambda *_args: self.show_item(grant["path"]))
+            text_box.append(link)
+            where = self._where(path)
+        else:
+            # You stopped sharing it, and its access stays saved: there's no folder to show
+            text_box.append(_label(_real_name(path)))
+            where = _("You don't share it now")
+
         text_box.append(_label(" · ".join(part for part in [where] + sub_parts if part), css_classes=("sd-t2",)))
         row.append(text_box)
 
@@ -3723,7 +3782,7 @@ class MyShares:
             content.append(row)
 
         line = Gtk.Box(spacing=8, margin_top=4)  # as wide as the 360 px pane
-        entry = Gtk.Entry(placeholder_text=_("Username"), hexpand=True, width_chars=8)
+        entry = self.group_member_entry = Gtk.Entry(placeholder_text=_("Username"), hexpand=True, width_chars=8)
         add_button = Gtk.Button(label=_("Add"))  # "Give access" under it has the accent: only one per screen
 
         def on_add(*_args):
@@ -3733,6 +3792,7 @@ class MyShares:
             if username and database is not None:
                 database.add_group_member(group["id"], username)
                 self.groups_list._changed()  # pylint: disable=protected-access
+                self.group_member_entry.grab_focus()  # built again, ready for the next one
 
         entry.connect("activate", on_add)
         add_button.connect("clicked", on_add)

@@ -59,6 +59,23 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["filled"], [["group", "group"], ["Close friends", ["someone"], 1], True])
         self.assertEqual(self.results["emptied"], ["Close friends", [], 0])
 
+        self.assertEqual(self.results["taken-name"], ["Close friends", True])
+
+    def test_folder_stays_open(self):
+
+        deep_path = os.path.join("Björk", *"abcdefg")
+        self.assertEqual(self.results["deep"], [deep_path, "empty"])
+        self.assertEqual(self.results["gone"], [deep_path, "unreadable"])
+
+    def test_folder_list(self):
+
+        self.assertEqual(self.results["found"], [".", "Björk"])
+        self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
+
+    def test_lists_that_are_yours(self):
+        self.assertEqual(self.results["health"], ["untagged", ["files"]])
+        self.assertEqual(self.results["preview"], [None, False])
+
     def test_locked_list_keeps_the_pane(self):
         self.assertEqual(self.results["locked"], [[["locked"], "files"], ["Locked"], "group"])
 

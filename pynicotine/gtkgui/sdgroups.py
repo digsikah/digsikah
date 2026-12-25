@@ -14,6 +14,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.notifications import show_note
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import get_database
 
@@ -207,9 +208,17 @@ class GroupsList:
         name = dialog.get_entry_value().strip()
         database = get_database()
 
-        if name and database is not None and database.get_group_id(name) is None:
+        if not name or database is None:
+            return
+
+        existing_id = database.get_group_id(name)
+
+        if existing_id is None:
             database.rename_group(group_id, name)
             self._changed()
+
+        elif existing_id != group_id:
+            show_note(_("You already have a group called “%s”") % name, is_error=True)
 
     def on_delete(self, _button, group_id, name, num_members):
 

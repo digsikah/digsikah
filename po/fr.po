@@ -22453,3 +22453,16 @@ msgstr "Vous n'êtes pas encore connecté. Pour chercher et télécharger, conne
 #: pynicotine/gtkgui/search.py
 msgid "To download a song, double-click it."
 msgstr "Pour télécharger un titre, double-cliquez dessus."
+
+msgid "We can't open this folder"
+msgstr "Impossible d'ouvrir ce dossier"
+
+msgid "It may have been moved or deleted, or its drive may not be connected."
+msgstr "Il a peut-être été déplacé ou supprimé, ou son disque n'est pas connecté."
+
+msgid "You don't share it now"
+msgstr "Vous ne le partagez pas actuellement"
+
+#, python-format
+msgid "You already have a group called “%s”"
+msgstr "Vous avez déjà un groupe nommé « %s »"
