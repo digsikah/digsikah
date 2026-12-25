@@ -18,6 +18,8 @@ from pynicotine.sdwishes import KIND_ANY
 from pynicotine.sdwishes import KIND_TRACK
 from pynicotine.sdwishes import QUALITIES
 from pynicotine.sdwishes import QUALITY_ANY
+from pynicotine.sdwishes import get_kind
+from pynicotine.sdwishes import is_unlocked_only
 from pynicotine.sdwishes import record_query
 from pynicotine.utils import human_duration_approx
 
@@ -43,22 +45,6 @@ def get_num_active_wishes():
         return 0
 
     return sum(1 for row in database.get_wishes() if row["state"] in ACTIVE_STATES)
-
-
-def get_turns_text(num_wishes=None):
-    """The line that says how often wishes are searched: one every 12 minutes, taking turns."""
-
-    if num_wishes is None:
-        num_wishes = get_num_active_wishes()
-
-    every = human_duration_approx(get_turn_interval(1))
-
-    if num_wishes <= 1:
-        return _("We search for one wish every %s.") % every
-
-    return _("We search for one wish every %(every)s, taking turns: with %(num)s, each one about every "
-             "%(each)s.") % {"every": every, "num": num_wishes,
-                             "each": human_duration_approx(get_turn_interval(num_wishes))}
 
 
 class WishDialog(Dialog):
@@ -206,6 +192,15 @@ class WishDialog(Dialog):
 
         if query and getattr(self.window, "search", None) is not None:
             self.window.search.update_wish_button(query)
+
+
+def open_to_edit(window, row):
+    """Edit Wish, from the bar of an open wish or from its row in the flyout of Wishes."""
+
+    WishDialog(window, kind=get_kind(row), artist=row["artist"] or "", title=row["title"] or row["query"],
+               min_quality=row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY,
+               unlocked_only=is_unlocked_only(row), auto_download=bool(row["auto_download"]),
+               edit_query=row["query"]).present()
 
 
 def open_for_text(window, text, search_text=None, records=(), unlocked_only=False):

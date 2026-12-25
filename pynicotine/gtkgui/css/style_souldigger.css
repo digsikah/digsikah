@@ -2970,7 +2970,7 @@ box.sd-chip.sd-waiting > label { color: var(--sd-t2); opacity: 0.7; }
 /* Ideas for wishes, in the box on the right of Wishes */
 list.sd-wish-ideas { background: transparent; }
 list.sd-wish-ideas > row { padding: 0; }
-box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
+box.sd-wish-idea { min-height: 40px; padding: 4px 0; }  /* 48, like every row of two lines */
 
 /* The two cards of the side pane of Users, the same inside (16 px, like every card) */
 .sd-users-side-card .sd-users-news-content { padding: 16px 16px 8px 16px; }
@@ -3068,6 +3068,11 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
 .sd-wishes-bar image { -gtk-icon-size: 16px; }
 /* The same flyout as the bell's (sd-activity-popover): no inner padding, the rows as its items */
 popover.sd-wishes-flyout > contents { padding: 0 0 12px 0; }
+/* Its commands, the titles of its groups and its footer start and end where the rows do, at every scale */
+.sd-wishes-commands { padding: 0 12px; }
+.sd-wishes-commands button.sd-link { margin-left: -2px; }
+label.sd-wishes-group { padding: 8px 12px 4px 12px; }
+label.sd-wishes-footer { padding: 12px 12px 0 12px; margin: 0 4px; }
 /* The boxes and "Clear all" start where the fields above them do */
 .sd-filters-flyout-box button.sd-link { margin-left: -2px; }
 .sd-filters-flyout-box checkbutton { margin: 0; padding: 0; }
