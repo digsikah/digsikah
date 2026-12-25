@@ -66,6 +66,24 @@ class WheelAndFocusTest(TestCase):
                 self.assertEqual(is_stopped, is_page_scrolled)
                 self.assertEqual(page.get_vadjustment().get_value() > 0, is_page_scrolled)
 
+    def test_wheel_does_not_change_the_value_under_it(self):
+        """A bar or a number field that ignores the wheel has no scroll controller left that could take it: the song
+        doesn't move, and Settings scrolls."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdboard import ignore_wheel  # pylint: disable=import-outside-toplevel
+
+        for widget in (Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 5),
+                       Gtk.SpinButton.new_with_range(0, 100, 1)):
+            with self.subTest(widget=type(widget).__name__):
+                controllers = [controller for controller in widget.observe_controllers()
+                               if isinstance(controller, Gtk.EventControllerScroll)]
+                self.assertTrue(controllers)
+                ignore_wheel(widget)
+
+                for controller in controllers:
+                    self.assertEqual(controller.get_propagation_phase(), Gtk.PropagationPhase.NONE)
+
     def test_keys_show_the_focus_in_a_menu(self):
         """GTK hides the focus a few seconds after the last key. Opening a menu with the keyboard, and moving inside
         it, show it again."""

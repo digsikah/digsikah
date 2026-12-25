@@ -1016,7 +1016,8 @@ progressbar.sd-done   > trough > progress { background-color: color-mix(in srgb,
 /* Slider (player, volume): a 4 px track and a 16 px thumb (edge in the menus' colour + an 8 px accent dot; the dot
    grows on hover and shrinks when pressed, as in WinUI) */
 scale { padding: 6px 0; }
-scale > trough { min-height: 4px; padding: 0; border: none; background-image: none; border-radius: 2px; background-color: var(--sd-l3); }
+/* The part still to go as in WinUI's slider: ControlStrongFillColorDefault, the same values as the stroke of the fields */
+scale > trough { min-height: 4px; padding: 0; border: none; background-image: none; border-radius: 2px; background-color: var(--sd-input-stroke); }
 scale > trough > highlight { min-height: 4px; border: none; background-image: none; border-radius: 2px; background-color: var(--sd-accent); }
 scale > trough > slider {
     min-width: 8px;
@@ -2474,8 +2475,9 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player button.sd-player-play:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 .sd-player button.sd-player-play image { -gtk-icon-size: 16px; }
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
-.sd-player-details, .sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t2); }
-.sd-player-time { font-feature-settings: "tnum"; }
+.sd-player-details { font-size: var(--sd-fs-list); color: var(--sd-t2); }
+/* Segoe UI leaves more room above the digits than below: 1 px up, they are level with the song's bar */
+.sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t0); font-feature-settings: "tnum"; transform: translateY(-1px); }
 /* The length on the right is a button: total ↔ time left. Flat, like the icon buttons */
 .sd-player button.sd-player-time-button {
     min-height: 24px;

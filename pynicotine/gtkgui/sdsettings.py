@@ -37,6 +37,7 @@ from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdclamp import card_width
+from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
@@ -1660,6 +1661,7 @@ class SouldiggerSettings:
             row.widget = as_number_field(Gtk.SpinButton.new_with_range(row.minimum, row.maximum, 1))
             row.widget.set_value(row.get_value())
             row.widget.connect("value-changed", lambda spin: row.set_value(spin.get_value_as_int()))
+            ignore_wheel(row.widget)
             return row.widget
 
         if row.kind == "text":
