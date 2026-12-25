@@ -230,7 +230,7 @@ class Download(Dialog):
 
     def _create_body(self):
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24, margin_end=24)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         # Which folder, and whose
         source_box = Gtk.Box(spacing=12)
@@ -252,7 +252,7 @@ class Download(Dialog):
         self.download_folder_button = DownloadFolderButton(self.application)
         destination_label = Gtk.Label(label=_("Save location"), xalign=0,
                                       mnemonic_widget=self.download_folder_button.widget)
-        add_css_class(destination_label, "sd-t2")
+        add_css_class(destination_label, "sd-body-strong")
         destination_box.append(destination_label)
         destination_box.append(self.download_folder_button.widget)
         body.append(destination_box)

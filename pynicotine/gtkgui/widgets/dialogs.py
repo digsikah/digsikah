@@ -357,11 +357,18 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
     creating the Dialog, call sd_content_dialog_finish().
 
+    The body gets the same margins in every dialog: 24 at the sides and 12 under the title (4 are of the title).
+
     A dialog that only shows something, with nothing to decide, has no buttons: a × beside the title closes it
     (content.sd_close_button, its default_button) and there is no footer."""
 
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
     add_css_class(title_label, "sd-dialog-title")
+
+    body.set_margin_top(8)
+    body.set_margin_bottom(0)  # the footer has its own space above
+    body.set_margin_start(24)
+    body.set_margin_end(24)
 
     # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
     scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
@@ -533,6 +540,8 @@ class MessageDialog(Window):
             action_box.add(action_area)                               # pylint: disable=no-member
 
         if SOULDIGGER_THEME_ENABLED:
+            self.message_label.set_margin_bottom(0)
+            message_area.set_spacing(8)  # 12 under the title, as in the others
             buttons = self._sd_arrange_content_dialog(widget, title_label, action_box, buttons)
 
             if GTK_API_VERSION >= 4 and all(response_type == "cancel" for response_type, _label in buttons):
@@ -541,7 +550,7 @@ class MessageDialog(Window):
                 title_label.set_margin_start(24)
                 title_row, close_button = _sd_title_row(title_label)
                 internal_vbox.prepend(title_row)               # pylint: disable=no-member
-                message_area.set_margin_top(10)
+                message_area.set_margin_top(8)
                 box.set_margin_bottom(24)
                 vbox.remove(action_box)                        # pylint: disable=no-member
                 self.sd_action_area = None

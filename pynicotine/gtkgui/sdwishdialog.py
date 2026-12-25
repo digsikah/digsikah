@@ -9,6 +9,7 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdnote import show_note
@@ -74,26 +75,20 @@ class WishDialog(Dialog):
             dialog_title = _("New wish")
             title_label = _("Album or song")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_bottom=0, margin_start=24,
-                      margin_end=24, width_request=440)
-        heading = Gtk.Label(label=dialog_title, xalign=0)
-        add_css_class(heading, "sd-dialog-title")
-        box.append(heading)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=440)
 
-        self.artist_entry = self._add_field(box, _("Artist"), artist)
-        self.title_entry = self._add_field(box, title_label, title)
+        self.artist_entry = self._add_entry(box, _("Artist"), artist)
+        self.title_entry = self._add_entry(box, title_label, title)
 
         quality_labels = get_quality_labels()
         self.quality = create_dropdown([quality_labels[key] for key in QUALITIES])
         self.quality.set_halign(Gtk.Align.START)
         self.quality.set_selected(QUALITIES.index(min_quality) if min_quality in QUALITIES else 0)
-        self._add_caption(box, _("Minimum quality")).set_margin_top(8)
-        box.append(self.quality)
+        self._add_field(box, _("Minimum quality"), self.quality)
 
         self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), active=unlocked_only,
                                               tooltip_text=_("Someone who has it locked doesn't count: we keep "
                                                              "searching until someone has it without a lock"))
-        self.unlocked_check.set_margin_top(8)
         box.append(self.unlocked_check)
         # As the bar of the wish
         self.auto_check = Gtk.CheckButton(label=_("Download automatically"), active=auto_download)
@@ -105,7 +100,6 @@ class WishDialog(Dialog):
             % human_duration_approx(get_turn_interval(get_num_active_wishes() + (0 if edit_query else 1))),
             xalign=0, wrap=True, max_width_chars=56)
         add_css_class(explanation, "sd-t2")
-        explanation.set_margin_top(8)
         box.append(explanation)
 
         cancel_button = Gtk.Button(label=_("Cancel"))
@@ -114,23 +108,10 @@ class WishDialog(Dialog):
         add_css_class(self.save_button, "suggested-action")
         self.save_button.connect("clicked", self.on_save)
 
-        footer = Gtk.Box()
-        add_css_class(footer, "dialog-action-box")
-        add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(hexpand=True, halign=Gtk.Align.END)
-        add_css_class(action_area, "dialog-action-area")
-        # The main button first and cancelling last, as in every dialog
-        action_area.append(self.save_button)
-        action_area.append(cancel_button)
-        footer.append(action_area)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        content.append(box)
-        content.append(footer)
-
         super().__init__(
             application=window.application,
-            content_box=content,
+            content_box=sd_content_dialog_box(
+                dialog_title, box, (self.save_button, cancel_button), even_buttons=False),
             default_button=self.save_button,
             title=dialog_title,
             resizable=False
@@ -148,18 +129,19 @@ class WishDialog(Dialog):
         self.on_changed()
 
     @staticmethod
-    def _add_caption(box, text):
+    def _add_field(box, caption, control):
 
-        caption = Gtk.Label(label=text, xalign=0)
-        add_css_class(caption, "sd-t2")
-        box.append(caption)
-        return caption
+        field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        caption_label = Gtk.Label(label=caption, xalign=0)
+        add_css_class(caption_label, "sd-body-strong")
+        field.append(caption_label)
+        field.append(control)
+        box.append(field)
 
-    def _add_field(self, box, caption, text):
+    def _add_entry(self, box, caption, text):
 
-        self._add_caption(box, caption)
         entry = Gtk.Entry(text=text, hexpand=True)
-        box.append(entry)
+        self._add_field(box, caption, entry)
         return entry
 
     def on_changed(self, *_args):

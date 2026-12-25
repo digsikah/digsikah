@@ -71,8 +71,7 @@ class SpectrogramDialog(Dialog):
         self.file_path = file_path
         self._closed = False
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
-                      margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         self.details_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, visible=False)
         add_css_class(self.details_label, "dim-label")
