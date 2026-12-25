@@ -41,6 +41,7 @@ class TrayMenu:
 
         self.application = application
         self.away_item = None
+        self.is_announced = False
 
         self.menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4,
                             margin_bottom=4)
@@ -112,6 +113,7 @@ class TrayMenu:
         if sys.platform == "win32" and point is not None:
             # At once, not to flash in the middle of the screen, and again when it has its final size
             self._place(point)
+            self._tell_windows(is_open=True)
             GLib.idle_add(self._place, point)
 
         # No row chosen until you use the keyboard, as any menu opened with the mouse
@@ -121,7 +123,30 @@ class TrayMenu:
 
         return place_window(self.window, lambda *args: menu_position(point, *args), point=point)
 
+    def _tell_windows(self, is_open):
+        """The events that Windows sends for its own menus. Screen readers use them, and so does the taskbar: without
+        them, the box of hidden icons (^) closes as soon as the pointer goes from the icon to the menu."""
+
+        surface = self.window.get_surface()
+
+        if sys.platform != "win32" or surface is None or is_open == self.is_announced:
+            return
+
+        from ctypes import windll, wintypes  # pylint: disable=import-outside-toplevel
+
+        self.is_announced = is_open
+        h_wnd = wintypes.HWND(surface.get_handle())
+        objid_menu, objid_client = -1, -4
+        menu_start, menu_end, popup_start, popup_end = 0x0004, 0x0005, 0x0006, 0x0007
+
+        events = (((menu_start, objid_menu), (popup_start, objid_client)) if is_open
+                  else ((popup_end, objid_client), (menu_end, objid_menu)))
+
+        for event, object_id in events:
+            windll.user32.NotifyWinEvent(event, h_wnd, object_id, 0)
+
     def close(self, *_args):
+        self._tell_windows(is_open=False)
         self.window.set_visible(False)
 
     def on_item(self, _button, callback):
