@@ -109,12 +109,27 @@ class FlyoutsTest(TestCase):
         field_width, list_width = self.results["country_widths"]
         self.assertLessEqual(abs(field_width - list_width), 2)
 
-    def test_dropdown_as_wide_as_its_longest_option(self):
+    def test_dropdown_as_wide_as_the_option_it_shows(self):
+        """As wide as its longest option, a short one left a gap before the arrow. The list shows them all whole."""
 
         field_width, list_width, width_with_long_option, width_after_removing_it = self.results["dropdown_widths"]
-        self.assertEqual(field_width, width_with_long_option)
-        self.assertLessEqual(abs(field_width - list_width), 1)
-        self.assertLess(width_after_removing_it, field_width)
+        self.assertLess(field_width, width_with_long_option)
+        self.assertGreater(list_width, field_width)
+        self.assertEqual(width_after_removing_it, field_width)
+        self.assertEqual(len(self.results["dropdown_long_row"]), 1)
+
+        for width, whole_width in self.results["dropdown_long_row"]:
+            self.assertGreaterEqual(width, whole_width)
+
+    def test_dropdown_that_keeps_its_width(self):
+
+        with_short_option, with_long_option = self.results["steady_widths"]
+        self.assertEqual(with_short_option, with_long_option)
+
+    def test_dropdown_lights_up_once(self):
+        """With the mouse over a drop-down, a second rectangle came out behind its text."""
+
+        self.assertEqual(self.results["dropdown_row_looks"], [True, True, True, True])
 
     def test_submenu_beside_its_row(self):
         """As in WinUI: over the margin of the menu but not over the highlight of the row, with its first row level

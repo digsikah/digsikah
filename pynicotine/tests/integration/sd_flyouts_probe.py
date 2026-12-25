@@ -66,16 +66,20 @@ def main():
         return sum(weight * (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
                    for weight, value in ((0.2126, red), (0.7152, green), (0.0722, blue)))
 
+    def get_pixels(widget):
+
+        paintable = Gtk.WidgetPaintable(widget=widget)
+        snapshot = Gtk.Snapshot()
+        paintable.snapshot(snapshot, paintable.get_intrinsic_width(), paintable.get_intrinsic_height())
+        texture = widget.get_native().get_renderer().render_texture(snapshot.to_node(), None)
+        pixels, _stride = Gdk.TextureDownloader.new(texture).download_bytes()
+
+        return pixels.get_data()
+
     def get_margin_opacity(popover):
         """Of the corner of the popover's window, outside its box: the margin for the shadow, 0 when see-through."""
 
-        paintable = Gtk.WidgetPaintable(widget=popover)
-        snapshot = Gtk.Snapshot()
-        paintable.snapshot(snapshot, paintable.get_intrinsic_width(), paintable.get_intrinsic_height())
-        texture = popover.get_renderer().render_texture(snapshot.to_node(), None)
-        pixels, _stride = Gdk.TextureDownloader.new(texture).download_bytes()
-
-        return pixels.get_data()[3]
+        return get_pixels(popover)[3]
 
     def check_texts(place, popover):
         """Every text of an open flyout or menu against its background: 4.5:1, as in WCAG. Those on a colour of their
@@ -455,13 +459,25 @@ def main():
         note_count("none")
         yield
 
-        # A drop-down is as wide as its longest option, whichever is chosen, and its list as wide as the field
+        # A drop-down is as wide as the option it shows, and its list as wide as the longest one
         short, long = "#", "# # # # # # # # # # # # # # # # # # # #"
         dropdown = create_dropdown([short, long])
         holder = Gtk.Window(child=Gtk.Box(halign=Gtk.Align.START), default_width=600, default_height=300)
         holder.get_child().append(dropdown)
         holder.present()
         yield
+
+        # The mouse over it lights up the whole field, and not again the list row where GTK puts the chosen option
+        row = next(find_widgets(dropdown, "row"))
+        looks = []
+
+        for flags in (Gtk.StateFlags.NORMAL, Gtk.StateFlags.PRELIGHT, Gtk.StateFlags.PRELIGHT | Gtk.StateFlags.ACTIVE):
+            row.set_state_flags(flags, True)
+            yield 300
+            looks.append(get_pixels(row))
+
+        results["dropdown_row_looks"] = [look == looks[0] for look in looks] + [any(looks[0])]
+        row.set_state_flags(Gtk.StateFlags.NORMAL, True)
         widths = [dropdown.get_width()]
         dropdown.activate()
         popover = next(find_widgets(dropdown, "popover"))
@@ -472,6 +488,10 @@ def main():
             if popover.get_mapped() and popover.get_first_child().get_width():
                 break
 
+        results["dropdown_long_row"] = [
+            [label.get_width(), label.measure(Gtk.Orientation.HORIZONTAL, -1)[1]]
+            for label in find_widgets(popover, "label") if label.get_text() == long]
+
         widths.append(round(popover.get_first_child().compute_bounds(popover)[1].get_width()))
         popover.popdown()
         dropdown.set_selected(1)
@@ -481,6 +501,15 @@ def main():
         yield
         widths.append(dropdown.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
         results["dropdown_widths"] = widths
+
+        # One with something to click right after it keeps its width
+        steady = create_dropdown([short, long], keeps_width=True)
+        holder.get_child().append(steady)
+        yield
+        steady_widths = [steady.get_width()]
+        steady.set_selected(1)
+        yield
+        results["steady_widths"] = steady_widths + [steady.get_width()]
         holder.destroy()
         yield
 

@@ -1576,7 +1576,7 @@ class ChatRoom:
 
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER,
+        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER, keeps_width=True,
                                                   tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
         box.append(self.sd_filter_dropdown)
