@@ -2032,15 +2032,15 @@ class MyShares:
             self.file_rows = self._get_health_rows(database)
             self._populate_list_crumb()
 
-        # "Origin" only means something for what you downloaded with Digsikah; when nothing in the folder has one, the
-        # column is hidden
-        self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
-
         shown_files = (self.file_rows, self.preview_as)
 
         if shown_files != self._shown_files:
             self._shown_files = shown_files
             self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
+
+        # "Origin" only means something for what you downloaded with Digsikah; when nothing in the folder has one, the
+        # column is hidden. After the list has its new rows: showing a column draws the ones it holds at that moment
+        self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
         for index, row in enumerate(self.file_rows):
             if row["path"] in selected_paths:

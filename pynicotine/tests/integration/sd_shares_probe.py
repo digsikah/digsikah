@@ -7,6 +7,7 @@ python3 sd_shares_probe.py out.json music-folder [args]."""
 
 import json
 import os
+import shutil
 import sys
 
 
@@ -195,6 +196,28 @@ def main():
         shares.folder_search_entry.set_text("")
         shares.open_folder(music_path)
         results["broken-link"] = [row["name"] for row in shares.file_rows]
+
+        # From a long list to a short one with something downloaded: its column shows once the list has its new rows
+        many_path, few_path = os.path.join(music_path, "Long"), os.path.join(music_path, "Short")
+        for path, num_files in ((many_path, 12), (few_path, 1)):
+            os.makedirs(path)
+            for number in range(num_files):
+                with open(os.path.join(path, f"{number}.mp3"), "wb"):
+                    pass
+        shares.open_folder(many_path)
+        describe_origin = shares._describe_origin  # pylint: disable=protected-access
+        shares._describe_origin = lambda *_args: "someone"  # pylint: disable=protected-access
+        num_bound = []
+        origin_column = shares.file_columns["origin"]
+        handler_id = origin_column.connect(
+            "notify::visible", lambda *_args: num_bound.append(shares.file_store.get_n_items()))
+        shares.open_folder(few_path)
+        origin_column.disconnect(handler_id)
+        results["origin-column"] = [origin_column.get_visible(), num_bound]
+        shares._describe_origin = describe_origin  # pylint: disable=protected-access
+        shutil.rmtree(many_path)
+        shutil.rmtree(few_path)
+        shares.open_folder(music_path)
 
         # Several things: the pane is about all of them, and says it when their locks differ
         cover_path = os.path.join(music_path, "cover.jpg")

@@ -77,6 +77,7 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["found"], [".", "Björk"])
         self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
+        self.assertEqual(self.results["origin-column"], [True, [1]])
 
     def test_lists_that_are_yours(self):
         self.assertEqual(self.results["health"], ["untagged", False])
