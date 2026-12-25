@@ -1858,6 +1858,7 @@ image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 .sd-path-header button.sd-icon-button:checked:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
 /* "With a lock", over the folders: a line like theirs */
 button.sd-tree-line { min-height: 28px; padding: 0 12px 0 8px; margin: 8px 4px 2px 4px; border-radius: 4px; font-weight: 400; }
+box.sd-tree-divider { min-height: 1px; margin: 4px 16px; background-color: var(--sd-l1); }
 button.sd-tree-line:checked {
     background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));

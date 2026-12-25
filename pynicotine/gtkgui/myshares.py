@@ -290,6 +290,7 @@ class MyShares:
         self.search_query = ""  # what you're looking for in your files: its results take the place of the folder
         self.num_search_results = 0
         self._search_index = None  # what's shared, ready to look in: (path, name, folder), without case or accents
+        self._num_root_files = None  # {shared folder: how many files it has}, from the last scan
         self.locked_only = False  # the flat list of everything with a lock
         # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
         # once you ask for them, and what's in them stays while the rest refreshes
@@ -403,26 +404,22 @@ class MyShares:
         top_bar.append(preview_button)
         preview_button.set_valign(Gtk.Align.CENTER)
 
-        watch_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-        self.watch_dot = watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        watch_dot.add_css_class("sd-status-dot")
-        watch_box.append(watch_dot)
-        # While it rescans, a progress ring in place of the dot, and the text says so
-        self.watch_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
-        self.watch_spinner.add_css_class("sd-inline-spinner")
-        watch_box.append(self.watch_spinner)
-        self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
-        watch_box.append(self.watch_label)
-
-        # If the rescan fails, the dot turns red, the reason goes to the tooltip and "Try again" shows
-        self.watch_retry = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Try again"), visible=False,
-                                      valign=Gtk.Align.CENTER)
-        sdkeyboard.set_name(self.watch_retry, _("Try again"))
-        self.watch_retry.add_css_class("flat")
-        self.watch_retry.add_css_class("sd-pane-icon-button")
-        self.watch_retry.connect("clicked", lambda *_args: core.shares.rescan_shares())
-        watch_box.append(self.watch_retry)
-        self.watch_box = watch_box
+        # Rescanning is automatic, and the status bar tells it while it goes on. Here it only says so when it failed, with
+        # the reason in the tooltip and "Try again"
+        self.scan_failed_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
+        failed_dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        failed_dot.add_css_class("sd-status-dot")
+        failed_dot.add_css_class("sd-status-error")
+        self.scan_failed_box.append(failed_dot)
+        failed_label = _label(_("Rescan failed"), css_classes=("dim-label",))
+        failed_label.set_hexpand(True)
+        self.scan_failed_box.append(failed_label)
+        retry_button = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Try again"), valign=Gtk.Align.CENTER)
+        sdkeyboard.set_name(retry_button, _("Try again"))
+        retry_button.add_css_class("flat")
+        retry_button.add_css_class("sd-pane-icon-button")
+        retry_button.connect("clicked", lambda *_args: core.shares.rescan_shares())
+        self.scan_failed_box.append(retry_button)
         sdlayout.connect_compact(self.on_compact_changed)
 
         self.container.append(top_bar)
@@ -515,6 +512,7 @@ class MyShares:
         """"With a lock" is only there when something has one, and looks chosen while its list is on screen."""
 
         self.locked_button.set_visible(bool(self.root_paths and self.num_locked))
+        self.locked_divider.set_visible(self.locked_button.get_visible())
         self.locked_button.set_active(self.locked_only)
 
     def show_locked(self, *_args):
@@ -645,46 +643,21 @@ class MyShares:
 
     def _shares_ready(self, successful):
 
-        self.update_watch_state(successful)
+        self.scan_failed_box.set_tooltip_text(
+            None if successful else core.shares.last_scan_error or _("We couldn't read your shared folders."))
+        self._show_scan_failed(not successful)
         self.requested_items.forget()
-        self._search_index = None
+        self._search_index = self._num_root_files = None
 
         if self.window.current_page_id == self.page.id:
             self.refresh()
 
-    def _shares_scanning(self, folder_count=None):
+    def _shares_scanning(self, *_args):
+        self._show_scan_failed(False)
 
-        self.watch_dot.set_visible(False)
-        self.watch_spinner.set_visible(True)
-        self.watch_spinner.set_spinning(True)
-        self.watch_retry.set_visible(False)
-        self.watch_dot.remove_css_class("sd-status-error")
-        self.watch_box.set_tooltip_text(None)
-        self.watch_label.set_label(
-            ngettext("Rescanning… %(num)s folder", "Rescanning… %(num)s folders", folder_count)
-            % {"num": humanize(folder_count)} if folder_count else _("Rescanning…"))
-        self._place_watch_state()
-
-    def update_watch_state(self, successful):
-        """"● Automatic rescan" in green, or in red with the reason when the last rescan failed."""
-
-        self.watch_spinner.set_spinning(False)
-        self.watch_spinner.set_visible(False)
-        self.watch_dot.set_visible(True)
-
-        error = "" if successful else (core.shares.last_scan_error or _("We couldn't read your shared folders."))
-
-        if successful:
-            self.watch_dot.remove_css_class("sd-status-error")
-            self.watch_label.set_label(_("Automatic rescan"))
-            self.watch_box.set_tooltip_text(None)
-        else:
-            self.watch_dot.add_css_class("sd-status-error")
-            self.watch_label.set_label(_("Rescan failed"))
-            self.watch_box.set_tooltip_text(error)
-
-        self.watch_retry.set_visible(not successful)
-        self._place_watch_state()
+    def _show_scan_failed(self, has_failed):
+        self.scan_failed_box.set_visible(has_failed)
+        self._place_scan_failed()
 
     def _requests_changed(self, *_args):
         self.refresh_requests()
@@ -843,24 +816,40 @@ class MyShares:
         box.append(header)
         sdlayout.add_header_line(box, header)
 
-    def _place_watch_state(self):
-        """"● Automatic rescan" is under the folder tree. With no room for the tree, it's in
-        the header of the folder's box, only while it rescans or if that failed: the path needs the room."""
+    def _place_scan_failed(self):
+        """"● Rescan failed" is under the folder tree. With no room for the tree, in the header of the folder's box."""
 
         parent = self.tree_footer if self.tree_button.get_active() else self.files_header
-        self.watch_box.set_visible(parent is self.tree_footer or self.watch_spinner.get_visible()
-                                   or self.watch_retry.get_visible())
+        old_parent = self.scan_failed_box.get_parent()
+        self.tree_footer.set_visible(self.scan_failed_box.get_visible())
 
-        if self.watch_box.get_parent() is parent:
+        if old_parent is parent:
             return
 
-        if self.watch_box.get_parent() is not None:
-            self.watch_box.get_parent().remove(self.watch_box)
+        if old_parent is not None:
+            old_parent.remove(self.scan_failed_box)
+
+        self.scan_failed_box.set_hexpand(parent is self.tree_footer)  # "Try again" at the end of its line
 
         if parent is self.files_header:
-            parent.insert_child_after(self.watch_box, self.path_holder)
+            parent.insert_child_after(self.scan_failed_box, self.path_holder)
         else:
-            parent.append(self.watch_box)
+            parent.append(self.scan_failed_box)
+
+    def _get_num_root_files(self):
+        """How many files each shared folder has, as the number of the status bar: those of the last scan."""
+
+        if self._num_root_files is None:
+            self._num_root_files = dict.fromkeys(self.root_paths, 0)
+
+            for destination in ("public_files", "buddy_files", "trusted_files"):
+                for path in core.shares.share_dbs.get(destination) or ():
+                    root_path = self._get_root_path(path)
+
+                    if root_path is not None:
+                        self._num_root_files[root_path] = self._num_root_files.get(root_path, 0) + 1
+
+        return self._num_root_files
 
     def _build_files_view(self):
 
@@ -901,9 +890,12 @@ class MyShares:
         self.tree_card = left_box
         self._build_tree_header(left_box)
         left_box.append(self._build_locked_line())
+        # "With a lock" is a list of things from every folder, not one of them: a line apart, as in a NavigationView
+        self.locked_divider = Gtk.Box(visible=False)
+        self.locked_divider.add_css_class("sd-tree-divider")
+        left_box.append(self.locked_divider)
         left_box.append(folder_scroll)
 
-        # Whether your folders are up to date goes under them, on the line of the bar of the box beside it
         self.tree_footer = Gtk.Box()
         self.tree_footer.add_css_class("toolbar")
         self.tree_footer.add_css_class("sd-lock-bar")
@@ -1096,7 +1088,7 @@ class MyShares:
         self.folder_paths = []
         self.file_rows = []
         self._update_action_bar()
-        self._place_watch_state()
+        self._place_scan_failed()
         return paned
 
     def _build_locked_line(self):
@@ -1174,6 +1166,7 @@ class MyShares:
         box.append(icon)
         box.append(label)
         box.append(lock_icon)
+        box.append(_label(css_classes=("sd-t2",), ellipsize=False))  # how many files, in the shared folders
 
         add_context_click(box, lambda pos_x, pos_y: self._popup_folder_row_menu(box, list_item, pos_x, pos_y))
         list_item.set_child(box)
@@ -1182,7 +1175,7 @@ class MyShares:
 
         depth, folder_path, mode = self.folder_paths[list_item.get_position()]
         box = list_item.get_child()
-        expander, _icon, label, lock_icon = list(box)
+        expander, _icon, label, lock_icon, count_label = list(box)
         has_children, expanded = self.folder_expanders.get(folder_path, (False, False))
         expander.set_opacity(1 if has_children else 0)
         expander.set_from_icon_name("sd-chevron-down-symbolic" if expanded else "sd-chevron-right-symbolic")
@@ -1199,6 +1192,9 @@ class MyShares:
         box.set_tooltip_text(folder_path)
 
         label.set_text(name)
+        num_files = self._get_num_root_files().get(folder_path, 0) if depth == 0 else 0
+        count_label.set_text(humanize(num_files))
+        count_label.set_visible(num_files > 0)
         lock_icon.set_visible(mode != PathMode.PUBLIC)
         lock_icon.set_from_icon_name(
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
@@ -1355,7 +1351,7 @@ class MyShares:
                 self.root_paths.append(root_path)
                 self._add_folder_rows(root_path, 0, database)
 
-        shown_folders = (self.folder_paths, self.folder_expanders)
+        shown_folders = (self.folder_paths, self.folder_expanders, self._get_num_root_files())
 
         if shown_folders != self._shown_folders:
             self._shown_folders = shown_folders
@@ -1855,7 +1851,7 @@ class MyShares:
     def on_tree_toggled(self, button):
 
         self.tree_card.set_visible(button.get_active())
-        self._place_watch_state()
+        self._place_scan_failed()
 
     def _clear_crumbs(self):
 

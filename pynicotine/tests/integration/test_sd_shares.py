@@ -78,6 +78,12 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
         self.assertEqual(self.results["origin-column"], [True, [1]])
 
+    def test_folder_tree(self):
+        """Each shared folder says how many files it has, and the line of the scan only shows when it failed."""
+
+        self.assertEqual(sum(self.results["num-files"]), 1)
+        self.assertEqual(self.results["scan"], [False, True, False])
+
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
 

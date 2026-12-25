@@ -1577,8 +1577,8 @@ class MainWindow(Window):
         self.scan_progress_button.set_tooltip_text(_("Retry"))
 
         if self.sd_chrome is not None:
-            # One state, told in one place. The status bar says it and takes you to Shared folders, where the dot turns
-            # red with the reason and Try again
+            # One state, told in one place. The status bar says it and takes you to Shared folders, where a red dot
+            # shows, with the reason and Try again
             self.sd_chrome.scan_failed_button.set_visible(True)
             return
 
