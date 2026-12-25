@@ -10,6 +10,8 @@ import os
 from gi.repository import Gtk
 
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -20,6 +22,9 @@ from pynicotine.gtkgui.sdcommon import new_label
 VISIBILITY = ("everyone", "following", "nobody")
 MAX_RULES = 10
 MAX_SECTIONS = 8
+PICTURE_SIZE = 40
+CITY_WIDTH = 200
+TITLE_WIDTH = 112
 
 
 def _icon_and_label(icon_name, text):
@@ -30,6 +35,17 @@ def _icon_and_label(icon_name, text):
     return content
 
 
+def _remove_button(tooltip_text, callback, *args):
+    """The ✕ at the end of a row, inside it, so every row ends at the right edge of the card's controls."""
+
+    button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=tooltip_text, halign=Gtk.Align.END,
+                        valign=Gtk.Align.CENTER)
+    add_css_class(button, "flat")
+    add_css_class(button, "sd-profile-edit-remove")
+    button.connect("clicked", callback, *args)
+    return button
+
+
 def _visibility_text(value):
     return {"everyone": _("Everyone"), "following": _("People I follow"), "nobody": _("Only me")}[value]
 
@@ -38,22 +54,23 @@ class RowsEditor:
     """A list you edit row by row: My rules (one box) and More about me (title and text), with ✕ on each row and Add
     at the end, like the lists in Windows 11 Settings, instead of a text with a hidden format."""
 
-    def __init__(self, rows, add_text, max_rows, placeholders, on_changed, title_width=None):
+    def __init__(self, rows, add_text, max_rows, placeholders, on_changed):
 
         self.add_text = add_text
         self.max_rows = max_rows
         self.placeholders = placeholders
         self.on_changed = on_changed
-        self.title_width = title_width
         self.rows = []
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.widget.append(self.rows_box)
+        self.widget.append(form_field(self.rows_box))
+        self.error_label = readable_text(new_label(
+            _("Each line needs a title and a text."), css_classes=("sd-small", "sd-profile-edit-error"), wrap=True))
+        self.error_label.set_visible(False)
+        self.widget.append(self.error_label)
 
         self.add_button = Gtk.Button(child=_icon_and_label("sd-add-symbolic", add_text), halign=Gtk.Align.START)
-        add_css_class(self.add_button, "flat")
-        add_css_class(self.add_button, "sd-profile-add")
         self.add_button.connect("clicked", self.on_add)
         self.widget.append(self.add_button)
 
@@ -76,18 +93,21 @@ class RowsEditor:
             if is_title:
                 from pynicotine.sdprofiletext import MAX_SECTION_TITLE  # pylint: disable=import-outside-toplevel
                 entry.set_max_length(MAX_SECTION_TITLE)
-                entry.set_size_request(self.title_width or 150, -1)
+                entry.set_size_request(TITLE_WIDTH, -1)
+                entry.set_width_chars(1)  # Its own 20 letters don't widen it
+                entry.set_max_width_chars(1)
 
             entry.connect("changed", self.on_entry_changed)
             entries.append(entry)
-            row_box.append(entry)
 
-        remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove"),
-                                   valign=Gtk.Align.CENTER)
-        add_css_class(remove_button, "flat")
-        add_css_class(remove_button, "sd-icon-button")
-        remove_button.connect("clicked", self.on_remove, row_box)
-        row_box.append(remove_button)
+            if index < len(self.placeholders) - 1:
+                row_box.append(entry)
+                continue
+
+            add_css_class(entry, "sd-profile-edit-last")
+            overlay = Gtk.Overlay(child=entry, hexpand=True)
+            overlay.add_overlay(_remove_button(_("Remove"), self.on_remove, row_box))
+            row_box.append(overlay)
 
         row_box.entries = entries
         self.rows.append(row_box)
@@ -132,6 +152,8 @@ class RowsEditor:
                 else:
                     remove_css_class(entry, "error")
 
+        self.error_label.set_visible(first_empty is not None)
+
         if first_empty is not None:
             first_empty.grab_focus()
 
@@ -148,12 +170,14 @@ class RowsEditor:
             self.rows.remove(row_box)
             self.rows_box.remove(row_box)
 
+        self.error_label.set_visible(False)
         self._update_add_button()
         self.on_changed()
 
     def on_entry_changed(self, entry):
 
         remove_css_class(entry, "error")
+        self.error_label.set_visible(False)
         self.on_changed()
 
 
@@ -173,8 +197,8 @@ class ProfileForm:
         self.recommended = list(options["profile_recommended"])
         self.visibility_dropdowns = {}
 
-        # Picture: the same square as in the profile, small; it has its own editor
-        self.picture_box = Gtk.Box(spacing=16)
+        # Picture: small, the big one is in its own editor
+        self.picture_box = Gtk.Box(spacing=12)
         self._fill_picture()
 
         # About me: everyone reads it, in any Soulseek program; it can't be hidden
@@ -186,20 +210,21 @@ class ProfileForm:
                                            css_classes=("sd-t2",), wrap=True)
         self.about_placeholder.set_valign(Gtk.Align.START)
         self.about_placeholder.set_margin_top(8)
-        self.about_placeholder.set_margin_start(12)
+        self.about_placeholder.set_margin_start(10)
         self.about_placeholder.set_can_target(False)
         about_overlay = Gtk.Overlay(child=self.about_view)
         about_overlay.add_overlay(self.about_placeholder)
         self.about = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=about_overlay,
-                                        min_content_height=104)
+                                        min_content_height=64)
         add_css_class(self.about, "sd-report-field")
         self.about_view.get_buffer().connect("changed", self._on_about_changed)
         self._on_about_changed(notify=False)
 
         from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
 
-        self.city_entry = Gtk.Entry(text=get_city(), max_length=60, hexpand=True,
+        self.city_entry = Gtk.Entry(text=get_city(), max_length=60, width_chars=1, hexpand=False,
                                     placeholder_text=_("For example: Barcelona"))
+        self.city_entry.set_size_request(CITY_WIDTH, -1)
         self.city_entry.connect("changed", self._changed)
 
         self.sections = RowsEditor(
@@ -212,12 +237,9 @@ class ProfileForm:
         self.recommended_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.add_button = Gtk.Button(child=_icon_and_label("sd-add-symbolic", _("Add an album…")),
                                      halign=Gtk.Align.START)
-        add_css_class(self.add_button, "flat")
-        add_css_class(self.add_button, "sd-profile-add")
         self.add_button.connect("clicked", self.on_add_recommended)
-        self.recommended_count = new_label("", css_classes=("sd-t2", "sd-small"), ellipsize=False)
-        self.recommended_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        self.recommended_content.append(self.recommended_box)
+        self.recommended_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.recommended_content.append(form_field(self.recommended_box))
         self.recommended_content.append(self.add_button)
         self._fill_recommended()
 
@@ -237,7 +259,7 @@ class ProfileForm:
         like_row = Gtk.Box(spacing=8)
         like_row.append(self.like_entry)
         like_row.append(like_button)
-        self.likes_content.append(like_row)
+        self.likes_content.append(form_field(like_row))
         self._fill_likes()
 
         # "Looking for" is written in Wishes: here the same chips others see, and the way there
@@ -305,32 +327,32 @@ class ProfileForm:
 
         picture_path = config.sections["userinfo"]["pic"]
         frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.CENTER, hexpand=False)
-        frame.set_size_request(80, 80)
+        frame.set_size_request(PICTURE_SIZE, PICTURE_SIZE)
         add_css_class(frame, "sd-profile-edit-picture")
 
         if picture_path and os.path.isfile(picture_path):
             picture = Gtk.Picture.new_for_filename(picture_path)
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
-            picture.set_hexpand(True)
+            # Its own size doesn't count: a wide picture would make an oval
+            place = Gtk.Box()
+            place.set_size_request(PICTURE_SIZE, PICTURE_SIZE)
+            overlay = Gtk.Overlay(child=place)
+            overlay.add_overlay(picture)
+            picture = overlay
         else:
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             username = core.users.login_username or config.sections["server"]["login"] or "?"
             from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
-            picture, _inner = no_picture(username, size=80)  # The whole circle, as in the preview
+            picture, _inner = no_picture(username, size=PICTURE_SIZE)
 
         frame.append(picture)
         self.picture_box.append(frame)
 
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        text_box.append(readable_text(new_label(
-            _("The picture others see in your profile. It's shown round everywhere."),
-            css_classes=("sd-t2",), wrap=True)))
         change_button = Gtk.Button(child=_icon_and_label("sd-edit-symbolic", _("Change the picture…")),
-                                   halign=Gtk.Align.START)
+                                   valign=Gtk.Align.CENTER)
         change_button.connect("clicked", self.on_change_picture)
-        text_box.append(change_button)
-        self.picture_box.append(text_box)
+        self.picture_box.append(change_button)
 
     def _fill_recommended(self):
 
@@ -348,18 +370,11 @@ class ProfileForm:
         for folder_path in self.recommended:
             row = album_row(get_folder_title(folder_path), folder_path)
             add_css_class(row, "sd-profile-edit-album")
-            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from the profile"),
-                                       valign=Gtk.Align.CENTER)
-            add_css_class(remove_button, "flat")
-            add_css_class(remove_button, "sd-icon-button")
-            remove_button.connect("clicked", self.on_remove_recommended, folder_path)
-            row.append(remove_button)
+            row.append(_remove_button(_("Remove from the profile"), self.on_remove_recommended, folder_path))
             self.recommended_box.append(row)
 
         self.recommended_box.set_visible(bool(self.recommended))
         self.add_button.set_visible(len(self.recommended) < MAX_RECOMMENDED)
-        count = {"num": len(self.recommended), "total": MAX_RECOMMENDED}
-        self.recommended_count.set_text(_("%(num)s of %(total)s") % count)
 
     def _fill_likes(self):
 
@@ -426,11 +441,14 @@ class ProfileForm:
             self.collection_content.append(check)
             self.collection_checks[key] = check
 
+        self.collection_content.append(readable_text(new_label(
+            _("Folders with a lock never count."), css_classes=("sd-t2", "sd-small"), wrap=True)))
+
     def update_collection_checks(self, *_args):
-        """They only mean something when somebody sees it."""
+        """They're only there when somebody sees it."""
 
         dropdown = self.visibility_dropdowns["profile_collection_visible"]
-        self.collection_content.set_sensitive(VISIBILITY[dropdown.get_selected()] != "nobody")
+        self.collection_content.set_visible(VISIBILITY[dropdown.get_selected()] != "nobody")
 
     def _on_about_changed(self, *_args, notify=True):
 
@@ -512,108 +530,82 @@ class ProfileForm:
 
 def group_title(text):
 
-    label = new_label(text, css_classes=("sd-profile-edit-group",))
-    label.set_margin_top(16)
-    label.set_margin_bottom(4)
+    label = new_label(text, css_classes=("sd-profile-edit-group",), hexpand=True)
+    add_css_class(label, "sd-profile-edit-heading")
     return label
 
 
-def settings_card(icon_name, title, description=None, side=None, body=None):
-    """A card as Windows 11's Settings and PowerToys (SettingsCard): icon, title and a grey line at the left,
-    the control at the right and, when it needs room, the control under it."""
+def settings_card(icon_name, title, description, side, body=None):
+    """A card as Windows 11's Settings (SettingsCard): the icon, the title with a grey line, and who sees it or a
+    button at the right. What you fill in goes under the title. A grid, so in every card there are only three edges:
+    the icons, the texts and fields, and the right one."""
 
-    card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    card = Gtk.Grid(column_spacing=16, row_spacing=12)
     add_css_class(card, "sd-card")
     add_css_class(card, "sd-profile-card")
     add_css_class(card, "sd-profile-edit-card")
 
-    header = Gtk.Box(spacing=16)
     icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
     add_css_class(icon, "sd-profile-edit-icon")
-    header.append(icon)
+    card.attach(icon, 0, 0, 1, 1)
 
-    text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+    text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
     text_box.append(new_label(title, css_classes=("sd-profile-card-title",)))
+    text_box.append(card_text(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True)))
+    card.attach(text_box, 1, 0, 1, 1)
 
-    if description:
-        text_box.append(readable_text(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True)))
-
-    header.append(text_box)
-
-    if side is not None:
-        side.set_valign(Gtk.Align.CENTER)
-        header.append(side)
-
-    card.append(header)
+    side.set_valign(Gtk.Align.CENTER)
+    side.set_halign(Gtk.Align.END)
+    side.set_margin_start(8)  # 24 from the text, with the 16 of the columns
+    card.attach(side, 2, 0, 1, 1)
 
     if body is not None:
-        card.append(body)
+        card.attach(body, 1, 1, 2, 1)
 
     return card
 
 
 def build_edit_cards(form):
-    """Edit profile: every field as a card, in three groups, like a page of Settings."""
+    """Edit profile: every field as a card, in two groups, in the order others read them."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-
-    box.append(group_title(_("Who you are")))
     # The empty sections of your profile open this page right at their card
     cards = form.cards = {}
-    cards["picture"] = settings_card("sd-fl-image-symbolic", _("Picture"), side=form.everyone_badge(),
-                                     body=form.picture_box)
-    box.append(cards["picture"])
-    cards["about"] = settings_card("sd-fl-contact-card-symbolic", _("About me"),
-                                   _("Others read it in your profile, in any Soulseek program."),
-                                   side=form.everyone_badge(), body=form.about)
-    box.append(cards["about"])
 
+    def add_card(card_id, *args, **kwargs):
+        cards[card_id] = settings_card(*args, **kwargs)
+        box.append(cards[card_id])
+
+    box.append(group_title(_("Who you are")))
+    add_card("picture", "sd-fl-image-symbolic", _("Picture"),
+             _("Everyone sees it, always round."), form.picture_box)
     city_side = Gtk.Box(spacing=8)
-    form.city_entry.set_hexpand(False)
-    form.city_entry.set_width_chars(16)
     city_side.append(form.city_entry)
     city_side.append(form.visibility_dropdown("profile_city_visible"))
-    cards["city"] = settings_card("sd-fl-location-symbolic", _("Where I live"),
-                                  _("Under your name, before the country. Empty, only the country shows."),
-                                  side=city_side)
-    box.append(cards["city"])
+    add_card("city", "sd-fl-location-symbolic", _("Where I live"), _("It's shown under your name."), city_side)
+    add_card("about", "sd-fl-contact-card-symbolic", _("About me"),
+             _("It can be read in any Soulseek program."), form.everyone_badge(), form_field(form.about))
+    add_card("sections", "sd-fl-person-tag-symbolic", _("More about me"),
+             _("Favorite labels, gear, what you play…"),
+             form.visibility_dropdown("profile_sections_visible"), form.sections.widget)
+    add_card("rules", "sd-fl-gavel-symbolic", _("My rules"),
+             _("Others read them before downloading from you."),
+             form.visibility_dropdown("profile_rules_visible"), form.rules.widget)
 
-    box.append(group_title(_("About you")))
-    cards["sections"] = settings_card(
-        "sd-fl-person-tag-symbolic", _("More about me"),
-        _("Two columns in your profile: favourite labels, gear, what you play…"),
-        side=form.visibility_dropdown("profile_sections_visible"), body=form.sections.widget)
-    box.append(cards["sections"])
-    cards["rules"] = settings_card("sd-fl-gavel-symbolic", _("My rules"),
-                                   _("One per row. Others read them before downloading from you."),
-                                   side=form.visibility_dropdown("profile_rules_visible"), body=form.rules.widget)
-    box.append(cards["rules"])
-
-    box.append(group_title(_("Your music")))
-    recommended_side = Gtk.Box(spacing=12)
-    form.recommended_count.set_valign(Gtk.Align.CENTER)
-    recommended_side.append(form.recommended_count)
-    recommended_side.append(form.visibility_dropdown("profile_recommended_visible"))
-    cards["recommended"] = settings_card(
-        "sd-fl-album-symbolic", _("Albums I recommend"),
-        _("Up to five of your shared folders, to show others where to start."),
-        side=recommended_side, body=form.recommended_content)
-    box.append(cards["recommended"])
-    cards["collection"] = settings_card(
-        "sd-fl-library-symbolic", _("My collection"),
-        _("A summary of what you share, without the folders with a lock."),
-        side=form.visibility_dropdown("profile_collection_visible"), body=form.collection_content)
-    box.append(cards["collection"])
+    music_title = group_title(_("Your music"))
+    music_title.set_margin_top(12)
+    box.append(music_title)
+    add_card("recommended", "sd-fl-album-symbolic", _("Albums I recommend"),
+             _("Up to five of your shared folders."),
+             form.visibility_dropdown("profile_recommended_visible"), form.recommended_content)
+    add_card("collection", "sd-fl-library-symbolic", _("My collection"),
+             _("The music you share, not your Statistics."),
+             form.visibility_dropdown("profile_collection_visible"), form.collection_content)
     form.update_collection_checks()
-    cards["likes"] = settings_card(
-        "sd-heart-symbolic", _("Likes"),
-        _("The 10 artists you share most come by themselves. Add others, or remove any."),
-        side=form.everyone_badge(), body=form.likes_content)
-    box.append(cards["likes"])
-    cards["wishes"] = settings_card(
-        "sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
-        side=form.visibility_dropdown("profile_wishes_visible"), body=form.wishes_content)
-    box.append(cards["wishes"])
+    add_card("likes", "sd-heart-symbolic", _("Likes"),
+             _("The 10 artists you share most, and any you add."), form.everyone_badge(), form.likes_content)
+    add_card("wishes", "sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
+             form.visibility_dropdown("profile_wishes_visible"), form.wishes_content)
 
     form.initial = form.get_values()
     return box

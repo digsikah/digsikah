@@ -128,20 +128,19 @@ def main():
             GLib.timeout_add(500, choose_period)
             return False
 
+        def wait(milliseconds):
+            until = time.monotonic() + milliseconds / 1000
+
+            while time.monotonic() < until:
+                GLib.MainContext.default().iteration(False)
+
         def choose_period():
             """The piece of the selector slides, and only then is the page, with the selector, made again."""
 
             own = users.own_profile
             users.show_own_profile("profile")
             own.set_period("30")
-            context = GLib.MainContext.default()
             results["selector"] = selector = []
-
-            def wait(milliseconds):
-                until = time.monotonic() + milliseconds / 1000
-
-                while time.monotonic() < until:
-                    context.iteration(False)
 
             wait(1000)
             selector_bar = own.dash_period_box
@@ -240,17 +239,36 @@ def main():
 
             def look():
                 own._update_preview()  # pylint: disable=protected-access
-                return [form.collection_content.get_sensitive(),
+                return [form.collection_content.get_visible(),
                         any("FLAC" in text for text in get_texts(own.edit_preview_box))]
 
+            # In every card, only three edges: the icons, the texts and fields, and the right one
+            wait(500)
+            edges = set()
+
+            for card in form.cards.values():
+                for column, row, side in ((0, 0, "left"), (1, 0, "left"), (1, 1, "left"), (2, 0, "right"),
+                                          (1, 1, "right")):
+                    cell = card.get_child_at(column, row)
+
+                    if cell is None or not cell.get_visible():
+                        continue
+
+                    _success, bounds = cell.compute_bounds(own.edit_cards_box)
+                    right = bounds.get_x() + bounds.get_width()
+                    edges.add((side, round(bounds.get_x() if side == "left" else right)))
+
+            results["edit_edges"] = sorted(edges)
+            results["save_bar"] = [own.edit_save_bar.get_reveal_child()]
             results["collection"] = [look()]
             form.visibility_dropdowns["profile_collection_visible"].set_selected(0)
             results["collection"].append(look())
-            selector = own.edit_preview_box.get_prev_sibling()
+            selector = own.edit_preview_selector
             assert isinstance(selector, SelectorBar)
             selector.get_last_child().set_active(True)
             results["collection"].append(look())
             results["collection"].append(options["profile_collection_visible"])  # nothing saved yet
+            results["save_bar"].append(own.edit_save_bar.get_reveal_child())
             own.on_edit_save()
             results["collection"].append(options["profile_collection_visible"])
 

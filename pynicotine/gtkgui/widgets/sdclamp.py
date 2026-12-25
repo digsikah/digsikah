@@ -178,6 +178,16 @@ def _get_reading_width(layout, letters):
     return width // Pango.SCALE
 
 
+FIELD_WIDTH = 360
+
+
+def form_field(field):
+    """What you write in, or a list of it, at the left and as wide as what goes there, never as the room there is
+    (Learn, Forms: 400 for a name, 200 for a city). In a narrow card it shrinks."""
+
+    return Clamp(field, FIELD_WIDTH, start=True)
+
+
 class PageColumn(Clamp):
     """The centred column of the pages of Settings and Help. The widths are those of the cards you see: the margins of
     the page go outside them. On a big screen the cards stop at the maximum, as in Windows 11 Settings; in a smaller

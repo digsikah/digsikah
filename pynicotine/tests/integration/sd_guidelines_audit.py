@@ -17,6 +17,7 @@ STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum")
 LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
 SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"
+FIELD_WIDTH = 400          # Forms: a name takes 400, a city 200. Never the room there is
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
 STRETCH_TOLERANCE = 8
 TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
@@ -280,6 +281,11 @@ def audit(root):
 
         if len(tooltip) > TOOLTIP_LENGTH:
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))
+
+        # A field as wide as what goes in it. In a dialog, 548 px at most, it takes the width of the dialog
+        if (isinstance(widget, (Gtk.Entry, Gtk.TextView)) and get_size(widget)[0] > FIELD_WIDTH
+                and not _is_inside(widget, "dialog")):
+            problems.append(("field-width", f"{widget.get_tooltip_text()}: {get_size(widget)[0]} px"))
 
         if isinstance(widget, Gtk.Label):
             text = widget.get_text().strip()

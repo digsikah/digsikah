@@ -71,6 +71,15 @@ def main():
 
             window.sd_users.show_own_profile(page_id)
 
+        def show_edit_profile():
+
+            show_own_profile("edit")
+            own = window.sd_users.own_profile
+            own.edit_form.sections.add_row(["Title", ""])
+            own.edit_form.rules.add_row(["Rule"])
+            own.edit_form.visibility_dropdowns["profile_collection_visible"].set_selected(1)
+            own.edit_form.validate()
+
         def show_dialog(create):
             close_dialogs()
             dialog = create()
@@ -182,6 +191,7 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),
             ("files-health", lambda: window.myshares.health_banner.set_visible(True)),

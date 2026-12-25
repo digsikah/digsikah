@@ -18,6 +18,7 @@ SCALE = {0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 48}
 # The inside of a control, with the values of its WinUI twin (TextBox 10 px, slider thumb, toggle knob…) or
 # the few px that center a thin separator or a small badge on its row
 CONTROLS = {
+    ".sd-profile-edit-album", "entry.sd-profile-edit-last",  # A field: 10 to the text, and room for its ✕
     "entry, spinbutton", "button.sd-text-preview", "scale", "scale > trough > slider", "scale:active > trough > slider",
     "scale:hover > trough > slider", "switch > slider", "treeview.view > header > button", "button.sd-pill",
     "button.sd-rowbtn", ".sd-chip", "box.sd-chip.sd-chip-removable", ".sd-search-home-chip > button",
@@ -28,7 +29,7 @@ CONTROLS = {
     "dropdown > button",
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
-    ".sd-profile-section button.sd-profile-add", "button.sd-users-me",
+    "button.sd-users-me",
     # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
     "popover.menu modelbutton.sd-mi-dot > box"

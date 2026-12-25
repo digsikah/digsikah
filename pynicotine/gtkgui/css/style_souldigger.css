@@ -1792,7 +1792,6 @@ label.sd-section-title { color: var(--sd-t2); }
 button.sd-artist-chip { min-height: 24px; padding: 0 8px; font-weight: normal; }
 button.sd-rating-star { min-height: 24px; min-width: 24px; padding: 0; color: var(--sd-t3); }
 button.sd-rating-star.sd-on { color: var(--sd-accent); }
-entry.sd-note-entry { background: transparent; box-shadow: none; padding: 0; min-height: 24px; }
 
 /* Measures of the controls in bars */
 .sd-compact-bar > button, .sd-compact-bar > menubutton > button { min-height: 26px; }
@@ -2016,7 +2015,6 @@ notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; ba
 /* A ✓ before each rule, the icon on the first line of the text */
 box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-profile-section button.sd-link { margin-left: -2px; }
-.sd-profile-section button.sd-profile-add { margin-left: -11px; }
 /* Nicotine+'s info bars (e.g. "you're offline" in Search): an inset band with rounded corners like the other banners,
    not a red strip from edge to edge */
 .sd-main infobar { margin: 0 12px 8px 12px; border-radius: 4px; }
@@ -2984,19 +2982,26 @@ box.sd-wish-idea { min-height: 40px; padding: 4px 0; }  /* 48, like every row of
 /* The pin beside the time of a pinned conversation, small and grey like the time */
 list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
 
-/* Edit profile: a page of cards in three groups, Everyone with a lock where a field can't be hidden, the picture small,
-   lists edited row by row and a red line on what's missing */
+/* Edit profile: a page of cards in two groups, with three edges in every card (icons, texts and fields, right), lists
+   edited row by row and a red line on what's missing */
 /* As Windows 11's Settings: the group title in Body Strong */
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
-.sd-profile-everyone { padding: 0 12px; }
 /* Its text in line with the one above, the padding outside */
 .sd-profile-edit-card button.sd-link.sd-dash-link { margin-left: -4px; }
 .sd-profile-edit-picture { border-radius: 9999px; }  /* Round, as in the profile */
-.sd-profile-edit-album { min-height: 32px; }
-/* The parts of "My collection", in line with the title of their card */
-.sd-profile-edit-checks { padding-left: 32px; }
+/* An album as tall and with the same edges as a field, with its ✕ inside */
+.sd-profile-edit-album { min-height: 32px; padding: 0 4px 0 10px; border-radius: 4px; background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+entry.sd-profile-edit-last { padding-right: 36px; }  /* Its ✕ */
+button.sd-profile-edit-remove { min-width: 24px; min-height: 24px; padding: 0; }
+button.sd-profile-edit-remove image { -gtk-icon-size: 12px; }
+.sd-profile-edit-last + button.sd-profile-edit-remove { margin-right: 4px; }
+/* Both titles, the one of the cards and the one of the preview with its selector, equally tall */
+.sd-profile-edit-heading { min-height: 32px; margin-bottom: 4px; }
+label.sd-profile-edit-error { color: var(--sd-red); }
+.sd-profile-save-bar { padding: 16px; }
+/* The parts of "My collection" */
 .sd-profile-edit-checks > checkbutton { padding: 4px 0; }
-.sd-profile-edit-checks checkbutton:disabled label { color: var(--sd-td); }
 /* Its genres, without the padding of a list */
 .sd-profile-genres > box.sd-stats-row { padding: 0; min-height: 36px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
@@ -3286,20 +3291,28 @@ label.sd-rooms-all-title { margin: 0 16px; }
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
-/* The profile beside a chat, short, over their folders: the numbers and what's between you as lines of text (the number
-   white and semibold, the rest grey), the stars and note on a line of their own */
-label.sd-person-fact-value { font-weight: 600; color: var(--sd-t00); }
-box.sd-private-line button.sd-rating-star { min-height: 24px; min-width: 24px; }
-/* The first star, 16 px inside its 24, on the line of the title */
-box.sd-private-line box.sd-rating-stars { margin-left: -4px; }
-box.sd-private-line entry.sd-note-entry {
-    min-height: 24px;
-    padding: 0 8px;
+/* The profile beside a chat, over their folders. Three levels: their numbers (20), the titles of the groups and what they
+   wrote (14) and the rest (12). The facts go in boxes of four equal columns, one under the other */
+box.sd-person-facts {
+    padding: 12px 0;
     border-radius: 4px;
-    background-color: var(--sd-ctl);
+    background-color: var(--sd-tile);
     box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
-    font-size: var(--sd-fs-list);
 }
+box.sd-person-facts label { font-feature-settings: "tnum"; }
+box.sd-person-facts box.vertical { padding: 0 16px; }
+box.sd-person-facts.sd-narrow { padding: 12px 8px; }
+box.sd-person-facts.sd-narrow box.vertical { padding: 0 8px; }
+box.sd-person-facts.sd-narrow.vertical { border-spacing: 12px; }
+box.sd-person-fact { min-height: 28px; }  /* the line of a 20 px number, the stars and the note */
+box.sd-person-group-header { min-height: 24px; }  /* as tall without its link */
+box.sd-person-folders-header { min-height: 32px; }  /* and this one without its selector */
+.sd-person-about label { font-size: var(--sd-fs-body); }
+.sd-chat-person label.sd-profile-card-title { font-size: var(--sd-fs-body); }
+.sd-chat-person box.sd-profile-rule-row { min-height: 24px; }  /* as the albums beside them */
+/* The first star, 16 px inside its 24, on the line of the title */
+box.sd-rating-stars { margin-left: -4px; }
+entry.sd-note-entry { margin-top: 4px; font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
    its line, rows of Discover with a round 32 px icon in place of a picture, and the facts of the chosen item with the

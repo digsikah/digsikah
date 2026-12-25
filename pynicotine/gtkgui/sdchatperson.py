@@ -18,6 +18,7 @@ from pynicotine.utils import humanize
 # A conversation and what's beside it take half of the width each, in private and in a room. The conversation stops
 # here, and on a wide window the card gets the rest, where their folders (the tree and the files side by side) need 760
 CONVERSATION_MAX_WIDTH = 800
+FOLDERS_MIN_HEIGHT = 280
 PANE_MIN_WIDTH = 300
 # Beside the card, the conversation is never narrower than this; with less room the card hides by itself
 CONVERSATION_MIN_WIDTH = 440
@@ -173,9 +174,11 @@ class ChatPersonPane:
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
         self.content.append(self.profile_holder)
         self.content.append(self.folders.widget)
+        # In a low window the card scrolls whole, instead of cutting the profile; the folders keep room for a few rows
+        self.folders.widget.set_size_request(-1, FOLDERS_MIN_HEIGHT)
         # What it holds doesn't change the card's width: it goes in a frame that asks for nothing
         self.widget.append(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-                                              vscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True))
+                                              vscrollbar_policy=Gtk.PolicyType.AUTOMATIC, hexpand=True, vexpand=True))
         # The card hides when what it needs doesn't fit, instead of being cut on the right
         self.widget.sd_min_width_func = self._get_content_min_width
 

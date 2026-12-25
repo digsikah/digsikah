@@ -17,7 +17,9 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
@@ -140,8 +142,12 @@ def _split_number(text):
     return (number, rest) if number[:1].isdigit() else (text, "")
 
 
+MAX_ARTIST_CHIPS = 12
+
+
 class PersonProfileView:
 
+    WIDE = 640  # four columns in the boxes and two under them; narrower, two and one
     CONTENT_WIDTH = 1000  # as your own profile
     MAX_HEIGHT = 560
     ANSWER_TIMEOUT = 20  # seconds without their profile before we say they didn't answer
@@ -166,11 +172,28 @@ class PersonProfileView:
         add_css_class(self.widget, "sd-own-profile")
 
         # 16 px from the header of the card
-        self.page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=16, hexpand=True,
+        self.page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin_top=16, hexpand=True,
                                 valign=Gtk.Align.START)
-        self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH, start=True),
-                                              hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                              max_content_height=self.MAX_HEIGHT))
+        self._is_wide = True
+        self._on_wide = []  # what each block does when the card gets wide or narrow
+        watcher = WidthWatcher(self.page_box, self.WIDE, self.on_narrow)
+        self.scrolled = Gtk.ScrolledWindow(child=Clamp(watcher, self.CONTENT_WIDTH, start=True),
+                                           hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+                                           max_content_height=self.MAX_HEIGHT)
+        self.widget.append(self.scrolled)
+
+    def on_narrow(self, is_narrow):
+
+        self._is_wide = not is_narrow
+
+        for callback in self._on_wide:
+            callback(self._is_wide)
+
+    def _when_wide(self, callback):
+        """Runs callback(is_wide) now and whenever it changes, until the profile is built again."""
+
+        self._on_wide.append(callback)
+        callback(self._is_wide)
 
     # Showing #
 
@@ -233,6 +256,7 @@ class PersonProfileView:
 
         self._built_username = username
         self._waits_for_note = False
+        self._on_wide.clear()
         clear_box(self.page_box)
         database = get_database()
         person = database.get_person(username) if database is not None else None
@@ -258,11 +282,13 @@ class PersonProfileView:
 
     # Who they are #
 
-    def _get_status_line(self, username, city="", extra=None):
-        """("Barcelona, Spain · Online now", its tooltip or None)."""
+    def _get_status_line(self, username, city="", extra=None, status=None):
+        """("Barcelona, Spain · Online now", its tooltip or None). status: only for yourself, that nobody watches."""
 
         users_view = self.users_view
-        status = users_view._get_status(username)  # pylint: disable=protected-access
+
+        if status is None:
+            status = users_view._get_status(username)  # pylint: disable=protected-access
 
         # While you're not connected, "Reconnecting…" instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
@@ -312,10 +338,14 @@ class PersonProfileView:
         (between you, your note) and what's theirs (what you're looking for, their albums), and the artists they share
         most at the end. What has nothing to say isn't there."""
 
-        page = self.page_box
         pane = self.get_chat_pane()
 
-        if getattr(pane, "sd_short", False):
+        is_short = getattr(pane, "sd_short", False)
+        # Beside a conversation the whole card scrolls (ChatPersonPane), so nothing of the profile is cut
+        self.scrolled.set_policy(Gtk.PolicyType.NEVER,
+                                 Gtk.PolicyType.AUTOMATIC if is_short else Gtk.PolicyType.NEVER)
+
+        if is_short:
             # In Discover, the head alone: who, in the header of the card, then their numbers and the artists they share
             # most (in colour the ones you have too, the reason they're there). The rest is in their whole profile,
             # behind the full-width button
@@ -324,10 +354,7 @@ class PersonProfileView:
                 line=self._get_status_line(username, city), picture=self._get_picture(username),
                 buttons=self._build_beside_buttons(username))
 
-            for block in (self._build_beside_facts(username), self._build_artist_chips(username)):
-                if block is not None:
-                    page.append(block)
-
+            self._append_group(self._build_beside_facts(username), self._build_artist_chips(username))
             return
 
         folders = get_browsed_folders(username, self.users_view)
@@ -346,74 +373,134 @@ class PersonProfileView:
                 get_picture=lambda: self._get_picture(username))
             pane.show_buttons(self._build_beside_buttons(username))
 
-        # What they wrote and their rules, without a box, as in your own profile
-        page.append(self._build_about(username, description))
+        # Four groups, 24 px apart: what they wrote, their numbers (what you look at first, so the only large text),
+        # what's between you two and the rest of what they say about themselves, which can be long. Their folders come
+        # under them
+        self._append_group(self._build_about(username, description))
+        self._append_group(self._build_beside_facts(username))
+        self._append_group(self._build_between(username, person, database),
+                           self.users_view.build_sent_requests(username))
+        self._append_group(
+            self._build_side_by_side(
+                sections_grid(blocks["sections"]) if blocks.get("sections") else None,
+                self._build_rules(blocks["rules"]) if blocks.get("rules") else None,
+                self._build_recommended(blocks["recommended"], folders) if blocks.get("recommended") else None,
+                self._build_collection(blocks["collection"]) if blocks.get("collection") else None,
+                self._build_wishes(blocks["wishes"]) if blocks.get("wishes") else None,
+                self._build_wish_matches(folders)),
+            self._build_artist_chips(username))
 
-        if blocks.get("sections"):
-            page.append(sections_grid(blocks["sections"]))
+    def _build_side_by_side(self, *blocks):
+        """The short lists about them in two columns, each under a half of the boxes above; in a narrow card, one."""
 
-        if blocks.get("rules"):
-            rules_section = _section()
-            rules_section.append(section_header(_("Their rules")))
+        blocks = [block for block in blocks if block is not None]
 
-            for rule in blocks["rules"]:
-                rules_section.append(rule_row(rule))
+        if not blocks:
+            return None
 
-            page.append(rules_section)
+        columns = Gtk.Box(spacing=32, homogeneous=True)
 
-        # One card with the folders under the profile, so the profile is short: their numbers on one line, what's
-        # between you two on another, your stars and note, and their artists as chips
-        facts = self._build_beside_facts(username)
+        for start in range(min(len(blocks), 2)):
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+            columns.append(column)
 
-        if facts is not None:
-            page.append(facts)
+            for block in blocks[start::2]:
+                column.append(block)
 
-        page.append(self._build_beside_between_line(username, database))
-        page.append(self._build_private_footer(username, person, database))
-        sent_requests = self.users_view.build_sent_requests(username)
+        def on_wide(is_wide):
+            columns.set_homogeneous(is_wide)
+            columns.set_spacing(32 if is_wide else 16)  # the second starts where the third fact above it
+            columns.set_orientation(Gtk.Orientation.HORIZONTAL if is_wide else Gtk.Orientation.VERTICAL)
 
-        if sent_requests is not None:
-            page.append(sent_requests)
+        self._when_wide(on_wide)
+        return columns
 
-        if blocks.get("recommended"):
-            page.append(self._build_recommended(blocks["recommended"], folders))
+    def _append_group(self, *blocks):
+        """What goes together, 12 px apart. A block with nothing to say is None."""
 
-        if blocks.get("collection"):
-            collection_section = _section()
-            collection_section.append(section_header(_("Their collection")))
-            collection_section.append(collection_blocks(blocks["collection"]))
-            page.append(collection_section)
+        blocks = [block for block in blocks if block is not None]
 
-        if blocks.get("wishes"):
-            # What they're looking for: maybe you have it
-            wishes_section = _section()
-            wishes_section.append(section_header(_("They're looking for"), _("From their Wishes")))
-            wishes_section.append(chips(blocks["wishes"]))
-            page.append(wishes_section)
+        if not blocks:
+            return
 
-        wish_matches = self._build_wish_matches(folders)
+        group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
-        if wish_matches is not None:
-            page.append(wish_matches)
+        for block in blocks:
+            group.append(block)
 
-        artists = self._build_artist_chips(username)
+        self.page_box.append(group)
 
-        if artists is not None:
-            page.append(artists)
+    @staticmethod
+    def _build_rules(rules):
 
-    def _build_private_footer(self, username, person, database):
-        """Your stars and note, under a line: what they are and that only you see them, then the stars and a real field,
-        not a box of their own."""
+        section = _section()
+        section.append(section_header(_("Their rules")))
 
-        footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(footer, "sd-private-line")
-        heading = Gtk.Box(spacing=8)
-        # As "Between you two" on the line above it
-        heading.append(new_label(_("Your rating"), css_classes=("sd-list-strong",)))
-        heading.append(new_label(_("only you can see it"), css_classes=("sd-t2",)))
-        footer.append(heading)
-        footer.append(self._build_rating_and_note(username, person, database))
-        return footer
+        for rule in rules:
+            section.append(rule_row(rule))
+
+        return section
+
+    @staticmethod
+    def _build_collection(lines):
+
+        section = _section()
+        section.append(section_header(_("Their collection")))
+        section.append(collection_blocks(lines))
+        return section
+
+    @staticmethod
+    def _build_wishes(wishes):
+        """What they're looking for: maybe you have it."""
+
+        section = _section()
+        section.append(section_header(_("They're looking for"), _("From their Wishes")))
+        section.append(chips(wishes))
+        return section
+
+    def build_preview(self, username, text, likes, status, picture):
+        """Your own profile as others see it, for "Edit profile": the card beside a conversation, made with the same
+        pieces and the text they get. Without their numbers and what's between you two, which aren't yours to edit."""
+
+        from pynicotine.gtkgui.sddiscover import PersonHead  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import split_profile_text  # pylint: disable=import-outside-toplevel
+
+        description, blocks = split_profile_text(text)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-chat-person")
+        head = PersonHead(lambda *_args: None)
+        head.open_button.set_visible(False)
+        head.widget.set_visible(True)
+        head.show_person(username, status, self._get_status_line(
+            username, (blocks.get("city") or [""])[0], status=status), picture)
+        head.program_mark.set_visible(True)
+        card.append(head.widget)
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=16, margin_bottom=16,
+                       margin_start=16, margin_end=16)
+
+        if description:
+            about = _section()
+            add_css_class(about, "sd-person-about")
+            about.append(long_text(description))
+            page.append(about)
+
+        for kind, build in (
+            ("sections", sections_grid),
+            ("rules", self._build_rules),
+            ("recommended", lambda titles: self._build_recommended(titles, None)),
+            ("collection", self._build_collection),
+            ("wishes", self._build_wishes)
+        ):
+            if blocks.get(kind):
+                page.append(build(blocks[kind]))
+
+        if likes:
+            page.append(self._build_chips(likes[:MAX_ARTIST_CHIPS], set(), from_likes=True))
+
+        card.append(page)
+        return card
 
     def _build_beside_buttons(self, username):
         """Follow, the bell and ···. No "Message" beside a chat: you're already talking; in Discover and at full width
@@ -486,26 +573,21 @@ class PersonProfileView:
             return _split_number(text) if text else ((_skeleton_value(), "") if waiting else ("—", ""))
 
         # The server sends 0 files and speed 0 when they share nothing or nobody has downloaded from them yet: that's an
-        # answer, not "—" (nothing came). The speed in words, small, as the server hasn't measured it
-        not_measured = None
-
-        if known and not speed:
-            not_measured = new_label(_("Not measured yet"), css_classes=("sd-body", "sd-t2"))
-            not_measured.set_tooltip_text(_("The server measures it when someone downloads from them."))
-
+        # answer. Without a speed, "—" and why
         tiles = [
             (_("They share"), value_or_wait(ngettext("%(num)s file", "%(num)s files", num_files or 0)
                                             % {"num": humanize(num_files or 0)} if num_files or known else None)),
-            (_("Upload speed"), (not_measured, "") if not_measured is not None
+            (_("Upload speed"), ("—", _("Not measured yet")) if known and not speed
              else value_or_wait(human_speed(speed) if speed else None))
         ]
 
         if info is not None:
             num_slots, num_queued, slot_available = info
-            # "3 · one free now", with its dot
+            # "3 · one free now": the number, and the rest under it without its dot
             number, _separator, rest = ((_("%s · one free now") if slot_available else _("%s · all busy"))
                                         % humanize(num_slots)).partition(" ")
-            tiles.append((_("Upload slots"), (number, rest) if number[:1].isdigit() else (number + " " + rest, "")))
+            tiles.append((_("Upload slots"), (number, rest.removeprefix("· ")) if number[:1].isdigit()
+                          else (number + " " + rest, "")))
             tiles.append((_("In Queue"), (humanize(num_queued), "")))
         else:
             tiles.append((_("Upload slots"), value_or_wait(None)))
@@ -513,80 +595,79 @@ class PersonProfileView:
 
         return tiles
 
+    @staticmethod
+    def _build_fact(title, value, detail, value_class):
+        """What it is, its value and, small under it, what it counts. The value: a text or a widget."""
+
+        fact = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        title_label = new_label(title, css_classes=("sd-t2", "sd-small"))
+        full_text_when_cut(title_label)
+        fact.append(title_label)
+
+        # Every value of a box is as tall, so a number that comes doesn't move anything
+        holder = Gtk.Box()
+        add_css_class(holder, "sd-person-fact")
+
+        if isinstance(value, str):
+            value = new_label(value, css_classes=(value_class,), ellipsize=False)
+
+        value.set_valign(Gtk.Align.CENTER)
+        holder.append(value)
+        fact.append(holder)
+
+        if detail is not None:
+            detail_label = new_label(detail, css_classes=("sd-t2", "sd-small"))
+            full_text_when_cut(detail_label)
+            fact.append(detail_label)
+
+        return fact
+
     def _build_beside_facts(self, username):
-        """Their four numbers as text ("They share 18.240 files  Upload speed 4,9 MB/s…"): the title grey, the number
-        white, what it counts beside it grey (the same figures as the tiles).
+        """Their four numbers in a box, as the figures of Statistics, in four equal columns. In a narrow card each one
+        takes the width of its texts."""
 
-        In two columns of the same width, as the specifications in Windows' Settings › System › About. As one line
-        that wraps, each line would break somewhere else."""
-
-        line = Gtk.Grid(column_homogeneous=True, column_spacing=16, row_spacing=8)
+        line = Gtk.Box()
         add_css_class(line, "sd-person-facts")
         is_offline = self._is_known_offline(username)
-        index = 0
+        not_measured = _("Not measured yet")
 
         for title, (value, detail) in self._beside_number_tiles(username):
             if is_offline and value == "—":
-                # Offline, a number nobody sent isn't shown; four "—" in a sentence read as broken
+                # Offline, a number nobody sent isn't shown
                 continue
 
-            fact = Gtk.Box(spacing=4)
-            fact.append(new_label(title, css_classes=("sd-t2",), ellipsize=False))
+            fact = self._build_fact(title, value, detail, "sd-profile-tile-value")
 
-            if isinstance(value, str):
-                fact.append(new_label(value, css_classes=("sd-person-fact-value",), ellipsize=False))
-            else:
-                value.set_valign(Gtk.Align.CENTER)
-                remove_css_class(value, "sd-body")  # "Not measured yet": grey and 12, as the rest of the line
-                fact.append(value)
+            if detail == not_measured:
+                fact.set_tooltip_text(_("The server measures it when someone downloads from them."))
 
-            if detail:
-                # Ellipsized, so a long translation is cut at the end instead of widening the column
-                fact.append(new_label(detail, css_classes=("sd-t2",)))
-
-            line.attach(fact, index % 2, index // 2, 1, 1)
-            index += 1
+            line.append(fact)
 
         if line.get_first_child() is None:
             return None
 
-        # The two columns don't widen the card (it would take width from the conversation beside it): in a narrow card
-        # the second column is cut at the end, as the grey rows
+        def on_wide(is_wide):
+            line.set_homogeneous(is_wide)
+            (remove_css_class if is_wide else add_css_class)(line, "sd-narrow")
+
+        self._when_wide(on_wide)
+
+        # In a narrow card the end of the box is cut, instead of taking width from the conversation beside it
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
         return shrinkable(line)
 
-    def _build_beside_between_line(self, username, database):
-        """One line: "Between you two: they downloaded 8 · 215 MB  you downloaded 1 · 143 MB  History ›"."""
+    def _build_between(self, username, person, database):
+        """What each of you has downloaded from the other, with its history, and your stars and note."""
 
         rows = database.get_transfers(username=username, limit=5000) if database is not None else []
         done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
         done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
         num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
 
-        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
-
-        line = Gtk.Box(spacing=16, hexpand=True)
-        line.append(new_label(_("Between you two"), css_classes=("sd-list-strong",), ellipsize=False))
-        size_labels = []
-
-        for title, number, size in ((_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
-                                    (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down))):
-            fact = Gtk.Box(spacing=4)
-            fact.append(new_label(title, css_classes=("sd-t2",), ellipsize=False))
-            fact.append(new_label(humanize(number), css_classes=("sd-person-fact-value",), ellipsize=False))
-
-            if size:
-                size_labels.append(new_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
-                fact.append(size_labels[-1])
-
-            line.append(fact)
-
-        # The line doesn't widen the card, which takes half of the width: without room for it all, the sizes go
-        row = Gtk.Box(spacing=16)
-        add_css_class(row, "sd-person-between-line")
-        space = shrinkable(line)
-        space.add_tick_callback(self._show_sizes_that_fit, line, size_labels, {"needed": 0})
-        row.append(space)
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        header = Gtk.Box(spacing=16)
+        add_css_class(header, "sd-person-group-header")
+        header.append(new_label(_("Between you two"), css_classes=("sd-box-title",), hexpand=True))
 
         if rows:
             link = Gtk.Button(valign=Gtk.Align.CENTER, halign=Gtk.Align.END)
@@ -598,27 +679,43 @@ class PersonProfileView:
             add_css_class(link, "sd-link")
             add_css_class(link, "sd-dash-link")
             link.connect("clicked", self.on_show_history, username, rows[0]["direction"])
-            row.append(link)
+            header.append(link)
 
-        return row
+        section.append(header)
 
-    @staticmethod
-    def _show_sizes_that_fit(space, _clock, line, size_labels, state):
+        stars_box, note_entry = self._build_rating_and_note(username, person, database)
+        no_size = "" if done_up or done_down else None  # the line is kept while the other one has a size
+        facts = [
+            self._build_fact(title, humanize(number), human_size(size) if size else no_size, "sd-body-strong")
+            for title, number, size in (
+                (_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
+                (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down)))
+        ]
+        facts.append(self._build_fact(_("Your rating"), stars_box, _("only you can see it"), None))
+        facts.append(self._build_fact(_("Your note (private)"), note_entry, None, None))
 
-        width = space.get_width()
+        # The same four columns as their numbers above; two and two in a narrow card
+        box = Gtk.Box(homogeneous=True)
+        add_css_class(box, "sd-person-facts")
 
-        if not size_labels or width <= 0:
-            return bool(size_labels)
+        for pair in (facts[:2], facts[2:]):
+            half = Gtk.Box(homogeneous=True)
+            box.append(half)
 
-        if size_labels[0].get_visible():
-            state["needed"] = line.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+            for fact in pair:
+                half.append(fact)
 
-        fits = width >= state["needed"]
+        def on_wide(is_wide):
+            box.set_homogeneous(is_wide)
+            box.set_orientation(Gtk.Orientation.HORIZONTAL if is_wide else Gtk.Orientation.VERTICAL)
+            (remove_css_class if is_wide else add_css_class)(box, "sd-narrow")
 
-        for label in size_labels:
-            label.set_visible(fits)
+        self._when_wide(on_wide)
 
-        return True
+        # It doesn't widen the card, which takes half of the width
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        section.append(shrinkable(box))
+        return section
 
     def _build_artist_chips(self, username):
         """The artists they share most as chips, in colour the ones you have too; nothing until something is known."""
@@ -626,21 +723,24 @@ class PersonProfileView:
         counts = get_artist_counts(username, self.users_view)
         # Before you open their Folders, their "I like" list on Soulseek (in Digsikah it's filled with the artists they
         # share most); their folders, once open, say it better
-        likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:12]
+        likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:MAX_ARTIST_CHIPS]
 
         if not counts and not likes:
             return None
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        add_css_class(content, "sd-person-chips")
+        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        artists = [artist for artist, _count in counts.most_common(MAX_ARTIST_CHIPS)] if counts else likes
+        return self._build_chips(artists, own_artists, from_likes=bool(likes))
+
+    def _build_chips(self, artists, own_artists, from_likes):
 
         from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
 
-        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        add_css_class(content, "sd-person-chips")
         wrap = create_wrap_box()
         wrap.set_size_request(-1, -1)
         has_common = False
-        artists = [artist for artist, _count in counts.most_common(12)] if counts else likes
 
         for artist in artists:
             button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
@@ -655,7 +755,7 @@ class PersonProfileView:
 
         content.append(wrap)
 
-        if likes:
+        if from_likes:
             note = (_("From their interests on Soulseek. In color, the ones you have too.") if has_common
                     else _("From their interests on Soulseek."))
             content.append(readable_text(new_label(note, css_classes=("sd-t2",), wrap=True)))
@@ -669,6 +769,7 @@ class PersonProfileView:
     def _build_about(self, username, description):
 
         card = _section()
+        add_css_class(card, "sd-person-about")
 
         if description:
             card.append(long_text(description, selectable=True))
@@ -714,12 +815,13 @@ class PersonProfileView:
         return card
 
     def _build_rating_and_note(self, username, person, database):
+        """(The five stars, the field of the note)."""
 
         users_view = self.users_view
-        line = Gtk.Box(spacing=8)
 
         # They're saved by themselves
-        stars_box = Gtk.Box(spacing=2)
+        stars_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
+        stars_box.update_property([Gtk.AccessibleProperty.LABEL], [_("Your rating")])
         add_css_class(stars_box, "sd-rating-stars")
         stars = (person["stars"] if person is not None else None) or 0
         star_buttons = []
@@ -742,34 +844,13 @@ class PersonProfileView:
         leave_motion.connect("leave", lambda *_args: paint_stars(star_buttons, stars))
         stars_box.add_controller(leave_motion)
         users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
-        line.append(stars_box)
 
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
-                               placeholder_text=_("Your note (private)"), sensitive=database is not None,
-                               hexpand=False, width_chars=1, max_width_chars=1)
+                               sensitive=database is not None, hexpand=True, width_chars=1)
+        note_entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Your note (private)")])
         note_entry.sd_saved_text = note_entry.get_text()
         self._note_entry = note_entry
         add_css_class(note_entry, "sd-note-entry")
-
-        # The field hugs its text, the placeholder or the note, 8 px each side (up to 320)
-        def fit_note_width(*_args):
-            text = note_entry.get_text() or note_entry.get_placeholder_text() or ""
-            # Measured with the field's own text (12 px from the CSS, known once it's shown)
-            text_widget = note_entry.get_first_child() or note_entry
-            text_width, _height = text_widget.create_pango_layout(text).get_pixel_size()
-            note_entry.set_size_request(min(text_width + 16 + 2, 320), -1)
-
-        note_entry.connect("changed", fit_note_width)
-        # Its 12 px are known only once its style is computed, a frame or two after it's shown
-        frames = [0]
-
-        def on_tick(*_args):
-            fit_note_width()
-            frames[0] += 1
-            return frames[0] < 3
-
-        note_entry.connect("map", lambda *_args: (frames.__setitem__(0, 0), note_entry.add_tick_callback(on_tick)))
-        fit_note_width()
 
         def save_note(*_args):
 
@@ -783,9 +864,7 @@ class PersonProfileView:
         focus_controller = Gtk.EventControllerFocus()
         focus_controller.connect("leave", save_note)
         note_entry.add_controller(focus_controller)
-        line.append(note_entry)
-
-        return line
+        return stars_box, note_entry
 
     def on_show_history(self, _button, username, direction):
         self.users_view.own_profile.show_person_history(username, direction)
