@@ -9869,13 +9869,6 @@ msgstr "Després ho pots canviar tot a Configuració"
 msgid "Hi!"
 msgstr "Hola!"
 
-#: pynicotine/gtkgui/sdwizard.py:198
-msgid ""
-"In a few minutes, you'll be ready to share music and discover new music."
-msgstr ""
-"En pocs minuts ho tindràs tot a punt per compartir música i descobrir-ne de "
-"nova."
-
 #: pynicotine/gtkgui/sdwizard.py:213
 msgid ""
 "If you already have a Soulseek username, use the same one. If it doesn't "
@@ -9887,10 +9880,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdwizard.py:232
 msgid "Coming from Nicotine+?"
 msgstr "Vens de Nicotine+?"
-
-#: pynicotine/gtkgui/sdwizard.py:242
-msgid "Coming from SoulseekQt or another folder?"
-msgstr "Vens de SoulseekQt o d'una altra carpeta?"
 
 #: pynicotine/gtkgui/sdwizard.py:297
 msgid "This works because we all share."
@@ -9920,25 +9909,14 @@ msgstr "Recomanat: així la xarxa funciona millor per a tothom."
 msgid "Counting files…"
 msgstr "Comptant fitxers…"
 
-#: pynicotine/gtkgui/sdwizard.py:387
-#, python-format
-msgid "%(files)s files · %(folders)s folders"
-msgstr "%(files)s fitxers · %(folders)s carpetes"
-
 #: pynicotine/gtkgui/sdwizard.py:391
 msgid "you can already download"
 msgstr "ja pots baixar"
 
 #: pynicotine/gtkgui/sdwizard.py:423
 #, python-format
-msgid ""
-"There's no server full of music: each record is on the computer of someone "
-"who chose to share it. To download, we ask you to share at least %(min)s "
-"files. You have a month to get there."
-msgstr ""
-"No hi ha cap servidor ple de música: cada àlbum és a l'ordinador d'algú que "
-"l'ha volgut compartir. Per baixar, et demanem que comparteixis almenys "
-"%(min)s fitxers. Tens un mes per arribar-hi."
+msgid "There's no server full of music: each record is on the computer of someone who chose to share it. To download, we ask you to share at least %(min)s files. You have a month to get there, but some users may ask you for a minimum from day one."
+msgstr "No hi ha cap servidor ple de música: cada àlbum és a l'ordinador d'algú que l'ha volgut compartir. Per baixar, et demanem que comparteixis almenys %(min)s fitxers. Tens un mes per arribar-hi, però alguns usuaris et poden demanar un mínim des del primer dia."
 
 #: pynicotine/gtkgui/sdwizard.py:431
 msgid ""
@@ -10021,13 +9999,13 @@ msgstr "La pots tornar a fer quan vulguis des de l'Ajuda (F1)."
 
 #: pynicotine/gtkgui/sdwizard.py:678
 #, python-format
-msgid "You share %(files)s files from %(folders)s, and also what you download."
-msgstr "Comparteixes %(files)s fitxers de %(folders)s, i també el que baixes."
+msgid "You share %(files)s from %(folders)s, and also what you download."
+msgstr "Comparteixes %(files)s de %(folders)s, i també el que baixes."
 
 #: pynicotine/gtkgui/sdwizard.py:681
 #, python-format
-msgid "You share %(files)s files from %(folders)s."
-msgstr "Comparteixes %(files)s fitxers de %(folders)s."
+msgid "You share %(files)s from %(folders)s."
+msgstr "Comparteixes %(files)s de %(folders)s."
 
 #: pynicotine/gtkgui/sdwizard.py:685
 msgid "You share what you download."
@@ -18157,12 +18135,6 @@ msgstr "L'has posat en pausa"
 msgid "It waits until you resume it."
 msgstr "Espera fins que la reprenguis."
 
-msgid "You stopped it"
-msgstr "L'has aturat"
-
-msgid "Try again to ask for it once more."
-msgstr "Torna a provar per demanar-lo un altre cop."
-
 msgid "Skipped as a junk file"
 msgstr "Saltat per ser un fitxer brossa"
 
@@ -18863,11 +18835,8 @@ msgid "When it shows up, download it without asking"
 msgstr "Quan aparegui, baixa-ho sense preguntar"
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
-msgstr ""
-"Cerca música a tota la xarxa. Si diversos usuaris tenen el mateix àlbum, "
-"surt en una sola fila. El que no trobis, desa-ho com a desig: el continuem "
-"cercant, i a «Desitjos» els veus tots."
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Double-click a song or an album to download it. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Cerca música a tota la xarxa. Si diversos usuaris tenen el mateix àlbum, surt en una sola fila. Per baixar una cançó o un àlbum, fes-hi doble clic. El que no trobis, desa-ho com a desig: el continuem cercant, i a «Desitjos» els veus tots."
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "What we keep searching for you"
@@ -21535,3 +21504,52 @@ msgid "%(num)s day ago"
 msgid_plural "%(num)s days ago"
 msgstr[0] "fa %(num)s dia"
 msgstr[1] "fa %(num)s dies"
+
+msgid "%(user)s asks you to share at least %(num)s files"
+msgstr "%(user)s demana que comparteixis almenys %(num)s fitxers"
+
+msgid "%s asks you to share something first"
+msgstr "%s demana que primer comparteixis alguna cosa"
+
+msgid "%s stopped sending it"
+msgstr "%s ha deixat d'enviar-lo"
+
+msgid "Asks for %s files"
+msgstr "Demana %s fitxers"
+
+msgid "Asks you to share"
+msgstr "Demana que comparteixis"
+
+msgid "Check your internet connection. Digsikah keeps trying on its own"
+msgstr "Comprova la connexió a internet. Digsikah ho continua provant sol"
+
+msgid "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your downloads folder."
+msgstr "Fes doble clic en una cançó, o en un àlbum per tenir-lo sencer. També hi pots fer clic dret, o arrossegar-ho a Transferències. Arriba a la teva carpeta de baixades."
+
+msgid "Import from SoulseekQt or Nicotine+…"
+msgstr "Porta les dades de SoulseekQt o Nicotine+…"
+
+msgid "It's their rule, and it applies from the first day. Share a folder and try again, or look for another source."
+msgstr "És la seva norma, i val des del primer dia. Comparteix una carpeta i torna-ho a provar, o cerca una altra font."
+
+msgid "Sign in"
+msgstr "Inicia la sessió"
+
+msgid "They may have cancelled it, or their program may have closed. Try again, or look for another source."
+msgstr "Potser ho ha cancel·lat, o se li ha tancat el programa. Torna-ho a provar, o cerca una altra font."
+
+msgid "To download what you find"
+msgstr "Per baixar el que trobes"
+
+msgid "We couldn't connect to Soulseek"
+msgstr "No ens hem pogut connectar a Soulseek"
+
+msgid "Write it down: Soulseek can't recover it. And don't reuse one from another site: it's sent without encryption."
+msgstr "Apunta-te-la: Soulseek no la pot recuperar. I no en facis servir cap d'un altre lloc: s'envia sense xifrar."
+
+msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
+msgstr "Encara no has iniciat la sessió. Per cercar i baixar, inicia-la o crea el teu compte de Soulseek."
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song, double-click it."
+msgstr "Per baixar una cançó, fes-hi doble clic."

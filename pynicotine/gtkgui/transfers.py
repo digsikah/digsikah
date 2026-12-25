@@ -1728,7 +1728,8 @@ class Transfers:
         if translated_status:
             return translated_status
 
-        return status
+        from pynicotine.gtkgui.sdstatus import describe_refusal  # pylint: disable=import-outside-toplevel
+        return describe_refusal(status) or status
 
     def update_limits(self):
         """Underline status bar bandwidth labels when alternative speed limits

@@ -274,6 +274,33 @@ class I18nTest(TestCase):
 
         self.assertFalse(offending, offending)
 
+    def test_installer_languages(self):
+        """The installer says its own texts in each language it offers, and deletes the backups folder whatever
+        language it was named in."""
+
+        with open(os.path.join(BASE_PATH, "build-aux", "windows", "digsikah.iss"), encoding="utf-8-sig") as file_handle:
+            script = file_handle.read()
+
+        languages = re.findall(r'^Name: "(\w+)"; MessagesFile:', script, re.MULTILINE)
+        texts = dict.fromkeys(languages)
+
+        for language in languages:
+            texts[language] = set(re.findall(rf"^{language}\.(\w+)=\S", script, re.MULTILINE))
+
+        self.assertTrue(texts["english"])
+
+        for language in languages:
+            self.assertEqual(texts[language], texts["english"], language)
+
+        folder_names = {"Backups"}
+
+        for po_language in ("ca", "es_ES", "fr", "de", "it", "eu"):
+            folder_names |= {entry["msgstr"] for entry in self._read_po_texts(
+                os.path.join(BASE_PATH, "po", f"{po_language}.po")) if entry["msgid"] == "Backups"}
+
+        for name in folder_names:
+            self.assertIn(f"DelTree(Folder + '\\{name}', True, True, True);", script)
+
     def test_same_thing_same_name(self):
         """Each action and each thing has one name in the whole program. These words are the other names they once
         had: the message says which one to use instead."""

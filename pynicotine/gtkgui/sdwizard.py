@@ -73,6 +73,8 @@ class SouldiggerWizard(Dialog):
         self.port_result = None
         self.wants_tour = False
         self._updating = False
+        self._shares_on_show = None
+        self._finished = False
         self._port_timer_id = None
         self.music_suggestion = None  # (Music folder, local music files) or None
 
@@ -201,7 +203,6 @@ class SouldiggerWizard(Dialog):
 
         page = self._page()
         page.append(_label(_("Hi!"), "sd-wizard-title"))
-        page.append(_label(_("In a few minutes, you'll be ready to share music and discover new music.")))
 
         # Only complete languages: with just one, there is nothing to choose
         self.languages = list(OFFERED_LANGUAGES)
@@ -210,8 +211,8 @@ class SouldiggerWizard(Dialog):
         self.language_dropdown.connect("notify::selected", self.on_language_changed)
         language_field = self._field(_("Language"), self.language_dropdown,
                                      _("Digsikah restarts to apply it"))
-        language_field.set_visible(len(self.languages) > 1)
         page.append(language_field)
+        self.language_field = language_field
 
         self.account_error_label = _label("", "error")
         page.append(self.account_error_label)
@@ -229,7 +230,11 @@ class SouldiggerWizard(Dialog):
             entry.connect("activate", self.on_entry_activate)
 
         page.append(self._field(_("Username"), self.username_entry))
-        page.append(self._field(_("Password"), self.password_entry))
+        password_field = self._field(_("Password"), self.password_entry)
+        self.password_note = _label(_("Write it down: Soulseek can't recover it. And don't reuse one from another "
+                                      "site: it's sent without encryption."), "dim-label")
+        password_field.append(self.password_note)
+        page.append(password_field)
 
         # An offer to bring the data of Nicotine+, if it's on this computer. Compact and under the form, so that the
         # step fits without scrolling
@@ -240,18 +245,25 @@ class SouldiggerWizard(Dialog):
         import_text.append(_label(_("We found it on this computer. We can import your account, the people you "
                                     "follow, bans, folders, pending downloads and wishes.")))
         import_button = Gtk.Button(label=_("Import…"), valign=Gtk.Align.CENTER)
-        add_css_class(import_button, "suggested-action")
         import_button.connect("clicked", self.on_import)
         self.import_card.append(import_text)
         self.import_card.append(import_button)
         page.append(self.import_card)
 
-        other_button = Gtk.Button(label=_("Coming from SoulseekQt or another folder?"), halign=Gtk.Align.START)
+        other_button = Gtk.Button(label=_("Import from SoulseekQt or Nicotine+…"), halign=Gtk.Align.START)
         add_css_class(other_button, "flat")
         add_css_class(other_button, "sd-wizard-inline-link")  # Its text on the same edge as the fields
         other_button.connect("clicked", self.on_import)
         page.append(other_button)
+        self.other_import_button = other_button
         return page
+
+    def _show_import_card(self, is_visible):
+        """With Nicotine+ here, its button opens the same window as the link under it, and the account isn't new."""
+
+        self.import_card.set_visible(is_visible)
+        self.other_import_button.set_visible(not is_visible)
+        self.password_note.set_visible(not is_visible)
 
     def on_import(self, *_args):
         self.application.show_import(done_callback=self.on_imported)
@@ -260,7 +272,7 @@ class SouldiggerWizard(Dialog):
 
         self.username_entry.set_text(config.sections["server"]["login"])
         self.password_entry.set_text(config.sections["server"]["passw"])
-        self.import_card.set_visible(False)
+        self._show_import_card(False)
         self.update_shares()
         self.update_download_folder()
         self.update_buttons()
@@ -402,8 +414,8 @@ class SouldiggerWizard(Dialog):
             return _("Counting files…")
 
         num_files, num_folders = counts
-        text = _("%(files)s files · %(folders)s folders") % {
-            "files": humanize(num_files), "folders": humanize(num_folders)}
+        text = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)} + " · "
+                + ngettext("%(num)s folder", "%(num)s folders", num_folders) % {"num": humanize(num_folders)})
 
         if num_files >= self._get_minimum():
             text += " · " + _("you can already download")
@@ -431,6 +443,10 @@ class SouldiggerWizard(Dialog):
         if self.widget.get_visible():
             self.update_shares()
 
+            if self.step == self.STEPS:
+                # A big folder can still be counting when the summary comes up
+                self.update_summary_text()
+
         return False
 
     def update_sharing_text(self):
@@ -439,12 +455,8 @@ class SouldiggerWizard(Dialog):
 
         if minimum:
             text = _("There's no server full of music: each record is on the computer of someone who chose to share "
-                     "it. "
-                     "To "
-                     "download, "
-                     "we "
-                     "ask "
-                     "you to share at least %(min)s files. You have a month to get there.") % {"min": humanize(minimum)}
+                     "it. To download, we ask you to share at least %(min)s files. You have a month to get there, but "
+                     "some users may ask you for a minimum from day one.") % {"min": humanize(minimum)}
         else:
             text = _("There's no server full of music: each record is on the computer of someone who chose to share "
                      "it.")
@@ -713,20 +725,29 @@ class SouldiggerWizard(Dialog):
         return page
 
     def update_summary(self):
+        self.update_summary_text()
+        self.update_port_text()
+
+    def update_summary_text(self):
 
         shares = self._get_own_shares()
+        is_counting = any(self.folder_counts.get(path) is None for _name, path in shares)
         num_files = sum((self.folder_counts.get(path) or (0, 0))[0] for _name, path in shares)
         lines = []
 
         if shares:
             folders = ", ".join(path for _name, path in shares)
+            files = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
 
-            if self.share_downloads_switch.get_active():
-                lines.append(_("You share %(files)s files from %(folders)s, and also what you download.") % {
-                    "files": humanize(num_files), "folders": folders})
+            if is_counting:
+                lines.append(f"{folders} · {_('Counting files…')}")
+
+            elif self.share_downloads_switch.get_active():
+                lines.append(_("You share %(files)s from %(folders)s, and also what you download.") % {
+                    "files": files, "folders": folders})
             else:
-                lines.append(_("You share %(files)s files from %(folders)s.") % {
-                    "files": humanize(num_files), "folders": folders})
+                lines.append(_("You share %(files)s from %(folders)s.") % {
+                    "files": files, "folders": folders})
 
         elif self.share_downloads_switch.get_active():
             lines.append(_("You share what you download."))
@@ -740,7 +761,6 @@ class SouldiggerWizard(Dialog):
             lines.append(_("Minimum to download from you: %s files.") % humanize(minimum))
 
         self.summary_label.set_label("\n".join(lines))
-        self.update_port_text()
 
     def update_port_text(self):
 
@@ -760,7 +780,7 @@ class SouldiggerWizard(Dialog):
 
     def _log_in(self):
 
-        username = self.username_entry.get_text()
+        username = self.username_entry.get_text().strip()  # The server refuses spaces around it
         password = self.password_entry.get_text()
         server_config = config.sections["server"]
         account_changed = (username != server_config["login"] or password != server_config["passw"])
@@ -780,7 +800,13 @@ class SouldiggerWizard(Dialog):
 
         self.port_result = None
         self._cancel_port_timer()
-        self._port_timer_id = GLib.timeout_add_seconds(30, self._port_check_timed_out)
+        # If the server answers later, _server_login checks the port all the same
+        self._port_timer_id = GLib.timeout_add_seconds(15, self._port_check_timed_out)
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.start_connecting()
 
     def _check_port(self):
 
@@ -807,8 +833,13 @@ class SouldiggerWizard(Dialog):
         self._port_timer_id = None
 
         if self.port_result is None:
-            self.port_title_label.set_label(_("We couldn't check the connection"))
-            self.port_subtitle_label.set_label(_("You can check it later in Settings › Connection"))
+            if core.users.login_status == UserStatus.OFFLINE:
+                self.port_title_label.set_label(_("We couldn't connect to Soulseek"))
+                self.port_subtitle_label.set_label(
+                    _("Check your internet connection. Digsikah keeps trying on its own"))
+            else:
+                self.port_title_label.set_label(_("We couldn't check the connection"))
+                self.port_subtitle_label.set_label(_("You can check it later in Settings › Connection"))
 
         return False
 
@@ -886,7 +917,7 @@ class SouldiggerWizard(Dialog):
         complete = True
 
         if self.step == 0:
-            complete = bool(self.username_entry.get_text() and self.password_entry.get_text())
+            complete = bool(self.username_entry.get_text().strip() and self.password_entry.get_text())
 
         self.back_button.set_visible(self.step > 0)
         self.next_button.set_label(_("Start") if self.step == self.STEPS else _("Next"))
@@ -912,12 +943,10 @@ class SouldiggerWizard(Dialog):
 
     def on_finished(self, *_args):
 
-        core.shares.rescan_shares()
-        config.write_configuration()
-
         wants_locks = self.locks_switch.get_active()
         wants_tour = self.wants_tour
         window = self.application.window
+        self._finished = True
         self.close()
 
         if wants_locks and getattr(window, "myshares", None) is not None:
@@ -926,13 +955,35 @@ class SouldiggerWizard(Dialog):
         if wants_tour:
             self.application.start_tour()
 
+    def _get_shared_folders(self):
+        return [list(shares) for shares in core.shares.get_shared_folders()]
+
     def on_close(self, *_args):
+        """However you leave (Start, the tour, How to fix it or the ✕), the folders you chose are shared."""
+
         self._cancel_port_timer()
+
+        if self._finished or self._get_shared_folders() != self._shares_on_show:
+            self._finished = False
+            self._shares_on_show = self._get_shared_folders()
+            myshares = getattr(self.application.window, "myshares", None)
+
+            if myshares is not None and self._get_own_shares():
+                # It opens on your music, not on the empty folder of the downloads, the only one until now
+                myshares.current_folder = None
+
+            core.shares.rescan_shares()
+
+        config.write_configuration()
         self.invalid_password = False
         self.invalid_username = False
         self.wants_tour = False
 
     def on_show(self, *_args):
+
+        if not self.invalid_password and not self.invalid_username:
+            # Back here after a wrong password, the folders chosen before it are still to be scanned
+            self._shares_on_show = self._get_shared_folders()
 
         transition_type = self.stack.get_transition_type()
         self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
@@ -946,8 +997,8 @@ class SouldiggerWizard(Dialog):
         self.share_downloads_switch.set_active(config.sections["transfers"]["sd_share_downloads"])
 
         from pynicotine.sdimport import find_nicotine
-        self.import_card.set_visible(not config.sections["souldigger"]["last_import"]
-                                     and find_nicotine(config.defaults) is not None)
+        self._show_import_card(not config.sections["souldigger"]["last_import"]
+                               and find_nicotine(config.defaults) is not None)
         self.locks_switch.set_active(False)
         self.port_result = None
         self.music_suggestion = None
@@ -963,6 +1014,9 @@ class SouldiggerWizard(Dialog):
                 _("The username %s isn't valid. Choose another one: only letters (A-Z), numbers and "
                   "spaces.") % config.sections["server"]["login"])
 
-        self.account_error_label.set_visible(self.invalid_password or self.invalid_username)
+        # With an error, what you have to correct comes right after it, without scrolling
+        has_error = self.invalid_password or self.invalid_username
+        self.account_error_label.set_visible(has_error)
+        self.language_field.set_visible(not has_error and len(self.languages) > 1)
         self.set_step(0)
         self.stack.set_transition_type(transition_type)

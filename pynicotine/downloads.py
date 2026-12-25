@@ -1958,6 +1958,7 @@ class Downloads(Transfers):
         download = queued_downloads.get(virtual_path)
 
         if download is None:
+            self._explain_stopped_download(username, virtual_path, reason)
             return
 
         if reason in TransferStatus.__members__.values():
@@ -2000,6 +2001,25 @@ class Downloads(Transfers):
 
         log.add_transfer("Download request denied by user %s for file %s. Reason: %s",
                          (username, virtual_path, msg.reason))
+
+    def _explain_stopped_download(self, username: str, virtual_path: str, reason: str) -> None:
+        """Their program stopped a file that had already started, and says why in its own words ("Share at least 10
+        files"). The reason can arrive before or after the connection closes."""
+
+        download = self.transfers.get(username + virtual_path)
+
+        if download is None or not reason:
+            return
+
+        if reason in TransferStatus.__members__.values() or reason in TransferRejectReason.__members__.values():
+            return
+
+        if (download.token not in self.active_users.get(username, {})
+                and download.status != TransferStatus.CANCELLED):
+            return
+
+        self._abort_transfer(download, status=reason)
+        self._update_transfer(download)
 
     def _upload_failed(self, msg: UploadFailed) -> None:
         """Peer code 46."""

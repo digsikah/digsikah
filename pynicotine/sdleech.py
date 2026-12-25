@@ -21,6 +21,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import SetSlowedUsers
+from pynicotine.slskmessages import UploadDenied
 from pynicotine.utils import humanize
 
 DAY = 24 * 60 * 60
@@ -220,6 +221,12 @@ class LeechRules:
             return
 
         removed_uploads = []
+        reason = self.get_deny_reason(username)
+
+        for upload in uploads.active_users.get(username, {}).values():
+            # With a free slot, the first file starts before we know what they share. Its connection only closes, and
+            # their program would say "Cancelled", without a reason
+            core.send_message_to_peer(username, UploadDenied(file_path=upload.virtual_path, reason=reason))
 
         for user_uploads in (
             uploads.active_users.get(username, {}),
@@ -234,7 +241,7 @@ class LeechRules:
                 events.emit("souldigger-upload-refused", username, upload.virtual_path, None,
                             getattr(upload, "size", None), "denied", "no_share")
 
-            uploads.clear_uploads(uploads=removed_uploads, denied_message=self.get_deny_reason(username))
+            uploads.clear_uploads(uploads=removed_uploads, denied_message=reason)
 
     def message_leecher(self, username):
         """Only once, and always in English, since they may use any program."""

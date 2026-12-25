@@ -53,6 +53,9 @@ from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
+from pynicotine.gtkgui.widgets.sdteachingtip import mark_as_seen
+from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -1507,6 +1510,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_holding = False
         self.sd_hold_timer_id = None
         self.sd_awaits_focus = False
+        self.sd_download_tip = None
         self.sd_new_results_revealer = None
         self.sd_new_results_button = None
 
@@ -2392,6 +2396,7 @@ class Search:  # pylint: disable=too-many-public-methods
         """"Download" on an album row: the whole folder of who gives it first, in its own folder, as
         "Download folder" does."""
 
+        self._sd_close_download_tip()
         album = self.tree_view.get_row_value(album_iterator, "file_data")
         username = self.tree_view.get_row_value(album_iterator, "user")
         folder_data = self.folders.get(username + album.path)
@@ -3177,6 +3182,7 @@ class Search:  # pylint: disable=too-many-public-methods
     QUIET_SECONDS = 20
     ROW_IS_PUBLIC = 17  # in the rows of all_data: False for a locked file
     ROW_FILE_DATA = 18
+    DOWNLOAD_TIP = "download-a-song"
     NEW_RESULTS_PILL_TOP = 32  # the names of the columns, 24 px, and 8 more
 
     def _sd_put_toolbar_in_card(self):
@@ -3308,6 +3314,9 @@ class Search:  # pylint: disable=too-many-public-methods
         if has_rows and self.sd_awaits_focus:
             self._sd_focus_first_results()
 
+        if has_rows:
+            self._sd_show_download_tip()
+
         if self.sd_summary_spinner is not None:
             # Results keep coming for a while after the first ones. Before any, the grey rows say it, and "0 results · 0
             # users" would be an empty promise
@@ -3316,6 +3325,31 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_summary_spinner.set_spinning(still_arriving)
             self.sd_summary_label.set_visible(self.num_results_found > 0)
             self.sd_summary_separator.set_visible(False)
+
+    def _sd_show_download_tip(self):
+        """Nothing on the screen says how a song is downloaded: a tip does, once, under the first result."""
+
+        if self.sd_download_tip is not None or was_seen(self.DOWNLOAD_TIP):
+            return
+
+        if core.downloads.transfers:
+            # They have downloaded before
+            mark_as_seen(self.DOWNLOAD_TIP)
+            return
+
+        def get_first_row():
+            scale = get_ui_scale()
+            return 100 * scale, 24 * scale, 200 * scale, 32 * scale  # under the names of the columns
+
+        self.sd_download_tip = TeachingTip(
+            self.DOWNLOAD_TIP, self.tree_container, _("To download a song, double-click it."),
+            position=Gtk.PositionType.BOTTOM, get_area=get_first_row)
+        self.sd_download_tip.show_when_mapped()
+
+    def _sd_close_download_tip(self):
+
+        if self.sd_download_tip is not None:
+            self.sd_download_tip.close()
 
     def _get_excluded_phrase(self):
         """The phrase the server excludes from results that this search contains, if any."""
@@ -4479,6 +4513,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_download_files(self, *_args, download_folder_path=None):
 
+        self._sd_close_download_tip()
         results = []
         locked_usernames = set()
         num_locked = 0
@@ -4556,6 +4591,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_download_folders(self, *_args):
 
+        self._sd_close_download_tip()
         data = []
         user_folder_paths = set()
 

@@ -16,6 +16,7 @@ from pynicotine.events import events
 from pynicotine.core import core
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
+from pynicotine.slskmessages import UploadDenied
 from pynicotine.transfers import TransferStatus
 from pynicotine.userbrowse import BrowsedUser
 
@@ -155,6 +156,33 @@ class DownloadsTest(TestCase):
         config.sections["transfers"]["sd_download_layout"] = "origin"
 
         self.assertEqual(transfer.folder_path, config.data_folder_path)
+
+    def test_reason_of_a_file_already_started(self):
+        """Their program stops a file that had started: the reason it sends stays, before or after the connection
+        closes, and it never touches what is finished or paused."""
+
+        core.downloads.enqueue_download("newuser", "Hello\\Path\\first.mp3", folder_path="", size=100)
+        transfer = core.downloads.transfers["newuserHello\\Path\\first.mp3"]
+
+        def deny(reason):
+            message = UploadDenied(file_path=transfer.virtual_path, reason=reason)
+            message.username = "newuser"
+            core.downloads._upload_denied(message)
+
+        core.downloads._dequeue_transfer(transfer)
+        core.downloads._activate_transfer(transfer, 123)
+        deny("Share at least 10 files")
+        self.assertEqual(transfer.status, "Share at least 10 files")
+        self.assertNotIn(123, core.downloads.active_users.get("newuser", {}))
+
+        core.downloads._abort_transfer(transfer, status=TransferStatus.CANCELLED)
+        deny("Share at least 10 files")
+        self.assertEqual(transfer.status, "Share at least 10 files")
+
+        for status in (TransferStatus.FINISHED, TransferStatus.PAUSED):
+            core.downloads._abort_transfer(transfer, status=status)
+            deny("Share at least 10 files")
+            self.assertEqual(transfer.status, status)
 
     def test_empty_basename(self):
         """Verify that an appropriate basename is used if virtual path is empty."""
