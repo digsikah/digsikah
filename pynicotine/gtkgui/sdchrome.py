@@ -1469,18 +1469,18 @@ class SouldiggerChrome:
         self.me_menu.append(Gtk.Separator())
 
         if status == UserStatus.OFFLINE:
-            self.me_menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+            self.me_menu.append(self.create_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
             self.me_stack.set_visible_child_name("main")
             return
 
         # "Status   Connected ›": the value on the right, as a Windows 11 settings row that opens a page
-        status_item = self._me_menu_item(
+        status_item = self.create_menu_item(
             _("Status"), "sd-fl-person-clock-symbolic" if status == UserStatus.AWAY
             else "sd-fl-person-available-symbolic", trailing=status_text, has_page=True)
         status_item.connect("clicked", lambda *_args: self.me_stack.set_visible_child_name("status"))
         self.me_menu.append(status_item)
         self.me_menu.append(Gtk.Separator())
-        self.me_menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+        self.me_menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
 
         # The status page: ← Status, then each status with its dot, ✓ on yours
         back = Gtk.Button(tooltip_text=_("Back"))
@@ -1495,13 +1495,15 @@ class SouldiggerChrome:
         self.me_status_menu.append(back)
         self.me_status_menu.append(Gtk.Separator())
 
-        self._add_status_items(self.me_status_menu, status)
+        self.add_status_items(self.me_status_menu, status)
 
-    def _add_status_items(self, menu, status):
+    def add_status_items(self, menu, status):
         """Each status with its dot in its own colour, and ✓ on yours, so the colour is not the only sign of it. The
-        same rows in the avatar's menu and in the status bar's."""
+        same rows in the avatar's menu, the status bar's and the tray's."""
 
         from pynicotine.slskmessages import UserStatus
+
+        buttons = []
 
         for value, label, dot_class in (("online", _("Connected"), "sd-online"), ("away", _("Away"), "sd-absent")):
             is_current = (value == "away") == (status == UserStatus.AWAY)
@@ -1523,6 +1525,9 @@ class SouldiggerChrome:
             add_css_class(button, "sd-me-item")
             button.connect("clicked", self._close_status_menus)
             menu.append(button)
+            buttons.append(button)
+
+        return buttons
 
     def _close_status_menus(self, *_args):
         """Not from the clicked row: a change of status may have already replaced it."""
@@ -1554,11 +1559,11 @@ class SouldiggerChrome:
             menu.remove(child)
 
         if status == UserStatus.OFFLINE:
-            menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+            menu.append(self.create_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
         else:
-            self._add_status_items(menu, status)
+            self.add_status_items(menu, status)
             menu.append(Gtk.Separator())
-            menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+            menu.append(self.create_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
 
         self.status_popover.popup()
 
@@ -1576,9 +1581,9 @@ class SouldiggerChrome:
 
         action.set_state(value)
 
-    def _me_menu_item(self, label, icon_name, action_name=None, trailing=None, has_page=False):
-        """A row of the avatar's menu, as a menu item: its icon and name, and on the right its shortcut, or its value
-        and › when it opens a page."""
+    def create_menu_item(self, label, icon_name, action_name=None, trailing=None, has_page=False):
+        """A row of the avatar's menu and of the tray's, as a menu item: its icon and name, and on the right its
+        shortcut, or its value and › when it opens a page."""
 
         content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name=icon_name))

@@ -47,11 +47,11 @@ class TrayTest(TestCase):
     def test_menu(self):
 
         def menu(*status):
-            return ["Hide Digsikah", "-", *status, "-", "Quit Digsikah"]
+            return ["Hide Digsikah", "-", *status, "Quit Digsikah"]
 
-        self.assertEqual(self.results["offline"], menu("Connect"))
-        self.assertEqual(self.results["online"], menu("✓ Connected", "Away", "Disconnect"))
-        self.assertEqual(self.results["away"], menu("Connected", "✓ Away", "Disconnect"))
+        self.assertEqual(self.results["offline"], menu("Connect", "-"))
+        self.assertEqual(self.results["online"], menu("✓ Connected", "Away", "-", "Disconnect"))
+        self.assertEqual(self.results["away"], menu("Connected", "✓ Away", "-", "Disconnect"))
         self.assertEqual(self.results["back_online"], self.results["online"])
 
     def test_choosing_a_status(self):
@@ -63,3 +63,35 @@ class TrayTest(TestCase):
     def test_settings_shows_the_window(self):
         self.assertTrue(self.results["hidden"])
         self.assertEqual(self.results["settings"], [True, "settings"])
+
+    def test_own_menu(self):
+        """The one Digsikah draws on Windows says the same, and closes before doing what you chose."""
+
+        for status in ("offline", "online", "away"):
+            self.assertEqual(self.results[f"own_{status}"], self.results[status])
+
+        self.assertEqual(self.results["own_offline_chosen"], [
+            ["on_window_hide_unhide", False], ["on_connect", False], ["on_quit_request", False]])
+        self.assertEqual(self.results["own_online_chosen"], [
+            ["on_window_hide_unhide", False], [False], [False], ["on_disconnect", False], ["on_quit_request", False]])
+
+    def test_own_menu_keys(self):
+        self.assertEqual(self.results["own_keys"], [0, 1, 4, 0, 4, 0])
+        self.assertFalse(self.results["own_escape"])
+
+    def test_own_menu_position(self):
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdtraymenu import menu_position  # pylint: disable=import-outside-toplevel
+
+        def position(point, work_area):
+            return menu_position(point, 285, 232, work_area, 12)
+
+        # Taskbar at the bottom: above the click, inside the screen
+        self.assertEqual(position((2000, 1200), (0, 0, 2560, 1380)), (2000, 968))
+        self.assertEqual(position((2500, 1420), (0, 0, 2560, 1380)), (2263, 1136))
+        # At the top: under it
+        self.assertEqual(position((2000, 20), (0, 60, 2560, 1440)), (2000, 72))
+        # A second screen on the left
+        self.assertEqual(position((-1900, 1060), (-1920, 0, 0, 1020)), (-1900, 776))

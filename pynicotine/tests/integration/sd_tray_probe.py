@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah, reads the menu of the tray icon in each status, chooses from it, and opens Settings with the window
-hidden in the tray. Writes what it saw as JSON. Run by test_sd_tray.py."""
+hidden in the tray. Then the same with the menu that Digsikah draws itself on Windows, with its keys. Writes what it saw
+as JSON. Run by test_sd_tray.py."""
 
 import json
 import os
@@ -30,6 +31,7 @@ def main():
             try:
                 check_menu()
                 check_settings()
+                check_own_menu()
             except Exception as error:  # pylint: disable=broad-except
                 results["errors"].append(repr(error))
 
@@ -66,7 +68,7 @@ def main():
             results["away"] = read()
             tray.online_item["callback"]()
             results["back_online"] = read()
-            results["chosen"] = chosen
+            results["chosen"] = list(chosen)
             core.users.login_status = UserStatus.OFFLINE
 
         def check_settings():
@@ -74,6 +76,67 @@ def main():
             results["hidden"] = not window.is_visible()
             window.application.on_preferences()
             results["settings"] = [window.is_visible(), window.sd_chrome.content_stack.get_visible_child_name()]
+
+        def check_own_menu():
+            from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+            from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+
+            application = window.application
+            done = []
+
+            for name in ("on_window_hide_unhide", "on_connect", "on_disconnect", "on_quit_request"):
+                setattr(application, name, lambda *_args, name=name: done.append(name))
+
+            def read():
+                window.sd_chrome.update_me_button()
+                application.show_tray_menu(None)
+                texts = []
+
+                for row in application.sd_tray_menu.menu:
+                    if not isinstance(row, Gtk.Button):
+                        texts.append("-")
+                        continue
+
+                    _icon, label, *rest = row.get_child()
+                    has_check = any(isinstance(widget, Gtk.Image) and widget.get_opacity() for widget in rest)
+                    texts.append(("✓ " if has_check else "") + label.get_label())
+
+                return texts
+
+            def choose(index):
+                """Which row was clicked, and whether the menu closed."""
+
+                read()
+                menu = application.sd_tray_menu
+                rows = [row for row in menu.menu if isinstance(row, Gtk.Button)]
+                done.clear()
+                rows[index].emit("clicked")
+                return [*done, menu.window.get_visible()]
+
+            core.users.login_status = UserStatus.OFFLINE
+            results["own_offline"] = read()
+            results["own_offline_chosen"] = [choose(index) for index in range(3)]
+            core.users.login_status = UserStatus.AWAY
+            results["own_away"] = read()
+            core.users.login_status = UserStatus.ONLINE
+            results["own_online"] = read()
+            results["own_online_chosen"] = [choose(index) for index in range(5)]
+
+            read()
+            menu = application.sd_tray_menu
+            rows = [row for row in menu.menu if isinstance(row, Gtk.Button)]
+            focused = []
+
+            for keyval in (Gdk.KEY_Down, Gdk.KEY_Down, Gdk.KEY_End, Gdk.KEY_Down, Gdk.KEY_Up, Gdk.KEY_Home):
+                menu.on_key_pressed(None, keyval, 0, 0)
+                focused.append(rows.index(menu.window.get_focus()))
+
+            results["own_keys"] = focused
+            menu.on_escape()
+            results["own_escape"] = menu.window.get_visible()
+            core.users.login_status = UserStatus.OFFLINE
 
         GLib.timeout_add(1500, check)
 

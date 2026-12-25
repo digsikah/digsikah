@@ -2806,6 +2806,10 @@ popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
 box.sd-me-menu > separator { margin: 4px 0; }
 /* As tall as any other menu item, in the avatar's menu and in the status bar's */
 button.sd-me-item { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: var(--sd-fs-list); font-weight: normal; }
+/* The tray's is as wide as its text and a little lower: it opens over the taskbar, on top of what you're doing */
+box.sd-tray-menu > button.sd-me-item { min-height: 28px; padding: 0 12px 0 8px; }
+/* The logo has no empty edge, as the other icons do: at 16 px it looked larger than them */
+box.sd-tray-menu > button.sd-tray-show image { -gtk-icon-size: 14px; margin: 0 1px; }
 button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-small); }
 
 /* The toolbar of the results (quick filters, "214 results", Save as Wish) inside the results box, at its top, with a

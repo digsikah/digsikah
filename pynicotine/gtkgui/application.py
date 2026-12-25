@@ -82,6 +82,7 @@ class Application:
         self.file_properties = None
         self.sd_settings = None
         self.sd_quick_access = None
+        self.sd_tray_menu = None
         self.sd_tour = None
         self.sd_help = None
         self.tray_icon = None
@@ -927,6 +928,21 @@ class Application:
 
         self.sd_quick_access.toggle()
 
+    def show_tray_menu(self, point):
+        """A right click on the tray icon, on Windows. False with the classic look, that keeps the menu of Windows."""
+
+        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
+
+        if not SOULDIGGER_THEME_ENABLED or getattr(self.window, "sd_chrome", None) is None:
+            return False
+
+        if self.sd_tray_menu is None:
+            from pynicotine.gtkgui.sdtraymenu import TrayMenu  # pylint: disable=import-outside-toplevel
+            self.sd_tray_menu = TrayMenu(self)
+
+        self.sd_tray_menu.show(point)
+        return True
+
     def on_window_hide_unhide(self, *_args):
 
         if self.window.is_visible():
@@ -1210,6 +1226,9 @@ class Application:
 
         if self.sd_quick_access is not None:
             self.sd_quick_access.destroy()
+
+        if self.sd_tray_menu is not None:
+            self.sd_tray_menu.destroy()
 
         if self.sd_help is not None:
             self.sd_help.destroy()

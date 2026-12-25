@@ -74,14 +74,14 @@ class BaseImplementation:
         # entries (Private Chat, Chat Rooms, Preferences...) had names Digsikah doesn't use
         self._create_item()
 
-        # Both, with ✓ on yours, as the status menus of the window: "Away" alone could be what you are or what you'd become
+        # Both, with ✓ on yours: "Away" alone could be what you are or what you'd become
         self.online_item = self._create_item(_("Connected"), self.on_online, check=True)
         self.away_item = self._create_item(_("Away"), self.on_away, check=True)
         self.connect_item = self._create_item(_("Connect"), self.application.on_connect)
-        self.disconnect_item = self._create_item(_("Disconnect"), self.application.on_disconnect)
 
         self._create_item()
 
+        self.disconnect_item = self._create_item(_("Disconnect"), self.application.on_disconnect)
         self._create_item(_("Quit Digsikah"), self.application.on_quit_request)
 
     @staticmethod
@@ -995,10 +995,13 @@ class Win32Implementation(BaseImplementation):
 
         from ctypes import byref, windll, wintypes
 
-        self._populate_menu()
-
         pos = wintypes.POINT()
         windll.user32.GetCursorPos(byref(pos))
+
+        if self.application.show_tray_menu((pos.x, pos.y)):
+            return
+
+        self._populate_menu()
 
         # PRB: Menus for Notification Icons Do Not Work Correctly
         # https://web.archive.org/web/20121015064650/http://support.microsoft.com/kb/135788
