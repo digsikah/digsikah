@@ -267,10 +267,6 @@ class Download(Dialog):
 
         self.select_all_check = Gtk.CheckButton(tooltip_text=_("Select All"), valign=Gtk.Align.CENTER)
         add_css_class(self.select_all_check, "sd-row-check")
-
-        if get_ui_scale() < 1.125:
-            add_css_class(self.select_all_check, "sd-at-100")
-
         self.select_all_check.connect("toggled", self.on_toggle_all)
         header.prepend(self.select_all_check)
 

@@ -1543,7 +1543,7 @@ label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-s
 .sd-wizard-page { padding: 8px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
-.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 8px; padding: 12px 16px; }
+.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
 .sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-l1); }
 .sd-souldigger-mark { color: var(--sd-accent); }
 button.sd-swatch-turquesa { background-color: #2a9d8f; background-image: none; }
@@ -1611,7 +1611,7 @@ button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-ac
 /* The empty page inside a card, 12 px from the edges like the lists */
 .sd-empty-card {
     margin: 0 12px 12px 12px;  /* the page already starts 12 px under the tabs, like the chat cards */
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
@@ -1649,7 +1649,7 @@ button.sd-chat-new-room {
 /* In the middle, the conversation in a card with a header; on the right, the people in the room */
 .sd-chat-card {
     margin: 0 0 12px 12px;
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
@@ -2198,9 +2198,6 @@ notebook.sd-search-tabs:focus:focus-visible > header > tabs > tab:checked { outl
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
 }
 
-/* Windows 11 guidelines (Geometry): "in-page elements... 4px corner radius"; 8 px only for windows, menus, dialogs and
-   notices. The big cards of the sections go from 8 to 4 px, like .sd-card */
-.sd-empty-card, .sd-chat-card { border-radius: 4px; }
 /* "16epx between surface and edge text" (Content layout and spacing): the text of a card, at 16 px */
 .sd-browse-home { margin: 16px; }
 
@@ -2391,7 +2388,7 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 /* Drop a folder on My shares */
 .sd-drop-zone {
     border: 2px dashed var(--sd-accent);
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, var(--sd-card));
 }
 .sd-drop-zone-icon { color: var(--sd-accent); }
@@ -2885,7 +2882,7 @@ button.sd-chat-intro-link { padding: 4px 8px; min-height: 0; border-radius: 4px;
 .sd-bubble-transfer-icon {
     min-width: 40px;
     min-height: 40px;
-    border-radius: 6px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
@@ -3216,6 +3213,9 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    leaves 4 px above and below */
 checkbutton.sd-row-check { padding: 0; min-height: 0; }
 checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
+/* The ones a Gtk.TreeView draws take their size from the icon plus what is around it: 14 + 2 + 2 of border, the same
+   18 px */
+check.view { padding: 1px; margin: 0; -gtk-icon-size: 14px; }
 
 /* Access like the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips under it,
    12 px from the edges like the Chat's list; on the right, a box with its 48 px header on the same line and the content
@@ -3524,10 +3524,8 @@ menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
 menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
-/* GTK always draws the boxes of a GtkTreeView at 20 px, at any scale: the one that selects everything follows them at
-   100 %; at 125 % its 16 px are those 20 */
-.sd-download-files checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; padding: 0; margin: 0; -gtk-icon-size: 12px; }
-.sd-download-files checkbutton.sd-row-check.sd-at-100 > check { min-width: 20px; min-height: 20px; border-radius: 6px; -gtk-icon-size: 14px; }
+/* The one that selects everything, like those of the rows under it */
+.sd-download-files checkbutton.sd-row-check > check { padding: 0; margin: 0; -gtk-icon-size: 14px; }
 .sd-download-files treeview.view > header > button.sd-icon-column { padding: 0; min-width: 0; }
 .sd-download-files treeview.view > header > button { border: none; letter-spacing: 0.03em; box-shadow: inset 0 -1px var(--sd-l3); }
 .sd-download-files treeview.view > header > button > box { box-shadow: none; font-size: var(--sd-fs-list); }
