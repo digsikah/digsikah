@@ -3,6 +3,7 @@
 
 """Small helpers shared by the Digsikah views."""
 
+from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -18,6 +19,18 @@ def get_database():
         return None
 
     return core.souldigger.db
+
+
+def call_from_thread(callback, *args):
+    """Runs callback once in the main thread, with what a thread has found. Before painting: something that moves all
+    the time (the grey bars while it's read) can take a slow or large screen all its time, and what has less priority,
+    as plain GLib.idle_add(), would never run. The bars would stay there for good."""
+
+    def run():
+        callback(*args)
+        return GLib.SOURCE_REMOVE
+
+    GLib.idle_add(run, priority=GLib.PRIORITY_HIGH_IDLE)
 
 
 def new_label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):

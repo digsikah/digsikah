@@ -16,6 +16,7 @@ from gi.repository import GdkPixbuf
 from gi.repository import GLib
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.sdcovers import IMAGE_EXTENSIONS
 from pynicotine.sddates import format_day_month
@@ -132,6 +133,7 @@ class StatisticsSource:
         self._thread = None
         self._has_checked = False  # that no file changed since its tags were kept: once each time the program starts
         self._notify_id = None
+        self._is_awaited = False   # a page shows that the tags are being read
 
     def load(self):
         """The history as it is now. Called when a page is opened."""
@@ -144,12 +146,14 @@ class StatisticsSource:
             self.first_day = None
             return
 
-        if not self._modified_at:
+        self._rows = {direction: database.get_history(direction) for direction in ("up", "down")}
+
+        if not self._modified_at or self._get_unknown_paths():
+            # The tags of a transfer are kept when it finishes: what finished since the last time is already there
             for local_path, (tags, modified_at) in database.get_file_tags().items():
                 self.tags[local_path] = tags
                 self._modified_at[local_path] = modified_at
 
-        self._rows = {direction: database.get_history(direction) for direction in ("up", "down")}
         first_time = database.get_first_transfer_time()
         self.first_day = date.fromtimestamp(first_time) if first_time else None
         self._read_tags(database)
@@ -182,23 +186,33 @@ class StatisticsSource:
     def is_reading(self, direction, period):
         """The tags of some song of the period aren't known yet."""
 
-        return self._thread is not None and any(
+        is_reading = self._thread is not None and any(
             row["result"] == "done" and row["local_path"] and row["local_path"] not in self.tags
             and is_audio_file(row["local_path"]) for row in self.get_rows(direction, period))
+        self._is_awaited = self._is_awaited or is_reading
+        return is_reading
+
+    def _get_song_paths(self):
+        """The songs of the history, the newest first."""
+
+        rows = sorted(self._rows.get("up", []) + self._rows.get("down", []), key=lambda row: -(row["finished_at"] or 0))
+        return list(dict.fromkeys(
+            row["local_path"] for row in rows
+            if row["result"] == "done" and row["local_path"] and is_audio_file(row["local_path"])))
+
+    def _get_unknown_paths(self):
+        return [local_path for local_path in self._get_song_paths() if local_path not in self.tags]
 
     def _read_tags(self, database):
 
         if self._thread is not None:
+            # What is new since it started is read when it ends
             return
 
-        paths = {}
-
-        for row in sorted(self._rows["up"] + self._rows["down"], key=lambda row: -(row["finished_at"] or 0)):
-            if row["result"] == "done" and row["local_path"] and is_audio_file(row["local_path"]):
-                paths[row["local_path"]] = self._modified_at.get(row["local_path"])
-
         if self._has_checked:
-            paths = {local_path: None for local_path in paths if local_path not in self.tags}
+            paths = dict.fromkeys(self._get_unknown_paths())
+        else:
+            paths = {local_path: self._modified_at.get(local_path) for local_path in self._get_song_paths()}
 
         if not paths:
             return
@@ -212,19 +226,23 @@ class StatisticsSource:
 
         local_paths = list(paths)
 
-        for start in range(0, len(local_paths), self.BATCH_SIZE):
-            batch = local_paths[start:start + self.BATCH_SIZE]
+        is_complete = False
 
-            try:
+        try:
+            for start in range(0, len(local_paths), self.BATCH_SIZE):
+                batch = local_paths[start:start + self.BATCH_SIZE]
                 found = update_file_tags(database, {local_path: paths[local_path] for local_path in batch})
+                call_from_thread(self._on_batch_read, batch, found)
 
-            except (sqlite3.Error, DatabaseError):
-                # Closed while quitting
-                break
+            is_complete = True
 
-            GLib.idle_add(self._on_batch_read, batch, found)
+        except (sqlite3.Error, DatabaseError):
+            # Closed while quitting
+            pass
 
-        GLib.idle_add(self._on_all_read)
+        finally:
+            # Whatever happens, nobody is left waiting
+            call_from_thread(self._on_all_read, is_complete)
 
     def _on_batch_read(self, batch, found):
 
@@ -238,21 +256,26 @@ class StatisticsSource:
         if (found or len(self.tags) != num_known) and self._notify_id is None:
             self._notify_id = GLib.timeout_add(self.NOTIFY_INTERVAL, self._notify)
 
-        return GLib.SOURCE_REMOVE
-
-    def _on_all_read(self):
+    def _on_all_read(self, is_complete):
 
         self._thread = None
+        database = get_database()
+
+        if is_complete and database is not None:
+            self._read_tags(database)
 
         if self._notify_id is not None:
             GLib.source_remove(self._notify_id)
-            self._notify()
 
-        return GLib.SOURCE_REMOVE
+        elif not self._is_awaited:
+            return
+
+        self._notify()
 
     def _notify(self):
 
         self._notify_id = None
+        self._is_awaited = False
         self._statistics = {}
         self.on_change()
         return GLib.SOURCE_REMOVE
@@ -385,9 +408,9 @@ class CoverLoader:
 
         while self._waiting:
             key, album = self._waiting.popleft()
-            GLib.idle_add(self._on_read, key, _read_cover(album))
+            call_from_thread(self._on_read, key, _read_cover(album))
 
-        GLib.idle_add(self._on_finished)
+        call_from_thread(self._on_finished)
 
     def _on_read(self, key, images):
 
@@ -395,8 +418,6 @@ class CoverLoader:
 
         for callback in self._callbacks.pop(key, ()):
             callback(self._covers[key])
-
-        return GLib.SOURCE_REMOVE
 
     def _on_finished(self):
 
@@ -406,5 +427,3 @@ class CoverLoader:
             # Asked for while the thread was ending
             self._thread = threading.Thread(target=self._read_waiting, name="DigsikahCovers", daemon=True)
             self._thread.start()
-
-        return GLib.SOURCE_REMOVE

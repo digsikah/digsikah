@@ -156,7 +156,57 @@ def main():
             row.emit("clicked")
             results["statistics_row"] = [row.has_css_class("sd-dash-row"), own.page_id]
             check_collection(own)
+            check_reading(own, wait)
             finish()
+
+        def check_reading(own, wait):
+            """The grey bars go away when the tags are read: on a screen so slow that painting takes all the time, and
+            when they are read while the window is in the tray. A transfer whose tags are known never shows them."""
+
+            database = core.souldigger.db
+            page = own.stats_page
+            window = self.widget
+            results["reading"] = []
+
+            def add_upload(name, tags=None):
+                path = os.path.join(shared_path, name)
+
+                with open(path, "wb") as file_handle:
+                    file_handle.write(b"no tags")
+
+                if tags is not None:
+                    database.set_file_tags({path: (tags, 1)})
+
+                database.add_transfer("up", "leecher", "Music\\Album\\" + name, "done", local_path=path, size=1000,
+                                      finished_at=time.time())
+
+            def is_waiting():
+                return page.shelf.get_visible_child_name() == "reading"
+
+            own.show("stats")
+            wait(2000)
+
+            clock = window.get_frame_clock()
+            handler_id = clock.connect("after-paint", lambda *_args: time.sleep(0.025))
+            add_upload("slow.flac")
+            own.show("stats")
+            results["reading"].append(is_waiting())
+            wait(3000)
+            results["reading"].append(is_waiting())
+            clock.disconnect(handler_id)
+
+            add_upload("tray.flac")
+            own.show("stats")
+            results["reading"].append(is_waiting())
+            window.set_visible(False)
+            wait(1000)
+            window.set_visible(True)
+            wait(1000)
+            results["reading"].append(is_waiting())
+
+            add_upload("known.flac", FileTags(genre="Trip Hop", artist="Portishead", album="Dummy"))
+            own.show("stats")
+            results["reading"].append(is_waiting())
 
         def check_collection(own):
             """"My collection" is yours alone until you choose who sees it, and the preview says so."""

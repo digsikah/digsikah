@@ -60,6 +60,7 @@ from pynicotine.sdstats import clean_genre
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
@@ -353,7 +354,7 @@ def get_collection_summary(on_read=None):
     def read():
         summary = summarize_collection(paths)
         summary["latest"] = [(album, *read_album_title(album)) for album in summary["albums"][:MAX_LATEST_ALBUMS]]
-        GLib.idle_add(_collection_read, key, summary)
+        call_from_thread(_collection_read, key, summary)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
     thread.start()
@@ -702,7 +703,7 @@ def _read_folder_artists(missing, on_read):
                 found[folder_path] = (None, None)
                 _FOLDERS_NOT_READ.add(folder_path)
 
-        GLib.idle_add(_folder_artists_read, found)
+        call_from_thread(_folder_artists_read, found)
 
     thread = _ARTIST_READING["thread"] = threading.Thread(target=read, name="DigsikahArtists", daemon=True)
     thread.start()
@@ -775,6 +776,7 @@ class OwnProfileView:
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
+        self._is_outdated = False   # more tags were read while the page wasn't on screen
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
         self.edit_form = None
@@ -785,6 +787,7 @@ class OwnProfileView:
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=EDGE, margin_end=EDGE,
                               margin_bottom=EDGE, hexpand=True, vexpand=True)
         add_css_class(self.widget, "sd-own-profile")
+        self.widget.connect("map", self.on_map)
 
         # Reading pages: no wider than a readable column, centred, with the tabs above lined up with it
         self.toolbar_width = 0
@@ -1137,6 +1140,7 @@ class OwnProfileView:
 
     def refresh(self):
 
+        self._is_outdated = False
         self.stack.set_visible_child_name(self.page_id)
         self._fill_crumb()
         self._ban_signs = []
@@ -1179,8 +1183,27 @@ class OwnProfileView:
     def _on_statistics_changed(self):
         """More tags were read."""
 
-        if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
+        if self.page_id not in {"stats", "profile"}:
+            return
+
+        if self.widget.get_mapped():
             self.refresh()
+        else:
+            # In the tray or behind Settings: when it's seen again
+            self._is_outdated = True
+
+    def on_map(self, *_args):
+
+        if self._is_outdated:
+            # Not while it's being shown
+            GLib.idle_add(self._refresh_outdated, priority=GLib.PRIORITY_HIGH_IDLE)
+
+    def _refresh_outdated(self):
+
+        if self._is_outdated and self.widget.get_mapped():
+            self.refresh()
+
+        return GLib.SOURCE_REMOVE
 
     def on_back(self, *_args):
         self.users_view.hide_own_profile()

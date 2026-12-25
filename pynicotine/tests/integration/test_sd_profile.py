@@ -65,6 +65,9 @@ class ProfileTest(TestCase):
     def test_statistics_with_a_filter(self):
         self.assertEqual(self.results["filters"], [[3, 2], [2, 1], [3, 2], False])
 
+    def test_statistics_never_stays_reading(self):
+        self.assertEqual(self.results["reading"], [True, False, True, False, False])
+
     def test_only_the_days_with_files_can_be_clicked(self):
         self.assertEqual(self.results["bars"], [False, True])
 

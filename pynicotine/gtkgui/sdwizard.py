@@ -18,6 +18,7 @@ from pynicotine.sdmusicfolder import is_already_shared
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
@@ -432,7 +433,7 @@ class SouldiggerWizard(Dialog):
 
         def count():
             counts = _count_files(os.path.expandvars(folder_path))
-            GLib.idle_add(self._counted, folder_path, counts)
+            call_from_thread(self._counted, folder_path, counts)
 
         threading.Thread(target=count, name="DigsikahCountFiles", daemon=True).start()
 
@@ -469,7 +470,7 @@ class SouldiggerWizard(Dialog):
 
         def find():
             suggestion = find_suggestion(shared_paths)
-            GLib.idle_add(self._music_suggestion_found, suggestion)
+            call_from_thread(self._music_suggestion_found, suggestion)
 
         threading.Thread(target=find, name="DigsikahMusicFolder", daemon=True).start()
 
