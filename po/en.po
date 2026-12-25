@@ -17032,6 +17032,24 @@ msgstr[1] "%(num)s folders on their way or finished in the last hour"
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Map, albums, users, countries, days and hours"
 
+msgid "Songs they download most"
+msgstr ""
+
+msgid "Songs on their own"
+msgstr ""
+
+msgid "one by one, without the whole album"
+msgstr ""
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr ""
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr ""
+
+msgid "None in this period. The last ones:"
+msgstr ""
+
 msgid "New artists"
 msgstr ""
 
@@ -17204,21 +17222,3 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Only locked (%s user)"
 msgstr[1] "Only locked (%s users)"
-
-msgid "Songs they download most"
-msgstr ""
-
-msgid "Songs on their own"
-msgstr ""
-
-msgid "one by one, without the whole album"
-msgstr ""
-
-msgid "Nobody has taken a song on its own: only whole albums."
-msgstr ""
-
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr ""
-
-msgid "None in this period. The last ones:"
-msgstr ""

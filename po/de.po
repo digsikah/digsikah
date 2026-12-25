@@ -22582,6 +22582,24 @@ msgstr[1] "%(num)s Ordner laufen oder vor weniger als einer Stunde fertig geword
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Karte, Alben, Benutzer, Länder, Tage und Uhrzeiten"
 
+msgid "Songs they download most"
+msgstr "Songs, die am meisten bei dir heruntergeladen werden"
+
+msgid "Songs on their own"
+msgstr "Einzelne Songs"
+
+msgid "one by one, without the whole album"
+msgstr "einzeln, ohne das ganze Album"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Niemand hat einen einzelnen Song geladen: nur ganze Alben."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "Du hast keinen einzelnen Song heruntergeladen: nur ganze Alben."
+
+msgid "None in this period. The last ones:"
+msgstr "Keine in diesem Zeitraum. Die letzten:"
+
 msgid "New artists"
 msgstr "Neue Künstler"
 
@@ -22941,21 +22959,3 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Nur verschlossen (%s Benutzer)"
 msgstr[1] "Nur verschlossen (%s Benutzer)"
-
-msgid "Songs they download most"
-msgstr "Songs, die am meisten bei dir heruntergeladen werden"
-
-msgid "Songs on their own"
-msgstr "Einzelne Songs"
-
-msgid "one by one, without the whole album"
-msgstr "einzeln, ohne das ganze Album"
-
-msgid "Nobody has taken a song on its own: only whole albums."
-msgstr "Niemand hat einen einzelnen Song geladen: nur ganze Alben."
-
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Du hast keinen einzelnen Song heruntergeladen: nur ganze Alben."
-
-msgid "None in this period. The last ones:"
-msgstr "Keine in diesem Zeitraum. Die letzten:"
