@@ -4,26 +4,61 @@ on:
     paths: [exp/**]
 permissions: {}
 jobs:
-  exp:
+  windows:
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+        include:
+          - arch: x86_64
+            prefix: mingw-w64-ucrt-x86_64
+            msystem: ucrt64
+            platform: windows-2025
+    runs-on: ${{ matrix.platform }}
+    env:
+      ARCH: ${{ matrix.arch }}
+    defaults:
+      run:
+        shell: msys2 {0}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: |
-          python -m pip install -q pillow
-          cd exp
-          foreach ($v in "warm","native","native-nofg","noact","noact-class-hiddenfg","active-class","active-event","active-event-self","noact-hiddenfg-event","noact-later") {
-            python tray_overflow.py $v
-            Start-Sleep 2
-          }
-          exit 0
-      - uses: actions/upload-artifact@v4
+
+      - name: Setup msys2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
-          name: shots-${{ matrix.os }}
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: >-
+            ${{ matrix.prefix }}-ca-certificates
+            ${{ matrix.prefix }}-gettext-tools
+            ${{ matrix.prefix }}-gobject-introspection
+            ${{ matrix.prefix }}-gtk4
+            ${{ matrix.prefix }}-libadwaita
+            ${{ matrix.prefix }}-python-build
+            ${{ matrix.prefix }}-python-cx-freeze
+            ${{ matrix.prefix }}-python-gobject
+            ${{ matrix.prefix }}-python-pycodestyle
+            ${{ matrix.prefix }}-python-pillow
+            ${{ matrix.prefix }}-python-setuptools
+            ${{ matrix.prefix }}-python-wheel
+            ${{ matrix.prefix }}-webp-pixbuf-loader
+
+      - name: Install additional dependencies
+        run: python3 build-aux/windows/dependencies.py
+
+      - name: Real menu
+        run: |
+          python3 exp/tray_overflow.py native || true
+          for v in before after; do
+            mkdir -p exp/$v; printf "[server]\nlogin = 'traytest'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 900\nheight = 600\nlanguage = 'en'\ntrayicon = True\n" > exp/$v/config
+            timeout 90 python3 exp/real_menu.py $v --config=exp/$v/config --user-data=exp/$v 2>&1 | tail -40 || true
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
           path: exp/*.png
