@@ -282,6 +282,8 @@ class WishesFlyout:
 
         self.searches = searches
         self.refresh_id = None
+        self.menu_query = None
+        self.clicked_query = None
 
         button_content = Gtk.Box(spacing=8)
         self.button_star = Gtk.Image(icon_name="sd-star-symbolic")
@@ -374,6 +376,16 @@ class WishesFlyout:
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
+
+        # The ··· of each wish and the right click on its row: the commands of an open wish, without opening it
+        self.wish_menu = PopupMenu(searches.window.application, self.wishes_list, self.on_wish_menu)
+        self.wish_menu.add_items(
+            ("#" + _("Search now"), self.on_search_wish_now),
+            ("#" + _("Edit Wish"), self.on_edit_wish),
+            ("", None),
+            ("#" + _("Remove wish"), self.on_remove_wish)
+        )
+        self.wishes_list.sd_select_row_at = self._pick_wish_at
         self.no_match = new_label(_("No results"), css_classes=("sd-t2",))
         self.no_match.set_margin_start(16)
         self.no_match.set_margin_end(16)
@@ -539,6 +551,11 @@ class WishesFlyout:
             add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
             texts.append(status)
             line.append(texts)
+            more_button = Gtk.Button(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
+            add_css_class(more_button, "flat")
+            add_css_class(more_button, "sd-icon-button")
+            more_button.connect("clicked", self.on_wish_more, row["query"])
+            line.append(more_button)
             list_row.set_child(line)
             self.wishes_list.append(list_row)
 
@@ -582,6 +599,51 @@ class WishesFlyout:
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
         self.popover.popdown()
         WishDialog(self.searches.window).present()
+
+    def _pick_wish_at(self, _pos_x, pos_y):
+
+        list_row = self.wishes_list.get_row_at_y(int(pos_y))
+        self.clicked_query = list_row.sd_query if list_row is not None else None
+        return list_row is not None
+
+    def on_wish_more(self, button, query):
+        self.clicked_query = query
+        self.wish_menu.popup_from_button(button)
+
+    def on_wish_menu(self, *_args):
+
+        if self.clicked_query is None:
+            # With the keyboard (the menu key): the wish that has the focus
+            list_row = self.wishes_list.get_focus_child()
+            self.clicked_query = getattr(list_row, "sd_query", None)
+
+        self.menu_query, self.clicked_query = self.clicked_query, None
+
+    def on_search_wish_now(self, *_args):
+
+        # The flyout stays open: the state of the wish, under its name, says it's being searched
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+        if self.menu_query:
+            core.wishes.search_now(self.menu_query)
+
+    def on_edit_wish(self, *_args):
+
+        from pynicotine.gtkgui.sdwishdialog import open_to_edit  # pylint: disable=import-outside-toplevel
+
+        row = next((wish for wish in self._get_wishes()[1] if wish["query"] == self.menu_query), None)
+
+        if row is not None:
+            self.popover.popdown()
+            open_to_edit(self.searches.window, row)
+
+    def on_remove_wish(self, *_args):
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+        # It stays open too, to remove several in a row
+        if self.menu_query:
+            core.wishes.remove(self.menu_query)
 
     def on_wish_activated(self, _list_box, list_row):
         self.popover.popdown()

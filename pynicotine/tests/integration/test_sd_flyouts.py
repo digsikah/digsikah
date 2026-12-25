@@ -77,6 +77,11 @@ class FlyoutsTest(TestCase):
 
         self.assertEqual(self.results["wishes_off_edge"], [0, 0])
 
+    def test_menu_of_each_wish(self):
+        """The ··· of a wish acts on its row, and removing one keeps the flyout open to remove more."""
+
+        self.assertEqual(self.results["wish_menu"], {"of the row": True, "removed": True, "still open": True})
+
     def test_countries_as_wide_as_their_field(self):
 
         field_width, list_width = self.results["country_widths"]

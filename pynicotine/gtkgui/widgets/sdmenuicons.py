@@ -120,6 +120,7 @@ MENU_ICONS = {
 
     # Wishes
     "Search now": "sd-search-symbolic",
+    "Edit Wish": "sd-edit-symbolic",
     "Remove wish": "sd-remove-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
 

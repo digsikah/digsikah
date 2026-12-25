@@ -263,6 +263,27 @@ def main():
             flyout.popover.popdown()
             yield
 
+        # The ··· of a wish: its menu is of that row, and removing it leaves the flyout open with the others
+        flyout.popup()
+        yield
+        list_row = flyout.wishes_list.get_row_at_index(1)
+        query = list_row.sd_query
+        list_row.get_child().get_last_child().emit("clicked")
+        yield
+        results["wish_menu"] = {"of the row": flyout.menu_query == query}
+        flyout.wish_menu.popup_menu.popdown()
+        yield
+        flyout.on_remove_wish()
+
+        for _attempt in range(4):
+            yield
+
+        queries = [row["query"] for row in flyout._get_wishes()[1]]  # pylint: disable=protected-access
+        results["wish_menu"]["removed"] = len(queries) == 2 and query not in queries
+        results["wish_menu"]["still open"] = flyout.popover.get_visible()
+        flyout.popover.popdown()
+        yield
+
         # The list of countries, as wide as its field and readable too, in both modes
         picker = first.sd_country_picker
         picker.get_counts = lambda: {"US": 32, "ES": 13}

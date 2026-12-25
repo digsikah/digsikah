@@ -18,6 +18,8 @@ from pynicotine.sdwishes import KIND_ANY
 from pynicotine.sdwishes import KIND_TRACK
 from pynicotine.sdwishes import QUALITIES
 from pynicotine.sdwishes import QUALITY_ANY
+from pynicotine.sdwishes import get_kind
+from pynicotine.sdwishes import is_unlocked_only
 from pynicotine.sdwishes import record_query
 from pynicotine.utils import human_duration_approx
 
@@ -206,6 +208,15 @@ class WishDialog(Dialog):
 
         if query and getattr(self.window, "search", None) is not None:
             self.window.search.update_wish_button(query)
+
+
+def open_to_edit(window, row):
+    """Edit Wish, from the bar of an open wish or from its row in the flyout of Wishes."""
+
+    WishDialog(window, kind=get_kind(row), artist=row["artist"] or "", title=row["title"] or row["query"],
+               min_quality=row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY,
+               unlocked_only=is_unlocked_only(row), auto_download=bool(row["auto_download"]),
+               edit_query=row["query"]).present()
 
 
 def open_for_text(window, text, search_text=None, records=(), unlocked_only=False):

@@ -334,19 +334,12 @@ class WishBar:
 
     def on_edit(self, *_args):
 
-        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwishdialog import open_to_edit  # pylint: disable=import-outside-toplevel
 
         row = self.get_row()
 
-        if row is None:
-            return
-
-        artist = row["artist"] or ""
-        title = row["title"] or row["query"]
-        WishDialog(self.page.window, kind=get_kind(row), artist=artist, title=title,
-                   min_quality=row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY,
-                   unlocked_only=is_unlocked_only(row), auto_download=bool(row["auto_download"]),
-                   edit_query=row["query"]).present()
+        if row is not None:
+            open_to_edit(self.page.window, row)
 
     def on_search_now(self, *_args):
 
