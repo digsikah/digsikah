@@ -3343,8 +3343,17 @@ class MyShares:
 
         facts = self._get_details_facts(folder_paths, file_paths)
 
+        section = self._details_section()
+
         if facts:
-            self._details_section().append(_label(facts, css_classes=("sd-t2",), wrap=True))
+            section.append(_label(facts, css_classes=("sd-t2",), wrap=True))
+
+        if len(paths) == 1 and (self.locked_only or self.health_view is not None):
+            # The lists of things from everywhere don't say where each one is; a folder has it in the path above
+            where = self._where(paths[0])
+
+            if where:
+                section.append(_label(where, css_classes=("sd-t2",)))
 
         if database is None:
             return
