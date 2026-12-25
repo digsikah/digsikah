@@ -141,10 +141,14 @@ class MicaTest(TestCase):
             self.assertEqual(self.has_mica(), wanted)
 
     def test_shown_again_from_the_tray(self):
+        """As at the start: without it first. Set again right away, the window stayed plain grey."""
 
         self.window.show()
         self.wait()
         self.window.widget.set_visible(False)
+        self.windows.backdrops.clear()
         self.window.widget.present()
-        self.wait(200)
+        self.assertFalse(self.has_mica())
+        self.wait()
+        self.assertEqual([backdrop for backdrop, _is_ready in self.windows.backdrops], [NONE, MICA])
         self.assertTrue(self.has_mica())

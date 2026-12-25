@@ -211,6 +211,12 @@ def main():
             pass
         shares._search_index = None  # pylint: disable=protected-access
 
+        def wait():
+            """Until the list has placed its rows."""
+            loop = GLib.MainLoop()
+            GLib.timeout_add(300, loop.quit)
+            loop.run()
+
         def search(text):
             shares.search_entry.set_text(text)
             shares.on_search_changed()
@@ -228,6 +234,32 @@ def main():
         search("joga")
         shares.leave_search()
         results["found-left"] = [shares.search_entry.get_text(), [row["name"] for row in shares.file_rows]]
+
+        # Each new search starts from the top, wherever the list was
+        core.shares.share_dbs["public_files"] = {
+            os.path.join(music_path, "Björk", f"{number:03} - Jóga.mp3"): ["Jóga.mp3", 0, None, None]
+            for number in range(200)}
+
+        for path in core.shares.share_dbs["public_files"]:
+            with open(path, "wb"):
+                pass
+
+        shares._search_index = None  # pylint: disable=protected-access
+        wait()
+        search("jog")
+        wait()
+        position = shares.file_view.get_vadjustment()
+        shares.file_view.scroll_to(len(shares.file_rows) - 1, None, Gtk.ListScrollFlags.NONE, None)
+        wait()
+        results["found-scrolled"] = [position.get_value() > 0]
+        search("joga")
+        wait()
+        results["found-scrolled"].append(position.get_value())
+        shares.leave_search()
+
+        for path in core.shares.share_dbs["public_files"]:
+            os.remove(path)
+
         core.shares.share_dbs["public_files"] = scanned
         shares._search_index = None  # pylint: disable=protected-access
         shutil.rmtree(os.path.dirname(song_path))

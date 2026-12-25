@@ -176,6 +176,16 @@ def main():
         field.entry.emit("activate")
         yield 800
         results["recent_searched"] = [results["searched"].pop(), get_recent()]
+
+        # Back in the field for another search while the results of the last one arrive
+        page = search.sd_filters_tab
+        field.entry.grab_focus()
+        recent.open()
+        yield 300
+        search._sd_focus_search_idle(page)  # pylint: disable=protected-access
+        page._sd_focus_first_results()  # pylint: disable=protected-access
+        yield 300
+        results["recent_when_results_come"] = [recent.is_open(), recent.focus_controller.contains_focus()]
         recent.on_clear()
         results["recent_after_clear"] = [config.sections["searches"]["history"], recent.open()]
 

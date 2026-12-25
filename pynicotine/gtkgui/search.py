@@ -1198,15 +1198,21 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.set_current_page(page.container)
         self.window.change_main_page(self.window.search_page)
 
-        # Coming from another section, the section puts the cursor in its field first
-        GLib.idle_add(self._sd_focus_search_idle, page)
+        # Coming from another section, the section puts the cursor in its field first. High priority: with results
+        # pouring in, a normal idle comes seconds later, when you may already be typing the next search
+        GLib.idle_add(self._sd_focus_search_idle, page, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def _sd_focus_search_idle(self, page):
 
-        if self.pages.get(page.token) is page and self.get_current_page() is page.container:
+        if (self.pages.get(page.token) is page and self.get_current_page() is page.container
+                and not self.sd_is_recent_list_open()):
             page.on_focus()
 
         return False
+
+    def sd_is_recent_list_open(self):
+        """You've gone back to the field for another search: the cursor stays there."""
+        return self.sd_recent_flyout.is_open()
 
     def remove_search(self, token):
 
@@ -5075,6 +5081,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
                 data.append((username, i_file_path, i_size, i_file_data.attributes, i_selected, None))
 
+        if not data:
+            # Nothing chosen: Enter in the list with its row unselected
+            return
+
         if self.searches.download_dialog is None:
             self.searches.download_dialog = Download(self.window.application)
 
@@ -5499,7 +5509,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_awaits_focus = False
         window = self.window.widget
 
-        if (self.searches.get_current_page() is self.container
+        if (self.searches.get_current_page() is self.container and not self.searches.sd_is_recent_list_open()
                 and window.get_focus() in {None, window.sd_click_away_box}):
             self.tree_view.grab_focus()
 

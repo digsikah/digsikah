@@ -105,5 +105,8 @@ class SuggestionsTest(TestCase):
     def test_enter_searches_the_marked_recent_search(self):
         self.assertEqual(self.results["recent_searched"], ["one two three four", None])
 
+    def test_results_that_arrive_leave_the_cursor_in_the_field(self):
+        self.assertEqual(self.results["recent_when_results_come"], [True, True])
+
     def test_without_history_there_is_no_list(self):
         self.assertEqual(self.results["recent_after_clear"], [[], False])

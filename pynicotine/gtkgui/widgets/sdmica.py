@@ -155,12 +155,12 @@ def _turn_on_when_shown(window):
     """At start, Mica didn't show until its switch was turned off and on again, even when it was set a second time after
     the window was mapped. Most likely Windows does nothing with a value it already has. So the start does what the
     switch does: the window opens without Mica, and it's turned on once the first frame has been painted and the window
-    is active (Windows paints Mica as a plain colour in inactive windows, so nothing is missed)."""
+    is active (Windows paints Mica as a plain colour in inactive windows, so nothing is missed). Back from the tray it's
+    the same: setting it again right away left the window plain grey."""
 
     if window in _ready_windows:
-        # Shown again, from the tray
+        _ready_windows.remove(window)
         apply(window)
-        return
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
 

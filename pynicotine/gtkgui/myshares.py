@@ -720,6 +720,10 @@ class MyShares:
         self._mark_folder()
         self.refresh_files()
 
+        if self.file_rows:
+            # The list stays at the row it had at the top, now further down
+            self.file_view.scroll_to(0, None, Gtk.ListScrollFlags.NONE, None)
+
     def leave_search(self, refresh=True):
         """Back to the folder you were in, with the field empty, as in File Explorer."""
 
