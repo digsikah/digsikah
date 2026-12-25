@@ -491,7 +491,8 @@ class ActivityBell:
             if request is None:
                 return None
 
-            names = [row["name"] or row["path"] for row in database.get_access_request_items(request["id"])]
+            names = [data["title"]] if data.get("title") else [
+                row["name"] or row["path"] for row in database.get_access_request_items(request["id"])]
             return (
                 _("%(user)s asks you for access to %(item)s") % {
                     "user": bold(request["username"]), "item": quoted(", ".join(names))},

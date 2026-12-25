@@ -22,6 +22,9 @@ from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.sdrequestcard import RequestedCard
+from pynicotine.gtkgui.sdrequestcard import RequestedItems
+from pynicotine.gtkgui.sdrequestcard import get_facts
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -278,6 +281,7 @@ class MyShares:
         self.access_lists = {}  # the lists of the pane, by their section
         self.access_button_column = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.request_item_switches = {}
+        self.requested_items = RequestedItems()
         self.reply_view = None
         self.give_button = None
         self.duration_button = None
@@ -607,6 +611,7 @@ class MyShares:
     def _shares_ready(self, successful):
 
         self.update_watch_state(successful)
+        self.requested_items.forget()
 
         if self.window.current_page_id == self.page.id:
             self.refresh()
@@ -3492,11 +3497,17 @@ class MyShares:
 
     def _create_request_row(self, request):
 
-        names = [item["name"] or _real_name(item["path"])
-                 for item in get_database().get_access_request_items(request["id"])]
+        items = get_database().get_access_request_items(request["id"])
+        names = [item["name"] or _real_name(item["path"]) for item in items]
+        description = self._icon_and_label("sd-lock-symbolic", self._describe_things(names), ellipsize=True)
+
+        def on_read(item):
+            # "Pulp — Different Class" says more than the name of the folder
+            description.get_last_child().set_text(self._describe_things([item.full_title] + names[1:]))
+
+        self._read_requested_item(items[0], on_read)
         return self._create_access_row(
-            request["username"], self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
-                                                      ellipsize=True),
+            request["username"], description,
             when=format_time_ago(request["created_at"]),
             uses_digsikah=core.souldigger.uses_souldigger(request["username"]))
 
@@ -3899,6 +3910,10 @@ class MyShares:
         self.request_detail.add_css_class("sd-request-detail")
         card.append(Gtk.ScrolledWindow(child=self.request_detail, vexpand=True,
                                        hscrollbar_policy=Gtk.PolicyType.NEVER))
+        # The answer is always in sight, whatever they ask for
+        self.request_footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
+                                      margin_bottom=16)
+        card.append(self.request_footer)
         self.request_card = card
 
     def refresh_requests(self):
@@ -3926,6 +3941,7 @@ class MyShares:
 
         self.shown_request_id = request_id
         _clear(self.request_detail)
+        _clear(self.request_footer)
         self.request_item_switches = {}
         username = request["username"]
         person = database.get_person(username)
@@ -3946,29 +3962,15 @@ class MyShares:
         self.request_detail.append(stats)
         self.request_detail.append(Gtk.Separator(margin_top=4, margin_bottom=4))
 
-        # What they ask for: one switch per thing when there's more than one
+        # What they ask for: with more than one thing, a switch for each
         items = database.get_access_request_items(request_id)
         self.request_detail.append(_label(_("Asks for access to"), css_classes=("dim-label",)))
 
         for item in items:
-            row = Gtk.Box(spacing=8)
-            row.append(Gtk.Image(icon_name="sd-lock-symbolic"))
-            row.append(_label(item["name"] or _real_name(item["path"]), css_classes=("sd-request-item",)))
-            row.append(_label(self._describe_item(item["path"]), css_classes=("dim-label",)))
-
-            if len(items) > 1:
-                switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
-                self.request_item_switches[item["path"]] = switch
-                row.append(switch)
-
+            row = self._create_requested_row(item, is_only=len(items) == 1)
             self.request_detail.append(row)
 
-        if len(items) == 1:
-            mode = database.get_effective_rule(items[0]["path"])[1]
-            current = {PathMode.LOCKED: _("On request"), PathMode.INVISIBLE: _("Hidden")}.get(
-                mode, _("No lock"))
-            self.request_detail.append(_label(_("Current lock: %(lock)s") % {"lock": current},
-                                              css_classes=("dim-label",)))
+        row.set_margin_bottom(8)
 
         if request["message"]:
             self.request_detail.append(_label(_("Their message"), css_classes=("dim-label",)))
@@ -4038,17 +4040,94 @@ class MyShares:
         deny_button.connect("clicked", self.on_deny, request_id)
 
         # The buttons stay at the bottom of the card, below a line
-        self.request_detail.append(Gtk.Box(vexpand=True))
-        self.request_detail.append(Gtk.Separator(margin_top=8))
-
-        buttons = Gtk.Box(spacing=12, margin_top=4)
+        self.request_footer.append(Gtk.Separator())
+        buttons = Gtk.Box(spacing=12)
         buttons.append(split_button)
         # In the 360 px pane "We remember the last duration" goes to the arrow's tooltip
         duration_button.set_tooltip_text(_("We remember the last duration"))
         buttons.append(Gtk.Box(hexpand=True))
         buttons.append(deny_button)
-        self.request_detail.append(buttons)
+        self.request_footer.append(buttons)
         return True
+
+    def _read_requested_item(self, item, callback):
+
+        path = self._real_path(item["path"])
+        self.requested_items.get(path, self._get_virtual_path(path), item["name"] or _real_name(item["path"]), callback)
+
+    def _create_requested_row(self, item, is_only):
+        """What it is, to be opened with a click, and its facts under it or, with several things, its switch."""
+
+        path = self._real_path(item["path"])
+        card = RequestedCard(item["name"] or _real_name(item["path"]), self.requested_items.covers,
+                             is_short=not is_only)
+        card.set_tooltip_text(path)
+        card.connect("clicked", self.on_open_requested, path)
+        is_shared = self._get_root_path(path) is not None
+
+        if is_only:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            box.append(card)
+            facts = Gtk.Grid(column_spacing=12, row_spacing=8, visible=False)
+            box.append(facts)
+
+            def on_read(requested):
+                card.show_item(path, requested, is_shared)
+                self._fill_requested_facts(facts, path, requested)
+        else:
+            box = Gtk.Box(spacing=12)
+            box.append(card)
+            switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
+            sdkeyboard.set_name(switch, item["name"] or _real_name(item["path"]))
+            self.request_item_switches[item["path"]] = switch
+            box.append(switch)
+
+            def on_read(requested):
+                card.show_item(path, requested, is_shared)
+
+        self._read_requested_item(item, on_read)
+        return box
+
+    def _fill_requested_facts(self, grid, path, requested):
+        """As the properties of a file in this pane: a name on the left and the value beside it."""
+
+        if not requested.exists:
+            return
+
+        grid.set_visible(True)
+        contents, quality = get_facts(requested)
+        rows = [
+            (_("Contents"), contents if requested.is_folder else ""),
+            (_("Quality"), quality),
+            (_("Size"), human_size(requested.size)),
+            (_("Location"), self._where(path))
+        ]
+        mode = get_database().get_effective_rule(path)[1]
+
+        if mode != PathMode.LOCKED:
+            # The lock changed after they asked
+            rows.append((_("Lock"), _("Hidden") if mode == PathMode.INVISIBLE else _("No lock")))
+
+        for index, (name, value) in enumerate(row for row in rows if row[1]):
+            grid.attach(_label(name, css_classes=("sd-t2",), ellipsize=False), 0, index, 1, 1)
+            value_label = _label(value)
+            value_label.set_hexpand(True)
+            grid.attach(value_label, 1, index, 1, 1)
+
+    def on_open_requested(self, _button, path):
+        """In the list beside the request, which stays: a folder shows what's inside, a file is marked in its folder.
+        Nothing gets selected, since what you select takes the place of the request."""
+
+        if os.path.isdir(encode_path(path, prefix=False)):
+            self.open_folder(path)
+            return
+
+        self.open_folder(os.path.dirname(path))
+
+        for index, row in enumerate(self.file_rows):
+            if row["path"] == path:
+                self.file_view.scroll_to(index, None, Gtk.ListScrollFlags.FOCUS, None)
+                break
 
     @classmethod
     def _create_request_stats(cls, username, database, person):
@@ -4106,29 +4185,6 @@ class MyShares:
     @staticmethod
     def _files_text(num):
         return ngettext("%(num)s file", "%(num)s files", num) % {"num": humanize(num)}
-
-    @staticmethod
-    def _describe_item(path):
-        """" · carpeta · 14 fitxers · 612 MB" or " · 18 MB"."""
-
-        encoded_path = encode_path(path, prefix=False)
-
-        try:
-            if not os.path.isdir(encoded_path):
-                return "· " + human_size(os.path.getsize(encoded_path))
-
-            num_files = total_size = 0
-
-            for folder_path, _folders, files in os.walk(encoded_path):
-                for file_name in files:
-                    num_files += 1
-                    total_size += os.path.getsize(os.path.join(folder_path, file_name))
-
-        except OSError:
-            return ""
-
-        return " · ".join(("", _("folder"), ngettext("%(num)s file", "%(num)s files", num_files) % {
-            "num": humanize(num_files)}, human_size(total_size))).strip()
 
     def _update_give_button(self):
         self.give_button.set_label(GIVE_ACCESS_LABELS[self.grant_duration])

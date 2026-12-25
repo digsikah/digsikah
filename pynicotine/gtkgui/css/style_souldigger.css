@@ -1818,7 +1818,11 @@ list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1)
 list.sd-request-list > row:selected { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; color: inherit; }
 label.sd-request-name { font-weight: 600; color: var(--sd-t00); }
 label.sd-request-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-label.sd-request-item { font-size: var(--sd-fs-body); font-weight: 600; }
+/* What they ask for: a card that opens it, as a clickable SettingsCard of WinUI, 8 px around the 48 px cover */
+button.sd-requested-card { padding: 8px 12px 8px 8px; min-height: 0; border: none; border-radius: 4px; background: var(--sd-tile); box-shadow: inset 0 0 0 1px var(--sd-card-stroke); font-weight: normal; }
+button.sd-requested-card:hover { background: var(--sd-tile-hover); }
+button.sd-requested-card:active { background: var(--sd-tile-press); }
+button.sd-requested-card .sd-stats-cover image { -gtk-icon-size: 20px; }
 image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
