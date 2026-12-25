@@ -30,7 +30,7 @@ BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
 TITLE_WIDTH = 280  # the column of the title...
 TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
-TITLE_MIN_WIDTH = 104  # ...and the least, in the smallest one: below that the bar was only its thumb
+TITLE_MIN_WIDTH = 80  # ...and the least, in the smallest one: below that the bar was only its thumb
 POSITION_MIN_WIDTH = 100
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
@@ -215,7 +215,7 @@ class MiniPlayer:
         # time looked like one text
         title_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
                                         margin_start=16, margin_end=16)
-        self.position_label = Gtk.Label(xalign=1, width_chars=5, margin_end=8)
+        self.position_label = Gtk.Label(xalign=1, width_chars=5, margin_end=20)
         self.duration_label = Gtk.Label(xalign=0, width_chars=5)
 
         for label in (self.position_label, self.duration_label):
@@ -223,7 +223,7 @@ class MiniPlayer:
 
         # The number on the right: the whole length, or (clicked) the time left counting down to 0, and back, as in
         # Windows Media Player. The choice is remembered
-        self.duration_button = Gtk.Button(child=self.duration_label, margin_start=4, margin_end=12,
+        self.duration_button = Gtk.Button(child=self.duration_label, margin_start=16, margin_end=12,
                                           valign=Gtk.Align.CENTER)
         add_css_class(self.duration_button, "sd-player-time-button")
         self.duration_button.connect("clicked", self.on_duration_clicked)
