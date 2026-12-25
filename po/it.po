@@ -1183,10 +1183,8 @@ msgid "only you can see it"
 msgstr "lo vedi solo tu"
 
 #: pynicotine/gtkgui/dialogs/ban.py:114
-msgid ""
-"Why did you ban them? For example: “downloads everything and shares nothing”"
-msgstr ""
-"Perché l'hai bannato? Per esempio: «scarica tutto e non condivide niente»"
+msgid "For example: “shares nothing”"
+msgstr "Per esempio: «non condivide niente»"
 
 #: pynicotine/gtkgui/dialogs/ban.py:117
 msgid ""
@@ -3752,10 +3750,6 @@ msgstr "Indietro (Alt+Sinistra)"
 msgid "Up to the folder above (Alt+Up)"
 msgstr "Alla cartella superiore (Alt+Su)"
 
-#: pynicotine/gtkgui/myshares.py:666 pynicotine/gtkgui/myshares.py:1413
-msgid "Select the checkboxes to choose more than one"
-msgstr "Spunta le caselle per sceglierne più di uno"
-
 #: pynicotine/gtkgui/myshares.py:718 pynicotine/gtkgui/myshares.py:1371
 #: pynicotine/gtkgui/sdrequestlib.py:182 pynicotine/gtkgui/sdrequestlib.py:202
 #: pynicotine/gtkgui/wishes.py:380
@@ -3840,10 +3834,6 @@ msgstr "Può scaricarlo"
 #: pynicotine/gtkgui/myshares.py:1387
 msgid "Anyone"
 msgstr "Chiunque"
-
-#: pynicotine/gtkgui/myshares.py:1412
-msgid "View only: nothing can be changed here"
-msgstr "Solo per guardare: qui non si può cambiare niente"
 
 #: pynicotine/gtkgui/myshares.py:1419
 msgid "Banned: they can't see or download anything"
@@ -15595,8 +15585,8 @@ msgstr[0] "Aggiungi Musica (%s file)"
 msgstr[1] "Aggiungi Musica (%s file)"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
-msgstr "Chi ti chiede l'accesso, chi ce l'ha e i tuoi gruppi ora sono accanto alle tue cartelle, nel riquadro a destra: fai clic su uno per aprirlo lì. «Con lucchetto», in alto, mostra tutto ciò che hai bloccato in un solo elenco."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
+msgstr "Chi ti chiede l'accesso, chi ce l'ha e i tuoi gruppi ora sono accanto alle tue cartelle, nel riquadro a destra: fai clic su uno per aprirlo lì. «Con lucchetto», sopra le cartelle, mostra tutto ciò che hai bloccato in un solo elenco. La barra degli indirizzi in alto ti dice dove sei."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -15605,10 +15595,6 @@ msgstr "In Cartelle condivise, il riquadro a destra contiene ciò che ti chiedon
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
 msgstr "Tutti vedono ciò che ha un lucchetto e possono chiedertelo. Decidi tu di chi ti fidi."
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet"
-msgstr "Non c'è ancora nulla con il lucchetto"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nothing with a lock yet."
@@ -18724,14 +18710,6 @@ msgid "Everything you've locked, in one list"
 msgstr "Tutto ciò che ha il lucchetto, in un'unica lista"
 
 #: souldigger
-msgid "Everything with a lock"
-msgstr "Tutto ciò che ha il lucchetto"
-
-#: souldigger
-msgid "Lock something…"
-msgstr "Metti un lucchetto…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "per %s"
@@ -19731,14 +19709,11 @@ msgstr "Album o brano"
 msgid "Only if it's unlocked"
 msgstr "Solo se è senza lucchetto"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr "Se qualcuno ce l’ha con lucchetto non conta: continuiamo a cercare finché qualcuno non ce l’ha senza lucchetto"
-
 msgid "Download it when it shows up"
 msgstr "Scaricalo da solo quando compare"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr "Lo cerchiamo da soli, a turno con gli altri tuoi desideri (ora circa ogni %s). Ti avviseremo quando qualcuno ce l’avrà come chiedi."
+msgid "We search for it about every %s and let you know."
+msgstr "Lo cerchiamo circa ogni %s e ti avvisiamo."
 
 msgid "Save wish"
 msgstr "Salva il desiderio"
@@ -20149,10 +20124,6 @@ msgid "Locks"
 msgstr "Lucchetti"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Non c'è ancora niente con il lucchetto. Scegli una cartella o un file e mettigli il lucchetto nella barra in basso."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
 msgstr "Torna alla cartella"
 
@@ -20202,16 +20173,8 @@ msgid "Based on your collection"
 msgstr "In base alla tua collezione"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "This is where you decide who can download what you've locked."
-msgstr "Qui decidi chi può scaricare quello che hai con il lucchetto."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Lock something"
 msgstr "Metti un lucchetto"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Choose something in Folders and give it a lock."
-msgstr "Scegli qualcosa in Cartelle e mettici un lucchetto."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -20400,12 +20363,6 @@ msgstr "gruppo «%s»"
 #, python-format
 msgid "groups %s"
 msgstr "gruppi %s"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
-msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
-msgstr[0] "In tutto bloccano %(num)s file: il numero accanto al lucchetto nella barra di stato"
-msgstr[1] "In tutto bloccano %(num)s file: il numero accanto al lucchetto nella barra di stato"
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "%(num)s on its way or finished in the last hour"
@@ -22435,3 +22392,57 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Solo con lucchetto (%s utente)"
 msgstr[1] "Solo con lucchetto (%s utenti)"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Downloaded this file from you"
+msgstr "Ha scaricato questo file da te"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Asked you for this file"
+msgstr "Ti ha chiesto questo file"
+
+msgid "Mixed"
+msgstr "Diversi"
+
+msgid "Give access…"
+msgstr "Dai l'accesso…"
+
+msgid "Add a note"
+msgstr "Aggiungi una nota"
+
+msgid "No pending requests"
+msgstr "Nessuna richiesta in sospeso"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Accesso a %(num)s di %(total)s"
+
+msgid "Edit the note"
+msgstr "Modifica la nota"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s brano selezionato"
+msgstr[1] "%(num)s brani selezionati"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "All your folders"
+msgstr "Tutte le tue cartelle"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Folders above"
+msgstr "Cartelle superiori"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "How locks work"
+msgstr "Come funzionano i lucchetti"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Select a folder or a file and choose its lock here."
+msgstr "Scegli una cartella o un file e mettigli il lucchetto qui."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item"
+msgid_plural "%(num)s items"
+msgstr[0] "%(num)s elemento"
+msgstr[1] "%(num)s elementi"

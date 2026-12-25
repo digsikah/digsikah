@@ -350,18 +350,28 @@ def _sd_title_row(title_label):
     return title_row, close_button
 
 
-def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True):
+def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True, icon_name=None):
     """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
     footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
     last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. Three buttons with a
     long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
     creating the Dialog, call sd_content_dialog_finish().
 
+    The body gets the same margins in every dialog: 24 at the sides and 12 under the title (4 are of the title).
+
+    icon_name is only for a dialog that opens on its own and stands for one thing of the program, such as the star of a
+    wish: beside the title, as big as its letters. The rest have none.
+
     A dialog that only shows something, with nothing to decide, has no buttons: a × beside the title closes it
     (content.sd_close_button, its default_button) and there is no footer."""
 
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
     add_css_class(title_label, "sd-dialog-title")
+
+    body.set_margin_top(8)
+    body.set_margin_bottom(0)  # the footer has its own space above
+    body.set_margin_start(24)
+    body.set_margin_end(24)
 
     # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
     scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
@@ -400,7 +410,17 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     footer.append(action_area)
 
-    content.append(title_label)
+    if icon_name:
+        title_label.set_margin_start(0)
+        icon = Gtk.Image(icon_name=icon_name, pixel_size=20, margin_start=24)
+        add_css_class(icon, "sd-accent")
+        title_row = Gtk.Box(spacing=8)
+        title_row.append(icon)
+        title_row.append(title_label)
+        content.append(title_row)
+    else:
+        content.append(title_label)
+
     content.append(scrolled)
     content.append(footer)
     return content
@@ -533,6 +553,8 @@ class MessageDialog(Window):
             action_box.add(action_area)                               # pylint: disable=no-member
 
         if SOULDIGGER_THEME_ENABLED:
+            self.message_label.set_margin_bottom(0)
+            message_area.set_spacing(8)  # 12 under the title, as in the others
             buttons = self._sd_arrange_content_dialog(widget, title_label, action_box, buttons)
 
             if GTK_API_VERSION >= 4 and all(response_type == "cancel" for response_type, _label in buttons):
@@ -541,7 +563,7 @@ class MessageDialog(Window):
                 title_label.set_margin_start(24)
                 title_row, close_button = _sd_title_row(title_label)
                 internal_vbox.prepend(title_row)               # pylint: disable=no-member
-                message_area.set_margin_top(10)
+                message_area.set_margin_top(8)
                 box.set_margin_bottom(24)
                 vbox.remove(action_box)                        # pylint: disable=no-member
                 self.sd_action_area = None
@@ -765,6 +787,8 @@ class OptionDialog(MessageDialog):
 
 class EntryDialog(OptionDialog):
 
+    ENTRY_WIDTH = 360  # form_field
+
     def __init__(self, *args, default="", use_second_entry=False, entry_editable=True, second_entry_editable=True,
                  second_default="", action_button_label=_("_OK"), droplist=None, second_droplist=None,
                  visibility=True, second_visibility=True, max_length=0, second_max_length=0,
@@ -802,7 +826,6 @@ class EntryDialog(OptionDialog):
             entry = combobox.entry
             entry.set_activates_default(True)
             entry.set_max_length(max_length)
-            entry.set_width_chars(45)
             entry.set_visibility(visibility)
 
         if self.entry_combobox is None:
@@ -815,7 +838,7 @@ class EntryDialog(OptionDialog):
 
         if GTK_API_VERSION >= 4 and not visibility:
             entry = child = mnemonic_widget = Gtk.PasswordEntry(
-                activates_default=True, show_peek_icon=True, width_chars=50, visible=True
+                activates_default=True, show_peek_icon=True, visible=True
             )
             text_widget = next(iter(entry))
             text_widget.set_truncate_multiline(True)
@@ -824,7 +847,7 @@ class EntryDialog(OptionDialog):
         elif multiline:
             box = Gtk.Box(visible=True)
             child = Gtk.Frame(child=box, visible=True)
-            scrolled_window = Gtk.ScrolledWindow(hexpand=True, height_request=100, width_request=450, visible=True)
+            scrolled_window = Gtk.ScrolledWindow(hexpand=True, height_request=100, visible=True)
 
             if GTK_API_VERSION >= 4:
                 box.append(scrolled_window)  # pylint: disable=no-member
@@ -839,7 +862,7 @@ class EntryDialog(OptionDialog):
         else:
             entry = child = mnemonic_widget = Gtk.Entry(
                 activates_default=True, visibility=visibility, show_emoji_icon=show_emoji_icon,
-                truncate_multiline=(not visibility), max_length=max_length, width_chars=50, visible=True)
+                truncate_multiline=(not visibility), max_length=max_length, visible=True)
 
             if show_emoji_icon:
                 entry.props.secondary_icon_name = "sd-emoji-symbolic"
@@ -859,7 +882,9 @@ class EntryDialog(OptionDialog):
                             max_length=0, multiline=False, show_emoji_icon=False, droplist=None):
 
         if self.entry_container is None:
-            self.entry_container = Gtk.Box(hexpand=True, orientation=Gtk.Orientation.VERTICAL, spacing=12, visible=True)
+            # As wide as what goes in them, not as the dialog, which can have a longer message or buttons
+            self.entry_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.START,
+                                           width_request=self.ENTRY_WIDTH, visible=True)
 
             if GTK_API_VERSION >= 4:
                 self.container.prepend(self.entry_container)                    # pylint: disable=no-member

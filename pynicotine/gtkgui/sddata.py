@@ -12,6 +12,7 @@ from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -19,7 +20,7 @@ from pynicotine.utils import human_size
 from pynicotine.utils import open_uri
 
 
-def _label(text, css_class=None, wrap=True, **kwargs):
+def _label(text, *css_classes, wrap=True, **kwargs):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap, **kwargs)
 
@@ -27,7 +28,7 @@ def _label(text, css_class=None, wrap=True, **kwargs):
         label.set_max_width_chars(70)
         tie_label_words(label)
 
-    if css_class:
+    for css_class in css_classes:
         add_css_class(label, css_class)
 
     return label
@@ -50,8 +51,7 @@ class DeleteDataDialog(Dialog):
                            _("If you delete them, pending downloads will start from scratch"))
         }
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
-                      margin_start=24, margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(_label(_("Choose what you want to remove from this computer. It can't be undone.")))
 
         for item_id, paths, size, checked in get_data_items():
@@ -60,15 +60,15 @@ class DeleteDataDialog(Dialog):
             details.append(human_size(size) if paths else _("Nothing here") + " · " + human_size(size))
 
             check = Gtk.CheckButton(active=checked and bool(paths), sensitive=bool(paths), valign=Gtk.Align.START)
-            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-            text.append(_label(title, "sd-wizard-field-title"))
-            text.append(_label(" · ".join(details), "dim-label"))
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            text.append(_label(title))
+            text.append(_label(" · ".join(details), "dim-label", "sd-small"))
 
             # Each folder on a line of its own, cut in the middle if it doesn't fit (the whole path in the tooltip):
             # a long path wrapped badly, with a line that ended in "C:"
             for path in paths:
                 text.append(full_text_when_cut(_label(
-                    path, "dim-label", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE, width_chars=20,
+                    path, "dim-label", "sd-small", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE, width_chars=20,
                     max_width_chars=60)))
             row = Gtk.Box(spacing=12)
             row.append(check)
@@ -132,26 +132,25 @@ class ReportErrorDialog(Dialog):
 
         self.extra = extra
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=16,
-                      margin_start=24, margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         box.append(_label(_("What happened?"), "sd-wizard-field-title"))
 
         self.description_view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,
                                              top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
         add_css_class(self.description_view, "sd-report-text")
-        description_scrolled = Gtk.ScrolledWindow(child=self.description_view, min_content_height=64,
+        description_scrolled = Gtk.ScrolledWindow(child=self.description_view, min_content_height=96,
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER)
         add_css_class(description_scrolled, "sd-report-field")
-        box.append(description_scrolled)
+        box.append(form_field(description_scrolled))
         self.description_view.get_buffer().connect("changed", self.update_preview)
 
-        log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=4, margin_bottom=4)
         add_css_class(log_card, "sd-wizard-note")
         log_row = Gtk.Box(spacing=12)
         log_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        log_text.append(_label(_("Add the log"), "sd-wizard-field-title"))
+        log_text.append(_label(_("Add the log")))
         log_text.append(_label(_("The last lines of what the program did. Never chats or messages."),
-                               "dim-label"))
+                               "dim-label", "sd-small"))
         self.log_switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
         self.log_switch.connect("notify::active", self.update_preview)
         log_row.append(log_text)
@@ -168,7 +167,7 @@ class ReportErrorDialog(Dialog):
         log_card.append(_label(_("We've replaced the usernames and rooms we know with [you], [user-1], [room-1]… "
                                  "and removed IP addresses, folder and file names, and your Windows username. Read it "
                                  "before sending: a name we don't know may remain, and you can still edit it on "
-                                 "GitHub."), "dim-label"))
+                                 "GitHub."), "dim-label", "sd-small"))
         box.append(log_card)
 
         box.append(_label(_("Nothing is sent automatically. We copy the report and open GitHub in your browser so "

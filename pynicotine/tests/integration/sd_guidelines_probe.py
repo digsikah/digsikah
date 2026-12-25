@@ -22,6 +22,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
     from pynicotine import sdautostart  # pylint: disable=import-outside-toplevel
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
 
@@ -156,6 +157,17 @@ def main():
             return MessageDialog(application=application, title=_("This folder isn't shared"), message=_(
                 "Choose a folder inside your shared folders: others can only open what you share."))
 
+        def show_entry(**options):
+            # Where a name, a password or a message is asked for
+            from pynicotine.gtkgui.widgets.dialogs import EntryDialog  # pylint: disable=import-outside-toplevel
+            return EntryDialog(application=application, title=_("Rename Folder"),
+                               message=_("Enter new folder name for '%s':") % "Music", callback=print, **options)
+
+        def show_edit_wish():
+            from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+            return WishDialog(window, artist="Someone", title="A very long name of a song (Original Mix)",
+                              edit_query="someone a very long name")
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
@@ -173,6 +185,10 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
+                    ("wish-edit", show_edit_wish),
+                    ("entry", show_entry), ("entry-password", lambda: show_entry(visibility=False)),
+                    ("entry-lines", lambda: show_entry(multiline=True)),
+                    ("entry-list", lambda: show_entry(use_second_entry=True, droplist=["One", "Two"])),
                     ("download", create_download_dialog), ("properties", create_file_properties),
                     ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
                     ("license", lambda: LicenseTextDialog(application)),
@@ -234,6 +250,7 @@ def main():
         # of Settings are created after this
         sdaudio.is_available = sdautostart.is_available = lambda: True
         sdautostart.is_enabled = lambda: False  # the registry of Windows
+        config.sections["souldigger"]["rename_enabled"] = True  # its patterns are only in sight when it is on
         places = get_places(self)
         state = {"place": None}
 

@@ -1170,8 +1170,7 @@ msgid "only you can see it"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/ban.py:114
-msgid ""
-"Why did you ban them? For example: “downloads everything and shares nothing”"
+msgid "For example: “shares nothing”"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/ban.py:117

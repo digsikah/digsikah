@@ -23,11 +23,11 @@ BODY_HEIGHT = 480
 TITLE_PATTERN = re.compile(r" {1,2}\d+\. .{3,70}\.$")
 
 
-def _label(text, css_class=None, **kwargs):
+def _label(text, *css_classes, **kwargs):
 
     label = Gtk.Label(label=text, xalign=0, wrap=True, selectable=True, **kwargs)
 
-    if css_class:
+    for css_class in css_classes:
         add_css_class(label, css_class)
 
     return label
@@ -63,8 +63,7 @@ class LicenseTextDialog(Dialog):
     def __init__(self, application, license_id="GPL-3.0-or-later", title=None):
 
         text = sdlegal.read_license(license_id)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_start=24,
-                      margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         buttons = []
 
         if text is None:
@@ -109,8 +108,7 @@ class ThirdPartyDialog(Dialog):
     def __init__(self, application):
 
         self.application_ref = application
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
-                      margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.append(_label(_("Digsikah carries work made by other people, each under its own free license. "
                             "Thank you to all of them."), "dim-label"))
 
@@ -123,10 +121,10 @@ class ThirdPartyDialog(Dialog):
         card.append(_label(_("Libraries of the Windows version"), "sd-wizard-field-title"))
         card.append(_label(_("GTK, libadwaita, GLib, Pango and PyGObject (LGPL 2.1 or later), Python (PSF), and "
                              "others. The full list, with each version, its license and where to get its source "
-                             "code, is in the “licenses” folder next to Digsikah."), "dim-label"))
+                             "code, is in the “licenses” folder next to Digsikah."), "dim-label", "sd-small"))
 
         if notices_path is not None:
-            open_button = Gtk.Button(label=_("Open the list"), halign=Gtk.Align.START)
+            open_button = Gtk.Button(label=_("Open the list"), halign=Gtk.Align.START, margin_top=4)
             open_button.connect("clicked", lambda *_args: open_file_path(notices_path))
             card.append(open_button)
 
@@ -150,8 +148,9 @@ class ThirdPartyDialog(Dialog):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(card, "sd-wizard-note")
         card.append(_label(name, "sd-wizard-field-title"))
-        card.append(_label(purpose, "dim-label"))
-        card.append(_label(f"{copyright_text} · {sdlegal.LICENSE_NAMES.get(license_id, license_id)}", "dim-label"))
+        card.append(_label(purpose, "dim-label", "sd-small"))
+        card.append(_label(f"{copyright_text} · {sdlegal.LICENSE_NAMES.get(license_id, license_id)}",
+                           "dim-label", "sd-small"))
 
         buttons = Gtk.Box(spacing=8, margin_top=4)
         license_button = Gtk.Button(label=_("Read the license"))

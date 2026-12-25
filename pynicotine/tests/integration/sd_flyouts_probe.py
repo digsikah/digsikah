@@ -286,6 +286,28 @@ def main():
         flyout.popover.popdown()
         yield
 
+        # The bell with nothing new, and once the first notice arrives while it's open
+        bell = window.sd_chrome.bell
+        bell.popover.popup()
+        yield
+        results["bell"] = [[bell.scrolled.get_height(), bell.read_button.get_visible()]]
+        core.activity.add("done", folder="Can - Tago Mago", path="")
+
+        for _attempt in range(4):
+            yield
+
+        results["bell"].append([bell.scrolled.get_height(), bell.read_button.get_visible()])
+
+        for number in range(20):
+            core.activity.add("done", folder=f"Album {number}", path="")
+
+        for _attempt in range(4):
+            yield
+
+        results["bell"].append([bell.scrolled.get_height(), bell.read_button.get_visible()])
+        bell.popover.popdown()
+        yield
+
         # The list of countries, as wide as its field and readable too, in both modes
         picker = first.sd_country_picker
         picker.get_counts = lambda: {"US": 32, "ES": 13}

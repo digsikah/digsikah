@@ -60,7 +60,7 @@ class ColorDialog(Dialog):
         self.callback = callback
         self.provider = Gtk.CssProvider()
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=8, margin_start=24, margin_end=24)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.picker = ColorPicker(color_hex, self.on_color_changed)
         body.append(self.picker.widget)
         self.preview = AccentPreview()

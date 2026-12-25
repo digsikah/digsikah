@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -23,8 +24,8 @@ def get_news():
         (5, [
             (_("Shared folders: one screen"),
              _("Who asks you for access, who has it and your groups are now beside your folders, in the pane on the "
-               "right: click one to open it there. With a lock, at the top, shows everything you've locked in one "
-               "list.")),
+               "right: click one to open it there. With a lock, over your folders, shows everything you've locked in "
+               "one list. The address bar at the top says where you are.")),
             (_("Social: the same, at the top"),
              _("Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
@@ -105,11 +106,7 @@ class WhatsNewDialog(Dialog):
 
         # Windows 11 ContentDialog, like the other dialogs: title and text on the left, with room around them, and the
         # button in the band below, on the right
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_bottom=24,
-                      margin_start=24, margin_end=24)
-        title_label = Gtk.Label(label=_("What's new in Digsikah"), xalign=0, wrap=True)
-        add_css_class(title_label, "sd-dialog-title")
-        box.append(title_label)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
 
         for title, text in items:
             item_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -126,26 +123,13 @@ class WhatsNewDialog(Dialog):
                                           valign=Gtk.Align.CENTER)
         self.show_check.connect("toggled", self.on_show_toggled)
 
-        scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                      max_content_height=520, vexpand=True)
-
         ok_button = Gtk.Button(label=_("Got it"))
         add_css_class(ok_button, "suggested-action")
         ok_button.connect("clicked", lambda *_args: self.close())
 
-        footer = Gtk.Box()
-        add_css_class(footer, "dialog-action-box")
-        add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(homogeneous=True, hexpand=True, halign=Gtk.Align.END)
-        add_css_class(action_area, "dialog-action-area")
-        action_area.append(ok_button)
-        footer.append(self.show_check)
-        footer.append(action_area)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        content.append(scrolled)
-        content.append(footer)
-        content.sd_body_scrolled = scrolled  # never taller than the window, on a short screen (Dialog._sd_fit_body)
+        content = sd_content_dialog_box(
+            _("What's new in Digsikah"), box, (ok_button,), start_buttons=(self.show_check,))
+        content.sd_body_scrolled.set_max_content_height(480)
 
         super().__init__(
             application=application,

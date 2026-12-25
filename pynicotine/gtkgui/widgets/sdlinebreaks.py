@@ -6,6 +6,7 @@
 import re
 
 NO_BREAK_SPACE = "\u00a0"
+ZERO_WIDTH_SPACE = "\u200b"  # a line can break here
 WORD_JOINER = "\u2060"  # after a hyphen, the line doesn't break either
 
 # The word that opens a sentence, with the space after it, and the next one too when both are short ("If you")
@@ -19,6 +20,9 @@ LAST_HYPHEN = re.compile("-(?=[^\\s<>\u2060-]{1,16}$)")
 
 # In a shorter text, such as a title in a narrow tile, tied words could be wider than the label
 MIN_LENGTH = 40
+
+# The name of a folder up to this long goes whole to the next line
+MAX_WHOLE_NAME = 50
 
 
 def tie_words(text, last_letters=0):
@@ -50,6 +54,16 @@ def tie_words(text, last_letters=0):
         text = text[:space] + NO_BREAK_SPACE + ending
 
     return text
+
+
+def tie_path(path):
+    """The lines of a path break after a separator, so the name of a folder stays whole. A name too long for that breaks
+    between words, as a text does."""
+
+    parts = re.split(r"(?<=[\\/])(?=[^\\/])", path)
+    return ZERO_WIDTH_SPACE.join(
+        part.replace(" ", NO_BREAK_SPACE) if len(part) < MAX_WHOLE_NAME else LAST_WORD.sub(NO_BREAK_SPACE, part)
+        for part in parts)
 
 
 def tie_label_words(label, last_letters=0):

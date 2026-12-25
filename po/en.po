@@ -1207,8 +1207,7 @@ msgid "only you can see it"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/ban.py:114
-msgid ""
-"Why did you ban them? For example: “downloads everything and shares nothing”"
+msgid "For example: “shares nothing”"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/ban.py:117
@@ -3842,10 +3841,6 @@ msgstr ""
 msgid "Up to the folder above (Alt+Up)"
 msgstr ""
 
-#: pynicotine/gtkgui/myshares.py:613 pynicotine/gtkgui/myshares.py:1343
-msgid "Select the checkboxes to choose more than one"
-msgstr ""
-
 #: pynicotine/gtkgui/myshares.py:663 pynicotine/gtkgui/myshares.py:1301
 #: pynicotine/gtkgui/sdrequestlib.py:182 pynicotine/gtkgui/sdrequestlib.py:202
 #: pynicotine/gtkgui/wishes.py:365
@@ -3922,10 +3917,6 @@ msgstr "Add download filter"
 
 #: pynicotine/gtkgui/myshares.py:1317
 msgid "Anyone"
-msgstr ""
-
-#: pynicotine/gtkgui/myshares.py:1342
-msgid "View only: nothing can be changed here"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1349
@@ -15351,10 +15342,6 @@ msgid "Locks"
 msgstr "Locks"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
 msgstr "Back to the folder"
 
@@ -15404,16 +15391,8 @@ msgid "Based on your collection"
 msgstr "Based on your collection"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "This is where you decide who can download what you've locked."
-msgstr "This is where you decide who can download what you've locked."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Lock something"
 msgstr "Lock something"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Choose something in Folders and give it a lock."
-msgstr "Choose something in Folders and give it a lock."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -15602,12 +15581,6 @@ msgstr "group “%s”"
 #, python-format
 msgid "groups %s"
 msgstr ""
-
-#: pynicotine/gtkgui/myshares.py
-msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
-msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
-msgstr[0] ""
-msgstr[1] ""
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "%(num)s on its way or finished in the last hour"
@@ -16471,8 +16444,8 @@ msgstr[0] "And %s more song"
 msgstr[1] "And %s more songs"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
-msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
+msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -16481,10 +16454,6 @@ msgstr "In Shared folders, the pane on the right has what others ask you for, ev
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
 msgstr "Everyone sees what has a lock and can ask you for it. You decide who you trust."
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet"
-msgstr "Nothing has a lock yet"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nothing with a lock yet."
@@ -17227,3 +17196,57 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Only locked (%s user)"
 msgstr[1] "Only locked (%s users)"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Downloaded this file from you"
+msgstr "Downloaded this file from you"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Asked you for this file"
+msgstr "Asked you for this file"
+
+msgid "Mixed"
+msgstr "Mixed"
+
+msgid "Give access…"
+msgstr "Give access…"
+
+msgid "Add a note"
+msgstr "Add a note"
+
+msgid "No pending requests"
+msgstr "No pending requests"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Access to %(num)s of %(total)s"
+
+msgid "Edit the note"
+msgstr "Edit the note"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s song selected"
+msgstr[1] "%(num)s songs selected"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "All your folders"
+msgstr "All your folders"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Folders above"
+msgstr "Folders above"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "How locks work"
+msgstr "How locks work"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Select a folder or a file and choose its lock here."
+msgstr "Select a folder or a file and choose its lock here."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item"
+msgid_plural "%(num)s items"
+msgstr[0] "%(num)s item"
+msgstr[1] "%(num)s items"

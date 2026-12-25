@@ -1180,9 +1180,8 @@ msgid "only you can see it"
 msgstr "només ho veus tu"
 
 #: pynicotine/gtkgui/dialogs/ban.py:114
-msgid ""
-"Why did you ban them? For example: “downloads everything and shares nothing”"
-msgstr "Per què l'has vetat? Per exemple: «ho baixa tot i no comparteix res»"
+msgid "For example: “shares nothing”"
+msgstr "Per exemple: «no comparteix res»"
 
 #: pynicotine/gtkgui/dialogs/ban.py:117
 msgid ""
@@ -3745,10 +3744,6 @@ msgstr "Enrere (Alt+Esquerra)"
 msgid "Up to the folder above (Alt+Up)"
 msgstr "A la carpeta de sobre (Alt+Amunt)"
 
-#: pynicotine/gtkgui/myshares.py:666 pynicotine/gtkgui/myshares.py:1413
-msgid "Select the checkboxes to choose more than one"
-msgstr "Marca les caselles per triar-ne més d'un"
-
 #: pynicotine/gtkgui/myshares.py:718 pynicotine/gtkgui/myshares.py:1371
 #: pynicotine/gtkgui/sdrequestlib.py:182 pynicotine/gtkgui/sdrequestlib.py:202
 #: pynicotine/gtkgui/wishes.py:380
@@ -3833,10 +3828,6 @@ msgstr "Ho pot baixar"
 #: pynicotine/gtkgui/myshares.py:1387
 msgid "Anyone"
 msgstr "Algú qualsevol"
-
-#: pynicotine/gtkgui/myshares.py:1412
-msgid "View only: nothing can be changed here"
-msgstr "Només per mirar: aquí no es pot canviar res"
 
 #: pynicotine/gtkgui/myshares.py:1419
 msgid "Banned: they can't see or download anything"
@@ -15574,8 +15565,8 @@ msgstr[0] "Afegeix Música (%s fitxer)"
 msgstr[1] "Afegeix Música (%s fitxers)"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
-msgstr "Qui et demana accés, qui en té i els teus grups ara són al costat de les carpetes, al panell de la dreta: clica'n un per obrir-lo allà mateix. «Amb candau», a dalt, mostra tot el que has tancat en una sola llista."
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The address bar at the top says where you are."
+msgstr "Qui et demana accés, qui en té i els teus grups ara són al costat de les carpetes, al panell de la dreta: clica'n un per obrir-lo allà mateix. «Amb candau», a sobre de les carpetes, mostra tot el que has tancat en una sola llista. La barra d'adreces de dalt et diu on ets."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
@@ -15584,10 +15575,6 @@ msgstr "A Carpetes compartides, el panell de la dreta té el que et demanen els 
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
 msgstr "Tothom veu què té candau i te'l pot demanar. Tu decideixes de qui et fies."
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet"
-msgstr "Encara no hi ha res amb candau"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nothing with a lock yet."
@@ -17895,14 +17882,6 @@ msgid "Everything you've locked, in one list"
 msgstr "Tot el que té candau, en una sola llista"
 
 #: souldigger
-msgid "Everything with a lock"
-msgstr "Tot el que té candau"
-
-#: souldigger
-msgid "Lock something…"
-msgstr "Posa un candau…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "per a %s"
@@ -18924,18 +18903,11 @@ msgstr "Àlbum o cançó"
 msgid "Only if it's unlocked"
 msgstr "Només si és sense candau"
 
-msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
-msgstr ""
-"Si algú el té amb candau, no compta: continuem cercant fins que algú el "
-"tingui sense candau"
-
 msgid "Download it when it shows up"
 msgstr "Baixa'l sol quan aparegui"
 
-msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr ""
-"El cercarem sol, per torns amb els altres desitjos (ara, més o menys cada "
-"%s). T'avisarem quan algú el tingui com demanes."
+msgid "We search for it about every %s and let you know."
+msgstr "El cerquem més o menys cada %s i t'avisem."
 
 msgid "Save wish"
 msgstr "Desa el desig"
@@ -19347,10 +19319,6 @@ msgid "Locks"
 msgstr "Candaus"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
-msgstr "Encara no hi ha res amb candau. Tria una carpeta o un fitxer i posa-hi candau a la barra de sota."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
 msgstr "Torna a la carpeta"
 
@@ -19400,16 +19368,8 @@ msgid "Based on your collection"
 msgstr "Segons la teva col·lecció"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "This is where you decide who can download what you've locked."
-msgstr "Aquí decideixes qui pot baixar el que tens amb candau."
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Lock something"
 msgstr "Posa un candau"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Choose something in Folders and give it a lock."
-msgstr "Tria alguna cosa a Carpetes i posa-hi un candau."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -19603,12 +19563,6 @@ msgstr "grup «%s»"
 #, python-format
 msgid "groups %s"
 msgstr "grups %s"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
-msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
-msgstr[0] "En total tanquen %(num)s fitxer: el número del candau de la barra d'estat"
-msgstr[1] "En total tanquen %(num)s fitxers: el número del candau de la barra d'estat"
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "%(num)s on its way or finished in the last hour"
@@ -21648,3 +21602,57 @@ msgid "Only locked (%s user)"
 msgid_plural "Only locked (%s users)"
 msgstr[0] "Només amb candau (%s usuari)"
 msgstr[1] "Només amb candau (%s usuaris)"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Downloaded this file from you"
+msgstr "T'ha baixat aquest fitxer"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "Asked you for this file"
+msgstr "T'ha demanat aquest fitxer"
+
+msgid "Mixed"
+msgstr "Diversos"
+
+msgid "Give access…"
+msgstr "Dona accés…"
+
+msgid "Add a note"
+msgstr "Afegeix una nota"
+
+msgid "No pending requests"
+msgstr "Cap petició pendent"
+
+msgid "Access to %(num)s of %(total)s"
+msgstr "Té accés a %(num)s de %(total)s"
+
+msgid "Edit the note"
+msgstr "Edita la nota"
+
+msgid "%(num)s song selected"
+msgid_plural "%(num)s songs selected"
+msgstr[0] "%(num)s cançó seleccionada"
+msgstr[1] "%(num)s cançons seleccionades"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "All your folders"
+msgstr "Totes les teves carpetes"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Folders above"
+msgstr "Carpetes de sobre"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "How locks work"
+msgstr "Com funcionen els candaus"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Select a folder or a file and choose its lock here."
+msgstr "Tria una carpeta o un fitxer i posa-li el candau aquí."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item"
+msgid_plural "%(num)s items"
+msgstr[0] "%(num)s element"
+msgstr[1] "%(num)s elements"
