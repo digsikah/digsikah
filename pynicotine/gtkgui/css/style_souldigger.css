@@ -3161,24 +3161,6 @@ window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd
 window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fly); }
 
 /* "★ Wishes N" at the end of the row of searches and its flyout, like Edge's downloads flyout */
-/* As the capsule of the selectors (2 px around 28 px buttons), so the row keeps their height at every scale */
-.sd-wishes-bar { padding: 2px; }
-/* A standard button (fill and border, like New message), 28 px inside the 2 px of the selectors' capsule so the row
-   keeps their height at every scale */
-.sd-wishes-bar > button { min-height: 28px; padding-top: 0; padding-bottom: 0; }
-.sd-wishes-bar > button.sd-view-tab,
-.sd-wishes-bar > button.sd-view-tab:checked {
-    min-height: 28px;
-    padding: 0 12px;
-    border-radius: 4px;
-    font-size: var(--sd-fs-list);  /* 12, like every control of a first row */
-    font-weight: normal;
-    color: var(--sd-t2);
-    background-color: transparent;
-    background-image: none;
-}
-.sd-wishes-bar > button.sd-view-tab:hover,
-.sd-wishes-bar > button.sd-view-tab:checked { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-wishes-bar image { -gtk-icon-size: 16px; }
 /* The same flyout as the bell's (sd-activity-popover): no inner padding, the rows as its items */
 popover.sd-wishes-flyout > contents { padding: 0 0 4px 0; }

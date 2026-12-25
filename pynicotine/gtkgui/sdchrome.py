@@ -161,8 +161,8 @@ class SouldiggerChrome:
         window.notebook.widget.set_margin_start(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_end(NOTEBOOK_MARGIN)
 
-        # The same 20 px above the first row and below the last box, so the four sides match
-        window.notebook.widget.set_margin_top(NOTEBOOK_MARGIN)
+        # The same 20 px below the last box. Above the first row, the 12 px the window leaves under the tabs, as many as
+        # between the row and its box
         window.notebook.widget.set_margin_bottom(NOTEBOOK_MARGIN)
         self._create_offline_banner()
 
@@ -190,7 +190,6 @@ class SouldiggerChrome:
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import GAP  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
 
         # Without an account yet, nothing is connecting
         self.offline_connecting = bool(config.sections["server"]["auto_connect_startup"]) and not config.need_config()
@@ -198,7 +197,7 @@ class SouldiggerChrome:
         self.is_relogged = False  # Your account was opened somewhere else
 
         self.offline_banner = banner = Gtk.Box(spacing=12, visible=False, margin_start=EDGE, margin_end=EDGE,
-                                               margin_top=NOTEBOOK_MARGIN, margin_bottom=GAP)
+                                               margin_bottom=GAP)
         add_css_class(banner, "sd-offline-banner")
         self.offline_icon = Gtk.Image(icon_name="sd-globe-symbolic", valign=Gtk.Align.CENTER)
         self.offline_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
@@ -279,7 +278,6 @@ class SouldiggerChrome:
         from pynicotine.slskmessages import ServerDisconnect  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import ServerReconnect  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
 
         if isinstance(msg, ServerDisconnect):
             # Dropped by itself: it tries again on its own. You disconnected: it waits for you
@@ -345,9 +343,6 @@ class SouldiggerChrome:
 
         # Who's online isn't known while you're not connected: the chats say what the strip says
         self._update_connection_texts()
-
-        # The first row of the section keeps 12 px under the strip, and 20 px under the tabs without it
-        self.window.notebook.widget.set_margin_top(0 if self.offline_banner.get_visible() else NOTEBOOK_MARGIN)
 
     def _update_connection_texts(self):
 
