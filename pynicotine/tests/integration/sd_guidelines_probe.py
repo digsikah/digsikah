@@ -251,6 +251,11 @@ def main():
         sdaudio.is_available = sdautostart.is_available = lambda: True
         sdautostart.is_enabled = lambda: False  # the registry of Windows
         config.sections["souldigger"]["rename_enabled"] = True  # its patterns are only in sight when it is on
+        # Nor the options with a card of their own, which is only there while they apply
+        config.sections["words"]["censorwords"] = True
+        config.sections["souldigger"]["player_enabled"] = True
+        config.sections["souldigger"]["slowdown_fullscreen"] = True
+        config.sections["souldigger"]["slowdown_battery"] = True
         places = get_places(self)
         state = {"place": None}
 

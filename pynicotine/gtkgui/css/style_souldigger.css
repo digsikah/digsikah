@@ -2103,6 +2103,10 @@ spinbutton.sd-settings-control { min-width: 120px; }
    narrower than its list (ComboBoxPopupThemeMinWidth) */
 dropdown.sd-settings-control { min-width: 80px; }
 button.sd-settings-control { min-width: 96px; }
+/* What a control says is as big as the title beside it (ControlContentThemeFontSize, 14), not smaller; its list too */
+.sd-settings-control, .sd-settings-control popover { font-size: var(--sd-fs-body); }
+/* With the control right after it, the title is only the lead-in: what you read is the value */
+label.sd-settings-row-title.sd-lead-in { color: var(--sd-t2); }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
 /* What you opened from the search of Settings or Help lights up for a moment, so you see where it is */
@@ -2662,9 +2666,21 @@ popover.sd-palette-popover > contents { padding: 8px; }
 
 /* The 24-hour bar of a schedule (PowerToys LightSwitch's Timeline) */
 .sd-timeline-bar { min-height: 8px; border-radius: 4px; background-color: var(--sd-l2); }
-.sd-timeline-slot { min-width: 1px; }
-.sd-timeline-slot.sd-on { background-color: var(--sd-accent); }
-.sd-timeline-slot.sd-now { box-shadow: inset 2px 0 var(--sd-t0); }
+.sd-timeline-lit { background-color: var(--sd-accent); }
+.sd-timeline-now { background-color: var(--sd-t0); }
+
+/* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
+menubutton.sd-field-button.sd-time-picker > button { min-width: 60px; padding: 0 14px 0 12px; }  /* as wide as its flyout */
+menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
+menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
+popover.sd-time-flyout > contents { padding: 4px; }
+list.sd-time-list { background-color: transparent; }
+list.sd-time-list > row { min-width: 32px; min-height: 32px; padding: 0; margin: 0; border-radius: 4px; }
+list.sd-time-list > row:hover { background-color: var(--sd-hover); }
+list.sd-time-list > row:selected {
+    color: var(--sd-t0);
+    background: linear-gradient(var(--sd-accent), var(--sd-accent)) left center / 3px 16px no-repeat var(--sd-sel);
+}
 
 /* Quick access from the tray (PowerToys' Quick Access), a flyout above the taskbar */
 window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }
@@ -2805,11 +2821,15 @@ box.sd-me-picture { border-radius: 9999px; background-color: var(--sd-l1); }
 button.sd-me-header .sd-me-dot { margin: 0 -1px -1px 0; }
 button.sd-me-item image { -gtk-icon-size: 16px; }
 button.sd-me-item .sd-me-status-dot { min-width: 10px; min-height: 10px; border-radius: 5px; margin: 0 3px; }
-button.sd-me-back { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
+popover.sd-me-popover.sd-status-popover > contents { min-width: 0; }  /* Two short rows: as wide as its text */
 box.sd-me-menu > separator { margin: 4px 0; }
 /* As tall as any other menu item, in the avatar's menu and in the status bar's */
 button.sd-me-item { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: var(--sd-fs-list); font-weight: normal; }
+/* The tray's is as wide as its text and a little lower: it opens over the taskbar, on top of what you're doing */
+box.sd-tray-menu > button.sd-me-item { min-height: 28px; padding: 0 12px 0 8px; }
+/* The logo has no empty edge, as the other icons do: at 16 px it looked larger than them */
+box.sd-tray-menu > button.sd-tray-show image { -gtk-icon-size: 14px; margin: 0 1px; }
 button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-small); }
 
 /* The toolbar of the results (quick filters, "214 results", Save as Wish) inside the results box, at its top, with a
@@ -3606,6 +3626,8 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
     background-color: transparent;
     background-image: radial-gradient(ellipse 40% 40% at 74% 26%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
 }
+/* "Away" in the menus, switched off */
+.sd-dot.sd-absent.sd-off { --sd-away: var(--sd-t2); }
 .sd-dot.sd-offline, .sd-status-dot.sd-status-offline, .sd-me-dot.sd-offline, .sd-person-avatar-dot.sd-offline {
     background-color: transparent;
     background-image: radial-gradient(ellipse 33% 33% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);

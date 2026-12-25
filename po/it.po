@@ -8212,16 +8212,12 @@ msgid "Experimental features"
 msgstr "Funzionalità sperimentali"
 
 #: pynicotine/gtkgui/sdsettings.py:580
-msgid "If you close it while someone is downloading from you"
-msgstr "Se chiudi mentre qualcuno sta scaricando da te"
+msgid "Ask before quitting if someone is downloading from you"
+msgstr "Chiedi prima di uscire se qualcuno sta scaricando da te"
 
 #: pynicotine/gtkgui/sdsettings.py:582
 msgid "Ask me"
 msgstr "Chiedimelo"
-
-#: pynicotine/gtkgui/sdsettings.py:582
-msgid "Close anyway"
-msgstr "Chiudi comunque"
 
 #: pynicotine/gtkgui/sdsettings.py:583
 msgid "Tell me about beta versions too"
@@ -8671,11 +8667,16 @@ msgstr "Ogni giorno, in queste ore, gli upload vengono frenati fino al limite ch
 
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
-msgstr "Da"
+msgstr "Dalle"
 
 #: pynicotine/gtkgui/sdsettings.py:754
-msgid "To"
-msgstr "Fino a"
+msgid "to"
+msgstr "alle"
+
+#: pynicotine/gtkgui/sdsettings.py:341
+#, python-format
+msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
+msgstr "Ogni giorno dalle %(start)s alle %(end)s, al massimo a %(speed)s"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -16915,9 +16916,6 @@ msgstr "Cerca tra tutti"
 #~ msgid "First Port"
 #~ msgstr "Prima porta"
 
-#~ msgid "to"
-#~ msgstr "a"
-
 #~ msgid "Last Port"
 #~ msgstr "Ultima porta"
 
@@ -22444,8 +22442,8 @@ msgid "To download a song or an album, double-click it."
 msgstr "Per scaricare un brano o un album, fai doppio clic."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When it doesn't stay in the tray. So their download isn't cut off halfway"
-msgstr "Quando non resta nell'area di notifica. Per non interrompere a metà il loro download"
+msgid "When you quit from the tray or, if it doesn't stay there, when you close the window"
+msgstr "Quando esci dall'area di notifica o, se non resta lì, quando chiudi la finestra"
 
 #: pynicotine/gtkgui/search.py
 msgid "in Downloads"

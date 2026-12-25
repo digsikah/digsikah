@@ -26,7 +26,7 @@ CONTROLS = {
     ".sd-selector-bar > button.sd-view-tab, .sd-selector-bar > button.sd-view-tab:hover",
     ".sd-users-tabs button.sd-view-tab", ".sd-tab-sep", ".sd-tabsep", ".sd-toolbar-actions separator.sd-bar-sep",
     "separator.sd-tabrow-separator", ".sd-chat-arrow-count", ".sd-composer-field button.sd-composer-button",
-    "dropdown > button",
+    "dropdown > button", "menubutton.sd-field-button.sd-time-picker > button",
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
     "button.sd-users-me",

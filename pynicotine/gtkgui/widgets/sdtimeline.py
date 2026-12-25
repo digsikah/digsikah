@@ -1,21 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A bar of the 24 hours of the day that shows when a schedule applies, like the Timeline of PowerToys' LightSwitch:
-the hours in the accent colour, a mark for now, and 0:00, 6:00, 12:00 and 18:00 under it.
-
-Made of 96 slots of 15 minutes that share the width equally, so it needs no drawing and takes the colours of the
-theme. A slot is lit when most of it is inside the schedule."""
+"""A bar of the 24 hours of the day that shows when a schedule applies, as the Timeline of PowerToys' LightSwitch:
+the hours in the accent colour, a mark for now, and the hours under it, each one centred under its point."""
 
 import time
 
+from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 
-SLOT_MINUTES = 15
-NUM_SLOTS = 24 * 60 // SLOT_MINUTES
+DAY_MINUTES = 24 * 60
+NOW_WIDTH = 2
 
 
 def parse_time(value):
@@ -29,16 +27,74 @@ def parse_time(value):
         return None
 
 
-def is_minute_inside(minute, start, end):
-    """The same rule as the schedule itself (sdslowdown): it can cross midnight; start == end is never."""
+def get_lit_ranges(start, end):
+    """The parts of the day inside the schedule, in minutes. The same rule as the schedule itself (sdslowdown): it can
+    cross midnight, and start == end is never."""
 
     if start is None or end is None or start == end:
-        return False
+        return []
 
     if start < end:
-        return start <= minute < end
+        return [(start, end)]
 
-    return minute >= start or minute < end
+    return [(minutes_from, minutes_to) for minutes_from, minutes_to in ((0, end), (start, DAY_MINUTES))
+            if minutes_from < minutes_to]
+
+
+def get_position(minute, width):
+    """How far along a bar of this width a minute of the day is."""
+    return round(minute * width / DAY_MINUTES)
+
+
+class DayLine(Gtk.Widget):
+    """Puts its children where they fall on a day. GTK's boxes can't: they give the pixels left over by the division to
+    the first children, which moved everything up to 20 minutes to the right."""
+
+    __gtype_name__ = "DigsikahDayLine"
+
+    def __init__(self, **properties):
+        super().__init__(hexpand=True, **properties)
+        self.children = []  # (widget, start, end) in minutes; with end None, it's centred on start
+
+    def add(self, widget, start, end=None):
+        widget.set_parent(self)
+        self.children.append((widget, start, end))
+
+    def clear(self):
+
+        for widget, _start, _end in self.children:
+            widget.unparent()
+
+        self.children = []
+
+    def do_measure(self, orientation, _for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return 0, 0, -1, -1
+
+        height = max((widget.measure(orientation, -1)[1] for widget, _start, _end in self.children), default=0)
+        return height, height, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        for widget, start, end in self.children:
+            minimum, natural, _min_baseline, _nat_baseline = widget.measure(Gtk.Orientation.HORIZONTAL, -1)
+
+            if end is None:
+                # Whole at both ends of the day
+                child_width = natural
+                left = max(min(get_position(start, width) - child_width // 2, width - child_width), 0)
+            else:
+                left = get_position(start, width)
+                child_width = max(get_position(end, width) - left, minimum)
+
+            position = Graphene.Point()
+            position.x = left
+            position.y = 0
+            widget.allocate(child_width, height, -1, Gsk.Transform().translate(position))
+
+    def do_dispose(self):
+        self.clear()
 
 
 class ScheduleTimeline:
@@ -48,35 +104,19 @@ class ScheduleTimeline:
 
         self.get_times = get_times
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=16, margin_end=16,
-                              margin_top=4, margin_bottom=12)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(self.widget, "sd-timeline")
 
-        self.track = Gtk.Box(homogeneous=True, hexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        self.track = DayLine(overflow=Gtk.Overflow.HIDDEN, accessible_role=Gtk.AccessibleRole.IMG)
         add_css_class(self.track, "sd-timeline-bar")
-        self.slots = []
 
-        for _index in range(NUM_SLOTS):
-            slot = Gtk.Box()
-            add_css_class(slot, "sd-timeline-slot")
-            self.track.append(slot)
-            self.slots.append(slot)
+        hours = DayLine(accessible_role=Gtk.AccessibleRole.PRESENTATION)
 
-        # The hours under the bar: 0:00, 6:00, 12:00 and 18:00 where they fall, and 24:00 at the end
-        hours = Gtk.Overlay()
-        quarters = Gtk.Box(homogeneous=True, hexpand=True)
-
-        for hour in (0, 6, 12, 18):
-            label = Gtk.Label(label=f"{hour}:00", xalign=0)
+        for hour in (0, 6, 12, 18, 24):
+            label = Gtk.Label(label=f"{hour}:00")
             add_css_class(label, "sd-t2")
             add_css_class(label, "sd-small")
-            quarters.append(label)
-
-        hours.set_child(quarters)
-        end_label = Gtk.Label(label="24:00", halign=Gtk.Align.END)
-        add_css_class(end_label, "sd-t2")
-        add_css_class(end_label, "sd-small")
-        hours.add_overlay(end_label)
+            hours.add(label, hour * 60)
 
         self.widget.append(self.track)
         self.widget.append(hours)
@@ -88,22 +128,17 @@ class ScheduleTimeline:
         start = parse_time(start_text)
         end = parse_time(end_text)
 
+        self.track.clear()
+
+        for minutes_from, minutes_to in get_lit_ranges(start, end):
+            lit = Gtk.Box()
+            add_css_class(lit, "sd-timeline-lit")
+            self.track.add(lit, minutes_from, minutes_to)
+
         local_time = time.localtime()
-        now_slot = (local_time.tm_hour * 60 + local_time.tm_min) // SLOT_MINUTES
-
-        for index, slot in enumerate(self.slots):
-            # The middle of the slot decides
-            middle = index * SLOT_MINUTES + SLOT_MINUTES // 2
-
-            if is_minute_inside(middle, start, end):
-                add_css_class(slot, "sd-on")
-            else:
-                remove_css_class(slot, "sd-on")
-
-            if index == now_slot:
-                add_css_class(slot, "sd-now")
-            else:
-                remove_css_class(slot, "sd-now")
+        now = Gtk.Box(width_request=NOW_WIDTH)
+        add_css_class(now, "sd-timeline-now")
+        self.track.add(now, local_time.tm_hour * 60 + local_time.tm_min)
 
         if start is None or end is None or start == end:
             text = _("The schedule is empty: the start and end are the same")

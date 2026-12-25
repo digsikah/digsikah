@@ -80,7 +80,6 @@ class BaseImplementation:
 
         self._create_item()
 
-        self._create_item(_("Settings"), self.application.on_preferences)
         self._create_item(_("Quit Digsikah"), self.application.on_quit_request)
 
     def _update_window_visibility(self):
@@ -987,10 +986,13 @@ class Win32Implementation(BaseImplementation):
 
         from ctypes import byref, windll, wintypes
 
-        self._populate_menu()
-
         pos = wintypes.POINT()
         windll.user32.GetCursorPos(byref(pos))
+
+        if self.application.show_tray_menu((pos.x, pos.y)):
+            return
+
+        self._populate_menu()
 
         # PRB: Menus for Notification Icons Do Not Work Correctly
         # https://web.archive.org/web/20121015064650/http://support.microsoft.com/kb/135788

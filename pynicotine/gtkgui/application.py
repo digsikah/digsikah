@@ -82,6 +82,8 @@ class Application:
         self.file_properties = None
         self.sd_settings = None
         self.sd_quick_access = None
+        self.sd_tray_menu = None
+        self.sd_quit_from_tray = False
         self.sd_tour = None
         self.sd_help = None
         self.tray_icon = None
@@ -457,10 +459,19 @@ class Application:
             if should_finish_uploads:
                 core.uploads.request_shutdown()
             else:
+                self.sd_quit_from_tray = False
                 core.quit()
 
         elif response_id == "run_background":
             self.window.hide()
+
+    def on_confirm_quit_closed(self, *_args):
+        """Asked from the tray, and you don't quit yet: the window goes back to it. Once the dialog has closed, as
+        hiding the window closes its dialogs."""
+
+        if self.sd_quit_from_tray:
+            self.sd_quit_from_tray = False
+            GLib.idle_add(self.window.hide)
 
     def can_stay_in_tray(self):
         """Without its icon there would be no way back to the window."""
@@ -471,10 +482,19 @@ class Application:
 
         has_active_uploads = core.uploads.has_active_uploads()
 
-        if not self.window.is_visible():
-            # Never show confirmation dialog when main window is hidden
-            core.quit()
+        if self.sd_quit_from_tray:
+            # "Quit" again in the tray, with the question still open
+            self.activate()
             return
+
+        if not self.window.is_visible():
+            if not has_active_uploads:
+                core.quit()
+                return
+
+            # Somebody would lose their download: the question needs the window under it
+            self.sd_quit_from_tray = True
+            self.activate()
 
         from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 
@@ -495,14 +515,16 @@ class Application:
         if self.can_stay_in_tray():
             buttons.append(("run_background", _("_Stay in the tray")))
 
-        OptionDialog(
+        dialog = OptionDialog(
             application=self,
             title=_("Quit Digsikah"),
             message=message,
             buttons=buttons,
             option_label=option_label,
             callback=self.on_confirm_quit_response
-        ).present()
+        )
+        dialog.widget.connect("close-request", self.on_confirm_quit_closed)
+        dialog.present()
 
     def on_shares_unavailable_response(self, _dialog, response_id, _data):
         core.shares.rescan_shares(force=(response_id == "force_rescan"))
@@ -572,6 +594,10 @@ class Application:
 
     def on_preferences(self, *_args, page_id=None):
         """Settings in 12 sections. Nicotine+'s preferences window is gone."""
+
+        if not self.window.is_visible():
+            # Settings is a page of the window: with the window in the tray, it opened where nobody could see it
+            self.activate()
 
         if page_id == "ignored-users":
             # Bans are in Social › ··· › Banned users
@@ -923,6 +949,21 @@ class Application:
 
         self.sd_quick_access.toggle()
 
+    def show_tray_menu(self, point):
+        """A right click on the tray icon, on Windows. False with the classic look, that keeps the menu of Windows."""
+
+        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
+
+        if not SOULDIGGER_THEME_ENABLED or getattr(self.window, "sd_chrome", None) is None:
+            return False
+
+        if self.sd_tray_menu is None:
+            from pynicotine.gtkgui.sdtraymenu import TrayMenu  # pylint: disable=import-outside-toplevel
+            self.sd_tray_menu = TrayMenu(self)
+
+        self.sd_tray_menu.show(point)
+        return True
+
     def on_window_hide_unhide(self, *_args):
 
         if self.window.is_visible():
@@ -1174,7 +1215,8 @@ class Application:
 
     def on_quit_request(self, *_args):
 
-        if not core.uploads.has_active_uploads():
+        if not core.uploads.has_active_uploads() or not config.sections["ui"]["exitdialog"]:
+            # Nobody is halfway through a download, or you turned the question off in Settings
             core.quit()
             return
 
@@ -1206,6 +1248,9 @@ class Application:
 
         if self.sd_quick_access is not None:
             self.sd_quick_access.destroy()
+
+        if self.sd_tray_menu is not None:
+            self.sd_tray_menu.destroy()
 
         if self.sd_help is not None:
             self.sd_help.destroy()
