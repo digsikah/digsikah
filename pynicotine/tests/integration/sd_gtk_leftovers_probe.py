@@ -133,11 +133,13 @@ def find_leftovers(widget):
 
 def add_probe_style():
     """The colour of the icons of GTK, and the windows without the edge that GTK only draws where there's no
-    compositor, as in the tests. Windows draws it."""
+    compositor, as in the tests. Windows draws it. Without animations, so no colour is caught on its way to another in
+    a busy computer."""
 
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
+    Gtk.Settings.get_default().props.gtk_enable_animations = False
     provider = Gtk.CssProvider()
     provider.load_from_string(
         "* { -gtk-icon-palette: error #00ffff; } "
@@ -225,7 +227,7 @@ def check_controls(output_path):
                     widget.set_state_flags(missing, False)
                     changed.append((widget, missing))
 
-            yield 500  # The colours of GTK take up to 300 ms to change
+            yield 500
             results[state] = find_leftovers(gallery)
 
             for widget, missing in changed:

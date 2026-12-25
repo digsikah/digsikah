@@ -949,6 +949,7 @@ button.emoji-section:checked {
     background-repeat: no-repeat;
 }
 popover.emoji-picker scrolledwindow.view { background-color: transparent; }
+popover.emoji-picker scrolledwindow.view > viewport > box { padding: 0 8px; }
 popover.emoji-picker emoji { border-radius: 4px; }
 popover.emoji-picker emoji:hover, popover.emoji-picker emoji:focus { background: var(--sd-hover); }
 emoji-completion-row { border-radius: 4px; }
@@ -3452,6 +3453,8 @@ box.sd-person-facts label { font-feature-settings: "tnum"; }
 box.sd-person-facts box.vertical { padding: 0 16px; }
 box.sd-person-facts.sd-narrow { padding: 12px 8px; }
 box.sd-person-facts.sd-narrow box.vertical { padding: 0 8px; }
+/* The menu and the emojis of the note are inside its columns, but are not columns */
+box.sd-person-facts.sd-person-facts popover box.vertical { padding: 0; }
 box.sd-person-facts.sd-narrow.vertical { border-spacing: 12px; }
 box.sd-person-fact { min-height: 28px; }  /* the line of a 20 px number, the stars and the note */
 box.sd-person-group-header { min-height: 24px; }  /* as tall without its link */
