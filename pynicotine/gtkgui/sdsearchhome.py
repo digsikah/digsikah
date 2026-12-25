@@ -7,7 +7,6 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.config import config
-from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
