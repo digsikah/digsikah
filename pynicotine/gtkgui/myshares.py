@@ -3830,7 +3830,7 @@ class MyShares:
             if path == normalized_root:
                 return root_path
 
-            if not database.is_inside(path, root_path):
+            if not database.is_inside(path, normalized_root):
                 continue
 
             real_path = root_path

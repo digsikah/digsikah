@@ -104,6 +104,7 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["request"], [["request", "request"], "Hello"])
         self.assertEqual(self.results["requested"], [["request", "request"], "Hello", True])
+        self.assertTrue(self.results["real-path"])
         self.assertEqual(self.results["answered"], [None, "details"])
 
     def test_hidden_pane_says_how_many_requests(self):
