@@ -668,6 +668,10 @@ class UsersView:
 
     def on_user_status(self, msg):
 
+        if msg.status == UserStatus.OFFLINE:
+            # The server sends 0 files for someone offline, which isn't an answer. It's asked again when they connect
+            self.stats_received.discard(msg.username)
+
         if msg.username in self.banned_page.rows or msg.username == self.selected_username:
             self.queue_refresh()
 
@@ -679,7 +683,8 @@ class UsersView:
 
     def on_user_stats(self, msg):
 
-        self.stats_received.add(msg.username)
+        if core.users.statuses.get(msg.username) != UserStatus.OFFLINE:
+            self.stats_received.add(msg.username)
 
         if msg.username in self.banned_page.rows or msg.username == self.selected_username:
             self.queue_refresh()

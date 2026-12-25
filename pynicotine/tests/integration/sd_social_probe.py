@@ -114,6 +114,19 @@ def main():
             choose("users")
             core.privatechat.show_user("someone")
 
+        def go_offline():
+            """The server says they're offline, with 0 files, while you're in the note without having typed"""
+            window.sd_users.person_profile._note_entry.grab_focus()
+            events.emit("user-stats", slskmessages.GetUserStats(
+                username="someone", stats=slskmessages.UserStats(username="someone")))
+            events.emit("user-status", slskmessages.GetUserStatus(username="someone", status=0))
+            window.sd_users.person_profile.refresh()
+
+        def get_offline_profile():
+            """Whether it was built again as offline, and whether those 0 files count as an answer"""
+            return ["someone" in window.sd_users.person_profile._asked_offline,
+                    "someone" in window.sd_users.stats_received]
+
         def reply():
             entry = window.privatechat.message_entry
             entry.reply_to("someone", "Do you have it?")
@@ -146,6 +159,7 @@ def main():
             "show-someone": lambda: None,
             "list-rooms": lambda: None,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
+            "offline-in-the-note": get_offline_profile,
             "reply": lambda: sidebar._get_last_message(window.privatechat.pages["someone"])[1],
             "find-without-accents": lambda: (sidebar._search_messages(), [name for name, _value in sidebar._found])[1],
             "return-part-of-a-name": lambda: [sorted(core.chatrooms.joined_rooms),
@@ -186,6 +200,7 @@ def main():
                                                        choose("discover"))),
             ("show-someone", show_someone),
             ("log-in", log_in),
+            ("offline-in-the-note", go_offline),
             ("reply", reply),
             ("find-without-accents", lambda: search("MUSICA")),
             ("list-rooms", list_rooms),

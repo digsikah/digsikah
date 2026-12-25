@@ -156,6 +156,8 @@ class PersonProfileView:
         self._asked_offline = set()  # asked while they were offline, to ask again when they connect
         self._answer_timer = None
         self._built_username = None
+        self._note_entry = None
+        self._waits_for_note = False  # something changed while you were typing the note
 
         # The folders go under the profile, in the same card: the profile takes the height it needs (a long text scrolls
         # past MAX_HEIGHT) and the folders the rest
@@ -210,13 +212,15 @@ class PersonProfileView:
         if not username:
             return
 
-        root = self.widget.get_root()
-        focus = root.get_focus() if root is not None else None
+        note_position = None
 
-        if (isinstance(focus, Gtk.Text) and focus.is_ancestor(self.page_box)
-                and self._built_username == username):
-            # Typing the note: a new status or their numbers wait, or what you wrote would be lost
-            return
+        if self._built_username == username and self._is_in_note():
+            if self._note_entry.get_text() != self._note_entry.sd_saved_text:
+                # Typing the note: a new status or their numbers wait until you leave it, not to lose what you wrote
+                self._waits_for_note = True
+                return
+
+            note_position = self._note_entry.get_position()
 
         if username not in self.users_view.descriptions and core.users.login_status != UserStatus.OFFLINE:
             if self._is_known_offline(username):
@@ -228,6 +232,7 @@ class PersonProfileView:
                 return
 
         self._built_username = username
+        self._waits_for_note = False
         clear_box(self.page_box)
         database = get_database()
         person = database.get_person(username) if database is not None else None
@@ -239,6 +244,17 @@ class PersonProfileView:
         city = (blocks.get("city") or [""])[0]
 
         self._build_beside(username, description, blocks, city, person, database)
+
+        if note_position is not None:
+            # You were in the note without having typed anything yet
+            self._note_entry.grab_focus_without_selecting()
+            self._note_entry.set_position(note_position)
+
+    def _is_in_note(self):
+
+        root = self.widget.get_root()
+        focus = root.get_focus() if root is not None else None
+        return self._note_entry is not None and focus is not None and focus.is_ancestor(self._note_entry)
 
     # Who they are #
 
@@ -731,6 +747,8 @@ class PersonProfileView:
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
                                placeholder_text=_("Your note (private)"), sensitive=database is not None,
                                hexpand=False, width_chars=1, max_width_chars=1)
+        note_entry.sd_saved_text = note_entry.get_text()
+        self._note_entry = note_entry
         add_css_class(note_entry, "sd-note-entry")
 
         # The field hugs its text, the placeholder or the note, 8 px each side (up to 320)
@@ -753,9 +771,17 @@ class PersonProfileView:
         note_entry.connect("map", lambda *_args: (frames.__setitem__(0, 0), note_entry.add_tick_callback(on_tick)))
         fit_note_width()
 
-        note_entry.connect("activate", users_view.on_note_changed, username)
+        def save_note(*_args):
+
+            users_view.on_note_changed(note_entry, username)
+            note_entry.sd_saved_text = note_entry.get_text()
+
+            if self._waits_for_note:
+                users_view.queue_refresh()
+
+        note_entry.connect("activate", save_note)
         focus_controller = Gtk.EventControllerFocus()
-        focus_controller.connect("leave", lambda *_args: users_view.on_note_changed(note_entry, username))
+        focus_controller.connect("leave", save_note)
         note_entry.add_controller(focus_controller)
         line.append(note_entry)
 

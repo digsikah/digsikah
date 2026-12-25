@@ -55,7 +55,7 @@ def get_person_line(users_view, username, num_news=0):
 
     status = users_view._get_status(username)  # pylint: disable=protected-access
 
-    if status == UserStatus.OFFLINE and username in users_view.stats_received:
+    if core.users.statuses.get(username) == UserStatus.OFFLINE:
         return _("Offline")
 
     num_files = (users_view._get_num_files(username)  # pylint: disable=protected-access

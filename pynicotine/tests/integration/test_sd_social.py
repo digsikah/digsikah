@@ -49,6 +49,8 @@ WIDE = {
     "discover-in-a-narrower-window": [False, True],
     # Their profile, asked for as soon as you connect
     "log-in": True,
+    # It says they're offline even while you are in the note, and the server's 0 files aren't an answer
+    "offline-in-the-note": [True, False],
     # The answer in the list, without the quote
     "reply": "You: yes, música",
     "find-without-accents": ["someone"],
