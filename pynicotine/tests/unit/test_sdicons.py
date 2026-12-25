@@ -32,8 +32,8 @@ class IconsTest(TestCase):
 
     def test_lines_are_equally_thick(self):
         """Fluent draws its regular icons with a line of 1 px at 16 and 20, and of 1.5 at 24. At our 16 px, those of
-        20 come out thinner than the ones beside them, so only the drawings of 16 and 24 are used. The marks of a check box are never beside another icon: they are the
-        drawings of 12, the size of WinUI's."""
+        20 come out thinner than the ones beside them, so only the drawings of 16 and 24 are used. The marks
+        of a check box are never beside another icon: they are the drawings of 12, the size of WinUI's."""
 
         for file_name in os.listdir(ICONS_PATH):
             if file_name.startswith("sd-tick-") or not file_name.startswith("sd-") or not file_name.endswith(".svg"):
