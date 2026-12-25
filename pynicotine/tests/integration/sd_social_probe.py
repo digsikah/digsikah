@@ -143,6 +143,8 @@ def main():
 
         # What these steps leave, instead of what's on screen
         outcomes = {
+            "show-someone": lambda: None,
+            "list-rooms": lambda: None,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
             "reply": lambda: sidebar._get_last_message(window.privatechat.pages["someone"])[1],
             "find-without-accents": lambda: (sidebar._search_messages(), [name for name, _value in sidebar._found])[1],
