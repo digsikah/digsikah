@@ -46,8 +46,8 @@ def main():
         shares.refresh()
 
         def view():
-            chosen = [view_id for view_id, button in shares.view_buttons.items() if button.get_active()]
-            return [chosen, shares.file_list_stack.get_visible_child_name()]
+            line = shares.locked_button
+            return [line.get_visible(), line.get_active(), shares.files_title.get_text()]
 
         def pane():
             kind = shares.pane_view[0] if shares.pane_view is not None else None
@@ -57,9 +57,30 @@ def main():
             return next(([group["name"], group["members"], len(group["grants"])] for group in shares.access_groups
                          if group["id"] == group_id), None)
 
-        for view_id in ("locked", "locked", "files", "files"):
-            shares.view_buttons[view_id].emit("clicked")
-            results.setdefault("views", []).append(view())
+        # With nothing locked there's no list of what has a lock
+        folder_name = os.path.basename(music_path)
+        shares.show_locked()
+        results["no-locks"] = view() == [False, False, folder_name]
+        database.set_path_mode(locked_path, PathMode.LOCKED)
+        shares.refresh()
+        results["views"] = [view()[:2]]
+
+        for _index in range(2):  # a click on the chosen one leaves it chosen
+            shares.locked_button.emit("clicked")
+            results["views"].append(view()[:2] + [shares.files_title.get_text() != folder_name,
+                                                  shares.locked_count_label.get_text()])
+
+        # Without its last lock the list goes away, and you're back in the folder
+        database.set_path_mode(locked_path, PathMode.PUBLIC)
+        shares.refresh()
+        results["last-lock"] = view() == [False, False, folder_name]
+
+        # Each part of the path is a folder; the last one is where you are
+        shares.open_folder(locked_path)
+        results["path"] = [os.path.basename(path) for path, _separator, _button in shares.crumbs] == [
+            folder_name, "Locked"]
+        shares.crumbs[0][2].emit("clicked")
+        results["path-click"] = shares.current_folder == music_path
 
         # A group: created, renamed, with a user and something it opens
         groups = shares.groups_list
@@ -72,8 +93,8 @@ def main():
         database.grant(locked_path, group_id=group_id)
         shares.refresh()
         results["filled"] = [pane(), group(), "someone" in shares.access_people]
-        shares.view_buttons["locked"].emit("clicked")
-        results["locked"] = [view(), [row["name"] for row in shares.file_rows], pane()[0]]
+        shares.locked_button.emit("clicked")
+        results["locked"] = [view()[:2], [row["name"] for row in shares.file_rows], pane()[0]]
 
         # Back in the pane, a row of it, and Back again
         shares.close_pane_view()
@@ -86,10 +107,10 @@ def main():
         shares.show_groups(group_id)
         shares.file_selection.select_item(0, True)
         results["selected"] = pane()
-        results["bar"] = [shares.lock_button.get_visible()]
+        results["bar"] = [shares.action_bar_holder.get_visible()]
         shares.file_selection.unselect_all()
         results["unselected"] = pane()
-        results["bar"].append(shares.lock_button.get_visible())
+        results["bar"].append(shares.action_bar_holder.get_visible())
 
         # A request: what you're writing stays while the rest refreshes, and once answered it's gone
         database.add_access_request("other", [locked_path])
@@ -180,7 +201,7 @@ def main():
         shares.open_folder(music_path)
         shares.details_button.set_active(False)
         shares.file_selection.select_all()
-        results["bar"].append(shares.lock_button.get_visible())
+        results["bar"].append(shares.action_bar_holder.get_visible())
         shares.details_button.set_active(True)
         num_selected = len(shares.file_rows)
         results["several"] = [pane(), str(num_selected) in shares.details_title.get_text(),
@@ -221,7 +242,7 @@ def main():
         # A list of the health of the collection from the one with everything with a lock; neither is what others see
         shares.set_locked_only(True)
         shares.set_health_view("untagged")
-        results["health"] = [shares.health_view, view()[0]]
+        results["health"] = [shares.health_view, view()[1]]
         shares.on_preview_clicked()
         shares.set_locked_only(True)
         results["preview"] = [shares.preview_as, shares.preview_bar.get_visible()]

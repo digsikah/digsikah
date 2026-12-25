@@ -1718,7 +1718,38 @@ listview.sd-folder-tree > row:selected {
     background-repeat: no-repeat;
 }
 image.sd-tree-expander { color: var(--sd-t2); -gtk-icon-size: 12px; min-width: 16px; }
-image.sd-tree-lock { color: var(--sd-accent); -gtk-icon-size: 12px; }
+image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
+/* The address bar over the boxes: the same surface and edges as them, as tall as the first row of every section */
+.sd-address-bar {
+    background-color: var(--sd-card);
+    border-radius: 4px;
+    outline: 1px solid var(--sd-card-stroke);  /* drawn inside: the buttons are as tall as the bar */
+    outline-offset: -1px;
+    box-shadow: var(--sd-card-shadow);
+    padding: 0 8px;
+    min-height: 32px;
+}
+/* 32 px to click, 28 px painted, so that the fill doesn't touch the edges of the bar */
+.sd-address-bar button.sd-icon-button {
+    min-width: 28px;
+    min-height: 28px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+/* Which panes are open is a state, not the action of the page: a grey fill, as the toggles of File Explorer */
+.sd-address-bar button.sd-icon-button:checked { background-color: var(--sd-hover); color: var(--sd-t0); }
+.sd-address-divider { min-width: 1px; min-height: 16px; background-color: var(--sd-l1); }
+/* "With a lock", over the folders: a line like theirs */
+button.sd-tree-line { min-height: 36px; padding: 0 8px; margin: 2px 4px; border-radius: 4px; font-weight: 400; }
+button.sd-tree-line:checked {
+    background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 3px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+/* "Who can download it" opens who has access: it says so under the pointer */
+box.sd-who:hover > label, box.sd-who:hover > image { color: var(--sd-accent); }
 button.sd-link-button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; }
 menubutton.sd-link-button > button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; background: transparent; box-shadow: none; }
 label.sd-folder-name { font-weight: 600; }
@@ -1730,6 +1761,8 @@ entry.sd-browse-entry { min-height: 32px; }
 entry.sd-browse-entry > image.right { color: var(--sd-accent); }
 button.sd-browse-button { min-height: 32px; padding: 0 16px; }
 button.sd-crumb { padding: 0 4px; min-height: 24px; }
+menubutton.sd-crumb-more > button { min-width: 24px; min-height: 24px; padding: 0 4px; color: var(--sd-t2); background: none; box-shadow: none; }
+menubutton.sd-crumb-more > button:hover { background-color: var(--sd-hover); }
 button.sd-crumb-current, button.sd-crumb-current label { color: var(--sd-t00); font-weight: 600; }
 columnview.sd-browse-tree, columnview.sd-browse-tree > listview { background: transparent; }
 columnview.sd-browse-tree > listview { padding: 4px; }
