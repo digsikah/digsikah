@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import LIVE_TREE_VIEWS
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.i18n import elide_before_name
+from pynicotine.sdowned import LOSSLESS_EXTENSIONS
 from pynicotine.sdsongs import has_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.slskmessages import FileAttributes
@@ -397,6 +398,7 @@ class ColumnTreeView:
         self._frozen = False
         self._resort_timer_id = None
         self._last_resort_time = 0
+        self._descending_column_ids = set()
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
         self.group_row_class = None
@@ -447,6 +449,8 @@ class ColumnTreeView:
                 lambda row_a, row_b, *_args: self._compare_values(
                     group_sort_callback(row_a), group_sort_callback(row_b))))
 
+        # Before the list hears of it and sorts the rows, so the comparisons already know the new direction
+        self.widget.get_sorter().connect("changed", self._on_column_sort_changed)
         self._sorter.append(self.widget.get_sorter())
         self._sorter.append(self._default_sorter)
         self._row_sorter = Gtk.TreeListRowSorter.new(self._sorter)
@@ -629,7 +633,14 @@ class ColumnTreeView:
 
             if not column_data.get("virtual"):
                 sort_index = self.column_index[column_data.get("sort_column", column_id)]
-                column.set_sorter(Gtk.CustomSorter.new(self._compare_rows, sort_index))
+                sort_value_callback = column_data.get("sort_value_callback")
+
+                if sort_value_callback is not None:
+                    # For rows that show something else than their value in the model, e.g. what a folder adds up to
+                    column.set_sorter(Gtk.CustomSorter.new(
+                        self._compare_shown_rows, (column_id, sort_value_callback)))
+                else:
+                    column.set_sorter(Gtk.CustomSorter.new(self._compare_rows, sort_index))
 
             columns[column_id] = column
 
@@ -1385,6 +1396,31 @@ class ColumnTreeView:
     def _compare_rows(self, row_a, row_b, column_index):
         return self._compare_values(row_a.values[column_index], row_b.values[column_index])
 
+    def _on_column_sort_changed(self, sorter, _change):
+
+        self._descending_column_ids.clear()
+
+        for index in range(sorter.get_n_sort_columns()):
+            column, sort_type = sorter.get_nth_sort_column(index)
+
+            if column is not None and sort_type == Gtk.SortType.DESCENDING:
+                self._descending_column_ids.add(column.get_id())
+
+    def _compare_shown_rows(self, row_a, row_b, user_data):
+        """By what sort_value_callback(view, row, is_descending) says. Rows without a value (None) go last in both
+        directions, as an empty cell tells nothing."""
+
+        column_id, sort_value_callback = user_data
+        is_descending = column_id in self._descending_column_ids
+        value_a = sort_value_callback(self, row_a, is_descending)
+        value_b = sort_value_callback(self, row_b, is_descending)
+
+        if (value_a is None) != (value_b is None):
+            # GTK turns the result around when descending
+            return Gtk.Ordering.LARGER if (value_a is None) != is_descending else Gtk.Ordering.SMALLER
+
+        return self._compare_values(value_a, value_b)
+
     def _compare_default_rows(self, row_a, row_b, *_args):
 
         if self.default_sort_key_callback is not None:
@@ -1439,6 +1475,14 @@ class ColumnTreeView:
 
         delay = max(self.RESORT_DELAY - (time.monotonic() - self._last_resort_time), 0)
         self._resort_timer_id = GLib.timeout_add(int(delay * 1000), self._resort)
+
+    def queue_column_resort(self):
+        """What a row adds up to changed: sort again if the list goes by a column. Not needed while it's being built
+        again, as end_rebuild() sorts it."""
+
+        if (self.widget.get_sorter().get_primary_sort_column() is not None
+                and self.sort_model.get_model() is self.tree_model):
+            self._queue_resort()
 
     def _resort(self):
 
@@ -2283,6 +2327,29 @@ def explain_missing_quality(basename, attributes, username=None, is_saved=True, 
         text = _("%s's program doesn't say the quality.")
 
     return elide_before_name(text % username, username)
+
+
+def get_quality_sort_value(basename, attributes):
+    """Higher is better: lossless before lossy, then more bits, a higher sample rate or a higher bitrate. None when
+    nothing is known, and for what isn't a song."""
+
+    if not is_song(basename):
+        return None
+
+    bit_depth = sample_rate = bitrate = 0
+
+    if attributes is not None:
+        if attributes.bit_depth and attributes.sample_rate:
+            bit_depth, sample_rate = attributes.bit_depth, attributes.sample_rate
+        else:
+            bitrate = attributes.bitrate or 0
+
+    is_lossless = bool(bit_depth) or basename.rpartition(".")[2].lower() in LOSSLESS_EXTENSIONS
+
+    if not is_lossless and not bitrate:
+        return None
+
+    return is_lossless, bit_depth, sample_rate, bitrate
 
 
 def format_album_quality(quality, markup=False):

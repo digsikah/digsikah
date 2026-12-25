@@ -51,6 +51,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
+from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.logfacility import log
 from pynicotine.sddates import format_date
@@ -2435,8 +2436,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             # Fixed widths; the rest goes to the file name
             "size": {"column_type": "text", "width": 80},
             "quality": {"column_type": "text", "width": 170, "use_markup": True,
-                        "text_callback": self._get_sd_quality_text},
-            "length": {"column_type": "text", "width": 64},
+                        "text_callback": self._get_sd_quality_text,
+                        "sort_value_callback": self._get_sd_quality_sort_value},
+            "length": {"column_type": "text", "width": 64,
+                       # Without a length, last in both directions
+                       "sort_value_callback": lambda view, row, _is_descending:
+                       view.get_row_value(row, "length_data") or None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                            "position": 1001, "width": 110, "pinned": True, "default_visible": not is_own_list,
                            "label_callback": self._get_sd_row_action, "click_callback": self._on_sd_row_action,
@@ -2500,6 +2505,15 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         return format_quality(tree_view.get_row_value(row, "filename") or "",
                               tree_view.get_row_value(row, "file_attributes_data"), markup=True)
+
+    def _get_sd_quality_sort_value(self, tree_view, row, _is_descending):
+
+        if self._is_sd_folder_row(tree_view, row):
+            # "FLAC · 12 files": by format, then by number of files
+            return self._get_sd_folder_summary(tree_view.get_row_value(row, "sd_folder_data"))
+
+        return get_quality_sort_value(tree_view.get_row_value(row, "filename") or "",
+                                      tree_view.get_row_value(row, "file_attributes_data"))
 
     def _get_sd_row_action(self, _tree_view, _row):
 
