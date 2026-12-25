@@ -2663,9 +2663,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         lock_popup_menu.add_items(
             # Digsikah: the buddy level holds locked files, and the trusted level invisible files. Access is given per
             # person or group.
-            ("#" + _("_Everyone"), callback, PermissionLevel.PUBLIC),
-            ("#" + _("_Locked"), callback, PermissionLevel.BUDDY),
-            ("#" + _("_Hidden"), callback, PermissionLevel.TRUSTED),
+            ("#" + _("Open to everyone"), callback, PermissionLevel.PUBLIC),
+            ("#" + _("On request"), callback, PermissionLevel.BUDDY),
+            ("#" + _("Hidden"), callback, PermissionLevel.TRUSTED),
             ("", None),
             ("#" + _("_Same as parent folder"), callback, None)
         )

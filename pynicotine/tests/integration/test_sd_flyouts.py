@@ -101,6 +101,30 @@ class FlyoutsTest(TestCase):
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
 
+    def test_fields_follow_the_type(self):
+        """With FLAC, "Bitrate" still offered the 320 kbps of an MP3."""
+
+        # Bitrate and resolution shown, bitrate and duration on, the bitrate, and the "Lossless" chip
+        fields = self.results["filter_fields"]
+        self.assertEqual(fields["any 320"], [True, False, True, True, ">=320", "Lossless", False])
+        self.assertEqual(fields["flac"], [False, True, True, True, "", "FLAC", True])
+        self.assertEqual(fields["flac 16"], [False, True, True, True, "", "FLAC · 16-bit", True])
+        self.assertEqual(fields["lossless 24"], [False, True, True, True, "", "Lossless · 24-bit", True])
+        self.assertEqual(fields["mp3"], [True, False, True, True, "", "Lossless", False])
+        self.assertEqual(fields["image"], [True, False, False, False, "", "Lossless", False])
+        self.assertTrue(self.results["flac_name"].startswith("FLAC · 16-bit"))
+        self.assertEqual(self.results["resolution_follows_chip"], 2)
+        self.assertEqual(self.results["type_follows_chip"], "flac")
+
+    def test_written_filters(self):
+        """The list of the field had conditions such as "!0" and "128 <=192", and an empty row."""
+
+        self.assertEqual(self.results["written"], ["", ">=320", ">=192 <320", "<192", ">200"])
+        self.assertEqual(self.results["written_picked"], [">=192 <320", 2, "list"])
+
+    def test_clear_filters_only_with_filters(self):
+        self.assertEqual(self.results["clear"], [True, False])
+
     def test_filter_count_is_what_you_see_on(self):
         """"Only music" and "FLAC" said "Filters 3": the FLAC chip counted as lossless and as its format."""
 

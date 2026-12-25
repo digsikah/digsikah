@@ -523,12 +523,16 @@ popover.menu modelbutton radio:checked {
    the same column, as in Windows */
 popover.menu modelbutton.sd-mi-pad { padding-left: 40px; }
 popover.menu modelbutton.sd-mi-ind > box { margin-right: 6px; }  /* Check box column (22 px) + 6 = 28, like 16 + 12 */
+/* Options with an icon each: the dot of the chosen one in its column, and then the icon (36 px = 12 + 18 + 6) */
+popover.menu modelbutton.sd-mi-dot > box { margin-right: 34px; }
 popover.menu modelbutton.sd-mi-pad,
+popover.menu modelbutton.sd-mi-dot,
 popover.menu modelbutton.sd-mi-ind {
     background-repeat: no-repeat;
     background-position: 12px center;
     background-size: 16px 16px;
 }
+popover.menu modelbutton.sd-mi-dot { background-position: 36px center; }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
@@ -569,6 +573,8 @@ popover.menu modelbutton.sd-mi-open-external { background-image: -gtk-icontheme(
 popover.menu modelbutton.sd-mi-pause { background-image: -gtk-icontheme("sd-pause-symbolic"); }
 popover.menu modelbutton.sd-mi-person-add { background-image: -gtk-icontheme("sd-person-add-symbolic"); }
 popover.menu modelbutton.sd-mi-person-remove { background-image: -gtk-icontheme("sd-person-remove-symbolic"); }
+popover.menu modelbutton.sd-mi-globe { background-image: -gtk-icontheme("sd-globe-symbolic"); }
+popover.menu modelbutton.sd-mi-users { background-image: -gtk-icontheme("sd-users-symbolic"); }
 popover.menu modelbutton.sd-mi-person { background-image: -gtk-icontheme("sd-person-symbolic"); }
 popover.menu modelbutton.sd-mi-prohibited { background-image: -gtk-icontheme("sd-prohibited-symbolic"); }
 popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-remove-symbolic"); }
@@ -815,6 +821,7 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 /* The ⌄ of a ComboBox is 14 px from the edge */
 dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
+dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
 /* The list shows the colour of its flyout, which follows the wallpaper with Mica (sdflyouttint.py) */
 popover listview { background-color: transparent; }
 /* 5 px around the rows, as ComboBoxItem; libadwaita adds 6 more and makes no list narrower than 120 px, and

@@ -166,7 +166,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("O" + self.modes[SearchMode.GLOBAL], "win.search-mode", SearchMode.GLOBAL),
             ("O" + self.modes[SearchMode.BUDDIES], "win.search-mode", SearchMode.BUDDIES),
             # Searching in one room is in the menu of each room
-            ("O" + self.modes[SearchMode.USER], "win.search-mode", SearchMode.USER)
+            # With "…", as "Customize…" of the filters: it opens a field to write the name
+            ("O" + _("A _user…"), "win.search-mode", SearchMode.USER)
         )
         mode_menu.update_model()
         mode_menu.set_menu_button(window.search_mode_button)
@@ -1272,11 +1273,15 @@ class Search:  # pylint: disable=too-many-public-methods
         "filterpublic": (False, False),
         "sd_lossless": (False, False),
         "sd_hires": (False, False),
+        "sd_16bit": (False, False),
         "sd_lossless_format": (None, ""),
         "sd_hide_owned": (False, False),
         "sd_music_only": (False, False),
     }
-    SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_lossless_format", "sd_hide_owned", "sd_music_only")
+    SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_16bit", "sd_lossless_format", "sd_hide_owned",
+                          "sd_music_only")
+    # The types in the list that aren't sound: they have neither a bitrate nor a duration
+    FILTER_SILENT_TYPES = frozenset(("image", "document text", "archive"))
     # The formats in the menu of "Lossless": id and extensions (an .m4a is ALAC by its bitrate, see is_lossless)
     LOSSLESS_FORMATS = (("flac", "FLAC", {"flac"}), ("wav", "WAV", {"wav"}), ("aiff", "AIFF", {"aif", "aiff", "aifc"}),
                         ("alac", "ALAC", {"alac", "m4a"}), ("ape", "APE", {"ape"}), ("wv", "WavPack", {"wv"}),
@@ -1372,19 +1377,23 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.filter_file_type_combobox = ComboBox(
             container=self.filter_file_type_container, has_entry=True, has_entry_completion=False,
-            entry=self.filter_file_type_entry, item_selected_callback=self.on_refilter)
+            enable_arrow_keys=not SOULDIGGER_THEME_ENABLED, entry=self.filter_file_type_entry,
+            item_selected_callback=self.on_filter_item_selected)
 
         self.filter_file_size_combobox = ComboBox(
             container=self.filter_file_size_container, has_entry=True, has_entry_completion=False,
-            entry=self.filter_file_size_entry, item_selected_callback=self.on_refilter)
+            enable_arrow_keys=not SOULDIGGER_THEME_ENABLED, entry=self.filter_file_size_entry,
+            item_selected_callback=self.on_filter_item_selected)
 
         self.filter_bitrate_combobox = ComboBox(
             container=self.filter_bitrate_container, has_entry=True, has_entry_completion=False,
-            entry=self.filter_bitrate_entry, item_selected_callback=self.on_refilter)
+            enable_arrow_keys=not SOULDIGGER_THEME_ENABLED, entry=self.filter_bitrate_entry,
+            item_selected_callback=self.on_filter_item_selected)
 
         self.filter_length_combobox = ComboBox(
             container=self.filter_length_container, has_entry=True, has_entry_completion=False,
-            entry=self.filter_length_entry, item_selected_callback=self.on_refilter)
+            enable_arrow_keys=not SOULDIGGER_THEME_ENABLED, entry=self.filter_length_entry,
+            item_selected_callback=self.on_filter_item_selected)
 
         self.filter_country_combobox = ComboBox(
             container=self.filter_country_container, has_entry=True, has_entry_completion=False,
@@ -1515,8 +1524,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_updating_chips = False
         # "Only music" starts on (Settings › Search, or a click on the chip, turns it off)
         self.sd_filter_choices = {}
-        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "",
-                                 "sd_hide_owned": False,
+        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_16bit": False,
+                                 "sd_lossless_format": "", "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         self.sd_held_users = set()
@@ -1781,11 +1790,13 @@ class Search:  # pylint: disable=too-many-public-methods
     def _sd_build_filters_panel(self):
         """The filters of a search in a 360 px flyout under "Filters N", as the flyouts of Wishes and of the bell: two
         columns, each filter with its label above. Type, bitrate, size and duration are picked in plain words, and
-        "Customize…" keeps Nicotine+'s field for any condition. The two icon buttons (free slot, lock) are check boxes
-        with words."""
+        "Customize…" keeps Nicotine+'s field for any condition. With lossless files, the bitrate is the resolution. The
+        two icon buttons (free slot, lock) are check boxes with words."""
 
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sddropdown import create_dropdown  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdfilterchoice import FilterChoice  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdkeyboard import set_name  # pylint: disable=import-outside-toplevel
 
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         add_css_class(panel, "sd-filters-flyout-box")
@@ -1811,12 +1822,15 @@ class Search:  # pylint: disable=too-many-public-methods
             return container
 
         def add_field(text, widget, focus_widget, column, row):
+            """The label and the field, in a box that is returned to hide it or to turn it off."""
+
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             label = Gtk.Label(label=text, xalign=0, ellipsize=Pango.EllipsizeMode.END, mnemonic_widget=focus_widget)
             add_css_class(label, "sd-t2")
             box.append(label)
             box.append(widget)
             grid.attach(box, column, row, 1, 1)
+            return box
 
         def add_check(text, toggle_button, row):
             check = Gtk.CheckButton(label=text)
@@ -1825,23 +1839,44 @@ class Search:  # pylint: disable=too-many-public-methods
             toggle_button.bind_property("visible", check, "visible", GObject.BindingFlags.SYNC_CREATE)
             grid.attach(check, 0, row, 2, 1)
 
-        for column, (text, container, combobox, example) in enumerate((
-            (_("Must have"), self.filter_include_container, self.filter_include_combobox, _("e.g. live")),
-            (_("Without"), self.filter_exclude_container, self.filter_exclude_combobox, _("e.g. karaoke"))
+        for column, (text, container, combobox, example, tooltip) in enumerate((
+            (_("Must have"), self.filter_include_container, self.filter_include_combobox, _("e.g. live"),
+             _("Any of several words: live|remix")),
+            (_("Without"), self.filter_exclude_container, self.filter_exclude_combobox, _("e.g. karaoke"),
+             _("None of several words: karaoke|cover"))
         )):
+            combobox.entry.set_tooltip_text(tooltip)
             add_field(text, take(container, combobox, example), combobox.entry, column, 0)
 
-        for index, (filter_id, text, container, example) in enumerate((
-            ("filtertype", _("Type"), self.filter_file_type_container, _("e.g. flac wav")),
-            ("filterbr", _("Bitrate"), self.filter_bitrate_container, _("e.g. 320")),
-            ("filtersize", _("Size"), self.filter_file_size_container, _("e.g. >10m <1g")),
-            ("filterlength", _("Duration"), self.filter_length_container, _("e.g. >6:00"))
+        fields = {}
+
+        for index, (filter_id, text, container, example, tooltip) in enumerate((
+            ("filtertype", _("Type"), self.filter_file_type_container, _("e.g. flac wav"),
+             _("Several types: flac wav. All but one: !mp3")),
+            ("filterbr", _("Bitrate"), self.filter_bitrate_container, _("e.g. 320"),
+             _("In kbps. More than 192 and less than 320: >192 <320")),
+            ("filtersize", _("Size"), self.filter_file_size_container, _("e.g. >10m <1g"),
+             _("More than 10 MB and less than 1 GB: >10m <1g")),
+            ("filterlength", _("Duration"), self.filter_length_container, _("e.g. >6:00"),
+             _("More than 6 min and less than 12: >6:00 <12:00"))
         )):
             combobox = self._sd_get_filter_combobox(filter_id)
+            combobox.entry.set_tooltip_text(tooltip)
             choice = self.sd_filter_choices[filter_id] = FilterChoice(
                 text, combobox, take(container, combobox, example), self._get_filter_options(filter_id),
-                lambda filter_id=filter_id: self._sd_on_filter_picked(filter_id))
-            add_field(text, choice.widget, choice.dropdown, index % 2, 1 + index // 2)
+                lambda condition, filter_id=filter_id: self._sd_on_filter_picked(filter_id, condition),
+                get_condition=self._sd_get_type_condition if filter_id == "filtertype" else None)
+            fields[filter_id] = add_field(text, choice.widget, choice.dropdown, index % 2, 1 + index // 2)
+
+        # In the place of the bitrate when only lossless files are left: there, what tells them apart are the bits
+        self.sd_resolution_dropdown = create_dropdown(
+            [_("Any value")] + [text for _resolution, text in self._get_resolutions()])
+        set_name(self.sd_resolution_dropdown, _("Resolution"))
+        self.sd_resolution_dropdown.connect("notify::selected", self._sd_on_resolution_picked)
+        fields["resolution"] = add_field(
+            _("Resolution"), self.sd_resolution_dropdown, self.sd_resolution_dropdown, 1, 1)
+        self.sd_filter_fields = fields
+        self._sd_update_filter_fields()
 
         # The country picker shared with Discover (flag and name, several at once), not a field for codes; it writes the
         # codes into Nicotine+'s country filter, which stays hidden
@@ -1854,7 +1889,7 @@ class Search:  # pylint: disable=too-many-public-methods
         panel.append(Gtk.Separator())
 
         footer = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=12)
-        self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER, hexpand=True,
+        self.sd_clear_filters_button = Gtk.Button(label=_("Clear Filters"), valign=Gtk.Align.CENTER, hexpand=True,
                                                   halign=Gtk.Align.START)
         add_css_class(self.sd_clear_filters_button, "flat")
         add_css_class(self.sd_clear_filters_button, "sd-link")  # as "New" of Wishes and "Mark all as read"
@@ -1885,6 +1920,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "filtertype": (
                 ("mp3", "MP3"),
                 ("flac", "FLAC"),
+                ("lossless", _("Lossless")),  # not a condition of the field: it's the "Lossless" chip
                 ("audio", _("Audio")),
                 ("image", _("Images")),
                 ("video", _("Videos")),
@@ -1912,14 +1948,113 @@ class Search:  # pylint: disable=too-many-public-methods
             )
         }[filter_id]
 
-    def _sd_on_filter_picked(self, filter_id):
+    @staticmethod
+    def _get_resolutions():
+        """Those of a lossless file, the same in "Filters" and in the ˅ of "Lossless"."""
+        return ("16", _("16 bits")), ("24", _("24 bits or more"))
 
-        if (filter_id == "filtertype"
-                and self.filter_file_type_combobox.get_text() in {"image", "video", "document text", "archive"}):
+    def _get_resolution(self):
+
+        if self.sd_extra_filters["sd_hires"]:
+            return "24"
+
+        return "16" if self.sd_extra_filters["sd_16bit"] else ""
+
+    def _set_lossless(self, is_lossless_only, format_id="", resolution=""):
+        """What the "Lossless" chip and its ˅ filter."""
+
+        self.sd_extra_filters["sd_lossless"] = is_lossless_only
+        self.sd_extra_filters["sd_lossless_format"] = format_id if is_lossless_only else ""
+        self.sd_extra_filters["sd_hires"] = is_lossless_only and resolution == "24"
+        self.sd_extra_filters["sd_16bit"] = is_lossless_only and resolution == "16"
+
+    def _set_type_and_bitrate(self, file_type, bitrate=""):
+        """Both at once: the list isn't filtered halfway, with only one of them changed."""
+
+        was_populating = self.populating_filters
+        self.populating_filters = True
+        self.filter_file_type_combobox.set_text(file_type)
+        self.filter_bitrate_combobox.set_text(bitrate)
+        self.populating_filters = was_populating
+
+    def _sd_get_type_condition(self):
+        """What "Type" shows: "Lossless" when the chip is on, whatever its format, except FLAC, with a name there."""
+
+        file_type = self.filter_file_type_combobox.get_text().strip()
+        return "lossless" if self.sd_extra_filters["sd_lossless"] and not file_type else file_type
+
+    def _sd_on_filter_picked(self, filter_id, condition):
+
+        if filter_id != "filtertype":
+            self.populating_filters = True
+            self._sd_get_filter_combobox(filter_id).set_text(condition)
+            self.populating_filters = False
+            self.on_refilter()
+            return
+
+        is_lossless_type = condition in {"flac", "lossless"}
+
+        # The bitrate stays only between types that have the same ones: 320 kbps says nothing of a FLAC
+        keeps_bitrate = not is_lossless_type and condition not in self.FILTER_SILENT_TYPES
+        bitrate = self.filter_bitrate_combobox.get_text() if keeps_bitrate else ""
+
+        self._set_lossless(is_lossless_type, "flac" if condition == "flac" else "", self._get_resolution())
+        self._set_type_and_bitrate("" if condition == "lossless" else condition, bitrate)
+
+        if condition in self.FILTER_SILENT_TYPES:
+            self.populating_filters = True
+            self.filter_length_combobox.set_text("")
+            self.populating_filters = False
+
+        if condition in self.FILTER_SILENT_TYPES or condition == "video":
             # "Only music" is on by default and would leave the list empty
             self.sd_extra_filters["sd_music_only"] = False
 
         self.on_refilter()
+
+    def on_filter_item_selected(self, combobox, item_id):
+        """An item of the list of a field where the condition is written."""
+
+        choice = self.sd_filter_choices.get(combobox.entry.filter_id)
+
+        if choice is None:
+            self.on_refilter()
+            return
+
+        choice.pick(item_id)
+
+    def _sd_on_resolution_picked(self, *_args):
+
+        if self.sd_updating_chips:
+            return
+
+        position = self.sd_resolution_dropdown.get_selected()
+        resolution = self._get_resolutions()[position - 1][0] if position else ""
+        self.sd_lossless_resolution_action.change_state(GLib.Variant("s", resolution))
+
+    def _sd_update_filter_fields(self):
+        """Only what the type has: a lossless file is told apart by its resolution, not by its bitrate, and an image or
+        a document has neither bitrate nor duration. A condition that is set is always in sight, to take it out."""
+
+        fields = getattr(self, "sd_filter_fields", None)
+
+        if fields is None:
+            return
+
+        resolution = self._get_resolution()
+        has_bitrate = bool(self.filter_bitrate_combobox.get_text())
+        shows_resolution = (self.sd_extra_filters["sd_lossless"] or bool(resolution)) and not has_bitrate
+        is_silent = self.filter_file_type_combobox.get_text().strip() in self.FILTER_SILENT_TYPES
+
+        fields["filterbr"].set_visible(not shows_resolution)
+        fields["resolution"].set_visible(shows_resolution)
+        fields["filterbr"].set_sensitive(not is_silent or has_bitrate)
+        fields["filterlength"].set_sensitive(not is_silent or bool(self.filter_length_combobox.get_text()))
+
+        was_updating = self.sd_updating_chips
+        self.sd_updating_chips = True
+        self.sd_resolution_dropdown.set_selected(("", "16", "24").index(resolution))
+        self.sd_updating_chips = was_updating
 
     def sd_reset_filter_choices(self):
         for choice in self.sd_filter_choices.values():
@@ -1944,7 +2079,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def _create_lossless_split(self, chip):
         """The "Lossless" chip as a Windows SplitButton (the same piece as "Give access"): a click on the chip keeps
-        every lossless format; the arrow picks one format (FLAC, WAV…) and the resolution (24 bits or more)."""
+        every lossless format; the arrow picks one format (FLAC, WAV…) and the resolution (16 bits, 24 bits or more)."""
 
         actions = Gio.SimpleActionGroup()
         self.sd_lossless_format_action = Gio.SimpleAction.new_stateful(
@@ -1970,7 +2105,7 @@ class Search:  # pylint: disable=too-many-public-methods
         menu.append_section(_("Format"), formats)
         resolutions = Gio.Menu()
 
-        for resolution_id, label in (("", _("Any resolution")), ("24", _("24 bits or more"))):
+        for resolution_id, label in (("", _("Any resolution")), *self._get_resolutions()):
             item = Gio.MenuItem.new(label, None)
             item.set_action_and_target_value("sdlossless.resolution", GLib.Variant("s", resolution_id))
             resolutions.append_item(item)
@@ -1997,9 +2132,6 @@ class Search:  # pylint: disable=too-many-public-methods
 
         action.set_state(value)
         format_id = self.sd_lossless_format_action.get_state().get_string()
-        hires = self.sd_lossless_resolution_action.get_state().get_string() == "24"
-        self.sd_extra_filters["sd_lossless_format"] = format_id
-        self.sd_extra_filters["sd_hires"] = hires
 
         if self.sd_updating_chips:
             return
@@ -2009,9 +2141,9 @@ class Search:  # pylint: disable=too-many-public-methods
         # Picking in the menu turns the chip on (as the other chips, MP3 320 goes off)
         self.sd_chips["flac"].set_active(True)
         self.sd_chips["mp3_320"].set_active(False)
-        self.sd_extra_filters["sd_lossless"] = True
-        self.filter_file_type_combobox.set_text("")
-        self.filter_bitrate_combobox.set_text("")
+        self._set_lossless(True, format_id, self.sd_lossless_resolution_action.get_state().get_string())
+        # "FLAC" is also a type of "Filters": both say the same
+        self._set_type_and_bitrate("flac" if format_id == "flac" else "")
         self._update_lossless_label()
         self.sd_updating_chips = False
         self.on_refilter()
@@ -2031,7 +2163,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
         format_id = self.sd_extra_filters["sd_lossless_format"]
         name = next((name for key, name, _extensions in self.LOSSLESS_FORMATS if key == format_id), _("Lossless"))
-        chip.set_label(f"{name} · {_('24-bit')}" if self.sd_extra_filters["sd_hires"] else name)
+        resolution = {"16": _("16-bit"), "24": _("24-bit")}.get(self._get_resolution())
+        chip.set_label(f"{name} · {resolution}" if resolution else name)
 
     def on_filter_chip_toggled(self, chip, chip_id):
 
@@ -2062,16 +2195,10 @@ class Search:  # pylint: disable=too-many-public-methods
                 file_type = "mp3"
                 bitrate = ">=320"
 
-            self.sd_extra_filters["sd_lossless"] = active and chip_id == "flac"
-
-            if not self.sd_extra_filters["sd_lossless"]:
-                # Turning "Lossless" off forgets what its menu picked
-                self.sd_extra_filters["sd_hires"] = False
-                self.sd_extra_filters["sd_lossless_format"] = ""
-                self._reset_lossless_menu()
-
-            self.filter_file_type_combobox.set_text(file_type)
-            self.filter_bitrate_combobox.set_text(bitrate)
+            # Turning "Lossless" off forgets what its menu picked
+            self._set_lossless(active and chip_id == "flac")
+            self._reset_lossless_menu()
+            self._set_type_and_bitrate(file_type, bitrate)
             self._update_lossless_label()
 
         self.sd_updating_chips = False
@@ -2103,6 +2230,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self._reset_lossless_menu()
         self._update_lossless_label()
+        self._sd_update_filter_fields()
 
         if getattr(self, "sd_country_picker", None) is not None:
             country_text = str(self.filters.get("filtercc", (None, ""))[1] or "")
@@ -2111,19 +2239,19 @@ class Search:  # pylint: disable=too-many-public-methods
         current = self._get_quick_filter_values()
 
         for chip, values in self.sd_quick_chips:
-            chip.set_active(values == current)
+            chip.set_active(self._with_flac_type(values) == current)
 
         self.sd_updating_chips = False
 
     def _reset_lossless_menu(self):
-        """The ˅ of "Lossless" shows what the filters say (also after a quick filter or "Clear all")."""
+        """The ˅ of "Lossless" shows what the filters say (also after a quick filter or "Clear filters")."""
 
         if getattr(self, "sd_lossless_format_action", None) is None:
             return
 
         self.sd_lossless_format_action.set_state(GLib.Variant("s", self.sd_extra_filters["sd_lossless_format"]))
         self.sd_lossless_resolution_action.set_state(
-            GLib.Variant("s", "24" if self.sd_extra_filters["sd_hires"] else ""))
+            GLib.Variant("s", self._get_resolution()))
 
     # Save as Quick Filter #
 
@@ -2131,6 +2259,15 @@ class Search:  # pylint: disable=too-many-public-methods
         """The filters as they are now, in a form that can be saved."""
 
         values = {filter_id: h_value for filter_id, (_value, h_value) in self.filters.items() if h_value}
+        return values
+
+    @staticmethod
+    def _with_flac_type(values):
+        """The filters of a chip saved when the FLAC of "Type" and the one of "Lossless" were two filters."""
+
+        if values.get("filtertype") == "flac" or values.get("sd_lossless_format") == "flac":
+            return {**values, "filtertype": "flac", "sd_lossless": True, "sd_lossless_format": "flac"}
+
         return values
 
     @staticmethod
@@ -2145,7 +2282,7 @@ class Search:  # pylint: disable=too-many-public-methods
             parts.append(_("MP3 320"))
             bitrate = ""
 
-        elif file_type:
+        elif file_type and file_type != values.get("sd_lossless_format"):
             parts.append(dict(Search._get_filter_options("filtertype")).get(file_type, file_type.upper()))
 
         format_id = values.get("sd_lossless_format")
@@ -2159,6 +2296,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if values.get("sd_hires"):
             parts.append(_("24-bit"))
+
+        elif values.get("sd_16bit"):
+            parts.append(_("16-bit"))
 
         if bitrate:
             words = dict(Search._get_filter_options("filterbr"))
@@ -2634,8 +2774,11 @@ class Search:  # pylint: disable=too-many-public-methods
         clear_button = getattr(self, "sd_clear_filters_button", None)
 
         if clear_button is not None:
-            # "Clear all", or "Restore" right after clearing them
-            clear_button.set_label(_("Clear all") if self.filters_undo == self.FILTERS_EMPTY else _("Restore"))
+            # "Clear filters", or "Restore" right after clearing them. Off when there is nothing to clear or restore
+            can_restore = self.filters_undo != self.FILTERS_EMPTY
+            clear_button.set_label(_("Restore") if can_restore else _("Clear Filters"))
+            clear_button.set_sensitive(can_restore or self.num_enabled_filters > 0)
+            self.sd_save_quick_button.set_sensitive(self.num_enabled_filters > 0)
 
         if self.clear_undo_filters_icon.get_icon_name() == icon_name:
             return
@@ -2647,6 +2790,10 @@ class Search:  # pylint: disable=too-many-public-methods
     def populate_filter_history(self):
 
         for filter_id, widget in self.filter_comboboxes.items():
+            if filter_id in self.sd_filter_choices:
+                self._sd_fill_filter_list(filter_id)
+                continue
+
             widget.freeze()
             widget.clear()
 
@@ -2664,6 +2811,21 @@ class Search:  # pylint: disable=too-many-public-methods
                 widget.append(value)
 
             widget.unfreeze()
+            self._sd_update_history_arrow(filter_id)
+
+    def _sd_fill_filter_list(self, filter_id):
+        """Without the ready-made conditions of Nicotine+, that were in this list and stayed in the history."""
+
+        presets = self.FILTER_PRESETS[filter_id]
+        self.sd_filter_choices[filter_id].set_history(
+            condition for condition in config.sections["searches"][filter_id] if condition not in presets)
+
+    def _sd_update_history_arrow(self, filter_id):
+        """No ⌄ in a field that has nothing in its list yet."""
+
+        if SOULDIGGER_THEME_ENABLED and filter_id in {"filterin", "filterout"}:
+            combobox = self.filter_comboboxes[filter_id]
+            combobox.dropdown.set_visible(combobox.get_num_items() > 0)
 
     def populate_default_filters(self):
 
@@ -2721,6 +2883,11 @@ class Search:  # pylint: disable=too-many-public-methods
             value = stored_filters.get(filter_id, (False, False))[1]
             # The format is a name ("flac"), the others are yes or no
             self.sd_extra_filters[filter_id] = (value or "") if filter_id == "sd_lossless_format" else bool(value)
+
+        if (self.sd_filter_choices and self.sd_extra_filters["sd_lossless_format"] == "flac"
+                and not self.filter_file_type_combobox.get_text()):
+            # Saved when the FLAC of "Lossless" wasn't the one of "Type" yet
+            self.filter_file_type_combobox.set_text("flac")
 
         self.populating_filters = False
 
@@ -3705,6 +3872,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def add_filter_history_item(self, filter_id, value):
 
+        if filter_id in self.sd_filter_choices:
+            self._sd_fill_filter_list(filter_id)
+            return
+
         combobox = self.filter_comboboxes[filter_id]
         position = len(self.FILTER_PRESETS.get(filter_id, ()))
 
@@ -3726,10 +3897,15 @@ class Search:  # pylint: disable=too-many-public-methods
             combobox.remove_pos(-1)
 
         combobox.unfreeze()
+        self._sd_update_history_arrow(filter_id)
 
     def push_history(self, filter_id, value):
 
         if not value:
+            return
+
+        if filter_id in self.sd_filter_choices and self.sd_filter_choices[filter_id].has_words(value):
+            # It's in the list already, in plain words
             return
 
         history = config.sections["searches"].get(filter_id)
@@ -3931,6 +4107,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if filter_id == "sd_hires":
             return file_data.attributes is not None and (file_data.attributes.bit_depth or 0) >= 24
+
+        if filter_id == "sd_16bit":
+            return file_data.attributes is not None and 0 < (file_data.attributes.bit_depth or 0) <= 16
 
         if filter_id == "sd_lossless_format":
             # Only this format (the "Lossless" chip keeps only lossless files: an MP3 in .m4a doesn't pass)
@@ -4151,8 +4330,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
         filters = []
 
-        for _filter_value, h_filter_value in self.filters.values():
-            filters.append(h_filter_value)
+        for filter_id, (_filter_value, h_filter_value) in self.filters.items():
+            # A wish keeps the filters of Nicotine+, not the ones that only Digsikah has
+            if filter_id not in self.SOULDIGGER_FILTERS:
+                filters.append(h_filter_value)
 
         core.search.set_custom_filters(self.text, *filters)
 
@@ -4877,6 +5058,7 @@ class Search:  # pylint: disable=too-many-public-methods
             return
 
         self.refiltering = True
+        self._sd_match_flac_type()
 
         filter_in = filter_out = filter_size = filter_bitrate = filter_country = filter_file_type = filter_length = None
         filter_in_str = self.filter_include_combobox.get_text().strip()
@@ -4954,6 +5136,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "filterpublic": (filter_public, filter_public),
             "sd_lossless": (self.sd_extra_filters["sd_lossless"], self.sd_extra_filters["sd_lossless"]),
             "sd_hires": (self.sd_extra_filters["sd_hires"], self.sd_extra_filters["sd_hires"]),
+            "sd_16bit": (self.sd_extra_filters["sd_16bit"], self.sd_extra_filters["sd_16bit"]),
             "sd_lossless_format": (self.sd_extra_filters["sd_lossless_format"] or None,
                                    self.sd_extra_filters["sd_lossless_format"]),
             "sd_hide_owned": (self.sd_extra_filters["sd_hide_owned"], self.sd_extra_filters["sd_hide_owned"]),
@@ -4998,19 +5181,37 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self._sd_apply_filters()
 
+    def _sd_match_flac_type(self):
+        """FLAC as a type, also when it's written by hand, is the "Lossless" chip in FLAC: one filter in two places."""
+
+        if not self.sd_filter_choices:
+            return
+
+        old_type = self.filters.get("filtertype", (None, ""))[1].lower()
+        new_type = self.filter_file_type_combobox.get_text().strip().lower()
+
+        if new_type == "flac":
+            self._set_lossless(True, "flac", self._get_resolution())
+
+        elif old_type == "flac" and self.sd_extra_filters["sd_lossless_format"] == "flac":
+            self._set_lossless(False)
+
     @staticmethod
     def _count_filters(filters):
         """The number in "Filters 2": as many as you see on. A chip is one filter, also when it sets several values:
-        "FLAC · 24-bit" (lossless, its format and its resolution) and "MP3 320" (type and bitrate)."""
+        "FLAC · 24-bit" (lossless, its format, its resolution and the type) and "MP3 320" (type and bitrate)."""
 
         enabled = {filter_id for filter_id, (_value, h_value) in filters.items() if h_value}
 
         if not _shows_locked_results():
             enabled.discard("filterpublic")
 
-        if enabled & {"sd_hires", "sd_lossless_format"}:
-            enabled -= {"sd_hires", "sd_lossless_format"}
+        if enabled & {"sd_hires", "sd_16bit", "sd_lossless_format"}:
+            enabled -= {"sd_hires", "sd_16bit", "sd_lossless_format"}
             enabled.add("sd_lossless")
+
+        if "sd_lossless" in enabled and filters["filtertype"][1].lower() == "flac":
+            enabled.discard("filtertype")
 
         if SOULDIGGER_THEME_ENABLED and filters["filtertype"][1] == "mp3" and filters["filterbr"][1] == ">=320":
             enabled.discard("filterbr")

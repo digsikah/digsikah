@@ -10126,6 +10126,10 @@ msgstr "In un _canale"
 msgid "A _user"
 msgstr "Un _utente"
 
+#: pynicotine/gtkgui/search.py
+msgid "A _user…"
+msgstr "Un _utente…"
+
 #: pynicotine/gtkgui/search.py:273 pynicotine/gtkgui/search.py:480
 msgid "New Search"
 msgstr "Nuova ricerca"
@@ -20909,10 +20913,6 @@ msgid "What will count as found is shown before saving it"
 msgstr "Prima di salvarlo vedrai cosa conterà come trovato"
 
 #: pynicotine/gtkgui/search.py
-msgid "Clear all"
-msgstr "Pulisci tutto"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Deve contenere"
 
@@ -21047,6 +21047,38 @@ msgstr "Qualsiasi risoluzione"
 #: pynicotine/gtkgui/search.py
 msgid "24 bits or more"
 msgstr "24 bit o più"
+
+#: pynicotine/gtkgui/search.py
+msgid "16 bits"
+msgstr "16 bit"
+
+#: pynicotine/gtkgui/search.py
+msgid "16-bit"
+msgstr "16 bit"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any of several words: live|remix"
+msgstr "Una tra più parole: live|remix"
+
+#: pynicotine/gtkgui/search.py
+msgid "None of several words: karaoke|cover"
+msgstr "Nessuna tra più parole: karaoke|cover"
+
+#: pynicotine/gtkgui/search.py
+msgid "Several types: flac wav. All but one: !mp3"
+msgstr "Più tipi: flac wav. Tutti tranne uno: !mp3"
+
+#: pynicotine/gtkgui/search.py
+msgid "In kbps. More than 192 and less than 320: >192 <320"
+msgstr "In kbps. Più di 192 e meno di 320: >192 <320"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 10 MB and less than 1 GB: >10m <1g"
+msgstr "Più di 10 MB e meno di 1 GB: >10m <1g"
+
+#: pynicotine/gtkgui/search.py
+msgid "More than 6 min and less than 12: >6:00 <12:00"
+msgstr "Più di 6 min e meno di 12: >6:00 <12:00"
 
 #: pynicotine/gtkgui/search.py
 msgid "Resolution"
