@@ -15,9 +15,9 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.sdactivity import is_do_not_disturb
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -152,10 +152,10 @@ class ActivityBell:
         box.append(Gtk.Separator())
 
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4)
-        scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True, min_content_height=round(280 * get_ui_scale()),
-                                      max_content_height=round(520 * get_ui_scale()))
-        box.append(scrolled)
+        self.scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                           propagate_natural_height=True,
+                                           max_content_height=round(520 * get_ui_scale()))
+        box.append(self.scrolled)
         self.popover.set_child(box)
 
         for event_name, callback in (
@@ -241,21 +241,19 @@ class ActivityBell:
 
         items = core.activity.get_items() if core.activity is not None else []
         self.read_button.set_sensitive(any(not item["seen"] for item in items))
+        self.read_button.set_visible(bool(items))
+        self.scrolled.set_min_content_height(round(280 * get_ui_scale()) if items else -1)
 
         if not items:
-            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True, valign=Gtk.Align.CENTER,
-                            margin_start=24, margin_end=24, margin_top=24, margin_bottom=24)
-            icon = Gtk.Image(icon_name="sd-activity-symbolic", pixel_size=32)
-            add_css_class(icon, "sd-t3")
-            empty.append(icon)
-            empty_title = Gtk.Label(label=_("Nothing new"), justify=Gtk.Justification.CENTER)
-            add_css_class(empty_title, "sd-body-strong")  # as every empty screen's title
-            empty.append(empty_title)
-            empty_text = Gtk.Label(label=_("Here you'll see requests, found wishes, finished albums and messages "
-                                           "from while you were away, for 30 days."),
-                                   wrap=True, max_width_chars=34, justify=Gtk.Justification.CENTER)
-            add_css_class(empty_text, "sd-t2")
-            empty.append(readable_text(empty_text, centred=True))
+            # From the left and only as tall as its text, as Wishes without wishes. Without an icon: the button that
+            # opens it, right above, already is the bell
+            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
+                            margin_top=12, margin_bottom=8)
+            empty.append(new_label(_("Nothing new"), css_classes=("sd-body-strong",)))
+            empty_text = new_label(_("Here you'll see requests, found wishes, finished albums and messages "
+                                     "from while you were away, for 30 days."), css_classes=("sd-t2",), wrap=True)
+            empty_text.set_max_width_chars(30)
+            empty.append(empty_text)
             self.list_box.append(empty)
             return
 
