@@ -21245,6 +21245,24 @@ msgstr[1] "%(num)s carpetes en curs o acabades fa menys d'una hora"
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Mapa, àlbums, usuaris, països, dies i hores"
 
+msgid "Songs they download most"
+msgstr "Cançons que més et baixen"
+
+msgid "Songs on their own"
+msgstr "Cançons soltes"
+
+msgid "one by one, without the whole album"
+msgstr "soltes, sense l'àlbum sencer"
+
+msgid "Nobody has taken a song on its own: only whole albums."
+msgstr "Ningú no ha baixat cap cançó solta: només àlbums sencers."
+
+msgid "You haven't downloaded any song on its own: only whole albums."
+msgstr "No has baixat cap cançó solta: només àlbums sencers."
+
+msgid "None in this period. The last ones:"
+msgstr "Cap en aquest període. Els últims:"
+
 msgid "New artists"
 msgstr "Artistes nous"
 
@@ -21587,21 +21605,3 @@ msgstr "Ara no la comparteixes"
 #, python-format
 msgid "You already have a group called “%s”"
 msgstr "Ja tens un grup que es diu «%s»"
-
-msgid "Songs they download most"
-msgstr "Cançons que més et baixen"
-
-msgid "Songs on their own"
-msgstr "Cançons soltes"
-
-msgid "one by one, without the whole album"
-msgstr "soltes, sense l'àlbum sencer"
-
-msgid "Nobody has taken a song on its own: only whole albums."
-msgstr "Ningú no ha baixat cap cançó solta: només àlbums sencers."
-
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "No has baixat cap cançó solta: només àlbums sencers."
-
-msgid "None in this period. The last ones:"
-msgstr "Cap en aquest període. Els últims:"
