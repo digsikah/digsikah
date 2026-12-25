@@ -425,23 +425,19 @@ class WishesFlyout:
         GLib.idle_add(self._update_button_idle)
 
     def _create_empty(self, wishes_data):
-        """No wishes: what goes here, with the commands that make sense now (there is nothing to export). Laid out as a
-        teaching tip of Windows (a small icon beside the title, everything from the left) and only as wide as its
-        buttons: centred in the 360 px of the list, most of it was air. Its button isn't the accent one: the usual way
-        to a wish is a search that finds nothing, whose own button is."""
+        """No wishes: what goes here, with the commands that make sense now (there is nothing to export). Everything
+        from the left and only as wide as its buttons: centred in the 360 px of the list, most of it was air. Without
+        an icon, unlike the empty screens: the button that opens it, right above, already has the star. Its button
+        isn't the accent one: the usual way to a wish is a search that finds nothing, whose own button is."""
 
         empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=16, margin_end=16,
                         margin_top=16, margin_bottom=4, visible=False)
-        # The icon and the texts, under the ones of "Save this search as a wish" when it shows
-        texts = Gtk.Grid(column_spacing=12, row_spacing=4)
-        icon = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-t2")
-        texts.attach(icon, 0, 0, 1, 1)
-        texts.attach(new_label(_("No wishes yet"), css_classes=("sd-body-strong",), hexpand=True), 1, 0, 1, 1)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        texts.append(new_label(_("No wishes yet"), css_classes=("sd-body-strong",)))
         text = new_label(_("Save what you can't find and we'll tell you when it can be downloaded."),
                          css_classes=("sd-t2",), wrap=True)
         text.set_max_width_chars(30)
-        texts.attach(text, 1, 1, 1, 1)
+        texts.append(text)
         empty.append(texts)
 
         buttons = Gtk.Box(spacing=8)
