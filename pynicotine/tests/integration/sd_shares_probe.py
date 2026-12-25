@@ -68,7 +68,8 @@ def main():
         for _index in range(2):  # a click on the chosen one leaves it chosen
             shares.locked_button.emit("clicked")
             results["views"].append(view()[:2] + [shares.files_title.get_text() != folder_name,
-                                                  shares.locked_count_label.get_text()])
+                                                  shares.locked_count_label.get_text() == (
+                                                      str(len(core.shares.share_dbs.get("buddy_files") or {}) or ""))])
 
         # Without its last lock the list goes away, and you're back in the folder
         database.set_path_mode(locked_path, PathMode.PUBLIC)

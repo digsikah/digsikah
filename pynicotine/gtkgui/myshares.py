@@ -331,6 +331,12 @@ class MyShares:
 
         top_bar.append(self._build_path_bar())
 
+        # The path is of the folder: its bar ends where the folder's box does, not over the pane beside it
+        self.path_bar_end = Gtk.Box(margin_start=12, can_target=False)
+        pane_space = Gtk.Box()  # as wide as the pane; a size group counts the margins, so they're on the outer box
+        self.path_bar_end.append(pane_space)
+        top_bar.append(self.path_bar_end)
+
         # The shared folder you're in, and "Add Folder"
         actions = Gio.SimpleActionGroup()
 
@@ -557,7 +563,11 @@ class MyShares:
         self.details_holder.sd_is_alone = is_alone
         self.files_card.set_visible(not is_alone)
         self.details_holder.set_hexpand(is_alone)
+        self._end_path_bar()
         self.refresh_details()
+
+    def _end_path_bar(self, *_args):
+        self.path_bar_end.set_visible(self.details_holder.get_visible() and not self.is_pane_alone)
 
     def on_pane_fits_changed(self, is_hidden):
 
@@ -921,6 +931,10 @@ class MyShares:
         self.details_holder = sdlayout.side_column(
             self._build_details_pane(), FILES_MIN_WIDTH, on_change=self.on_pane_fits_changed, fixed_width=True)
         self.details_holder.connect("notify::visible", self._show_action_bar)
+        self.details_holder.connect("notify::visible", self._end_path_bar)
+        self.pane_width_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+        self.pane_width_group.add_widget(self.details_holder)
+        self.pane_width_group.add_widget(self.path_bar_end.get_first_child())
         files_area.append(self.details_holder)
         paned.set_end_child(files_area)
 
@@ -2061,10 +2075,11 @@ class MyShares:
 
     def _set_num_locked(self, num_locked):
         """How many things have a lock of their own: the rows of their list. With the last one gone, the list goes too
-        and you're back in the folder."""
+        and you're back in the folder. The number beside its name is of files, the same as in the status bar."""
 
+        num_files = self._get_num_locked_files()
         self.num_locked = num_locked
-        self.locked_count_label.set_text(humanize(num_locked))
+        self.locked_count_label.set_text(humanize(num_files) if num_files else "")
 
         if self.locked_only and not num_locked:
             self.locked_only = False
@@ -2077,6 +2092,11 @@ class MyShares:
 
         self._mark_view()
 
+    @staticmethod
+    def _get_num_locked_files():
+        """The files under every lock: the number next to the lock in the status bar."""
+        return len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
+
     def _update_files_header(self):
         """"Disco 2001   11 files · 27.6 MB": which folder it is, and what's in it."""
 
@@ -2086,11 +2106,9 @@ class MyShares:
 
         if self.locked_only:
             title = _("With a lock")
-            # The files under those locks are the number next to the lock in the status bar
-            num_locked_files = len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
             facts.append(ngettext("%(num)s item", "%(num)s items", len(self.file_rows))
                          % {"num": humanize(len(self.file_rows))})
-            num_folders, num_files = 0, num_locked_files
+            num_folders, num_files = 0, self._get_num_locked_files()
 
         elif self.health_view is not None:
             title = self.HEALTH_TITLES[self.health_view]()

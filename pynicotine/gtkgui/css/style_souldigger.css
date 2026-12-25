@@ -1712,7 +1712,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
 listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of every list */
-listview.sd-folder-tree > row { min-height: 36px; padding: 0 8px; border-radius: 4px; margin: 2px 0; }
+listview.sd-folder-tree > row { min-height: 28px; padding: 0 12px 0 8px; border-radius: 4px; margin: 2px 0; }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -1744,7 +1744,7 @@ image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 .sd-address-bar button.sd-icon-button:checked:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
 .sd-address-divider { min-width: 1px; min-height: 16px; background-color: var(--sd-l1); }
 /* "With a lock", over the folders: a line like theirs */
-button.sd-tree-line { min-height: 36px; padding: 0 8px; margin: 2px 4px; border-radius: 4px; font-weight: 400; }
+button.sd-tree-line { min-height: 28px; padding: 0 12px 0 8px; margin: 2px 4px; border-radius: 4px; font-weight: 400; }
 button.sd-tree-line:checked {
     background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -1770,7 +1770,7 @@ menubutton.sd-crumb-more > button:hover { background-color: var(--sd-hover); }
 button.sd-crumb-current, button.sd-crumb-current label { color: var(--sd-t00); font-weight: 600; }
 columnview.sd-browse-tree, columnview.sd-browse-tree > listview { background: transparent; }
 columnview.sd-browse-tree > listview { padding: 4px; }
-columnview.sd-browse-tree > listview > row { border-top: none; border-radius: 4px; min-height: 36px; }
+columnview.sd-browse-tree > listview > row { border-top: none; border-radius: 4px; min-height: 28px; }
 columnview.sd-browse-tree > listview > row:selected {
     background-color: var(--sd-sel);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -1835,7 +1835,6 @@ button.sd-rating-star.sd-on { color: var(--sd-accent); }
 .sd-compact-bar { min-height: 32px; }
 entry.sd-show-search { min-height: 32px; }
 entry.sd-show-search > image { -gtk-icon-size: 12px; }
-listview.sd-folder-tree > row { min-height: 36px; }
 .sd-lock-bar > button, .sd-lock-bar > menubutton > button { padding: 0 8px; }
 
 /* Without Nicotine+'s lines under the toolbars: the bars run on over the same background */
@@ -3148,7 +3147,8 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 
 /* Rows drawn as pills (hover, selected) keep 4 px between them, like Windows 11's NavigationView and TreeView (WinUI:
    NavigationViewItemButtonMargin and TreeViewItemPresenterMargin "4,2", 2 px above and below each pill): a selected row
-   and the hovered one beside it never look glued. The row stays 36 px */
+   and the hovered one beside it never look glued. The row stays 36 px (28 px in the folder trees,
+   TreeViewItemMinHeight) */
 list.sd-settings-sidebar > row, list.sd-nav > row, list.sd-chat-list > row, list.sd-users-list > row,
 list.sd-wishes-list > row, listview.sd-folder-tree > row, columnview.sd-browse-tree > listview > row,
 list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; margin-bottom: 2px; }

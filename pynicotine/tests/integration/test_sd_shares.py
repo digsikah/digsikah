@@ -52,7 +52,7 @@ class SharesTest(TestCase):
 
         self.assertNotIn("error", self.results)
         self.assertTrue(self.results["no-locks"])
-        self.assertEqual(self.results["views"], [[True, False], [True, True, True, "1"], [True, True, True, "1"]])
+        self.assertEqual(self.results["views"], [[True, False], [True, True, True, True], [True, True, True, True]])
         self.assertTrue(self.results["last-lock"])
 
     def test_address_bar(self):
