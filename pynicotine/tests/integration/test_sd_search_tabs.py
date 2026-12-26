@@ -122,3 +122,20 @@ class SearchTabsTest(TestCase):
         self.assertIsNone(self.results["one left"]["more"])
         self.assertEqual(self.results["closed"], [0, False, True])
         self.assertTrue(self.results["filters after closing all"])
+
+    def test_answers_go_in_between_frames(self):
+        """None at once, all of them in the end, and the same rows as added in one go."""
+
+        in_steps = self.results["in steps"]
+
+        self.assertEqual(in_steps["at once"], 0)
+        self.assertEqual(in_steps["halfway"], 12)
+        self.assertEqual(in_steps["all"], [480, 480, "in steps  480"])
+        self.assertTrue(in_steps["same rows"])
+        self.assertTrue(in_steps["unique ids"])
+        self.assertEqual(in_steps["closed"], [0, True])
+
+    def test_add_button_never_leaves_its_tab(self):
+        """4 px after the last tab in every frame, also while the tab opens and its number grows."""
+
+        self.assertEqual(self.results["in steps"]["gaps"], [4])
