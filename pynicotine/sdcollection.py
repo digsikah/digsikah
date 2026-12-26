@@ -58,6 +58,7 @@ def album_folder_name(folder_path):
 
     return name
 
+
 # "Title (CD 2)" is the same album as "Title"
 DISC_IN_TITLE_PATTERN = re.compile(r"[\s,:([-]*\b(?:cd|dis[ck])\s*\d+\b[)\]]?", re.IGNORECASE)
 MIN_MIXED_ALBUM_SONGS = 4  # to be an album in a folder that has other songs too
