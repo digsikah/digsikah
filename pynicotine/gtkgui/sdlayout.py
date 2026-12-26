@@ -449,6 +449,14 @@ def with_icon(button, icon_name):
     return button
 
 
+def get_file_icon_name(basename):
+    """A note for music and a page for the rest, in every list that mixes files and folders."""
+
+    from pynicotine.sdsongs import is_song  # pylint: disable=import-outside-toplevel
+
+    return "sd-music-note-symbolic" if is_song(basename) else "sd-document-symbolic"
+
+
 def full_text_when_cut(label):
     """A label cut with an ellipsis shows its whole text under the pointer, as File Explorer does. A tooltip of its own
     (a path, an explanation) still wins; a text that fits shows nothing."""

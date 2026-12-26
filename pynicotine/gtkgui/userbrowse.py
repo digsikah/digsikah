@@ -59,7 +59,6 @@ from pynicotine.logfacility import log
 from pynicotine.sddates import format_date
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsongs import is_song
-from pynicotine.shares import FileTypes
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
@@ -1850,7 +1849,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 bitrate,
                 length,
                 file_attributes,
-                self._get_sd_file_icon_name(basename) if self.sd_layout else "", "", ""
+                sdlayout.get_file_icon_name(basename) if self.sd_layout else "", "", ""
             ], select_row=False)
 
         self.file_list_view.unfreeze()
@@ -1963,15 +1962,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 folder_path,
                 "sd-lock-symbolic" if is_locked else ""
             ], select_row=False)
-
-    @staticmethod
-    def _get_sd_file_icon_name(basename):
-        """A note for music and a page for the rest, so names line up under the folders."""
-
-        if basename.rpartition(".")[2].lower() in FileTypes.AUDIO:
-            return "sd-music-note-symbolic"
-
-        return "sd-document-symbolic"
 
     def _sd_open_folder(self, folder_path, focus_list=True):
         """Opens a folder from the list, the path or the buttons, and keeps the tree on it."""
