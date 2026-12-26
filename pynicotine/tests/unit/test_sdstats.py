@@ -337,7 +337,6 @@ class YearsAndNewArtistsTest(TestCase):
 
         counts = {count.key: count.num_files for count in count_by(self.statistics.transfers, "decade")}
         self.assertEqual(counts, {1990: 3, 1970: 2, None: 1})
-        period = Period("all", TODAY, date(2026, 3, 1))
         self.assertEqual(
             len(self.statistics.select(self.statistics.transfers, {"decade": 1990})), 3)
 

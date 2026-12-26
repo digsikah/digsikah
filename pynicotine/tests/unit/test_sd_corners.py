@@ -27,7 +27,7 @@ THIN = {
     "scrollbar slider", "scrollbar:hover slider", "treeview.view progressbar, treeview.view .progressbar",
     "treeview.view trough, treeview.view .trough", "list.sd-settings-sidebar > row .sd-pill",
     "levelbar.sd-profile-bar > trough", "levelbar.sd-profile-bar > trough > block", ".sd-meter",
-    "button.sd-chart-column", ".sd-tour-dot"
+    ".sd-tour-dot"
 }
 
 # The capsule of a segmented control: its pieces have 4 px and are 2 px inside, so 6 px follow them

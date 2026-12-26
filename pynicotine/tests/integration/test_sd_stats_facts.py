@@ -33,11 +33,13 @@ class FunFactsTest(TestCase):
         page._is_reading = True
         page._transfers = []
 
-        visit, country, milestone = page._get_facts()
-        visit.on_click()
+        # The visit, the country and the milestone
+        facts = page._get_facts()
+        self.assertEqual(len(facts), 3)
+        facts[0].on_click()
         page.own_profile.show_user.assert_called_once_with("abhipara")
-        self.assertIsNone(country.on_click)
-        self.assertIsNone(milestone.on_click)
+        self.assertIsNone(facts[1].on_click)
+        self.assertIsNone(facts[2].on_click)
 
     def setUp(self):
 

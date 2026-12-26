@@ -1312,7 +1312,7 @@ class OwnProfileView:
         """The lines of artists that show as many of your likes as possible, which then aren't repeated in Likes."""
 
         num_others = [len(self._get_other_likes(self._get_shown_artists(num_lines)))
-                        for num_lines in range(1, MAX_LIKED_ARTIST_LINES + 1)]
+                      for num_lines in range(1, MAX_LIKED_ARTIST_LINES + 1)]
         return 1 + num_others.index(min(num_others))
 
     @staticmethod

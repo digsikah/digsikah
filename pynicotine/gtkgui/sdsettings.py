@@ -667,8 +667,9 @@ class SouldiggerSettings:
     WRAP_CONTROL_WIDTH = 160
 
     def _on_squeezed(self, is_compact):
-        """When the window is made as narrow as Settings allows, a row whose control is wide (a choice, a field) puts it under its title and description, as a Windows 11 SettingsCard does in a narrow
-        window, so Settings fits in half a screen. Switches stay on the right."""
+        """When the window is made as narrow as Settings allows, a row whose control is wide (a choice, a field)
+        puts it under its title and description, as a Windows 11 SettingsCard does in a narrow window, so
+        Settings fits in half a screen. Switches stay on the right."""
 
         for box, control in self.sd_wrap_rows:
             is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
