@@ -21257,6 +21257,13 @@ msgstr "Los otros programas de Soulseek solo muestran texto"
 msgid "Only you"
 msgstr "Solo tú"
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] "%(num)s canción suelta"
+msgstr[1] "%(num)s canciones sueltas"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
 msgstr "Últimas descargas"

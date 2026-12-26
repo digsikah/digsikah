@@ -147,7 +147,8 @@ def read_file_tags(file_path):
     genre = clean_genre(tag.genre)
     artist = next((value.strip() for value in (tag.artist, tag.albumartist)
                    if is_artist_name((value or "").strip())), None)
-    album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
+    album = (tag.album or "").strip()
+    album = LEADING_YEAR_PATTERN.sub("", album).strip() or album  # "1984" is all its title
 
     return FileTags(genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
 

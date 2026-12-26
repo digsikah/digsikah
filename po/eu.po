@@ -19326,6 +19326,13 @@ msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
 msgid "Only you"
 msgstr "Zuk bakarrik"
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] "abesti solte %(num)s"
+msgstr[1] "%(num)s abesti solte"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
 msgstr "Azken deskargak"

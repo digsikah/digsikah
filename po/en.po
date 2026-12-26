@@ -16875,6 +16875,13 @@ msgstr ""
 msgid "Only you"
 msgstr ""
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] ""
+msgstr[1] ""
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
 msgstr ""

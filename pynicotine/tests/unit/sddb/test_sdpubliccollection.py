@@ -20,6 +20,7 @@ from pynicotine.sdprofiletext import build_profile_text
 from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sdprofiletext import split_profile_text
 from pynicotine.sdpubliccollection import get_public_collection
+from pynicotine.sdstats import FileTags
 
 ROOT = os.path.join(os.sep, "music")
 TAGS = {"Congo Natty - Jungle": ("Congo Natty", "Ragga Jungle"), "INNA - Hot": ("INNA", "eurodance"),
@@ -51,7 +52,8 @@ class PublicCollectionTest(TestCase):
             patch.dict(sdpubliccollection.FOLDER_ARTISTS,
                        {os.path.join(ROOT, name): tags[0] for name, tags in TAGS.items()}, clear=True),
             patch.dict(sdpubliccollection.FOLDER_GENRES,
-                       {os.path.join(ROOT, name): tags[1] for name, tags in TAGS.items()}, clear=True)
+                       {os.path.join(ROOT, name): tags[1] for name, tags in TAGS.items()}, clear=True),
+            patch.dict(sdpubliccollection.SONG_ALBUMS, clear=True)
         ]
 
         for patcher in self.patches:
@@ -82,6 +84,28 @@ class PublicCollectionTest(TestCase):
     def lock(self, *names, mode=PathMode.LOCKED):
         core.souldigger.db.set_path_mode(os.path.join(ROOT, *names), mode)
 
+    def read_tags(self):
+
+        sdpubliccollection.set_song_albums({
+            file_path: os.path.basename(os.path.dirname(file_path)) for file_path in self.files
+            if file_path.endswith(".flac")})
+
+    def test_albums_are_not_said_until_every_tag_is_read(self):
+
+        self.options["profile_collection_visible"] = "everyone"
+        self.assertEqual(get_public_collection().num_albums, 0)
+        self.assertNotIn("album", build_profile_text("anna"))
+
+        self.read_tags()
+        self.assertIn("9 files, 2 albums", build_profile_text("anna"))
+
+    def test_albums_are_known_from_the_other_times(self):
+
+        core.souldigger.db.set_file_tags({
+            file_path: (FileTags(album=os.path.basename(os.path.dirname(file_path))), 1) for file_path in self.files
+            if file_path.endswith(".flac")})
+        self.assertEqual(get_public_collection().num_albums, 2)
+
     def test_nobody_sees_it_by_default(self):
 
         self.assertEqual(config.defaults["souldigger"]["profile_collection_visible"], "nobody")
@@ -100,10 +124,13 @@ class PublicCollectionTest(TestCase):
         self.options["profile_collection_visible"] = "everyone"
         self.assertEqual(get_public_collection().num_files, 9)
 
+        self.read_tags()
+        self.assertEqual(get_public_collection().num_albums, 2)  # one song isn't an album
+
         for mode in (PathMode.LOCKED, PathMode.INVISIBLE):
             self.lock("Secret - Demo", mode=mode)
             collection = get_public_collection()
-            self.assertEqual((collection.num_files, collection.num_albums, collection.num_bytes), (5, 2, 4500000))
+            self.assertEqual((collection.num_files, collection.num_albums, collection.num_bytes), (5, 1, 4500000))
             self.assertNotIn("Secret", collection.artists)
             self.assertNotIn("Techno", dict(collection.genres))
             self.assertNotIn("Secret", build_profile_text("anna"))

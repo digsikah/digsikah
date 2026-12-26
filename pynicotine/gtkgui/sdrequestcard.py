@@ -96,7 +96,7 @@ class RequestedItems:
 
 
 def get_artist_text(item, with_year=True):
-    """"Pulp · 1995", "Various artists · 1996", "5 albums"; "" when nothing is known."""
+    """"Pulp · 1995", "Various artists · 1996", "5 folders"; "" when nothing is known."""
 
     parts = []
 
@@ -107,7 +107,8 @@ def get_artist_text(item, with_year=True):
         parts.append(item.artist)
 
     if item.num_albums > 1:
-        parts.append(ngettext("%(num)s album", "%(num)s albums", item.num_albums) % {"num": humanize(item.num_albums)})
+        parts.append(ngettext("%(num)s folder", "%(num)s folders", item.num_albums) % {
+            "num": humanize(item.num_albums)})
 
     elif item.year and with_year:
         parts.append(str(item.year))
