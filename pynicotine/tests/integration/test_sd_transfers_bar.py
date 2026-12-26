@@ -64,6 +64,9 @@ class TransfersBarTest(TestCase):
 
         self.page._set_status_active(True)  # pylint: disable=protected-access
         self.assertTrue(content.has_css_class("sd-moving"))
+        self.assertGreater(self.page.status_label.get_width_chars(), 0)
 
         self.page._set_status_active(False)  # pylint: disable=protected-access
         self.assertFalse(content.has_css_class("sd-moving"))
+        # No empty space at the right margin
+        self.assertEqual(self.page.status_label.get_width_chars(), -1)

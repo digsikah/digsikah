@@ -1799,10 +1799,17 @@ class Transfers:
 
         remove_css_class(self.status_label, "underline")
 
+    STATUS_SPEED_WIDTH_CHARS = 8
+
     def _set_status_active(self, is_active):
-        """The speed in the status bar stands out while something is moving."""
+        """The speed in the status bar stands out while something is moving.
+
+        It then has room for the longest speed ("1023 kB/s"), so that the arrow stays where it is when the number
+        changes. At rest, only as wide as its text. In both cases it ends at the right margin."""
 
         content = self.status_label.get_parent()
+        self.status_label.set_width_chars(self.STATUS_SPEED_WIDTH_CHARS if is_active else -1)
+        self.status_label.set_xalign(1)
 
         if is_active:
             add_css_class(content, "sd-moving")
