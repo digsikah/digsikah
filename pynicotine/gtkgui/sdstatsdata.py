@@ -5,6 +5,7 @@
 the albums, and how each thing is written."""
 
 import os
+import re
 import sqlite3
 import threading
 
@@ -23,6 +24,7 @@ from pynicotine.sddates import format_day_month
 from pynicotine.sddates import format_month_year
 from pynicotine.sddates import format_weekday_day_month
 from pynicotine.sddb import DatabaseError
+from pynicotine.sdsongs import is_song
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import Period
 from pynicotine.sdstats import Statistics
@@ -285,6 +287,8 @@ class StatisticsSource:
 COVER_SIZE = 320
 COVER_NAMES = ("cover", "folder", "front", "album")
 MAX_COVER_BYTES = 30 * 1024 * 1024
+MAX_COMPARED_SONGS = 30
+DISC_PATTERN = re.compile(r"[\s,:([-]*\b(?:cd|dis[ck])\s*\d+\b[)\]]?", re.IGNORECASE)
 
 
 def find_cover_file(folder_path):
@@ -310,16 +314,49 @@ def find_cover_file(folder_path):
     return min(images)[2] if images else None
 
 
-def _read_cover(album):
-    """The cover of an album from your disk, never from the internet: the image of its folder, or the one inside the
-    song. As (sharp, blurred) images, or None."""
+def has_loose_songs(folder_path):
+    """True for a folder with songs of different albums, by their tags. Its image can't be the cover of all of them."""
 
-    pixbuf = None
+    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
 
-    for folder_path in album.folder_paths[:3]:
+    try:
+        with os.scandir(encode_path(folder_path)) as entries:
+            names = sorted(name for name in (os.fsdecode(entry.name) for entry in entries) if is_song(name))
+
+    except OSError:
+        return False
+
+    known_title = None
+
+    for name in names[:MAX_COMPARED_SONGS]:
+        try:
+            title = TinyTag.get(encode_path(os.path.join(folder_path, name)), tags=True, duration=False,
+                                image=False).album
+
+        except Exception:  # pylint: disable=broad-except
+            continue
+
+        # The discs of an album share the cover
+        title = DISC_PATTERN.sub("", title or "").strip().casefold()
+
+        if not title:
+            continue
+
+        if known_title is not None and title != known_title:
+            return True
+
+        known_title = title
+
+    return False
+
+
+def _read_folder_cover(folder_paths, is_for_songs):
+    """The image of the first folder that has one."""
+
+    for folder_path in folder_paths[:3]:
         file_path = find_cover_file(folder_path)
 
-        if file_path is None:
+        if file_path is None or (is_for_songs and has_loose_songs(folder_path)):
             continue
 
         try:
@@ -330,19 +367,37 @@ def _read_cover(album):
             continue
 
         if pixbuf is not None:
-            break
+            return pixbuf
 
-    if pixbuf is None:
-        from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+    return None
 
-        try:
-            image = TinyTag.get(encode_path(album.file_path), tags=True, duration=False, image=True).images.any
 
-        except Exception:  # pylint: disable=broad-except
-            image = None
+def _read_song_cover(file_path):
+    """The image inside a song."""
 
-        if image is not None and image.data:
-            pixbuf = _load_image(image.data)
+    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+
+    try:
+        image = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=True).images.any
+
+    except Exception:  # pylint: disable=broad-except
+        return None
+
+    return _load_image(image.data) if image is not None and image.data else None
+
+
+def _read_cover(album):
+    """The cover of a song, an album or a folder from your disk, never from the internet. As (sharp, blurred) images, or
+    None. A song has its own inside, and the image of its folder only counts when everything there is of the same
+    album: with none that is surely its own, better the icon than the cover of another one."""
+
+    kind = getattr(album, "cover_kind", "folder")
+
+    if kind == "song":
+        pixbuf = _read_song_cover(album.file_path) or _read_folder_cover(album.folder_paths, is_for_songs=True)
+    else:
+        pixbuf = (_read_folder_cover(album.folder_paths, is_for_songs=kind == "album")
+                  or _read_song_cover(album.file_path))
 
     if pixbuf is None:
         return None
@@ -377,9 +432,12 @@ def _on_size_prepared(loader, width, height):
 class CoverLoader:
     """The covers of the albums, read one by one in a thread as they come into sight."""
 
-    def __init__(self):
+    def __init__(self, max_covers=None):
+        """max_covers: how many are remembered, where each song has one. The oldest are read again."""
 
+        self.max_covers = max_covers
         self._covers = {}    # album key: (texture, blurred texture) or None
+        self._digests = {}   # album key: the same for the same image
         self._waiting = deque()
         self._callbacks = {}
         self._thread = None
@@ -403,16 +461,27 @@ class CoverLoader:
             self._thread = threading.Thread(target=self._read_waiting, name="DigsikahCovers", daemon=True)
             self._thread.start()
 
+    def is_same_cover(self, key, other_key):
+        """Whether two known covers are the same image, as those of the songs of an album."""
+        return self._digests.get(key) == self._digests.get(other_key)
+
     def _read_waiting(self):
 
         while self._waiting:
             key, album = self._waiting.popleft()
-            call_from_thread(self._on_read, key, _read_cover(album))
+            images = _read_cover(album)
+            call_from_thread(self._on_read, key, images, hash(images[0].get_pixels()) if images else None)
 
         call_from_thread(self._on_finished)
 
-    def _on_read(self, key, images):
+    def _on_read(self, key, images, digest):
 
+        while self.max_covers is not None and len(self._covers) >= self.max_covers:
+            oldest_key = next(iter(self._covers))
+            del self._covers[oldest_key]
+            del self._digests[oldest_key]
+
+        self._digests[key] = digest
         self._covers[key] = tuple(Gdk.Texture.new_for_pixbuf(image) for image in images) if images else None
 
         for callback in self._callbacks.pop(key, ()):

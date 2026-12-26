@@ -6,6 +6,8 @@
 import os
 import time
 
+from random import randrange
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -306,6 +308,8 @@ class MyShares:
         self.details_paths = []
         self.is_showing_downloaders = False  # who downloaded what you selected, in the place of its details
         self.details_downloaders_button = None
+        self.details_cover = None
+        self.cover_seed = randrange(1000000)  # which covers a folder with many albums shows
         self.known_files = {}
         self._is_filling_details = False
         self.file_properties = None
@@ -436,6 +440,7 @@ class MyShares:
 
         self.container.append(top_bar)
         self.container.append(self.stack)
+        self.container.connect("unmap", self.on_section_left)
 
         # No shared folders yet: one empty page with "Add Folder" instead of two empty cards
         self.files_stack = Gtk.Stack(vexpand=True)
@@ -3173,6 +3178,14 @@ class MyShares:
         # Its holder hides in a narrow window
         return hasattr(self, "details_holder") and self.details_holder.get_visible()
 
+    def on_section_left(self, *_args):
+        """A folder with many albums shows others the next time you come. They're read now, so they're there by then."""
+
+        self.cover_seed += 1
+
+        if self.details_cover is not None and self.details_cover.get_root() is not None:
+            self.details_cover.choose(self.cover_seed)
+
     def refresh_details(self):
 
         if hasattr(self, "details_content"):
@@ -3573,7 +3586,9 @@ class MyShares:
             "sd-document-symbolic" if file_paths else "sd-folder-symbolic")
         section = self._details_section()
         section.set_spacing(12)
-        section.append(DetailsCover(song_paths, icon_name, self.requested_items.covers))
+        self.details_cover = DetailsCover(song_paths, icon_name, self.requested_items.covers,
+                                          is_of_songs=not folder_paths, seed=self.cover_seed)
+        section.append(self.details_cover)
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         section.append(lines)
 
