@@ -1637,9 +1637,9 @@ class SouldiggerSettings:
 
         # 24 px between the texts and the control, as a Windows 11 SettingsCard
         box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
-        # 2 px more than in a SettingsCard: at 0 the description looked glued to the title. The same as in the results of
+        # 4 px more than in a SettingsCard: at 0 the description looked glued to the title. The same as in the results of
         # the search (widgets/sdfindpage.py)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=row.title, xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
         texts.append(card_text(title))

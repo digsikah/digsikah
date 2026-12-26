@@ -164,7 +164,7 @@ class FindPage:
             add_css_class(icon, "sd-settings-row-icon")
             box.append(icon)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
         texts.append(card_text(title))
