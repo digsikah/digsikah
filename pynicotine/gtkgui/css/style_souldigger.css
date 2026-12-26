@@ -2066,7 +2066,6 @@ entry.sd-panel-search > image { -gtk-icon-size: 12px; }
 /* The chosen section of Settings in semibold */
 list.sd-settings-sidebar > row:selected label { font-weight: 600; }
 /* Advanced Options as a small heading, and the group names inside its card */
-label.sd-advanced-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 label.sd-advanced-group { font-size: var(--sd-fs-small); font-weight: 600; color: var(--sd-t2); }
 /* ✕ to close a profile you opened */
 list.sd-chat-list button.sd-row-close { min-height: 20px; min-width: 20px; padding: 0; margin: 0 -6px 0 0; border-radius: 4px; }
@@ -2127,7 +2126,7 @@ list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: 
 /* Settings close to Windows 11 Settings. A big page title, cards of the same height (WinUI SettingsCard: 68 px with 16
    px inside), On / Off before the switches, whole cards that take you somewhere with ›, and a roomier sidebar with 20
    px icons */
-.sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 50px; }  /* + 16 + the border */
+.sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 42px; }  /* + 24 + the border */
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
 .sd-settings-card > * > label.sd-card-text { min-height: 34px; }
 /* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */

@@ -1333,13 +1333,13 @@ class SouldiggerSettings:
                 advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=24)
                 separator = Gtk.Separator(margin_bottom=12)
                 advanced_box.append(separator)
-                # A small heading (14), not a big title
+                # Between the title of the page (28) and those of the groups (14), as it has groups of its own
                 advanced_title = Gtk.Label(label=_("Advanced options"), xalign=0)
-                add_css_class(advanced_title, "sd-advanced-title")
+                add_css_class(advanced_title, "sd-subtitle")
                 advanced_box.append(advanced_title)
                 advanced_note = Gtk.Label(
                     label=_("For those who want to control everything. If you don't touch anything, it already "
-                            "works well."), xalign=0, wrap=True, margin_bottom=8)
+                            "works well."), xalign=0, wrap=True, margin_bottom=12)
                 add_css_class(advanced_note, "sd-t2")
                 advanced_box.append(card_text(advanced_note))
                 box.append(advanced_box)
@@ -1372,6 +1372,8 @@ class SouldiggerSettings:
                 expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card, row.sensitive)
                 row.expander = expander
                 row_widget = self._create_row(row)
+                row_widget.set_margin_top(8)  # SettingsExpanderItemPadding
+                row_widget.set_margin_bottom(8)
 
                 if row.place in {"beside", "below"}:
                     (last_line if row.place == "beside" else last_line.get_parent()).append(row_widget)
@@ -1434,6 +1436,7 @@ class SouldiggerSettings:
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
             with_icon(restore, "sd-fl-arrow-reset-symbolic")
+            add_css_class(restore, "sd-settings-control")
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
@@ -1591,7 +1594,8 @@ class SouldiggerSettings:
             "privacy": (_("What Digsikah sends, who can contact you and what others see"), "privacy"),
             "notifications": (_("What Digsikah tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
-            "tools": (_("Backups, logs, your data and add-ons"), None)
+            "tools": (_("Backups, logs, your data and add-ons"), None),
+            "about": (_("The version, the licenses and how to support Soulseek"), None)
         }
 
     def _append_page_intro(self, box, section_id):
@@ -1601,7 +1605,7 @@ class SouldiggerSettings:
         if not description:
             return
 
-        intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=12)
+        intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_bottom=12)
         label = Gtk.Label(label=description, xalign=0, wrap=True)
         add_css_class(label, "sd-t2")
         intro.append(card_text(label))
@@ -1638,8 +1642,9 @@ class SouldiggerSettings:
 
             return note
 
-        # 24 px between the texts and the control, as a Windows 11 SettingsCard
-        box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
+        # 24 px between the texts and the control, as a Windows 11 SettingsCard. 12 above and below, about what a title
+        # and one line leave in a card of 68, so a longer text has the same air
+        box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=12, margin_bottom=12)
         # 4 px more than in a SettingsCard: at 0 the description looked glued to the title. The same as in the results
         # of the search (widgets/sdfindpage.py)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
