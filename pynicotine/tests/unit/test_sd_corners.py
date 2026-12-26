@@ -48,6 +48,7 @@ ROUND = {
     "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot", ".sd-bubble-day",
     ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small",
     ".sd-person-avatar.sd-person-avatar-large", ".sd-person-avatar-dot", "label.sd-chat-tag", "button.sd-chat-tag",
+    "label.sd-profile-tag",
     "label.sd-bubble-event", ".sd-profile-edit-picture", ".sd-profile-picture-frame", "label.sd-profile-initial",
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
     "box.sd-chip.sd-stats-chip", "box.sd-chip.sd-stats-chip button.sd-chip-remove"

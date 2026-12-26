@@ -233,11 +233,12 @@ def chips(items):
 
 
 def create_chip(text):
+    """An artist or a taste of yours: the shape it has in someone else's profile."""
 
     chip = Gtk.Label(label=text, tooltip_text=text, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
     chip.set_ellipsize(Pango.EllipsizeMode.END)
     chip.set_max_width_chars(28)
-    add_css_class(chip, "sd-chip")
+    add_css_class(chip, "sd-profile-tag")
     return chip
 
 

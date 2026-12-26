@@ -3299,6 +3299,14 @@ button.sd-chat-tag {
     color: var(--sd-t0);
     background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
 }
+/* The same in your own profile, where they open nothing: the same shape, without the hover */
+label.sd-profile-tag {
+    padding: 0 12px;
+    min-height: 24px;
+    border-radius: 12px;
+    color: var(--sd-t0);
+    background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
+}
 button.sd-chat-tag:hover { background-color: color-mix(in srgb, var(--sd-t00) 11%, transparent); }
 button.sd-chat-tag.sd-chat-tag-common {
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
