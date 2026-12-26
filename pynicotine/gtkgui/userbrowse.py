@@ -2057,7 +2057,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def _on_sd_tree_fits(self, is_hidden):
         """While the tree doesn't fit, its button can't show it."""
 
-        self.sd_tree_button.set_sensitive(not is_hidden)
+        if "username" in self.__dict__:
+            # Not closed meanwhile
+            self.sd_tree_button.set_sensitive(not is_hidden)
 
     def _on_sd_tree_toggled(self, button):
 
@@ -2285,7 +2287,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_upload_folder_response(self, dialog, _response_id, recurse):
 
-        if not self.__dict__:
+        if "username" not in self.__dict__:
             # Tab was closed
             return
 
@@ -2627,7 +2629,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_download_files_to_selected(self, selected_folder_paths, _data):
 
-        if not self.__dict__:
+        if "username" not in self.__dict__:
             # Tab was closed
             return
 
@@ -2648,7 +2650,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_upload_files_response(self, dialog, _response_id, _data):
 
-        if not self.__dict__:
+        if "username" not in self.__dict__:
             # Tab was closed
             return
 

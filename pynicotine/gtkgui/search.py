@@ -1228,7 +1228,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     def _sd_focus_search_idle(self, page):
 
-        if (self.pages.get(page.token) is page and self.get_current_page() is page.container
+        # It can be closed meanwhile
+        if (page in self.pages.values() and self.get_current_page() is page.container
                 and not self.sd_is_recent_list_open()):
             page.on_focus()
 
@@ -1244,6 +1245,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         if page is None:
             return
+
+        # Closed while results come in: the rest of an answer has nowhere to go, and there is nothing to count
+        page.sd_response_steps = None
+        self.sd_pages_to_count.discard(page)
+
+        if page is self.sd_responding_page:
+            self.sd_responding_page = None
 
         page.clear()
 

@@ -336,6 +336,13 @@ def main():
             msg.username += " again"
             events.emit("file-search-response", msg)
 
+        # And halfway through one of them
+        searches.sd_responding_page = page
+        page.sd_start_response(searches.sd_responses.popleft())
+        page.sd_continue_response()
+        searches.sd_is_adding_responses = True
+        searches.sd_count_later(page)
+        searches.sd_is_adding_responses = False
         page.on_close()
 
         while searches.sd_responses_source_id is not None:

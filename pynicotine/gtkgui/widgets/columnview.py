@@ -2167,7 +2167,11 @@ class ColumnTreeView:
         idle_add(self._focus_in_idle, callback)
 
     def _focus_in_idle(self, callback):
-        callback(self)
+
+        if self in LIVE_COLUMN_VIEWS:
+            # Not closed meanwhile
+            callback(self)
+
         return False
 
     def on_activate(self, _column_view, position):

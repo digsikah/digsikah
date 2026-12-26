@@ -819,7 +819,7 @@ class UserInfo:
 
     def on_give_privileges_response(self, dialog, _response_id, _data):
 
-        if not self.__dict__:
+        if "username" not in self.__dict__:
             # Tab was closed
             return
 
@@ -882,7 +882,7 @@ class UserInfo:
 
     def on_save_picture_response(self, selected, *_args):
 
-        if not self.__dict__:
+        if "username" not in self.__dict__:
             # Tab was closed
             return
 

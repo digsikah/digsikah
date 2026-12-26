@@ -793,6 +793,10 @@ class PrivateChat:
 
     def _sd_on_person_fits_changed(self, is_hidden):
 
+        if not self.__dict__:
+            # Conversation was closed
+            return
+
         self._sd_update_name_link()
 
         if not is_hidden and self.sd_is_full_for_width:
