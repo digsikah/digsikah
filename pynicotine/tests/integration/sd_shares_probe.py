@@ -293,6 +293,39 @@ def main():
         shutil.rmtree(few_path)
         shares.open_folder(music_path)
 
+        # Several folders open to everyone, one with a lock inside: the pane says it as with that folder alone
+        folder_paths = [os.path.join(music_path, name) for name in ("Closed", "Open")]
+        locked_inside_path = os.path.join(folder_paths[0], "Inside")
+        os.makedirs(locked_inside_path)
+        os.makedirs(folder_paths[1])
+        database.set_path_mode(locked_inside_path, PathMode.LOCKED)
+        shares.open_folder(music_path)
+        shares.file_selection.unselect_all()
+
+        for index, row in enumerate(shares.file_rows):
+            if row["path"] in folder_paths:
+                shares.file_selection.select_item(index, False)
+
+        def get_labels(widget):
+            labels = [widget.get_text().replace("\u00a0", " ")] if isinstance(widget, Gtk.Label) else []
+            child = widget.get_first_child()
+            while child is not None:
+                labels += get_labels(child)
+                child = child.get_next_sibling()
+            return labels
+
+        labels = get_labels(shares.details_content)
+        results["several-locked-inside"] = [
+            shares.details_title.get_text(), "Everyone can download it, except what has a lock inside." in labels,
+            "1 with a lock inside" in labels]
+        shares.file_selection.unselect_all()
+        database.remove_path_rule(locked_inside_path)
+
+        for path in folder_paths:
+            shutil.rmtree(path)
+
+        shares.open_folder(music_path)
+
         # Several things: the pane is about all of them, and says it when their locks differ
         cover_path = os.path.join(music_path, "cover.jpg")
         database.set_path_mode(cover_path, PathMode.INVISIBLE)

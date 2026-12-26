@@ -17567,6 +17567,13 @@ msgstr[1] "%(num)s erabiltzailek deskargatu dute"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
+msgid "%(num)s user downloaded something from it"
+msgid_plural "%(num)s users downloaded something from it"
+msgstr[0] "Erabiltzaile %(num)sek zerbait deskargatu du hemendik"
+msgstr[1] "%(num)s erabiltzailek zerbait deskargatu dute hemendik"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
 msgid "%(num)s item selected"
 msgid_plural "%(num)s items selected"
 msgstr[0] "Elementu %(num)s hautatuta"
@@ -19696,6 +19703,20 @@ msgid "%(num)s song selected"
 msgid_plural "%(num)s songs selected"
 msgstr[0] "Abesti %(num)s hautatuta"
 msgstr[1] "%(num)s abesti hautatuta"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s folder selected"
+msgid_plural "%(num)s folders selected"
+msgstr[0] "Karpeta %(num)s hautatuta"
+msgstr[1] "%(num)s karpeta hautatuta"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file selected"
+msgid_plural "%(num)s files selected"
+msgstr[0] "Fitxategi %(num)s hautatuta"
+msgstr[1] "%(num)s fitxategi hautatuta"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "All your folders"

@@ -131,6 +131,9 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["same-lock"], "On request")
         self.assertEqual(self.results["note"], ["My own rip", []])
 
+    def test_locks_inside_several_folders_are_said(self):
+        self.assertEqual(self.results["several-locked-inside"], ["2 folders selected", True, True])
+
     def test_open_to_everyone_has_nobody_to_add(self):
         self.assertEqual(self.results["public"], ["Everyone", []])
 

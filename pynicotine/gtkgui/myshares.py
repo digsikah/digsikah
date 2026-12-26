@@ -2603,6 +2603,23 @@ class MyShares:
         return [self.file_rows[bitset.get_nth(index)]["path"] for index in range(bitset.get_size())
                 if bitset.get_nth(index) < len(self.file_rows)]
 
+    def _get_selection_text(self, paths):
+        """ "4 folders selected", or songs, files, or items when there are folders and files."""
+
+        paths = set(paths)
+        num_folders = sum(1 for row in self.file_rows if row["path"] in paths and row["is_folder"])
+
+        if num_folders and num_folders == len(paths):
+            text = ngettext("%(num)s folder selected", "%(num)s folders selected", len(paths))
+        elif num_folders:
+            text = ngettext("%(num)s item selected", "%(num)s items selected", len(paths))
+        elif all(is_song(path) for path in paths):
+            text = ngettext("%(num)s song selected", "%(num)s songs selected", len(paths))
+        else:
+            text = ngettext("%(num)s file selected", "%(num)s files selected", len(paths))
+
+        return text % {"num": humanize(len(paths))}
+
     def _update_accent(self):
         """One accent button per page: the lock of the bar while something is selected, the one of what's open in the
         pane or of the empty page, and "Add" when none of them is on screen."""
@@ -2642,9 +2659,7 @@ class MyShares:
         self.action_bar.set_sensitive(get_database() is not None)
 
         # With nothing selected the commands are greyed out; what's in the folder is in the header of its box
-        self.contextual_commands.update(num_selected, "",
-                                        ngettext("%(num)s item selected", "%(num)s items selected", num_selected)
-                                        % {"num": humanize(num_selected)})
+        self.contextual_commands.update(num_selected, "", self._get_selection_text(selected_paths))
 
         if num_selected:
             self.selection_label.add_css_class("heading")
@@ -2811,8 +2826,7 @@ class MyShares:
         if len(selected_paths) == 1:
             subject = _real_name(selected_paths[0])
         else:
-            subject = ngettext("%(num)s item selected", "%(num)s items selected", len(selected_paths)) % {
-                "num": humanize(len(selected_paths))}
+            subject = self._get_selection_text(selected_paths)
 
         box.append(_label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False))
         box.append(_label(subject, css_classes=("dim-label",)))
@@ -3219,16 +3233,24 @@ class MyShares:
         self._fill_answers()
         return True
 
-    def _locked_rows_inside(self, database, folder_path=None):
+    def _locked_rows_inside(self, database, folder_paths=None):
+        """What has a lock of its own inside one or several folders, or in everything you share."""
 
         rows = self._get_locked_rows(database)
 
-        if folder_path is None:
+        if folder_paths is None:
             return rows
 
-        key = database.normalize_path(folder_path)
-        return [row for row in rows if row["path"] != folder_path and database.is_inside(
-            database.normalize_path(row["path"]), key)]
+        folder_keys = [database.normalize_path(path) for path in folder_paths]
+        inside = []
+
+        for row in rows:
+            row_key = database.normalize_path(row["path"])
+
+            if any(row_key != key and database.is_inside(row_key, key) for key in folder_keys):
+                inside.append(row)
+
+        return inside
 
     @staticmethod
     def _mode_text(mode):
@@ -3414,7 +3436,9 @@ class MyShares:
                 pass
 
         if folder_paths:
-            if num_folders:
+            is_in_title = len(folder_paths) > 1 and not num_files  # "4 folders selected"
+
+            if num_folders and not is_in_title:
                 contents.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
                     "num": humanize(num_folders)})
 
@@ -3422,7 +3446,7 @@ class MyShares:
                 contents.append(ngettext("%s song", "%s songs", len(song_paths)) % humanize(len(song_paths)))
                 quality = self.shared_songs.get_quality(song_paths)
 
-            elif num_files or not contents:
+            elif num_files or not (contents or is_in_title):
                 contents.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
 
         elif num_files <= MAX_QUALITY_SONGS and core.shares is not None:
@@ -3455,12 +3479,8 @@ class MyShares:
 
         if len(paths) == 1:
             title = _real_name(paths[0])
-        elif all(is_song(path) for path in file_paths) and not folder_paths:
-            title = ngettext("%(num)s song selected", "%(num)s songs selected", len(paths)) % {
-                "num": humanize(len(paths))}
         else:
-            title = ngettext("%(num)s item selected", "%(num)s items selected", len(paths)) % {
-                "num": humanize(len(paths))}
+            title = self._get_selection_text(paths)
 
         self.details_icon.set_from_icon_name("sd-document-symbolic" if file_paths else "sd-folder-symbolic")
         self.details_title.set_text(title)
@@ -3504,10 +3524,15 @@ class MyShares:
             num_people = database.count_people_who_downloaded(paths[0]) if database is not None else 0
 
             if num_people:
-                lines.append(self._icon_and_label(
-                    "sd-fl-people-team-symbolic",
-                    ngettext("%(num)s user downloaded it", "%(num)s users downloaded it", num_people) % {
-                        "num": humanize(num_people)}, css_classes=("sd-t2",), ellipsize=True))
+                # Of a folder it's enough with one file, and "downloaded it" sounded like all of it
+                text = ngettext("%(num)s user downloaded something from it",
+                                "%(num)s users downloaded something from it", num_people) if folder_paths else ngettext(
+                                    "%(num)s user downloaded it", "%(num)s users downloaded it", num_people)
+                people_box = Gtk.Box(spacing=6)
+                people_box.append(Gtk.Image(
+                    icon_name="sd-fl-people-team-symbolic", valign=Gtk.Align.START, css_classes=["sd-t2"]))
+                people_box.append(_label(text % {"num": humanize(num_people)}, css_classes=("sd-t2",), wrap=True))
+                lines.append(people_box)
 
         box.append(lines)
         self._details_section().append(box)
@@ -3534,7 +3559,7 @@ class MyShares:
         there's nobody to add."""
 
         mode = self._selected_lock_mode(paths)
-        inside = self._locked_rows_inside(database, paths[0]) if len(paths) == 1 and folder_paths else []
+        inside = self._locked_rows_inside(database, folder_paths) if folder_paths else []
         card = self._details_card()
         cards.append(card)
 

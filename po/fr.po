@@ -20087,6 +20087,13 @@ msgstr[1] "%(num)s utilisateurs l'ont téléchargé"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
+msgid "%(num)s user downloaded something from it"
+msgid_plural "%(num)s users downloaded something from it"
+msgstr[0] "%(num)s utilisateur y a téléchargé quelque chose"
+msgstr[1] "%(num)s utilisateurs y ont téléchargé quelque chose"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
 msgid "%(num)s item selected"
 msgid_plural "%(num)s items selected"
 msgstr[0] "%(num)s élément sélectionné"
@@ -22220,6 +22227,20 @@ msgid "%(num)s song selected"
 msgid_plural "%(num)s songs selected"
 msgstr[0] "%(num)s morceau sélectionné"
 msgstr[1] "%(num)s morceaux sélectionnés"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s folder selected"
+msgid_plural "%(num)s folders selected"
+msgstr[0] "%(num)s dossier sélectionné"
+msgstr[1] "%(num)s dossiers sélectionnés"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file selected"
+msgid_plural "%(num)s files selected"
+msgstr[0] "%(num)s fichier sélectionné"
+msgstr[1] "%(num)s fichiers sélectionnés"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "All your folders"
