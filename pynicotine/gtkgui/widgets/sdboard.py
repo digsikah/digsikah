@@ -249,6 +249,8 @@ class Board(Gtk.Widget):
             self.groups[group_id] = title = GroupTitle()
             title.set_parent(self)
 
+        self._all_groups = dict(self.groups)
+        self._all_cards = {}
         self._slot = Gtk.Box(visible=False, can_target=False)  # where the dragged card will fall
         self._slot.add_css_class("sd-board-slot")
         self._slot.set_parent(self)
@@ -276,7 +278,7 @@ class Board(Gtk.Widget):
 
     def add_card(self, card):
 
-        self.cards[card.card_id] = card
+        self.cards[card.card_id] = self._all_cards[card.card_id] = card
         self.order.append(card.card_id)
         self.default_order = tuple(self.order)
         card.set_parent(self)
@@ -295,6 +297,31 @@ class Board(Gtk.Widget):
         self.order = self._sort_by_group(known)
         self._update_children()
         self.queue_resize()
+
+    def set_layout(self, group_ids, shapes, order, hidden):
+        """Other cards for another subject, at once: what isn't in shapes isn't in the board."""
+
+        for title in self.groups.values():
+            title.set_visible(False)
+
+        self.groups = {group_id: self._all_groups.setdefault(group_id, GroupTitle()) for group_id in group_ids}
+
+        for title in self.groups.values():
+            if title.get_parent() is None:
+                title.set_parent(self)
+
+        for card_id, card in self._all_cards.items():
+            card.set_visible(card_id in shapes)
+
+        self.cards = {card_id: self._all_cards[card_id] for card_id in shapes}
+
+        for card_id, shape in shapes.items():
+            self.cards[card_id].shape = shape
+
+        self.default_order = tuple(shapes)
+        self._places = {}
+        self._from_places = {}
+        self.set_state(order, hidden)
 
     def _sort_by_group(self, card_ids):
 

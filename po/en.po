@@ -6958,10 +6958,6 @@ msgstr "Rescan failed"
 msgid "Other"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:558
-msgid "Choose the cards to show"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:561
 #, fuzzy
 #| msgid "Custom Filters"
@@ -7245,10 +7241,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1404
 msgid "Where they download from"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1404
-msgid "Where you download from"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1408
@@ -16580,17 +16572,9 @@ msgid "Click to see only this"
 msgstr "Click to see only this"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "Only:"
-msgstr "Only:"
-
-#: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "Remove %s"
 msgstr "Remove %s"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Search for the artist"
-msgstr "Search for the artist"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -16612,10 +16596,6 @@ msgstr "Highlights"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Albums they download most"
 msgstr "Albums they download most"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Albums you download most"
-msgstr "Albums you download most"
 
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
@@ -16789,9 +16769,6 @@ msgstr[1] "%(num)s folders on their way or finished in the last hour"
 msgid "Songs they download most"
 msgstr ""
 
-msgid "Songs on their own"
-msgstr ""
-
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr ""
 
@@ -16912,6 +16889,30 @@ msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr ""
 
 msgid "Only you"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest albums"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs on their own"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Discoveries"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your tastes"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Where you get it from"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py

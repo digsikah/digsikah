@@ -884,7 +884,7 @@ class OwnProfileView:
 
     def _build_toolbar(self):
 
-        toolbar = Gtk.Box(spacing=8, margin_top=8)
+        toolbar = Gtk.Box(spacing=8)
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile
@@ -898,28 +898,15 @@ class OwnProfileView:
         # No "N files uploaded · size" summary here: the tiles right below say the same, and the title would be cut and
         # squeezed against the buttons
 
-        # "Customize" (which cards, in what order), only on Statistics
-        self.customize_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Choose the cards to show"))
-        customize_content = Gtk.Box(spacing=8)
-        customize_content.append(Gtk.Image(icon_name="sd-settings-symbolic"))
-        customize_content.append(Gtk.Label(label=_("Customize")))
-        self.customize_button.set_child(customize_content)
-        self.customize_button.connect("clicked", self.on_customize)
-
-        # "Export CSV", on Statistics and History
+        # "Customize" (which cards, in what order), only on Statistics, and "Export CSV"
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
-        # With its edge, so that it ends where the cards under it do
+        # With its edge, as the period beside it
         add_css_class(self.stats_menu_button, "sd-pane-icon-button")
-        menu = Gio.Menu()
-        menu.append(_("Export as CSV…"), "sdstats.export")
-        self.stats_menu_button.set_menu_model(menu)
+        self.stats_menu_button.set_create_popup_func(self._fill_stats_menu)
 
         self.direction_box = self._segmented(
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
-
-        toolbar.append(self.customize_button)
-        toolbar.append(self.stats_menu_button)
 
         # What the page is about, in a row of its own as in the other sections, and the period beside it, quieter
         self.period_dropdown = create_dropdown(
@@ -931,12 +918,45 @@ class OwnProfileView:
         add_css_class(self.selectors_box, "sd-own-profile-selectors")
         self.selectors_box.append(self.direction_box)
         self.selectors_box.append(self.period_dropdown)
+        self.selectors_box.append(self.stats_menu_button)
+
+        # What Statistics is filtered by, where the page is chosen and always in sight
+        self.filter_box = Gtk.Box(spacing=8, visible=False)
+        self.selectors_box.append(self.filter_box)
 
         self.toolbar = toolbar
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        rows.append(toolbar)
-        rows.append(self.selectors_box)
-        return rows
+        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.toolbar_rows.append(toolbar)
+        self.toolbar_rows.append(self.selectors_box)
+        return self.toolbar_rows
+
+    def _fill_stats_menu(self, menu_button):
+
+        menu = Gio.Menu()
+
+        if self.page_id == "stats":
+            section = Gio.Menu()
+            section.append(_("Customize"), "sdstats.customize")
+            menu.append_section(None, section)
+
+        section = Gio.Menu()
+        section.append(_("Export as CSV…"), "sdstats.export")
+        menu.append_section(None, section)
+        menu_button.set_menu_model(menu)
+
+    def fit_filters(self):
+        """The filters after the controls, or in a row of their own if they don't fit."""
+
+        controls = [self.direction_box, self.period_dropdown, self.stats_menu_button, self.filter_box]
+        width = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in controls) + 8 * 4
+        parent = self.toolbar_rows if self.toolbar_width and width > self.toolbar_width else self.selectors_box
+
+        if self.filter_box.get_parent() is not parent:
+            self.filter_box.get_parent().remove(self.filter_box)
+            parent.append(self.filter_box)
+
+        # Apart from the controls, that are always there
+        self.filter_box.set_margin_start(8 if parent is self.selectors_box else 0)
 
     @staticmethod
     def _get_periods():
@@ -980,13 +1000,14 @@ class OwnProfileView:
         self.show_edit_card("collection")
         self.stats_return_filters = filters
 
-    def on_customize(self, button):
-        self.stats_page.popup_customize(button)
+    def on_customize(self, *_args):
+        self.stats_page.popup_customize(self.stats_menu_button)
 
     def on_toolbar_width(self, width):
 
         self.toolbar_width = width
         self._fit_privacy_text()
+        self.fit_filters()
         return GLib.SOURCE_REMOVE
 
     def _fit_privacy_text(self):
@@ -1025,8 +1046,8 @@ class OwnProfileView:
 
         is_profile = self.page_id in {"profile", "edit"}
 
-        for widget in (self.selectors_box, self.stats_menu_button):
-            widget.set_visible(not is_profile)
+        self.selectors_box.set_visible(not is_profile)
+        self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
 
         # The title lined up with the page under it
         maximum = self.CONTENT_WIDTH if is_profile else self.WIDE_CONTENT_WIDTH
@@ -1035,7 +1056,6 @@ class OwnProfileView:
             self.toolbar_clamp.maximum = maximum
             self.toolbar_clamp.queue_resize()
 
-        self.customize_button.set_visible(self.page_id == "stats")
         self.privacy_button.set_visible(self.page_id == "stats")
         self._fit_privacy_text()
 
@@ -2708,7 +2728,8 @@ class OwnProfileView:
         for name, callback, parameter_type in (
             ("search", self.on_stats_search, "s"),
             ("browse", self.on_stats_browse, "s"), ("profile", self.on_stats_profile, "s"),
-            ("discover", self.on_stats_discover, "s"), ("export", self.on_stats_export, None)
+            ("discover", self.on_stats_discover, "s"), ("export", self.on_stats_export, None),
+            ("customize", self.on_customize, None)
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type)
                                       if parameter_type else None)

@@ -218,6 +218,7 @@ class RowList(Gtk.Stack):
         """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None)."""
 
         super().__init__(vexpand=True, hexpand=True)
+        self.column_width = self.COLUMN_WIDTH
         self.on_click = on_click
         self.on_menu = on_menu
         self.on_hover = on_hover
@@ -251,7 +252,7 @@ class RowList(Gtk.Stack):
 
     def set_card_size(self, width, _height):
 
-        num_columns = max(1, round(width / get_ui_scale() / self.COLUMN_WIDTH))
+        num_columns = max(1, round(width / get_ui_scale() / self.column_width))
 
         if num_columns != self.view.get_max_columns():
             self.view.set_max_columns(num_columns)
@@ -886,6 +887,21 @@ class StatisticsPage:
         "new_artists": CardShape("tastes"),
         "activity": CardShape("activity", span=4, has_header=False)
     }
+    # Of what others take, what they like; of what you take, what you find and who from: nobody downloads the same twice
+    DOWN_GROUPS = ("found", "own_tastes", "sources", "facts", "activity")
+    DOWN_CARDS = {
+        "albums": CardShape("found", span=2),
+        "new_artists": CardShape("found"),
+        "songs": CardShape("found"),
+        "artists": CardShape("own_tastes"),
+        "genres": CardShape("own_tastes"),
+        "decades": CardShape("own_tastes"),
+        "formats": CardShape("own_tastes"),
+        "users": CardShape("sources", span=3, height=224),
+        "map": CardShape("sources", height=224),
+        "facts": CardShape("facts", span=4, has_header=False),
+        "activity": CardShape("activity", span=4, has_header=False)
+    }
 
     def __init__(self, own_profile):
 
@@ -900,7 +916,7 @@ class StatisticsPage:
         self._fact_mark = None
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=4)
         self.board = Board(self.GROUPS, self._on_board_changed, self._on_card_hidden)
         content.append(self.board)
         self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
@@ -921,13 +937,14 @@ class StatisticsPage:
             order = []
 
         self.board.set_state(order, options["stats_board_hidden"])
+        self._layouts = {"up": (order, options["stats_board_hidden"]), "down": ([], [])}
+        self._board_direction = "up"
 
         self.scrolled = Gtk.ScrolledWindow(child=own_profile.clamp(
             AdaptiveWidth(content, 480, lambda _width: GLib.SOURCE_REMOVE)),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         keep_page_scrolling(self.scrolled)
         self.widget.set_child(self.scrolled)
-        self._create_filter_bar()
 
     # Pieces #
 
@@ -991,7 +1008,7 @@ class StatisticsPage:
     def _on_map_size(self, width, height):
         """The list is as wide as a card of one column, so that its edge goes on with the ones above and below."""
 
-        has_map = self.map is not None and width / get_ui_scale() >= self.MIN_MAP_CARD_WIDTH
+        has_map = self.map is not None and self._is_up and width / get_ui_scale() >= self.MIN_MAP_CARD_WIDTH
         list_width = (width - 2 * round(GAP * get_ui_scale())) // 3 if has_map else width
 
         if self.map is not None:
@@ -1002,15 +1019,17 @@ class StatisticsPage:
         self.lists["country"].set_size_request(list_width if has_map else -1, -1)
         self.lists["country"].set_card_size(list_width, height)
 
-    def _create_filter_bar(self):
+    def _set_board_direction(self, direction):
 
-        self.filter_box = Gtk.Box(spacing=8)
-        add_css_class(self.filter_box, "sd-stats-filters")
-        self.filter_revealer = Gtk.Revealer(child=self.filter_box, halign=Gtk.Align.CENTER, valign=Gtk.Align.END,
-                                            transition_type=Gtk.RevealerTransitionType.SLIDE_UP,
-                                            margin_bottom=16, visible=False)
-        self.filter_revealer.connect("notify::child-revealed", self._on_filters_revealed)
-        self.widget.add_overlay(self.filter_revealer)
+        if direction == self._board_direction:
+            return
+
+        self._layouts[self._board_direction] = (list(self.board.order), sorted(self.board.hidden))
+        self._board_direction = direction
+        is_up = direction == "up"
+        self.lists["username"].column_width = 400 if is_up else 320
+        self.board.set_layout(self.GROUPS if is_up else self.DOWN_GROUPS, self.CARDS if is_up else self.DOWN_CARDS,
+                              *self._layouts[direction])
 
     # Filters #
 
@@ -1103,77 +1122,51 @@ class StatisticsPage:
 
     def _fill_filters(self):
 
-        is_shown = bool(self.filters)
+        box = self.own_profile.filter_box
         window = self.own_profile.users_view.window.widget
         focus_widget = window.get_focus()
-        had_focus = focus_widget is not None and focus_widget.is_ancestor(self.filter_box)
+        had_focus = focus_widget is not None and focus_widget.is_ancestor(box)
+        clear_box(box)
+        box.set_visible(bool(self.filters))
 
-        if is_shown:
-            clear_box(self.filter_box)
-            self.filter_box.append(new_label(_("Only:"), css_classes=("sd-t2",), ellipsize=False))
+        for kind, value in self.filters.items():
+            box.append(self._create_chip(kind, value))
 
-            for kind, value in self.filters.items():
-                text = self._get_filter_text(kind, value)
-                chip = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-                add_css_class(chip, "sd-chip")
-                add_css_class(chip, "sd-chip-removable")
-                add_css_class(chip, "sd-stats-chip")
-
-                if kind == "country":
-                    flag = Gtk.Image(icon_name=get_flag_icon_name(value), valign=Gtk.Align.CENTER)
-                    add_css_class(flag, "sd-stats-flag")
-                    chip.append(flag)
-
-                label = new_label(text)
-                label.set_max_width_chars(28)
-                chip.append(label)
-                remove_text = _("Remove %s") % text
-                button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER, tooltip_text=remove_text)
-                add_css_class(button, "flat")
-                add_css_class(button, "sd-chip-remove")
-                button.connect("clicked", lambda _button, kind=kind: self.clear_filters(kind))
-                chip.append(button)
-                self.filter_box.append(chip)
-
+        if len(self.filters) > 1:
             clear_button = Gtk.Button(label=_("Show everything"), valign=Gtk.Align.CENTER)
             clear_button.connect("clicked", lambda *_args: self.clear_filters())
-            self.filter_box.append(clear_button)
+            box.append(clear_button)
 
-            if "username" in self.filters:
-                self._add_filter_command("sd-person-symbolic", _("Open their profile"), "sdstats.profile",
-                                         self.filters["username"])
+        self.own_profile.fit_filters()
 
-            if "artist" in self.filters:
-                self._add_filter_command("sd-search-symbolic", _("Search for the artist"), "sdstats.search",
-                                         self.filters["artist"])
-
-            self.filter_revealer.set_visible(True)
-
-        self.filter_revealer.set_reveal_child(is_shown)
-        self.filter_box.set_can_focus(is_shown)  # not while it goes away
-
-        if had_focus and not (is_shown and self.filter_box.child_focus(Gtk.DirectionType.TAB_FORWARD)):
+        if had_focus and not (self.filters and box.child_focus(Gtk.DirectionType.TAB_FORWARD)):
             # The button that was pressed is gone, and GTK would give the focus to the title bar, to its back button
-            if not self.own_profile.customize_button.grab_focus():
+            if not self.own_profile.stats_menu_button.grab_focus():
                 window.set_focus(None)
-        # The last cards can still be seen over the bar
-        self.content.set_margin_bottom(100 if is_shown else 0)
 
-    def _add_filter_command(self, icon_name, text, action, target):
+    def _create_chip(self, kind, value):
 
-        content = Gtk.Box(spacing=8)
-        content.append(Gtk.Image(icon_name=icon_name))
-        content.append(Gtk.Label(label=text))
-        button = Gtk.Button(child=content, valign=Gtk.Align.CENTER, action_name=action,
-                            action_target=GLib.Variant("s", target))
-        self.filter_box.append(button)
+        text = self._get_filter_text(kind, value)
+        chip = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
 
-    def _on_filters_revealed(self, revealer, _param):
+        for css_class in ("sd-chip", "sd-chip-removable", "sd-stats-chip"):
+            add_css_class(chip, css_class)
 
-        if not revealer.get_child_revealed() and not self.filters:
-            revealer.set_visible(False)
+        if kind == "country":
+            flag = Gtk.Image(icon_name=get_flag_icon_name(value), valign=Gtk.Align.CENTER)
+            add_css_class(flag, "sd-stats-flag")
+            chip.append(flag)
 
-    # Menus #
+        label = new_label(text)
+        label.set_max_width_chars(28)
+        chip.append(label)
+        remove_text = _("Remove %s") % text
+        button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER, tooltip_text=remove_text)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-chip-remove")
+        button.connect("clicked", lambda *_args: self.clear_filters(kind))
+        chip.append(button)
+        return chip
 
     def _popup_row_menu(self, widget, row, pos_x, pos_y):
         popup_menu_at(widget, self.own_profile.create_item_menu(row.key), pos_x, pos_y)
@@ -1212,7 +1205,7 @@ class StatisticsPage:
 
     def _on_card_hidden(self, card):
         show_note(_("“%s” is hidden. You can bring it back in Customize.") % card.title, "sd-eye-off-symbolic")
-        self.own_profile.customize_button.grab_focus()
+        self.own_profile.stats_menu_button.grab_focus()
 
     def _update_all_hidden(self):
         self.all_hidden_label.set_visible(self.board.get_visible() and not self.board.visible_order)
@@ -1258,6 +1251,7 @@ class StatisticsPage:
         """Another direction or period, or more tags read."""
 
         direction = self.own_profile.direction
+        self._set_board_direction(direction)
         self.statistics = self.source.get_statistics(direction)
         self.period = self.source.get_period(self.own_profile.period)
         self._fill()
@@ -1288,7 +1282,6 @@ class StatisticsPage:
 
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
-        self.own_profile.customize_button.set_sensitive(not is_empty)
         self._update_all_hidden()
 
         if is_empty:
@@ -1319,10 +1312,11 @@ class StatisticsPage:
 
         is_up = self._is_up
         titles = {
-            "albums": (_("Albums they download most") if is_up else _("Albums you download most"), _("Albums")),
-            "artists": (_("Artists they download most") if is_up else _("Artists you download most"), _("Artists")),
-            "songs": (_("Songs they download most") if is_up else _("Songs on their own"), _("Songs")),
-            "map": (_("Where they download from") if is_up else _("Where you download from"), _("Countries")),
+            "albums": (_("Albums they download most") if is_up else _("Latest albums"), _("Albums")),
+            "artists": (_("Artists they download most") if is_up else _("Artists"), _("Artists")),
+            "songs": (_("Songs they download most") if is_up else _("Latest songs on their own"),
+                      _("Songs") if is_up else _("Latest songs")),
+            "map": (_("Where they download from") if is_up else _("Countries"), _("Countries")),
             "users": (_("Who downloads most from you") if is_up else _("Who you download most from"), _("Users")),
             "facts": (_("Fun facts"), None),
             "genres": (_("Genres"), None),
@@ -1337,15 +1331,17 @@ class StatisticsPage:
 
         num_countries = len({transfer.country for transfer in self._select() if transfer.country is not None})
         details = {
-            "users": ngettext("%(num)s country", "%(num)s countries", num_countries) % {
+            ("users" if is_up else "sources"): ngettext("%(num)s country", "%(num)s countries", num_countries) % {
                 "num": humanize(num_countries)} if num_countries else ""
         }
 
         for group_id, title in (
             ("music", _("Music")), ("users", _("Users and countries")), ("facts", _("Fun facts")),
-            ("tastes", _("Musical tastes")), ("activity", _("Activity"))
+            ("tastes", _("Musical tastes")), ("activity", _("Activity")), ("found", _("Discoveries")),
+            ("own_tastes", _("Your tastes")), ("sources", _("Where you get it from"))
         ):
-            self.board.groups[group_id].set_texts(title, details.get(group_id, ""))
+            if group_id in self.board.groups:
+                self.board.groups[group_id].set_texts(title, details.get(group_id, ""))
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):
@@ -1497,7 +1493,7 @@ class StatisticsPage:
 
     def _fill_albums(self):
 
-        counts = self.statistics.sort_albums(self._count("album"), by_people=self._is_up)
+        counts = self._sort_albums(self._count("album"))
 
         if counts:
             items = [self._get_album_item(count) for count in counts]
@@ -1509,11 +1505,23 @@ class StatisticsPage:
                            if count.key not in self.counts["album"]]
                 self.counts["album"].update((count.key, count) for count in outside)
                 items += [self._get_album_item(count)._replace(is_outside=True)
-                          for count in self.statistics.sort_albums(outside, by_people=self._is_up)]
+                          for count in self._sort_albums(outside)]
 
             self.shelf.set_items(items, self.filters.get("album"))
         else:
             self.shelf.show_text(self._get_nothing_text(_("No file says in its tags what album it's from.")))
+
+    def _sort_albums(self, counts):
+        """What others take: by how many people. What you take: the last one first, without the ones of which you only
+        wanted some songs, that have their own list."""
+
+        if self._is_up:
+            return self.statistics.sort_albums(counts, by_people=True)
+
+        loose = set(self.statistics.select_loose_songs(self._transfers, self._transfers))
+        last = {transfer.album: index for index, transfer in enumerate(self._transfers) if transfer not in loose}
+        return sorted((count for count in counts if count.key is not None and count.key in last),
+                      key=lambda count: (-max(count.days), -last[count.key]))
 
     def _get_nothing_text(self, text=None):
         return text if text and not self.filters else _("Nothing with this filter.")
@@ -1528,11 +1536,11 @@ class StatisticsPage:
     def _get_album_item(self, count):
 
         album = self.statistics.albums[count.key]
-        # Uploads: how many people took it. Downloads: how many of its files you have
+        # Uploads: how many people took it. Downloads: when
         texts = [format_users(len(count.usernames)), format_files(count.num_files)]
 
         if not self._is_up:
-            texts.reverse()
+            texts = [format_days_ago(max(count.days), self.period.today.toordinal()), texts[1]]
 
         return AlbumItem(
             key=count.key, album=album, title=album.title,
@@ -1546,13 +1554,23 @@ class StatisticsPage:
         maximum = counts[0].num_files if counts else 1
         countries = {transfer.username: transfer.country
                      for transfer in self._select("username" if "username" in self.filters else None)}
+        artists = {}
+
+        if not self._is_up:
+            # Whoever has what you like: what of theirs you like
+            for transfer in self._select("username" if "username" in self.filters else None):
+                if transfer.artist:
+                    artists.setdefault(transfer.username, Counter())[transfer.artist] += 1
+
         rows = [
             Row(count.key, count.key, count.num_files / maximum, format_files(count.num_files),
                 self._join_tooltip(" · ".join(text for text in (
                     get_country_name(countries[count.key]) if countries[count.key] else "",
                     human_size(count.num_bytes), format_days(len(count.days))) if text),
                     is_selected=self.filters.get("username") == count.key),
-                username=count.key, country=countries[count.key])
+                username=count.key, country=countries[count.key],
+                second_line="" if self._is_up else ", ".join(
+                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)) or "\u2013")
             for count in counts
         ]
         self._show_rows("username", rows)
@@ -1573,10 +1591,11 @@ class StatisticsPage:
                 country=count.key)
             for count in known
         ]
-        self._show_rows("country", rows, nothing_text=_(
+        note = _("%s with no known country") % format_percent(num_unknown, total) if known and num_unknown else ""
+        # Beside the map it goes in its header. Without the map, at the end of the list, as in the other lists
+        self._show_rows("country", rows, "" if self._is_up else note, nothing_text=_(
             "No countries yet: they show up as Soulseek tells us where people connect from."))
-        self.countries_label.set_label(
-            _("%s with no known country") % format_percent(num_unknown, total) if known and num_unknown else "")
+        self.countries_label.set_label(note if self._is_up else "")
 
         if self.map is not None:
             self.map.set_values({count.key: count.num_files / maximum for count in known}, self.filters.get("country"))

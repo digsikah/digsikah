@@ -7325,10 +7325,6 @@ msgstr "Fallida"
 msgid "Other"
 msgstr "Otro"
 
-#: pynicotine/gtkgui/sdprofile.py:577
-msgid "Choose the cards to show"
-msgstr "Elige qué tarjetas se muestran"
-
 #: pynicotine/gtkgui/sdprofile.py:580
 msgid "Customize"
 msgstr "Personalizar"
@@ -7735,10 +7731,6 @@ msgstr "Formatos"
 #: pynicotine/gtkgui/sdprofile.py:1774
 msgid "Where they download from"
 msgstr "Desde dónde te descargan"
-
-#: pynicotine/gtkgui/sdprofile.py:1774
-msgid "Where you download from"
-msgstr "Desde dónde descargas"
 
 #: pynicotine/gtkgui/sdprofile.py:1778
 msgid ""
@@ -20968,17 +20960,9 @@ msgid "Click to see only this"
 msgstr "Haz clic para ver solo esto"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "Only:"
-msgstr "Solo:"
-
-#: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "Remove %s"
 msgstr "Quitar %s"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Search for the artist"
-msgstr "Buscar al artista"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21000,10 +20984,6 @@ msgstr "Destacados"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Albums they download most"
 msgstr "Álbumes que más te descargan"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Albums you download most"
-msgstr "Álbumes que más descargas"
 
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
@@ -21177,9 +21157,6 @@ msgstr[1] "%(num)s carpetas en curso o terminadas hace menos de una hora"
 msgid "Songs they download most"
 msgstr "Canciones que más te descargan"
 
-msgid "Songs on their own"
-msgstr "Canciones sueltas"
-
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Nadie ha descargado ninguna canción suelta: solo álbumes enteros."
 
@@ -21292,6 +21269,30 @@ msgstr "Los otros programas de Soulseek solo muestran texto"
 
 msgid "Only you"
 msgstr "Solo tú"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest albums"
+msgstr "Últimos álbumes"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs on their own"
+msgstr "Últimas canciones sueltas"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs"
+msgstr "Últimas canciones"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Discoveries"
+msgstr "Descubrimientos"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your tastes"
+msgstr "Tus gustos"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Where you get it from"
+msgstr "De dónde lo sacas"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"

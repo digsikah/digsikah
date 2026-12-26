@@ -3803,7 +3803,7 @@ box.sd-stats-filters {
     box-shadow: 0 8px 16px rgba(0, 0, 0, .28);
     margin: 0 16px 20px 16px;
 }
-box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4px 0 12px; font-size: var(--sd-fs-body); color: var(--sd-t00);
+box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4px 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t00);
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; border-radius: 12px; }
 box.sd-stats-customize { padding: 12px; }
