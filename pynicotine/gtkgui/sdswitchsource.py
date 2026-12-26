@@ -11,6 +11,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
@@ -218,7 +219,7 @@ class SwitchSourceDialog(Dialog):
         if explanation is not None:
             quality.set_tooltip_text(explanation)
         else:
-            quality.set_tooltip_markup(quality.get_label())
+            full_text_when_cut(quality)
 
         row.append(quality)
 

@@ -816,7 +816,7 @@ class MyShares:
         header.append(title)
 
         self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add")),
-                                            valign=Gtk.Align.CENTER, tooltip_text=_("Add folder"))
+                                            valign=Gtk.Align.CENTER)
         sdkeyboard.set_name(self.add_folder_button, _("Add folder"))
         self.add_folder_button.connect("clicked", self.on_add_folder)
         header.append(self.add_folder_button)

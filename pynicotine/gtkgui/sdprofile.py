@@ -232,7 +232,8 @@ def chips(items):
         wrap_box.set_natural_line_length(200)
 
     for item in items:
-        chip = Gtk.Label(label=item, tooltip_text=item, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        chip = sdlayout.full_text_when_cut(
+            Gtk.Label(label=item, halign=Gtk.Align.START, valign=Gtk.Align.CENTER))
         chip.set_ellipsize(Pango.EllipsizeMode.END)
         chip.set_max_width_chars(28)
         add_css_class(chip, "sd-chip")
@@ -2062,8 +2063,8 @@ class OwnProfileView:
             text = _("Reading the tags of your files…") if own_artists_pending() else _("No artist recognised yet")
             return self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
 
-        detail = new_label(_("mostly %s") % artists[0][0], css_classes=("sd-t2", "sd-small"))
-        detail.set_tooltip_text(artists[0][0])
+        detail = sdlayout.full_text_when_cut(
+            new_label(_("mostly %s") % artists[0][0], css_classes=("sd-t2", "sd-small")))
         content = self._cell_content(_("Artists"), humanize(len(artists)), detail, opens_list=True)
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))

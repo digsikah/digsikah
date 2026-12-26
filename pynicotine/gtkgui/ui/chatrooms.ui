@@ -208,7 +208,6 @@
                 </child>
                 <child>
                   <object class="GtkMenuButton" id="room_wall_button">
-                    <property name="tooltip-text" translatable="yes">Room Wall</property>
                     <property name="visible">True</property>
                     <child>
                       <object class="GtkBox">

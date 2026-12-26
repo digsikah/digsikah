@@ -4,6 +4,8 @@
 """Goes through every widget on screen and returns what breaks the Windows 11 guidelines that can be measured.
 The values come from Microsoft Learn (Typography, Buttons, Tooltips, Color) and from WinUI's own control templates."""
 
+import re
+
 import gi
 gi.require_version("Gtk", "4.0")
 
@@ -171,6 +173,12 @@ def get_button_text(button):
     return ""
 
 
+def without_shortcut(tooltip):
+    """"Search (Ctrl+F)" says "Search"."""
+
+    return re.sub(r"\s*\([^()]*\)$", "", tooltip).rstrip(".").casefold()
+
+
 def get_button_problems(button):
 
     if any(isinstance(ancestor, (Gtk.SpinButton, Gtk.WindowControls)) for ancestor in get_ancestors(button)):
@@ -193,7 +201,9 @@ def get_button_problems(button):
 
         return problems
 
-    if tooltip and tooltip.rstrip(".") == text.rstrip("."):
+    if tooltip and any(without_shortcut(tooltip) == widget.get_text().strip().rstrip(".").casefold()
+                       and not widget.get_layout().is_ellipsized()
+                       for widget in walk(button) if isinstance(widget, Gtk.Label)):
         problems.append(("tooltip-repeats", text))
 
     # A field that opens a menu is as wide as its form, like a drop-down; a column title, as its column
@@ -343,7 +353,7 @@ def audit(root):
             problems += get_line_problems(widget)
             problems += get_type_problems(root, widget)
 
-            if tooltip == text and not widget.get_layout().is_ellipsized():
+            if tooltip and tooltip in text and not widget.get_layout().is_ellipsized():
                 problems.append(("tooltip-repeats", text))
 
         elif isinstance(widget, Gtk.Button):

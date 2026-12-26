@@ -1012,8 +1012,9 @@ class SouldiggerChrome:
     is_compact_tabs = False
 
     def _update_tab_tooltips(self):
-        """Each top tab teaches its shortcut, Ctrl+1, Ctrl+2… in the order you see them. In a narrow window the name
-        goes to the tooltip too."""
+        """With its name in sight a tab has no tooltip: it would only say it again, over the field below. In a narrow
+        window the tabs are icons, and the tooltip has the name and the shortcut, Ctrl+1, Ctrl+2… in the order you see
+        them. The shortcuts are also in Help."""
 
         for index, (group_id, *_rest) in enumerate(self.get_ordered_groups()):
             button = self.group_buttons.get(group_id)
@@ -1022,9 +1023,14 @@ class SouldiggerChrome:
             if button is None or label is None:
                 continue
 
+            if not self.is_compact_tabs:
+                button.set_tooltip_text(None)
+                button.reset_property(Gtk.AccessibleProperty.LABEL)  # Read from its text, with the number beside it
+                continue
+
             shortcut = f"Ctrl+{index + 1}" if index < 9 else None
-            button.set_tooltip_text(with_shortcut(label.get_label(), shortcut) if self.is_compact_tabs or shortcut
-                                    else None)
+            button.set_tooltip_text(with_shortcut(label.get_label(), shortcut))
+            button.update_property([Gtk.AccessibleProperty.LABEL], [label.get_label()])
 
     # Narrow window #
 

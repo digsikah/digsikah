@@ -1732,8 +1732,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if getattr(self, "sd_compact_breadcrumb", False) and num_parts > first_part:
             # Beside the chat there's room only for the folder you're in (back and up go out of it); a long name ends in
             # an ellipsis, as in File Explorer, instead of being cut at its start
-            label = Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0)
-            button = Gtk.Button(child=label, valign=Gtk.Align.CENTER, tooltip_text=folder_path_split[-1])
+            label = sdlayout.full_text_when_cut(
+                Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0))
+            button = Gtk.Button(child=label, valign=Gtk.Align.CENTER)
             add_css_class(button, "flat")
             add_css_class(button, "sd-crumb")
             add_css_class(button, "sd-crumb-current")
