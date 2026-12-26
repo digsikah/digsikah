@@ -16622,6 +16622,10 @@ msgstr "%s instalatuta dago."
 msgid "Theme, accent color, text size and the tabs"
 msgstr "Gaia, nabarmentze-kolorea, letra-tamaina eta fitxak"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The version, the licenses and how to support Soulseek"
+msgstr "Bertsioa, lizentziak eta nola lagundu Soulseeki"
+
 msgid "Who can contact you"
 msgstr "Nork jar dezakeen zurekin harremanetan"
 

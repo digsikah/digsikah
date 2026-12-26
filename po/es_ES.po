@@ -18548,6 +18548,10 @@ msgstr "%s ya está instalado."
 msgid "Theme, accent color, text size and the tabs"
 msgstr "Tema, color de énfasis, tamaño de la letra y pestañas"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The version, the licenses and how to support Soulseek"
+msgstr "La versión, las licencias y cómo apoyar a Soulseek"
+
 msgid "Who can contact you"
 msgstr "Quién puede contactarte"
 
