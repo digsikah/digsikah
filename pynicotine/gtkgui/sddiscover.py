@@ -25,6 +25,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui import sdpersoncard
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -216,15 +217,16 @@ def remove_like(key):
 
 class PersonBlock:
     """What the profile view needs from the card it's shown in (as the card beside a chat, sdchatperson): its widget,
-    and "short" for the head of the profile alone."""
+    and sd_short for the head of the profile alone, in a narrow card."""
 
-    sd_short = True
     first_moment = None
+    has_message_button = True
 
     def __init__(self, page, widget, head):
         self.page = page
         self.widget = widget
         self.head = head
+        self.sd_short = False
 
     def show_mode(self, _mode, path=None):
         """A folder of theirs: beside their conversation."""
@@ -234,9 +236,9 @@ class PersonBlock:
 
 
 class PersonHead:
-    """The header of the card of the chosen person: the header of a conversation (picture, name and a grey line in
-    48 px, its line level with the box on the left) with their buttons on the right and ⛶, which opens them at full
-    width, at the end. There's one per card, brought up to date each time the profile is built."""
+    """The header of a conversation: picture, name and a grey line in 48 px, its line level with the box on the left.
+    In a narrow Discover it's also the one of the chosen person, with their buttons on the right and ⛶, which opens
+    them at full width, at the end."""
 
     def __init__(self, on_open_full):
 
@@ -311,24 +313,6 @@ class PersonHead:
             self._update_button_texts(child, button)
             child = child.get_next_sibling()
 
-    def set_is_full(self):
-        """The header of the card at full width. It only says what it is, since who they are is under it, as large as
-        in your own profile; its last button goes back to the chat."""
-
-        from pynicotine.gtkgui.sdcommon import new_label  # pylint: disable=import-outside-toplevel
-
-        child = self.widget.get_first_child()
-
-        while child is not None:
-            child.set_visible(child in {self.buttons, self.open_button})
-            child = child.get_next_sibling()
-
-        self.widget.prepend(new_label(_("Profile"), css_classes=("sd-box-title",), hexpand=True))
-
-        self.open_button.set_icon_name("sd-full-screen-minimize-symbolic")
-        self.open_button.set_tooltip_text(_("Back to the chat"))
-        self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the chat")])
-
     def _on_info_tooltip(self, label, _pos_x, _pos_y, _keyboard_mode, tooltip):
         """The whole line if it's cut, and what there is to say about it."""
 
@@ -380,9 +364,10 @@ class PersonHead:
 
 
 def add_person_card(page, parent, beside=None):
-    """The card of the chosen person on the right of Discover and Banned users: who they are in its header, then the
-    short head of their profile. Sets page.person_block, person_views, person_head and profile_holder. Returns (the box
-    that holds the profile, the card), to add the page's own tabs to one of them. page.person_column is what shows and
+    """The card of the chosen person on the right of Discover and Banned users: the one beside a chat (sdpersoncard),
+    with what the page is about in place of their folders. In a narrow window, only who they are in its header and the
+    short head of their profile, so there's room for the rest. Sets page.person_block, person_views and show_person_card
+    (has_person). Returns the box beside who they are, for what the page shows. page.person_column is what shows and
     hides in a narrow window (sdchatnarrow).
 
     beside: a box that goes on the right of the card, each half of the width, as a conversation and the profile."""
@@ -420,18 +405,40 @@ def add_person_card(page, parent, beside=None):
 
     parent.append(page.person_column)
 
-    page.person_head = PersonHead(page.on_open_full)
-    card.append(page.person_head.widget)
-    page.person_block = PersonBlock(page, card, page.person_head)
+    head = PersonHead(page.on_open_full)
+    card.append(head.widget)
+    page.person_block = PersonBlock(page, card, head)
     page.person_views = PersonViews(page.window, page.person_block)
-    page.profile_holder = page.person_views.profile_holder
-    page.profile_holder.set_vexpand(False)
-    page.profile_holder.set_visible(False)
+    profile_holder = page.person_views.profile_holder
 
+    person = Gtk.Overlay(child=profile_holder)
+    full_button = sdpersoncard.corner_button("sd-full-screen-symbolic", _("Open at full width"), page.on_open_full)
+    person.add_overlay(full_button)
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-    content.append(page.profile_holder)
-    card.append(content)
-    return content, card
+
+    def on_stacked(is_stacked):
+
+        page.person_block.sd_short = is_stacked
+        update()
+
+        if page.selected_username is not None:
+            page.person_views.refresh_profile()
+
+    def update():
+
+        has_person = page.selected_username is not None
+        is_short = page.person_block.sd_short
+        columns.show_person(has_person)
+        full_button.set_visible(not is_short)
+        head.widget.set_visible(has_person and is_short)
+        reference.set_visible(has_person and not is_short)
+
+    columns = sdpersoncard.PersonColumns(person, content, is_whole=False, on_stacked=on_stacked)
+    overlay, reference = sdpersoncard.with_header_reference(columns)
+    card.append(overlay)
+    page.show_person_card = update
+    update()
+    return content
 
 
 class RecordRows:
@@ -887,18 +894,16 @@ class DiscoverPage(RecordRows):
         left.append(scrolled)
         body.append(left)
 
-        # Right: the chosen person, with the short head of the card beside a chat: their picture, name and buttons,
-        # their numbers and the artists they share most (in colour the ones you have too: that's why they're here). What
-        # they wrote, "Between you two", your stars and your note are in their whole profile, behind the full-width
-        # button: here you came to pick music, and the full card would leave room for only 4 records on a 1366×768
-        # screen
-        # On the right, the songs of the record you pick, as the profile beside a conversation
+        # Right: the chosen person, with their albums in place of their folders. In a narrow window, only the short head
+        # of their profile: here you came to pick music, and the whole card would leave room for 4 albums on a 1366×768
+        # screen. After it, the songs of the album you pick, as the profile beside a conversation
         from pynicotine.gtkgui.sdrecordsongs import RecordSongs  # pylint: disable=import-outside-toplevel
         self.record_songs = RecordSongs(self.on_download_folder)
-        right, _card = add_person_card(self, body, beside=self.record_songs.widget)
+        right = add_person_card(self, body, beside=self.record_songs.widget)
+        self.albums_header, _title = sdpersoncard.music_header(_("Albums"))
+        right.append(self.albums_header)
 
-        # 16 px from the card's edge and 12 under the profile, as the blocks of the profile above
-        tabs = self.view_tabs = SelectorBar(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
+        tabs = self.view_tabs = SelectorBar(valign=Gtk.Align.CENTER, halign=Gtk.Align.END)
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
@@ -918,7 +923,7 @@ class DiscoverPage(RecordRows):
             self.view_buttons[view] = (button, label, count)
             group = group or button
 
-        right.append(tabs)
+        self.albums_header.append(sdlayout.shrinkable(tabs))
 
         self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         add_css_class(self.folder_list, "sd-discover-folders")
@@ -2045,8 +2050,8 @@ class DiscoverPage(RecordRows):
 
         self.selected_username = username
         has_person = username is not None
-        self.person_head.widget.set_visible(has_person)
-        self.profile_holder.set_visible(has_person)
+        self.show_person_card()
+        self.albums_header.set_visible(has_person)
 
         # "Records you don't have | You both have it" only once there is something to compare
         self.view_tabs.set_visible(False)

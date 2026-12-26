@@ -22934,3 +22934,48 @@ msgstr "Offline · %s"
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Du hast noch mit niemandem geschrieben"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Wer das ist"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Mehr Infos"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "Deine Notiz"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Hinzufügen"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "In den Ordnern suchen"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Du siehst die Musik, sobald die Verbindung steht"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Nichts passt zu „%s“"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr "ein freier Slot"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr "kein freier Slot"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr "Teilt auch"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr "Gefällt ihnen auch"

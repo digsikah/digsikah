@@ -1585,6 +1585,7 @@ class OwnProfileView:
         status_label = new_label(status_text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
         status_label.set_justify(Gtk.Justification.CENTER)
         identity.append(status_label)
+        identity.append(self._build_numbers(username))
 
         database = get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
@@ -1611,32 +1612,28 @@ class OwnProfileView:
         left.append(Gtk.Separator())
         self._build_text_blocks(left)
 
-        # Only the numbers others see of you; what you share is on the right
-        left.append(Gtk.Separator())
+        return left
+
+    @staticmethod
+    def _build_numbers(username):
+        """The numbers others see of you, in the same grey line as in their profile: "2.3 MB/s · a free slot". What you
+        share is on the right."""
+
         own_stats = core.users.watched.get(username) if core.users is not None else None
         upload_speed = own_stats.stats.upload_speed if own_stats is not None else 0
         slots = config.sections["transfers"]["uploadslots"]
         num_active = sum(len(uploads) for uploads in core.uploads.active_users.values()) \
             if core.uploads is not None else 0
         free_slots = max(0, slots - num_active)
+        parts = [human_speed(upload_speed)] if upload_speed else []
+        parts.append(_("a free slot") if free_slots else _("no free slots"))
 
-        facts = Gtk.Grid(column_spacing=8, row_spacing=8)
-        add_css_class(facts, "sd-profile-facts")
-
-        for row_num, (icon_name, title, value) in enumerate((
-            ("sd-arrow-upload-symbolic", _("Upload speed"), human_speed(upload_speed) if upload_speed else "—"),
-            ("sd-fl-server-symbolic", _("Upload slots"),
-             _("%(free)s free of %(total)s") % {"free": free_slots, "total": slots})
-        )):
-            icon = Gtk.Image(icon_name=icon_name)
-            add_css_class(icon, "sd-t2")
-            facts.attach(icon, 0, row_num, 1, 1)
-            facts.attach(new_label(title, css_classes=("sd-t2",), hexpand=True), 1, row_num, 1, 1)
-            facts.attach(new_label(value, xalign=1, css_classes=("sd-profile-value",), ellipsize=False), 2, row_num,
-                         1, 1)
-
-        left.append(facts)
-        return left
+        label = new_label(" · ".join(parts), css_classes=("sd-t2",), wrap=True, xalign=0.5)
+        label.set_justify(Gtk.Justification.CENTER)
+        label.set_tooltip_text("\n".join((
+            _("Upload speed") + ": " + (human_speed(upload_speed) if upload_speed else _("Not measured yet")),
+            _("Upload slots") + ": " + _("%(free)s free of %(total)s") % {"free": free_slots, "total": slots})))
+        return label
 
     def _build_no_picture(self, username):
         """No picture yet: your initial in a circle and "Add a picture", which opens the picture editor."""

@@ -83,21 +83,6 @@ def main():
         def say_back():
             results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
 
-        def find_field(widget):
-
-            if isinstance(widget, Gtk.Text) and widget.get_editable() and widget.is_sensitive():
-                return widget
-
-            child = widget.get_first_child() if widget.get_mapped() else None
-
-            while child is not None:
-                if (field := find_field(child)) is not None:
-                    return field
-
-                child = child.get_next_sibling()
-
-            return None
-
         def find_divider(widget):
 
             if isinstance(widget, Gtk.Paned) and widget.get_mapped():
@@ -198,11 +183,11 @@ def main():
                           window.myshares.show_access(("person", "someone"))), None),
                 (chrome.on_escape_close, None), (chrome.on_escape_close, None),
                 (back, None)]),
-            # A user's page has its cursor in the field of the message: Esc stays there, writing or not
+            # In a field of a user's page (your note about them) Esc doesn't take you anywhere, writing or not
             ("esc-writing", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: users.show_user("someone"), None),
-                (lambda: (find_field(window.private_page).grab_focus(), write("Hello"),
+                (lambda: (users.person_profile.on_edit_note(), write("Hello"),
                           chrome.on_escape_close()), None),
                 (lambda: (write(""), chrome.on_escape_close()), None)]),
             ("bell-from-settings", [

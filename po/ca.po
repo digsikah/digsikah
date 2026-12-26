@@ -21616,3 +21616,48 @@ msgstr "Desconnectats · %s"
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Encara no has parlat amb ningú"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Qui és"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Més coses"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "La teva nota"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Afegeix-ne una"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Cerca a les seves carpetes"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Veuràs la seva música quan es connecti"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Res no coincideix amb «%s»"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr "una plaça lliure"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr "cap plaça lliure"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr "També comparteix"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr "També li agrada"

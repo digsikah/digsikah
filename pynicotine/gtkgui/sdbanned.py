@@ -46,7 +46,7 @@ class BannedPage:
         self.list_card.list.connect("row-activated", self.on_row_activated)
         self.container.append(self.list_card.widget)
 
-        content, _card = add_person_card(self, self.container)
+        content = add_person_card(self, self.container)
         self.ban_state = StateView("sd-prohibited-symbolic")
         content.append(self.ban_state.widget)
         self.container.connect("map", self.on_map)
@@ -162,8 +162,7 @@ class BannedPage:
 
         self.selected_username = username
         has_person = username is not None
-        self.person_head.widget.set_visible(has_person)
-        self.profile_holder.set_visible(has_person)
+        self.show_person_card()
         self.ban_state.widget.set_visible(has_person)
 
         if not has_person:

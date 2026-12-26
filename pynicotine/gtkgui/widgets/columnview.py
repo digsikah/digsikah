@@ -2103,11 +2103,16 @@ class ColumnTreeView:
             position = 0 if self.view_model.get_n_items() else None
         else:
             if expand_rows:
+                parents = []
                 parent = iterator.parent
 
                 while parent is not None:
-                    self.expand_row(parent)
+                    parents.append(parent)
                     parent = parent.parent
+
+                # From the outside in: a row can only be expanded once it's shown
+                for parent in reversed(parents):
+                    self.expand_row(parent)
 
             position = self._get_row_position(iterator)
 
@@ -2116,6 +2121,11 @@ class ColumnTreeView:
 
         if should_scroll:
             self.widget.scroll_to(position, None, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None)
+
+            if not self.selection.is_selected(position):
+                # A list that isn't on screen (the tree of someone's folders beside a chat) doesn't scroll nor select
+                self.selection.select_item(position, True)
+
             return
 
         self.selection.select_item(position, False)

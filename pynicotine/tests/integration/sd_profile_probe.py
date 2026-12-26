@@ -271,7 +271,10 @@ def main():
             return texts
 
         def check_full_width(wait):
-            """Someone else's profile at full width has who they are on the left, and beside the chat it hasn't."""
+            """Someone else's profile has the same card beside the chat and at full width: who they are, and their
+            folders in the same card. Only at full width the folders have their tree and tools."""
+
+            from pynicotine.gtkgui.sdpersoncard import PersonColumns  # pylint: disable=import-outside-toplevel
 
             results["full_width"] = []
             users.hide_own_profile()
@@ -282,9 +285,10 @@ def main():
                 pane = users.person_profile.get_chat_pane()
                 pane.on_full_changed(is_full)
                 wait(500)
+                card = users.person_profile.widget.get_ancestor(PersonColumns)
                 results["full_width"].append([
-                    pane.side_holder.get_mapped(), pane.side_box.get_first_child() is not None,
-                    pane.folders.widget.get_mapped()])
+                    card is not None and card.get_mapped(), pane.folders.widget.get_ancestor(PersonColumns) is card,
+                    pane.is_full])
 
         def check_recommended():
             """The folder of an album they recommend, however the version of Digsikah they use writes it."""
