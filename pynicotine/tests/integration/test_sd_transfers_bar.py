@@ -102,19 +102,22 @@ class TransfersBarTest(TestCase):
                 page.type = page_type
                 page.sd_pending_clear = None
                 page.sd_clear_button = Gtk.Button()
-                enabled = {}
                 page.sd_popup_menu_more_clear = Mock(actions={
-                    label: Mock(set_enabled=lambda value, label=label: enabled.update({label: value}))
-                    for label in labels if page_type == "download" or label != "Clear paused"})
-
-                def update():
-                    page.update_clear_button()  # pylint: disable=cell-var-from-loop
-                    # pylint: disable-next=protected-access,cell-var-from-loop
-                    page._on_sd_clear_menu_opened(Mock(get_active=lambda: True))
-                    # pylint: disable-next=cell-var-from-loop
-                    return page.sd_clear_button.get_sensitive(), *(enabled.get(label) for label in labels)
+                    label: Mock() for label in labels if page_type == "download" or label != "Clear paused"})
 
                 with patch.object(page_class, "_get_core_transfers", return_value={"key": transfer}):
-                    self.assertEqual(update(), expected)
+                    self.assertEqual(self.get_clear_states(page, labels), expected)
                     page.sd_pending_clear = {transfer: status}
-                    self.assertEqual(update(), tuple(None if value is None else False for value in expected))
+                    self.assertEqual(self.get_clear_states(page, labels),
+                                     tuple(None if value is None else False for value in expected))
+
+    @staticmethod
+    def get_clear_states(page, labels):
+        """Whether the button and each option under its arrow are on; None if the option isn't there."""
+
+        page.update_clear_button()
+        page._on_sd_clear_menu_opened(Mock(get_active=lambda: True))  # pylint: disable=protected-access
+        actions = page.sd_popup_menu_more_clear.actions
+
+        return (page.sd_clear_button.get_sensitive(),
+                *(actions[label].set_enabled.call_args.args[0] if label in actions else None for label in labels))
