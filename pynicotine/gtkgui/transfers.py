@@ -946,7 +946,7 @@ class Transfers:
             # something is selected; "Clear Finished" keeps its text because it doesn't need a selection
             icon_name, label, callback = button_data
             is_bulk = callback == self.on_clear_finished  # pylint: disable=comparison-with-callable,no-member
-            content = Gtk.Box(spacing=6)
+            content = Gtk.Box(spacing=8)
             content.append(Gtk.Image(icon_name=icon_name))
 
             if is_bulk:
@@ -968,16 +968,10 @@ class Transfers:
                 actions.append(self.sd_fold_button)
 
             if is_bulk and getattr(self, "sd_popup_menu_more_clear", None) is not None:
-                more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("Clear"))
+                more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("More ways to clear"))
                 add_css_class(more_button, "sd-toolbar-button")
-                add_css_class(more_button, "sd-chevron-menu")  # the arrow nudges down while pressed
                 self.sd_popup_menu_more_clear.set_menu_button(more_button)
-                split = Gtk.Box()
-                add_css_class(split, "linked")
-                add_css_class(split, "sd-split-button")
-                split.append(button)
-                split.append(more_button)
-                actions.append(split)
+                actions.append(sdlayout.split_button(button, more_button))
             else:
                 actions.append(button)
 

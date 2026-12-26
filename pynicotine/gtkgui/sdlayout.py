@@ -449,6 +449,34 @@ def with_icon(button, icon_name):
     return button
 
 
+def split_button(button, menu_button):
+    """The SplitButton of Windows 11: a button and, stuck to it, a ⌄ with the other ways to do the same. They're drawn as
+    one: a single 1 px line between them, and both look pressed while the menu is open."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    box = Gtk.Box()
+
+    for css_class in ("linked", "sd-split-button"):
+        box.add_css_class(css_class)
+
+    menu_button.add_css_class("sd-chevron-menu")  # the arrow nudges down while pressed
+    # The arrow starts 1 px before its place and that pixel is cut off: it's the left side of its own frame, which would
+    # be a second line beside the one of the button
+    menu_button.set_overflow(Gtk.Overflow.HIDDEN)
+
+    def on_active(*_args):
+        if menu_button.get_active():
+            box.add_css_class("sd-open")
+        else:
+            box.remove_css_class("sd-open")
+
+    menu_button.connect("notify::active", on_active)
+    box.append(button)
+    box.append(menu_button)
+    return box
+
+
 def get_file_icon_name(basename):
     """A note for music and a page for the rest, in every list that mixes files and folders."""
 

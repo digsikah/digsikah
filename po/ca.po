@@ -1323,6 +1323,10 @@ msgstr "Tria una altra carpeta…"
 msgid "Use the usual folder"
 msgstr "Torna a la carpeta de sempre"
 
+#: pynicotine/gtkgui/transfers.py
+msgid "More ways to clear"
+msgstr "Més maneres de netejar"
+
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "More ways to download"
 msgstr "Més maneres de baixar"

@@ -1540,18 +1540,36 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
     font-weight: normal;
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
+/* "Clear finished" has text: the 12 px at its sides of any other button with text */
+.sd-toolbar-actions .sd-split-button > button.sd-toolbar-button { padding: 0 12px; }
 /* Windows 11 SplitButton (one piece for "Clear finished ⌄", "Give access ⌄" and "Lossless ⌄"): one button in two parts,
-   square where they meet, with only a 1 px line between them. The ⌄ part is 35 px wide whatever the height of the
-   button (SplitButtonSecondaryButtonSize in WinUI), with a 12 px chevron in the middle */
+   square where they meet, with a single 1 px line between them: the right side of the first one. The ⌄ part starts 1 px
+   under it, cut off by sdlayout.split_button, so that its own left side isn't a second line. What is seen of it is
+   35 px wide whatever the height of the button (SplitButtonSecondaryButtonSize in WinUI), with a 12 px chevron in the
+   middle */
 .sd-split-button > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-width: 19px; padding: 0 8px; margin-left: 1px;
+    min-width: 20px; padding: 0 8px; margin-left: -1px;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
-.sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
+.sd-split-button > menubutton > button image { -gtk-icon-size: 12px; margin-left: 1px; }  /* centred in what is seen */
 /* The accent is painted by the button inside. libadwaita also paints it here, behind, and covered the line between the
    two parts except for its ends */
-.sd-split-button > menubutton { background: none; box-shadow: none; }
+.sd-split-button > menubutton { background: none; box-shadow: none; border-radius: 0 4px 4px 0; }
+/* On the accent there is no frame: the line is ControlStrokeColorOnAccentTertiary, the same in light and dark */
+.sd-split-button > button.suggested-action { box-shadow: inset -1px 0 rgba(0, 0, 0, 0.2156), inset 0 -1px rgba(0, 0, 0, 0.14); }
+.sd-split-button > button.suggested-action:disabled { box-shadow: inset -1px 0 var(--sd-ctl-stroke); }
+.sd-split-button > button.sd-chip:checked { box-shadow: inset -1px 0 rgba(0, 0, 0, 0.2156); }
+/* With the menu open both parts look pressed (FlyoutOpen in WinUI) */
+.sd-split-button.sd-open > button,
+.sd-split-button.sd-open > menubutton > button { background-color: var(--sd-ctl-press); color: var(--sd-t2); }
+.sd-split-button.sd-open > button.suggested-action,
+.sd-split-button.sd-open > menubutton.suggested-action > button {
+    background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); color: var(--sd-onA-press);
+}
+/* The keyboard frame goes inside: outside, the other part covered one of its sides */
+.sd-split-button > button:focus-visible,
+.sd-split-button > menubutton > button:focus-visible { outline-offset: -2px; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* "Collapse all" isn't glued to the "Clear finished" button: 8 px, as between standard buttons */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
@@ -3647,8 +3665,15 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
 .sd-chip-split > menubutton.sd-chip > button:hover { background-color: var(--sd-hover); }
+.sd-chip-split > menubutton.sd-chip > button:active,
+.sd-chip-split.sd-open > button.sd-chip, .sd-chip-split.sd-open > menubutton.sd-chip > button { background-color: var(--sd-press); }
+.sd-chip-split > menubutton.sd-chip > button:active,
+.sd-chip-split.sd-open > button.sd-chip, .sd-chip-split.sd-open > menubutton.sd-chip > button { color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 .sd-chip-split > menubutton.sd-chip.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
 .sd-chip-split > menubutton.sd-chip.sd-on > button:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+.sd-chip-split > menubutton.sd-chip.sd-on > button:active,
+.sd-chip-split.sd-open > button.sd-chip:checked,
+.sd-chip-split.sd-open > menubutton.sd-chip.sd-on > button { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); color: var(--sd-onA-press); }
 .sd-chip-split > menubutton.sd-chip > button image { -gtk-icon-size: 12px; }
 /* The country picker, one line per country (36 px, like a menu item); its button like the fields beside it */
 box.sd-country-row { min-height: 32px; }
@@ -3713,10 +3738,10 @@ menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px;
     border-radius: 4px;
 }
 .sd-download-files infobar > revealer > box { background-color: transparent; color: var(--sd-t0); }
-/* A split button in the band of a dialog: 120 px with its arrow, which keeps its own 35 */
+/* A split button in the band of a dialog: 96 px with its arrow, as the others, and the arrow keeps its own 35 */
 window.sd-content-dialog .sd-dialog-footer .sd-split-button { border-spacing: 0; }
-window.sd-content-dialog .sd-dialog-footer .sd-split-button > menubutton > button { min-width: 19px; }
-window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width: 36px; }
+window.sd-content-dialog .sd-dialog-footer .sd-split-button > menubutton > button { min-width: 20px; }
+window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width: 37px; }
 /* Off, both parts look the same: libadwaita dims the main one once (--disabled-opacity), and without it nothing does */
 .sd-split-button > menubutton.suggested-action:disabled { filter: none; opacity: 1; }
 .sd-split-button > menubutton.suggested-action:disabled > button {

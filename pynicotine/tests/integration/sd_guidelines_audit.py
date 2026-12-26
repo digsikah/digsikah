@@ -242,10 +242,14 @@ def get_place_problems(widget, classes):
     problems = []
 
     if "sd-split-button" in classes and isinstance(widget.get_last_child(), Gtk.MenuButton):
-        arrow = widget.get_last_child().get_first_child()
+        arrow = widget.get_last_child()  # what is seen: the button inside starts 1 px before
 
         if get_size(arrow)[0] != SPLIT_ARROW_WIDTH:
             problems.append(("split-arrow", f"{get_size(arrow)[0]} px: {get_button_text(widget)}"))
+
+        # A gap between the two parts shows as a second line
+        if get_size(widget)[0] != get_size(widget.get_first_child())[0] + get_size(arrow)[0]:
+            problems.append(("split-gap", get_button_text(widget)))
 
     if "sd-settings-control" in classes and isinstance(widget, (Gtk.Button, Gtk.DropDown, Gtk.SpinButton)):
         # A drop-down is as wide as its longest option, down to the narrowest list of WinUI

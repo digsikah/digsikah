@@ -1345,6 +1345,10 @@ msgstr "Choisir un autre dossier…"
 msgid "Use the usual folder"
 msgstr "Revenir au dossier habituel"
 
+#: pynicotine/gtkgui/transfers.py
+msgid "More ways to clear"
+msgstr "Autres façons d'effacer"
+
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "More ways to download"
 msgstr "Autres façons de télécharger"

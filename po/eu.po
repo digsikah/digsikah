@@ -1329,6 +1329,10 @@ msgstr "Aukeratu beste karpeta bat…"
 msgid "Use the usual folder"
 msgstr "Itzuli ohiko karpetara"
 
+#: pynicotine/gtkgui/transfers.py
+msgid "More ways to clear"
+msgstr "Garbitzeko modu gehiago"
+
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "More ways to download"
 msgstr "Deskargatzeko modu gehiago"
