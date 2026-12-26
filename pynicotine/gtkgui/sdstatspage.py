@@ -1583,7 +1583,8 @@ class StatisticsPage:
                     is_selected=self.filters.get("username") == count.key),
                 username=count.key, country=countries[count.key],
                 second_line="" if self._is_up else ", ".join(
-                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)) or human_size(count.num_bytes))
+                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)
+                ) or human_size(count.num_bytes))
             for count in counts
         ]
         self._show_rows("username", rows)
