@@ -541,7 +541,7 @@ class HelpDialog:
         magnifier = self.search_entry.get_first_child()
 
         if magnifier is not None:
-            magnifier.set_margin_end(6)  # As in Settings
+            magnifier.set_margin_end(10)  # As in Settings
 
         self.search_entry.connect("search-changed", self.on_search_changed)
         nav.append(self.search_entry)
@@ -637,7 +637,7 @@ class HelpDialog:
             entries.append(FindEntry(title, title, intro or "", icon_name=TOPIC_ICONS.get(topic_id),
                                      callback=lambda topic_id=topic_id: self.on_open_found(topic_id)))
             # The same rows as the sidebar of Settings: icon and title
-            label_box = Gtk.Box(spacing=12, margin_start=8)  # The row is 36 px (CSS)
+            label_box = Gtk.Box(spacing=12, margin_start=12)  # The row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
             label_box.append(_label(title, wrap=False))
             row_overlay = Gtk.Overlay(child=label_box)
