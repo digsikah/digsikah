@@ -830,7 +830,7 @@ class FactStrip(Gtk.Box):
     def get_card_height(self, width):
 
         scale = get_ui_scale()
-        num_facts = len(self.grid.tiles) if self.grid is not None else 1
+        num_facts = max(1, len(self.grid.tiles)) if self.grid is not None else 1
         num_columns = num_facts if width / scale >= num_facts * self.MIN_TILE_WIDTH else max(1, num_facts // 2)
         return round(self.ROW_HEIGHT * scale) * -(-num_facts // num_columns)
 
@@ -1545,8 +1545,6 @@ class StatisticsPage:
             card.set_titles(*titles[card_id])
 
         self.days_label.set_label(titles["days"][0])
-        # Others deny you a file for their own reasons, and Soulseek doesn't count them
-        self.board.set_unavailable(() if is_up else ("denied",))
         # Alone in its group, whose title says it all
         self.board.set_shape("formats", self.CARDS["formats"] if is_up else self.FORMATS_ALONE)
 
@@ -1976,6 +1974,10 @@ class StatisticsPage:
                     tile, item, pos_x, pos_y))
 
         self.facts.set_facts(tiles)
+        # Others deny you a file for their own reasons, and Soulseek doesn't count them. And nothing is curious when the
+        # filters leave no file.
+        self.board.set_unavailable([
+            card_id for card_id, is_available in (("denied", self._is_up), ("facts", bool(tiles))) if not is_available])
         self.board.queue_resize()
 
     def _get_facts(self):
@@ -1999,12 +2001,12 @@ class StatisticsPage:
         visit = self.statistics.get_biggest_visit(transfers)
 
         if visit is not None:
-            username, day, num_files = visit
+            username, visit_day, num_files = visit
             facts.append(Fact(
                 "sd-fl-stack-symbolic", _("Biggest visit") if is_up else _("Biggest haul"), username,
-                f"{format_files(num_files)} · {self._format_past_day(day)}",
-                None if self.filters.get("username") == username and self.filters.get("day") == day
-                else lambda: self._show_only(username=username, day=day), username=username))
+                f"{format_files(num_files)} · {self._format_past_day(visit_day)}",
+                None if self.filters.get("username") == username and self.filters.get("day") == visit_day
+                else lambda: self._show_only(username=username, day=visit_day), username=username))
 
         last = self.statistics.get_last_new_country(transfers)
 
