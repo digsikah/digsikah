@@ -50,6 +50,15 @@ class SearchSortTest(TestCase):
     def test_no_error(self):
         self.assertEqual(self.results["errors"], [])
 
+    def test_order_never_contradicts_itself(self):
+        self.assertEqual(self.results["contradictions"], [])
+
+    def test_very_long_search_does_not_widen_the_window(self):
+        self.assertLessEqual(self.results["long_tab"], 26)
+
+    def test_a_closed_search_frees_its_cells(self):
+        self.assertEqual(self.results["cells_left"], 0)
+
     def test_groups_by_length(self):
         # By their shortest song, or their longest one; the one that doesn't say its length, last
         self._assert_groups("grouped_length_up", "badec")

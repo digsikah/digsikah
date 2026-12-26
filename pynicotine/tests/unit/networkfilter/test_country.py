@@ -64,3 +64,11 @@ class CountryTest(TestCase):
             ("14.0.0.0", "CN")
         ):
             self.assertEqual(core.network_filter.get_country_code(ip_address), country_code)
+
+    def test_is_ip_address(self):
+        """What someone types in a field never makes it fail."""
+
+        self.assertTrue(core.network_filter.is_ip_address("1.2.3.4"))
+
+        for text in ("1.2.3", "1.2.3.\u00b2", "1.2.3.256", "a.b.c.d", ""):
+            self.assertFalse(core.network_filter.is_ip_address(text))

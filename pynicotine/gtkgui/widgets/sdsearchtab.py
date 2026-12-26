@@ -14,6 +14,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 
 class SearchTabLabel(TabLabel):
 
+    MAX_CHARS = 26
+
     def __init__(self, label, full_text=None, **kwargs):
 
         self.name = (full_text or label).strip()
@@ -34,7 +36,9 @@ class SearchTabLabel(TabLabel):
         self.end_stack.add_child(self.count_label)
 
         super().__init__(label, None, **kwargs)
-        self.set_max_chars(None)
+        # Cut from the start: the row fits its tabs only once it's shown, and until then a very long text would make the
+        # whole window wider
+        self.set_max_chars(self.MAX_CHARS)
 
         # The pointer over the whole tab, not only over its text
         self.container.connect("notify::parent", self._on_parent)

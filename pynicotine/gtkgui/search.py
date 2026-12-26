@@ -129,7 +129,7 @@ def _shows_locked_results():
 class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     # How much of a long search text fits in its tab: less when there are many
-    TAB_MAX_CHARS = (26, 18, 14)
+    TAB_MAX_CHARS = (SearchTabLabel.MAX_CHARS, 18, 14)
 
     def __init__(self, window):
 

@@ -566,6 +566,8 @@ class ColumnTreeView:
 
         self.iterators.clear()
 
+        LIVE_COLUMN_VIEWS.discard(self)
+
     # Columns #
 
     def _create_columns(self):
@@ -598,6 +600,7 @@ class ColumnTreeView:
             factory.connect("setup", self.on_setup_cell, column_id, column_data)
             factory.connect("bind", self.on_bind_cell)
             factory.connect("unbind", self.on_unbind_cell)
+            factory.connect("teardown", self.on_teardown_cell)
 
             column = Gtk.ColumnViewColumn(title="" if column_data.get("hide_header") else title, factory=factory)
             column.set_id(column_id)
@@ -1339,6 +1342,22 @@ class ColumnTreeView:
         if cell.expander is not None:
             cell.expander.set_list_row(None)
 
+    @staticmethod
+    def on_teardown_cell(_factory, list_item):
+        """The cell and its widgets keep each other through GTK, where Python can't see it: without taking them apart,
+        they would never be freed."""
+
+        cell = list_item.sd_cell
+        list_item.sd_cell = None
+        list_item.set_child(None)
+        cell.widget.sd_cell_ref = None
+
+        if cell.expander is not None:
+            cell.expander.sd_cell_ref = None
+            cell.expander.set_child(None)
+
+        cell.view = cell.widget = cell.label = cell.expander = cell.list_item = None
+
     def on_cell_button_clicked(self, _button, cell, callback):
 
         if cell.row is None:
@@ -1404,13 +1423,14 @@ class ColumnTreeView:
 
         try:
             if isinstance(value_a, str) and isinstance(value_b, str):
-                # "2." before "10.", as Windows Explorer sorts names
-                if any(char.isdigit() for char in value_a) and any(char.isdigit() for char in value_b):
-                    value_a = natural_sort_key(value_a)
-                    value_b = natural_sort_key(value_b)
-                else:
-                    value_a = value_a.casefold()
-                    value_b = value_b.casefold()
+                # "2." before "10.", as Windows Explorer sorts names. The same key for every name: with another one for
+                # those without a number, the order of three names could contradict itself
+                value_a = natural_sort_key(value_a)
+                value_b = natural_sort_key(value_b)
+
+                if value_a == value_b:
+                    # Only the case differs
+                    return Gtk.Ordering.EQUAL
 
             return Gtk.Ordering.SMALLER if value_a < value_b else Gtk.Ordering.LARGER
 

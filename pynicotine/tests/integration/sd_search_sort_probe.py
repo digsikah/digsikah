@@ -5,6 +5,7 @@
 while more results arrive, and after building the list again. Writes the rows on screen as JSON. Run by
 test_sd_search_sort.py; also useful by hand: python3 sd_search_sort_probe.py out.json [args]."""
 
+import gc
 import json
 import os
 import sys
@@ -123,6 +124,29 @@ def main():
         page._sd_apply_filters()  # pylint: disable=protected-access
         yield 500
         yield from sort_every_way(view, "flat")
+
+        from pynicotine.gtkgui.widgets.columnview import _Cell  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel  # pylint: disable=import-outside-toplevel
+
+        # Whatever others call their files, the order never contradicts itself
+        compare = type(view)._compare_values  # pylint: disable=protected-access
+        names = ["B", "b", "a10", "a9", "a", "Z1", "z", "10\u00b2 x", "2 x", "", "9" * 6000, "\u0663"]
+        order = {(name_a, name_b): int(compare(name_a, name_b)) for name_a in names for name_b in names}
+        results["contradictions"] = [
+            [name_a[:9], name_b[:9]] for name_a in names for name_b in names
+            if order[name_a, name_b] != -order[name_b, name_a]
+            or any(order[name_a, name_b] < 0 and order[name_b, other] <= 0 <= order[name_a, other]
+                   for other in names)
+        ]
+
+        # The tab of a very long search, before the row has had a chance to fit it
+        results["long_tab"] = len(SearchTabLabel("w" * 600).label.get_text())
+
+        # Closing it frees its cells: they and their widgets keep each other
+        page.on_close()
+        yield 1000
+        gc.collect()
+        results["cells_left"] = sum(isinstance(item, _Cell) and item.view is view for item in gc.get_objects())
 
     def run_steps(generator):
 

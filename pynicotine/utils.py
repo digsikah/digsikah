@@ -14,6 +14,7 @@ import re
 import sys
 
 from collections.abc import Callable, Iterable
+from functools import lru_cache
 from typing import Literal, ParamSpec, TextIO, TypeVar
 
 from pynicotine.sdsafety import is_reserved_name
@@ -317,10 +318,12 @@ def human_size_limit(megabytes: int) -> str:
     return f"{humanize(megabytes)} {get_size_unit('MB')}"
 
 
-def natural_sort_key(name: str) -> list:
-    """Sorts 2. before 10., as Windows Explorer does."""
-    return [(0, int(part), "") if part.isdigit() else (1, 0, part.casefold())
-            for part in re.split(r"(\d+)", name)]
+@lru_cache(maxsize=32768)
+def natural_sort_key(name: str) -> tuple:
+    """Sorts 2. before 10., as Windows Explorer does. Kept, as sorting a list asks the same names many times."""
+    # Not isdigit(): "²" is one too, and int() doesn't take it, nor a number of thousands of digits
+    return tuple((0, int(part), "") if part.isdecimal() and len(part) <= 255 else (1, 0, part.casefold())
+                 for part in re.split(r"(\d+)", name))
 
 
 def humanize(number: float) -> str:

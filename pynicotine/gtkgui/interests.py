@@ -492,7 +492,7 @@ class Interests:
         for index, similar_user in enumerate(reversed(users)):
             username = similar_user.username
             watched_user = core.users.watched.get(username)
-            rating = index + (1000 * (similar_user.rating or 0))  # Preserve default sort order
+            rating = index + 1000 * min(similar_user.rating or 0, 4000000)  # Preserve default sort order (32 bits)
 
             if watched_user is not None:
                 stats = watched_user.stats

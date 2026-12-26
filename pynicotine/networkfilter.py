@@ -678,7 +678,7 @@ class NetworkFilter:
             if allow_wildcard and part == "*":
                 continue
 
-            if not part.isdigit():
+            if not part.isdecimal():
                 return False
 
             if int(part) > 255:
