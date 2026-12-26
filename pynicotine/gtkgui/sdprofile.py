@@ -820,6 +820,7 @@ class OwnProfileView:
         self.crumb_box = None
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
         self._history_rows = []
+        self._history_values = []   # the labels of the numbers over the list
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
@@ -2431,33 +2432,45 @@ class OwnProfileView:
         is_up = (self.direction == "up")
 
         tiles = Gtk.Box(spacing=12, homogeneous=True)
-        refused_title = _("Denied requests") if is_up else _("Albums")
-        refused_value = humanize(data.num_refused) if is_up else humanize(data.num_albums)
+        self._history_values = []
 
-        for title, value, css_class in (
-            (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files), None),
-            (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes), None),
-            (_("Different people"), humanize(data.num_people), None),
-            (refused_title, refused_value, None)  # not red
+        for title in (
+            _("Files uploaded") if is_up else _("Files downloaded"),
+            _("Data sent") if is_up else _("Data received"),
+            _("Different people"),
+            _("Denied requests") if is_up else _("Albums")
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
             add_css_class(tile, "sd-profile-tile")
             tile.append(new_label(title, css_classes=("sd-t2",)))
-            value_label = new_label(value, css_classes=("sd-profile-tile-value",))
-
-            if css_class:
-                add_css_class(value_label, css_class)
-
+            value_label = new_label(css_classes=("sd-profile-tile-value",))
+            self._history_values.append(value_label)
             tile.append(value_label)
             tiles.append(tile)
 
+        self._update_history_values()
         self.history_box.append(tiles)
 
         # "Who downloads most from you" is on Statistics only, not twice
         body = Gtk.Box(spacing=12, vexpand=True)
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
+
+    def _update_history_values(self):
+        """The numbers over the list count who or what it's searched by. "Only denied" doesn't change them: one of them
+        is already how many were denied, and the others would be zero."""
+
+        data = self.data
+
+        if self.history_filter.strip():
+            data = HistoryData([row for row in data.rows if self._matches_history_search(row)], self.direction)
+
+        for label, value in zip(self._history_values, (
+            humanize(data.num_files), human_size(data.num_bytes), humanize(data.num_people),
+            humanize(data.num_refused if self.direction == "up" else data.num_albums)
+        )):
+            label.set_label(value)
 
     def _build_history_list(self, data, is_up):
 
@@ -2488,7 +2501,7 @@ class OwnProfileView:
         for index in range(len(rows)):
             store.append(str(index))
 
-        string_filter = Gtk.CustomFilter.new(self._filter_history_row, search_entry)
+        string_filter = Gtk.CustomFilter.new(self._filter_history_row)
         filter_model = Gtk.FilterListModel(model=store, filter=string_filter)
         search_entry.connect("search-changed", self.on_history_filter_changed, string_filter)
         refused_button.connect("toggled", self.on_history_refused_toggled, string_filter)
@@ -2531,21 +2544,22 @@ class OwnProfileView:
 
         return card
 
-    def _filter_history_row(self, item, search_entry):
+    def _matches_history_search(self, row):
 
-        text = search_entry.get_text().strip().lower()
+        if self.history_user is not None:
+            return row["username"] == self.history_user
+
+        text = self.history_filter.strip().lower()
+        return not text or text in row["username"].lower() or text in row["virtual_path"].lower()
+
+    def _filter_history_row(self, item):
+
         row = self._history_rows[int(item.get_string())]
 
         if self.history_only_refused and self.direction == "up" and row["result"] not in REFUSED_RESULTS:
             return False
 
-        if self.history_user is not None:
-            return row["username"] == self.history_user
-
-        if not text:
-            return True
-
-        return text in row["username"].lower() or text in row["virtual_path"].lower()
+        return self._matches_history_search(row)
 
     def on_history_refused_toggled(self, button, string_filter):
         self.history_only_refused = button.get_active()
@@ -2559,6 +2573,7 @@ class OwnProfileView:
 
         self.history_filter = entry.get_text()
         string_filter.changed(Gtk.FilterChange.DIFFERENT)
+        self._update_history_values()
 
     def _setup_history_cell(self, _factory, list_item, key):
 

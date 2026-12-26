@@ -111,6 +111,10 @@ class ProfileTest(TestCase):
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
+    def test_numbers_of_history_follow_its_search(self):
+        """Different people and denied requests, with everyone and with only one."""
+        self.assertEqual([numbers[2:] for numbers in self.results["history_numbers"]], [["2", "2"], ["1", "1"]])
+
     def test_likes_doesnt_repeat_the_artists_on_the_right(self):
         """Is there a section, and does it have the like that isn't an artist of yours."""
         self.assertEqual(self.results["likes"], [[True, True], [False, False], [True, False]])
