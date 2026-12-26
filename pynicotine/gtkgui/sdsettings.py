@@ -22,7 +22,6 @@ from pynicotine.core import core
 from pynicotine.gtkgui.sdcolordialog import ColorDialog
 from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
-from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -120,7 +119,7 @@ OPTION_ICONS = {
     'Language': "sd-fl-local-language-symbolic",
     'Small player': "sd-headphones-symbolic",
     'Open songs with': "sd-fl-play-circle-symbolic",
-    'When a song ends': "sd-fl-next-symbolic",
+    'Continue with the next song': "sd-fl-next-symbolic",
     'Check for new versions': "sd-retry-symbolic",
     "Show what's new after an update": "sd-fl-news-symbolic",
     "What's new": "sd-sparkle-symbolic",
@@ -140,7 +139,7 @@ OPTION_ICONS = {
     'Accept users who already downloaded a file from you': "sd-folder-arrow-up-symbolic",
     'Ignore repeated requests from the same user for 24 h': "sd-fl-gavel-symbolic",
     'Rescan shares every day': "sd-fl-folder-sync-symbolic",
-    'How the folder tree opens': "sd-fl-text-bullet-list-tree-symbolic",
+    'Remember how I leave the folder tree': "sd-fl-text-bullet-list-tree-symbolic",
     'Slow down anyone who downloads a lot without sharing anything': "sd-fl-animal-turtle-symbolic",
     'How many files they can download first': "sd-fl-number-symbol-symbolic",
     'What happens then': "sd-fl-branch-symbolic",
@@ -156,7 +155,7 @@ OPTION_ICONS = {
     'Number on the Transfers tab': "sd-fl-badge-symbolic",
     'Folder for files being downloaded': "sd-fl-folder-arrow-right-symbolic",
     "Folder for files you're sent": "sd-fl-mail-inbox-arrow-down-symbolic",
-    'Who can send you folders': "sd-fl-person-arrow-left-symbolic",
+    'People in my groups can send me folders': "sd-fl-person-arrow-left-symbolic",
     'Download limit': "sd-fl-top-speed-symbolic",
     'Ask before downloading a big folder': "sd-fl-resize-large-symbolic",
     'Tell me if a download waits too long in a queue': "sd-fl-timer-symbolic",
@@ -167,7 +166,7 @@ OPTION_ICONS = {
     'If it has no tags, clean up the original name': "sd-fl-tag-symbolic",
     "Add the cover of an album if it's missing": "sd-fl-image-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
-    'Queue order': "sd-fl-arrow-sort-symbolic",
+    'My groups go first in the queue': "sd-fl-arrow-sort-symbolic",
     'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
@@ -252,10 +251,6 @@ SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbol
                         ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
-# Wider than this, a choice of two or three is a drop-down list instead of buttons side by side. Measured before it's on
-# screen, without the theme's padding: 320 is about 360 px once shown
-SEGMENTED_MAX_WIDTH = 320
-
 # When fewer options than this depend on another one, they aren't folded under a ˅: each gets a card of its own below,
 # only while it applies. Opening a card for one or two options isn't worth it, and the ˅ moves the switch out of line
 EXPANDER_MIN_OPTIONS = 3
@@ -268,7 +263,7 @@ class Row:
                  key=None, options=None, minimum=0, maximum=0,
                  unit="", get=None, set=None,  # pylint: disable=redefined-builtin
                  apply=None, button=None, callback=None, sensitive=None, link=None, placeholder=None,
-                 place=None, summary=None):
+                 place=None, summary=None, off_on=None):
 
         self.kind = kind
         self.title = title
@@ -289,6 +284,7 @@ class Row:
         # Only inside a card's ˅. "line": the control right after its title; "beside" and "below": in the same block as
         # the option before, with no line between them
         self.place = place
+        self.off_on = off_on  # what a switch saves in the config when it isn't False and True
         self.summary = summary  # what takes the place of the subtitle while the switch is on: its values, in a line
         self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
@@ -304,7 +300,8 @@ class Row:
         if self.getter is not None:
             return self.getter()
 
-        return config.sections[self.section][self.key]
+        value = config.sections[self.section][self.key]
+        return value == self.off_on[1] if self.off_on else value
 
     def set_value(self, value, call_later=None):
         """call_later(function): when to apply it, if not now."""
@@ -312,7 +309,7 @@ class Row:
         if self.setter is not None:
             self.setter(value)
         else:
-            config.sections[self.section][self.key] = value
+            config.sections[self.section][self.key] = self.off_on[bool(value)] if self.off_on else value
 
         config.write_configuration()
 
@@ -330,7 +327,19 @@ class Row:
         if self.section is None or self.key is None:
             return None
 
-        return config.defaults[self.section][self.key]
+        default = config.defaults[self.section][self.key]
+        return default == self.off_on[1] if self.off_on else default
+
+
+def _call_when_closed(function):
+    """After the list of a drop-down is gone. Changing the theme or the size of the text draws the whole program again,
+    and until then the list would stay open, as if the click had done nothing."""
+
+    def call():
+        function()
+        return GLib.SOURCE_REMOVE
+
+    GLib.idle_add(call)
 
 
 def group(title):
@@ -500,22 +509,19 @@ def _apply_upnp():
         core.portmapper.remove_port_mapping()
 
 
-def _get_who_sends():
+def _can_groups_send():
 
     section = config.sections["transfers"]
-
-    if not section["remotedownloads"]:
-        return "nobody"
 
     # Only the people in your groups (2 and 3, Nicotine+'s buddies options, mean this too). Following someone doesn't
     # allow it, and "everyone" (1) is always refused, so they aren't offered
-    return "groups" if section["uploadallowed"] in {2, 3} else "nobody"
+    return bool(section["remotedownloads"]) and section["uploadallowed"] in {2, 3}
 
 
-def _set_who_sends(value):
+def _set_groups_can_send(is_allowed):
 
     section = config.sections["transfers"]
-    section["remotedownloads"] = (value != "nobody")
+    section["remotedownloads"] = is_allowed
     section["uploadallowed"] = 3
 
 
@@ -661,8 +667,7 @@ class SouldiggerSettings:
     WRAP_CONTROL_WIDTH = 160
 
     def _on_squeezed(self, is_compact):
-        """When the window is made as narrow as Settings allows, a row whose control is wide (a choice, a segmented
-        control, a field) puts it under its title and description, as a Windows 11 SettingsCard does in a narrow
+        """When the window is made as narrow as Settings allows, a row whose control is wide (a choice, a field) puts it under its title and description, as a Windows 11 SettingsCard does in a narrow
         window, so Settings fits in half a screen. Switches stay on the right."""
 
         for box, control in self.sd_wrap_rows:
@@ -718,10 +723,9 @@ class SouldiggerSettings:
                    _("When you open one of your songs. The first time, we ask you"), "souldigger", "player_open",
                    options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
-               Row("choice", _("When a song ends"),
-                   _("In the small player. It doesn't make playlists: at most, it goes on with the folder"),
-                   "souldigger", "player_end",
-                   options=[("stop", _("Stops")), ("next", _("Plays the next one"))],
+               Row("switch", _("Continue with the next song"),
+                   _("When one ends, the small player goes on with the folder"),
+                   "souldigger", "player_end", off_on=("stop", "next"),
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
               if sdaudio.is_available() else []),
             # Everything about updates in one place, as PowerToys › General
@@ -802,9 +806,9 @@ class SouldiggerSettings:
                 _("It runs at midnight. While the program is open, changes already show up right "
                   "away"), "transfers", "rescan_shares_daily",
                 apply=core.shares.start_rescan_daily_timer),
-            Row("choice", _("How the folder tree opens"),
-                _("In the Shared folders section"), "souldigger", "myshares_tree",
-                options=[("folded", _("Collapsed")), ("remember", _("As I left it"))]),
+            Row("switch", _("Remember how I leave the folder tree"),
+                _("In the Shared folders section. Otherwise, it always opens collapsed"),
+                "souldigger", "myshares_tree", off_on=("folded", "remember")),
             group(_("People who don't share")),
             Row("switch", _("Slow down anyone who downloads a lot without sharing anything"),
                 _("It only affects users who share no files. It's separate from the minimum"),
@@ -927,11 +931,9 @@ class SouldiggerSettings:
                 _("The maximum for all uploads together. For certain times only, see “Throttle uploads” "
                   "below"), get=lambda: _get_limit("upload"),
                 set=lambda value: _set_limit("upload", value), apply=_apply_limits, options=speeds),
-            Row("choice", _("Queue order"),
-                _("Privileged users (those who donated to Soulseek) always go first"),
-                "souldigger", "queue_order",
-                options=[("levels", _("Your groups first")),
-                         ("privileged", _("Everyone the same"))]),
+            Row("switch", _("My groups go first in the queue"),
+                _("Privileged users (those who donated to Soulseek) always go before everyone"),
+                "souldigger", "queue_order", off_on=("privileged", "levels")),
             ADVANCED,
             Row("choice", _("How the queue is shared out"),
                 _("Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone "
@@ -1081,10 +1083,9 @@ class SouldiggerSettings:
                 _("Adds the public interest “digsikah”. Without it, only the invisible mark is used"), "souldigger",
                 "public_interest", set=core.souldigger.set_public_interest),
             ADVANCED,
-            Row("choice", _("Who can send you folders"),
-                _("When someone sends you something you didn't ask for. Never people you've banned"),
-                get=_get_who_sends, set=_set_who_sends,
-                options=[("nobody", _("Nobody")), ("groups", _("People in my groups"))]),
+            Row("switch", _("People in my groups can send me folders"),
+                _("Even if you didn't ask for them. Nobody else can, nor can people you've banned"),
+                get=_can_groups_send, set=_set_groups_can_send),
             Row("switch", _("Accept invitations to private rooms"), "", "server", "private_chatrooms",
                 apply=lambda: self.application.room_list.toggle_room_invitations(
                     config.sections["server"]["private_chatrooms"]))
@@ -1774,19 +1775,12 @@ class SouldiggerSettings:
             if row.key == "sd_accent":
                 return self._create_swatches(row, values, current)
 
-            # Side by side only when the choices are short; long ones squeezed the title
-            if len(row.options) <= 3 and sum(len(str(label)) for _value, label in row.options) <= 40:
-                segmented = self._create_segmented(row, values, current)
-
-                # The buttons are as wide as the longest choice, so a long one makes a control that widens the window
-                if segmented.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= SEGMENTED_MAX_WIDTH * get_ui_scale():
-                    return segmented
-
             row.widget = create_dropdown([label for _value, label in row.options])
             row.widget.set_selected(values.index(current))
             row.values = values
             row.widget.connect("notify::selected",
-                               lambda dropdown, _param: row.set_value(values[dropdown.get_selected()]))
+                               lambda dropdown, _param: row.set_value(values[dropdown.get_selected()],
+                                                                      call_later=_call_when_closed))
             return row.widget
 
         if row.kind == "number":
@@ -2087,30 +2081,6 @@ class SouldiggerSettings:
         Accelerator("Escape", row.widget, lambda *_args: (show_preview(), True)[1])
         return stack
 
-    @staticmethod
-    def _create_segmented(row, values, current):
-        """Two or three choices: buttons side by side (Light · Dark · System)."""
-
-        box = SelectorBar(homogeneous=True)
-        add_css_class(box, "sd-segmented")
-        group_button = None
-
-        def on_active_changed(button, _pspec, value):
-            if button.get_active():
-                row.set_value(value, call_later=box.call_when_there)
-
-        for value, label in row.options:
-            button = Gtk.ToggleButton(label=label, active=(value == current), group=group_button)
-            box.append(button)
-            # After append(), so the piece is already on its way: it answers the click, and then the theme or the size
-            # of the text changes in the whole program
-            button.connect("notify::active", on_active_changed, value)
-            group_button = group_button or button
-
-        row.widget = box
-        row.values = values
-        return box
-
     def _create_swatches(self, row, values, current):
         """The accent colours as circles, and Windows' own at the end."""
 
@@ -2318,18 +2288,9 @@ class SouldiggerSettings:
             elif row.kind == "label":
                 row.widget.set_label(str(value))
 
-            elif row.kind == "choice" and row.widget.has_css_class("sd-segmented"):
-                # Light · Dark · System, also when the theme changed with the button of the top bar
-                button = row.widget.get_first_child()
-
-                for option_value, _label in row.options:
-                    if button is None:
-                        break
-
-                    if option_value == value and not button.get_active():
-                        button.set_active(True)
-
-                    button = button.get_next_sibling()
+            elif row.kind == "choice" and isinstance(row.widget, Gtk.DropDown) and value in row.values:
+                # The theme, when it changed with the button of the top bar
+                row.widget.set_selected(row.values.index(value))
 
     # Events #
 
