@@ -16,6 +16,7 @@ from html import escape as escape_markup
 from collections import deque
 from dataclasses import dataclass
 from itertools import islice
+from time import monotonic
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -64,7 +65,6 @@ from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
-from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import explain_album_quality
@@ -134,6 +134,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.sd_tabs_end = None  # "+5" and "+", after the last tab. Only with Digsikah's own layout
         self.sd_tabs_state = None
+        self.sd_tabs_end_place = (0, 0)
         self.sd_recent_pages = []
 
         if get_list_view_class() is ColumnTreeView:
@@ -253,13 +254,19 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_whole_folders = {}  # (user, folder): (number of files added, the locked ones) while its list arrives
         self.sd_marked_downloads = set()
         self.sd_marks_timer_id = None
+        self.sd_responses = deque()
+        self.sd_responses_source_id = None
+        self.sd_responding_page = None
+        self.sd_is_adding_responses = False
+        self.sd_pages_to_count = set()
+        self.sd_count_timer_id = None
 
         for event_name, callback in (
             ("add-search", self.add_search),
             ("add-wish", self.add_wish),
             ("clear-download", self._sd_download_cleared),
             ("clear-wish-filters", self.update_wish_filters),
-            ("file-search-response", self.file_search_response),
+            ("file-search-response", self._sd_on_response),
             ("folder-contents-failed", self._sd_whole_folder_failed),
             ("folder-contents-response", self._sd_whole_folder_response),
             ("quit", self.quit),
@@ -279,6 +286,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.populate_search_history()
 
     def quit(self):
+
+        self.sd_responses.clear()
+        self.sd_responding_page = None
         self.freeze()
 
     # Whole folders, and what is marked as already asked for #
@@ -496,6 +506,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         notebook_parent.remove(notebook)
         overlay.set_child(notebook)
         overlay.add_overlay(self.sd_tabs_end)
+        overlay.connect("get-child-position", self._sd_on_place_tabs_end)
         self.sd_add_overlay = overlay
         overlay.add_tick_callback(self._sd_place_tabs)
 
@@ -663,46 +674,54 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_tabs_state = state
             self._sd_fit_tabs(pages, row_width)
 
-        # Without the margins that put it in its place, which GTK counts too: with them, the empty place at the end grew
-        # with each tab
-        width = (tabs_end.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-                 - tabs_end.get_margin_start() - tabs_end.get_margin_end())
-        height = (tabs_end.measure(Gtk.Orientation.VERTICAL, -1)[1]
-                  - tabs_end.get_margin_top() - tabs_end.get_margin_bottom())
+        width, height = self._sd_get_tabs_end_size()
 
         if placeholder.get_size_request()[0] != width:
             # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
             # searches grew taller with each frame)
             set_size_request_unscaled(placeholder, width, height)
 
+        if self.sd_tabs_end_place != self._sd_get_tabs_end_place():
+            # The row moved without a change of size, so GTK didn't ask where it goes
+            overlay.queue_allocate()
+
+        return GLib.SOURCE_CONTINUE
+
+    def _sd_get_tabs_end_size(self):
+        return tuple(self.sd_tabs_end.measure(orientation, -1)[1]
+                     for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+
+    def _sd_get_tabs_end_place(self):
+        """4 px after the last tab and in line with it, in real pixels."""
+
         last_rect = None
 
-        for page in pages:
+        for page in self.get_tab_pages():
             tab_widget = self._sd_get_tab_widget(page)
 
-            if not tab_widget.get_mapped():
+            if tab_widget is None or not tab_widget.get_mapped():
                 continue
 
-            is_ok, rect = tab_widget.compute_bounds(overlay)
+            is_ok, rect = tab_widget.compute_bounds(self.sd_add_overlay)
 
             if is_ok and (last_rect is None or rect.get_x() > last_rect.get_x()):
                 last_rect = rect
 
         if last_rect is None:
-            return GLib.SOURCE_CONTINUE
+            return self.sd_tabs_end_place
 
-        # 4 px after the last tab and in line with it. Positions on screen: not scaled again for Windows (at 150 % the
-        # "+" fell far from the tabs)
-        start = round(last_rect.get_x() + last_rect.get_width() + 4 * scale)
-        top = max(round(last_rect.get_y() + (last_rect.get_height() - height) / 2), 0)
+        _width, height = self._sd_get_tabs_end_size()
+        return (round(last_rect.get_x() + last_rect.get_width() + 4 * get_ui_scale()),
+                max(round(last_rect.get_y() + (last_rect.get_height() - height) / 2), 0))
 
-        if tabs_end.get_margin_start() != start:
-            set_margin_unscaled(tabs_end, "start", start)
+    def _sd_on_place_tabs_end(self, _overlay, _widget, rectangle):
+        """GTK asks for it once the tabs have their place, in the same frame. Moved from the clock of the frames, "+"
+        was always one behind: with the window busy, on top of the tab that had just opened."""
 
-        if tabs_end.get_margin_top() != top:
-            set_margin_unscaled(tabs_end, "top", top)
-
-        return GLib.SOURCE_CONTINUE
+        self.sd_tabs_end_place = self._sd_get_tabs_end_place()
+        rectangle.x, rectangle.y = self.sd_tabs_end_place
+        rectangle.width, rectangle.height = self._sd_get_tabs_end_size()
+        return True
 
     def on_new_search_tab(self, *_args):
 
@@ -1310,7 +1329,92 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             page.filters_undo = page.FILTERS_EMPTY
             page.populate_filter_history()
 
+    # Results a few at a time #
+
+    RESPONSES_TIME = 0.006  # seconds in a row: with 60 frames per second there are 16.7 ms for everything
+    COUNT_DELAY = 200       # ms
+
+    def _sd_on_response(self, msg):
+        """The answers of the users come in bunches, ten times per second. Added all at once, the window stopped for up
+        to a third of a second just when the tab opens, so they wait here and go in between frames."""
+
+        self.sd_responses.append(msg)
+
+        if self.sd_responses_source_id is None:
+            # After drawing, which comes first
+            self.sd_responses_source_id = GLib.idle_add(self._sd_add_responses)
+
+    def _sd_add_responses(self):
+
+        ends_at = monotonic() + self.RESPONSES_TIME
+        self.sd_is_adding_responses = True
+
+        try:
+            while self.sd_responses or self.sd_responding_page is not None:
+                page = self.sd_responding_page
+
+                if page is None:
+                    msg = self.sd_responses.popleft()
+                    self.sd_responding_page = page = self._sd_get_response_page(msg)
+
+                    if page is not None:
+                        page.sd_start_response(msg)
+
+                elif self.pages.get(page.token) is not page or not page.sd_continue_response():
+                    # All in, or the search was closed meanwhile
+                    self.sd_responding_page = None
+
+                if monotonic() >= ends_at:
+                    break
+
+        except Exception:
+            # This one is lost, not those that come after it
+            self.sd_responding_page = None
+            raise
+
+        finally:
+            self.sd_is_adding_responses = False
+            has_more = bool(self.sd_responses) or self.sd_responding_page is not None
+            self.sd_responses_source_id = GLib.idle_add(self._sd_add_responses) if has_more else None
+
+        return GLib.SOURCE_REMOVE
+
+    def sd_count_later(self, page):
+        """The number of results changes a few times per second, not in every frame: each one measures the row of tabs
+        again. True if it's left for later."""
+
+        if not self.sd_is_adding_responses:
+            return False
+
+        self.sd_pages_to_count.add(page)
+
+        if self.sd_count_timer_id is None:
+            self.sd_count_timer_id = GLib.timeout_add(self.COUNT_DELAY, self._sd_count_pages)
+
+        return True
+
+    def _sd_count_pages(self):
+
+        self.sd_count_timer_id = None
+        pages = self.sd_pages_to_count
+        self.sd_pages_to_count = set()
+
+        for page in pages:
+            if self.pages.get(page.token) is page:
+                # Not closed meanwhile
+                page.update_result_counter()
+
+        return GLib.SOURCE_REMOVE
+
     def file_search_response(self, msg):
+
+        page = self._sd_get_response_page(msg)
+
+        if page is not None:
+            page.file_search_response(msg)
+
+    def _sd_get_response_page(self, msg):
+        """The search an answer is for, or None if it isn't wanted any more."""
 
         page = self.pages.get(msg.token)
 
@@ -1318,12 +1422,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             search_item = core.search.searches.get(msg.token)
 
             if search_item is None:
-                return
+                return None
 
             if self.wishes_data is not None:
                 # The results of a wish searched on its own don't open a tab: core.wishes keeps them, and the flyout and
                 # the bell say when one is found
-                return
+                return None
 
             search_term = search_item.term
             mode = SearchMode.WISHLIST
@@ -1334,9 +1438,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if page.num_results_found >= page.max_results:
             core.search.remove_allowed_token(msg.token)
             page.update_result_counter()
-            return
+            return None
 
-        page.file_search_response(msg)
+        return page
 
     def add_wish(self, wish, _search):
         self.update_wish_button(wish)
@@ -1479,6 +1583,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.grouping_mode = None
         self.row_id = 0
         self.sd_moved_row_id = -1
+        self.sd_response_steps = None
         self.sd_albums_to_open = set()
         # "Collapse all" pressed: results that keep arriving stay folded until "Expand all"
         self.sd_folded = False
@@ -3123,7 +3228,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def add_result_list(self, result_list, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                         h_num_queued_uploads, is_private=False):
-        """Adds a list of search results to the treeview.
+        """Adds a list of search results to the treeview, stopping after each file.
 
         Lists can either contain publicly or privately shared files.
         """
@@ -3208,10 +3313,43 @@ class Search:  # pylint: disable=too-many-public-methods
             if is_result_visible:
                 update_ui = True
 
+            yield True
+
         self.row_id = end_row_id + 1
         return update_ui
 
     def file_search_response(self, msg):
+        """Adds the whole answer of a user at once."""
+
+        self.sd_start_response(msg)
+        self.sd_finish_response()
+
+    def sd_start_response(self, msg):
+        """The answer of a user, to add file by file with sd_continue_response()."""
+
+        # The ids of its rows are counted out from where the one before ended
+        self.sd_finish_response()
+        self.sd_response_steps = self._sd_add_response(msg)
+
+    def sd_continue_response(self):
+        """False when there is nothing left to add."""
+
+        if self.sd_response_steps is None:
+            return False
+
+        has_more = next(self.sd_response_steps, False)
+
+        if not has_more:
+            self.sd_response_steps = None
+
+        return has_more
+
+    def sd_finish_response(self):
+
+        while self.sd_continue_response():
+            pass
+
+    def _sd_add_response(self, msg):
 
         username = msg.username
 
@@ -3242,14 +3380,15 @@ class Search:  # pylint: disable=too-many-public-methods
         self._sd_note_album_keys(username, msg.public_files)
 
         if msg.private_files and _shows_locked_results():
-            update_ui_private = self.add_result_list(
+            update_ui_private = yield from self.add_result_list(
                 msg.private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                 h_num_queued_uploads, is_private=True
             )
 
-        update_ui = self.add_result_list(
+        update_ui = yield from self.add_result_list(
             msg.public_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
-            h_num_queued_uploads) or update_ui_private
+            h_num_queued_uploads)
+        update_ui = update_ui or update_ui_private
 
         if update_ui:
             # If this search wasn't initiated by us (e.g. wishlist), and the results aren't spoofed, show tab
@@ -3268,8 +3407,9 @@ class Search:  # pylint: disable=too-many-public-methods
                 # and the wish's results as the place to go; this one came on top of it, and again each time the
                 # page got new results while you weren't looking
 
-        # Update number of results, even if they are all filtered
-        self.update_result_counter()
+        # Update number of results, even if they are all filtered. The first ones, at once: they bring the list
+        if not self.tree_container.get_visible() or not self.searches.sd_count_later(self):
+            self.update_result_counter()
 
     def append(self, row):
 
@@ -3863,6 +4003,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_show_new_results(self, *_args):
 
+        self.sd_finish_response()
         held_rows = self.sd_held_rows
         self.sd_held_rows = []
         self.sd_held_users.clear()
@@ -4406,6 +4547,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def clear_model(self, stored_results=False):
 
+        # The ids of the rows start again from zero
+        self.sd_finish_response()
         self.initialized = False
 
         if stored_results:

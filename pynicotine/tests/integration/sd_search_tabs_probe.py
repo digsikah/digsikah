@@ -230,6 +230,113 @@ def main():
         results["accents"] += [page.num_results_visible, page.num_results_found]
         yield
 
+        yield from add_in_steps(window, get_page)
+
+    def add_in_steps(window, get_page):
+        """Answers as they come from the network: a few files between frames, and "+" always next to its tab."""
+
+        # pylint: disable=import-outside-toplevel, protected-access
+        from pynicotine.core import core
+        from pynicotine.events import events
+        from pynicotine.slskmessages import FileAttributes
+        from pynicotine.slskmessages import SharedFile
+
+        searches = window.search
+
+        def get_messages(page):
+            return [types.SimpleNamespace(
+                username=f"user{num}", token=page.token, slot_available=True, upload_speed=0, num_queued_uploads=0,
+                public_files=[SharedFile(1, f"@@m\\Music\\Album {num % 7}\\{file_num:02} - {page.text}.flac",
+                                         30000000, None, FileAttributes(length=210)) for file_num in range(12)],
+                private_files=[], addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None) for num in range(40)]
+
+        def get_rows(page):
+
+            view = page.tree_view
+            rows = []
+
+            def add_rows(store, level):
+                for index in range(store.get_n_items()):
+                    row = store.get_item(index)
+                    rows.append((level, view.get_row_value(row, "user"), view.get_row_value(row, "filename")))
+
+                    if row.children is not None:
+                        add_rows(row.children, level + 1)
+
+            add_rows(view.root_store, 0)
+            return sorted(rows), len(view.iterators) == len(rows)
+
+        gaps = set()
+
+        def note_gap(*_args):
+
+            tab = searches._sd_get_tab_widget(searches.get_tab_pages()[-1])
+
+            if searches.sd_tabs_end.get_mapped() and tab.get_mapped():
+                _success, tab_rect = tab.compute_bounds(window.widget)
+                _success, rect = searches.sd_tabs_end.compute_bounds(window.widget)
+                gaps.add(round(rect.get_x() - tab_rect.get_x() - tab_rect.get_width()))
+
+        core.search.do_search("in steps", "global")
+        page = get_page()
+        page.HOLD_AFTER_SECONDS = 60
+        clock = window.widget.get_frame_clock()
+        handler_id = clock.connect("after-paint", note_gap)
+
+        for msg in get_messages(page):
+            events.emit("file-search-response", msg)
+
+        results["in steps"] = {"at once": page.num_results_found}
+
+        # The list is built again halfway through an answer: its ids start from zero
+        for msg in get_messages(page)[:1]:
+            searches.sd_responding_page = page
+            page.sd_start_response(msg)
+            page.sd_continue_response()
+            page.sd_continue_response()
+
+        page.clear_model()
+        page.update_model()
+        results["in steps"]["halfway"] = page.num_results_visible
+
+        while searches.sd_responses_source_id is not None or searches.sd_count_timer_id is not None:
+            yield
+
+        clock.disconnect(handler_id)
+        results["in steps"].update({
+            "all": [page.num_results_found, page.num_results_visible,
+                    searches.get_tab_label(page.container).get_text()],
+            "gaps": sorted(gaps)
+        })
+        stepped_rows = get_rows(page)
+
+        core.search.do_search("in steps", "buddies", users=["someone"])
+        other_page = get_page()
+        other_page.text = page.text
+        other_page.HOLD_AFTER_SECONDS = 60
+
+        for msg in get_messages(other_page):
+            searches.file_search_response(msg)
+
+        page.clear_model()
+        page.update_model()
+        other_page.clear_model()
+        other_page.update_model()
+        results["in steps"]["same rows"] = get_rows(page) == get_rows(other_page)
+        results["in steps"]["unique ids"] = stepped_rows[1]
+
+        # Closed while its answers go in
+        for msg in get_messages(page):
+            msg.username += " again"
+            events.emit("file-search-response", msg)
+
+        page.on_close()
+
+        while searches.sd_responses_source_id is not None:
+            yield
+
+        results["in steps"]["closed"] = [len(searches.sd_responses), searches.sd_responding_page is None]
+
     def init(window, *args, **kwargs):
 
         original_init(window, *args, **kwargs)
