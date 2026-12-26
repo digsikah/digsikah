@@ -232,8 +232,6 @@ class ChatRooms(IconNotebook):
             if not tab.loaded:
                 tab.load()
 
-            # Remove highlight
-            self.unhighlight_room(room_name)
             break
 
     def on_create_room_response(self, dialog, _response_id, room_name):
@@ -282,9 +280,20 @@ class ChatRooms(IconNotebook):
 
         page = self.get_current_page()
 
+        if page is not None and self.is_page_on_screen(page):
+            self.remove_tab_changed(page)
+
+    def is_page_on_screen(self, page):
+        """With the window in the tray or behind another one, nobody is reading the room."""
+        return super().is_page_on_screen(page) and self.window.is_active()
+
+    def _remove_unread_page(self, page):
+        """The tray icon and the window title forget a mention together with the dot of its room."""
+
+        super()._remove_unread_page(page)
+
         for room_name, tab in self.pages.items():
             if tab.container == page:
-                # Remove highlight
                 self.unhighlight_room(room_name)
                 break
 
@@ -337,12 +346,14 @@ class ChatRooms(IconNotebook):
             combobox = self.window.search.room_search_combobox
             combobox.remove_id(room_name)
 
-    def highlight_room(self, room_name, username, mention_type, mention_keyword):
+    def highlight_room(self, room_name, username, mention_type, mention_keyword, source_room_name=None):
+        """room_name: the room whose page has the message. source_room_name: where it was written, if it's another one
+        (the feed of all public rooms)."""
 
         if not room_name:
             return
 
-        self.highlighted_rooms[room_name] = (username, mention_type, mention_keyword)
+        self.highlighted_rooms[room_name] = (source_room_name or room_name, username, mention_type, mention_keyword)
         self.window.update_title()
         self.window.application.tray_icon.update()
 
@@ -1019,14 +1030,15 @@ class ChatRoom:
             # A muted room only tells you when someone writes your name
             return
 
-        # The ordinary traffic of a room doesn't reach the Chat tab up top (the room's own row still shows it's unread);
-        # a mention does, with a dot
-        self.chatrooms.request_tab_changed(
-            self.container, is_important=mention_type != MentionType.NONE, is_quiet=True)
-
         if self.is_global and room_name in core.chatrooms.joined_rooms:
             # Don't show notifications about the Public feed that's duplicated in an open tab
             return
+
+        is_mention = (mention_type != MentionType.NONE)
+
+        # The ordinary traffic of a room doesn't reach the Chat tab up top (the room's own row still shows it's unread);
+        # a mention does, with a dot
+        self.chatrooms.request_tab_changed(self.container, is_important=is_mention, is_quiet=True)
 
         if mention_type == MentionType.SELF:
             log.add(_("%(user)s mentioned you in room %(room)s") % {"user": username, "room": room_name})
@@ -1044,14 +1056,14 @@ class ChatRoom:
                 "room": room_name
             })
 
-        if (self.chatrooms.get_current_page() == self.container
-                and self.window.current_page_id == self.window.chatrooms_page.id and self.window.is_active()):
+        if self.chatrooms.is_page_on_screen(self.container):
             # Don't show notifications if the chat is open and the window is in use
             return
 
-        if mention_type is not None:
+        if is_mention:
             # We were mentioned, update tray icon and show urgency hint
-            self.chatrooms.highlight_room(room_name, username, mention_type, mention_keyword)
+            self.chatrooms.highlight_room(
+                self.room_name, username, mention_type, mention_keyword, source_room_name=room_name)
 
         from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel
 

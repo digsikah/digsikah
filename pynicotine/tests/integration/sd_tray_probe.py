@@ -33,6 +33,7 @@ def main():
                 check_settings()
                 check_quitting()
                 check_own_menu()
+                check_dot()
             except Exception as error:  # pylint: disable=broad-except
                 results["errors"].append(repr(error))
 
@@ -188,6 +189,95 @@ def main():
             menu.on_escape()
             results["own_escape"] = menu.window.get_visible()
             core.users.login_status = UserStatus.OFFLINE
+
+        def check_dot():
+            """The dot of the tray icon, and what Social says at that moment: (dot, conversations with a badge, rooms
+            with a dot)."""
+
+            import time  # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.trayicon import BaseImplementation  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import MentionType  # pylint: disable=import-outside-toplevel
+
+            tray = BaseImplementation(window.application)
+            icon_names = []
+            tray._set_icon_name = icon_names.append  # pylint: disable=protected-access
+            chats, rooms = window.privatechat, window.chatrooms
+            active = [True]
+            window.is_active = lambda: active[0]
+            results["dot"] = {}
+
+            def note(name):
+                # Opening a conversation takes its badge away a moment later
+                end_time = time.monotonic() + 0.4
+
+                while time.monotonic() < end_time:
+                    GLib.MainContext.default().iteration(False)
+
+                tray.update()
+                results["dot"][name] = [icon_names[-1].endswith("-msg"), len(chats.unread_pages),
+                                        sum(1 for is_mention in rooms.unread_pages.values() if is_mention)]
+
+            def set_active(is_active):
+                active[0] = is_active
+                window.on_window_active_changed()
+
+            def write_in_room(page_name, mention_type, room_name=None):
+                rooms.pages[page_name]._show_notification(  # pylint: disable=protected-access
+                    room_name or page_name, "ann", "hello", mention_type, None)
+
+            def write_in_private(username):
+                chats.pages[username]._show_notification(  # pylint: disable=protected-access
+                    "hello", MentionType.NONE, None)
+
+            feed_name = core.chatrooms.GLOBAL_ROOM_NAME
+
+            for room_name in ("indie", "jazz", feed_name):
+                core.chatrooms.show_room(room_name, switch_page=False)
+
+            for username in ("ann", "bob"):
+                chats.show_user(username, switch_page=False)
+
+            window.change_main_page(window.search_page)
+            note("nothing")
+            write_in_room("jazz", MentionType.NONE)
+            note("ordinary message in a room")
+            write_in_room("jazz", MentionType.SELF)
+            note("mention in a room")
+            rooms.show_room("jazz")
+            note("room opened")
+            write_in_room("indie", MentionType.SELF)
+            rooms.remove_room("indie")
+            note("room closed without reading it")
+            write_in_room(feed_name, MentionType.SELF, "elsewhere")
+            note("mention in the feed of all rooms")
+            rooms.show_room(feed_name)
+            note("feed opened")
+
+            write_in_private("ann")
+            note("private message")
+            chats.show_user("ann")
+            note("conversation opened")
+            write_in_private("ann")
+            note("message in the open conversation")
+            write_in_private("bob")
+            chats.remove_user("bob")
+            note("conversation closed without reading it")
+
+            set_active(False)
+            write_in_private("ann")
+            note("message with the window in the tray")
+            set_active(True)
+            note("window back")
+
+            chats.show_user("bob", switch_page=False)
+            set_active(False)
+            write_in_private("ann")
+            chats.show_user("bob")
+            set_active(True)
+            note("window back in another conversation")
+            chats.show_user("ann")
+            note("the one with the message opened")
 
         GLib.timeout_add(1500, check)
 

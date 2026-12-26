@@ -503,7 +503,7 @@ class MainWindow(Window):
 
         elif self.chatrooms.highlighted_rooms:
             # Allow for the possibility the username is not available
-            room_name, (username, mention_type, mention_keyword) = list(self.chatrooms.highlighted_rooms.items())[-1]
+            room_name, username, mention_type, mention_keyword = list(self.chatrooms.highlighted_rooms.values())[-1]
 
             if mention_type == MentionType.SELF:
                 notification_text = _("Mentioned by %(user)s in Room %(room)s") % {"user": username, "room": room_name}
