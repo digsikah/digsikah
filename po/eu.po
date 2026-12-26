@@ -1861,7 +1861,7 @@ msgstr "Ireki fitxategia"
 #: pynicotine/gtkgui/myshares.py:977
 #: pynicotine/gtkgui/widgets/filechooser.py:288
 msgid "Open in File Manager"
-msgstr "Ireki fitxategi-kudeatzailean"
+msgstr "Erakutsi Esploratzailean"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:359
 #: pynicotine/gtkgui/dialogs/preferences.py:1169
@@ -17541,10 +17541,6 @@ msgid "Everyone can download it, except what has a lock inside."
 msgstr "Denek deskarga dezakete, barruan giltzarrapoa duena izan ezik."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Everyone can see it and download it."
-msgstr "Denek ikusten dute eta deskarga dezakete."
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(user)s asks you for something inside"
 msgstr "%(user)s barruko zerbait eskatzen ari zaizu"
@@ -17553,10 +17549,6 @@ msgstr "%(user)s barruko zerbait eskatzen ari zaizu"
 #, python-format
 msgid "%(user)s asks you for it"
 msgstr "%(user)s hau eskatzen ari zaizu"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Add a public note"
-msgstr "Gehitu ohar publiko bat"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -17571,6 +17563,14 @@ msgid "%(num)s user downloaded something from it"
 msgid_plural "%(num)s users downloaded something from it"
 msgstr[0] "Erabiltzaile %(num)sek zerbait deskargatu du hemendik"
 msgstr[1] "%(num)s erabiltzailek zerbait deskargatu dute hemendik"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded it"
+msgstr "Nork deskargatu duen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded something from it"
+msgstr "Nork deskargatu duen hemendik zerbait"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19694,6 +19694,22 @@ msgstr "%(total)s(e)tik %(num)s(e)rako sarbidea"
 
 msgid "Edit the note"
 msgstr "Editatu oharra"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Gehitu ohar publikoa…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Edit the public note…"
+msgstr "Editatu ohar publikoa…"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A public note"
+msgstr "Ohar publiko bat"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
+msgstr "Egin klik eskuineko botoiarekin Partekatutako karpetak ataleko karpeta edo fitxategi batean eta aukeratu «Gehitu ohar publikoa…», adibidez zure kopia nondik datorren esateko. Digsikah erabiltzen dutenek izenaren ondoan ikusten dute. Aldatzeko, egin klik oharrean eskuineko panelean; kentzeko, utzi hutsik."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."

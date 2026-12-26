@@ -137,6 +137,11 @@ class SharesTest(TestCase):
     def test_locks_inside_several_folders_are_said(self):
         self.assertEqual(self.results["several-locked-inside"], ["2 folders selected", True, True])
 
+    def test_song_says_what_it_is_and_who_downloaded_it(self):
+        self.assertEqual(self.results["song"], ["Song", True, True])
+        self.assertEqual(self.results["downloaders"], [
+            [None, "downloaders"], True, True, [None, "details"], [None, "details"]])
+
     def test_open_to_everyone_has_nobody_to_add(self):
         self.assertEqual(self.results["public"], ["Everyone", []])
 

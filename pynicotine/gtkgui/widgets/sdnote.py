@@ -20,6 +20,7 @@ from pynicotine.utils import encode_path
 from pynicotine.utils import humanize
 from pynicotine.utils import open_file_path
 from pynicotine.utils import open_folder_path
+from pynicotine.utils import show_file_in_folder as show_file
 
 BUTTON_TIME = 1500  # ms
 SHORT_TIME = 1500   # one word: "Copied"
@@ -242,6 +243,15 @@ def open_file(file_path):
         open_file_path(file_path)
     else:
         show_note(_("File not found: moved, renamed or deleted"), INFO_ICON)
+
+
+def show_file_in_folder(file_path):
+    """The folder of a file, with the file selected on Windows."""
+
+    if os.path.isfile(encode_path(file_path)):
+        show_file(file_path)
+    else:
+        open_folder(os.path.dirname(file_path))
 
 
 def open_folder(folder_path):

@@ -16,11 +16,33 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.utils import encode_path
 
-COVER_SIZE = 96
+COVER_SIZE = 144
 MOSAIC_COVERS = 4
 MAX_COVER_FOLDERS = 8  # a folder with more albums shows the covers of the first ones
 MAX_QUALITY_SONGS = 500
+
+
+def read_title(file_path):
+    """(title, artist) of a song, from its tags. Without a title in them, the name of the file without the extension."""
+
+    title = artist = None
+
+    if is_song(file_path):
+        from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+
+        try:
+            tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
+            title, artist = tag.title, tag.artist
+
+        except Exception:  # pylint: disable=broad-except
+            pass  # moved, or not really a song
+
+        if not (title or "").strip():
+            title = os.path.splitext(os.path.basename(file_path))[0]
+
+    return (title or os.path.basename(file_path)).strip(), (artist or "").strip()
 
 
 class SharedSongs:
@@ -88,7 +110,7 @@ class DetailsCover(Gtk.Grid):
 
     def __init__(self, song_paths, icon_name, loader):
 
-        super().__init__(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.START, valign=Gtk.Align.START)
+        super().__init__(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
         add_css_class(self, "sd-details-cover")
         self.loader = loader
         self.albums = {}  # {folder: a song of it}

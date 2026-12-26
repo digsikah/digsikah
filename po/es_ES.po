@@ -1864,7 +1864,7 @@ msgstr "Abrir un archivo"
 #: pynicotine/gtkgui/myshares.py:977
 #: pynicotine/gtkgui/widgets/filechooser.py:288
 msgid "Open in File Manager"
-msgstr "Abrir en el gestor de archivos"
+msgstr "Mostrar en el Explorador"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:359
 #: pynicotine/gtkgui/dialogs/preferences.py:1169
@@ -19470,10 +19470,6 @@ msgid "Everyone can download it, except what has a lock inside."
 msgstr "Todo el mundo puede descargarlo, menos lo que tiene candado dentro."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Everyone can see it and download it."
-msgstr "Todo el mundo lo ve y puede descargarlo."
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(user)s asks you for something inside"
 msgstr "%(user)s te pide algo de dentro"
@@ -19482,10 +19478,6 @@ msgstr "%(user)s te pide algo de dentro"
 #, python-format
 msgid "%(user)s asks you for it"
 msgstr "%(user)s te lo pide"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Add a public note"
-msgstr "Añade una nota pública"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19500,6 +19492,14 @@ msgid "%(num)s user downloaded something from it"
 msgid_plural "%(num)s users downloaded something from it"
 msgstr[0] "%(num)s usuario ha descargado algo de aquí"
 msgstr[1] "%(num)s usuarios han descargado algo de aquí"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded it"
+msgstr "Quién lo ha descargado"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded something from it"
+msgstr "Quién ha descargado algo de aquí"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -21624,6 +21624,22 @@ msgstr "Tiene acceso a %(num)s de %(total)s"
 
 msgid "Edit the note"
 msgstr "Editar la nota"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Añadir una nota pública…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Edit the public note…"
+msgstr "Editar la nota pública…"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A public note"
+msgstr "Una nota pública"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
+msgstr "Haz clic con el botón derecho en una carpeta o un archivo de Carpetas compartidas y elige «Añadir una nota pública…», por ejemplo para decir de dónde sale tu copia. Los usuarios de Digsikah la ven al lado del nombre. Para cambiarla, haz clic en ella en el panel de la derecha; para quitarla, déjala vacía."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."

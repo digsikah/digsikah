@@ -413,8 +413,9 @@ class I18nTest(TestCase):
         "November", "December", "Vorbis", "Picard", "Opus"
     }
 
-    # Texts that name a section on purpose: "In Shared folders", "open Access requests"
-    ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders"}
+    # Texts that name a section, or a program, on purpose: "In Shared folders", "open Access requests"
+    ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders",
+                           "Show in File Explorer"}
 
     @classmethod
     def _is_title_case(cls, text):

@@ -660,9 +660,7 @@ def _try_open_uri(uri: str) -> None:
         raise webbrowser.Error(_("No known URI provider available"))
 
 
-def _open_path_windows(path: str, is_folder: bool) -> None:
-    """A folder that was already open in Explorer didn't come to the front, so the button seemed to do nothing. Let
-    the new window come to the front, and open folders with "explore", which always shows an Explorer window."""
+def _allow_other_window_in_front() -> None:
 
     try:
         import ctypes
@@ -670,6 +668,13 @@ def _open_path_windows(path: str, is_folder: bool) -> None:
 
     except Exception:
         pass
+
+
+def _open_path_windows(path: str, is_folder: bool) -> None:
+    """A folder that was already open in Explorer didn't come to the front, so the button seemed to do nothing. Let
+    the new window come to the front, and open folders with "explore", which always shows an Explorer window."""
+
+    _allow_other_window_in_front()
 
     if is_folder:
         try:
@@ -781,6 +786,28 @@ def open_file_path(file_path: str, create_file: bool = False) -> bool:
 
 def open_folder_path(folder_path: str, create_folder: bool = False) -> bool:
     return _open_path(path=folder_path, is_folder=True, create_folder=create_folder)
+
+
+def show_file_in_folder(file_path: str) -> bool:
+    """Opens the folder of a file. On Windows, with the file selected, as "Open file location"."""
+
+    from pynicotine.config import config
+
+    has_own_command = "$" in config.sections["ui"]["filemanager"]
+
+    # With a longer path, File Explorer would open the Documents folder instead
+    if sys.platform == "win32" and not has_own_command and len(file_path) < 260:
+        import subprocess
+
+        try:
+            _allow_other_window_in_front()
+            subprocess.Popen(f'explorer /select,"{os.path.normpath(file_path)}"')  # pylint: disable=consider-using-with
+            return True
+
+        except OSError:
+            pass
+
+    return open_folder_path(os.path.dirname(file_path))
 
 
 def open_uri(uri: str) -> bool:
