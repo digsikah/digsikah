@@ -10,6 +10,7 @@ import time
 
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -20,6 +21,7 @@ from pynicotine.sdwishes import FOUND
 from pynicotine.sdwishes import PENDING
 from pynicotine.sdwishes import QUALITY_ANY
 from pynicotine.sdwishes import QUALITY_FLAC
+from pynicotine.sdwishes import Wishes
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
 from pynicotine.sdwishes import KIND_TRACK
@@ -279,6 +281,29 @@ class RecordWishesTest(WishesTestBase):
 
         core.wishes.set_unlocked_only(query, False)
         self.assertEqual(self.db.get_wish(query)["state"], FOUND)
+
+        # And back: nobody has it as you want it now
+        core.wishes.set_unlocked_only(query, True)
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+    def test_quality_changed_later(self):
+
+        query = core.wishes.add_record("Pram", "Sargasso Sea", kind=KIND_ALBUM, search_now=False)
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "laia_m", "Pram\\Sargasso Sea", extension="mp3"))
+        self.assertEqual(self.db.get_wish(query)["state"], FOUND)
+
+        with patch.object(Wishes, "search_now") as search_now:
+            core.wishes.set_min_quality(query, QUALITY_FLAC)
+            self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+            search_now.assert_called_once_with(query)
+
+            # Saved again without changing it: nothing to ask for
+            core.wishes.set_min_quality(query, QUALITY_FLAC)
+            search_now.assert_called_once_with(query)
+
+            core.wishes.set_min_quality(query, QUALITY_ANY)
+            self.assertEqual(self.db.get_wish(query)["state"], FOUND)
 
     def test_only_tells_once(self):
         """Every search finds the same people again: we only tell you the first time it's found."""

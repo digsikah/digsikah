@@ -686,8 +686,33 @@ class Wishes:
         if db is None or min_quality not in QUALITIES:
             return
 
+        row = db.get_wish(query)
         db.set_wish_min_quality(query, min_quality)
+
+        if row is not None and row["min_quality"] != min_quality:
+            self._check_found(query)
+
+            # The ones with less quality than you asked for weren't kept: ask again, as with a new wish
+            self.search_now(query)
+
         self._emit_changed(query)
+
+    def _check_found(self, query):
+        """After changing what a wish asks for: whether someone we know of has it as you want it now."""
+
+        row = self.db.get_wish(query)
+
+        if row is None or row["source_user"] or query not in self.sources:
+            # Already downloading it, or found before the program was opened: we don't know who has it
+            return
+
+        has_sources = bool(self.get_sources(query, row["min_quality"], usable_for=row))
+
+        if row["state"] == PENDING and has_sources:
+            self.db.set_wish_state(query, FOUND)
+
+        elif row["state"] == FOUND and not has_sources:
+            self.db.set_wish_state(query, PENDING)
 
     def set_unlocked_only(self, query, unlocked_only):
 
@@ -697,12 +722,7 @@ class Wishes:
             return
 
         db.set_wish_unlocked_only(query, unlocked_only)
-        row = db.get_wish(query)
-
-        if row is not None and row["state"] == PENDING and self.get_sources(query, row["min_quality"],
-                                                                            usable_for=row):
-            db.set_wish_state(query, FOUND)
-
+        self._check_found(query)
         self._emit_changed(query)
 
     def get_status(self, row):
