@@ -424,6 +424,36 @@ def main():
         shares.set_locked_only(True)
         results["preview"] = [shares.preview_as, shares.preview_bar.get_visible()]
 
+        # A folder you add goes to its place by name, not to the end, and it's the one chosen, in sight, also from the
+        # list of what has a lock and once the scan has ended. The order they're saved in is the one you added them in
+        parent_path = os.path.join(os.path.dirname(music_path), "more")
+        names = [f"{number}. Folder" for number in range(60, 0, -1)] + ["Zouk", "\u00c8tnica"]
+        shared = core.shares.get_shared_folders()[0]
+        for name in names + ["Breaks"]:
+            os.makedirs(os.path.join(parent_path, name))
+        for name in names:
+            shared.append((name, os.path.join(parent_path, name)))
+        shares.refresh()
+        shares.set_locked_only(True)
+        wait()
+        shares._add_shared_folders([os.path.join(parent_path, "Breaks")])  # pylint: disable=protected-access
+
+        def added():
+            position = shares.folder_selection.get_selected()
+            scroll = shares.folder_list.get_vadjustment()
+            row_height = scroll.get_upper() / shares.folder_store.get_n_items()
+            return [os.path.basename(shares.folder_paths[position][1]), os.path.basename(shares.current_folder),
+                    shares.locked_only,
+                    scroll.get_value() <= position * row_height <= scroll.get_value() + scroll.get_page_size()]
+
+        wait()
+        results["added"] = [added()]
+        shares._shares_ready(True)  # pylint: disable=protected-access
+        wait()
+        results["added"].append(added())
+        tree_names = [os.path.basename(path) for depth, path, _mode in shares.folder_paths if depth == 0]
+        results["tree-order"] = [tree_names[:3], tree_names[59:], shared[-1][0]]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

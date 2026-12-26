@@ -74,6 +74,7 @@ from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
 from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
+from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 
@@ -1339,7 +1340,10 @@ class MyShares:
         for shares in core.shares.get_shared_folders():
             for _virtual_name, root_path, *_unused in shares:
                 self.root_paths.append(root_path)
-                self._add_folder_rows(root_path, 0, database)
+
+        # In the order you added them they're hard to find; the order they're saved in doesn't change
+        for root_path in sorted(self.root_paths, key=folder_sort_key):
+            self._add_folder_rows(root_path, 0, database)
 
         shown_folders = (self.folder_paths, self.folder_expanders, self._get_num_root_files())
 
@@ -1698,17 +1702,20 @@ class MyShares:
         check_personal_documents(self.window.application, folder_paths,
                                  lambda: self._add_shared_folders_checked(folder_paths))
 
-    @staticmethod
-    def _add_shared_folders_checked(folder_paths):
+    def _add_shared_folders_checked(self, folder_paths):
 
-        added = False
+        added_paths = [os.path.normpath(folder_path) for folder_path in folder_paths
+                       if core.shares.add_share(folder_path)]
 
-        for folder_path in folder_paths:
-            added = bool(core.shares.add_share(folder_path)) or added
+        if not added_paths:
+            return
 
-        if added:
-            config.write_configuration()
-            core.shares.rescan_shares()
+        config.write_configuration()
+
+        # It goes to its place by name, which may be far down: chosen and in sight, without waiting for the scan
+        self.refresh_folders()
+        self.open_folder(min(added_paths, key=folder_sort_key))
+        core.shares.rescan_shares()
 
     def on_add_folder(self, *_args):
 
@@ -1986,7 +1993,7 @@ class MyShares:
             return False
 
         menu = self._create_folder_menu(root_path)
-        others = [path for path in self.root_paths if path != root_path]
+        others = [path for path in sorted(self.root_paths, key=folder_sort_key) if path != root_path]
 
         if others:
             section = Gio.Menu()
