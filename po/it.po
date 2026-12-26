@@ -4305,6 +4305,13 @@ msgstr "%s · apri Upload"
 msgid "Wish found: %s"
 msgstr "Desiderio trovato: %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Desiderio trovato: %(wish)s, ce l'ha %(num)s utente"
+msgstr[1] "Desiderio trovato: %(wish)s, ce l'hanno %(num)s utenti"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"

@@ -4312,6 +4312,13 @@ msgstr "%s · ireki Igoerak"
 msgid "Wish found: %s"
 msgstr "Nahia aurkitu da: %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek dauka"
+msgstr[1] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek daukate"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
