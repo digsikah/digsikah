@@ -689,6 +689,10 @@ columnview > header.sd-on-resize-line > button:hover label { color: inherit; }
 /* 24 px rows */
 columnview > listview > row { min-height: 24px; padding: 0; border-radius: 0; color: var(--sd-t0); border-top: 1px solid var(--sd-l1); }
 columnview > listview > row > cell { padding: 0 8px; }
+/* What a row starts with (its box, icon or name) goes 12 px after the start of the pill, so 9 px of air, as in WinUI's
+   NavigationView and every other list here. In a table the pill is 4 px in, so it all starts at 16, under the title of
+   the box; the title of the column moves with its rows */
+columnview > listview > row > cell:first-child, columnview > header > button:first-child { padding-left: 16px; }
 /* Under the names of the columns, 4 px of air that leave with the first rows, and one line instead of two */
 columnview > header + listview { padding-top: 4px; }
 columnview > header + listview > row:first-child { border-top-color: transparent; }
@@ -698,20 +702,20 @@ columnview > listview > row:hover    { background-color: var(--sd-hover); }
 columnview > listview > row:active   { background-color: var(--sd-press); }
 columnview > listview > row:disabled { color: var(--sd-td); }
 
-/* Selected: soft background and a 3×14 px accent pill on the left */
+/* Selected: soft background and a 3×12 px accent pill on the left */
 columnview > listview > row:selected {
     background-color: var(--sd-sel);
     color: var(--sd-t00);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
     background-size: 3px 12px;
-    background-position: 2px center;
+    background-position: 4px center;
     background-repeat: no-repeat;
 }
 
 /* Album headers (list sections): 28 px */
 columnview > listview > header {
     min-height: 28px;
-    padding: 0 8px 0 12px;
+    padding: 0 8px 0 16px;
     font-size: var(--sd-fs-list);
     font-weight: normal;
     background-color: var(--sd-row2);
@@ -1679,7 +1683,7 @@ list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-ac
 
 /* First-run assistant */
 .sd-wizard-sidebar { background-color: var(--sd-win); border-right: 1px solid var(--sd-l1); padding: 24px 16px 16px 16px; }
-.sd-wizard-step { padding: 8px; border-radius: 4px; color: var(--sd-t2); }  /* The other steps in grey */
+.sd-wizard-step { padding: 8px 12px; border-radius: 4px; color: var(--sd-t2); }  /* The other steps in grey */
 button.sd-wizard-inline-link { padding-left: 0; padding-right: 0; }
 .sd-wizard-step.sd-wizard-step-current { background-color: var(--sd-sel); color: var(--sd-t00); font-weight: 600; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
 /* "Step 1 of 4" above the content, grey */
@@ -1771,7 +1775,7 @@ list.sd-chat-list { background-color: transparent; }
 /* Every one-line list has 36 px rows, Windows 11's standard density (tables of files: 24) */
 list.sd-chat-list > row {
     min-height: 36px;
-    padding: 0 12px 0 16px;
+    padding: 0 12px;
     margin: 2px 4px;
     border-radius: 4px;
     font-size: var(--sd-fs-list);
@@ -1851,7 +1855,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
 listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of every list */
-listview.sd-folder-tree > row { min-height: 28px; padding: 0 12px 0 8px; border-radius: 4px; margin: 2px 0; }
+listview.sd-folder-tree > row { min-height: 28px; padding: 0 12px; border-radius: 4px; margin: 2px 0; }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -1865,7 +1869,7 @@ image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 .sd-path-header button.sd-icon-button:checked:not(:hover) { background-color: transparent; color: var(--sd-t0); }
 .sd-path-header button.sd-icon-button:checked:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
 /* "With a lock", over the folders: a line like theirs */
-button.sd-tree-line { min-height: 28px; padding: 0 12px 0 8px; margin: 8px 4px 2px 4px; border-radius: 4px; font-weight: 400; }
+button.sd-tree-line { min-height: 28px; padding: 0 12px; margin: 8px 4px 2px 4px; border-radius: 4px; font-weight: 400; }
 box.sd-tree-divider { min-height: 1px; margin: 4px 16px; background-color: var(--sd-l1); }
 button.sd-tree-line:checked {
     background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
@@ -1895,6 +1899,7 @@ button.sd-crumb-current, button.sd-crumb-current label { color: var(--sd-t00); f
 columnview.sd-browse-tree, columnview.sd-browse-tree > listview { background: transparent; }
 columnview.sd-browse-tree > listview { padding: 4px; }
 columnview.sd-browse-tree > listview > row { border-top: none; border-radius: 4px; min-height: 28px; }
+columnview.sd-browse-tree > listview > row > cell:first-child { padding-left: 12px; }  /* Here the pill is at the edge */
 columnview.sd-browse-tree > listview > row:selected {
     background-color: var(--sd-sel);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -3419,7 +3424,7 @@ button > .sd-anim-folder.sd-moving .sd-anim-folder-front { transform: translate(
     button:active > .sd-anim-icon, menubutton > button:active > .sd-anim-icon { transform: none; }
 }
 
-list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
+list.sd-social-nav > row { min-height: 36px; padding: 0 12px; }
 /* The same row as the sections of Settings (its NavigationView): GTK adds the CSS border-spacing to the box's own 12
    px, so the text was 24 px from the icon; the icon is 18 px and as light as the text, and the chosen row is semibold.
    The number is a badge only where something waits for you */

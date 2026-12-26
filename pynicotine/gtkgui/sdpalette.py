@@ -171,7 +171,7 @@ class CommandPalette:
 
     def _create_row(self, title, icon_name, shortcut, callback):
 
-        box = Gtk.Box(spacing=12, margin_start=8, margin_end=8)
+        box = Gtk.Box(spacing=12, margin_start=12, margin_end=8)
         box.append(Gtk.Image(icon_name=icon_name))
         box.append(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3))  # Pango.EllipsizeMode.END
 

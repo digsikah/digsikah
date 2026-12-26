@@ -93,3 +93,38 @@ class SpaceScaleTest(TestCase):
                          "list.sd-nav > row"):
             with self.subTest(selector=selector):
                 self.assertEqual(heights.get(selector), 36, "a list of one line has rows of 36 px")
+
+    def test_the_pill_is_as_far_as_in_windows(self):
+        """What a chosen row starts with goes 12 px after the start of its 3 px pill, so 9 px of air, as the items of
+        WinUI's NavigationView. In a table the pill is 4 px in and it all starts at 16, its title too."""
+
+        with open(CSS_PATH, encoding="utf-8") as file_handle:
+            css = re.sub(r"/\*.*?\*/", "", file_handle.read(), flags=re.DOTALL)
+
+        starts = {}
+        pills = {}
+
+        for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+            for selector in " ".join(match.group(1).split()).split(", "):
+                for value in re.findall(r"(?<![a-z-])padding\s*:\s*([^;]+)", match.group(2)):
+                    sides = value.split()
+                    starts[selector] = sides[3] if len(sides) == 4 else sides[1] if len(sides) > 1 else sides[0]
+
+                for value in re.findall(r"padding-left\s*:\s*([^;]+)", match.group(2)):
+                    starts[selector] = value.strip()
+
+                for value in re.findall(r"background-position\s*:\s*([^;]+)", match.group(2)):
+                    pills[selector] = value.strip()
+
+        for selector in ("list.sd-chat-list > row", "list.sd-social-nav > row", "list.sd-inbox-list > row",
+                         "list.sd-users-list > row", "list.sd-nav > row", "listview.sd-folder-tree > row",
+                         "button.sd-tree-line", ".sd-wizard-step", "dropdown popover listview > row",
+                         "columnview.sd-browse-tree > listview > row > cell:first-child"):
+            with self.subTest(selector=selector):
+                self.assertEqual(starts.get(selector), "12px")
+
+        self.assertEqual(pills.get("columnview > listview > row:selected"), "4px center")
+
+        for selector in ("columnview > listview > row > cell:first-child", "columnview > header > button:first-child"):
+            with self.subTest(selector=selector):
+                self.assertEqual(starts.get(selector), "16px")

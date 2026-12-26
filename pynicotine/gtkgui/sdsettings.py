@@ -596,7 +596,7 @@ class SouldiggerSettings:
         magnifier = self.search_entry.get_first_child()
 
         if magnifier is not None:
-            magnifier.set_margin_end(6)
+            magnifier.set_margin_end(10)
 
         self.search_entry.connect("search-changed", self.on_search_changed)
         sidebar.append(self.search_entry)
@@ -620,7 +620,7 @@ class SouldiggerSettings:
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
-            label_box = Gtk.Box(spacing=12, margin_start=8)  # the row is 36 px (CSS)
+            label_box = Gtk.Box(spacing=12, margin_start=12)  # the row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=icon_name))
             label_box.append(Gtk.Label(label=title, xalign=0))
 

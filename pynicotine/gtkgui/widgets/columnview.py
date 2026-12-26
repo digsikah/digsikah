@@ -844,6 +844,11 @@ class ColumnTreeView:
             return max(self._default_widths.get(column.get_id()) or 0, round(32 * get_ui_scale()))
 
         min_width = self._get_title_min_width(column.get_title())
+        titles = self._get_visible_titles()
+
+        if titles and titles[0][0] == column:
+            # The first one starts 8 px further in, to leave room for the pill (CSS)
+            min_width += round(8 * get_ui_scale())
 
         if (self._columns.get(column.get_id()) or {}).get("column_type") == "number":
             # Size: never narrower than its longest figure ("999,9 MB"), with its padding and the room after it
