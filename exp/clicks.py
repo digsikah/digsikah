@@ -29,6 +29,22 @@ def main():
         GLib.timeout_add(4000, go)
     mainwindow.MainWindow.__init__ = init
 
+    if variant == "poll":
+        from pynicotine.gtkgui.sdchrome import SouldiggerChrome as Chrome
+
+        def check(window, popover):
+            if window.is_active() or not popover.get_visible():
+                return False
+            u.GetForegroundWindow.restype = w.HWND
+            fg = u.GetForegroundWindow()
+            if fg == popover.get_surface().get_handle():
+                GLib.timeout_add(200, check, window, popover)
+            else:
+                log("closing, foreground", fg)
+                popover.popdown()
+            return False
+        Chrome._close_unless_clicked_win32 = staticmethod(check)
+
     def steps(win):
         from pynicotine.core import core
         from pynicotine.events import events
@@ -42,7 +58,7 @@ def main():
         win.user_status_button.connect("notify::visible", lambda x, *_: why.append("status button visible %s" % x.get_visible()))
         yield 1000
         for name in ("bar", "avatar"):
-            for gap in (50, 120, 250, 450, 800):
+            for gap in (50, 120, 250, 450):
                 core.users.set_away_mode(False); yield 200
                 if name == "bar":
                     r = w.RECT(); h = win.widget.get_surface().get_handle(); u.SetForegroundWindow(h); yield 200
