@@ -420,12 +420,14 @@ class Downloads(Transfers):
     def remove_selected_transfers(self):
         self.clear_with_undo(transfers=list(self.selected_transfers))
 
-    def set_connection_stats(self, download_bandwidth=0, **_kwargs):
+    def set_connection_stats(self, **_kwargs):
 
         # Sync parent row updates with connection stats
         self._update_pending_parent_rows()
 
-        download_bandwidth = human_speed(download_bandwidth)
+        # The average of the last seconds, as in the rows
+        self._set_status_active(core.downloads.total_bandwidth > 0)
+        download_bandwidth = human_speed(core.downloads.total_bandwidth)
         active_users = len(core.downloads.active_users)
         download_bandwidth_text = f"{download_bandwidth} ( {active_users} )"
 

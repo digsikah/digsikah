@@ -368,6 +368,7 @@ class NetworkThread(Thread):
     INDIRECT_REQUEST_TIMEOUT = 20
     CONNECTION_MAX_IDLE = 60
     CONNECTION_MAX_IDLE_GHOST = 10
+    CONNECTION_MAX_IDLE_UPLOADED = 180           # 3 minutes, Digsikah: last part of a file still on its way
     USER_ADDRESS_TTL = 1800                      # 30 minutes
     CONNECTION_BACKLOG_LENGTH = 65535            # OS limit can be lower
     MAX_INCOMING_MESSAGE_SIZE_448M = 469762048   # 448 MiB, to leave headroom for large shares
@@ -377,6 +378,7 @@ class NetworkThread(Thread):
     MAX_INCOMING_MESSAGE_SIZE_16K = 16384        # 16 KiB
     TCP_BUFFER_SIZE_MEDIUM = 208896              # 204 KiB, maximum limit NetBSD accepts by default
     TCP_BUFFER_SIZE_SMALL = 16384                # 16 KiB
+    UPLOAD_MAX_CHUNK_SIZE = 524288               # 512 KiB, enough for ~100 MB/s
     MAX_ACCEPTED_USERNAME_SIZE = 256             # 256 bytes, for future flexibility beyond the actual 30 byte limit
 
     # Looping max ~240 times per second (SLEEP_MIN_IDLE) on high activity
@@ -1264,7 +1266,16 @@ class NetworkThread(Thread):
             # idling connections to prevent connections from piling up.
             return True
 
-        if time_diff > self.CONNECTION_MAX_IDLE:
+        max_idle = self.CONNECTION_MAX_IDLE
+        file_upload = self._file_upload_msgs.get(conn)
+
+        if (file_upload is not None and file_upload.offset is not None
+                and file_upload.offset + file_upload.num_bytes_sent >= file_upload.file_size):
+            # Digsikah: the system has the whole file, but a slow user may still be receiving the end of it, and we
+            # see no activity until they close the connection. Closing it now would lose that part
+            max_idle = self.CONNECTION_MAX_IDLE_UPLOADED
+
+        if time_diff > max_idle:
             # No recent activity, peer connection is stale
             return True
 
@@ -2382,8 +2393,12 @@ class NetworkThread(Thread):
 
         try:
             if total_read_bytes < file_size:
+                # Digsikah: Windows accepts a chunk of any size at once. Without a maximum, chunks grew to many MB while
+                # a user was fast; if they slowed down, sending it took minutes, and the connection looked idle and
+                # was closed with the file half sent
                 num_bytes_to_read = int(
-                    (max(4096, num_bytes_sent * 1.25) / max(1, current_time - conn.last_active))
+                    (min(max(4096, num_bytes_sent * 1.25), self.UPLOAD_MAX_CHUNK_SIZE)
+                     / max(1, current_time - conn.last_active))
                     - out_buffer_len
                 )
                 if num_bytes_to_read > 0:

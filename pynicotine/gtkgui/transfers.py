@@ -1799,6 +1799,16 @@ class Transfers:
 
         remove_css_class(self.status_label, "underline")
 
+    def _set_status_active(self, is_active):
+        """The speed in the status bar stands out while something is moving."""
+
+        content = self.status_label.get_parent()
+
+        if is_active:
+            add_css_class(content, "sd-moving")
+        else:
+            remove_css_class(content, "sd-moving")
+
     def update_num_users_files(self):
         self.user_counter.set_text(humanize(len(self.users)))
         self.file_counter.set_text(humanize(len(self.transfer_list)))

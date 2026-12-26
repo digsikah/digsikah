@@ -1520,6 +1520,9 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 .sd-statusbar button:hover, .sd-statusbar menubutton > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-statusbar button image, .sd-statusbar menubutton > button image { -gtk-icon-size: 12px; }
 .sd-statusbar menubutton > button > box { border-spacing: 4px; }
+/* While something is moving, its speed stands out */
+.sd-statusbar .sd-moving { color: var(--sd-t0); }
+.sd-statusbar .sd-moving image { color: var(--sd-accent); }
 /* What you share, ↓ and ↑ are plain buttons that open Shared folders, Downloads and Uploads */
 .sd-statusbar button.sd-status-link.error { color: var(--error-color); }
 .sd-subtabs button.sd-view-tab { font-size: var(--sd-fs-list); min-height: 28px; padding: 0 12px; }

@@ -374,6 +374,10 @@ class Uploads(Transfers):
 
         username = transfer.username
 
+        if transfer.current_byte_offset is not None and transfer.current_byte_offset >= transfer.size:
+            # All of it was sent, but it didn't arrive, or they want it again. It starts over
+            transfer.current_byte_offset = None
+
         super()._enqueue_transfer(transfer)
 
         if self.is_privileged(username):
@@ -978,7 +982,7 @@ class Uploads(Transfers):
         log.add_transfer("%s privileged users", len(core.users.privileged))
 
     def _set_connection_stats(self, upload_bandwidth: int = 0, **_unused) -> None:
-        self.total_bandwidth = upload_bandwidth
+        self._update_total_bandwidth(upload_bandwidth)
 
     def _ban_user(self, username: str, _ip_address=None) -> None:
         """Ban a user, cancel all the user's uploads, send a 'Banned' message
