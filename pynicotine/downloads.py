@@ -1649,7 +1649,7 @@ class Downloads(Transfers):
         self._online_users.add(username)
 
     def _set_connection_stats(self, download_bandwidth: int = 0, **_unused) -> None:
-        self.total_bandwidth = download_bandwidth
+        self._update_total_bandwidth(download_bandwidth)
 
     def _peer_connection_error(
         self, username: str, conn_type: ConnectionType, msgs, is_offline: bool = False, is_timeout: bool = True

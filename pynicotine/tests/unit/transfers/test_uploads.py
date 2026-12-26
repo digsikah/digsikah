@@ -8,6 +8,7 @@ from unittest import TestCase
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.transfers import Transfer
 from pynicotine.transfers import TransferStatus
 
 CURRENT_FOLDER_PATH = os.path.dirname(os.path.realpath(__file__))
@@ -96,3 +97,15 @@ class UploadsTest(TestCase):
         core.uploads.enqueue_upload("newuser99", "Home\\None.mp3")
 
         self.assertEqual(len(core.uploads.transfers.values()), 3)
+
+    def test_queued_again_starts_over(self):
+        """A file sent whole that is asked for again doesn't wait with a full progress bar."""
+
+        sent = Transfer("user", "sent.flac", "", 1000, current_byte_offset=1000)
+        half = Transfer("user", "half.flac", "", 1000, current_byte_offset=400)
+
+        for transfer in (sent, half):
+            core.uploads._enqueue_transfer(transfer)
+
+        self.assertIsNone(sent.current_byte_offset)
+        self.assertEqual(half.current_byte_offset, 400)

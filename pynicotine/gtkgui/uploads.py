@@ -108,12 +108,14 @@ class Uploads(Transfers):
     def remove_selected_transfers(self):
         self.clear_with_undo(transfers=list(self.selected_transfers))
 
-    def set_connection_stats(self, upload_bandwidth=0, **_kwargs):
+    def set_connection_stats(self, **_kwargs):
 
         # Sync parent row updates with connection stats
         self._update_pending_parent_rows()
 
-        upload_bandwidth = human_speed(upload_bandwidth)
+        # The average of the last seconds, as in the rows
+        self._set_status_active(core.uploads.total_bandwidth > 0)
+        upload_bandwidth = human_speed(core.uploads.total_bandwidth)
         active_users = len(core.uploads.active_users)
         upload_bandwidth_text = f"{upload_bandwidth} ( {active_users} )"
 

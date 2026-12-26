@@ -18,6 +18,7 @@ import time
 
 from ast import literal_eval
 from collections import defaultdict
+from collections import deque
 from dataclasses import dataclass, field
 from enum import StrEnum
 from socket import socket
@@ -80,6 +81,7 @@ class Transfer:
     last_byte_offset: int | None = None
     transferred_bytes_total: int = 0
     speed: float = 0
+    speed_samples: deque[tuple[float, int]] | None = None  # when, bytes since the previous one
     avg_speed: int = 0
     time_elapsed: float = 0
     time_left: int = 0
@@ -92,6 +94,9 @@ class Transfer:
 
 
 class Transfers:
+
+    SPEED_WINDOW = 10  # seconds
+
     __slots__ = ("transfers", "queued_transfers", "queued_users", "active_users",
                  "failed_users", "transfers_file_path", "total_bandwidth", "_name",
                  "_allow_saving_transfers", "_online_users", "_user_queue_limits",
@@ -491,15 +496,43 @@ class Transfers:
         transfer.avg_speed = max(0, int(transfer.transferred_bytes_total // max(1, time_elapsed)))
 
         if speed is not None:
-            if speed <= 0:
-                transfer.speed = transfer.avg_speed
-            else:
-                transfer.speed = speed
+            transfer.speed = self._get_recent_speed(transfer, speed)
 
         if transfer.speed > 0 and size > current_byte_offset:
             transfer.time_left = (size - current_byte_offset) // transfer.speed
 
         return True
+
+    @classmethod
+    def _get_recent_speed(cls, transfer: Transfer, num_bytes: int) -> int:
+        """Average of the last seconds. Data leaves in bursts: with a slow user, nothing for a few seconds and then a
+        lot at once, so the bytes of a single second say little."""
+
+        current_time = time.monotonic()
+        samples = transfer.speed_samples
+
+        if samples is None:
+            # The first bytes moved since the transfer started, at most one network cycle ago
+            samples = transfer.speed_samples = deque([(max(transfer.start_time, current_time - 1), 0)])
+
+        samples.append((current_time, num_bytes))
+
+        # The time of the first sample is the start of the window; its bytes are from before. The last burst always
+        # stays in, so that between two bursts far apart the speed goes down little by little instead of saying 0
+        while (len(samples) > 2 and samples[1][0] <= current_time - cls.SPEED_WINDOW
+                and any(sample_bytes for _time, sample_bytes in list(samples)[2:])):
+            samples.popleft()
+
+        total_bytes = sum(sample_bytes for _time, sample_bytes in list(samples)[1:])
+        return int(total_bytes / max(1, current_time - samples[0][0]))
+
+    def _update_total_bandwidth(self, last_second_bandwidth: int) -> None:
+        """The same speed that the transfers show, added up."""
+
+        self.total_bandwidth = sum(
+            transfer.speed for transfers in self.active_users.values() for transfer in transfers.values()
+            if transfer.status == TransferStatus.TRANSFERRING
+        ) or last_second_bandwidth  # Small files can start and finish within the same second
 
     def _finish_transfer(self, transfer: Transfer) -> None:
 
@@ -571,6 +604,7 @@ class Transfers:
         transfer.status = TransferStatus.GETTING_STATUS
         transfer.token = token
         transfer.speed = transfer.avg_speed = 0
+        transfer.speed_samples = None
         transfer.queue_position = 0
 
         # When our port is closed, certain clients can take up to ~30 seconds before they

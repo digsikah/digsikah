@@ -1749,6 +1749,8 @@ class SouldiggerChrome:
 
     # Status bar: "● Connected · You share 4,212 files (38 locked) · minimum…" … ↓ ↑ #
 
+    SPEED_WIDTH_CHARS = 9
+
     def _arrange_status_bar(self):
 
         window = self.window
@@ -1835,6 +1837,11 @@ class SouldiggerChrome:
 
             button = Gtk.Button(child=content, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
             add_css_class(button, "tabular")
+
+            for label in (window.download_status_label, window.upload_status_label):
+                # Room for the longest speed ("1023 kB/s"), so that nothing moves when the number changes
+                label.set_width_chars(self.SPEED_WIDTH_CHARS)
+                label.set_xalign(0)
 
             for css_class in menu_button.get_css_classes():
                 if css_class.startswith("sd-"):

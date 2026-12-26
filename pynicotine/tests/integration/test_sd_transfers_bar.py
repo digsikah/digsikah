@@ -53,3 +53,17 @@ class TransfersBarTest(TestCase):
 
         self.assertEqual(self.update(search_field=False), (False, True))
         self.assertEqual(self.update(search_field=True), (True, True))
+
+    def test_speed_stands_out_while_moving(self):
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        content = Gtk.Box()
+        self.page.status_label = Gtk.Label()
+        content.append(self.page.status_label)
+
+        self.page._set_status_active(True)  # pylint: disable=protected-access
+        self.assertTrue(content.has_css_class("sd-moving"))
+
+        self.page._set_status_active(False)  # pylint: disable=protected-access
+        self.assertFalse(content.has_css_class("sd-moving"))
