@@ -104,7 +104,8 @@ class SpectrogramDialog(Dialog):
 
         image_box.append(time_row)
         self.stack.add_named(image_box, "image")
-        self.stack.set_size_request(self.WIDTH, self.HEIGHT + 24)
+        # As tall as the picture and its times: taller, the text below was left apart from them
+        self.stack.set_size_request(self.WIDTH, -1)
         box.append(self.stack)
 
         # A sentence per line, each one within the 60 letters of a text to read
@@ -115,7 +116,9 @@ class SpectrogramDialog(Dialog):
         add_css_class(hint, "dim-label")
         # An MP3 doesn't claim to be anything else
         hint.set_visible(not file_path.lower().endswith(".mp3"))
-        box.append(readable_text(hint))
+        hint_clamp = readable_text(hint)
+        hint_clamp.set_margin_top(-4)  # 8 from the times: it explains the picture, it isn't another block
+        box.append(hint_clamp)
 
         # The song on one line, as wide as the picture: a title that wraps takes less than half of this dialog
         content = sd_content_dialog_box(os.path.splitext(os.path.basename(file_path))[0], box, ())
