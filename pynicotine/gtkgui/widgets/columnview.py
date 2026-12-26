@@ -281,15 +281,19 @@ class _Cell:
             cell_widget.remove_css_class(css_class)
 
 
-def add_unselect_on_empty_click(scrolled_window, selection):
+def add_unselect_on_empty_click(scrolled_window, selection, can_unselect=None):
     """Click on the empty part of a list (below the rows, or beside them) to clear the selection,
-    as in Windows lists. Ctrl or Shift + click keeps it, to add more rows."""
+    as in Windows lists. Ctrl or Shift + click keeps it, to add more rows. can_unselect() may say not to, in a list with
+    ticks."""
 
     def on_pressed(gesture, _num_press, pos_x, pos_y):
 
         state = gesture.get_current_event_state()
 
         if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK):
+            return
+
+        if can_unselect is not None and not can_unselect():
             return
 
         widget = scrolled_window.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)

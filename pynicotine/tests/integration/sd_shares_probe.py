@@ -198,6 +198,12 @@ def main():
         shares.refresh()
         results["gone"] = current()
 
+        # The line about the scan is there only when it failed
+        results["scan"] = [shares.tree_footer.get_visible()]
+        for is_ready in (False, True):
+            shares._shares_ready(is_ready)  # pylint: disable=protected-access
+            results["scan"].append(shares.tree_footer.get_visible())
+
         # A broken link doesn't hide what comes after it
         shares.open_folder(music_path)
         results["broken-link"] = [row["name"] for row in shares.file_rows]
@@ -209,7 +215,8 @@ def main():
         os.makedirs(os.path.dirname(song_path))
         with open(song_path, "wb"):
             pass
-        shares._search_index = None  # pylint: disable=protected-access
+        shares._search_index = shares._num_root_files = None  # pylint: disable=protected-access
+        results["num-files"] = list(shares._get_num_root_files().values())  # pylint: disable=protected-access
 
         def wait():
             """Until the list has placed its rows."""
@@ -261,7 +268,7 @@ def main():
             os.remove(path)
 
         core.shares.share_dbs["public_files"] = scanned
-        shares._search_index = None  # pylint: disable=protected-access
+        shares._search_index = shares._num_root_files = None  # pylint: disable=protected-access
         shutil.rmtree(os.path.dirname(song_path))
 
         # From a long list to a short one with something downloaded: its column shows once the list has its new rows
@@ -290,8 +297,17 @@ def main():
         cover_path = os.path.join(music_path, "cover.jpg")
         database.set_path_mode(cover_path, PathMode.INVISIBLE)
         shares.open_folder(music_path)
+        def accents():
+            return [button.has_css_class("suggested-action") for button in (
+                shares.add_folder_button, shares.lock_button)]
+
+        # One accent button: "Add", unless the lock of the bar or what's open in the pane has it
+        shares.close_pane_view()
+        shares.file_selection.unselect_all()
+        results["accent"] = [accents()]
         holder.sd_hide_until_it_fits()
         shares.file_selection.select_all()
+        results["accent"].append(accents())
         results["bar"].append(shares.action_bar_holder.get_visible())
         give_room()
         num_selected = len(shares.file_rows)
@@ -314,6 +330,12 @@ def main():
         for grant in database.get_grants():
             if grant["username"] == "friend":
                 database.revoke_grant(grant["id"])
+
+        # Open to everyone there's nobody to add, and "Who has access…" goes to the lock instead
+        shares._set_lock_mode(PathMode.PUBLIC)  # pylint: disable=protected-access
+        shares.show_access_panel()
+        results["public"] = [shares.details_lock.get_selected_item().get_string(), list(shares.details_entries)]
+        shares.details_lock.get_last_child().popdown()
 
         # A lock chosen in the pane is for all of them
         shares._set_lock_mode(PathMode.LOCKED)  # pylint: disable=protected-access

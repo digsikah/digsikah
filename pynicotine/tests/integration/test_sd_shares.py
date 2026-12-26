@@ -78,6 +78,12 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["broken-link"], ["Björk", "Locked", "cover.jpg"])
         self.assertEqual(self.results["origin-column"], [True, [1]])
 
+    def test_folder_tree(self):
+        """Each shared folder says how many files it has, and the line of the scan only shows when it failed."""
+
+        self.assertEqual(sum(self.results["num-files"]), 1)
+        self.assertEqual(self.results["scan"], [False, True, False])
+
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
 
@@ -115,6 +121,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["unselected"], [None, "details"])
         # The lock is in the pane: the bar only has it with the pane hidden
         self.assertEqual(self.results["bar"], [False, False, True])
+        self.assertEqual(self.results["accent"], [[True, False], [False, True]])
 
     def test_several_things_are_one_selection(self):
 
@@ -123,6 +130,9 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["given"], [[True], []])
         self.assertEqual(self.results["same-lock"], "On request")
         self.assertEqual(self.results["note"], ["My own rip", []])
+
+    def test_open_to_everyone_has_nobody_to_add(self):
+        self.assertEqual(self.results["public"], ["Everyone", []])
 
     def test_request(self):
 

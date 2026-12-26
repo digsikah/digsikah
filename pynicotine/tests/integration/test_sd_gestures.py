@@ -96,6 +96,19 @@ class GesturesTest(TestCase):
         self.assertEqual(items[0][1], "Return")
         self.assertIn(["Who has access…", None], items)
 
+    def test_shared_folder_cells(self):
+        """Ctrl or Shift + click never opens the access."""
+
+        self.assertEqual(self.results["shares who"], [False, False, "access", True])
+
+    def test_shared_folder_ticks(self):
+        """A picked row has no tick; the ones you tick stay after a refresh, and the header takes them all away."""
+
+        num_rows = self.results["shares rows"]
+        self.assertEqual(self.results["shares ticks"], [
+            [1, 0, "none"], [1, 1, "some"], [num_rows, num_rows, "all"], [num_rows, num_rows, "all"], [0, 0, "none"]])
+        self.assertTrue(self.results["shares ticks kept"])
+
     def test_room_menu(self):
         """A room you're in has the same menu in the list of rooms as in the conversations."""
 
