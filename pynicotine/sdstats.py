@@ -160,15 +160,21 @@ def get_year(text):
     return int(found.group()) if found else None
 
 
-def update_file_tags(database, known, batch_size=200):
+def update_file_tags(database, known, batch_size=200, on_progress=None):
     """Reads and saves the tags of the files that changed since they were read. known: {path: the date the file had, or
     None if it was never read}. A file that isn't there any more keeps what was saved. Returns {path: FileTags} of the
-    ones read. For a thread: the disk may be slow."""
+    ones read. on_progress(files looked at, files in all). For a thread: the disk may be slow."""
 
     found = {}
     pending = {}
+    num_seen = 0
 
     for local_path, modified_at in known.items():
+        num_seen += 1
+
+        if on_progress is not None and not num_seen % 20:
+            on_progress(num_seen, len(known))
+
         if not is_audio_file(local_path):
             continue
 

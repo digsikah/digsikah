@@ -15,6 +15,7 @@ from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_days_ago
+from pynicotine.sddates import format_long_month_year
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddates import format_when
 from pynicotine.sddates import get_days_ago
@@ -136,6 +137,10 @@ class DatesTest(TestCase):
             ):
                 self.assertEqual(format_when(moment, now), when)
                 self.assertEqual(format_day_heading(moment, now), heading)
+
+    def test_month_and_year(self):
+        self.assertEqual(format_long_month_year(0, 2026), "January 2026")
+        self.assertEqual(format_long_month_year(11, 1999), "December 1999")
 
     def test_short_date(self):
 

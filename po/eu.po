@@ -19833,3 +19833,160 @@ msgstr "Erakutsi deskargetan"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
+
+#: pynicotine/sddates.py
+msgid "January %(year)s"
+msgstr "%(year)sko urtarrila"
+
+#: pynicotine/sddates.py
+msgid "February %(year)s"
+msgstr "%(year)sko otsaila"
+
+#: pynicotine/sddates.py
+msgid "March %(year)s"
+msgstr "%(year)sko martxoa"
+
+#: pynicotine/sddates.py
+msgid "April %(year)s"
+msgstr "%(year)sko apirila"
+
+#: pynicotine/sddates.py
+msgid "May %(year)s"
+msgstr "%(year)sko maiatza"
+
+#: pynicotine/sddates.py
+msgid "June %(year)s"
+msgstr "%(year)sko ekaina"
+
+#: pynicotine/sddates.py
+msgid "July %(year)s"
+msgstr "%(year)sko uztaila"
+
+#: pynicotine/sddates.py
+msgid "August %(year)s"
+msgstr "%(year)sko abuztua"
+
+#: pynicotine/sddates.py
+msgid "September %(year)s"
+msgstr "%(year)sko iraila"
+
+#: pynicotine/sddates.py
+msgid "October %(year)s"
+msgstr "%(year)sko urria"
+
+#: pynicotine/sddates.py
+msgid "November %(year)s"
+msgstr "%(year)sko azaroa"
+
+#: pynicotine/sddates.py
+msgid "December %(year)s"
+msgstr "%(year)sko abendua"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no songs in the folders you share."
+msgstr "Partekatzen dituzun karpetetan ez dago abestirik."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Years"
+msgstr "Urteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Recent"
+msgstr "Azkenak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Loose songs"
+msgstr "Abesti solteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large covers"
+msgstr "Azal handiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small covers"
+msgstr "Azal txikiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search your collection"
+msgstr "Bilatu zure bilduman"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Manage the files in Shared folders"
+msgstr "Kudeatu fitxategiak Partekatutako karpetetan"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show in Shared folders"
+msgstr "Erakutsi Partekatutako karpetetan"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No year"
+msgstr "Urterik gabe"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Other genres"
+msgstr "Beste genero batzuk"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "%s. Go to another one"
+msgstr "%s. Joan beste batera"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Disc %s"
+msgstr "%s. diskoa"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "More by %s"
+msgstr "%s: gehiago"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play “%s”"
+msgstr "Erreproduzitu «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No album with “%s”"
+msgstr "Ez dago «%s» duen albumik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose song with “%s”"
+msgstr "Ez dago «%s» duen abesti solterik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Erakutsi albumak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Erakutsi abesti solteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Reading the tags of your files… %(num)s of %(total)s"
+msgstr "Zure fitxategien etiketak irakurtzen… %(num)s / %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s song"
+msgid_plural "%(num)s songs"
+msgstr[0] "%(num)s abesti"
+msgstr[1] "%(num)s abesti"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s album."
+msgid_plural "There are %(num)s albums."
+msgstr[0] "Album %(num)s dago."
+msgstr[1] "%(num)s album daude."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s loose song."
+msgid_plural "There are %(num)s loose songs."
+msgstr[0] "Abesti solte %(num)s dago."
+msgstr[1] "%(num)s abesti solte daude."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your music as covers"
+msgstr "Zure musika azaletan"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Bilduma osoa», zure profilean, partekatzen duzuna urte, genero edo artisten arabera erakusten du. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."

@@ -21469,3 +21469,160 @@ msgstr "Mostra-ho a Baixades"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"
+
+#: pynicotine/sddates.py
+msgid "January %(year)s"
+msgstr "Gener de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "February %(year)s"
+msgstr "Febrer de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "March %(year)s"
+msgstr "Març de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "April %(year)s"
+msgstr "Abril de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "May %(year)s"
+msgstr "Maig de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "June %(year)s"
+msgstr "Juny de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "July %(year)s"
+msgstr "Juliol de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "August %(year)s"
+msgstr "Agost de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "September %(year)s"
+msgstr "Setembre de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "October %(year)s"
+msgstr "Octubre de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "November %(year)s"
+msgstr "Novembre de %(year)s"
+
+#: pynicotine/sddates.py
+msgid "December %(year)s"
+msgstr "Desembre de %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no songs in the folders you share."
+msgstr "A les carpetes que comparteixes no hi ha cançons."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Years"
+msgstr "Anys"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Recent"
+msgstr "Recents"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Loose songs"
+msgstr "Cançons soltes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large covers"
+msgstr "Caràtules grans"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small covers"
+msgstr "Caràtules petites"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search your collection"
+msgstr "Cerca a la teva col·lecció"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Manage the files in Shared folders"
+msgstr "Gestiona els fitxers a Carpetes compartides"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show in Shared folders"
+msgstr "Mostra a Carpetes compartides"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No year"
+msgstr "Sense any"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Other genres"
+msgstr "Altres gèneres"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "%s. Go to another one"
+msgstr "%s. Ves a un altre"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Disc %s"
+msgstr "Disc %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "More by %s"
+msgstr "Més de %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play “%s”"
+msgstr "Reprodueix «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No album with “%s”"
+msgstr "Cap àlbum amb «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose song with “%s”"
+msgstr "Cap cançó solta amb «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Mostra els àlbums"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Mostra les cançons soltes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Reading the tags of your files… %(num)s of %(total)s"
+msgstr "S'estan llegint les etiquetes dels teus fitxers… %(num)s de %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s song"
+msgid_plural "%(num)s songs"
+msgstr[0] "%(num)s cançó"
+msgstr[1] "%(num)s cançons"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s album."
+msgid_plural "There are %(num)s albums."
+msgstr[0] "Hi ha %(num)s àlbum."
+msgstr[1] "Hi ha %(num)s àlbums."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s loose song."
+msgid_plural "There are %(num)s loose songs."
+msgstr[0] "Hi ha %(num)s cançó solta."
+msgstr[1] "Hi ha %(num)s cançons soltes."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your music as covers"
+msgstr "La teva música en caràtules"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Tota la col·lecció», al teu perfil, ensenya el que comparteixes per anys, gèneres o artistes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."

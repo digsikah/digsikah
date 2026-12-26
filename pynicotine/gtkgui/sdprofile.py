@@ -18,9 +18,11 @@ from gi.repository import Pango
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
+from pynicotine.sdcollection import get_size_and_date
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
+from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
@@ -72,6 +74,7 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdcollectionpage import CollectionPage
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import StatisticsSource
 from pynicotine.gtkgui.sdstatsdata import format_period
@@ -351,12 +354,17 @@ def format_since(timestamp, now=None):
 LATEST_COLUMNS = 5   # the covers of a row, as many as the albums you can recommend
 MAX_LATEST_ROWS = 3
 MAX_LATEST_ALBUMS = LATEST_COLUMNS * MAX_LATEST_ROWS
-_COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": []}
+_COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": [], "progress": None}
 
 
 def collection_pending():
     """True while the sizes of your shared files are being read."""
     return _COLLECTION["thread"] is not None
+
+
+def get_collection_progress():
+    """(files whose tags were looked at, files in all) while they're read the first time, or None."""
+    return _COLLECTION["progress"] if collection_pending() else None
 
 
 def get_collection_album(folder_path, summary):
@@ -409,10 +417,17 @@ def get_collection_summary(on_read=None):
             read_collection()
         finally:
             # In the main thread, after what it found: meanwhile, nobody starts another one
-            call_from_thread(_COLLECTION.update, {"thread": None})
+            call_from_thread(_COLLECTION.update, {"thread": None, "progress": None})
 
     def read_collection():
-        summary = summarize_collection(paths)
+        dates = {}
+
+        def get_file_info(file_path):
+            size, date = get_size_and_date(file_path)
+            dates[file_path] = date
+            return size, date
+
+        summary = summarize_collection(paths, get_file_info)
         # The titles of the albums you recommend, by their folder
         summary["titles"] = {}
         summary["latest"] = [(album, *read_album_title(album)) for album in summary["albums"][:MAX_LATEST_ALBUMS]]
@@ -430,16 +445,19 @@ def get_collection_summary(on_read=None):
                 call_from_thread(_collection_read, key, dict(summary), False)
 
             found = update_file_tags(
-                database, {file_path: known[file_path][1] if file_path in known else None for file_path in songs})
+                database, {file_path: known[file_path][1] if file_path in known else None for file_path in songs},
+                on_progress=lambda *progress: _COLLECTION.update(progress=progress))
 
         except (sqlite3.Error, DatabaseError):
             # Closed while quitting
             return
 
-        titles = {file_path: found[file_path].album if file_path in found
-                  else known[file_path][0].album if file_path in known else None for file_path in songs}
+        tags = {file_path: found[file_path] if file_path in found
+                else known[file_path][0] if file_path in known else NO_TAGS for file_path in songs}
+        titles = {file_path: file_tags.album for file_path, file_tags in tags.items()}
         albums, loose = group_albums(titles)
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
+        summary["items"] = create_items(albums, loose, tags, dates)
         call_from_thread(_collection_read, key, summary, True, titles)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
@@ -822,7 +840,9 @@ PAGE_TITLES = {
     "profile": lambda: _("Your profile"),
     "history": lambda: _("History"),
     "stats": lambda: _("Statistics"),
-    "edit": lambda: _("Edit profile")
+    "edit": lambda: _("Edit profile"),
+    "collection": lambda: _("My collection"),
+    "album": lambda: _("Album")
 }
 
 
@@ -864,8 +884,8 @@ class HistoryData:
 
 class OwnProfileView:
     """Your profile: who you are and your music, as the others have it, and one line that leads to Statistics, which
-    are only yours. History, Statistics and "Edit profile" are pages of it ("Your profile › Statistics"; back returns
-    to it)."""
+    are only yours. History, Statistics, "My collection" and "Edit profile" are pages of it ("Your profile ›
+    Statistics"; back returns to it)."""
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings
     WIDE_CONTENT_WIDTH = 1320  # History and Statistics, with a table and several columns of cards
@@ -930,6 +950,10 @@ class OwnProfileView:
         self.stack.add_named(self._build_edit_page(), "edit")
         self.stats_page = StatisticsPage(self)
         self.stack.add_named(self.stats_page.widget, "stats")
+        self.collection_page = CollectionPage(self)
+        self.stack.add_named(self.collection_page.widget, "collection")
+        self.stack.add_named(self.collection_page.album_page.widget, "album")
+        self.toolbar.append(self.collection_page.manage_link)
         self.widget.append(self.stack)
         self._create_stats_actions()
 
@@ -1103,9 +1127,9 @@ class OwnProfileView:
 
     def _update_toolbar(self):
 
-        is_profile = self.page_id in {"profile", "edit"}
+        is_profile = self.page_id in {"profile", "edit", "album"}
 
-        self.selectors_box.set_visible(not is_profile)
+        self.selectors_box.set_visible(self.page_id in {"history", "stats"})
         self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
 
         # The title lined up with the page under it
@@ -1116,6 +1140,10 @@ class OwnProfileView:
             self.toolbar_clamp.queue_resize()
 
         self.privacy_button.set_visible(self.page_id == "stats")
+
+        if self.page_id != "collection":
+            self.collection_page.manage_link.set_visible(False)
+
         self._fit_privacy_text()
 
     # Showing #
@@ -1128,6 +1156,7 @@ class OwnProfileView:
         self.history_filter = ""
         self.history_user = None
         self.history_only_refused = False
+        self.collection_page.reset()
         self.show(page_id)
 
     def _forget_person(self):
@@ -1224,6 +1253,9 @@ class OwnProfileView:
         if self.opened_from_person or self.page_id == "profile":
             return None
 
+        if self.page_id == "album":
+            return _("Back to %s") % _("My collection")
+
         return _("Back to %s") % _("Statistics") if self.stats_return_filters is not None else _("Back to your profile")
 
     @staticmethod
@@ -1240,7 +1272,7 @@ class OwnProfileView:
             self.show("stats", filters=self.stats_return_filters)
             return
 
-        self.show("profile")
+        self.show("collection" if self.page_id == "album" else "profile")
 
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
@@ -1251,18 +1283,22 @@ class OwnProfileView:
             self.show("profile")
             return
 
+        if self.page_id == "album":
+            self.show("profile")
+            return
+
         self.go_back()
 
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
-                self.stats_return_filters)
+                self.stats_return_filters, self.collection_page.album)
 
     def show_place_state(self, state):
 
         (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters) = state
+         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.album) = state
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
 
@@ -1278,6 +1314,18 @@ class OwnProfileView:
 
     def _fill_crumb(self):
 
+        def add_crumb(text, tooltip, callback):
+
+            crumb = Gtk.Button(label=text, valign=Gtk.Align.CENTER, tooltip_text=tooltip)
+            add_css_class(crumb, "flat")
+            add_css_class(crumb, "sd-person-crumb")
+            crumb.connect("clicked", callback)
+            self.crumb_box.append(crumb)
+            separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(separator, "sd-crumb-sep")
+            self.crumb_box.append(separator)
+            return crumb
+
         clear_box(self.crumb_box)
 
         if self.page_id == "profile":
@@ -1285,15 +1333,12 @@ class OwnProfileView:
             self.crumb_box.append(title)
             return
 
-        crumb = Gtk.Button(label=_("Your profile"), valign=Gtk.Align.CENTER, tooltip_text=_("Back to your profile"))
-        add_css_class(crumb, "flat")
-        add_css_class(crumb, "sd-person-crumb")
-        add_css_class(crumb, "sd-own-profile-crumb-first")
-        crumb.connect("clicked", self._on_crumb)
-        self.crumb_box.append(crumb)
-        separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(separator, "sd-crumb-sep")
-        self.crumb_box.append(separator)
+        add_css_class(add_crumb(_("Your profile"), _("Back to your profile"), self._on_crumb),
+                      "sd-own-profile-crumb-first")
+
+        if self.page_id == "album":
+            add_crumb(_("My collection"), _("Back to %s") % _("My collection"), lambda *_args: self.show("collection"))
+
         self.crumb_box.append(new_label(PAGE_TITLES[self.page_id](), css_classes=("sd-person-title",)))
 
     def refresh(self):
@@ -1310,6 +1355,10 @@ class OwnProfileView:
                 self._fill_edit()
             else:
                 self._update_preview()
+        elif self.page_id == "collection":
+            self.collection_page.refresh()
+        elif self.page_id == "album":
+            self.collection_page.album_page.refresh()
         else:
             self._load_data()
 
@@ -1392,7 +1441,7 @@ class OwnProfileView:
 
     def _refresh_after_selector(self):
 
-        if self.page_id not in {"profile", "edit"}:
+        if self.page_id in {"history", "stats"}:
             self.refresh()
 
     # Profile #
@@ -1751,7 +1800,7 @@ class OwnProfileView:
     # The boxes on the right #
 
     @staticmethod
-    def _dash_box(title, controls=()):
+    def create_dash_box(title, controls=()):
         """A card with its 48 px header, as those of Statistics: the title and, at the right, its controls."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -1835,21 +1884,22 @@ class OwnProfileView:
                   else _("You haven't downloaded anything in the last year"))
             button = Gtk.Button(label=_("Show everything"))
             button.connect("clicked", lambda *_args: show_all_time())
-            self._empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button)
+            self.fill_empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button)
             return
 
         if is_up:
             button = Gtk.Button(child=self._icon_and_label("sd-shared-folder-symbolic", _("See what you share")))
             button.connect("clicked", lambda *_args: self.show_shares())
-            self._empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
-                            _("When someone downloads a file of yours, you'll see here who they are, where they are "
-                              "from and what they like."), button)
+            self.fill_empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
+                                _("When someone downloads a file of yours, you'll see here who they are, where they "
+                                  "are from and what they like."), button)
             return
 
         button = Gtk.Button(child=self._icon_and_label("sd-search-symbolic", _("Search for music")))
         button.connect("clicked", self.on_search_music)
-        self._empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"),
-                        _("When you download music, you'll see here which artists and genres you go for most."), button)
+        self.fill_empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"),
+                            _("When you download music, you'll see here which artists and genres you go for most."),
+                            button)
 
     def on_search_music(self, *_args):
 
@@ -1858,7 +1908,7 @@ class OwnProfileView:
         window.change_main_page(window.search_page)
         window.search_entry.grab_focus()
 
-    def _empty_box(self, content, icon_name, title, text, button=None):
+    def fill_empty_box(self, content, icon_name, title, text, button=None):
         """An empty box says what will be there and, if something is needed, what to do."""
 
         state = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
@@ -1868,9 +1918,11 @@ class OwnProfileView:
         add_css_class(icon, "sd-empty-icon")
         state.append(icon)
         state.append(new_label(title, css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False))
-        text_label = new_label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
-        text_label.set_justify(Gtk.Justification.CENTER)
-        state.append(readable_text(text_label, centred=True))
+
+        if text:
+            text_label = new_label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
+            text_label.set_justify(Gtk.Justification.CENTER)
+            state.append(readable_text(text_label, centred=True))
 
         if button is not None:
             button.set_halign(Gtk.Align.CENTER)
@@ -1967,7 +2019,7 @@ class OwnProfileView:
 
         note = self._visibility_note(config.sections["souldigger"].get("profile_recommended_visible"))
         count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
-        box = self._dash_box(_("Albums I recommend"), (new_label(
+        box = self.create_dash_box(_("Albums I recommend"), (new_label(
             " · ".join(part for part in (note, count) if part), css_classes=("sd-t2", "sd-small"), ellipsize=False),))
         albums = []
 
@@ -1994,7 +2046,8 @@ class OwnProfileView:
     def _build_collection_box(self, summary, num_rows, num_artist_lines):
         """Your collection: how large it is, the last albums you added, the artists you have most and the formats."""
 
-        box = self._dash_box(_("My collection"), (self.create_link(_("All your collection"), self.show_shares),))
+        box = self.create_dash_box(_("My collection"), (
+            self.create_link(_("All your collection"), lambda: self.show("collection")),))
         box.set_vexpand(True)
 
         if summary is None or not summary["files"]:
@@ -2005,13 +2058,7 @@ class OwnProfileView:
                 box.append(note)
                 return box
 
-            add_button = Gtk.Button(label=_("Add a folder…"))
-            add_css_class(add_button, "suggested-action")
-            add_css_class(add_button, "sd-empty-button")
-            add_button.connect("clicked", self.on_add_shared_folder)
-            self._empty_box(box, "sd-fl-library-symbolic", _("You don't share anything yet"),
-                            _("On Soulseek, those who share can download. Choose the folder of your music and you'll "
-                              "see here how many albums, artists and formats you have."), add_button)
+            self.fill_empty_collection(box)
             return box
 
         self._add_collection_numbers(box.get_first_child(), summary)
@@ -2043,6 +2090,34 @@ class OwnProfileView:
         formats_row.set_valign(Gtk.Align.END)
         box.append(formats_row)
         return box
+
+    def fill_empty_collection(self, box):
+        """Nothing shared yet, on your profile and in "My collection"."""
+
+        if core.shares is not None and core.shares.file_path_index:
+            self.fill_empty_box(box, "sd-fl-library-symbolic", _("No music files"),
+                                _("There are no songs in the folders you share."))
+            return
+
+        add_button = Gtk.Button(label=_("Add a folder…"))
+        add_css_class(add_button, "suggested-action")
+        add_css_class(add_button, "sd-empty-button")
+        add_button.connect("clicked", self.on_add_shared_folder)
+        self.fill_empty_box(box, "sd-fl-library-symbolic", _("You don't share anything yet"),
+                            _("On Soulseek, those who share can download. Choose the folder of your music and you'll "
+                              "see here how many albums, artists and formats you have."), add_button)
+
+    @staticmethod
+    def get_collection(on_read):
+        return get_collection_summary(on_read)
+
+    @staticmethod
+    def is_reading_collection():
+        return collection_pending()
+
+    @staticmethod
+    def get_reading_progress():
+        return get_collection_progress()
 
     def _add_collection_numbers(self, header, summary):
         """Beside the title, how large it is and who sees it: by default, only you."""
@@ -2183,7 +2258,7 @@ class OwnProfileView:
             self.refresh()
 
     def show_shares(self, folder_path=None):
-        """"All your collection": the Shares section, or one of its folders."""
+        """The Shares section, or one of its folders or files."""
 
         window = self.users_view.window
         self.users_view.hide_own_profile()
@@ -2655,8 +2730,8 @@ class OwnProfileView:
         if not rows:
             # The empty state of every other box (icon, title, what will be here), not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-            self._empty_box(empty, "sd-history-symbolic", _("Nothing in this period"),
-                            _("Downloads and uploads will show up here as they happen."))
+            self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"),
+                                _("Downloads and uploads will show up here as they happen."))
             card.append(empty)
             scroll.set_visible(False)
 
@@ -2762,7 +2837,7 @@ class OwnProfileView:
     # Menus #
 
     @staticmethod
-    def _append_menu_item(menu, text, name, action, label=None):
+    def append_menu_item(menu, text, name, action, label=None):
         """A menu item about something with a name ("Search for “%s”"), with the icon of its command."""
 
         item = Gio.MenuItem.new(label or (text % name if "%s" in text else text), None)
@@ -2775,12 +2850,12 @@ class OwnProfileView:
         downloaded or shared, and a wish is a record you want."""
 
         menu = Gio.Menu()
-        self._append_menu_item(menu, _("Search for “%s”"), term, "sdstats.search")
+        self.append_menu_item(menu, _("Search for “%s”"), term, "sdstats.search")
 
         for username in list(users)[:3]:
             text = _("View %s's profile") if is_up else _("View %s's folders")
-            self._append_menu_item(menu, text, username, "sdstats.profile" if is_up else "sdstats.browse",
-                                   label=elide_before_name(text % username, username))
+            self.append_menu_item(menu, text, username, "sdstats.profile" if is_up else "sdstats.browse",
+                                  label=elide_before_name(text % username, username))
 
         return menu
 
@@ -2788,7 +2863,7 @@ class OwnProfileView:
         """Search for it, or find people who like it in Discover."""
 
         menu = self.create_item_menu(genre)
-        self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
+        self.append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
         return menu
 
     # Statistics menu #

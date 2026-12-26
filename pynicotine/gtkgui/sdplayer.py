@@ -183,6 +183,8 @@ class MiniPlayer:
 
         self.window = window
         self.file_path = None
+        self.queue = ()           # the songs it goes on with, whatever the option about the end of a song says
+        self.file_callbacks = []  # called when another song starts, or none
         self._timer_id = None
         self._save_id = None
         self._updating = False
@@ -313,7 +315,8 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path):
+    def play_file(self, file_path, queue=()):
+        """queue: the songs of an album, with this one, to go on with when it ends."""
 
         backend = sdaudio.get_backend()
 
@@ -321,6 +324,7 @@ class MiniPlayer:
             return
 
         self.file_path = file_path
+        self.queue = tuple(queue)
         self._cancel_seek()
         self._times_logged = False
         title, details, self._tag_duration = describe_file(file_path)
@@ -343,6 +347,23 @@ class MiniPlayer:
 
         if self._timer_id is None:
             self._timer_id = GLib.timeout_add(TICK_MS, self._update)
+
+        self._tell_file()
+
+    def _tell_file(self):
+        for callback in self.file_callbacks:
+            callback()
+
+    def _get_next_file(self):
+
+        if self.file_path in self.queue:
+            index = self.queue.index(self.file_path) + 1
+            return self.queue[index] if index < len(self.queue) else None
+
+        if config.sections["souldigger"].get("player_end") == "next":
+            return find_next_in_folder(self.file_path)
+
+        return None
 
     def _set_bar_visible(self, visible):
         """The player is one more box under the section's box, aligned with it: the 20 px of the window's edge on
@@ -369,7 +390,7 @@ class MiniPlayer:
 
         if state == sdaudio.ENDED:
             # The song had ended: start it again
-            self.play_file(self.file_path)
+            self.play_file(self.file_path, self.queue)
             return
 
         if state == sdaudio.FAILED:
@@ -391,11 +412,14 @@ class MiniPlayer:
 
         self._cancel_seek()
         self.file_path = None
+        self.queue = ()
         self._set_bar_visible(False)
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
             self._timer_id = None
+
+        self._tell_file()
 
     def destroy(self):
 
@@ -423,11 +447,10 @@ class MiniPlayer:
         state = backend.get_state()
 
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
-            next_path = (find_next_in_folder(self.file_path)
-                         if config.sections["souldigger"].get("player_end") == "next" else None)
+            next_path = self._get_next_file()
 
             if next_path:
-                self.play_file(next_path)
+                self.play_file(next_path, self.queue)
                 return True
 
         self._last_state = state

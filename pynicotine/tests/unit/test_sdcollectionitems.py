@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The albums and loose songs of "My collection", and how they are put together."""
+
+from unittest import TestCase
+
+from pynicotine.sdcollectionitems import ARTISTS
+from pynicotine.sdcollectionitems import GENRES
+from pynicotine.sdcollectionitems import RECENT
+from pynicotine.sdcollectionitems import YEARS
+from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import create_items
+from pynicotine.sdcollectionitems import find_items
+from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdstats import FileTags
+
+
+def create_albums(*albums):
+    """Each one: (artist, title, year, genre)."""
+
+    groups = []
+    tags = {}
+    dates = {}
+
+    for index, (artist, title, year, genre) in enumerate(albums):
+        file_paths = [f"/m/{index}/1.flac", f"/m/{index}/2.flac"]
+        groups.append((f"/m/{index}", file_paths))
+        dates.update((file_path, index + 1) for file_path in file_paths)
+        tags.update((file_path, FileTags(genre, artist, title, None, year)) for file_path in file_paths)
+
+    return create_items(groups, [], tags, dates)[0]
+
+
+def get_titles(sections):
+    return [(section.name, [item.title for item in section.items]) for section in sections]
+
+
+class CollectionItemsTest(TestCase):
+
+    def test_album(self):
+
+        album = create_albums(("Burial", "Untrue", 2007, "Dubstep"))[0]
+        self.assertEqual((album.title, album.artist, album.year, album.genre, album.added_at, album.is_song),
+                         ("Untrue", "Burial", 2007, "Dubstep", 1, False))
+
+    def test_discs_of_an_album_in_its_title(self):
+
+        tags = {"/m/1.flac": FileTags(album="The Wall (CD 1)", artist="Pink Floyd"),
+                "/m/2.flac": FileTags(album="The Wall (CD 2)", artist="Pink Floyd")}
+        albums, _songs = create_items([("/m", list(tags))], [], tags, {})
+        self.assertEqual([album.title for album in albums], ["The Wall"])
+
+    def test_loose_song_does_not_repeat_its_artist(self):
+
+        tags = {"/m/A, B - Song.flac": FileTags(artist="A; B"), "/m/Nobody.flac": FileTags()}
+        _albums, songs = create_items([], list(tags), tags, {})
+        self.assertEqual([(song.title, song.artist, song.is_song) for song in songs],
+                         [("Song", "A, B", True), ("Nobody", "", True)])
+
+    def test_several_artists_in_a_tag(self):
+
+        for artist, expected in (("A; B", "A, B"), ("A/ B", "A, B"), ("AC/DC", "AC/DC"), (None, "")):
+            self.assertEqual(format_artist(artist), expected)
+
+    def test_years_go_by_decades_and_those_without_one_at_the_end(self):
+
+        albums = create_albums(("A", "Old", 1994, ""), ("A", "None", None, ""), ("A", "New", 2009, ""),
+                               ("B", "Mid", 2001, ""))
+        self.assertEqual(get_titles(arrange_items(albums, YEARS)),
+                         [(2000, ["New", "Mid"]), (1990, ["Old"]), (None, ["None"])])
+
+    def test_small_genres_go_together(self):
+
+        albums = create_albums(*(("A", f"Dub {number}", 2000 + number, "Dub") for number in range(3)),
+                               ("A", "Jazz", 1990, "Jazz"), ("A", "Rock", 1991, "Rock"))
+        self.assertEqual(get_titles(arrange_items(albums, GENRES)),
+                         [("Dub", ["Dub 0", "Dub 1", "Dub 2"]), (None, ["Jazz", "Rock"])])
+
+        # Only one keeps its name
+        self.assertEqual([name for name, _titles in get_titles(arrange_items(albums[:4], GENRES))], ["Dub", "Jazz"])
+
+    def test_artists_without_case_or_accents(self):
+
+        albums = create_albums(("Zebra", "3", 2000, ""), ("Émile", "2", 2000, ""), ("abba", "1", 2000, ""),
+                               (None, "4", 2000, ""))
+        self.assertEqual(get_titles(arrange_items(albums, ARTISTS)), [(None, ["1", "2", "3", "4"])])
+
+    def test_the_latest_first(self):
+
+        albums = create_albums(("A", "First", 2000, ""), ("A", "Last", 1990, ""))
+        self.assertEqual(get_titles(arrange_items(albums, RECENT)), [(None, ["Last", "First"])])
+
+    def test_find(self):
+
+        albums = create_albums(("Björk", "Homogenic", 1997, "Electronic"), ("Burial", "Untrue", 2007, "Dubstep"))
+
+        for text, expected in (("bjork 1997", ["Homogenic"]), ("DUBSTEP", ["Untrue"]), ("bjork untrue", []),
+                               (" ", ["Homogenic", "Untrue"])):
+            self.assertEqual([item.title for item in find_items(albums, text)], expected)
+
+        self.assertEqual(get_titles(arrange_items(albums, YEARS, is_flat=True)), [(None, ["Untrue", "Homogenic"])])
