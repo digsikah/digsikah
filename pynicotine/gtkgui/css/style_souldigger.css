@@ -2508,6 +2508,9 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
 }
+/* On the pages that cover the sections: 12 px from the page, as between boxes. Your profile leaves 20 of its own */
+.sd-player.sd-player-under-page { margin-top: 12px; }
+.sd-player.sd-player-under-margin { margin-top: -8px; }
 .sd-player button.sd-player-play {
     min-width: 32px;
     min-height: 32px;

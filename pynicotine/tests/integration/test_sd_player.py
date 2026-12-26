@@ -49,3 +49,34 @@ class PlayerTest(TestCase):
                     window.destroy()
 
             self.assertEqual(len(places), 1)
+
+    def test_the_player_goes_under_a_page_that_covers_the_sections(self):
+        """A song started from "My collection" can be paused there: the player isn't left under the page."""
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        section_box, status_bar, overlay_box = Gtk.Box(), Gtk.Box(), Gtk.Box()
+        content = Gtk.Box()
+        section_box.append(content)
+        section_box.append(status_bar)
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.player_bar = Gtk.Box()
+        player._status_bar = status_bar  # pylint: disable=protected-access
+
+        player.place(None)
+        self.assertEqual(content.get_next_sibling(), player.player_bar)
+
+        player.place(overlay_box, has_page_margin=True)
+        self.assertEqual(player.player_bar.get_parent(), overlay_box)
+        self.assertTrue(player.player_bar.has_css_class("sd-player-under-margin"))
+
+        player.place(overlay_box)
+        self.assertTrue(player.player_bar.has_css_class("sd-player-under-page"))
+        self.assertFalse(player.player_bar.has_css_class("sd-player-under-margin"))
+
+        player.place(None)
+        self.assertEqual(player.player_bar.get_next_sibling(), status_bar)
+        self.assertFalse(player.player_bar.has_css_class("sd-player-under-page"))

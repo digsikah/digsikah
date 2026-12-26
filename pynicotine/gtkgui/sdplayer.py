@@ -25,6 +25,7 @@ from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
@@ -283,8 +284,8 @@ class MiniPlayer:
         self.player_bar.append(self.play_button)
         self.player_bar.append(TitleRow(text_box, controls))
 
-        parent = status_bar.get_parent()
-        parent.insert_child_after(self.player_bar, status_bar.get_prev_sibling())
+        self._status_bar = status_bar
+        self.place(None)
 
         # Ctrl+Space and the Play items of the menus
         self.play_file_action = Gio.SimpleAction(name="sd-play-file", parameter_type=GLib.VariantType("s"))
@@ -296,6 +297,28 @@ class MiniPlayer:
         window.application._set_accels_for_action(  # pylint: disable=protected-access
             "app.sd-player-toggle", ["<Primary>space"])
         self.update_enabled()
+
+    def place(self, overlay_box, has_page_margin=False):
+        """At the end of the box of a page that covers the sections, or with None, over the status bar.
+        has_page_margin: the page leaves 20 px under it. The gap is always the 12 px between boxes."""
+
+        for css_class, is_set in (("sd-player-under-page", overlay_box is not None and not has_page_margin),
+                                  ("sd-player-under-margin", overlay_box is not None and has_page_margin)):
+            (add_css_class if is_set else remove_css_class)(self.player_bar, css_class)
+
+        parent = self.player_bar.get_parent()
+        new_parent = overlay_box or self._status_bar.get_parent()
+
+        if parent is new_parent:
+            return
+
+        if parent is not None:
+            parent.remove(self.player_bar)
+
+        if overlay_box is not None:
+            overlay_box.append(self.player_bar)
+        else:
+            new_parent.insert_child_after(self.player_bar, self._status_bar.get_prev_sibling())
 
     # Settings #
 

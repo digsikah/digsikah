@@ -438,7 +438,13 @@ class SouldiggerChrome:
             self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
                                            transition_duration=83, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
-            self._set_content(self.content_stack)
+            self.content_stack.set_vexpand(True)
+            self.content_stack.connect("notify::visible-child", self._place_player)
+
+            # The page over the sections, and under it the small player
+            self.overlay_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.overlay_box.append(self.content_stack)
+            self._set_content(self.overlay_box)
 
         if self.content_stack.get_child_by_name(name) is None:
             self.content_stack.add_named(settings_widget, name)
@@ -465,6 +471,16 @@ class SouldiggerChrome:
                 return
 
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+    def _place_player(self, *_args):
+        """The small player is over the status bar, which Settings, Help and your profile cover: there it goes under the
+        page. Without it, a song started from your collection could not be paused from the same page."""
+
+        player = getattr(self.window, "sd_player", None)
+
+        if player is not None:
+            player.place(self.overlay_box if self._is_settings_visible() else None,
+                         has_page_margin=self.content_stack.get_visible_child_name() == "own-profile")
 
     def _take_focus_out_of_popover(self):
         """The stack remembers which widget had the focus and gives it back when the page shows again. If it was in a
