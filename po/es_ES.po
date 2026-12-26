@@ -18326,8 +18326,8 @@ msgstr "Las salas abiertas ahora aparecen cuando estás conectado. Ya puedes ele
 msgid "The rooms open now show up when you're connected."
 msgstr "Las salas abiertas ahora aparecen cuando estás conectado."
 
-msgid "Back to where you were (also Esc and the mouse's back button)"
-msgstr "Volver a donde estabas (también Esc y el botón atrás del ratón)"
+msgid "Back to where you were (also the mouse's back button)"
+msgstr "Volver a donde estabas (también el botón atrás del ratón)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Volver adelante después de ir atrás (también el botón adelante del ratón)"
@@ -18689,8 +18689,8 @@ msgstr "Quién puede contactarte"
 msgid "What Digsikah sends, who can contact you and what others see"
 msgstr "Qué envía Digsikah, quién puede contactarte y qué ven los demás"
 
-msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
-msgstr "Aquí están las secciones del programa. Cada pestaña recuerda dónde la dejaste. Para volver a donde estabas, pulsa Esc o Alt+←, o el botón atrás del ratón."
+msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Alt+← or the back button of your mouse."
+msgstr "Aquí están las secciones del programa. Cada pestaña recuerda dónde la dejaste. Para volver a donde estabas, pulsa Alt+← o el botón atrás del ratón."
 
 msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
 msgstr "Busca música en toda la red. Si varios usuarios tienen el mismo álbum, sale en una sola fila. Dentro también están tus Deseos, junto a los resultados."
@@ -21971,3 +21971,6 @@ msgstr "Digsikah sigue abierto"
 #: pynicotine/gtkgui/mainwindow.py
 msgid "It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."
 msgstr "Sigue compartiendo y descargando desde la bandeja, junto al reloj. Para cerrarlo, haz clic derecho en su icono."
+
+msgid "Close what you have open on top: a menu, Settings, this help…"
+msgstr "Cierra lo que tienes abierto encima: un menú, Configuración, esta ayuda…"

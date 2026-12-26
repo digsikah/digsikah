@@ -1797,16 +1797,16 @@ class MyShares:
     def on_back_accelerator(self, *_args):
         return self.sd_leave_subview() or self.on_back()
 
-    def sd_leave_subview(self):
+    def sd_leave_subview(self, stay=False):
         """Out of "You're seeing it as", or of the request, user or group in the pane. One opened from somewhere else
-        (the bell, a profile) goes back there instead."""
+        (the bell, a profile) goes back there instead, unless you stay (Esc)."""
 
         if self.preview_as is not None:
             self.on_preview_back()
             return True
 
         chrome = getattr(self.window, "sd_chrome", None)
-        has_place_behind = chrome is not None and bool(chrome.back_stack)
+        has_place_behind = not stay and chrome is not None and bool(chrome.back_stack)
 
         if self.pane_view is not None and (self.is_pane_view_from_pane or not has_place_behind):
             self.close_pane_view()

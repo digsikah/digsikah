@@ -243,9 +243,18 @@ class PrivateChats(IconNotebook):
 
         return self.pages[state[0]].container
 
-    def sd_leave_subview(self):
-        """Out of the archived conversations; in a narrow window, then to the list."""
-        return self.window.sd_chrome.chat_sidebar.leave_subview()
+    def sd_leave_subview(self, stay=False):
+        """Out of the archived conversations; in a narrow window, then to the list. With Esc (stay), first a card at
+        full width goes back beside its conversation: Alt+Left does it as a place you were."""
+
+        state = self.sd_get_place_state() if stay else None
+        page = self.pages.get(state[0]) if state is not None else None
+
+        if page is not None and page.sd_is_person_full and not page.sd_is_full_for_width:
+            page.sd_set_person_full(False)
+            return True
+
+        return self.window.sd_chrome.chat_sidebar.leave_subview(stay)
 
     def sd_local_back(self):
         """The mouse's back button in someone's folders: the folder you came from first, as Alt+Left."""

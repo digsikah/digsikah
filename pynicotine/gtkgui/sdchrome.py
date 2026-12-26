@@ -400,9 +400,9 @@ class SouldiggerChrome:
         self.header_bar.pack_start(self.back_button)
 
         # One way back for the whole program. Each jump from one place to another (a profile from the chat, someone's
-        # folders from Search, a transfer from the bell…) is remembered; the back button in the title bar, Alt+Left, Esc
-        # and the mouse's back button go back to where you were. Choosing a section in the tab bar yourself starts
-        # again, as nothing is "behind" it.
+        # folders from Search, a transfer from the bell…) is remembered; the back button in the title bar, Alt+Left
+        # and the mouse's back button go back to where you were. Esc only closes what is open on top. Choosing
+        # a section in the tab bar yourself starts again, as nothing is "behind" it.
         # A place is a section of the tab bar with its tab and its view (("main", page, tab, state)), or what takes the
         # place of the content, Settings, Help and your profile, with its section, topic or page (("overlay", name,
         # state)). Settings › Privacy › "Your profile" and back is Settings › Privacy again, not the section that was
@@ -501,7 +501,7 @@ class SouldiggerChrome:
         # history of Alt+Left in Folders), and only what nobody used goes back
         controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
 
-        for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_back),
+        for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_close),
                                       ("<Alt>Right", self.on_forward_shortcut)):
             controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(accelerator),
                                                  action=Gtk.CallbackAction.new(callback)))
@@ -509,7 +509,7 @@ class SouldiggerChrome:
         window.add_controller(controller)
 
         # When what had the focus goes away, GTK can leave it in the divider between two panels, which keeps Esc to undo
-        # a resize with the keyboard: the first Esc did nothing. Without a resize to undo, Esc goes back from there too
+        # a resize with the keyboard: the first Esc did nothing. Without a resize to undo, Esc works from there too
         divider_controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         divider_controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string("Escape"),
                                                      action=Gtk.CallbackAction.new(self.on_escape_in_divider)))
@@ -591,7 +591,7 @@ class SouldiggerChrome:
             self.back_stack.pop()
             self.update_back_button()
 
-    def _call_page(self, name):
+    def _call_page(self, name, **kwargs):
         """What the section on screen answers with the method of that name. False if it doesn't have it."""
 
         if self._is_settings_visible():
@@ -601,14 +601,15 @@ class SouldiggerChrome:
         handler = getattr(self.window.tabs.get(page.id), name, None) if page is not None else None
 
         try:
-            return bool(handler is not None and handler())
+            return bool(handler is not None and handler(**kwargs))
         except Exception:  # pylint: disable=broad-except
             return False
 
-    def _leave_subview(self):
+    def _leave_subview(self, stay=False):
         """What has a ← of its own inside the section (who has access in Shared folders, a member of a room, the
-        archived conversations…): Esc, Alt+Left and the mouse's back button do the same as that ←."""
-        return self._call_page("sd_leave_subview")
+        archived conversations…): Esc, Alt+Left and the mouse's back button do the same as that ←.
+        stay: Esc closes it even if it was opened from another section, and doesn't go back there."""
+        return self._call_page("sd_leave_subview", stay=stay)
 
     def _local_back(self):
         """Back inside what you're looking at first: out of what has its own ←, then the folders you came from, as in
@@ -861,7 +862,10 @@ class SouldiggerChrome:
     def on_back_shortcut(self, *_args):
         return self._local_back() or self.go_back()
 
-    def on_escape_back(self, *_args):
+    def on_escape_close(self, *_args):
+        """Esc closes what is open on top (Settings, Help, your profile, what has a ← of its own), and does nothing if
+        there is nothing to close: it never takes you to another section or tab. Going back is for the ← in the title
+        bar, Alt+Left and the mouse's back button."""
 
         if self._is_settings_visible():
             # Settings, Help and your profile answer Esc themselves when the focus is inside. It can be outside: opening
@@ -879,11 +883,11 @@ class SouldiggerChrome:
                            else text_buffer.get_length())
 
             if num_letters:
-                # Esc while you write doesn't take you away from what you're writing. An empty field does: a user's page
-                # opens with the cursor in the field of the message
+                # Esc while you write doesn't close what you're writing in. An empty field does: a user's page opens
+                # with the cursor in the field of the message
                 return False
 
-        return self._leave_subview() or (self.go_back() if self.back_stack else False)
+        return self._leave_subview(stay=True)
 
     def on_focus_widget_changed(self, window, *_args):
 
@@ -897,7 +901,7 @@ class SouldiggerChrome:
         if not isinstance(focus, Gtk.Paned) or focus.get_position() != self._divider_position:
             return False
 
-        return self.on_escape_back()
+        return self.on_escape_close()
 
     def on_forward_shortcut(self, *_args):
         return self.go_forward()

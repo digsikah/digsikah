@@ -407,15 +407,16 @@ class UserBrowses(IconNotebook):
 
         chrome.remember_current_place()
 
-    def sd_leave_subview(self):
-        """Out of Banned users, to where you were or to your users; in a narrow window, first to its list."""
+    def sd_leave_subview(self, stay=False):
+        """Out of Banned users, to where you were or to your users (always to your users with Esc); in a narrow window,
+        first to its list."""
 
         chrome = self.window.sd_chrome
 
-        if chrome.chat_sidebar.leave_subview():
+        if chrome.chat_sidebar.leave_subview(stay):
             return True
 
-        if chrome.back_stack or chrome.chat_sidebar.get_current_key() != ("nav", "banned"):
+        if (chrome.back_stack and not stay) or chrome.chat_sidebar.get_current_key() != ("nav", "banned"):
             return False
 
         self.window.sd_users.leave_banned()

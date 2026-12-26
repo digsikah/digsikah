@@ -31,7 +31,7 @@ class GuidedTour:
         self.stops = (
             (self._main_tabs, None, _("The main tabs"),
              _("Here are the sections of the program. Each tab remembers where you left off. To go back to where "
-               "you were, press Esc or Alt+←, or the back button of your mouse.")),
+               "you were, press Alt+← or the back button of your mouse.")),
             (self._search_tab, "search", _("Search"),
              _("Search for music on the whole network. If several users have the same album, it shows up in a "
                "single row. Double-click a song or an album to download it. What you can't find, save it as a "
