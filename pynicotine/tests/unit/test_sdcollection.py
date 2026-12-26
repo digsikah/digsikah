@@ -3,12 +3,9 @@
 
 """Your collection: how much there is, its latest albums, and which folder names say nothing about the music."""
 
-import time
-
 from unittest import TestCase
 
 from pynicotine.sdcollection import album_folder_name
-from pynicotine.sdcollection import count_added_this_month
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
 
@@ -73,15 +70,3 @@ class CollectionSummaryTest(TestCase):
 
         self.assertEqual(summary["bytes"], 0)
         self.assertEqual(summary["albums"][0].added_at, 0)
-
-    def test_added_this_month(self):
-
-        def at(*date):
-            return time.mktime((*date, 12, 0, 0, 0, 0, -1))
-
-        files = {f"/music/{index}/01.mp3": (1, at(*date)) for index, date in enumerate(
-            ((2026, 12, 1), (2026, 12, 24), (2026, 11, 30), (2025, 12, 24)))}
-        albums = summarize_collection(tuple(files), files.__getitem__)["albums"]
-
-        self.assertEqual(count_added_this_month(albums, at(2026, 12, 24)), 2)
-        self.assertEqual(count_added_this_month(albums, at(2027, 1, 1)), 0)

@@ -392,6 +392,66 @@ class ShrinkableWidth(Gtk.Widget):
             self.child = None
 
 
+class FewLines(Gtk.Widget):
+    """Pieces side by side (chips) in a few lines, only the ones that fit whole: always as tall, however many there are
+    and whatever the width. They never widen the page."""
+
+    __gtype_name__ = "DigsikahFewLines"
+
+    SPACING = 8
+
+    def __init__(self, children, num_lines=1):
+
+        super().__init__(hexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        self.children = list(children)
+        self.num_lines = num_lines
+
+        for child in self.children:
+            child.set_parent(self)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def _get_line_height(self):
+        return max((child.measure(Gtk.Orientation.VERTICAL, -1)[1] for child in self.children), default=0)
+
+    def do_measure(self, orientation, _for_size):
+
+        if orientation == Gtk.Orientation.VERTICAL:
+            height = self._get_line_height() * self.num_lines + self.SPACING * (self.num_lines - 1)
+            return height, height, -1, -1
+
+        widths = [child.measure(orientation, -1)[1] for child in self.children]
+        return 0, sum(widths) + self.SPACING * max(0, len(widths) - 1), -1, -1
+
+    def do_size_allocate(self, width, _height, _baseline):
+
+        line_height = self._get_line_height()
+        position = line = 0
+
+        for child in self.children:
+            child_width = min(child.measure(Gtk.Orientation.HORIZONTAL, -1)[1], width)
+
+            if position and position + child_width > width:
+                position = 0
+                line += 1
+
+            has_room = line < self.num_lines
+            child.set_child_visible(has_room)
+
+            if has_room:
+                child.allocate(child_width, line_height, -1, Gsk.Transform().translate(
+                    Graphene.Point().init(position, line * (line_height + self.SPACING))))
+                position += child_width + self.SPACING
+
+    def do_dispose(self):
+
+        for child in self.children:
+            child.unparent()
+
+        self.children = []
+
+
 class WidthWatcher(Gtk.Widget):
     """Says when its child gets narrower or wider than `threshold` (px at 100 %), for a layout that changes with
     the room it has and not with the window (the window can be wide and the card narrow, as Discover at 1366 px).

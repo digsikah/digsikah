@@ -52,8 +52,8 @@ class ProfileTest(TestCase):
     def test_long_profile_is_not_cut(self):
         self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
 
-    def test_numbers_go_in_two_rows_when_there_is_no_room(self):
-        self.assertEqual(self.results["columns"], {"1240": 4, "984": 2, "633": 2})
+    def test_who_you_are_goes_over_your_music_when_there_is_no_room(self):
+        self.assertEqual(self.results["columns"], {"1000": [False, 117], "960": [False, 109], "633": [True, 110]})
 
     def test_fits_in_half_a_small_screen(self):
         """Half of 1366 px, less the margins."""
@@ -71,11 +71,20 @@ class ProfileTest(TestCase):
     def test_only_the_days_with_files_can_be_clicked(self):
         self.assertEqual(self.results["bars"], [False, True])
 
-    def test_selector_slides_before_the_page_changes(self):
-        self.assertEqual(self.results["selector"], [["7", True, True], ["7", False, False]])
+    def test_selector_slides_as_the_page_changes(self):
+        self.assertEqual(self.results["selector"], [["7", True], ["7", False]])
 
-    def test_the_link_of_the_header_opens_statistics(self):
-        self.assertEqual(self.results["statistics_link"], [True, "stats"])
+    def test_the_profile_leads_to_statistics(self):
+        self.assertEqual(self.results["statistics_link"], ["stats", "profile"])
+
+    def test_someone_at_full_width_has_the_shape_of_your_profile(self):
+        self.assertEqual(self.results["full_width"], [[True, True, True], [False, False, True]])
+
+    def test_recommended_albums_are_found_in_their_folders(self):
+
+        untrue, wall = "Music\\Dub\\Burial\\Untrue (2007)", "Music\\Pink Floyd\\The Wall\\CD1"
+        self.assertEqual(self.results["recommended_folders"],
+                         [untrue, untrue, untrue, wall, wall, "Music\\B\\Live", None, None])
 
     def test_edit_profile_edges(self):
         """The icons, the texts and fields and the right edge line up in every card, and the bar to save is only there

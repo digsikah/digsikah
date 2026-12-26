@@ -21,7 +21,6 @@ from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_album_artist
-from pynicotine.sdstats import get_change
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_total
 from pynicotine.sdstats import is_audio_file
@@ -353,12 +352,6 @@ class StatisticsTest(TestCase):
 
         self.assertEqual(statistics.select(statistics.transfers, filters, period), [])
         self.assertEqual(len(statistics.select(statistics.transfers, filters, period, skip=("weekday", "hours"))), 1)
-
-    def test_change(self):
-
-        self.assertEqual(get_change(150, 100), 50)
-        self.assertEqual(get_change(50, 100), -50)
-        self.assertIsNone(get_change(5, 0))
 
 
 class YearsAndNewArtistsTest(TestCase):

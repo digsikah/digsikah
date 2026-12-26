@@ -26,6 +26,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdprofile import _section
 from pynicotine.gtkgui.sdprofile import chips
+from pynicotine.gtkgui.sdprofile import no_picture
 from pynicotine.gtkgui.sdprofile import rule_row
 from pynicotine.gtkgui.sdprofile import section_header
 from pynicotine.gtkgui.sdprofile import sections_grid
@@ -104,25 +105,25 @@ def get_artist_counts(username, users_view=None):
 
 
 def find_folder_by_title(folders, title):
-    """A folder they recommend, from its name as their profile says it ("Album" or "Artist - CD1")."""
+    """A folder they recommend, from its name as their profile says it: "Artist - Album", "Album" or
+    "Artist - Album - CD1"."""
 
     wanted = title.strip().lower()
+    # The artist can come from their tags, and not be in the names of the folders
+    without_artist = wanted.partition(" - ")[2].strip()
+    found = []
 
     for folder_path in folders:
-        parts = [part for part in folder_path.split("\\") if part]
+        parts = [part for part in folder_path.lower().split("\\") if part]
+        names = {" - ".join(parts[-num_parts:]) for num_parts in (1, 2, 3)}
 
-        if not parts:
-            continue
-
-        names = {parts[-1].lower()}
-
-        if len(parts) >= 2:
-            names.add(f"{parts[-2]} - {parts[-1]}".lower())
-
-        if wanted in names:
+        if parts and wanted in names:
             return folder_path
 
-    return None
+        if without_artist and without_artist in names:
+            found.append(folder_path)
+
+    return found[0] if len(found) == 1 else None
 
 
 def _skeleton_value(width=56):
@@ -373,6 +374,10 @@ class PersonProfileView:
                 get_picture=lambda: self._get_picture(username))
             pane.show_buttons(self._build_beside_buttons(username))
 
+        if getattr(pane, "is_full", False):
+            self._build_full(pane.side_box, username, description, blocks, city, first_text, person, database)
+            return
+
         # Four groups, 24 px apart: what they wrote, their numbers (what you look at first, so the only large text),
         # what's between you two and the rest of what they say about themselves, which can be long. Their folders come
         # under them
@@ -389,6 +394,133 @@ class PersonProfileView:
                 self._build_wishes(blocks["wishes"]) if blocks.get("wishes") else None,
                 self._build_wish_matches(folders)),
             self._build_artist_chips(username))
+
+    def _build_full(self, side_box, username, description, blocks, city, first_text, person, database):
+        """At full width, the shape of your own profile: in the column on the left (side_box, of the card) who they are,
+        what they wrote and their numbers; here on the right their music and what's between you two, over their
+        folders."""
+
+        clear_box(side_box)
+
+        for block in (
+            self._build_identity(username, city, first_text), Gtk.Separator(),
+            self._build_about(username, description, has_title=True),
+            sections_grid(blocks["sections"]) if blocks.get("sections") else None,
+            self._build_rules(blocks["rules"]) if blocks.get("rules") else None,
+            self._build_wishes(blocks["wishes"]) if blocks.get("wishes") else None,
+            self._build_side_artists(username)
+        ):
+            if block is not None:
+                side_box.append(block)
+
+        facts = self._build_side_facts(username)
+
+        if facts is not None:
+            side_box.append(Gtk.Separator())
+            side_box.append(facts)
+
+        folders = get_browsed_folders(username, self.users_view)
+
+        self._append_group(self._build_side_by_side(
+            self._build_recommended(blocks["recommended"], folders) if blocks.get("recommended") else None,
+            self._build_collection(blocks["collection"]) if blocks.get("collection") else None,
+            self._build_wish_matches(folders)))
+        self._append_group(self._build_between(username, person, database),
+                           self.users_view.build_sent_requests(username))
+
+    def _build_identity(self, username, city, first_text):
+        """Their picture, name, where they are and whether they're online, centred as in your own profile."""
+
+        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        picture = self._get_picture(username)
+        frame = PictureFrame(picture) if picture is not None else no_picture(username, size=PictureFrame.SIZE)[0]
+        frame.set_halign(Gtk.Align.CENTER)
+        box.append(frame)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        name_label = full_text_when_cut(new_label(username, css_classes=("sd-user-card-name",)))
+        name_row.append(name_label)
+        status = self.users_view._get_status(username)  # pylint: disable=protected-access
+        dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(dot, "sd-status-dot")
+        add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
+            status, "sd-status-offline"))
+        name_row.append(dot)
+
+        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), valign=Gtk.Align.CENTER)
+            add_css_class(mark, "sd-users-mark")
+            name_row.append(mark)
+
+        update_banned_mark(banned_mark(name_label), username)
+        texts.append(name_row)
+        status_text, tooltip = self._get_status_line(username, city)
+
+        for text in (status_text, first_text):
+            if text:
+                label = new_label(text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
+                label.set_justify(Gtk.Justification.CENTER)
+                label.set_tooltip_text(tooltip if text is status_text else None)
+                texts.append(label)
+
+        box.append(texts)
+        return box
+
+    def _build_side_artists(self, username):
+        """The artists they share most or, before you open their folders, the ones they say they like."""
+
+        wrap = self._build_artist_chips(username, has_note=False)
+
+        if wrap is None:
+            return None
+
+        section = _section(spacing=8)
+        section.append(section_header(_("Artists they share most") if get_artist_counts(username, self.users_view)
+                                      else _("They like")))
+        section.append(wrap)
+        return section
+
+    def _build_side_facts(self, username):
+        """Their numbers, one per line, as in your own profile."""
+
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
+        add_css_class(grid, "sd-profile-facts")
+        is_offline = self._is_known_offline(username)
+        icon_names = ("sd-folder-symbolic", "sd-arrow-upload-symbolic", "sd-fl-server-symbolic", "sd-history-symbolic")
+        not_measured = _("Not measured yet")
+        num_rows = 0
+
+        for icon_name, (title, (value, detail)) in zip(icon_names, self._beside_number_tiles(username)):
+            if is_offline and value == "—":
+                continue
+
+            icon = Gtk.Image(icon_name=icon_name)
+            add_css_class(icon, "sd-t2")
+            grid.attach(icon, 0, num_rows, 1, 1)
+            title_label = new_label(title, css_classes=("sd-t2",), hexpand=True)
+            full_text_when_cut(title_label)
+            grid.attach(title_label, 1, num_rows, 1, 1)
+
+            if isinstance(value, str):
+                is_measured = detail != not_measured
+                # "1,770 files", but "3 · one free now"
+                separator = " · " if icon_name == "sd-fl-server-symbolic" else " "
+                text = separator.join(part for part in (value, detail) if part) if is_measured else value
+                value = new_label(text, xalign=1, css_classes=("sd-profile-value",), ellipsize=False)
+
+                if not is_measured:
+                    value.set_tooltip_text(
+                        f"{not_measured}. " + _("The server measures it when someone downloads from them."))
+
+            grid.attach(value, 2, num_rows, 1, 1)
+            num_rows += 1
+
+        return grid if num_rows else None
 
     def _build_side_by_side(self, *blocks):
         """The short lists about them in two columns, each under a half of the boxes above; in a narrow card, one."""
@@ -716,7 +848,7 @@ class PersonProfileView:
         section.append(shrinkable(box))
         return section
 
-    def _build_artist_chips(self, username):
+    def _build_artist_chips(self, username, has_note=True):
         """The artists they share most as chips, in colour the ones you have too; nothing until something is known."""
 
         counts = get_artist_counts(username, self.users_view)
@@ -727,9 +859,13 @@ class PersonProfileView:
         if not counts and not likes:
             return None
 
+        from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+
         own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
-        artists = [artist for artist, _count in counts.most_common(MAX_ARTIST_CHIPS)] if counts else likes
-        return self._build_chips(artists, own_artists, from_likes=bool(likes))
+        # The server only knows the likes in lower case
+        artists = [artist for artist, _count in counts.most_common(MAX_ARTIST_CHIPS)] if counts \
+            else [get_like_name(like) for like in likes]
+        return self._build_chips(artists, own_artists, from_likes=bool(likes) and has_note)
 
     def _build_chips(self, artists, own_artists, from_likes):
 
@@ -765,12 +901,15 @@ class PersonProfileView:
 
         return content
 
-    def _build_about(self, username, description):
+    def _build_about(self, username, description, has_title=False):
 
-        card = _section()
+        card = _section(spacing=4 if has_title else 6)
         add_css_class(card, "sd-person-about")
 
         if description:
+            if has_title:
+                card.append(section_header(_("About me")))
+
             card.append(long_text(description, selectable=True))
         else:
             asked_at = self._asked_at.get(username)

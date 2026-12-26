@@ -11,6 +11,8 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -82,6 +84,10 @@ class PersonViews:
         else:
             profile.refresh()
 
+    def refresh_profile(self):
+        """Builds it again now, if it's shown here."""
+        self._refresh_profile_if_here()
+
     def _refresh_profile_if_here(self):
 
         users_view = getattr(self.window, "sd_users", None)
@@ -135,8 +141,13 @@ class ChatPersonPane:
     downloaded from them and everything they share. In a room (head_buttons, the place for them in chat_head), the
     header that says who they are is the card's own.
 
-    At full width (set_full) it's the same card with the chat hidden: its header says who they are, as the one of
-    Discover, with Message to go back to the chat. on_full_changed(is_full) shows and hides the chat."""
+    At full width (set_full) it's the same card with the chat hidden, and their profile has the shape of yours: who
+    they are in a column on the left (side_box), and on the right their music, what's between you two and their folders.
+    on_full_changed(is_full) shows and hides the chat."""
+
+    SIDE_WIDTH = 280
+    STACKED_WIDTH = 700  # with less, who they are goes over the rest
+    FOLDERS_WIDE = 760   # the tree and all the columns of the files side by side
 
     def __init__(self, window, username, chat_head, head_buttons=None, on_full_changed=None):
 
@@ -171,9 +182,25 @@ class ChatPersonPane:
         self.folders = PersonFolders(username, window.sd_users, self.folders_stack,
                                      on_all=self._update_folders, on_leave_all=self._return_folders)
 
-        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        self.content.append(self.profile_holder)
-        self.content.append(self.folders.widget)
+        self.main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        self.main_box.append(self.profile_holder)
+        folders_watcher = WidthWatcher(self.folders.widget, self.FOLDERS_WIDE, self._on_folders_narrow)
+        self.main_box.append(folders_watcher)
+        self._are_folders_narrow = False
+
+        # What the profile fills at full width: who they are (sdpersonprofile)
+        self.side_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        add_css_class(self.side_box, "sd-profile-left")
+        self.side_holder = Gtk.Box(margin_start=16, margin_end=16, margin_top=16, margin_bottom=16, visible=False)
+        self.side_line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, visible=False)
+        self._is_side_stacked = None
+
+        self.columns = Gtk.Box(hexpand=True, vexpand=True)
+        self.columns.append(self.side_holder)
+        self.columns.append(self.side_line)
+        self.columns.append(self.main_box)
+        self._place_side(False)
+        self.content = WidthWatcher(self.columns, self.STACKED_WIDTH, self._place_side)
         # In a low window the card scrolls whole, instead of cutting the profile; the folders keep room for a few rows
         self.folders.widget.set_size_request(-1, FOLDERS_MIN_HEIGHT)
         # What it holds doesn't change the card's width: it goes in a frame that asks for nothing
@@ -207,8 +234,51 @@ class ChatPersonPane:
         open_button.connect("clicked", self.on_open_full)
         header.append(open_button)
 
+    def _place_side(self, is_stacked):
+        """Who they are on the left, or over the rest when the card is narrow."""
+
+        if is_stacked == self._is_side_stacked:
+            return
+
+        self._is_side_stacked = is_stacked
+        column = self.side_box.get_parent()
+
+        if isinstance(column, FixedColumn):
+            column.child = None
+            self.side_box.unparent()
+            self.side_holder.remove(column)
+
+        elif column is not None:
+            column.remove(self.side_box)
+
+        if is_stacked:
+            self.side_box.set_size_request(-1, -1)
+            self.side_box.set_hexpand(True)
+            self.side_holder.append(self.side_box)
+        else:
+            self.side_box.set_size_request(self.SIDE_WIDTH, -1)
+            self.side_box.set_hexpand(False)
+            self.side_holder.append(FixedColumn(self.side_box))
+
+        self._arrange_columns()
+
+    def _arrange_columns(self):
+
+        is_stacked = self.is_full and self._is_side_stacked
+        self.columns.set_orientation(Gtk.Orientation.VERTICAL if is_stacked else Gtk.Orientation.HORIZONTAL)
+        self.side_holder.set_visible(self.is_full)
+        self.side_line.set_visible(self.is_full and not is_stacked)
+
+    def _on_folders_narrow(self, is_narrow):
+
+        self._are_folders_narrow = is_narrow
+
+        if self.is_full and self.folders_holder.get_first_child() is not None:
+            self._take_folders()
+
     def _get_content_min_width(self):
-        return self.content.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        # What it needs beside the chat, also while it's at full width: whether both fit
+        return self.main_box.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
     def show_buttons(self, buttons):
         """Follow, the bell and ···, built again with the profile."""
@@ -218,12 +288,9 @@ class ChatPersonPane:
         place.append(buttons)
 
     def show_head(self, status, line, get_picture):
-        """Who they are, in the header of the chat and, at full width, in the one of the card."""
+        """Who they are, in the header of the chat. At full width the profile says it (side_box)."""
 
         self.chat_head.show_person(self.username, status=status, line=line, picture=get_picture())
-
-        if self.is_full:
-            self.full_head.show_person(self.username, status=status, line=line, picture=get_picture())
 
     # At full width #
 
@@ -248,9 +315,13 @@ class ChatPersonPane:
         # The ones of the header that hides would keep the ··· menu
         clear_box(self.buttons)
         clear_box(self.full_head.buttons)
+        clear_box(self.side_box)
+        self._arrange_columns()
 
         if self.widget.get_mapped():
             self._update()
+            # At once: what it has was built for the other shape
+            self.person_views.refresh_profile()
 
     def on_leave_full(self, *_args):
         self.on_full_changed(False)
@@ -340,7 +411,7 @@ class ChatPersonPane:
         self.person_views.take_profile(self.username)
 
     def _take_folders(self, path=None):
-        self.person_views.take_folders(self.username, path, is_full=self.is_full)
+        self.person_views.take_folders(self.username, path, is_full=self.is_full and not self._are_folders_narrow)
 
     def _return_folders(self):
         self.person_views.return_folders()

@@ -578,8 +578,3 @@ def get_total(transfers):
         total.add(transfer)
 
     return total
-
-
-def get_change(value, value_before):
-    """How much more or less than before, in percent, or None if there was nothing before."""
-    return round(100 * (value / value_before - 1)) if value_before else None

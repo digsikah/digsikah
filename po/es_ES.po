@@ -7486,10 +7486,6 @@ msgid "Denied requests"
 msgstr "Solicitudes denegadas"
 
 #: pynicotine/gtkgui/sdprofile.py:977
-msgid "Latest activity"
-msgstr "Últimos movimientos"
-
-#: pynicotine/gtkgui/sdprofile.py:977
 msgid "Show all your history"
 msgstr "Mostrar todo el historial"
 
@@ -7753,13 +7749,6 @@ msgstr "Artistas que más descargas"
 msgid "Reading the tags of the files…"
 msgstr "Leyendo las etiquetas de los archivos…"
 
-#: pynicotine/gtkgui/sdprofile.py:1735
-#, python-format
-msgid "%(num)s time"
-msgid_plural "%(num)s times"
-msgstr[0] "%(num)s vez"
-msgstr[1] "%(num)s veces"
-
 #: pynicotine/gtkgui/sdprofile.py:1747 pynicotine/gtkgui/sdprofile.py:2000
 #, python-format
 msgid "Search for “%s”"
@@ -7820,10 +7809,6 @@ msgstr "Bajar"
 msgid "Cannot write %(path)s: %(error)s"
 msgstr "No se puede escribir %(path)s: %(error)s"
 
-#: pynicotine/gtkgui/sdprofile.py:1963
-msgid "Genres they download most"
-msgstr "Géneros que más te descargan"
-
 #: pynicotine/gtkgui/sdprofile.py:1983 pynicotine/gtkgui/sdprofile.py:1994
 #: pynicotine/gtkgui/sdprofile.py:2109
 msgid "Others"
@@ -7832,10 +7817,6 @@ msgstr "Otros"
 #: pynicotine/gtkgui/sdprofile.py:2002
 msgid "Find people who like it"
 msgstr "Encontrar usuarios a quienes les gusta"
-
-#: pynicotine/gtkgui/sdprofile.py:2177
-msgid "Uploaded"
-msgstr "Subido"
 
 #: pynicotine/gtkgui/sdprofile.py:2177 pynicotine/gtkgui/wishes.py:50
 msgid "Downloaded"
@@ -19413,10 +19394,6 @@ msgid "On Digsikah since today"
 msgstr "En Digsikah desde hoy"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "All statistics"
-msgstr "Todas las estadísticas"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "All your collection"
 msgstr "Toda la colección"
 
@@ -19431,10 +19408,6 @@ msgstr "Artistas"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All your history"
 msgstr "Todo el historial"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Users who downloaded from you"
-msgstr "Usuarios que te han descargado"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Users who download most from you"
@@ -19455,20 +19428,8 @@ msgid "Reading the tags of your files…"
 msgstr "Leyendo las etiquetas de los archivos…"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "No artist recognised yet"
-msgstr "Todavía no se ha reconocido ningún artista"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr "Los artistas que más tienes"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your music files by format"
 msgstr "Tus archivos de música por formato"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "No activity at all yet"
-msgstr "Todavía no hay ningún movimiento"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Downloads and uploads will show up here as they happen."
@@ -19507,10 +19468,6 @@ msgid "Add some"
 msgstr "Añade alguno"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "None yet."
-msgstr "Todavía no hay ninguno."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Counting your shared files…"
 msgstr "Contando los archivos compartidos…"
 
@@ -19523,12 +19480,6 @@ msgid "You follow %(num)s user"
 msgid_plural "You follow %(num)s users"
 msgstr[0] "Sigues a %(num)s usuario"
 msgstr[1] "Sigues a %(num)s usuarios"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "%(num)s with no known country"
-msgid_plural "%(num)s with no known country"
-msgstr[0] "%(num)s sin país conocido"
-msgstr[1] "%(num)s sin país conocido"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Unknown country"
@@ -19551,12 +19502,6 @@ msgid "%(num)s for other reasons"
 msgid_plural "%(num)s for other reasons"
 msgstr[0] "%(num)s por otros motivos"
 msgstr[1] "%(num)s por otros motivos"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "in %(num)s folder"
-msgid_plural "in %(num)s folders"
-msgstr[0] "en %(num)s carpeta"
-msgstr[1] "en %(num)s carpetas"
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "In color, the ones you have too."
@@ -21089,19 +21034,6 @@ msgstr "Cuando descargues música, aquí verás qué artistas y géneros te tira
 msgid "Artists they download most"
 msgstr "Artistas que más te descargan"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "No song of this period has an artist tag."
-msgstr "Ninguna canción de este periodo lleva etiqueta de artista."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "No song of this period has a genre tag."
-msgstr "Ninguna canción de este periodo lleva etiqueta de género."
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "mostly %s"
-msgstr "sobre todo %s"
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Who sees it"
 msgstr "Quién lo ve"
@@ -21196,36 +21128,6 @@ msgstr "Todo el historial"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Nothing to compare with yet"
 msgstr "Aún sin comparación"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Compared with the 7 days before"
-msgstr "Comparado con los 7 días anteriores"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Compared with the 30 days before"
-msgstr "Comparado con los 30 días anteriores"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Compared with the same months a year before"
-msgstr "Comparado con los mismos meses del año anterior"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "None before"
-msgstr "Antes, ninguno"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "The same as before"
-msgstr "Igual que antes"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s more than before"
-msgstr "%s más que antes"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s less than before"
-msgstr "%s menos que antes"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21339,13 +21241,6 @@ msgstr "No se ha encontrado la carpeta: se ha movido, renombrado o borrado"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "Se sabe la calidad de %(num)s de %(total)s canciones: %(quality)s"
-
-#, python-format
-msgid "+%(num)s this month"
-msgstr "+%(num)s este mes"
-
-msgid "The latest albums you added"
-msgstr "Los últimos álbumes que has añadido"
 
 #: pynicotine/downloads.py
 #, python-format
@@ -21554,6 +21449,42 @@ msgstr "Los otros programas de Soulseek solo muestran texto"
 
 msgid "Only you"
 msgstr "Solo tú"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show statistics"
+msgstr "Mostrar las estadísticas"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "What they want most: %s"
+msgstr "Lo que más quieren: %s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five: others will see them on your profile."
+msgstr "Elige hasta cinco: los demás los verán en tu perfil."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Public summary"
+msgstr "Resumen público"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "The latest ones I added"
+msgstr "Los últimos que he añadido"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "The artists I have most"
+msgstr "Los artistas que más tengo"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "They like"
+msgstr "Le gusta"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(num)s user downloaded from you in the last 30 days"
+msgid_plural "%(num)s users downloaded from you in the last 30 days"
+msgstr[0] "%(num)s usuario te ha descargado archivos en 30 días"
+msgstr[1] "%(num)s usuarios te han descargado archivos en 30 días"
 
 msgid "Only you can see these statistics"
 msgstr "Estas estadísticas solo las ves tú"

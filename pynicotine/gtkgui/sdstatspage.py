@@ -67,10 +67,8 @@ from pynicotine.sddates import get_weekday_name
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
-from pynicotine.sdstats import get_change
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_total
-from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
@@ -355,63 +353,6 @@ class RowList(Gtk.Stack):
 
         if position < len(self.rows):
             self.on_click(self.rows[position].key)
-
-
-class FittingRows(Gtk.Widget):
-    """Rows one under the other: as many as fit, and never fewer than min_rows. What a card gets when the one beside it
-    is taller is filled with more rows, not with a hole, and what isn't enough for one more is shared among them."""
-
-    __gtype_name__ = "SdStatsFittingRows"
-
-    MAX_EXTRA_HEIGHT = 16  # of a row: with few rows in a tall card, they'd be too far apart
-
-    def __init__(self, row_height, min_rows):
-
-        super().__init__(overflow=Gtk.Overflow.HIDDEN, hexpand=True, vexpand=True)
-        self.row_height = row_height
-        self.min_rows = min_rows
-
-    def append(self, row):
-        row.set_parent(self)
-
-    def _get_rows(self):
-
-        row = self.get_first_child()
-
-        while row is not None:
-            yield row
-            row = row.get_next_sibling()
-
-    def do_measure(self, orientation, _for_size):
-
-        rows = list(self._get_rows())
-
-        if orientation == Gtk.Orientation.VERTICAL:
-            height = round(self.row_height * get_ui_scale()) * min(len(rows), self.min_rows)
-            return height, height, -1, -1
-
-        widths = [row.measure(Gtk.Orientation.HORIZONTAL, -1)[:2] for row in rows] or [(0, 0)]
-        return max(width[0] for width in widths), max(width[1] for width in widths), -1, -1
-
-    def do_size_allocate(self, width, height, _baseline):
-
-        rows = list(self._get_rows())
-        row_height = round(self.row_height * get_ui_scale())
-        num_visible = min(len(rows), height // row_height)
-
-        if num_visible:
-            row_height = min(height // num_visible, row_height + round(self.MAX_EXTRA_HEIGHT * get_ui_scale()))
-
-        for index, row in enumerate(rows):
-            top = index * row_height
-            row.measure(Gtk.Orientation.VERTICAL, width)
-            row.set_child_visible(index < num_visible)
-            row.allocate(width, row_height, -1, Gsk.Transform().translate(Graphene.Point().init(0, top)))
-
-    def do_dispose(self):
-
-        for row in list(self._get_rows()):
-            row.unparent()
 
 
 def create_reading_notice(num_bars=4):
@@ -946,25 +887,6 @@ class FactStrip(Gtk.Box):
 
         add_css_class(tile, "sd-stats-fact")
         return tile, line
-
-
-def get_change_texts(period, value, value_before):
-    """How much more or less than before a period, in words, and what "before" is, for the tooltip."""
-
-    tooltip = {
-        "7": _("Compared with the 7 days before"), "30": _("Compared with the 30 days before"),
-        "365": _("Compared with the same months a year before")
-    }[period.period_id]
-    change = get_change(value, value_before)
-
-    if change is None:
-        return _("None before"), tooltip
-
-    if not change:
-        return _("The same as before"), tooltip
-
-    text = _("%s more than before") if change > 0 else _("%s less than before")
-    return text % human_percent(abs(change)), tooltip
 
 
 def get_refused_lines(reasons):

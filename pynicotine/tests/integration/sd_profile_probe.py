@@ -91,12 +91,13 @@ def main():
                 marks.append(marked())
                 own.show("profile")
 
-                # Four tiles in a row need more than half a screen: in two rows of two, the page fits in it
+                # In half a screen, who you are goes over your music. The covers fill the width there is
                 results["columns"] = {}
 
-                for width in (1240, 984, 633):
+                for width in (1000, 960, 633):
                     own.on_profile_width(round(width * get_ui_scale()))
-                    results["columns"][width] = own.dash_grids[0].num_columns
+                    results["columns"][width] = [own.is_profile_stacked,
+                                                 own._get_cover_size()]  # pylint: disable=protected-access
 
                 results["min_widths"] = {}
 
@@ -135,28 +136,62 @@ def main():
                 GLib.MainContext.default().iteration(False)
 
         def choose_period():
-            """The piece of the selector slides, and only then is the page, with the selector, made again."""
+            """The piece of the selector slides as the page changes."""
 
             own = users.own_profile
-            users.show_own_profile("profile")
+            users.show_own_profile("stats")
             own.set_period("30")
             results["selector"] = selector = []
 
             wait(1000)
-            selector_bar = own.dash_period_box
+            selector_bar = own.period_box
             button = selector_bar.get_first_child()
             button.set_active(True)
-            selector.append([own.period, selector_bar.is_sliding(), own.dash_period_box is selector_bar])
+            selector.append([own.period, selector_bar.is_sliding()])
             wait(2000)
-            selector.append([own.period, own.dash_period_box.is_sliding(), own.dash_period_box is selector_bar])
+            selector.append([own.period, selector_bar.is_sliding()])
 
-            # The link beside the selector
-            link = own.dash_period_box.get_next_sibling()
-            link.emit("clicked")
-            results["statistics_link"] = [link.has_css_class("sd-dash-link"), own.page_id]
+            # The line of the profile that leads to Statistics, and back
+            own.show("profile")
+            line = own.profile_box.get_last_child().get_last_child()
+            line.get_last_child().emit("clicked")
+            results["statistics_link"] = [own.page_id]
+            own.go_back()
+            results["statistics_link"].append(own.page_id)
             check_collection(own)
+            own.show("profile")  # with a collection that everyone sees now
             check_reading(own, wait)
+            check_full_width(wait)
+            check_recommended()
             finish()
+
+        def check_full_width(wait):
+            """Someone else's profile at full width has who they are on the left, and beside the chat it hasn't."""
+
+            results["full_width"] = []
+            users.hide_own_profile()
+            self.userbrowse.sd_open_person("someone")
+            wait(500)
+
+            for is_full in (True, False):
+                pane = users.person_profile.get_chat_pane()
+                pane.on_full_changed(is_full)
+                wait(500)
+                results["full_width"].append([
+                    pane.side_holder.get_mapped(), pane.side_box.get_first_child() is not None,
+                    pane.folders.widget.get_mapped()])
+
+        def check_recommended():
+            """The folder of an album they recommend, however the version of Digsikah they use writes it."""
+
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdpersonprofile import find_folder_by_title
+
+            folders = ("Music\\Dub\\Burial\\Untrue (2007)", "Music\\Pink Floyd\\The Wall\\CD1", "Music\\A\\Live",
+                       "Music\\B\\Live")
+            results["recommended_folders"] = [find_folder_by_title(folders, title) for title in (
+                "Untrue (2007)", "Burial - Untrue (2007)", "William Bevan - Untrue (2007)", "The Wall - CD1",
+                "Pink Floyd - The Wall - CD1", "B - Live", "C - Live", "Homework")]
 
         def check_reading(own, wait):
             """The grey bars go away when the tags are read: on a screen so slow that painting takes all the time, and

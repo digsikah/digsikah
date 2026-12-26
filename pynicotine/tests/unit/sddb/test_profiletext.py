@@ -104,7 +104,7 @@ class ProfileTextTest(TestCase):
         options["profile_wishes_visible"] = "everyone"
         rest, blocks = split_profile_text(build_profile_text("stranger"))
         self.assertEqual(blocks["city"], ["Barcelona"])
-        self.assertEqual(blocks["recommended"], ["Zuckerzeit"])
+        self.assertEqual(blocks["recommended"], ["Cluster - Zuckerzeit"])
         self.assertEqual(blocks["wishes"], ["Broadcast BBC sessions"])
         self.assertEqual(blocks["rules"], ["Ask before a whole discography."])
         # More about me, the last "Title: text" lines, comes back as two columns
@@ -203,14 +203,33 @@ class ProfileTextTest(TestCase):
 
         self.assertEqual(len(folders), MAX_RECOMMENDED)
         self.assertNotIn(album_paths[-1], folders)
-        self.assertEqual([title for _path, title in get_recommended()][:2], names[:2])
+        titles = [f"Artista - {name}" for name in names[:2]]
+        self.assertEqual([title for _path, title in get_recommended()][:2], titles)
         self.assertIn("Artista - CD1", [title for _path, title in get_recommended()])
 
         # What others read, with the strange names, is read back the same
         from pynicotine.sdprofiletext import split_profile_text
 
         _rest, blocks = split_profile_text(build_profile_text("stranger"))
-        self.assertEqual(blocks["recommended"][:2], names[:2])
+        self.assertEqual(blocks["recommended"][:2], titles)
+
+    def test_recommended_album_says_its_artist(self):
+        """Only if the name of the folder doesn't, and never a genre or the shared folder as the artist."""
+
+        from pynicotine.sdprofiletext import get_folder_title
+
+        config.sections["transfers"]["shared"] = [("Música", os.path.join(self.temp_path, "Música"))]
+
+        for folders, title in (
+            (("Electronica", "Burial", "Untrue (2007)"), "Burial - Untrue (2007)"),
+            (("Burial", "Burial (2006)"), "Burial (2006)"),
+            (("Dub", "King Tubby - Dub from the Roots"), "King Tubby - Dub from the Roots"),
+            (("Dub", "Best things"), "Best things"),
+            (("Untrue",), "Untrue"),
+            (("Pink Floyd", "The Wall (1979)", "CD2"), "Pink Floyd - The Wall (1979) - CD2"),
+        ):
+            with self.subTest(folders=folders):
+                self.assertEqual(get_folder_title(os.path.join(self.temp_path, "Música", *folders)), title)
 
     def test_strange_profile_texts_round_trip(self):
         """What you write is what others read, with quotes, backslashes, emoji and long texts."""

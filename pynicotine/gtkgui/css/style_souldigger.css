@@ -3241,7 +3241,7 @@ button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font
 button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }
 button.sd-dash-link image { -gtk-icon-size: 12px; }
 /* A number inside a card, that opens where it comes from */
-button.sd-dash-cell, menubutton.sd-dash-cell > button, .sd-main menubutton.sd-dash-cell.popup > button {
+menubutton.sd-dash-cell > button, .sd-main menubutton.sd-dash-cell.popup > button {
     padding: 0;
     min-height: 0;
     border-radius: 0;
@@ -3250,29 +3250,21 @@ button.sd-dash-cell, menubutton.sd-dash-cell > button, .sd-main menubutton.sd-da
     box-shadow: none;
     font-weight: normal;
 }
-button.sd-dash-cell:hover, .sd-dash-cell-over:hover > button.sd-dash-cell, menubutton.sd-dash-cell > button:hover,
+menubutton.sd-dash-cell > button:hover,
 .sd-main menubutton.sd-dash-cell.popup > button:hover { background-color: var(--sd-hover); }
-button.sd-dash-cell:active, .sd-dash-cell-over:active > button.sd-dash-cell, menubutton.sd-dash-cell > button:active,
+menubutton.sd-dash-cell > button:active,
 menubutton.sd-dash-cell > button:checked, .sd-main menubutton.sd-dash-cell.popup > button:active,
 .sd-main menubutton.sd-dash-cell.popup > button:checked { background-color: var(--sd-press); }
-button.sd-dash-cell:focus-visible, menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
+menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* The lines go between the numbers: the card already has its border */
 grid > .sd-dash-cell-after:not(.sd-card) { border-left: 1px solid var(--sd-l1); }
 grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
-button.sd-dash-flag-button { min-width: 0; min-height: 0; padding: 0 2px; margin: -2px 0; border-radius: 4px; }
-button.sd-dash-flag-button:hover { background-color: var(--sd-hover); }
-.sd-dash-top { padding-bottom: 4px; }
-.sd-dash-top > label.sd-box-title { min-height: 40px; margin: 4px 16px 0; }
-/* Under the numbers, in the same card */
-.sd-dash-part { border-top: 1px solid var(--sd-l1); }
-button.sd-stats-row-button { padding: 0 8px; margin: 0 8px; min-height: 40px; border-radius: 4px; font-weight: normal; background: none; }
-button.sd-stats-row-button:hover { background-color: var(--sd-hover); }
-button.sd-stats-row-button:active { background-color: var(--sd-press); }
-.sd-dash-recent { padding: 4px 0; }
-box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
-/* The way to Statistics, under the numbers: like a card of Settings that opens a page */
-/* Your collection: its latest albums, and a line with the formats */
-box.sd-dash-latest { padding: 12px 16px; border-top: 1px solid var(--sd-l1); }
+/* A card of one line, as those of Settings */
+box.sd-dash-line { min-height: 68px; padding: 0 16px; }
+image.sd-dash-line-icon { min-width: 32px; min-height: 32px; border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t1); }
+/* Your collection: its latest albums, the artists, and a line with the formats */
+box.sd-dash-latest { padding: 12px 16px; }
+box.sd-dash-latest + box.sd-dash-latest { border-top: 1px solid var(--sd-l1); }
 button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }
 /* Only the cover answers, as in the covers of Statistics */
 button.sd-dash-album:hover, button.sd-dash-album:active { background: none; }
@@ -3281,7 +3273,6 @@ button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
 .sd-dash-formats { min-height: 40px; padding: 0 16px; }
 .sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
 .sd-dash-opens { color: var(--sd-t2); -gtk-icon-size: 12px; }
-image.sd-dash-flag { -gtk-icon-size: 16px; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 24px 16px; }
 button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* Accent text on the tint was 4.2:1; like a chosen segment */
@@ -3718,14 +3709,11 @@ gridview.sd-stats-list > child:not(.activatable):hover { background: none; }
 box.sd-stats-row { min-height: 40px; padding: 0 8px; border-radius: 4px; }
 box.sd-stats-row.sd-stats-row-tall { min-height: 48px; }
 box.sd-stats-row > box > box > label:first-child { color: var(--sd-t00); }
-button.sd-stats-row-button box.sd-stats-row { padding: 0; }
 /* Instead of a line, the last row fades: there is more below (FadingScroll) */
 scrolledwindow.sd-stats-scroll > undershoot.bottom, scrolledwindow.sd-stats-scroll > undershoot.top { background: none; border: none; box-shadow: none; }
 
 /* What the page is filtered by, and what isn't */
 /* A number of the profile */
-.sd-stats-figure { padding: 8px 16px; }
-.sd-stats-figure label { font-feature-settings: "tnum"; }
 .sd-stats-row, .sd-stats-album, .sd-stats-part, .sd-chart-column, .sd-hour-cell { transition: opacity 167ms ease-out; }
 .sd-stats-row.sd-dim, .sd-stats-album.sd-dim, .sd-stats-part.sd-dim, .sd-stats-formats .sd-dim, .sd-chart-column.sd-dim, .sd-hour-cell.sd-dim { opacity: .4; }
 .sd-stats-row.sd-on, .sd-stats-part.sd-on { background-color: var(--sd-tint); }

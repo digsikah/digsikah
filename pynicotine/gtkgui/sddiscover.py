@@ -314,12 +314,22 @@ class PersonHead:
             child = child.get_next_sibling()
 
     def set_is_full(self):
-        """The header of the card at full width: its last button, and the name, go back to the chat."""
+        """The header of the card at full width. It only says what it is, since who they are is under it, as large as
+        in your own profile; its last button goes back to the chat."""
+
+        from pynicotine.gtkgui.sdcommon import new_label  # pylint: disable=import-outside-toplevel
+
+        child = self.widget.get_first_child()
+
+        while child is not None:
+            child.set_visible(child in {self.buttons, self.open_button})
+            child = child.get_next_sibling()
+
+        self.widget.prepend(new_label(_("Profile"), css_classes=("sd-box-title",), hexpand=True))
 
         self.open_button.set_icon_name("sd-full-screen-minimize-symbolic")
         self.open_button.set_tooltip_text(_("Back to the chat"))
         self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the chat")])
-        self.name_label.get_parent().set_tooltip_text(_("Back to the chat"))
 
     def _on_info_tooltip(self, label, _pos_x, _pos_y, _keyboard_mode, tooltip):
         """The whole line if it's cut, and what there is to say about it."""

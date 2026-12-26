@@ -7,7 +7,6 @@ them. Without GTK, so it can be tested on its own; the reading is in gtkgui/sdpr
 import os
 import re
 import sys
-import time
 
 from collections import Counter
 from typing import NamedTuple
@@ -133,10 +132,3 @@ def summarize_collection(file_paths, get_file_info=get_size_and_date):
 
     return {"files": len(file_paths), "bytes": num_bytes, "folders": len(folders), "albums": albums,
             "formats": formats.most_common()}
-
-
-def count_added_this_month(albums, now=None):
-
-    today = time.localtime(now if now is not None else time.time())
-    month_start = time.mktime((today.tm_year, today.tm_mon, 1, 0, 0, 0, 0, 0, -1))
-    return sum(1 for album in albums if album.added_at >= month_start)

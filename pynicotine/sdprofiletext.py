@@ -197,18 +197,52 @@ def add_recommended(selected, folders=None):
     return "added"
 
 
+_folder_artists = {"key": None, "found": {}}
+
+
+def _get_folder_artist(folder_path):
+    """The artist of a folder of yours: what its tags say, if they've been read, or the names of the folders beside
+    the others you share. None if it isn't known."""
+
+    from pynicotine.sdpubliccollection import FOLDER_ARTISTS  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdtastes import guess_folder_artists  # pylint: disable=import-outside-toplevel
+
+    artist = FOLDER_ARTISTS.get(folder_path)
+
+    if artist is not None:
+        return artist or None  # "" is a compilation
+
+    file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
+    roots = get_shared_folder_roots()
+    key = (id(file_paths), len(file_paths or ()), tuple(roots))
+
+    if _folder_artists["key"] != key:
+        _folder_artists.update(key=key, found={})
+
+    if folder_path not in _folder_artists["found"]:
+        # Those above and beside it tell an artist's folder from one with everything of a genre
+        nearby = os.path.dirname(os.path.dirname(folder_path)).rstrip(os.sep) + os.sep
+        folders = {os.path.dirname(path) for path in file_paths or () if path.startswith(nearby)}
+        _folder_artists["found"][folder_path] = guess_folder_artists(folders | {folder_path}, roots)[folder_path]
+
+    return _folder_artists["found"][folder_path]
+
+
 def get_folder_title(folder_path):
-    """What others read for a recommended folder: its name, or "Artist - CD1" for a disc folder."""
+    """What others read for a recommended folder: "Artist - Album" from "Artist/Album", or only its name when the
+    artist is already in it or isn't known. A disc folder also says which album it's of: "Artist - Album - CD1"."""
+
+    from pynicotine.sdtitles import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
 
     folder_path = os.path.normpath(folder_path)
-    name = os.path.basename(folder_path)
+    title = os.path.basename(folder_path)
     parent = os.path.basename(os.path.dirname(folder_path))
-    first_word = name.lower().replace(" ", "")
 
-    if parent and (first_word.startswith(("cd", "disc", "disk")) and first_word[-1:].isdigit()):
-        return f"{parent} - {name}"
+    if parent and DISC_FOLDER_PATTERN.match(title):
+        title = f"{parent} - {title}"
 
-    return name
+    artist = _get_folder_artist(folder_path)
+    return f"{artist} - {title}" if artist and artist.casefold() not in title.casefold() else title
 
 
 def get_recommended(requesting_username=None):
