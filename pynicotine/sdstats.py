@@ -437,13 +437,25 @@ class Statistics:
 
         return transfers
 
-    def sort_albums(self, counts, by_people):
-        """Albums most downloaded first: by how many people took something from them, or by how many of their files you
-        have. A compilation is one album, not one per artist."""
+    def sort_albums(self, counts):
+        """Of your uploads: the ones most people took something from, first. A compilation is one album, not one per
+        artist."""
 
         return sorted((count for count in counts if count.key is not None), key=lambda count: (
-            -len(count.usernames) if by_people else -count.num_files, -count.num_bytes,
-            self.albums[count.key].title))
+            -len(count.usernames), -count.num_bytes, self.albums[count.key].title))
+
+    def sort_latest_albums(self, counts, all_transfers):
+        """Of your downloads: the last one first, without those you only wanted some songs of, that are among the loose
+        songs. all_transfers: without filters."""
+
+        loose = set(self.select_loose_songs(all_transfers, all_transfers))
+        places = {}
+
+        for place, transfer in enumerate(all_transfers):
+            if transfer.album is not None and transfer not in loose:
+                places.setdefault(transfer.album, place)
+
+        return sorted((count for count in counts if count.key in places), key=lambda count: places[count.key])
 
     @staticmethod
     def get_biggest_visit(transfers):

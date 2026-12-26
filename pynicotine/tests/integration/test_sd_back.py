@@ -134,6 +134,22 @@ EXPECTED = {
     "full-width-another-section": [
         ["main", "search", "searches", 0], ["main", "private", "other", "full", 1], ["main", "uploads", 2],
         ["main", "private", "other", "full", 1], False, ["main", "private", "other", "full", 1]],
+    "back-text": [
+        ["main", "downloads", 0],
+        ["own-profile", "stats", "", 1],
+        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
+        ["own-profile", "history", "", 1],
+        "Back to Statistics (Esc)", ["own-profile", "history", "", 1],
+        ["own-profile", "stats", "", 1],
+        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
+        ["main", "private", "someone", "beside", 2],
+        "Back to Statistics (Alt+Left)", ["main", "private", "someone", "beside", 2],
+        ["own-profile", "stats", "", 1],
+        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
+        ["own-profile", "profile", "", 1],
+        "Back to Transfers (Esc)", ["own-profile", "profile", "", 1],
+        ["main", "downloads", 0],
+        None, ["main", "downloads", 0]],
     "your-profile-folder-history": [
         ["main", "downloads", 0], ["own-profile", "profile", "", 1],
         ["main", "myshares", ["files", ["person", "someone"]], 2], [],

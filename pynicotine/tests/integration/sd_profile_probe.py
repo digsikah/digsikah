@@ -379,6 +379,36 @@ def main():
             results["activity"] = [len(page.activity.grid.tiles)]
             page.clear_filters()
             results["activity"].append(len(page.activity.grid.tiles))
+
+            # Each filter is a chip beside the period, and from two on there's a button for them all
+            chips = results["chips"] = []
+
+            for kind, value in (("artist", "Portishead"), ("format", ("MP3", None))):
+                page.toggle(kind, value)
+                chips.append([len(list(own.filter_box)), own.filter_box.get_visible()])
+
+            own.show("history")
+            chips.append(own.filter_box.get_visible())
+            own.show("stats")
+            page.toggle("artist", "Portishead")
+            page.toggle("format", ("MP3", None))
+            own.filter_box.get_last_child().emit("clicked")
+            chips.append([page.filters, own.filter_box.get_visible()])
+
+            # Uploads and downloads are two boards, and each one keeps its own cards
+            boards = results["boards"] = []
+
+            for direction in ("down", "up", "down"):
+                own.direction = direction
+                page.refresh()
+                boards.append([list(page.board.groups)[0], sorted(page.board.hidden)])
+
+                if len(boards) == 1:
+                    page.board.set_card_shown("formats", False)
+
+            page.board.reset()
+            own.direction = "up"
+            page.refresh()
             return seen
 
         def finish():

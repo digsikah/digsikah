@@ -151,8 +151,21 @@ class BoardCard(Gtk.Box):
                                           tooltip_text=_("Card options"))
         self.menu_button.add_css_class("sd-icon-button")
         self.menu_button.add_css_class("sd-board-menu")
-        self.menu_button.set_cursor(Gdk.Cursor.new_from_name("default"))
         self.header.append(self.menu_button)
+        self.controls = []
+        self._add_control(self.menu_button)
+
+    def _add_control(self, widget):
+        """What is pressed in the header doesn't move the card: without the hand, and no drag starts there."""
+
+        widget.set_cursor(Gdk.Cursor.new_from_name("default"))
+        self.controls.append(widget)
+
+    def add_controls(self, widget):
+        """Buttons of the card's own, before its "…"."""
+
+        self.extras.append(widget)
+        self._add_control(widget)
 
     def set_can_move(self, can_move):
         """The hand says the card can be moved."""
@@ -249,6 +262,7 @@ class Board(Gtk.Widget):
             self.groups[group_id] = title = GroupTitle()
             title.set_parent(self)
 
+        self._all_groups = dict(self.groups)  # with those of the other subjects
         self._slot = Gtk.Box(visible=False, can_target=False)  # where the dragged card will fall
         self._slot.add_css_class("sd-board-slot")
         self._slot.set_parent(self)
@@ -295,6 +309,28 @@ class Board(Gtk.Widget):
         self.order = self._sort_by_group(known)
         self._update_children()
         self.queue_resize()
+
+    def set_layout(self, group_ids, shapes, order, hidden):
+        """The same cards for another subject, at once: in other groups, {card id: CardShape} in their order."""
+
+        self.cancel_drag()
+
+        for title in self.groups.values():
+            title.set_visible(False)
+
+        self.groups = {group_id: self._all_groups.setdefault(group_id, GroupTitle()) for group_id in group_ids}
+
+        for title in self.groups.values():
+            if title.get_parent() is None:
+                title.set_parent(self)
+
+        for card_id, shape in shapes.items():
+            self.cards[card_id].shape = shape
+
+        self.default_order = tuple(shapes)
+        self._places = {}
+        self._from_places = {}
+        self.set_state(order, hidden)
 
     def _sort_by_group(self, card_ids):
 
@@ -595,13 +631,13 @@ class Board(Gtk.Widget):
 
         return None
 
-    def _is_on_button(self, pos_x, pos_y):
-        """A press on a button of the header is a click, also when the pointer moves a little before it's released."""
+    def _is_on_control(self, card, pos_x, pos_y):
+        """A press on a button of the header is a click, also when the pointer moves a little before it's released, or
+        when the button is greyed out."""
 
-        widget = self.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
-        return widget is not None and (
-            isinstance(widget, (Gtk.Button, Gtk.DropDown))
-            or widget.get_ancestor(Gtk.Button) is not None or widget.get_ancestor(Gtk.DropDown) is not None)
+        widget = self.pick(pos_x, pos_y, Gtk.PickFlags.INSENSITIVE)
+        return widget is not None and any(
+            widget == control or widget.is_ancestor(control) for control in card.controls)
 
     def _on_drag_begin(self, gesture, pos_x, pos_y):
 
@@ -611,7 +647,8 @@ class Board(Gtk.Widget):
         if card_id is not None and self.cards[card_id].can_move:
             _left, top = self._places.get(card_id, (0, 0))
 
-            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_button(pos_x, pos_y):
+            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_control(
+                    self.cards[card_id], pos_x, pos_y):
                 self._pressed_id = card_id
                 return
 
@@ -726,11 +763,11 @@ class Board(Gtk.Widget):
 
     def do_dispose(self):
 
-        for child in (*self.cards.values(), *self.groups.values()):
+        for child in (*self.cards.values(), *self._all_groups.values()):
             child.unparent()
 
         self.cards = {}
-        self.groups = {}
+        self.groups = self._all_groups = {}
 
         if self._slot is not None:
             self._slot.unparent()

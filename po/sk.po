@@ -6726,10 +6726,6 @@ msgstr ""
 msgid "Most downloaded artists"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1295
-msgid "Artists you download most"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1298
 msgid "Reading the tags of the files…"
 msgstr ""

@@ -80,6 +80,9 @@ def main():
         def back():
             chrome.go_back()
 
+        def say_back():
+            results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
+
         def find_field(widget):
 
             if isinstance(widget, Gtk.Text) and widget.get_editable() and widget.is_sensitive():
@@ -340,6 +343,16 @@ def main():
                 (back, None),
                 (lambda: results["full-width-another-section"].append(
                     window.privatechat.pages["other"].sd_conversation_half.get_visible()), None)]),
+            # The back button says where it leads, also when that is another page of your profile
+            ("back-text", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_own_profile("stats"), None), (say_back, None),
+                (own.show_denied, None), (say_back, None),
+                (back, None), (say_back, None),
+                (lambda: users.show_user("someone"), None), (say_back, None),
+                (back, None), (say_back, None),
+                (back, None), (say_back, None),
+                (back, None), (say_back, None)]),
             ("your-profile-folder-history", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: (window.myshares.back_history.append("/somewhere"), users.show_own_profile()), None),
@@ -428,7 +441,25 @@ def main():
                 results[name].append(["error", repr(error)])
                 return True
 
-            GLib.timeout_add(150, record, name)
+            GLib.timeout_add(150, settle, name)
+            return False
+
+        def settle(name):
+            """With the computer busy, what the jump left for later may not have run yet: a source of the lowest
+            priority waits for all of it. At most 3 s, as something may always be moving."""
+
+            sources = []
+
+            def finish():
+                for source_id in sources:
+                    if GLib.MainContext.default().find_source_by_id(source_id) is not None:
+                        GLib.source_remove(source_id)
+
+                record(name)
+                return False
+
+            sources.append(GLib.idle_add(finish, priority=GLib.PRIORITY_LOW))
+            sources.append(GLib.timeout_add(3000, finish))
             return False
 
         def record(name):

@@ -2309,6 +2309,7 @@ class SouldiggerSettings:
             chrome.register_overlay_place("settings", _("Settings"), self._get_place_state, self._show_place_state)
             self.found_query = None
             chrome.settings_back_handlers["settings"] = self.go_back_to_results
+            chrome.settings_back_texts["settings"] = lambda: _("Back") if self.found_query else None
             chrome.show_settings(self.widget)
 
         self.on_show()

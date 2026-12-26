@@ -56,3 +56,22 @@ class FunFactsTest(TestCase):
         for width in (100, 400, 1288):
             with self.subTest(width=width):
                 self.assertGreater(strip.get_card_height(width), 0)
+
+    def test_no_hand_over_the_buttons_of_a_header(self):
+        """The hand says the card can be dragged: not over its "…", nor over what the card adds, greyed out or not."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdboard import BoardCard  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdboard import CardShape  # pylint: disable=import-outside-toplevel
+
+        card = BoardCard("albums", CardShape("music"), Gtk.Box())
+        arrows = Gtk.Box()
+        arrows.append(Gtk.Button(sensitive=False))
+        card.add_controls(arrows)
+        card.set_can_move(True)
+
+        self.assertIsNotNone(card.header.get_cursor())
+        self.assertEqual(card.controls, [card.menu_button, arrows])
+
+        for control in card.controls:
+            self.assertEqual(control.get_cursor().get_name(), "default")

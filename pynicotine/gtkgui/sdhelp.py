@@ -585,6 +585,7 @@ class HelpDialog:
             chrome.register_overlay_place("help", _("Help"), self._get_place_state, self._show_place_state)
             self.found_query = None
             chrome.settings_back_handlers["help"] = self.go_back_to_results
+            chrome.settings_back_texts["help"] = lambda: _("Back") if self.found_query else None
             chrome.show_settings(self.widget, name="help")
 
         self.on_show()

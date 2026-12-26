@@ -339,8 +339,9 @@ class UsersView:
             return False
 
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
+        chrome.settings_back_texts["own-profile"] = self.own_profile.get_back_text
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
-        chrome.register_overlay_place("own-profile", _("Your profile"), self.own_profile.get_place_state,
+        chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,
                                       self._show_own_place_state)
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         return True

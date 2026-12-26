@@ -7382,10 +7382,6 @@ msgstr "Fehlgeschlagen"
 msgid "Other"
 msgstr "Weitere"
 
-#: pynicotine/gtkgui/sdprofile.py:577
-msgid "Choose the cards to show"
-msgstr "Wähle die Karten, die angezeigt werden"
-
 #: pynicotine/gtkgui/sdprofile.py:580
 msgid "Customize"
 msgstr "Anpassen"
@@ -7755,16 +7751,6 @@ msgstr "Datei"
 msgid "Result"
 msgstr "Ergebnis"
 
-#: pynicotine/gtkgui/sdprofile.py:1660
-msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-"Alle Karten sind ausgeblendet. Wähle unter „Anpassen“, welche du sehen "
-"willst."
-
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Artists you download most"
-msgstr "Künstler, die du am meisten herunterlädst"
-
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr "Tags der Dateien werden gelesen…"
@@ -7795,10 +7781,6 @@ msgstr "Formate"
 #: pynicotine/gtkgui/sdprofile.py:1774
 msgid "Where they download from"
 msgstr "Von wo bei dir heruntergeladen wird"
-
-#: pynicotine/gtkgui/sdprofile.py:1774
-msgid "Where you download from"
-msgstr "Von wo du herunterlädst"
 
 #: pynicotine/gtkgui/sdprofile.py:1778
 msgid ""
@@ -21996,22 +21978,9 @@ msgid "Click to see only this"
 msgstr "Klicke, um nur das zu sehen"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "Only:"
-msgstr "Nur:"
-
-#: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "Remove %s"
 msgstr "%s entfernen"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Search for the artist"
-msgstr "Künstler suchen"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "“%s” is hidden. You can bring it back in Customize."
-msgstr "„%s“ ist ausgeblendet. Unter Anpassen holst du es zurück."
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Cards to show"
@@ -22028,10 +21997,6 @@ msgstr "Highlights"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Albums they download most"
 msgstr "Alben, die am meisten bei dir heruntergeladen werden"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Albums you download most"
-msgstr "Alben, die du am meisten herunterlädst"
 
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
@@ -22205,9 +22170,6 @@ msgstr[1] "%(num)s Ordner laufen oder vor weniger als einer Stunde fertig geword
 msgid "Songs they download most"
 msgstr "Songs, die am meisten bei dir heruntergeladen werden"
 
-msgid "Songs on their own"
-msgstr "Einzelne Songs"
-
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Niemand hat einen einzelnen Song geladen: nur ganze Alben."
 
@@ -22320,6 +22282,43 @@ msgstr "Die anderen Soulseek-Programme zeigen nur Text"
 
 msgid "Only you"
 msgstr "Nur du"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
+msgstr "Alle Karten sind ausgeblendet. Wähle unter „···“ › Anpassen, welche du sehen willst."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in “…” › Customize."
+msgstr "„%s“ ist ausgeblendet. Unter „···“ › Anpassen holst du es zurück."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded any whole album: only songs on their own."
+msgstr "Du hast kein ganzes Album heruntergeladen: nur Einzeltitel."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest albums"
+msgstr "Neueste Alben"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs on their own"
+msgstr "Neueste Einzeltitel"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest songs"
+msgstr "Neueste Titel"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Discoveries"
+msgstr "Entdeckungen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your tastes"
+msgstr "Dein Geschmack"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Where you get it from"
+msgstr "Woher du es hast"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"
