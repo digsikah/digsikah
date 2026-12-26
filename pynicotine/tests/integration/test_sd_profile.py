@@ -90,8 +90,8 @@ class ProfileTest(TestCase):
     def test_the_profile_leads_to_statistics(self):
         self.assertEqual(self.results["statistics_link"], ["stats", "profile"])
 
-    def test_someone_at_full_width_has_the_shape_of_your_profile(self):
-        self.assertEqual(self.results["full_width"], [[True, True, True], [False, False, True]])
+    def test_someone_has_the_same_card_beside_the_chat_and_at_full_width(self):
+        self.assertEqual(self.results["full_width"], [[True, True, True], [True, True, False]])
 
     def test_recommended_albums_are_found_in_their_folders(self):
 

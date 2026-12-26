@@ -2815,31 +2815,16 @@ class RoomResources:
 
 
 class RoomMemberView:
-    """Someone in the room, in the column on the right: ← and the header of a conversation (who they are and what you
-    can do with them), then the same profile and folders as beside a private chat. You can look at what they share and
-    download it while you follow the room."""
+    """Someone in the room, in the column on the right: the same card as beside a private chat, with ← to go back to the
+    room's users. You can look at what they share and download it while you follow the room."""
 
     def __init__(self, room_page):
-
-        from pynicotine.gtkgui.sddiscover import PersonHead  # pylint: disable=import-outside-toplevel
 
         self.room_page = room_page
         self.window = room_page.window
         self.username = None
         self.pane = None
-
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, visible=False)
-        self.head = PersonHead(self.on_open_full)
-        self.head.widget.set_visible(True)
-        add_css_class(self.head.widget, "sd-room-member-bar")
-
-        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
-                                 tooltip_text=_("Back to the room's users"))
-        add_css_class(back_button, "sd-back-arrow")  # the arrow narrows while pressed
-        add_css_class(back_button, "flat")
-        back_button.connect("clicked", self.on_back)
-        self.head.widget.prepend(back_button)
-        self.widget.append(self.head.widget)
 
     def show(self, username, mode="profile", path=None):
 
@@ -2850,17 +2835,13 @@ class RoomMemberView:
                 self.widget.remove(self.pane.widget)
 
             self.username = username
-            self.head.name_label.set_text(username)
-            self.pane = ChatPersonPane(self.window, username, self.head, head_buttons=self.head.buttons)
+            self.pane = ChatPersonPane(self.window, username, on_back=self.on_back)
             self.widget.append(self.pane.widget)
 
         self.room_page.sd_show_room_view("member")
 
         if mode == "folders":
             self.pane.show_mode(mode, path)
-
-    def on_open_full(self, *_args):
-        self.pane.on_open_full()
 
     def on_back(self, *_args):
         self.room_page.sd_show_room_view(None)

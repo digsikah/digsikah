@@ -22260,3 +22260,32 @@ msgstr "Mostra nei download"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Chiudi ciò che è aperto in primo piano: un menu, le Impostazioni, questa guida…"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Chi è"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Altre informazioni"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "La tua nota"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Aggiungine una"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Cerca nelle sue cartelle"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Vedrai la sua musica quando si connette"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Niente corrisponde a «%s»"

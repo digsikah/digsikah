@@ -116,7 +116,7 @@ def main():
 
         def go_offline():
             """The server says they're offline, with 0 files, while you're in the note without having typed"""
-            window.sd_users.person_profile._note_entry.grab_focus()
+            window.sd_users.person_profile.on_edit_note()
             events.emit("user-stats", slskmessages.GetUserStats(
                 username="someone", stats=slskmessages.UserStats(username="someone")))
             events.emit("user-status", slskmessages.GetUserStatus(username="someone", status=0))

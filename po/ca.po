@@ -21465,3 +21465,32 @@ msgstr "Mostra-ho a Baixades"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Qui és"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Més coses"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "La teva nota"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Afegeix-ne una"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Cerca a les seves carpetes"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Veuràs la seva música quan es connecti"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Res no coincideix amb «%s»"

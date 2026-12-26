@@ -19829,3 +19829,32 @@ msgstr "Erakutsi deskargetan"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Nor den"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Gauza gehiago"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "Zure oharra"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Gehitu bat"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Bilatu bere karpetetan"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Bere musika konektatzen denean ikusiko duzu"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Ezer ez dator bat «%s» bilaketarekin"
