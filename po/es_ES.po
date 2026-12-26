@@ -72,7 +72,7 @@ msgstr "Buscar archivos"
 #: pynicotine/gtkgui/mainwindow.py:850 pynicotine/gtkgui/mainwindow.py:1280
 #: pynicotine/gtkgui/sdchrome.py:43 pynicotine/gtkgui/sdpalette.py:97
 #: pynicotine/gtkgui/sdpalette.py:103 pynicotine/gtkgui/sdpalette.py:105
-#: pynicotine/gtkgui/sdprofile.py:593 pynicotine/gtkgui/sdquickaccess.py:83
+#: pynicotine/gtkgui/sdprofile.py:593
 #: pynicotine/gtkgui/sdsettings.py:1032 pynicotine/gtkgui/sdusers.py:785
 #: pynicotine/gtkgui/sdwizard.py:319 pynicotine/gtkgui/sdwizard.py:468
 #: pynicotine/gtkgui/ui/mainwindow.ui:430
@@ -2302,7 +2302,6 @@ msgstr "Derecha"
 #: pynicotine/gtkgui/sdchatperson.py:56 pynicotine/gtkgui/sdchrome.py:863
 #: pynicotine/gtkgui/sdchrome.py:916 pynicotine/gtkgui/sdpalette.py:91
 #: pynicotine/gtkgui/sdpersonprofile.py:270 pynicotine/gtkgui/sdprofile.py:800
-#: pynicotine/gtkgui/sdquickaccess.py:88 pynicotine/gtkgui/sdquickaccess.py:187
 #: pynicotine/gtkgui/sdsettings.py:814
 #: pynicotine/gtkgui/widgets/iconnotebook.py:638
 #: pynicotine/gtkgui/widgets/theme.py:636
@@ -2571,7 +2570,7 @@ msgstr "Compartidos"
 #: pynicotine/gtkgui/mainwindow.py:851 pynicotine/gtkgui/mainwindow.py:1281
 #: pynicotine/gtkgui/sdchrome.py:43 pynicotine/gtkgui/sdpalette.py:103
 #: pynicotine/gtkgui/sdpalette.py:105 pynicotine/gtkgui/sdprofile.py:593
-#: pynicotine/gtkgui/sdquickaccess.py:84 pynicotine/gtkgui/sdsettings.py:1033
+#: pynicotine/gtkgui/sdsettings.py:1033
 #: pynicotine/gtkgui/ui/mainwindow.ui:655
 #: pynicotine/gtkgui/ui/settings/uploads.ui:52
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:658
@@ -2719,7 +2718,6 @@ msgstr "General"
 #: pynicotine/gtkgui/dialogs/shortcuts.py:35
 #: pynicotine/gtkgui/mainwindow.py:1468 pynicotine/gtkgui/sdchrome.py:162
 #: pynicotine/gtkgui/sdchrome.py:890 pynicotine/gtkgui/sdpalette.py:87
-#: pynicotine/gtkgui/sdquickaccess.py:185
 #: pynicotine/gtkgui/widgets/trayicon.py:77
 msgid "Connect"
 msgstr "Conectar"
@@ -4605,7 +4603,7 @@ msgid "Close"
 msgstr "Cerrar"
 
 #: pynicotine/gtkgui/sdchrome.py:674 pynicotine/gtkgui/sdhelp.py:355
-#: pynicotine/gtkgui/sdpalette.py:112 pynicotine/gtkgui/sdquickaccess.py:94
+#: pynicotine/gtkgui/sdpalette.py:112
 #: pynicotine/gtkgui/sdtour.py:42 pynicotine/gtkgui/widgets/trayicon.py:82
 #: pynicotine/gtkgui/ui/settings/plugin.ui:136
 msgid "Settings"
@@ -7019,11 +7017,11 @@ msgstr "Paleta de comandos"
 msgid "Go to %s"
 msgstr "Ir a %s"
 
-#: pynicotine/gtkgui/sdpalette.py:91 pynicotine/gtkgui/sdquickaccess.py:187
+#: pynicotine/gtkgui/sdpalette.py:91
 msgid "Back online"
 msgstr "Volver a estar conectado"
 
-#: pynicotine/gtkgui/sdpalette.py:97 pynicotine/gtkgui/sdquickaccess.py:90
+#: pynicotine/gtkgui/sdpalette.py:97
 msgid "Pause downloads"
 msgstr "Pausar las descargas"
 
@@ -7845,19 +7843,14 @@ msgstr "Subido"
 msgid "Downloaded"
 msgstr "Descargado"
 
-#: pynicotine/gtkgui/sdquickaccess.py:65
-msgid "Quick access"
-msgstr "Acceso rápido"
-
-#: pynicotine/gtkgui/sdquickaccess.py:82 pynicotine/gtkgui/sdsettings.py:1038
+#: pynicotine/gtkgui/sdsettings.py:1038
 msgid "Connection"
 msgstr "Conexión"
 
-#: pynicotine/gtkgui/sdquickaccess.py:92 pynicotine/gtkgui/sdsettings.py:671
+#: pynicotine/gtkgui/sdsettings.py:671
 msgid "Download folder"
 msgstr "Carpeta de descargas"
 
-#: pynicotine/gtkgui/sdquickaccess.py:100
 #: pynicotine/gtkgui/widgets/trayicon.py:90
 msgid "Show Digsikah"
 msgstr "Mostrar Digsikah"
@@ -9661,15 +9654,6 @@ msgstr "Conectado como %s · ausente"
 #, python-format
 msgid "Connected as %s"
 msgstr "Conectado como %s"
-
-#: pynicotine/gtkgui/sdstatus.py:50
-msgid "Nothing on its way"
-msgstr "No hay nada en marcha"
-
-#: pynicotine/gtkgui/sdstatus.py:52
-#, python-format
-msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
-msgstr "%(running)s en marcha a %(speed)s · %(waiting)s en espera"
 
 #: pynicotine/gtkgui/sdtour.py:28
 msgid "The main tabs"

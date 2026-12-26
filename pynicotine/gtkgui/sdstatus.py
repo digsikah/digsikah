@@ -1,20 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The state of the connection and the transfers in a few words, and pausing the downloads: for the quick access of
-the tray and the command palette."""
+"""The state of the connection and the transfers in a few words, and pausing the downloads from the command
+palette."""
 
 import re
 
 from pynicotine.core import core
 from pynicotine.sddates import format_clock
 from pynicotine.slskmessages import UserStatus
-from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 
 
 def describe_connection(window=None):
-    """The line Connected as marta, in the quick access of the tray. While it tries again on its own,
+    """The line Connected as marta. While it tries again on its own,
     Reconnecting..., like the strip at the top of the window and the status bar."""
 
     status = core.users.login_status
@@ -77,24 +76,6 @@ def _get_waiting_statuses():
             TransferStatus.GETTING_STATUS}
 
 
-def describe_transfers(transfers):
-    """"2 in progress at 1.2 MB/s · 5 waiting", for the downloads or the uploads."""
-
-    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-
-    waiting = _get_waiting_statuses()
-    values = list(transfers.transfers.values()) if transfers is not None else []
-    running = [transfer for transfer in values if transfer.status == TransferStatus.TRANSFERRING]
-    num_waiting = sum(1 for transfer in values if transfer.status in waiting)
-    speed = sum(transfer.speed or 0 for transfer in running)
-
-    if not running and not num_waiting:
-        return _("Nothing on its way")
-
-    return _("%(running)s in progress at %(speed)s · %(waiting)s waiting") % {
-        "running": len(running), "speed": human_speed(speed), "waiting": num_waiting}
-
-
 def resumes_by_itself(transfer):
     """A download that moves, waits, or is tried again without you (their user comes back, the connection, a full
     disk…): what Pause stops."""
@@ -109,14 +90,9 @@ def resumes_by_itself(transfer):
         TransferRejectReason.FILE_READ_ERROR}
 
 
-def has_downloads_on_their_way():
-    return any(resumes_by_itself(transfer)
-               for transfer in (core.downloads.transfers.values() if core.downloads is not None else []))
-
-
 def pause_downloads():
     """Stops the downloads on their way, and those that would start later by themselves; they stay in the list, to
-    resume them (also the command palette)."""
+    resume them."""
 
     downloads = {transfer: None for transfer in core.downloads.transfers.values() if resumes_by_itself(transfer)}
     core.downloads.abort_downloads(downloads)

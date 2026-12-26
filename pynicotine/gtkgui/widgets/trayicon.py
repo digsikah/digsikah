@@ -70,7 +70,7 @@ class BaseImplementation:
 
         self.show_hide_item = self._create_item("placeholder", self.application.on_window_hide_unhide)
 
-        # Short, like PowerToys. The sections open from Quick access (left click) and the window; the old Nicotine+
+        # Short, like PowerToys. The sections and Settings open from the window; the old Nicotine+
         # entries (Private Chat, Chat Rooms, Preferences...) had names Digsikah doesn't use
         self._create_item()
 
@@ -156,7 +156,7 @@ class BaseImplementation:
         self._update_user_status()
 
     def set_download_status(self, status):
-        # The menu has no transfer lines; Quick access shows them
+        # The menu has no transfer lines
         pass
 
     def set_upload_status(self, status):
@@ -1050,8 +1050,9 @@ class Win32Implementation(BaseImplementation):
                 self._show_menu()
 
             elif l_param == self.WM_LBUTTONUP:
-                # Icon pressed: quick access, like PowerToys; the menu stays on the right click
-                self.application.on_quick_access()
+                # Icon pressed: opens the window, or brings it to the front. Hiding it is in the menu: behind other
+                # windows it's still visible, and a click there would hide it instead of showing it
+                self.application.activate()
 
             elif l_param in {self.NIN_BALLOONHIDE, self.NIN_BALLOONTIMEOUT, self.NIN_BALLOONUSERCLICK}:
                 if l_param == self.NIN_BALLOONUSERCLICK and self._click_action is not None:

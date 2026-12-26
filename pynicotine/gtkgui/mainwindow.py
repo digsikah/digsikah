@@ -600,7 +600,7 @@ class MainWindow(Window):
             config.sections["ui"]["height"] = round(720 * ui_scale)
 
     def _center_window_win32(self):
-        """GTK 4 can't place a window: on Windows it's moved with SetWindowPos (as sdquickaccess does)."""
+        """GTK 4 can't place a window: on Windows it's moved with SetWindowPos (as the menu of the tray)."""
 
         try:
             from ctypes import byref, windll, wintypes  # pylint: disable=import-outside-toplevel
