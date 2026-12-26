@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """A person in the Chat, like the round PersonPicture of Windows 11: their initial on a soft colour that is always
-the same for the same name, and a dot with their status at the bottom right."""
+the same for the same name, and a dot with their status at the bottom right. Someone you banned is grey, with a grey ⊘
+in the place of the dot: whether they're connected no longer matters."""
 
+import weakref
 import zlib
 
 from gi.repository import Gtk
@@ -18,6 +20,8 @@ STATUS_CLASSES = {
     UserStatus.AWAY: "sd-absent",
     UserStatus.OFFLINE: "sd-offline"
 }
+
+_AVATARS = weakref.WeakSet()  # to follow a ban wherever the person shows
 
 
 def get_initial(username):
@@ -36,9 +40,18 @@ def get_colour_index(username):
     return zlib.crc32(username.lower().encode("utf-8", "replace")) % NUM_COLOURS
 
 
+def refresh_bans(username):
+    """Someone was banned, or their ban was removed: every picture of them says it at once."""
+
+    for avatar in list(_AVATARS):
+        if avatar.username == username:
+            avatar.refresh_ban()
+
+
 class PersonAvatar:
 
-    def __init__(self, username, size="normal", status=None):
+    def __init__(self, username, size="normal", status=None, shows_ban=True):
+        """shows_ban: False in the list of banned users, where every picture would be grey."""
 
         self.widget = Gtk.Overlay(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.widget, "sd-person-avatar-box")
@@ -52,8 +65,18 @@ class PersonAvatar:
         add_css_class(self.dot, "sd-person-avatar-dot")
         self.widget.add_overlay(self.dot)
 
+        self.ban_icon = Gtk.Image(icon_name="sd-prohibited-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.END,
+                                  visible=False, can_target=False)
+        add_css_class(self.ban_icon, "sd-person-avatar-ban")
+        self.widget.add_overlay(self.ban_icon)
+
         self.username = None
         self.status = None
+        self.shows_ban = shows_ban
+        self.is_banned = False
+        # Many places keep only the widget: this keeps the rest for as long as it lives
+        self.widget.sd_avatar = self
+        _AVATARS.add(self)
         self.set_username(username)
         self.set_status(status)
 
@@ -68,6 +91,25 @@ class PersonAvatar:
         self.username = username
         self.label.set_text(get_initial(username))
         add_css_class(self.label, f"sd-person-colour-{get_colour_index(username)}")
+        self.refresh_ban()
+
+    def refresh_ban(self):
+
+        from pynicotine.gtkgui.sdusers import get_ban_tooltip  # pylint: disable=import-outside-toplevel
+
+        text = get_ban_tooltip(self.username) if self.shows_ban else None
+        was_banned = self.is_banned
+        self.is_banned = text is not None
+        self.ban_icon.set_visible(self.is_banned)
+        self.dot.set_visible(self.status is not None and not self.is_banned)
+
+        if self.is_banned:
+            add_css_class(self.widget, "sd-banned")
+            self.widget.set_tooltip_text(text)
+
+        elif was_banned:
+            remove_css_class(self.widget, "sd-banned")
+            self.widget.set_tooltip_text(None)
 
     def set_status(self, status):
         """None hides the dot (a person whose status doesn't matter there)."""
@@ -85,4 +127,4 @@ class PersonAvatar:
             return
 
         add_css_class(self.dot, STATUS_CLASSES.get(status, "sd-offline"))
-        self.dot.set_visible(True)
+        self.dot.set_visible(not self.is_banned)

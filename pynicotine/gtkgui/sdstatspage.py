@@ -130,10 +130,7 @@ class RowCell(Gtk.Box):
         self.flag = Gtk.Image(valign=Gtk.Align.CENTER)
         add_css_class(self.flag, "sd-stats-flag")
         name_box.append(self.flag)
-        self.ban_mark = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
-        self.ban_mark.sd_username = None
-        add_css_class(self.ban_mark, "sd-banned-mark")
-        name_box.append(self.ban_mark)
+        self.name_label.sd_username = None
         # Over the bar and not after it: all the bars end at the edge of the texts
         self.value_label = new_label(xalign=1, css_classes=("sd-t2",), ellipsize=False, hexpand=True)
         name_box.append(self.value_label)
@@ -158,7 +155,7 @@ class RowCell(Gtk.Box):
         self.note_label.set_visible(True)
         self.note_label.set_label(text)
         self.set_tooltip_text(None)
-        self.ban_mark.sd_username = None
+        self.name_label.sd_username = None
 
         for css_class in ("sd-on", "sd-dim"):
             remove_css_class(self, css_class)
@@ -166,7 +163,7 @@ class RowCell(Gtk.Box):
     def show_row(self, row, start=None):
         """start: the fraction its bar comes from, or None to paint it at once."""
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
         self.row = row
         is_user = row.username is not None
@@ -189,13 +186,12 @@ class RowCell(Gtk.Box):
         self.avatar.widget.set_visible(is_user)
         self.leading_flag.set_visible(not is_user and row.country is not None)
         self.flag.set_visible(is_user and row.country is not None)
-        self.ban_mark.sd_username = row.username
+        self.name_label.sd_username = row.username
+        update_banned_name(self.name_label, row.username)
 
         if is_user:
             self.avatar.set_username(row.username)
-            update_banned_mark(self.ban_mark, row.username)
-        else:
-            self.ban_mark.set_visible(False)
+            self.avatar.refresh_ban()
 
         if row.country is not None:
             flag = self.flag if is_user else self.leading_flag
@@ -318,7 +314,7 @@ class RowList(Gtk.Stack):
             cell, cell.row, pos_x, pos_y))
 
         if self.ban_marks is not None:
-            self.ban_marks.append(cell.ban_mark)
+            self.ban_marks.append(cell.name_label)
 
         if self.on_hover is not None:
             motion = Gtk.EventControllerMotion()
@@ -1740,7 +1736,7 @@ class StatisticsPage:
             moment.year * 12 + moment.month - 1)
 
     def _add_user_marks(self, button, line, username):
-        """The menu of the user, and the red mark if they are banned."""
+        """The menu of the user, and the ⊘ if they are banned."""
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
 
