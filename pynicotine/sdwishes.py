@@ -5,11 +5,12 @@
 
 The wishlist of Nicotine+ keeps doing the searches. This component keeps the state of each wish in Digsikah's
 database (Pending, Found, Downloaded, Discarded), remembers who has it, downloads it automatically when the wish
-says so, and searches once a day for wishes that we haven't found in 3 months.
+says so, and searches once a day for wishes that we haven't found in 3 months. It ends when you have it, also if you
+download it yourself, and if a download fails for good, it's tried from someone else.
 
 A wish is a record you want (an album or a song, with its artist), not a search text. It is found when a folder
-(or a file) is that record, in the quality you asked for and, if you want, without a lock. Old wishes and imported
-lists stay as a search text, as in Soulseek."""
+(or a file) is that record, in the version and quality you asked for and, if you want, without a
+lock. Old wishes and imported lists stay as a search text, as in Soulseek."""
 
 import csv
 import io
@@ -25,6 +26,13 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sdowned import LOSSLESS_EXTENSIONS
 from pynicotine.sdowned import get_quality_rank
+from pynicotine.sdversions import album_version_matches
+from pynicotine.sdversions import distinctive_words
+from pynicotine.sdversions import keep_version
+from pynicotine.sdversions import says_version
+from pynicotine.sdversions import split_version
+from pynicotine.sdversions import version_matches
+from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import TransferStatus
 
 PENDING = "pending"
@@ -118,22 +126,25 @@ def guess_track(virtual_path):
     """(artist, song) from a file: "01 - So What.flac" in "Miles Davis - Kind of Blue", or "Artist - Song.mp3"."""
 
     folder_path, _separator, basename = virtual_path.replace("/", "\\").rpartition("\\")
-    name = basename.rpartition(".")[0] or basename
-    name = _clean_name(_TRACK_NUMBER.sub("", name, count=1))
+    full_name = basename.rpartition(".")[0] or basename
+    name = _clean_name(_TRACK_NUMBER.sub("", full_name, count=1))
     artist, separator, title = name.partition(" - ")
 
+    # "Song (Someone Remix)" is that remix, not the song
     if separator and artist and not artist.isdigit():
-        return artist.strip(), _clean_name(_TRACK_NUMBER.sub("", title, count=1))
+        return artist.strip(), keep_version(full_name, _clean_name(_TRACK_NUMBER.sub("", title, count=1)))
 
-    return guess_record(folder_path)[0], name
+    return guess_record(folder_path)[0], keep_version(full_name, name)
 
 
 def record_query(artist, title):
-    """What is searched for a record: its words, without brackets, in its own case."""
+    """What is searched for a record: its words, without brackets, in its own case. Someone's remix is searched with
+    its name, but "Original Mix" isn't: many people don't write it."""
 
+    base_title, version = split_version(title)
     words = []
 
-    for word in _NOT_WORD.split(_BRACKETS.sub(" ", f"{artist} {title}")):
+    for word in _NOT_WORD.split(f"{_BRACKETS.sub(' ', f'{artist} {base_title}')} {distinctive_words(version)}"):
         if word and word.lower() not in (existing.lower() for existing in words):
             words.append(word)
 
@@ -172,7 +183,8 @@ def guess_wish_from_records(text, records):
 def split_text(text):
     """A search text as (artist, title), for a wish written by hand: "Artist - Album", or all of it as the title."""
 
-    artist, separator, title = text.strip().partition(" - ")
+    # Pasted from a shop or a web page, the dash is often a long one
+    artist, separator, title = re.sub(r"\s[–—]\s", " - ", text.strip()).partition(" - ")
 
     if separator and artist.strip() and title.strip():
         return artist.strip(), title.strip()
@@ -192,18 +204,25 @@ def folder_matches(folder_path, artist, title):
     if not parts:
         return False
 
-    title_words = record_words(title)
+    title_words = record_words(split_version(title)[0])
     return bool(title_words) and title_words <= _path_words(parts[-1]) \
-        and record_words(artist) <= _path_words(folder_path)
+        and record_words(artist) <= _path_words(folder_path) and album_version_matches(parts[-1], artist, title)
 
 
 def file_matches(file_path, artist, title):
-    """A song: its title in the file's name, its artist anywhere in the path."""
+    """A song: its title in the file's name, in the version it asks for, its artist anywhere in the path."""
 
     _folder_path, _separator, basename = file_path.replace("/", "\\").rpartition("\\")
-    title_words = record_words(title)
-    return bool(title_words) and title_words <= _path_words(basename.rpartition(".")[0] or basename) \
-        and record_words(artist) <= _path_words(file_path)
+    name = basename.rpartition(".")[0] or basename
+    title_words = record_words(split_version(title)[0])
+    return bool(title_words) and title_words <= _path_words(name) \
+        and record_words(artist) <= _path_words(file_path) and version_matches(name, artist, title)
+
+
+def _is_folder_wish(kind, title):
+    """If a whole folder can be the wish. A title with its version ("One Day (Original Mix)") is a song: the folder
+    of the single also has the other ones."""
+    return kind == KIND_ALBUM or (kind == KIND_ANY and not split_version(title)[1])
 
 
 @dataclass(slots=True)
@@ -219,10 +238,13 @@ class WishSource:
     slot_available: bool = False
     num_queued_uploads: int = 0
     upload_speed: int = 0
+    says_version: bool = False  # "Original Mix" is in its name: surer than one that doesn't say it
 
     def sort_key(self):
-        # Without lock first, then free slot or shorter queue, then faster (as in search results)
-        return (self.locked, not self.slot_available, self.num_queued_uploads, -self.upload_speed)
+        # Without lock first, then the version in its name, then free slot or shorter queue, then faster (as in
+        # search results)
+        return (self.locked, not self.says_version, not self.slot_available, self.num_queued_uploads,
+                -self.upload_speed)
 
 
 def meets_quality(source: WishSource, min_quality: str) -> bool:
@@ -270,7 +292,7 @@ def has_copy(files, kind, artist, title, min_quality):
         if basename.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
             continue
 
-        if kind == KIND_TRACK:
+        if not _is_folder_wish(kind, title):
             matches = file_matches(path, artist, title)
         else:
             if folder_path not in folders:
@@ -367,12 +389,16 @@ def get_label(row):
 
 
 class Wishes:
-    __slots__ = ("sources", "_syncing", "_auto_timers", "_downloaded_folders")
+    __slots__ = ("sources", "_syncing", "_auto_timers", "_downloaded_folders", "_failed_sources")
 
     SLOW_AFTER = 90 * 24 * 60 * 60   # Not found in 3 months...
     SLOW_INTERVAL = 24 * 60 * 60     # ...searched once a day
     AUTO_DOWNLOAD_DELAY = 10         # Seconds to wait for more results before choosing
     MAX_SOURCES = 30
+    # Statuses that may still end well by themselves. Any other is a no from the other side
+    HOPEFUL_STATUSES = frozenset(TransferStatus) | {
+        TransferRejectReason.PENDING_SHUTDOWN, TransferRejectReason.FILE_READ_ERROR,
+        TransferRejectReason.TOO_MANY_FILES, TransferRejectReason.TOO_MANY_MEGABYTES}
     JUST_DOWNLOADED = 5              # The folder's notice comes right after
 
     def __init__(self):
@@ -381,6 +407,7 @@ class Wishes:
         self._syncing = False
         self._auto_timers = {}
         self._downloaded_folders = {}  # (username, folder) of the wishes that have just been downloaded: when
+        self._failed_sources = set()   # (query, username, folder) that didn't work out, not to try them again
 
         for event_name, callback in (
             ("add-wish", self._wish_added),
@@ -739,8 +766,14 @@ class Wishes:
 
         db = self.db
 
-        if db is not None:
-            db.set_wish_searched(query)
+        if db is None:
+            return
+
+        db.set_wish_searched(query)
+        row = db.get_wish(query)
+
+        if row is not None and row["state"] == FOUND and row["source_user"]:
+            self._check_source(row)
 
     # Results #
 
@@ -767,6 +800,9 @@ class Wishes:
         for files, locked in ((msg.public_files, False), (msg.private_files, True)):
             for source in self._get_folders(msg, search, files, locked, row=row):
                 if not meets_quality(source, row["min_quality"]):
+                    continue
+
+                if (query, source.username, source.folder_path) in self._failed_sources:
                     continue
 
                 if len(sources) >= self.MAX_SOURCES and (source.username, source.folder_path) not in sources:
@@ -818,7 +854,8 @@ class Wishes:
             else:
                 # The record itself, not any folder with its words ("pink floyd" isn't The Wall)
                 if folder_path not in matching_folders:
-                    matching_folders[folder_path] = kind != KIND_TRACK and folder_matches(folder_path, artist, title)
+                    matching_folders[folder_path] = _is_folder_wish(kind, title) and folder_matches(
+                        folder_path, artist, title)
 
                 if not matching_folders[folder_path]:
                     if kind == KIND_ALBUM or not file_matches(file_path, artist, title):
@@ -834,6 +871,7 @@ class Wishes:
                     upload_speed=msg.upload_speed or 0, rank=-1)
 
             source.files.append((file_path, file_data.size, file_data.attributes))
+            source.says_version = source.says_version or says_version(basename, title)
 
             if extension not in AUDIO_EXTENSIONS:
                 continue
@@ -863,6 +901,41 @@ class Wishes:
             delay=self.AUTO_DOWNLOAD_DELAY if delay is None else delay,
             callback=self._auto_download, callback_args=(query,))
 
+    def _get_source_transfers(self, row):
+
+        prefix = row["source_folder"] + "\\"
+        return [transfer for transfer in core.downloads.transfers.values()
+                if transfer.username == row["source_user"] and transfer.virtual_path.startswith(prefix)]
+
+    def _check_source(self, row):
+        """How the download of a wish is going, every time it's searched again: if it won't arrive (they said no, or
+        you removed it from Downloads), it's free to come from someone else."""
+
+        query = row["query"]
+        transfers = [transfer for transfer in self._get_source_transfers(row)
+                     if transfer.status != TransferStatus.FILTERED]
+
+        if transfers and all(transfer.status == TransferStatus.FINISHED for transfer in transfers):
+            # It was already on this computer, so there was no notice of its end
+            self._set_downloaded(row)
+            return
+
+        if transfers and all(not transfer.status or transfer.status in self.HOPEFUL_STATUSES
+                             for transfer in transfers):
+            return
+
+        self._failed_sources.add((query, row["source_user"], row["source_folder"]))
+        self.sources.get(query, {}).pop((row["source_user"], row["source_folder"]), None)
+        self.db.set_wish_source(query, None, None)
+
+        if self.get_sources(query, row["min_quality"], usable_for=row):
+            if row["auto_download"]:
+                self._schedule_auto_download(query)
+        else:
+            self.db.set_wish_state(query, PENDING)
+
+        self._emit_changed(query)
+
     def _auto_download(self, query):
 
         self._auto_timers.pop(query, None)
@@ -876,7 +949,8 @@ class Wishes:
         if row is None or not row["auto_download"] or row["source_user"] or row["state"] != FOUND:
             return
 
-        sources = [source for source in self.get_sources(query, row["min_quality"]) if not source.locked]
+        sources = [source for source in self.get_sources(query, row["min_quality"])
+                   if not source.locked]
 
         if sources:
             self.download(query, sources[0])
@@ -906,9 +980,60 @@ class Wishes:
             )
 
             if not unfinished:
-                self._downloaded_folders[(username, folder_path)] = time.monotonic()
-                self._set_inactive(row["query"], DOWNLOADED)
-                events.emit("souldigger-wish-downloaded", row["query"])
+                self._set_downloaded(row)
+
+        # Downloaded by yourself, from its results or from anywhere else: you have it too
+        for row in db.get_wishes():
+            if row["state"] in ACTIVE_STATES and self._is_fulfilled(row, username, virtual_path):
+                db.set_wish_source(row["query"], username, virtual_path.rpartition("\\")[0])
+                self._set_downloaded(db.get_wish(row["query"]))
+
+    def _set_downloaded(self, row):
+
+        self._downloaded_folders[(row["source_user"], row["source_folder"])] = time.monotonic()
+        self._set_inactive(row["query"], DOWNLOADED)
+        events.emit("souldigger-wish-downloaded", row["query"])
+
+    def _is_fulfilled(self, row, username, virtual_path):
+        """If a file that has just arrived is a wish, as it was asked for. An album, only when all of it is here. A
+        search text doesn't say what you want, so it's never sure."""
+
+        kind = get_kind(row)
+        min_quality = row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY
+
+        if kind == KIND_TEXT or virtual_path.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
+            return False
+
+        artist, title = row["artist"], row["title"]
+        folder_path = virtual_path.rpartition("\\")[0]
+        prefix = folder_path + "\\"
+        transfers = {transfer.virtual_path: transfer for transfer in core.downloads.transfers.values()
+                     if transfer.username == username and transfer.virtual_path.startswith(prefix)}
+
+        def is_good(path):
+            attributes = transfers[path].file_attributes if path in transfers else None
+            return QUALITIES.index(quality_for_file(path, attributes)) >= QUALITIES.index(min_quality)
+
+        if not is_good(virtual_path):
+            return False
+
+        if kind != KIND_ALBUM and file_matches(virtual_path, artist, title):
+            return True
+
+        if not _is_folder_wish(kind, title) or not folder_matches(folder_path, artist, title):
+            return False
+
+        songs = {path for path in transfers if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS}
+
+        if any(transfers[path].status != TransferStatus.FINISHED or not is_good(path) for path in songs):
+            return False
+
+        # How many songs it has: what they told us in the results, or when you asked for the whole folder
+        source = self.sources.get(row["query"], {}).get((username, folder_path))
+        num_songs = max([transfer.num_folder_songs for transfer in transfers.values()] + [
+            sum(path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS for path, *_rest in source.files)
+            if source is not None else 0])
+        return 0 < num_songs <= len(songs)
 
     def is_wish_download(self, username, virtual_paths):
         """Whether these files are of a wish that you chose where to download from. It has a notice of its own, a
@@ -924,6 +1049,10 @@ class Wishes:
             folder: downloaded_at for folder, downloaded_at in self._downloaded_folders.items()
             if time.monotonic() - downloaded_at < self.JUST_DOWNLOADED}
         folders |= self._downloaded_folders.keys()
+
+        if any(row["state"] in ACTIVE_STATES and self._is_fulfilled(row, username, path)
+               for row in db.get_wishes() for path in virtual_paths):
+            return True
 
         return any(source_user == username and self._is_inside(virtual_paths, folder_path)
                    for source_user, folder_path in folders)

@@ -31,8 +31,11 @@ from pynicotine.sdwishes import guess_wish_from_records
 from pynicotine.sdwishes import guess_track
 from pynicotine.sdwishes import has_copy
 from pynicotine.sdwishes import parse_wishes_text
+from pynicotine.sdwishes import record_query
+from pynicotine.sdwishes import split_text
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
+from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import TransferStatus
 
 
@@ -295,3 +298,172 @@ class RecordWishesTest(WishesTestBase):
             events.disconnect("souldigger-wish-found", found.append)
 
         self.assertEqual(found, [query])
+
+
+class WishVersionsTest(WishesTestBase):
+    """A wish for a song is for one version of it."""
+
+    ARTIST = "Natasza & Oscarsix"
+    REMIX = ("@@pajin\\Music\\Natasza & Oscarsix\\Unknown Album\\"
+             "One Day (Paranoise Optimal Remix) (feat. Fraise Des Bois).wav")
+
+    def assert_versions(self, title, right, wrong):
+
+        for name in right:
+            with self.subTest(title=title, name=name):
+                self.assertTrue(file_matches(f"Natasza & Oscarsix\\{name}.flac", self.ARTIST, title))
+
+        for name in wrong:
+            with self.subTest(title=title, name=name):
+                self.assertFalse(file_matches(f"Natasza & Oscarsix\\{name}.flac", self.ARTIST, title))
+
+    def respond(self, query, username, path):
+
+        attributes = FileAttributes(bit_depth=16, sample_rate=44100)
+        core.wishes._file_search_response(SimpleNamespace(  # pylint: disable=protected-access
+            token=self.token(query), username=username, slot_available=True, upload_speed=100, num_queued_uploads=0,
+            public_files=[SharedFile(1, path, 1000, None, attributes)], private_files=[]))
+
+    def test_original(self):
+
+        right = ("One Day (Original Mix)", "02 - One Day", "Natasza & Oscarsix - One Day [Original]",
+                 "natasza_and_oscarsix-one_day_(original_mix)-2010", "One Day (feat. Fraise Des Bois)",
+                 "One Day (Original Mix) (2020 Remaster)", "DJ Someone - One Day Original Mix",
+                 "Natasza & Oscarsix - One Day - Original Mix", "One Day (Album Version)")
+        wrong = ("One Day (Paranoise Optimal Remix) (feat. Fraise Des Bois)", "One Day - Paranoise Optimal Remix",
+                 "One Day (Someone RMX)", "One Day (Someone Mix)", "One Day (Someone Edit)", "One Day (Extended Mix)",
+                 "One Day (Radio Edit)", "One Day (Live)", "One Day (Instrumental)", "One Day [VIP]",
+                 "One Day (Someone Dub)", "natasza_and_oscarsix-one_day_(someone_remix)-2010", "Another Day (One Mix)")
+
+        self.assert_versions("One Day (Original Mix)", right, wrong)
+        self.assert_versions("One Day Original Mix", right, wrong)
+
+    def test_without_a_version(self):
+
+        self.assert_versions(
+            "One Day",
+            ("One Day", "One Day (Original Mix)", "One Day (Extended Mix)", "One Day (Radio Edit)",
+             "One Day (Oscarsix Mix)"),
+            ("One Day (Paranoise Optimal Remix)", "One Day - Someone Bootleg", "One Day (Someone Mix)",
+             "One Day (Live at Home)", "Other Song (One Day Remix)"))
+
+    def test_a_remix(self):
+
+        for title in ("One Day (Paranoise Optimal Remix)", "One Day Paranoise Optimal Remix"):
+            self.assert_versions(
+                title,
+                ("One Day (Paranoise Optimal Remix) (feat. Fraise Des Bois)", "One Day - Paranoise Optimal Remix"),
+                ("One Day", "One Day (Original Mix)", "One Day (Someone Remix)",
+                 "One Day (Paranoise Optimal Remix) (Instrumental)"))
+
+        self.assert_versions("One Day (Extended Mix)", ("One Day (Extended Mix)", "One Day [Extended Version]"),
+                             ("One Day", "One Day (Someone Extended Remix)"))
+
+    def test_words_of_a_version_in_the_title_or_the_artist(self):
+
+        self.assertTrue(file_matches("Oasis\\05 - Live Forever.mp3", "Oasis", "Live Forever"))
+        self.assertTrue(file_matches("x\\Dub FX - Flow.mp3", "Dub FX", "Flow"))
+        self.assertFalse(file_matches("Oasis\\05 - Live Forever (Live).mp3", "Oasis", "Live Forever"))
+
+    def test_albums(self):
+
+        self.assertFalse(folder_matches("Pink Floyd\\The Wall (Live)", "Pink Floyd", "The Wall"))
+        self.assertTrue(folder_matches("Live - Throwing Copper (1994)", "Live", "Throwing Copper"))
+        self.assertTrue(folder_matches("Pink Floyd\\The Wall (Deluxe Edition)", "Pink Floyd", "The Wall"))
+        self.assertTrue(folder_matches("Pink Floyd\\The Wall [Live]", "Pink Floyd", "The Wall (Live)"))
+        self.assertFalse(folder_matches("Pink Floyd\\The Wall", "Pink Floyd", "The Wall (Live)"))
+
+    def test_what_is_searched(self):
+
+        self.assertEqual(record_query(self.ARTIST, "One Day (Original Mix)"), "Natasza Oscarsix One Day")
+        self.assertEqual(record_query(self.ARTIST, "One Day Original Mix"), "Natasza Oscarsix One Day")
+        self.assertEqual(record_query(self.ARTIST, "One Day (Someone Remix)"),
+                         "Natasza Oscarsix One Day Someone Remix")
+        self.assertEqual(split_text("Natasza & Oscarsix – One Day (Original Mix)"),
+                         (self.ARTIST, "One Day (Original Mix)"))
+        self.assertEqual(guess_track(self.REMIX), (self.ARTIST, "One Day (Paranoise Optimal Remix)"))
+
+    def test_another_version_is_never_found_nor_downloaded(self):
+
+        query = core.wishes.add_record(self.ARTIST, "One Day (Original Mix)", min_quality=QUALITY_FLAC,
+                                       unlocked_only=True, auto_download=True, search_now=False)
+        self.respond(query, "ddudule5", self.REMIX)
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+        self.assertEqual(core.wishes.get_sources(query), [])
+
+        # The one that says it goes first
+        self.respond(query, "unsure", "Natasza & Oscarsix\\One Day.flac")
+        self.respond(query, "sure", "Natasza & Oscarsix\\EP\\One Day (Original Mix).flac")
+        core.wishes._auto_download(query)  # pylint: disable=protected-access
+        self.assertEqual(self.db.get_wish(query)["source_user"], "sure")
+
+    def test_the_folder_of_a_single_isnt_downloaded_whole(self):
+
+        query = core.wishes.add_record(self.ARTIST, "One Day (Original Mix)", search_now=False)
+        folder = "Natasza & Oscarsix - One Day"
+        self.respond(query, "dubwise", f"{folder}\\02 - One Day (Someone Remix).flac")
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+    def finish(self, username, path):
+
+        transfer = core.downloads.transfers[username + path]
+        transfer.status = TransferStatus.FINISHED
+        events.emit("souldigger-download-finished", username, path, "", 1000)
+
+    def test_downloaded_by_yourself(self):
+
+        query = core.wishes.add_record(self.ARTIST, "One Day (Original Mix)", min_quality=QUALITY_FLAC,
+                                       search_now=False)
+        attributes = FileAttributes(bit_depth=16, sample_rate=44100)
+
+        # Another version, or a worse copy, isn't the wish
+        for path in (self.REMIX, "Natasza & Oscarsix\\One Day (Original Mix).mp3"):
+            core.downloads.enqueue_download("anna", path, size=1000, file_attributes=attributes)
+            self.finish("anna", path)
+            self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+        path = "Natasza & Oscarsix\\One Day (Original Mix).flac"
+        core.downloads.enqueue_download("anna", path, size=1000, file_attributes=attributes)
+        self.assertTrue(core.wishes.is_wish_download("anna", {path}))
+        self.finish("anna", path)
+        self.assertEqual(self.db.get_wish(query)["state"], DOWNLOADED)
+        self.assertTrue(core.wishes.is_wish_download("anna", {path}))
+
+    def test_album_downloaded_by_yourself(self):
+
+        query = core.wishes.add_record("Can", "Tago Mago", kind=KIND_ALBUM, search_now=False)
+        folder = "Music\\Can\\Tago Mago"
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "kraut_box", folder))
+
+        for number, state in ((1, FOUND), (2, DOWNLOADED)):
+            path = f"{folder}\\0{number} - Song {number}.flac"
+            core.downloads.enqueue_download("kraut_box", path, size=1000)
+            self.finish("kraut_box", path)
+            self.assertEqual(self.db.get_wish(query)["state"], state)
+
+    def test_another_source_when_they_say_no(self):
+
+        query = core.wishes.add_record(self.ARTIST, "One Day (Original Mix)", auto_download=True, search_now=False)
+        path = "Natasza & Oscarsix\\One Day (Original Mix).flac"
+        self.respond(query, "says_no", path)
+        core.wishes._auto_download(query)  # pylint: disable=protected-access
+        self.assertEqual(self.db.get_wish(query)["source_user"], "says_no")
+
+        # Offline is only waiting
+        transfer = core.downloads.transfers["says_no" + path]
+        transfer.status = TransferStatus.USER_LOGGED_OFF
+        core.wishes.searched(query)
+        self.assertEqual(self.db.get_wish(query)["source_user"], "says_no")
+
+        transfer.status = TransferRejectReason.FILE_NOT_SHARED
+        core.wishes.searched(query)
+        self.assertIsNone(self.db.get_wish(query)["source_user"])
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+        # Not the same one again
+        self.respond(query, "says_no", path)
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+        self.respond(query, "dubwise", path)
+        core.wishes._auto_download(query)  # pylint: disable=protected-access
+        self.assertEqual(self.db.get_wish(query)["source_user"], "dubwise")
