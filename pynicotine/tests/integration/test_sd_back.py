@@ -118,7 +118,26 @@ EXPECTED = {
         ["settings", "privacy", 1], ["main", "downloads", 0],
         ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["help", "privacy", 2],
-        ["can-forward", False], ["help", "privacy", 2]]
+        ["can-forward", False], ["help", "privacy", 2]],
+    "statistics-denied-history": [
+        # Who it was filtered by, and whether only the denied requests show
+        ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["own-profile", "history", "someone", 1],
+        ["someone", True], ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
+        ["own-profile", "history", "", 1], [None, False], ["own-profile", "history", "", 1]],
+    "someones-history-path": [
+        ["main", "private", "third", "beside", 0], ["own-profile", "history", "someone", 1],
+        ["own-profile", "profile", "", 1], "profile", ["own-profile", "profile", "", 1],
+        ["main", "private", "third", "beside", 0]],
+    "statistics-someone-else": [
+        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
+        ["own-profile", "stats", "", 2], ["main", "private", "other", "beside", 3], ["own-profile", "stats", "", 2]],
+    "full-width-another-section": [
+        ["main", "search", "searches", 0], ["main", "private", "other", "full", 1], ["main", "uploads", 2],
+        ["main", "private", "other", "full", 1], False, ["main", "private", "other", "full", 1]],
+    "your-profile-folder-history": [
+        ["main", "downloads", 0], ["own-profile", "profile", "", 1],
+        ["main", "myshares", ["files", ["person", "someone"]], 2], [],
+        ["main", "myshares", ["files", ["person", "someone"]], 2], ["own-profile", "profile", "", 1]]
 }
 
 
@@ -140,7 +159,7 @@ class BackTest(TestCase):
         output_path = os.path.join(DATA_FOLDER_PATH, "back.json")
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_back_probe", output_path,
                         f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                       timeout=120, check=False, cwd=REPO_PATH)
+                       timeout=240, check=False, cwd=REPO_PATH)
 
         with open(output_path, encoding="utf-8") as file_handle:
             cls.results = json.load(file_handle)

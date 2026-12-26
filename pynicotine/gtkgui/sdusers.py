@@ -327,20 +327,23 @@ class UsersView:
     def show_own_profile(self, page_id=None, switch_page=True):
         """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
 
-        if not switch_page:
-            return
+        if switch_page and self.show_own_widget():
+            self.own_profile.open_page(page_id or "profile")
+
+    def show_own_widget(self):
+        """Its place in the window; whoever calls it then says which page. False if there is no place for it."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
         if chrome is None:
-            return
+            return False
 
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", _("Your profile"), self.own_profile.get_place_state,
                                       self._show_own_place_state)
         chrome.show_settings(self.own_profile.widget, name="own-profile")
-        self.own_profile.show(page_id or "profile")
+        return True
 
     def show_following(self):
         """Following · N on your profile leads here."""
@@ -360,8 +363,9 @@ class UsersView:
             chrome.hide_settings()
 
     def _show_own_place_state(self, state):
-        self.show_own_profile(state[0])
-        self.own_profile.show_place_state(state)
+
+        if self.show_own_widget():
+            self.own_profile.show_place_state(state)
 
     def on_own_profile_escape(self, *_args):
 

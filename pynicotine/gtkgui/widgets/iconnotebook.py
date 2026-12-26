@@ -705,6 +705,10 @@ class IconNotebook:
     def on_remove_all_pages(self, *_args):
         raise NotImplementedError
 
+    def _is_first_child_shown(self, _page):
+        """Whether the page on screen shows its first widget. A page that hides it on purpose says so here."""
+        return True
+
     def on_switch_page(self, _notebook, new_page, page_num):
 
         if self.switch_page_delay_timer is not None:
@@ -720,7 +724,7 @@ class IconNotebook:
         new_first_child = next(iter(new_page))
 
         current_first_child.set_visible(False)
-        new_first_child.set_visible(True)
+        new_first_child.set_visible(self._is_first_child_shown(new_page))
 
         # Focus the default widget on the page
         if self.parent_page is None or self.window.current_page_id == self.parent_page.id:

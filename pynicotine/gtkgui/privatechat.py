@@ -214,6 +214,10 @@ class PrivateChats(IconNotebook):
         return super().is_page_on_screen(page) and self.window.is_active() and not any(
             tab.container == page and tab.sd_is_person_full for tab in self.pages.values())
 
+    def _is_first_child_shown(self, page):
+        """The conversation stays hidden while the card of its user has the whole width."""
+        return not any(tab.container == page and tab.sd_is_person_full for tab in self.pages.values())
+
     def _remove_unread_page(self, page):
         """The tray icon and the window title forget a message together with the badge of its conversation."""
 
