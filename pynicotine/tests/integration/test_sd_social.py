@@ -65,6 +65,15 @@ WIDE = {
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
     "ban": [True] * 6,
     "no-ban": [False] * 6,
+    # Conversations and Following: the list, who's in it, and whether nobody is open because who was isn't in it
+    "following": ["following", ["friend", "other"], True],
+    "pick-in-following": ["following", ["friend", "other"], False],
+    "conversations": ["chats", ["someone", "other"], False],
+    "someone-new": ["chats", ["stranger", "someone", "other"], False],
+    "someone-you-follow": ["following", ["friend", "other"], False],
+    # Each one once
+    "search-in-both": ["friend", "other", "someone"],
+    "leave-the-search": ["chats", ["someone", "other"], False, ""],
     "hidden-people-offline": [[], []]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list

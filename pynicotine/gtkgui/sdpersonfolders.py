@@ -23,7 +23,6 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdsongs import get_album_quality
-from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
 
@@ -48,16 +47,11 @@ def get_news(database):
 
 
 def get_person_line(users_view, username, num_news=0):
-    """The grey line of someone you have no messages with: their new folders, how much they share, or that they're
-    away."""
+    """The line of someone you follow: their new folders or how much they share. Empty when we don't know it: the dot
+    on their picture and the title over them already say that they're offline."""
 
     if num_news:
         return ngettext("%(num)s new folder", "%(num)s new folders", num_news) % {"num": humanize(num_news)}
-
-    status = users_view._get_status(username)  # pylint: disable=protected-access
-
-    if core.users.statuses.get(username) == UserStatus.OFFLINE:
-        return _("Offline")
 
     num_files = (users_view._get_num_files(username)  # pylint: disable=protected-access
                  or users_view.get_saved_num_files(username))
@@ -66,7 +60,7 @@ def get_person_line(users_view, username, num_news=0):
         return ngettext("They share %(num)s file", "They share %(num)s files", num_files) % {
             "num": humanize(num_files)}
 
-    return _("Offline") if status == UserStatus.OFFLINE else ""
+    return ""
 
 
 class PersonFolders(RecordRows):
