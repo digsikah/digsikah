@@ -70,13 +70,13 @@ def main():
                 results["box_height"] = own.profile_box.measure(
                     Gtk.Orientation.VERTICAL, max(own.profile_box.get_width(), 1000))[0]
 
-                # Banned from History: the name goes red and back on the row that is there
+                # Banned from History: the name goes grey and back on the row that is there
                 database = core.souldigger.db
                 database.add_transfer("up", "leecher", "Music\\Album\\01.flac", "denied", reason="no_share")
                 own.show("history")
 
                 def marked():
-                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-red")]
+                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-banned-name")]
 
                 marks = []
                 results["ban_marks"] = marks

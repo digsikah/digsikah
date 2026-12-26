@@ -1370,9 +1370,10 @@ class OwnProfileView:
         self._update_toolbar()
 
     def on_ban_changed(self, username, *_args):
-        """The red name (or ⊘) comes and goes in place: the list keeps its scroll position."""
+        """The grey name (or ⊘) comes and goes in place: the list keeps its scroll position."""
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
         for widget in self._ban_signs + self.stats_ban_marks:
             if widget.sd_username != username:
@@ -1381,7 +1382,7 @@ class OwnProfileView:
             if isinstance(widget, Gtk.Image):
                 update_banned_mark(widget, username)
             else:
-                _update_banned_name(widget)
+                update_banned_name(widget, username)
 
     def _load_data(self):
         self.data = HistoryData(
@@ -2784,6 +2785,8 @@ class OwnProfileView:
 
     def _bind_history_cell(self, _factory, list_item, key):
 
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
+
         label = list_item.get_child()
         row = self._history_rows[int(list_item.get_item().get_string())]
         label.sd_username = row["username"]
@@ -2799,7 +2802,7 @@ class OwnProfileView:
 
         elif key == "user":
             label.set_label(row["username"])
-            _update_banned_name(label)
+            update_banned_name(label, row["username"])
 
         elif key == "file":
             label.set_label(self._history_file_text(row["virtual_path"]))
@@ -2990,19 +2993,17 @@ def group_repeated(rows, count):
 
 
 def _show_ban_in_name(label):
-    """The name of someone you banned (label.sd_username) goes red in the lists of the history, where the same name
-    repeats on many rows and a ⊘ on each would be noise. The hover says it in words, after the whole name if it's
-    cut."""
-
-    label.sd_ban_text = None
+    """The hover of a name in the lists of the history: the whole name if it's cut, and what the ban covers."""
 
     def on_query_tooltip(widget, _pos_x, _pos_y, _keyboard_mode, tooltip):
+
+        from pynicotine.gtkgui.sdusers import get_ban_tooltip  # pylint: disable=import-outside-toplevel
 
         layout = widget.get_layout()
         lines = [widget.get_text()] if layout is not None and layout.is_ellipsized() else []
 
-        if widget.sd_ban_text:
-            lines.append(widget.sd_ban_text)
+        if ban_text := get_ban_tooltip(widget.sd_username):
+            lines.append(ban_text)
 
         if not lines:
             return False
@@ -3012,19 +3013,3 @@ def _show_ban_in_name(label):
 
     label.set_has_tooltip(True)
     label.connect("query-tooltip", on_query_tooltip)
-
-
-def _update_banned_name(label):
-
-    from pynicotine.gtkgui.sdusers import get_ban_text  # pylint: disable=import-outside-toplevel
-
-    text = get_ban_text(label.sd_username)
-    label.sd_ban_text = _("Banned by you") + " · " + text if text else None
-
-    if text:
-        add_css_class(label, "sd-red")
-    else:
-        remove_css_class(label, "sd-red")
-
-    # Not only a colour: screen readers say it too
-    label.update_property([Gtk.AccessibleProperty.DESCRIPTION], [label.sd_ban_text or ""])

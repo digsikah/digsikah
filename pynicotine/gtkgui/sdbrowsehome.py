@@ -96,9 +96,12 @@ class BrowseHome:
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
 
         status = core.users.statuses.get(username)
-        avatar = PersonAvatar(username, size="small", status=status).widget
-        avatar.set_tooltip_text(describe_person_status(status, self.window) or None)
-        content.append(avatar)
+        avatar = PersonAvatar(username, size="small", status=status)
+
+        if not avatar.is_banned:
+            avatar.widget.set_tooltip_text(describe_person_status(status, self.window) or None)
+
+        content.append(avatar.widget)
 
         content.append(new_label(username))
 

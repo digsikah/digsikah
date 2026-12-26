@@ -62,6 +62,9 @@ WIDE = {
     "return-another-case": ["Jazz"],
     # The people of the room that show and the ones left out; nobody once you're not connected
     "hidden-people": [["laia"], ["pol"]],
+    # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
+    "ban": [True] * 6,
+    "no-ban": [False] * 6,
     "hidden-people-offline": [[], []]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list

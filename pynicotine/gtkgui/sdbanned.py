@@ -59,7 +59,7 @@ class BannedPage:
             tags.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
 
         # The chat's avatar, with their status
-        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username))
+        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username), shows_ban=False)
         row, _title, _line = sdlistdetail.two_line_row(None, username, line, tags=tags, picture=avatar.widget)
         row.sd_username = username
         add_person_menu(row, self.window.application, lambda username=username: username, tab_name="userlist")

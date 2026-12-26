@@ -2711,7 +2711,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def get_album_title_text(self, tree_view, row):
         """File rows: the file name. Folder rows: user and folder (after the flag, if it shows). People you banned:
-        at the end, dimmed, with "you banned them"."""
+        at the end, dimmed, with "Banned by you"."""
 
         filename = tree_view.get_row_value(row, "filename")
         username = tree_view.get_row_value(row, "user")
@@ -2721,7 +2721,7 @@ class Search:  # pylint: disable=too-many-public-methods
             text = escape_markup(filename, quote=False)
 
             if is_banned:
-                return f"<span alpha='45%'>{text}</span>"
+                return f"<span alpha='62%'>{text}</span>"
 
             if not tree_view.get_row_value(row, "public_data"):
                 return f"<span alpha='{get_locked_alpha()}'>{text}</span>"
@@ -2756,8 +2756,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if is_banned:
             # Outside the f-string: inside one, the text didn't reach the translations and stayed in English
-            banned_text = escape_markup(_("you banned them"), quote=False)
-            text = (f"<span alpha='45%'><span weight='600'>{escape_markup(username, quote=False)}</span>"
+            banned_text = escape_markup(_("Banned by you"), quote=False)
+            text = (f"<span alpha='62%'><span weight='600'>{escape_markup(username, quote=False)}</span>"
                     f"   <span size='small'>{banned_text}</span>"
                     f"    {escape_markup(folder_path, quote=False)}</span>")
 

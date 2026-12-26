@@ -250,15 +250,12 @@ class PersonHead:
         self.info_label.connect("query-tooltip", self._on_info_tooltip)
         self._info_tooltip = None
 
-        # Beside the name: whether they use Digsikah, and the red ⊘ of the lists if you banned them. The badge with its
-        # text, as on their page, left no room for the name at 1366 px
+        # Beside the name: whether they use Digsikah. That you banned them is in the picture and in the grey line: the
+        # badge of their page left no room for the name at 1366 px
         self.program_mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"),
                                       valign=Gtk.Align.CENTER, visible=False)
         add_css_class(self.program_mark, "sd-users-mark")
         self.widget.sd_name_row.append(self.program_mark)
-        self.banned_mark = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
-        add_css_class(self.banned_mark, "sd-banned-mark")
-        self.widget.sd_name_row.append(self.banned_mark)
 
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
         self.widget.append(self.buttons)
@@ -344,8 +341,6 @@ class PersonHead:
         """line: (text, tooltip or None). picture: theirs, or None for their initial. buttons: None for the header of a
         conversation, whose buttons are in the card beside it."""
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
-
         self.name_label.set_text(username)
         self.avatar.set_username(username)
         self.avatar.set_status(status)
@@ -370,9 +365,12 @@ class PersonHead:
             self.avatar.widget.set_child(frame)
 
         text, self._info_tooltip = line
+
+        if self.avatar.is_banned:
+            text = " · ".join(part for part in (_("Banned by you"), text) if part)
+
         self.info_label.set_text(text)
         self.program_mark.set_visible(core.souldigger is not None and core.souldigger.uses_souldigger(username))
-        update_banned_mark(self.banned_mark, username)
 
         clear_box(self.buttons)
 
@@ -708,7 +706,7 @@ class DiscoverPage(RecordRows):
             ("add-interest", self.on_likes_changed),
             ("remove-interest", self.on_likes_changed),
             ("server-login", self.on_server_login),
-            # The red ⊘ of a banned user comes and goes at once, as in the conversations
+            # The mark of a banned user comes and goes at once, as in the conversations
             ("ban-user", self.on_ban_changed),
             ("unban-user", self.on_ban_changed),
             ("ignore-user", self.on_ban_changed),
@@ -1851,7 +1849,6 @@ class DiscoverPage(RecordRows):
     def _create_person_row(self, username):
 
         from pynicotine.gtkgui.sdlistdetail import picture_row_box  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
 
         row = Gtk.ListBoxRow()
         row.sd_username = username
@@ -1863,8 +1860,8 @@ class DiscoverPage(RecordRows):
         name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(name, "sd-person-name")
         top.append(name)
-        # A red ⊘ after the name of someone you banned, as in the conversations (the same piece)
-        row.sd_ban_icon = banned_mark(name)
+        row.sd_name_label = name
+        row.sd_reason = ""
         row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
         top.append(row.sd_logo)
 
@@ -1878,10 +1875,7 @@ class DiscoverPage(RecordRows):
     def _update_person_row(self, row, matches):
         """matches: your artists they share, the rarest first."""
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
-
         username = row.sd_username
-        update_banned_mark(row.sd_ban_icon, username)
         row.sd_logo.set_visible(username in core.users.souldigger_users)
         row.sd_avatar.set_status(self._get_status(username))
         row.sd_reason_is_fallback = False
@@ -1927,7 +1921,18 @@ class DiscoverPage(RecordRows):
             reason = self._get_shares_text(username) or _("Likes some of the same things as you")
             row.sd_reason_is_fallback = True
 
-        row.sd_reason_label.set_text(reason)
+        self._set_reason(row, reason)
+
+    @staticmethod
+    def _set_reason(row, reason):
+        """Why they're here, or that you banned them, as in the conversations."""
+
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
+
+        row.sd_reason = reason
+        is_banned = update_banned_name(row.sd_name_label, row.sd_username)
+        row.sd_reason_label.set_text(_("Banned by you") if is_banned else reason)
+        (add_css_class if is_banned else remove_css_class)(row.sd_reason_label, "sd-banned-line")
 
     def _get_shares_text(self, username):
         """The grey line of Users ("They share 3,100 files"), or None while we don't know it."""
@@ -1985,19 +1990,18 @@ class DiscoverPage(RecordRows):
                 text = self._get_shares_text(msg.username)
 
                 if text:
-                    row.sd_reason_label.set_text(text)
+                    self._set_reason(row, text)
                 break
 
             row = row.get_next_sibling()
 
     def on_ban_changed(self, *_args):
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
         row = self.people_list.get_row_at_index(0)
 
         while row is not None:
-            if getattr(row, "sd_ban_icon", None) is not None:
-                update_banned_mark(row.sd_ban_icon, row.sd_username)
+            if getattr(row, "sd_name_label", None) is not None:
+                self._set_reason(row, row.sd_reason)
 
             row = row.get_next_sibling()
 

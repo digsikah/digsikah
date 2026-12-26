@@ -27,6 +27,7 @@
     /* Surfaces */
     --sd-win: #f3f3f3;
     --sd-card: #ffffff;
+    --sd-ban-ground: #ffffff;              /* Under the ⊘ of a banned user */
     --sd-card-stroke: rgba(0, 0, 0, 0.09); /* Edge of the cards (stronger in light mode) */
     /* Three layers in light mode, like Windows 11 File Explorer: the frame (title, tabs, status bar) one shade darker →
        background → white cards lifted with a shadow */
@@ -112,6 +113,7 @@
 
         --sd-win: #202020;
         --sd-card: #2b2b2b;
+        --sd-ban-ground: #2b2b2b;
         --sd-card-stroke: rgba(0, 0, 0, 0.1);  /* WinUI's CardStrokeColorDefault: darker than the page, not lighter */
         /* Dark mode stays as it was */
         --sd-frame: #202020;
@@ -3008,6 +3010,8 @@ list.sd-chat-list label.sd-chat-tag {
 .sd-room-people-filter { margin: 12px 16px 8px 16px; }
 /* User · Country · Speed · Files: the column headers of the other tables, and the 16 px of every card at the sides */
 treeview.sd-room-people { margin: 0 16px; background-color: transparent; }
+/* Someone you ignore or banned: grey, but it still has to be read */
+treeview.sd-room-people.view:disabled, treeview.sd-room-people.view .cell:disabled { color: var(--sd-t3); }
 treeview.sd-room-people.view > header > button {
     padding: 0 12px;  /* over the text of the cells */
     border: none;
@@ -3494,18 +3498,39 @@ image.sd-template-row-icon {
 }
 
 /* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
-   "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
-   the 48 px header of Discover and Following, the ⊘ alone after the name; in History, the name in red */
+   "⊘ Banned by you". In the lists, the person steps back: the picture in grey with a ⊘ where the status dot was, the
+   name in grey, and the words in the grey line under it. Never red: a ban is neither an error nor urgent */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;
-    color: var(--sd-red);
-    background-color: var(--sd-redtint);
+    color: var(--sd-t2);
+    background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
     font-size: var(--sd-fs-small);
     font-weight: 600;
 }
-/* The second selector wins over the grey of the other icons of a chat row */
-image.sd-banned-mark, list.sd-chat-list > row image.sd-banned-mark { color: var(--sd-red); }
+image.sd-banned-mark { color: var(--sd-t2); }
+.sd-person-avatar-box.sd-banned > .sd-person-avatar {
+    background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
+    color: var(--sd-t3);
+}
+.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture { filter: grayscale(1); opacity: .6; }
+/* Opaque also over Mica, so the picture doesn't show through the ⊘ */
+image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban {
+    -gtk-icon-size: 12px;
+    min-width: 12px;
+    min-height: 12px;
+    padding: 1px;
+    margin: 0 -2px -2px 0;
+    border-radius: 7px;
+    color: var(--sd-t2);
+    background-color: var(--sd-ban-ground);
+}
+/* The name stays above the line under it, as in the other rows, one grey lower each */
+label.sd-banned-name,
+list.sd-inbox-list label.sd-inbox-name.sd-banned-name,
+list.sd-discover-people label.sd-person-name.sd-banned-name,
+box.sd-stats-row > box > box > label.sd-banned-name:first-child { color: var(--sd-t2); }
+label.sd-t2.sd-banned-line { color: var(--sd-t3); }
 
 /* ===== 14. CONTROL MICROANIMATIONS ===== */
 /* The small gestures of WinUI controls, with the values of their templates (microsoft-ui-xaml): 83 ms
