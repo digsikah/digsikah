@@ -307,8 +307,8 @@ def main():
                 (back, None),
                 (lambda: application.sd_settings.on_privacy_help(), None),
                 (lambda: results["forward"].append(["can-forward", bool(chrome.forward_stack)]), None)]),
-            # The denied requests of Statistics, filtered by someone: only theirs, and back to Statistics as it was. From
-            # the menu, History starts clean
+            # The denied requests of Statistics, filtered by someone: only theirs, and back to Statistics as it was.
+            # From the menu, History starts clean
             ("statistics-denied-history", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: users.show_own_profile("stats"), None),
