@@ -40,6 +40,7 @@ from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdteachingtip import mark_as_seen
 from pynicotine.gtkgui.widgets.sdteachingtip import was_seen
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
@@ -350,7 +351,7 @@ class MainWindow(Window):
             # square (once: False); the round avatar shows it right away
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdpicturedialog import make_own_copy_if_needed
-            GLib.idle_add(lambda: make_own_copy_if_needed() and self.sd_chrome.update_me_button() and False)
+            idle_add(lambda: make_own_copy_if_needed() and self.sd_chrome.update_me_button() and False)
             self.sd_chrome.show_header_bar()
 
             current_page = self.notebook.get_current_page()
@@ -579,7 +580,7 @@ class MainWindow(Window):
             self.widget.set_position(Gtk.WindowPosition.CENTER)
 
         elif sys.platform == "win32":
-            GLib.idle_add(self._center_window_win32)
+            idle_add(self._center_window_win32)
 
     @staticmethod
     def _repair_window_size():

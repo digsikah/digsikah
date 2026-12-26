@@ -34,6 +34,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -799,7 +800,7 @@ class ChatRoom:
         self.prepend_old_messages()
 
     def load(self):
-        GLib.idle_add(self.read_room_logs_finished)
+        idle_add(self.read_room_logs_finished)
         self.loaded = True
 
     def clear(self):

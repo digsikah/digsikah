@@ -12,6 +12,8 @@ from time import monotonic
 
 from gi.repository import GLib
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
+
 LONGEST_FRAME = 0.034   # seconds; with longer ones nothing looks fluid
 LONGEST_WAIT = 0.6      # for the page to be ready
 LONGEST_MOTION = 1.5    # its widget went off the screen halfway
@@ -69,7 +71,7 @@ class Motion:
 
         if not _is_moving() and _waiting_callbacks:
             # After the last frame, not before it
-            GLib.idle_add(_run_waiting_callbacks)
+            idle_add(_run_waiting_callbacks)
 
     def _on_tick(self, *_args):
 

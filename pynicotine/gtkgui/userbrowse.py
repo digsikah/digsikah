@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
@@ -364,7 +365,7 @@ class UserBrowses(IconNotebook):
         self.sd_home_page = page
         self.set_current_page(page)
         self._sd_update_home_tab()
-        GLib.idle_add(self._sd_show_tab_bar)  # "Your users" is ready once Users has been built
+        idle_add(self._sd_show_tab_bar)  # "Your users" is ready once Users has been built
 
     def sd_show_home(self):
 
@@ -509,12 +510,12 @@ class UserBrowses(IconNotebook):
 
                 if not page.sd_is_own:
                     # The list of anyone else shows beside their conversation, never as a page of its own
-                    GLib.idle_add(self._sd_leave_lent_page, page_container)
+                    idle_add(self._sd_leave_lent_page, page_container)
                 return
 
         # Also once the switch is over: the header of the tab you left could be filled in after this
         self.update_sd_header(None)
-        GLib.idle_add(self.update_sd_header)
+        idle_add(self.update_sd_header)
 
     def _sd_leave_lent_page(self, page_container):
 

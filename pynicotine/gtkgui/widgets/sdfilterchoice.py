@@ -5,10 +5,10 @@
 (">5:00 <=8:00"). "Customize…", at the end, swaps the list for the field where any condition can be written. The list of
 that field has the same words, to go back to them, and then the conditions you have written."""
 
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 
 
@@ -90,7 +90,7 @@ class FilterChoice:
         if position > len(self.options):
             # The field starts with the condition there was, as an example to change
             self.widget.set_visible_child_name("field")
-            GLib.idle_add(self._focus_field)
+            idle_add(self._focus_field)
             return
 
         self.on_picked(self.options[position - 1][0] if position else "")

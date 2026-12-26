@@ -7,6 +7,7 @@ and one of minutes. A click is enough, as in the drop-down lists beside it: ther
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -142,4 +143,4 @@ class TimePicker(Gtk.MenuButton):
             self.hour_list.get_selected_row().grab_focus()
             return GLib.SOURCE_REMOVE
 
-        GLib.idle_add(centre)
+        idle_add(centre)

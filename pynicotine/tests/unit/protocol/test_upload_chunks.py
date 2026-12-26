@@ -34,10 +34,11 @@ class UploadChunksTest(TestCase):
         sock.send = self.send
 
         self.conn = PeerConnection(
-            sock=sock, addr=("127.0.0.1", 1), io_events=selectors.EVENT_READ | selectors.EVENT_WRITE,
+            sock=sock, addr=("127.0.0.1", 1),
+            io_events=selectors.EVENT_READ | selectors.EVENT_WRITE,
             init=SimpleNamespace(
-                target_username="slow", conn_type="F", sock=sock, indirect_token=None, outgoing_msgs=[]), is_established=True,
-            has_post_init_activity=True)
+                target_username="slow", conn_type="F", sock=sock, indirect_token=None, outgoing_msgs=[]),
+            is_established=True, has_post_init_activity=True)
         self.upload = UploadFile(sock=sock, token=1, file_handle=io.BytesIO(bytes(FILE_SIZE)), file_size=FILE_SIZE)
         self.upload.offset = 0
         self.network._file_upload_msgs[self.conn] = self.upload

@@ -22,6 +22,7 @@ from pynicotine.gtkgui.application import GTK_MINOR_VERSION
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
@@ -1079,7 +1080,7 @@ def popup_menu_at(widget, model, pos_x=None, pos_y=None):
         rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
         popover.set_pointing_to(rectangle)
 
-    popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
+    popover.connect("closed", lambda popover: idle_add(popover.unparent))
     popover.popup()
 
 

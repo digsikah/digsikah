@@ -5,7 +5,6 @@
 the suggestions take its place (widgets/combobox.py). The keyboard stays in the field, as with the suggestions."""
 
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine import sdwishideas
@@ -14,6 +13,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_shortcut
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -326,7 +326,7 @@ class RecentSearchesFlyout:
             self.close()
 
         # On Windows, the click took the focus of the window
-        GLib.idle_add(self._focus_field_idle)
+        idle_add(self._focus_field_idle)
 
     def _focus_field_idle(self):
 

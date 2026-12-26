@@ -51,7 +51,7 @@ class RoomsListTest(TestCase):
 
         sidebar = Mock(_refill_id=None)
 
-        with patch.object(sdchat.GLib, "idle_add", return_value=7) as idle_add:
+        with patch.object(sdchat, "idle_add", return_value=7) as idle_add:
             for _time in range(2):
                 sdchat.ChatSidebar._queue_fill_directory(sidebar)  # pylint: disable=protected-access
                 sdchat.ChatSidebar._fill_directory_idle(sidebar)  # pylint: disable=protected-access

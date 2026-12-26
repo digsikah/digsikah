@@ -14,6 +14,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import is_confusing_folder_name
@@ -1565,7 +1566,7 @@ class OwnProfileView:
         """Opens "Edit profile", scrolled to one card (the links of the empty sections)."""
 
         self.show("edit")
-        GLib.idle_add(self._scroll_to_edit_card, card_id)
+        idle_add(self._scroll_to_edit_card, card_id)
 
     def _scroll_to_edit_card(self, card_id):
 
@@ -2300,7 +2301,7 @@ class OwnProfileView:
             get_own_top_artists(0)  # the tags, if they weren't read yet
 
         # The Likes you removed go away in the next turn of the main loop
-        GLib.idle_add(self.refresh)
+        idle_add(self.refresh)
 
     def on_rules_saved(self, dialog, *_args):
 

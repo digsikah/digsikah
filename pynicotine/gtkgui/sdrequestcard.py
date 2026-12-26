@@ -17,6 +17,7 @@ from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdrequested import read_requested_item
@@ -69,9 +70,9 @@ class RequestedItems:
 
         while self._waiting:
             path, virtual_path, name = self._waiting.popleft()
-            GLib.idle_add(self._on_read, path, read_requested_item(path, virtual_path, name))
+            idle_add(self._on_read, path, read_requested_item(path, virtual_path, name))
 
-        GLib.idle_add(self._on_finished)
+        idle_add(self._on_finished)
 
     def _on_read(self, path, item):
 

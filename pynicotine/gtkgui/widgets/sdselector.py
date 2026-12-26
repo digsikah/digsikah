@@ -12,6 +12,7 @@ from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -139,7 +140,7 @@ class SelectorBar(Gtk.Box):
 
         if callback is not None:
             # After the frame with the piece in its place
-            GLib.idle_add(_call_once, callback)
+            idle_add(_call_once, callback)
 
     def _update_rect(self):
         """Where the piece goes now. The places are asked for in every frame, as a number beside a name can come or go

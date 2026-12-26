@@ -7,11 +7,11 @@ a row adds it or takes it away, and a click outside doesn't undo it; Esc or the 
 show when they're of use: on the row where you are, or on all of them once there are ticks."""
 
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.columnview import show_focus_among_selected
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 PAGE_ROWS = 10
@@ -47,7 +47,7 @@ class CheckList:
 
         show_focus_among_selected(view, selection)
         add_css_class(view, "sd-check-list")
-        view.connect("map", lambda *_args: GLib.idle_add(self._add_header_check))
+        view.connect("map", lambda *_args: idle_add(self._add_header_check))
 
     # Rows #
 

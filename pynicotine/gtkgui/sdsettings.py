@@ -21,6 +21,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcolordialog import ColorDialog
 from pynicotine.gtkgui.sdimportdialog import last_import_text
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -1976,7 +1977,7 @@ class SouldiggerSettings:
         return Gtk.PopoverMenu.new_from_model(menu)
 
     def _on_order_action(self, _action, _parameter, row, index, target):
-        GLib.idle_add(self._move_order_item, row, index, target)
+        idle_add(self._move_order_item, row, index, target)
 
     def _move_order_item(self, row, index, target):
 
@@ -2040,7 +2041,7 @@ class SouldiggerSettings:
 
     def _on_order_drop(self, _target, value, _x, _y, row, index):
 
-        GLib.idle_add(self._move_order_item, row, int(value), index)
+        idle_add(self._move_order_item, row, int(value), index)
         return True
 
     @staticmethod
@@ -2380,7 +2381,7 @@ class SouldiggerSettings:
 
     def on_show(self, *_args):
         self.update_values()
-        GLib.idle_add(self._scroll_sections_to_top)
+        idle_add(self._scroll_sections_to_top)
 
     def _scroll_sections_to_top(self):
         """Back to the top: the first control that takes the focus scrolls the section to the middle."""
@@ -2421,7 +2422,7 @@ class SouldiggerSettings:
         self.found_query = None
         self.search_entry.set_text("")
         self.stack.set_visible_child_name(list_row.section_id)
-        GLib.idle_add(self._scroll_sections_to_top)
+        idle_add(self._scroll_sections_to_top)
 
     def on_scroll_to(self, _button, widget):
 
@@ -2732,7 +2733,7 @@ class SouldiggerSettings:
 
         if not sdautostart.set_enabled(enabled):
             # The switch goes back to what Windows has
-            GLib.idle_add(self._update_values_once)
+            idle_add(self._update_values_once)
 
     def _update_values_once(self):
         self.update_values()

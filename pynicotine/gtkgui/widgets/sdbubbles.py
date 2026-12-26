@@ -21,6 +21,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -198,7 +199,7 @@ class BubbleChatView:
         if self.was_at_bottom:
             # Not now: this comes while GTK lays out the bubbles, and a scroll then is not drawn
             if not self.scroll_idle_id:
-                self.scroll_idle_id = GLib.idle_add(self._scroll_bottom_idle)
+                self.scroll_idle_id = idle_add(self._scroll_bottom_idle)
 
     def _scroll_bottom_idle(self):
 

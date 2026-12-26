@@ -44,6 +44,7 @@ from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
@@ -425,7 +426,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             return False
 
         self.window.change_main_page(self.window.search_page)
-        GLib.idle_add(self._sd_popup_wishes_idle)
+        idle_add(self._sd_popup_wishes_idle)
         return True
 
     def _sd_popup_wishes_idle(self):
@@ -765,7 +766,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_new_search_page = None
 
         # Closing the tab of the last search goes back to the start of Search, as closing the last tab of a browser
-        GLib.idle_add(self._sd_after_last_tab_closed)
+        idle_add(self._sd_after_last_tab_closed)
 
     def _sd_after_last_tab_closed(self):
 
@@ -906,7 +907,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 tab_widget.set_visible(not start)
 
         if start and not self.sd_hero:
-            GLib.idle_add(self._sd_focus_field_idle)
+            idle_add(self._sd_focus_field_idle)
 
         self.sd_hero = start
 

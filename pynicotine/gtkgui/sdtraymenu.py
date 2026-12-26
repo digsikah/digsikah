@@ -11,11 +11,11 @@ The other systems draw the menu of their tray themselves, from the items of widg
 import sys
 
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 
@@ -174,7 +174,7 @@ class TrayMenu:
             # At once, not to flash in the middle of the screen, and again when it has its final size
             self._place(point)
             self._tell_windows(is_open=True)
-            GLib.idle_add(self._place, point)
+            idle_add(self._place, point)
 
         # No row chosen until you use the keyboard, as any menu opened with the mouse
         self.window.set_focus(None)

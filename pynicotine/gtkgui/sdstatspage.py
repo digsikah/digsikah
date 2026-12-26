@@ -53,6 +53,7 @@ from pynicotine.gtkgui.widgets.sdcharts import SplitBar
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfade import fade_in
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -295,7 +296,7 @@ class RowList(Gtk.Stack):
         self._fractions = {row.key: row.fraction for row in rows}
 
         if selected is not None:
-            GLib.idle_add(self._show_selected)
+            idle_add(self._show_selected)
 
     def _show_selected(self):
 
@@ -1443,7 +1444,7 @@ class StatisticsPage:
         update_reset()
         popover.set_child(box)
         popover.set_parent(button)
-        popover.connect("closed", lambda widget: GLib.idle_add(widget.unparent))
+        popover.connect("closed", lambda widget: idle_add(widget.unparent))
         popover.popup()
 
     def _on_card_toggled(self, check, card_id, on_done):

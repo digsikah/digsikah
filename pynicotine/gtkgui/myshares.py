@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -379,7 +380,7 @@ class MyShares:
         for action_name, callback in (("open-files", self.on_open_files_action),
                                       ("lock", self.on_lock_with_permission),
                                       ("unlock", self.on_unlock),
-                                      ("access-panel", lambda *_args: GLib.idle_add(self.show_access_panel)),
+                                      ("access-panel", lambda *_args: idle_add(self.show_access_panel)),
                                       ("invisible", self.on_make_invisible_action),
                                       ("visible", self.on_make_visible_action),
                                       ("note", self.on_note_clicked),
@@ -1135,7 +1136,7 @@ class MyShares:
 
         self.path_holder = sdlayout.shrinkable(path_row)
         self.path_holder.get_hadjustment().connect(
-            "notify::page-size", lambda *_args: GLib.idle_add(self._fit_crumbs))
+            "notify::page-size", lambda *_args: idle_add(self._fit_crumbs))
 
         # As the details button of File Explorer; it mirrors the tree's button
         details_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
@@ -1486,7 +1487,7 @@ class MyShares:
         if not self.file_selection.is_selected(position):
             self.file_selection.select_item(position, True)
 
-        GLib.idle_add(self.show_access_panel)
+        idle_add(self.show_access_panel)
 
     def on_file_cell_context_click(self, _gesture, _num_press, pos_x, pos_y):
         """On the check box, and on the empty part of the cells."""
@@ -1956,7 +1957,7 @@ class MyShares:
 
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
         popover.set_parent(widget)
-        popover.connect("closed", lambda *_args: GLib.idle_add(popover.unparent))
+        popover.connect("closed", lambda *_args: idle_add(popover.unparent))
         popover.popup()
         return True
 
@@ -2818,7 +2819,7 @@ class MyShares:
         box.append(self._create_access_people(selected_paths))
         box.append(Gtk.Separator())
         entry = self._add_access_field(box, selected_paths)
-        GLib.idle_add(entry.grab_focus)
+        idle_add(entry.grab_focus)
 
     def _create_access_people(self, selected_paths):
         """Who has access to what you chose, a row for each one, or a line that says nobody has."""
@@ -3195,7 +3196,7 @@ class MyShares:
                 return False
 
             self.details_writing.pop(key, None)
-            GLib.idle_add(lambda: self.refresh_details() and False)
+            idle_add(lambda: self.refresh_details() and False)
             return True
 
         controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -3724,7 +3725,7 @@ class MyShares:
             return
 
         # After the drop-down has closed: changing the lock rebuilds the pane, the drop-down too
-        GLib.idle_add(lambda: self._set_lock_mode(mode) and False)
+        idle_add(lambda: self._set_lock_mode(mode) and False)
 
     def on_details_note_saved(self, entry, path):
 
@@ -3741,7 +3742,7 @@ class MyShares:
             self.refresh_files()
             self.refresh_details()
 
-        GLib.idle_add(refresh)
+        idle_add(refresh)
 
     # Who has access #
 
@@ -4323,7 +4324,7 @@ class MyShares:
 
             return False
 
-        GLib.idle_add(select)
+        idle_add(select)
 
     def on_remove_access(self, _button, grant_ids):
 

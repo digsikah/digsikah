@@ -27,6 +27,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdbars import SmoothBars
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -790,8 +791,8 @@ class ColumnTreeView:
         return None
 
     def _on_columns_changed(self, *_args):
-        GLib.idle_add(self._keep_pinned_columns_last)
-        GLib.idle_add(self._update_title_lines)
+        idle_add(self._keep_pinned_columns_last)
+        idle_add(self._update_title_lines)
 
     def _keep_pinned_columns_last(self):
         """Another column can be dragged after the buttons of the rows: they go back to the right edge."""
@@ -1047,7 +1048,7 @@ class ColumnTreeView:
             self._set_header_cursor(controller.get_widget(), None)
 
     def _on_map_align_number_titles(self, *_args):
-        GLib.idle_add(self._align_number_titles)
+        idle_add(self._align_number_titles)
 
     def _align_number_titles(self):
         """The title of a column of numbers (Size) is right-aligned like its figures, as in File Explorer, so the
@@ -1082,7 +1083,7 @@ class ColumnTreeView:
         return False
 
     def _on_map_add_header_infos(self, *_args):
-        GLib.idle_add(self._add_header_infos)
+        idle_add(self._add_header_infos)
 
     def _add_header_infos(self):
         """Adds an info icon after the title ("Quality ⓘ"), with its explanation on hover. GTK has no API for widgets
@@ -1137,7 +1138,7 @@ class ColumnTreeView:
         popover.popup()
 
     def _on_column_menu_closed(self, popover):
-        GLib.idle_add(self._unparent_column_menu, popover)
+        idle_add(self._unparent_column_menu, popover)
 
     def _unparent_column_menu(self, popover):
 
@@ -2110,7 +2111,7 @@ class ColumnTreeView:
     def _queue_scroll_top(self):
 
         if self._scroll_top_idle_id is None:
-            self._scroll_top_idle_id = GLib.idle_add(self._scroll_top)
+            self._scroll_top_idle_id = idle_add(self._scroll_top)
 
     def _scroll_top(self):
 
@@ -2136,7 +2137,7 @@ class ColumnTreeView:
     def on_focus_in(self, _controller, callback):
         # The callback can rebuild the rows. Doing that while GTK is still moving
         # the focus makes it abort (crossing invariants), so wait until it is done.
-        GLib.idle_add(self._focus_in_idle, callback)
+        idle_add(self._focus_in_idle, callback)
 
     def _focus_in_idle(self, callback):
         callback(self)

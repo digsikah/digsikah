@@ -7,7 +7,6 @@ import time
 import weakref
 
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -15,6 +14,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import update_tag_visuals
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_COLORS
 from pynicotine.sddates import format_clock
@@ -519,7 +519,7 @@ class ChatView(TextView):
         # Not while GTK lays out the text view: changing a margin then aborts the program
         # (gtk_text_view_validate_onscreen)
         if not self.sd_width_idle_id:
-            self.sd_width_idle_id = GLib.idle_add(self._sd_update_width, adjustment)
+            self.sd_width_idle_id = idle_add(self._sd_update_width, adjustment)
 
     def _sd_update_width(self, adjustment):
 

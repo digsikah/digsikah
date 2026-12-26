@@ -21,10 +21,11 @@ every widget made after install():
 - label_control(): a switch, a list to choose from or a field in a row is read with the title of its row
   ("Start with Windows, toggle switch, on") and not as a bare "toggle switch"."""
 
-from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gdk
 from gi.repository import Gtk
+
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 
 TAB_KEYS = {Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_KP_Tab}
 OPEN_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter, Gdk.KEY_space, Gdk.KEY_KP_Space}
@@ -280,7 +281,7 @@ def _on_window_key(_controller, keyval, _keycode, state, window):
         window._sd_tab_direction = (  # pylint: disable=protected-access
             Gtk.DirectionType.TAB_BACKWARD if backward else Gtk.DirectionType.TAB_FORWARD)
         window._sd_tab_from = window.get_focus()  # pylint: disable=protected-access
-        GLib.idle_add(_forget_tab, window)
+        idle_add(_forget_tab, window)
 
     elif keyval in OPEN_KEYS and isinstance(window.get_focus(), Gtk.Button):
         # If it opens a menu, its first item is seen to have the focus
@@ -305,7 +306,7 @@ def _on_focus_changed(window, *_args):
     # Nothing to see or scroll there: on to the next stop, once GTK has finished moving the focus here
     # (moving it again from inside this signal sent it back to where it came from)
     window._sd_pending = (focus, direction, getattr(window, "_sd_tab_from", None))  # pylint: disable=protected-access
-    GLib.idle_add(run_pending, window)
+    idle_add(run_pending, window)
 
 
 def run_pending(window):

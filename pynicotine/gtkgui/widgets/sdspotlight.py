@@ -14,6 +14,7 @@ from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdslide import EASE_SHRINK
 
 MOVE_DURATION = 0.25   # seconds
@@ -223,4 +224,4 @@ class Spotlight:
     def _done(self):
 
         if self.to_opacity == 0.0:
-            GLib.idle_add(self._remove)
+            idle_add(self._remove)

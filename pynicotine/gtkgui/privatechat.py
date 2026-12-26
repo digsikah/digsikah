@@ -7,7 +7,6 @@
 # SPDX-FileCopyrightText: 2003-2004 Hyriand <hyriand@thegraveyard.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -22,6 +21,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -566,7 +566,7 @@ class PrivateChat:
         self.prepend_old_messages()
 
     def load(self):
-        GLib.idle_add(self.read_private_log_finished)
+        idle_add(self.read_private_log_finished)
         self.loaded = True
 
     def read_private_log_finished(self):
@@ -857,7 +857,7 @@ class PrivateChat:
         popover = Gtk.PopoverMenu(menu_model=self.popup_menu_user_tab.model, has_arrow=False,
                                   halign=Gtk.Align.END)
         popover.set_parent(button)
-        popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
+        popover.connect("closed", lambda popover: idle_add(popover.unparent))
         popover.popup()
 
     def on_popup_menu_user(self, _menu, _widget):

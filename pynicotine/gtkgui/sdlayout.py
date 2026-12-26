@@ -856,7 +856,7 @@ def after_first_frame(widget, callback, key=None):
     sections stays fast. callback runs once, in the first idle moment after the next frame; asked again with the same
     key before then, it isn't repeated."""
 
-    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdidle import idle_add  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.sdmotion import when_still  # pylint: disable=import-outside-toplevel
 
     pending = _after_first_frame_pending
@@ -879,12 +879,12 @@ def after_first_frame(widget, callback, key=None):
     clock = widget.get_frame_clock()
 
     if clock is None:
-        GLib.idle_add(run)
+        idle_add(run)
         return
 
     def on_after_paint(frame_clock):
         frame_clock.disconnect(handler_id)
-        GLib.idle_add(run)
+        idle_add(run)
 
     handler_id = clock.connect("after-paint", on_after_paint)
     widget.queue_draw()

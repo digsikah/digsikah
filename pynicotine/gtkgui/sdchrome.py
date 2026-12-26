@@ -23,6 +23,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import animated_icon
@@ -478,7 +479,7 @@ class SouldiggerChrome:
 
             if not self._going_back and not self._left_overlay:
                 self._left_overlay = True
-                GLib.idle_add(self._end_overlay_jump)
+                idle_add(self._end_overlay_jump)
 
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
@@ -932,8 +933,8 @@ class SouldiggerChrome:
         if window.get_titlebar() is not self.header_bar:
             window.set_titlebar(self.header_bar)
             # GTK names the window buttons in the language of Windows ("Cerrar"): ours instead
-            window.connect("notify::maximized", lambda *_args: GLib.idle_add(self._translate_window_buttons))
-            self.header_bar.connect("map", lambda *_args: GLib.idle_add(self._translate_window_buttons))
+            window.connect("notify::maximized", lambda *_args: idle_add(self._translate_window_buttons))
+            self.header_bar.connect("map", lambda *_args: idle_add(self._translate_window_buttons))
 
             # Snap Layouts when you hover the maximize button, as in Windows 11
             from pynicotine.gtkgui.sdsnap import SnapLayouts
@@ -1354,7 +1355,7 @@ class SouldiggerChrome:
 
         # On Windows, a click on the popover takes the activation from the window, and that's not going to another
         # program: the switch of "Away" closed its own menu. Once Windows has decided who has it
-        GLib.idle_add(self._close_unless_clicked_win32, window, popover)
+        idle_add(self._close_unless_clicked_win32, window, popover)
 
     @staticmethod
     def _close_unless_clicked_win32(window, popover):

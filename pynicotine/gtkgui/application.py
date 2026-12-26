@@ -24,6 +24,7 @@ from pynicotine.privatechat import MessageTarget
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import open_uri
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 
 GTK_API_VERSION = Gtk.get_major_version()
 GTK_MINOR_VERSION = Gtk.get_minor_version()
@@ -470,7 +471,7 @@ class Application:
 
         if self.sd_quit_from_tray:
             self.sd_quit_from_tray = False
-            GLib.idle_add(self.window.hide)
+            idle_add(self.window.hide)
 
     def can_stay_in_tray(self):
         """Without its icon there would be no way back to the window."""

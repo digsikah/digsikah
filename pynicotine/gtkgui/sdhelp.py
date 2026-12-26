@@ -4,9 +4,9 @@
 """Help, opened with F1."""
 
 from gi.repository import Gdk
-from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
@@ -779,7 +779,7 @@ class HelpDialog:
             self.search_entry.set_text("")
             self.stack.set_visible_child_name(row.topic_id)
             # Always from the top: the focus going to the links at the bottom scrolled the page down
-            GLib.idle_add(self._scroll_to_top, row.topic_id)
+            idle_add(self._scroll_to_top, row.topic_id)
 
     def on_search_changed(self, entry):
 

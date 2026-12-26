@@ -7,9 +7,10 @@ takes the focus.
 Installed once per window (widgets/window.py), so every field behaves the same. What was typed stays. The focus goes to
 the box around the field and not to nothing: the shortcuts of the page keep working and Tab goes on from there."""
 
-from gi.repository import GLib
 from gi.repository import Gdk
 from gi.repository import Gtk
+
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 
 # The field to write messages keeps the cursor: you look around the conversation and go on typing
 KEEPS_FOCUS = "sd-composer-entry"
@@ -72,7 +73,7 @@ def _on_released(_gesture, _num_presses, _pos_x, _pos_y, window):
 
     if field is not None:
         # Whatever was clicked takes the focus first, if it wants it
-        GLib.idle_add(leave_field, window, field)
+        idle_add(leave_field, window, field)
 
 
 def leave_field(window, field):

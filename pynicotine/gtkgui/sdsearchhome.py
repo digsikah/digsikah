@@ -7,6 +7,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -170,7 +171,7 @@ class WishesFlyout:
 
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
         events.connect("souldigger-wishes-changed", self.on_wishes_changed)
-        GLib.idle_add(self._update_button_idle)
+        idle_add(self._update_button_idle)
 
     def _create_empty(self, wishes_data):
         """No wishes: what goes here, with the commands that make sense now (there is nothing to export). Everything

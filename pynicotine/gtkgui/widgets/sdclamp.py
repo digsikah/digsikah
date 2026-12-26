@@ -8,6 +8,7 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 
@@ -337,7 +338,7 @@ class AdaptiveWidth(Gtk.Widget):
         if width != self.width:
             self.width = width
             # The content can't change while it's being given its place
-            GLib.idle_add(self.on_width, width)
+            idle_add(self.on_width, width)
 
         child_width = self._get_child_width(width)
         self.child.allocate(child_width, max(height, self.child.measure(Gtk.Orientation.VERTICAL, child_width)[0]),
@@ -486,7 +487,7 @@ class WidthWatcher(Gtk.Widget):
         is_narrow = width < int(self.threshold * get_ui_scale())
 
         if is_narrow != self.is_narrow and self._idle_id is None:
-            self._idle_id = GLib.idle_add(self._on_idle)
+            self._idle_id = idle_add(self._on_idle)
 
     def _on_idle(self):
 

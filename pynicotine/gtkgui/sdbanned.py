@@ -4,7 +4,6 @@
 """Banned users, from ··· in the first row of Social: the same layout as Discover and Rooms, with the users in the
 360 px list box and, on the right, the chosen one, why they're banned and the way to remove the ban."""
 
-from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
@@ -13,6 +12,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import add_person_card
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdfind import fold
@@ -147,7 +147,7 @@ class BannedPage:
         if self.selected_username is not None:
             self.person_views.take_profile(self.selected_username)
 
-        GLib.idle_add(self._select_first_if_none)
+        idle_add(self._select_first_if_none)
 
     def _select_first_if_none(self):
         """The first one opens by itself, so the right side is never empty."""

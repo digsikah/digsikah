@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdlistdetail import two_line_row
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -452,7 +453,7 @@ class ChatSidebar:
             self._is_searching = focus_widget is not None and focus_widget.is_ancestor(self.search_entry)
 
             if not self._is_searching:
-                GLib.idle_add(self._refresh_idle)
+                idle_add(self._refresh_idle)
 
         return self._is_searching
 
@@ -732,8 +733,8 @@ class ChatSidebar:
 
             self._queue_fill_directory()
 
-        GLib.idle_add(self._refresh_idle)
-        GLib.idle_add(self.update_directory)
+        idle_add(self._refresh_idle)
+        idle_add(self.update_directory)
 
     # All Rooms, on the left #
 
@@ -827,7 +828,7 @@ class ChatSidebar:
         """The reasons change (a room you've just left, your shares, the list): the list again, once."""
 
         if self._refill_id is None:
-            self._refill_id = GLib.idle_add(self._fill_directory_idle)
+            self._refill_id = idle_add(self._fill_directory_idle)
 
     def _fill_directory(self):
         """One list of every room, in the 360 px box on the left. On top, under their own title, the rooms you're in;
@@ -1190,7 +1191,7 @@ class ChatSidebar:
 
         config.write_configuration()
         # After the menu it came from has closed and let go of its row
-        GLib.idle_add(self._fill_directory_idle)
+        idle_add(self._fill_directory_idle)
 
     def _fill_directory_idle(self):
         self._refill_id = None
@@ -1912,7 +1913,7 @@ class ChatSidebar:
 
     @staticmethod
     def on_row_menu_closed(popover):
-        GLib.idle_add(popover.unparent)
+        idle_add(popover.unparent)
 
     @staticmethod
     def on_leave_room_action(_action, parameter):

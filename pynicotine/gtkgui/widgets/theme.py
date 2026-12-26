@@ -22,6 +22,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.application import GTK_GUI_FOLDER_PATH
 from pynicotine.gtkgui.application import GTK_MINOR_VERSION
 from pynicotine.gtkgui.application import LIBADWAITA_API_VERSION
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.logfacility import log
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import UserStatus
@@ -356,7 +357,7 @@ def _update_code_colors_later():
     window open, the ones of the old theme stayed. Once, after everything else has changed."""
 
     if _code_colors_state["idle_id"] is None:
-        _code_colors_state["idle_id"] = GLib.idle_add(_update_code_colors)
+        _code_colors_state["idle_id"] = idle_add(_update_code_colors)
 
 
 def _update_code_colors():
@@ -1294,12 +1295,12 @@ def _on_popover_show(popover, *_args):
 
     # Shortcuts in menus: Ctrl+Shift+D, as everywhere in Windows. GTK fills them in a moment later
     _fix_accelerators(popover)
-    GLib.idle_add(_fix_accelerators, popover)
+    idle_add(_fix_accelerators, popover)
 
     if isinstance(popover, Gtk.PopoverMenu):
         _adapt_field_menu(popover)
         decorate_menu_icons(popover)
-        GLib.idle_add(decorate_menu_icons, popover)
+        idle_add(decorate_menu_icons, popover)
 
     _play_popover_entrance(popover)
     return True

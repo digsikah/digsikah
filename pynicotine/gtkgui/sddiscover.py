@@ -27,6 +27,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
@@ -210,7 +211,7 @@ def remove_like(key):
         settings["likes_removed"].append(key)
 
     if key in config.sections["interests"]["likes"]:
-        GLib.idle_add(core.interests.remove_thing_i_like, key)
+        idle_add(core.interests.remove_thing_i_like, key)
 
 
 class PersonBlock:
@@ -1194,7 +1195,7 @@ class DiscoverPage(RecordRows):
             return
 
         # After the click, so the button isn't destroyed while it's being clicked
-        GLib.idle_add(self._update_artists)
+        idle_add(self._update_artists)
         self._merge_people()
 
     def seed_likes(self, *_args):
@@ -1273,7 +1274,7 @@ class DiscoverPage(RecordRows):
         # The one you opened is always in sight in the list, also when the list was sorted again while you were away
         # (someone who downloads from you can end up far down)
         self._scroll_tries = 0
-        GLib.idle_add(self._scroll_to_selected)
+        idle_add(self._scroll_to_selected)
 
     # Who's connected, and who opens by itself #
 

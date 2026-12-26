@@ -98,7 +98,7 @@ class MotionTest(TestCase):
         calls = []
         self.motion.start()
 
-        with patch.object(sdmotion.GLib, "idle_add", lambda callback: callback()), \
+        with patch.object(sdmotion, "idle_add", lambda callback: callback()), \
                 patch.object(sdmotion.GLib, "timeout_add", lambda *_args: 1):
             sdmotion.when_still(lambda: calls.append("later"))
             self._frame(5)

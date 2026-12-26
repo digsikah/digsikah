@@ -16,8 +16,8 @@ Anything that fails leaves the window as it was: the button keeps working as a n
 
 import sys
 
-from gi.repository import GLib
 
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 
@@ -183,7 +183,7 @@ class SnapLayouts:
                 position = self._get_position(lparam)
 
                 if position is not None and self._is_over_button(position):
-                    GLib.idle_add(self._set_state, True, self.is_pressed)
+                    idle_add(self._set_state, True, self.is_pressed)
                     return HTMAXBUTTON
 
                 result = self.user32.CallWindowProcW(self.old_proc, hwnd, msg, wparam, lparam)
@@ -192,25 +192,25 @@ class SnapLayouts:
             if msg in (WM_NCMOUSEMOVE, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCLBUTTONDBLCLK) \
                     and wparam == HTMAXBUTTON:
                 if msg == WM_NCLBUTTONDOWN:
-                    GLib.idle_add(self._set_state, True, True)
+                    idle_add(self._set_state, True, True)
 
                 elif msg == WM_NCLBUTTONUP:
                     if self.is_pressed:
-                        GLib.idle_add(self._toggle_maximized)
+                        idle_add(self._toggle_maximized)
 
-                    GLib.idle_add(self._set_state, True, False)
+                    idle_add(self._set_state, True, False)
 
                 # Handled here: Windows would draw its old-style button otherwise
                 return 0
 
             if msg in (WM_NCMOUSELEAVE, WM_MOUSEMOVE) or (msg == WM_NCMOUSEMOVE and wparam != HTMAXBUTTON):
                 if self.is_hovered:
-                    GLib.idle_add(self._set_state, False, False)
+                    idle_add(self._set_state, False, False)
 
         except Exception as error:  # pylint: disable=broad-except
             if not self.has_failed:
                 from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
                 self.has_failed = True
-                GLib.idle_add(log.add, "Snap Layouts: %s", repr(error))
+                idle_add(log.add, "Snap Layouts: %s", repr(error))
 
         return self.user32.CallWindowProcW(self.old_proc, hwnd, msg, wparam, lparam)

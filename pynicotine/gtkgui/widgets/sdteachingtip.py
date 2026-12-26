@@ -10,6 +10,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
@@ -111,4 +112,4 @@ class TeachingTip:
     def on_closed(self, popover):
 
         mark_as_seen(self.tip_id)
-        GLib.idle_add(popover.unparent)
+        idle_add(popover.unparent)
