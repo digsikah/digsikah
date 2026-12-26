@@ -2126,9 +2126,6 @@ list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: 
 /* A button is as wide as its text, like everywhere else in the program: with the 120 px of a SettingsCard
    (SettingsCardContentControlMinWidth) short ones had more air than text. A number field does need them */
 spinbutton.sd-settings-control { min-width: 120px; }
-/* A drop-down is as wide as the option it shows (widgets/sddropdown.py): never
-   narrower than ComboBoxThemeMinWidth */
-dropdown.sd-settings-control { min-width: 64px; }
 /* What a control says is as big as the title beside it (ControlContentThemeFontSize, 14), not smaller; its list too */
 .sd-settings-control, .sd-settings-control popover { font-size: var(--sd-fs-body); }
 /* With the control right after it, the title is only the lead-in: what you read is the value */
@@ -2697,7 +2694,7 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-now { background-color: var(--sd-t0); }
 
 /* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
-menubutton.sd-field-button.sd-time-picker > button { min-width: 64px; padding: 0 10px 0 12px; }  /* as wide as its flyout */
+menubutton.sd-field-button.sd-time-picker > button { padding: 0 10px 0 12px; }
 menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
 menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
 popover.sd-time-flyout > contents { padding: 4px; }

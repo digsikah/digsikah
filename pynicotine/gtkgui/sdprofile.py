@@ -2205,7 +2205,6 @@ class OwnProfileView:
         cancel_button.connect("clicked", lambda *_args: self.go_back())
 
         for button in (save_button, cancel_button):
-            button.set_size_request(120, -1)
             bar.append(button)
 
         self.edit_save_bar = Gtk.Revealer(child=bar, transition_type=Gtk.RevealerTransitionType.SLIDE_UP,

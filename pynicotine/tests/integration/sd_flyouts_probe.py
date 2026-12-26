@@ -338,7 +338,7 @@ def main():
         bell.popover.popdown()
         yield
 
-        # The list of countries, as wide as its field and readable too, in both modes
+        # The list of countries, wide enough for their names and readable too, in both modes
         picker = first.sd_country_picker
         picker.get_counts = lambda: {"US": 32, "ES": 13}
         picker.set_codes(["ES"])
@@ -517,14 +517,6 @@ def main():
         widths.append(dropdown.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
         results["dropdown_widths"] = widths
 
-        # One with something to click right after it keeps its width
-        steady = create_dropdown([short, long], keeps_width=True)
-        holder.get_child().append(steady)
-        yield
-        steady_widths = [steady.get_width()]
-        steady.set_selected(1)
-        yield
-        results["steady_widths"] = steady_widths + [steady.get_width()]
         holder.destroy()
         yield
 

@@ -110,10 +110,12 @@ class FlyoutsTest(TestCase):
 
         self.assertEqual(self.results["wish_menu"], {"of the row": True, "removed": True, "still open": True})
 
-    def test_countries_as_wide_as_their_field(self):
+    def test_countries_have_room_for_their_names(self):
+        """The field is as wide as what it says, and its list isn't as narrow."""
 
         field_width, list_width = self.results["country_widths"]
-        self.assertLessEqual(abs(field_width - list_width), 2)
+        self.assertGreaterEqual(list_width, 240)
+        self.assertLess(field_width, list_width)
 
     def test_dropdown_as_wide_as_the_option_it_shows(self):
         """As wide as its longest option, a short one left a gap before the arrow. The list shows them all whole."""
@@ -126,11 +128,6 @@ class FlyoutsTest(TestCase):
 
         for width, whole_width in self.results["dropdown_long_row"]:
             self.assertGreaterEqual(width, whole_width)
-
-    def test_dropdown_that_keeps_its_width(self):
-
-        with_short_option, with_long_option = self.results["steady_widths"]
-        self.assertEqual(with_short_option, with_long_option)
 
     def test_dropdown_lights_up_once(self):
         """With the mouse over a drop-down, a second rectangle came out behind its text."""

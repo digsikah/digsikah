@@ -10179,7 +10179,7 @@ msgstr "FLAC 24 Bit"
 
 #: pynicotine/gtkgui/search.py:1352
 msgid "Save as quick filter"
-msgstr "Als Schnellfilter speichern"
+msgstr "Schnellfilter speichern"
 
 #: pynicotine/gtkgui/search.py:1352
 msgid "Add a chip with these filters"

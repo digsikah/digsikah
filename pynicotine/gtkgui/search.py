@@ -2118,7 +2118,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # In the place of the bitrate when only lossless files are left: there, what tells them apart are the bits
         self.sd_resolution_dropdown = create_dropdown(
-            [_("Any value")] + [text for _resolution, text in self._get_resolutions()])
+            [_("Any value")] + [text for _resolution, text in self._get_resolutions()], halign=Gtk.Align.START)
         set_name(self.sd_resolution_dropdown, _("Resolution"))
         self.sd_resolution_dropdown.connect("notify::selected", self._sd_on_resolution_picked)
         fields["resolution"] = add_field(
@@ -2130,13 +2130,14 @@ class Search:  # pylint: disable=too-many-public-methods
         # codes into Nicotine+'s country filter, which stays hidden
         self.sd_country_picker = CountryPicker(
             self.on_country_picked, get_counts=self._get_result_countries, any_text=_("Any value"))
+        self.sd_country_picker.widget.set_halign(Gtk.Align.START)
         add_field(_("Country"), self.sd_country_picker.widget, self.sd_country_picker.widget, 0, 3)
         add_check(_("Only users without a queue"), self.filter_slot_available_button, 4)
         add_check(_("Only files without a lock"), self.filter_public_files_button, 5)
         panel.append(grid)
         panel.append(Gtk.Separator())
 
-        footer = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=12)
+        footer = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=12, margin_bottom=12)
         self.sd_clear_filters_button = Gtk.Button(label=_("Clear Filters"), valign=Gtk.Align.CENTER, hexpand=True,
                                                   halign=Gtk.Align.START)
         add_css_class(self.sd_clear_filters_button, "flat")

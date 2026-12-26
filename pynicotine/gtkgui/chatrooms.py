@@ -1589,14 +1589,15 @@ class ChatRoom:
 
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER, keeps_width=True,
+        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER,
                                                   tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
-        box.append(self.sd_filter_dropdown)
 
-        # The people you know and the countries with the most people, one click away (the same filter as the list)
+        # The people you know and the countries with the most people, one click away (the same filter as the list). They
+        # go before the list: after it they would move from under the pointer, as it's as wide as what it says
         self.sd_filter_chips = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
         box.append(shrinkable(self.sd_filter_chips))
+        box.append(self.sd_filter_dropdown)
         self.sd_filter_chip_keys = []
         self.sd_filter_queued = False
 
