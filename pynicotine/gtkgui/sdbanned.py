@@ -104,8 +104,8 @@ class BannedPage:
         elif not self.rows:
             self.list_card.state.show_empty(
                 _("You haven't banned anyone"),
-                _("Someone you ban can't download from you or browse your folders. You can ban "
-                  "someone from their profile or from the right-click menu."), icon_name="sd-prohibited-symbolic")
+                _("You can ban someone from their profile: they won't be able to download from you."),
+                icon_name="sd-prohibited-symbolic")
 
         # While you search, the one you were looking at stays beside the list, as with your users
         if self.selected_username not in banned:

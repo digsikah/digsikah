@@ -1720,11 +1720,10 @@ class DiscoverPage(RecordRows):
         elif not config.sections["interests"]["likes"]:
             # The box above already asks for them
             self._set_empty(self.people_empty, _("Nobody found yet"),
-                            _("Add a few artists or genres above. Soulseek finds people who like the same."))
+                            _("Add a few artists or genres above."))
         elif self._nobody_found:
             self._set_empty(self.people_empty, _("Nobody found yet"),
-                            _("Nobody shares your artists right now, and nobody has downloaded from you yet. "
-                              "Add more artists, or try again later."))
+                            _("Add more artists, or try again later."))
         else:
             self._set_waiting(self.people_empty, _("Looking for people…"),
                               _("Searching for people who share your artists, one artist at a time. "
@@ -2432,8 +2431,7 @@ class DiscoverPage(RecordRows):
                 self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."),
                                 "sd-sparkle-symbolic")
             else:
-                self._set_empty(self.folders_empty, _("Nothing in common"),
-                                _("You don't have any of the same records."), "sd-heart-symbolic")
+                self._set_empty(self.folders_empty, _("No albums in common"), "", "sd-heart-symbolic")
 
         if self.view == "common":
             self._append_records(username, records["common"], MAX_FOLDERS)

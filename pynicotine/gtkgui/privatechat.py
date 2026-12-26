@@ -467,8 +467,7 @@ class PrivateChat:
                 self.chat_view_container, message_entry=self.chats.message_entry,
                 username_event=self.username_event
             )
-            self.chat_view.set_empty_state(_("You haven't written to each other yet"),
-                                           _("What you write to each other shows up here."))
+            self.chat_view.set_empty_state(_("You haven't written to each other yet"))
             self.search_bar = BubbleSearchBar(
                 self.chat_view, self.search_bar,
                 controller_widget=self.container, focus_widget=self.chats.message_entry,

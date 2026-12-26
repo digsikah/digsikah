@@ -1065,8 +1065,7 @@ class MyShares:
             _("Share your music folders. You choose what's open to everyone and what's locked."), button=add_button),
             "nothing-shared")
         self.file_list_stack.add_named(self._create_empty_state(
-            "sd-search-symbolic", _("No results"),
-            _("None of your files or folders has that in its name.")), "not-found")
+            "sd-search-symbolic", _("No results"), ""), "not-found")
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-folder-symbolic", _("We can't open this folder"),
             _("It may have been moved or deleted, or its drive may not be connected.")), "unreadable")

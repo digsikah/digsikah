@@ -1896,19 +1896,15 @@ class SouldiggerChrome:
 
         empty_states = {
             "downloads": (
-                "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"),
-                _("Search for an artist or a record. What you download will show up here, grouped by album, "
-                  "and will move to your downloads folder when it's complete.")),
+                "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"), ""),  # update_empty_texts
             "uploads": (
-                "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
-                _("Your files are already visible on the network. When someone downloads something from you, "
-                  "you'll see who, what and when here.")),
+                "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"), ""),
             "userinfo": (
                 "sd-users-symbolic", _("No profile is open"),
                 _("Open someone's profile from a search result, a conversation or the users you follow.")),
             "private": (
                 "sd-chat-symbolic", _("No private conversations"),
-                _("Start one from a search result, someone's profile or the people you follow.")),
+                _("Start one from a user's profile.")),
             "userlist": (
                 "sd-users-symbolic", _("You don't follow anyone yet"),
                 _("You can follow someone from a conversation, from search results or from their profile.")),
@@ -2039,10 +2035,11 @@ class SouldiggerChrome:
             folder_path = os.path.normpath(core.downloads.get_default_download_folder())
             folder_name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
             text_label.set_text(
-                _("Search for an artist or a record. What you download will show up here, grouped by album, "
-                  "and will move to your “%s” folder when it's complete.") % folder_name)
+                _("What you download will go to your “%s” folder.") % folder_name)
 
             if self.downloads_folder_link is not None:
+                # Before the first download there's nothing to see in it
+                self.downloads_folder_link.set_visible(bool(num_downloaded))
                 self.downloads_folder_link.set_tooltip_text(folder_path)
 
             title_label = self.empty_title_labels.get("downloads")
@@ -2051,8 +2048,7 @@ class SouldiggerChrome:
             if num_downloaded:
                 # "You haven't downloaded anything yet" wouldn't be true after clearing the list
                 text_label.set_text(
-                    _("What you've downloaded is still in History. What you download now will show up here, grouped by "
-                      "album, and will move to your “%s” folder when it's complete.") % folder_name)
+                    _("What you've downloaded is in History and in your “%s” folder.") % folder_name)
 
             if title_label is not None:
                 title_label.set_text(_("No downloads in the list") if num_downloaded
@@ -2076,9 +2072,7 @@ class SouldiggerChrome:
                 if title_label is not None:
                     title_label.set_text(_("You don't share anything yet"))
 
-                text_label.set_text(
-                    _("Share a folder so others can find your music. When someone downloads something from you, "
-                      "you'll see who, what and when here."))
+                text_label.set_text(_("Share a folder so others can find your music."))
                 return
 
             num_uploaded = self._count_finished("up")
@@ -2092,17 +2086,13 @@ class SouldiggerChrome:
                 if title_label is not None:
                     title_label.set_text(_("No uploads in the list"))
 
-                text_label.set_text(
-                    _("What people downloaded from you is still in History. When someone downloads something "
-                      "else, you'll see it here."))
+                text_label.set_text(_("The ones already made are in History."))
                 return
 
             if title_label is not None:
                 title_label.set_text(_("Nobody has downloaded anything from you yet"))
 
-            text_label.set_text(
-                _("Your %s files are already visible on the network. When someone downloads something from you, "
-                  "you'll see who, what and when here.") % humanize(num_files))
+            text_label.set_text(_("Your %s files are already visible on the network.") % humanize(num_files))
 
     @staticmethod
     def _count_finished(direction):
