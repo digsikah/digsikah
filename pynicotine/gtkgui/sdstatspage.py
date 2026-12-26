@@ -281,7 +281,7 @@ class RowList(Gtk.Stack):
         if is_same:
             # The list stays where it was scrolled
             for cell, list_item in self._cells:
-                self._show_cell(cell, list_item.get_position())
+                self._show_item(cell, list_item)
         else:
             show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(rows) + bool(note))
 
@@ -328,11 +328,15 @@ class RowList(Gtk.Stack):
     def _on_bind(self, _factory, list_item):
 
         cell = list_item.get_child()
+        self._cells.add((cell, list_item))
+        self._show_item(cell, list_item)
+
+    def _show_item(self, cell, list_item):
+
         position = list_item.get_position()
         is_active = position < len(self.rows) and not self.rows[position].is_inert
         list_item.set_activatable(is_active)
         list_item.set_focusable(is_active)
-        self._cells.add((cell, list_item))
 
         if position < len(self.rows):
             list_item.set_accessible_label(f"{self.rows[position].name}, {self.rows[position].value}")
@@ -1100,6 +1104,9 @@ class StatisticsPage:
     def _fill_filters(self):
 
         is_shown = bool(self.filters)
+        window = self.own_profile.users_view.window.widget
+        focus_widget = window.get_focus()
+        had_focus = focus_widget is not None and focus_widget.is_ancestor(self.filter_box)
 
         if is_shown:
             clear_box(self.filter_box)
@@ -1143,6 +1150,12 @@ class StatisticsPage:
             self.filter_revealer.set_visible(True)
 
         self.filter_revealer.set_reveal_child(is_shown)
+        self.filter_box.set_can_focus(is_shown)  # not while it goes away
+
+        if had_focus and not (is_shown and self.filter_box.child_focus(Gtk.DirectionType.TAB_FORWARD)):
+            # The button that was pressed is gone, and GTK would give the focus to the title bar, to its back button
+            if not self.own_profile.customize_button.grab_focus():
+                window.set_focus(None)
         # The last cards can still be seen over the bar
         self.content.set_margin_bottom(100 if is_shown else 0)
 
@@ -1167,8 +1180,8 @@ class StatisticsPage:
         return True
 
     def _popup_song_menu(self, widget, row, pos_x, pos_y):
-        popup_menu_at(widget, self.own_profile.create_item_menu(
-            f"{row.detail} {row.name}".strip()), pos_x, pos_y)
+        artist = self._get_song_artist(row.key) or ""
+        popup_menu_at(widget, self.own_profile.create_item_menu(f"{artist} {row.name}".strip()), pos_x, pos_y)
         return True
 
     def _popup_genre_menu(self, widget, row, pos_x, pos_y):
@@ -1629,9 +1642,11 @@ class StatisticsPage:
 
         lines = get_refused_lines(reasons)
         num_refused = sum(reasons.values())
+        # History knows who asked, but not from where
+        can_open = bool(num_refused) and ("username" in self.filters or "country" not in self.filters)
         return Fact(
             "sd-prohibited-symbolic", _("Denied requests"), humanize(num_refused), lines[0] if lines else "",
-            self.own_profile.show_denied if num_refused else None, "\n".join(lines) if len(lines) > 1 else None)
+            self.own_profile.show_denied if can_open else None, "\n".join(lines) if len(lines) > 1 else None)
 
     def _fill_facts(self):
 

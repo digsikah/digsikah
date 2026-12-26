@@ -816,9 +816,11 @@ class OwnProfileView:
         self.covers = CoverLoader()
         self.latest_covers = []
         self.history_filter = ""
+        self.history_user = None  # who History was opened for: only them, until the text of its search is changed
         self.crumb_box = None
-        self.edit_return_filters = None  # the filters of Statistics, when "Edit profile" was opened from there
+        self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
         self._history_rows = []
+        self._history_values = []   # the labels of the numbers over the list
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
@@ -967,7 +969,7 @@ class OwnProfileView:
         filters = dict(self.stats_page.filters)
         popover.popdown()
         self.show_edit_card("collection")
-        self.edit_return_filters = filters
+        self.stats_return_filters = filters
 
     def on_customize(self, button):
         self.stats_page.popup_customize(button)
@@ -1030,22 +1032,42 @@ class OwnProfileView:
 
     # Showing #
 
-    def show(self, page_id=None, history_filter=None, direction=None, filters=None):
+    def open_page(self, page_id):
+        """From the menu of your picture and the like: the page from its start, without what a previous visit left (the
+        history of someone, only the denied requests)."""
+
+        self._forget_person()
+        self.history_filter = ""
+        self.history_user = None
+        self.history_only_refused = False
+        self.show(page_id)
+
+    def _forget_person(self):
+        """The history of someone always shows everything there is: your own direction and period come back after it."""
+
+        if self.opened_from_person:
+            self.opened_from_person = False
+            self.history_filter = ""
+            self.history_user = None
+            self.direction, self.period = self._before_person
+
+    def show(self, page_id=None, history_user=None, direction=None, filters=None):
         """filters: what Statistics starts with, {kind: value}."""
 
         if page_id is not None:
             if page_id == "edit" and self.page_id != "edit":
                 self.edit_form = None  # always start from what's saved
-                self.edit_return_filters = None
+
+            self.stats_return_filters = None
 
             if page_id != "history":
                 self.history_only_refused = False
 
             self.page_id = page_id
 
-        if history_filter is not None:
+        if history_user is not None:
             # "Show all in your history" from someone's profile: their rows, from the beginning
-            self.history_filter = history_filter
+            self.history_filter = self.history_user = history_user
             self.period = "all"
 
         if direction is not None:
@@ -1054,11 +1076,22 @@ class OwnProfileView:
         self.stats_page.filters = dict(filters or {})
         self.source.load()
         self._update_selectors()
+        window = self.users_view.window.widget
+        focus_widget = window.get_focus()
+        had_focus = focus_widget is not None and focus_widget.is_ancestor(self.stack)
         self.refresh()
+        page = self.stack.get_visible_child()
+        focus_widget = window.get_focus()
 
-    def _open_statistics(self, direction="up", filters=None, card_id=None):
+        if had_focus and (focus_widget is None or not focus_widget.is_ancestor(page)):
+            # What had the focus went away with its page, and GTK would give it to the title bar, to its back button:
+            # Space would leave
+            page.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+    def _open_statistics(self, direction="up", filters=None, card_id=None, period=None):
         """From a number or a name of your profile: at the top of the page, or at the card that says more of it."""
 
+        self.period = period or self.period
         self.show("stats", direction=direction, filters=filters)
         self.stats_page.show_from_card(card_id)
 
@@ -1078,10 +1111,8 @@ class OwnProfileView:
         two", to their profile, without their filter."""
 
         if self.opened_from_person:
-            self.opened_from_person = False
+            self._forget_person()
             self.page_id = "profile"
-            self.history_filter = ""
-            self.direction, self.period = self._before_person
             return False
 
         if self.page_id == "profile":
@@ -1095,46 +1126,49 @@ class OwnProfileView:
         return True
 
     def _leave_page(self):
-        """To the dashboard, or to Statistics as you left it if "Edit profile" was opened from there."""
+        """To the dashboard, or to Statistics as you left it if "Edit profile" or History was opened from there."""
 
-        filters, self.edit_return_filters = self.edit_return_filters, None
-
-        if self.page_id == "edit" and filters is not None:
-            self.show("stats", filters=filters)
+        if self.stats_return_filters is not None:
+            self.history_filter = ""
+            self.history_user = None
+            self.show("stats", filters=self.stats_return_filters)
             return
 
         self.show("profile")
 
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
-        self.edit_return_filters = None
+        self.stats_return_filters = None
+
+        if self.opened_from_person:
+            self._forget_person()
+            self.show("profile")
+            return
+
         self.go_back()
 
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
-                getattr(self, "_before_person", None), dict(self.stats_page.filters))
+                self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
+                self.stats_return_filters)
 
     def show_place_state(self, state):
 
-        page_id, history_filter, direction, period, opened_from_person, before_person, filters = state
-        self.opened_from_person = opened_from_person
-
-        if before_person is not None:
-            self._before_person = before_person
-
-        self.period = period
-        self.history_filter = history_filter
+        (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
+         self.history_user, self.history_only_refused, stats_return_filters) = state
         self.show(page_id, direction=direction, filters=filters)
+        self.stats_return_filters = stats_return_filters
 
     def show_person_history(self, username, direction):
         """Your History with only what you and this person exchanged."""
 
+        self._forget_person()
         self._before_person = (self.direction, self.period)
         self.history_only_refused = False
-        self.users_view.show_own_profile("history")
+        self.users_view.show_own_widget()
         self.opened_from_person = True
-        self.show("history", history_filter=username, direction=direction)
+        self.show("history", history_user=username, direction=direction)
 
     def _fill_crumb(self):
 
@@ -1233,6 +1267,10 @@ class OwnProfileView:
             self.direction = direction
             # What they download and what you download have little in common
             self.stats_page.filters.clear()
+
+            if self.stats_return_filters is not None:
+                self.stats_return_filters = {}
+
             selector_bar.call_when_there(self._refresh_after_selector)
 
     def on_period_selected(self, dropdown, _pspec):
@@ -1757,7 +1795,9 @@ class OwnProfileView:
                 details.append(ngettext("%(num)s country", "%(num)s countries", num_countries) % {
                     "num": humanize(num_countries)})
 
-            artist = next((count.key for count in count_by(uploads, "artist") if count.key is not None), None)
+            # As the list of Statistics: who the most people want, not who has the most files
+            artists = [count for count in count_by(uploads, "artist") if count.key is not None]
+            artist = max(artists, key=lambda count: len(count.usernames)).key if artists else None
 
             if artist and not self.source.is_reading("up", period):
                 details.append(_("What they want most: %s") % artist)
@@ -1769,15 +1809,21 @@ class OwnProfileView:
             title = _("Nobody has downloaded anything from you yet")
 
         button = Gtk.Button(label=_("Show statistics"))
-        button.connect("clicked", lambda *_args: self._open_statistics())
+        # The page says the same as the line: the last 30 days, or everything if there's only activity from before
+        button.connect("clicked", lambda *_args: self._open_statistics(
+            period=self.GLIMPSE_PERIOD if uploads or not statistics.transfers else "all"))
         return self._build_line_card(title, " · ".join(details), (create_only_you(), button),
                                      icon_name="sd-fl-data-histogram-symbolic")
 
     def show_denied(self):
+        """From Statistics: the same requests its number counts, also when the page is filtered by a user."""
 
-        self.history_filter = ""
+        filters = dict(self.stats_page.filters)
+        self.history_user = filters.get("username")
+        self.history_filter = self.history_user or ""
         self.history_only_refused = True
         self.show("history", direction="up")
+        self.stats_return_filters = filters
 
     # Your music #
 
@@ -2028,6 +2074,9 @@ class OwnProfileView:
         if folder_path is not None:
             window.myshares.show_item(folder_path)
 
+        # Back returns here, not to the folder that was open there the last time
+        window.myshares.back_history.clear()
+
     def on_add_shared_folder(self, *_args):
 
         window = self.users_view.window
@@ -2036,10 +2085,6 @@ class OwnProfileView:
         window.myshares.on_add_folder()
 
     # History #
-
-    def show_history(self):
-        self.history_filter = ""
-        self.show("history")
 
     @staticmethod
     def _visibility_note(value):
@@ -2387,33 +2432,45 @@ class OwnProfileView:
         is_up = (self.direction == "up")
 
         tiles = Gtk.Box(spacing=12, homogeneous=True)
-        refused_title = _("Denied requests") if is_up else _("Albums")
-        refused_value = humanize(data.num_refused) if is_up else humanize(data.num_albums)
+        self._history_values = []
 
-        for title, value, css_class in (
-            (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files), None),
-            (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes), None),
-            (_("Different people"), humanize(data.num_people), None),
-            (refused_title, refused_value, None)  # not red
+        for title in (
+            _("Files uploaded") if is_up else _("Files downloaded"),
+            _("Data sent") if is_up else _("Data received"),
+            _("Different people"),
+            _("Denied requests") if is_up else _("Albums")
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
             add_css_class(tile, "sd-profile-tile")
             tile.append(new_label(title, css_classes=("sd-t2",)))
-            value_label = new_label(value, css_classes=("sd-profile-tile-value",))
-
-            if css_class:
-                add_css_class(value_label, css_class)
-
+            value_label = new_label(css_classes=("sd-profile-tile-value",))
+            self._history_values.append(value_label)
             tile.append(value_label)
             tiles.append(tile)
 
+        self._update_history_values()
         self.history_box.append(tiles)
 
         # "Who downloads most from you" is on Statistics only, not twice
         body = Gtk.Box(spacing=12, vexpand=True)
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
+
+    def _update_history_values(self):
+        """The numbers over the list count who or what it's searched by. "Only denied" doesn't change them: one of them
+        is already how many were denied, and the others would be zero."""
+
+        data = self.data
+
+        if self.history_filter.strip():
+            data = HistoryData([row for row in data.rows if self._matches_history_search(row)], self.direction)
+
+        for label, value in zip(self._history_values, (
+            humanize(data.num_files), human_size(data.num_bytes), humanize(data.num_people),
+            humanize(data.num_refused if self.direction == "up" else data.num_albums)
+        )):
+            label.set_label(value)
 
     def _build_history_list(self, data, is_up):
 
@@ -2444,7 +2501,7 @@ class OwnProfileView:
         for index in range(len(rows)):
             store.append(str(index))
 
-        string_filter = Gtk.CustomFilter.new(self._filter_history_row, search_entry)
+        string_filter = Gtk.CustomFilter.new(self._filter_history_row)
         filter_model = Gtk.FilterListModel(model=store, filter=string_filter)
         search_entry.connect("search-changed", self.on_history_filter_changed, string_filter)
         refused_button.connect("toggled", self.on_history_refused_toggled, string_filter)
@@ -2487,26 +2544,36 @@ class OwnProfileView:
 
         return card
 
-    def _filter_history_row(self, item, search_entry):
+    def _matches_history_search(self, row):
 
-        text = search_entry.get_text().strip().lower()
+        if self.history_user is not None:
+            return row["username"] == self.history_user
+
+        text = self.history_filter.strip().lower()
+        return not text or text in row["username"].lower() or text in row["virtual_path"].lower()
+
+    def _filter_history_row(self, item):
+
         row = self._history_rows[int(item.get_string())]
 
         if self.history_only_refused and self.direction == "up" and row["result"] not in REFUSED_RESULTS:
             return False
 
-        if not text:
-            return True
-
-        return text in row["username"].lower() or text in row["virtual_path"].lower()
+        return self._matches_history_search(row)
 
     def on_history_refused_toggled(self, button, string_filter):
         self.history_only_refused = button.get_active()
         string_filter.changed(Gtk.FilterChange.DIFFERENT)
 
     def on_history_filter_changed(self, entry, string_filter):
+
+        if entry.get_text() != self.history_filter:
+            # Typed: it searches in all the names and files again
+            self.history_user = None
+
         self.history_filter = entry.get_text()
         string_filter.changed(Gtk.FilterChange.DIFFERENT)
+        self._update_history_values()
 
     def _setup_history_cell(self, _factory, list_item, key):
 

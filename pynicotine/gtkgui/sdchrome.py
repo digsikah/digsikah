@@ -453,6 +453,14 @@ class SouldiggerChrome:
         self._take_focus_out_of_popover()
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
+
+        if self._going_back:
+            focus_widget = self.window.widget.get_focus()
+
+            if focus_widget is not None and focus_widget.get_mapped() and focus_widget.is_ancestor(settings_widget):
+                # The stack gave the focus back to where it was: one more step would scroll the page
+                return
+
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
     def _take_focus_out_of_popover(self):
@@ -574,7 +582,8 @@ class SouldiggerChrome:
         """A jump inside the same section (Discover › someone, someone › someone else): the section
         doesn't change, so on_main_page_switched() doesn't see it, and whoever jumps reports it."""
 
-        if self._is_settings_visible():
+        if self._is_settings_visible() or self._left_overlay:
+            # From a page of yours to someone: whoever was open under it isn't a place you were
             return
 
         page = self.window.notebook.get_current_page()
@@ -772,6 +781,9 @@ class SouldiggerChrome:
 
     def go_back(self):
 
+        # Before the page's own back changes it: forward returns here
+        current = self._current_place()
+
         if self._is_settings_visible():
             # A page with pages of its own goes back inside first: History › your profile
             handler = self.settings_back_handlers.get(self.content_stack.get_visible_child_name())
@@ -780,7 +792,6 @@ class SouldiggerChrome:
                 self.update_back_button()
                 return True
 
-        current = self._current_place()
         self._going_back = True
 
         try:
@@ -894,6 +905,20 @@ class SouldiggerChrome:
 
         focus = window.get_focus()
         self._divider_position = focus.get_position() if isinstance(focus, Gtk.Paned) else None
+
+        if focus is not None and not focus.get_mapped():
+            idle_add(self._leave_hidden_focus)
+
+    def _leave_hidden_focus(self):
+        """A section can give the focus to a field of a page that isn't on screen in the end, and there no key worked:
+        neither Alt+Left nor Esc."""
+
+        focus = self.window.widget.get_focus()
+
+        if focus is not None and not focus.get_mapped() and self.window.widget.get_mapped():
+            self.window.widget.set_focus(None)
+
+        return False
 
     def on_escape_in_divider(self, *_args):
 

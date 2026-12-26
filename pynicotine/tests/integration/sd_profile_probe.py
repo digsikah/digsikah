@@ -89,7 +89,16 @@ def main():
                 marks.append(marked())
                 core.network_filter.unban_user("leecher")
                 marks.append(marked())
-                own.show("profile")
+
+                # The numbers over the list count only who it's searched by, by their whole name
+                database.add_transfer("up", "leecher2", "Music\\Album\\02.flac", "denied", reason="no_share")
+                period = own.period
+                own.show("history", direction="up")
+                results["history_numbers"] = [[label.get_label() for label in own._history_values]]
+                own.show("history", history_user="leecher", direction="up")
+                results["history_numbers"].append([label.get_label() for label in own._history_values])
+                own.period = period
+                own.open_page("profile")
 
                 # In half a screen, who you are goes over your music. The covers fill the width there is
                 results["columns"] = {}

@@ -32,6 +32,7 @@ def main():
         chrome = window.sd_chrome
         application = window.application
         users = window.sd_users
+        own = users.own_profile
 
         def place():
             """Where you are: the page that takes the content (Settings, Help, your profile) or the section,
@@ -46,7 +47,6 @@ def main():
                 return ["help", application.sd_help._get_place_state()]  # pylint: disable=protected-access
 
             if name == "own-profile":
-                own = users.own_profile
                 return ["own-profile", own.page_id, own.history_filter]
 
             page = window.notebook.get_current_page()
@@ -307,6 +307,45 @@ def main():
                 (back, None),
                 (lambda: application.sd_settings.on_privacy_help(), None),
                 (lambda: results["forward"].append(["can-forward", bool(chrome.forward_stack)]), None)]),
+            # The denied requests of Statistics, filtered by someone: only theirs, and back to Statistics as it was. From
+            # the menu, History starts clean
+            ("statistics-denied-history", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_own_profile("stats"), None),
+                (lambda: (own.stats_page.filters.update(username="someone"), own.show_denied()), None),
+                (lambda: results["statistics-denied-history"].append(
+                    [own.history_user, own.history_only_refused]), None),
+                (back, None),
+                (lambda: (own.show_denied(), users.show_own_profile("history")), None),
+                (lambda: results["statistics-denied-history"].append(
+                    [own.history_user, own.history_only_refused]), None)]),
+            ("someones-history-path", [
+                (lambda: by_tab(window.private_page), None),
+                (lambda: own.show_person_history("someone", "up"), None),
+                (own._on_crumb, None),  # pylint: disable=protected-access
+                (lambda: results["someones-history-path"].append(own.stack.get_visible_child_name()), None),
+                (back, None)]),
+            # The conversation under your profile isn't a place you were
+            ("statistics-someone-else", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: users.show_own_profile("stats"), None),
+                (lambda: own.show_user("other"), None),
+                (back, None)]),
+            # The conversation stays hidden beside the card at full width
+            ("full-width-another-section", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: window.userbrowse.sd_open_person("other", is_full=True), None),
+                (lambda: window.change_main_page(window.uploads_page), None),
+                (back, None),
+                (lambda: results["full-width-another-section"].append(
+                    window.privatechat.pages["other"].sd_conversation_half.get_visible()), None)]),
+            ("your-profile-folder-history", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (window.myshares.back_history.append("/somewhere"), users.show_own_profile()), None),
+                (lambda: own.show_shares("/nowhere/Album"), None),
+                (lambda: results["your-profile-folder-history"].append(list(window.myshares.back_history)), None),
+                (back, None)]),
         ]
 
         # The links of your profile, from wherever you opened it: the section under it isn't the one they lead to
