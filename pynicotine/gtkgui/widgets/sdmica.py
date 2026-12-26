@@ -166,6 +166,7 @@ def _turn_on_when_shown(window):
         apply(window, at_once=True)
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
+    from pynicotine.gtkgui.widgets.sdidle import idle_add  # pylint: disable=import-outside-toplevel
 
     frame_clock = window.widget.get_frame_clock()
 
@@ -176,10 +177,14 @@ def _turn_on_when_shown(window):
         window.sd_mica_painted = True
         _turn_on_if_ready(window)
 
+    def wait_for_size():
+        idle_add(_guarded(window, turn_on))
+        return GLib.SOURCE_REMOVE
+
     def on_painted(*_args):
         frame_clock.disconnect(handler_id)
-        # Low priority: a maximized window gets its final size first
-        GLib.timeout_add(START_DELAY, _guarded(window, turn_on), priority=GLib.PRIORITY_DEFAULT_IDLE)
+        # When there's nothing to draw: a maximized window gets its final size first
+        GLib.timeout_add(START_DELAY, wait_for_size)
 
     window.sd_mica_painted = False
     handler_id = frame_clock.connect("after-paint", on_painted)

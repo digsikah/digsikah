@@ -140,6 +140,9 @@ class SearchTabsTest(TestCase):
 
         self.assertEqual(self.results["in steps"]["always drawing"], 480)
 
+        # And neither can the rest of a long list, once it's made again
+        self.assertEqual(self.results["in steps"]["rows left out"], 0)
+
     def test_add_button_never_leaves_its_tab(self):
         """4 px after the last tab in every frame, also while the tab opens and its number grows."""
 

@@ -244,10 +244,15 @@ def main():
 
         searches = window.search
 
-        def get_messages(page):
+        def get_messages(page, has_many_albums=False):
+
+            def get_album(num, file_num):
+                return num * 12 + file_num if has_many_albums else num % 7
+
             return [types.SimpleNamespace(
                 username=f"user{num}", token=page.token, slot_available=True, upload_speed=0, num_queued_uploads=0,
-                public_files=[SharedFile(1, f"@@m\\Music\\Album {num % 7}\\{file_num:02} - {page.text}.flac",
+                public_files=[SharedFile(1, f"@@m\\Music\\Album {get_album(num, file_num)}\\"
+                                         f"{file_num:02} - {page.text}.flac",
                                          30000000, None, FileAttributes(length=210)) for file_num in range(12)],
                 private_files=[], addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None) for num in range(40)]
 
@@ -347,13 +352,23 @@ def main():
         core.search.do_search("always drawing", "global")
         page = get_page()
 
-        for msg in get_messages(page):
+        for msg in get_messages(page, has_many_albums=True):
             events.emit("file-search-response", msg)
 
         for _number in range(20):
             yield
 
         results["in steps"]["always drawing"] = page.num_results_found
+
+        # A filter makes the list again, that shows its rows a few at a time
+        page.clear_model()
+        page.update_model()
+
+        for _number in range(4):
+            yield
+
+        view = page.tree_view
+        results["in steps"]["rows left out"] = view.tree_model.get_n_items() - view.view_model.get_n_items()
         GLib.source_remove(source_id)
 
     def init(window, *args, **kwargs):

@@ -369,6 +369,7 @@ class ColumnTreeView:
     # GTK keeps about 200 rows ready around the ones you see, and making them all in one go is what takes longest
     REVEAL_ROWS = 60
     REVEAL_UNTIL = 210
+    REVEAL_PAUSE = 10  # ms, for clicks and drawing
 
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
                  persistent_sort=False, persistent_widths=True, name=None, secondary_name=None,
@@ -477,7 +478,7 @@ class ColumnTreeView:
         self._root_filter_callback = None
         self.hidden_rows = set()
         self._reveal_limit = None
-        self._reveal_idle_id = None
+        self._reveal_timer_id = None
         self._is_presorted = False
         self._filter = Gtk.CustomFilter.new(self._filter_tree_row)
         self.view_model = Gtk.FilterListModel(model=self.sort_model, filter=self._filter)
@@ -1633,7 +1634,7 @@ class ColumnTreeView:
         if self._is_presorted and self.tree_model.get_n_items() > self.REVEAL_ROWS:
             # Already in order: the first rows of the tree are the first ones on screen
             self._reveal_limit = self.REVEAL_ROWS
-            self._reveal_idle_id = GLib.idle_add(self._reveal_more, priority=GLib.PRIORITY_LOW)
+            self._reveal_timer_id = GLib.timeout_add(self.REVEAL_PAUSE, self._reveal_more)
 
         self.sort_model.set_model(self.tree_model)
         self._queue_scroll_top()
@@ -1643,20 +1644,26 @@ class ColumnTreeView:
 
         self._reveal_limit += self.REVEAL_ROWS
         is_last = self._reveal_limit >= self.REVEAL_UNTIL
+        self._reveal_timer_id = None
 
         if is_last:
-            self._reveal_limit = self._reveal_idle_id = None
+            self._reveal_limit = None
 
         self._filter.changed(Gtk.FilterChange.LESS_STRICT)
-        return not is_last
+
+        if self._reveal_limit is not None:
+            # The pause counts from now, once these rows are in
+            self._reveal_timer_id = GLib.timeout_add(self.REVEAL_PAUSE, self._reveal_more)
+
+        return GLib.SOURCE_REMOVE
 
     def _stop_reveal(self):
 
         self._reveal_limit = None
 
-        if self._reveal_idle_id is not None:
-            GLib.source_remove(self._reveal_idle_id)
-            self._reveal_idle_id = None
+        if self._reveal_timer_id is not None:
+            GLib.source_remove(self._reveal_timer_id)
+            self._reveal_timer_id = None
 
     def _finish_reveal(self):
         """Show all the rows now, for whoever needs every one of them."""
