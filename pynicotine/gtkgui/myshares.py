@@ -1274,7 +1274,8 @@ class MyShares:
         label.remove_css_class("sd-t2")
 
         if key == "name":
-            icon.set_from_icon_name("sd-folder-symbolic" if row["is_folder"] else "sd-document-symbolic")
+            icon.set_from_icon_name(
+                "sd-folder-symbolic" if row["is_folder"] else sdlayout.get_file_icon_name(row["name"]))
             icon.set_visible(True)
             label.set_text(row["name"])
 
