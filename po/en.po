@@ -4411,6 +4411,13 @@ msgstr "Completed uploads"
 msgid "Wish found: %s"
 msgstr ""
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] ""
+msgstr[1] ""
+
 #: pynicotine/gtkgui/sdbell.py:259 pynicotine/gtkgui/wishes.py:368
 #, python-format
 msgid "%s user has it"

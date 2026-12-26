@@ -4298,6 +4298,13 @@ msgstr "%s · obre Pujades"
 msgid "Wish found: %s"
 msgstr "Desig trobat: %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Desig trobat: %(wish)s, el té %(num)s usuari"
+msgstr[1] "Desig trobat: %(wish)s, el tenen %(num)s usuaris"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"

@@ -4346,6 +4346,13 @@ msgstr "%s · ouvrir Envois"
 msgid "Wish found: %s"
 msgstr "Souhait trouvé : %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Souhait trouvé : %(wish)s, %(num)s utilisateur l'a"
+msgstr[1] "Souhait trouvé : %(wish)s, %(num)s utilisateurs l'ont"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
