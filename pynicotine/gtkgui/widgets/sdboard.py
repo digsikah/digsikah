@@ -151,8 +151,21 @@ class BoardCard(Gtk.Box):
                                           tooltip_text=_("Card options"))
         self.menu_button.add_css_class("sd-icon-button")
         self.menu_button.add_css_class("sd-board-menu")
-        self.menu_button.set_cursor(Gdk.Cursor.new_from_name("default"))
         self.header.append(self.menu_button)
+        self.controls = []
+        self._add_control(self.menu_button)
+
+    def _add_control(self, widget):
+        """What is pressed in the header doesn't move the card: without the hand, and no drag starts there."""
+
+        widget.set_cursor(Gdk.Cursor.new_from_name("default"))
+        self.controls.append(widget)
+
+    def add_controls(self, widget):
+        """Buttons of the card's own, before its "…"."""
+
+        self.extras.append(widget)
+        self._add_control(widget)
 
     def set_can_move(self, can_move):
         """The hand says the card can be moved."""
@@ -622,13 +635,13 @@ class Board(Gtk.Widget):
 
         return None
 
-    def _is_on_button(self, pos_x, pos_y):
-        """A press on a button of the header is a click, also when the pointer moves a little before it's released."""
+    def _is_on_control(self, card, pos_x, pos_y):
+        """A press on a button of the header is a click, also when the pointer moves a little before it's released, or
+        when the button is greyed out."""
 
-        widget = self.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
-        return widget is not None and (
-            isinstance(widget, (Gtk.Button, Gtk.DropDown))
-            or widget.get_ancestor(Gtk.Button) is not None or widget.get_ancestor(Gtk.DropDown) is not None)
+        widget = self.pick(pos_x, pos_y, Gtk.PickFlags.INSENSITIVE)
+        return widget is not None and any(
+            widget == control or widget.is_ancestor(control) for control in card.controls)
 
     def _on_drag_begin(self, gesture, pos_x, pos_y):
 
@@ -638,7 +651,8 @@ class Board(Gtk.Widget):
         if card_id is not None and self.cards[card_id].can_move:
             _left, top = self._places.get(card_id, (0, 0))
 
-            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_button(pos_x, pos_y):
+            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_control(
+                    self.cards[card_id], pos_x, pos_y):
                 self._pressed_id = card_id
                 return
 

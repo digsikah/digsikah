@@ -977,7 +977,7 @@ class StatisticsPage:
             self.board.add_card(BoardCard(card_id, shape, contents[card_id], get_height=heights.get(card_id)))
 
         cards = self.board.cards
-        cards["albums"].extras.append(self.shelf.arrows)
+        cards["albums"].add_controls(self.shelf.arrows)
         cards["map"].on_size_changed = self._on_map_size
         cards["map"].extras.append(self.countries_label)
 
