@@ -19289,8 +19289,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestanya següent: cerques, usuaris oberts, converses"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "A dalt, Usuaris, Sales i Descobreix. A Usuaris hi tens els que segueixes i els que escrius: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. A Descobreix trobaràs usuaris amb els teus gustos."
+msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "A dalt, Usuaris, Sales i Descobreix. A Usuaris hi tens les teves converses i els que segueixes: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. A Descobreix trobaràs usuaris amb els teus gustos."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19313,8 +19313,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: el mateix, a dalt"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Usuaris, Sales i Descobreix també són a dalt. A Usuaris hi ha els que segueixes i els teus xats en una sola llista: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El botó de la cantonada d'aquesta caixa li dona tota l'amplada. El camp de cerca és a sobre de la llista on cerca."
+msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Usuaris, Sales i Descobreix també són a dalt. A Usuaris hi ha les teves converses i, al costat, els que segueixes: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El botó de la cantonada d'aquesta caixa li dona tota l'amplada. El camp de cerca és a sobre de la llista on cerca."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19569,16 +19569,8 @@ msgid "All people"
 msgstr "Tots"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "With news"
-msgstr "Amb novetats"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Suggested"
 msgstr "Suggerits"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "They added folders in the last 30 days"
-msgstr "Han afegit carpetes els últims 30 dies"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "New folders"
@@ -19587,10 +19579,6 @@ msgstr "Carpetes noves"
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Li has baixat"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if the users you follow have added folders."
-msgstr "Un cop al dia mirem si els usuaris que segueixes han afegit carpetes."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Nothing new from %s"
@@ -20393,16 +20381,8 @@ msgid "All folders"
 msgstr "Totes"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "All users"
-msgstr "Tots"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Torna als teus usuaris"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Nobody here yet"
-msgstr "Encara no hi ha ningú"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Other rooms"
@@ -20430,8 +20410,8 @@ msgid "Your users and your chats"
 msgstr "Els teus usuaris i els teus xats"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "Són en una sola llista, a Social › Usuaris: els que segueixes i els que escrius. Els missatges més recents van primer. Tria'n un per veure el xat i, al costat, el seu perfil i les seves carpetes: les noves, el que li has baixat o totes. Els vetats són a ··· › Usuaris vetats."
+msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+msgstr "Són a Social › Usuaris. A Converses hi ha amb qui has parlat, amb els missatges més recents primer. A Seguint, els que segueixes: qui està connectat i qui té carpetes noves. Tria'n un per veure el xat i, al costat, el seu perfil i les seves carpetes: les noves, el que li has baixat o totes. Els vetats són a ··· › Usuaris vetats."
 
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
@@ -21465,3 +21445,15 @@ msgstr "Mostra-ho a Baixades"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Online · %s"
+msgstr "Connectats · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Offline · %s"
+msgstr "Desconnectats · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't talked to anyone yet"
+msgstr "Encara no has parlat amb ningú"

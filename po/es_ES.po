@@ -19590,8 +19590,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestaña siguiente: búsquedas, usuarios abiertos, conversaciones"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "Arriba, Usuarios, Salas y Descubrir. En Usuarios tienes a los que sigues y a los que escribes: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. En Descubrir encontrarás usuarios con tus gustos."
+msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "Arriba, Usuarios, Salas y Descubrir. En Usuarios tienes tus conversaciones y a los que sigues: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. En Descubrir encontrarás usuarios con tus gustos."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19614,8 +19614,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: lo mismo, arriba"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Usuarios, Salas y Descubrir también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El botón de la esquina de esa caja le da todo el ancho. El campo de búsqueda está encima de la lista en la que busca."
+msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Usuarios, Salas y Descubrir también están arriba. En Usuarios están tus conversaciones y, al lado, los que sigues: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El botón de la esquina de esa caja le da todo el ancho. El campo de búsqueda está encima de la lista en la que busca."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19870,16 +19870,8 @@ msgid "All people"
 msgstr "Todos"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "With news"
-msgstr "Con novedades"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Suggested"
 msgstr "Sugeridos"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "They added folders in the last 30 days"
-msgstr "Han añadido carpetas en los últimos 30 días"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "New folders"
@@ -19888,10 +19880,6 @@ msgstr "Carpetas nuevas"
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Le has descargado"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if the users you follow have added folders."
-msgstr "Una vez al día miramos si los usuarios que sigues han añadido carpetas."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Nothing new from %s"
@@ -20695,16 +20683,8 @@ msgid "All folders"
 msgstr "Todas"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "All users"
-msgstr "Todos"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Volver a tus usuarios"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Nobody here yet"
-msgstr "Todavía no hay nadie"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Other rooms"
@@ -20732,8 +20712,8 @@ msgid "Your users and your chats"
 msgstr "Tus usuarios y tus chats"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "Están en una sola lista, en Social › Usuarios: los que sigues y a los que escribes. Los mensajes más recientes van primero. Elige uno para ver el chat y, al lado, su perfil y sus carpetas: las nuevas, lo que le has descargado o todas. Los vetados están en ··· › Usuarios vetados."
+msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+msgstr "Están en Social › Usuarios. En Conversaciones están los usuarios con quienes has hablado, con los mensajes más recientes primero. En Siguiendo, los que sigues: quién está conectado y quién tiene carpetas nuevas. Elige uno para ver el chat y, al lado, su perfil y sus carpetas: las nuevas, lo que le has descargado o todas. Los vetados están en ··· › Usuarios vetados."
 
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
@@ -21760,3 +21740,15 @@ msgstr "Mostrar en Descargas"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Cierra lo que tienes abierto encima: un menú, Configuración, esta ayuda…"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Online · %s"
+msgstr "Conectados · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Offline · %s"
+msgstr "Desconectados · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't talked to anyone yet"
+msgstr "Aún no has hablado con nadie"

@@ -364,8 +364,8 @@ def main():
         # The links of your profile, from wherever you opened it: the section under it isn't the one they lead to
         def social_list():
             sidebar = chrome.chat_sidebar
-            chip = next(name for name, button in sidebar.users_card.chips.items() if button.get_active())
-            return [sidebar.get_view(), chip, chrome.active_group_id]
+            current_list = sidebar.users_card.current_view
+            return [sidebar.get_view(), current_list, chrome.active_group_id]
 
         def genre():
             users.own_profile.on_stats_discover(None, GLib.Variant("s", "Dub"))

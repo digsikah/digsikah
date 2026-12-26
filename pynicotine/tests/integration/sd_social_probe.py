@@ -154,6 +154,43 @@ def main():
             page = window.chatrooms.pages["Jazz"]
             return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows)]
 
+        def change_ban(is_banned):
+            for username in ("other", "laia"):
+                (core.network_filter.ban_user if is_banned else core.network_filter.unban_user)(username)
+
+        def get_ban_marks():
+            """A banned user in the list of users and in a room, where the ⊘ takes the place of the status"""
+
+            row = next(row for (_kind, name), (row, _label) in sidebar._rows.items() if name == "other")
+            people = window.chatrooms.pages["Jazz"].users_list_view
+            iterator = people.iterators["laia"]
+            return [row.sd_preview_label.get_text() == "Banned by you", row.sd_avatar.is_banned,
+                    row.sd_avatar.ban_icon.get_visible(), row.sd_name_label.has_css_class("sd-banned-name"),
+                    people.get_row_value(iterator, "status") == "sd-prohibited-small-symbolic",
+                    not people.get_row_value(iterator, "is_unignored_data")]
+
+        def follow():
+            """Someone you haven't written to and someone you have; then the link of your profile"""
+            search("")
+            core.buddies.add_buddy("friend")
+            core.buddies.add_buddy("other")
+            core.privatechat.show_user("someone")
+            sidebar.show_users("following")
+
+        def get_list():
+            """The list chosen, who's in it, and whether the box beside it asks you to pick someone"""
+            return [sidebar.users_card.current_view,
+                    [row.sd_key[1] for row in get_rows() if row.sd_key[0] == "user"], sidebar.is_picking]
+
+        def get_rows():
+            row = sidebar.private_list.get_row_at_index(0)
+
+            while row is not None:
+                if hasattr(row, "sd_key"):
+                    yield row
+
+                row = sidebar.private_list.get_row_at_index(row.get_index() + 1)
+
         def get_name_link():
             """With the card hidden or beside the chat: whether the name in the header is a link, and ··· › Profile"""
 
@@ -186,6 +223,15 @@ def main():
                                               sidebar.directory_list.get_selected_row().sd_room[0]],
             "return-another-case": lambda: sorted(core.chatrooms.joined_rooms),
             "hidden-people": get_room_people,
+            "ban": get_ban_marks,
+            "no-ban": get_ban_marks,
+            "following": get_list,
+            "pick-in-following": get_list,
+            "conversations": get_list,
+            "someone-new": get_list,
+            "someone-you-follow": get_list,
+            "search-in-both": lambda: sorted(get_list()[1]),
+            "leave-the-search": lambda: [*get_list(), sidebar.search_entry.get_text()],
             "hidden-people-offline": get_room_people
         }
 
@@ -229,6 +275,16 @@ def main():
             ("return-part-of-a-name", lambda: press_return("fus")),
             ("return-another-case", lambda: press_return("jazz")),
             ("hidden-people", fill_room),
+            ("ban", lambda: change_ban(True)),
+            ("no-ban", lambda: change_ban(False)),
+            ("following", follow),
+            ("pick-in-following", lambda: sidebar.private_list.emit(
+                "row-activated", sidebar._rows["user", "friend"][0])),
+            ("conversations", lambda: sidebar.users_card.views["chats"].emit("clicked")),
+            ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
+            ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
+            ("search-in-both", lambda: search("e")),
+            ("leave-the-search", lambda: sidebar.users_card.views["chats"].emit("clicked")),
             ("hidden-people-offline", lambda: events.emit("server-disconnect", slskmessages.ServerDisconnect()))
         ]
 

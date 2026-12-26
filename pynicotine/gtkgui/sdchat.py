@@ -34,6 +34,7 @@ from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -233,7 +234,7 @@ class ChatSidebar:
         events.connect("private-chat-show-user", self.on_chat_shown)
         events.connect("server-disconnect", self.on_server_disconnect)
 
-        # The red ⊘ of a banned user comes and goes at once
+        # The mark of a banned user comes and goes at once
         for event_name in ("ban-user", "unban-user", "ignore-user", "unignore-user"):
             events.connect(event_name, self.on_ban_changed)
         self.first_row_holder.connect("unmap", self.on_unmap)
@@ -456,8 +457,7 @@ class ChatSidebar:
         one of them."""
 
         self.pick_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False)
-        add_css_class(self.pick_card, "sd-chat-card")
-        add_css_class(self.pick_card, "sd-pick-card")
+        add_css_class(self.pick_card, "sd-empty-card")
         state = StateView()
         state.show_empty(_("Pick someone on the left"), _("Your conversation with them and their profile open here."),
                          icon_name="sd-chat-symbolic")
@@ -682,6 +682,11 @@ class ChatSidebar:
         pages = self.window.privatechat.pages
         previous, previous_num_entries = self._visited or (None, 0)
         is_new = username not in pages
+
+        if is_new:
+            # Before the list is drawn with them, so that it doesn't take them for a conversation
+            self._visited = (username, 0)
+
         core.privatechat.show_user(username)
         self._closed_visits.discard(username)
 
@@ -771,7 +776,10 @@ class ChatSidebar:
 
         row.sd_texts.set_visible(not self.is_compact)
         # Without the name beside the picture, it says who it is when the pointer is over it
-        row.set_tooltip_text(name if self.is_compact else None)
+        # (and that you banned them, for the grey picture has no words beside it)
+        avatar = getattr(row, "sd_avatar", None)
+        ban_text = _("Banned by you") if avatar is not None and avatar.is_banned else None
+        row.set_tooltip_text(" · ".join(filter(None, (name, ban_text))) if self.is_compact else None)
 
     def set_compact(self, is_compact):
         """The lists as a strip of pictures (with the unread count), as Windows' NavigationView in compact mode: the
@@ -788,7 +796,7 @@ class ChatSidebar:
 
         self._update_list_width()
 
-        for (_kind, name), (row, _labels) in self._rows.items():
+        for (_kind, name), (row, _label) in self._rows.items():
             self._set_row_compact(row, name)
 
         for row in self._directory_rows.values():
@@ -901,7 +909,9 @@ class ChatSidebar:
         self._fill_directory()
         self._queue_fill_directory()
 
-    def on_ban_changed(self, *_args):
+    def on_ban_changed(self, username, *_args):
+
+        refresh_bans(username)
         self.refresh()
 
     def on_server_disconnect(self, *_args):
@@ -1977,13 +1987,13 @@ class ChatSidebar:
                 self._rows[(kind, name)] = row
                 list_box.append(row[0])
 
-            row, (count_label, dot) = self._rows[(kind, name)]
+            row, count_label = self._rows[(kind, name)]
 
             if row.sd_order != order:
                 row.sd_order = order
                 is_sorted = False
 
-            self._update_row(row, count_label, dot, kind, name, value, page)
+            self._update_row(row, count_label, kind, name, value, page)
 
             # Someone's row stands for their conversation and for the profile you opened
             is_current = current == (kind, name) or (kind in {"user", "open"} and current == ("person", name))
@@ -1992,7 +2002,7 @@ class ChatSidebar:
         if not is_sorted:
             list_box.invalidate_sort()
 
-    def _update_row(self, row, count_label, dot, kind, name, value, page):
+    def _update_row(self, row, count_label, kind, name, value, page):
 
         if kind == "requests":
             count_label.set_text(humanize(value))
@@ -2012,16 +2022,30 @@ class ChatSidebar:
         else:
             line, moment, has_news, is_unread = value
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
+        # Someone you banned steps back: grey, and the word in the place of their last message and its time. With a
+        # message you haven't read, or the one you're looking for, only their picture says it
+        row.sd_avatar.refresh_ban()
+        is_banned = row.sd_avatar.is_banned
+
+        if self.is_compact:
+            self._set_row_compact(row, name)
+
+        says_ban = is_banned and not is_unread and kind != "found"
+
+        if says_ban:
+            line, moment = _("Banned by you"), 0
+
+        update_banned_name(row.sd_name_label, name, is_grey=says_ban)
+        (add_css_class if says_ban else remove_css_class)(row.sd_preview_label, "sd-banned-line")
         row.sd_preview_label.set_text(line or "")
         row.sd_preview_label.set_visible(bool(line))
         row.sd_time_label.set_text(_conversation_time(moment) if moment and kind != "open" else "")
-        (add_css_class if has_news else remove_css_class)(row, "sd-has-news")
+        (add_css_class if has_news and not says_ban else remove_css_class)(row, "sd-has-news")
         # What's pinned is the conversation, so in Following it says nothing
         row.sd_pin_icon.set_visible(kind == "user" and page is not None
                                     and name in config.sections["souldigger"]["pinned_chats"])
-        update_banned_mark(row.sd_ban_icon, name)
 
         if is_unread:
             count_label.set_text(humanize(self.window.privatechat.unread_counts.get(page.container, 1)))
@@ -2035,11 +2059,7 @@ class ChatSidebar:
         if core.users.login_status == UserStatus.OFFLINE:
             status = UserStatus.OFFLINE
 
-        dot.set_visible(status is not None)
-
-        for css_class, css_status in (("sd-online", UserStatus.ONLINE), ("sd-absent", UserStatus.AWAY),
-                                      ("sd-offline", UserStatus.OFFLINE)):
-            (add_css_class if status == css_status else remove_css_class)(dot, css_class)
+        row.sd_avatar.set_status(status)
 
     def _create_row(self, kind, name):
 
@@ -2067,20 +2087,17 @@ class ChatSidebar:
             box.append(row.sd_chevron)
             add_css_class(row, "sd-unread")
             self._set_row_compact(row, _("Message requests"))
-            return row, (count_label, None)
+            return row, count_label
 
         # As the conversations of Windows 11 chat apps: the name and the time of the last thing that happened, and
         # below it, the last message. Their picture with the status dot, as in Teams and WhatsApp
-        avatar = PersonAvatar(name, size="small", status=UserStatus.OFFLINE)
-        dot = avatar.dot
-        box, texts, top = picture_row_box(avatar.widget)
+        row.sd_avatar = PersonAvatar(name, size="small", status=UserStatus.OFFLINE)
+        box, texts, top = picture_row_box(row.sd_avatar.widget)
         row.set_child(box)
         name_label = full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True))
         add_css_class(name_label, "sd-inbox-name")
         top.append(name_label)
-        # A red ⊘ after the name of someone you banned
-        from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
-        row.sd_ban_icon = banned_mark(name_label)
+        row.sd_name_label = name_label
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(name):
             top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=True))
@@ -2123,7 +2140,7 @@ class ChatSidebar:
 
         for accelerator in ("<Shift>F10", "Menu"):
             Accelerator(accelerator, row, self.on_row_menu_accelerator, row)
-        return row, (count_label, dot)
+        return row, count_label
 
     def _show_person_in_chat(self, username, mode):
         """Right click › Profile or Folders on a conversation opens it, with that in the card beside it."""
