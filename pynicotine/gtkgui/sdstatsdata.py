@@ -57,10 +57,6 @@ def format_users(num_users):
     return ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
 
 
-def format_artists(num_artists):
-    return ngettext("%(num)s artist", "%(num)s artists", num_artists) % {"num": humanize(num_artists)}
-
-
 def format_days(num_days):
     return ngettext("%(num)s day", "%(num)s days", num_days) % {"num": humanize(num_days)}
 
@@ -83,14 +79,17 @@ def format_month(month):
     return format_month_year(month % 12, month // 12)
 
 
-def get_short_decade(decade):
-    """90, 2000: how it's said in most languages. Before 1900, whole. Not under the bars, where "90"
-    beside "2000" would look like another kind of number."""
-    return decade % 100 if 1900 < decade < 2000 else decade
+def format_period(period):
+    """The days it goes over, "Dec 11 – Dec 26", as "30 days" doesn't say which ones."""
+
+    texts = [format_month(day.year * 12 + day.month - 1) if period.by_month else format_short_day(day.toordinal())
+             for day in (max(period.start, period.first_day or period.start), period.today)]
+    return " – ".join(dict.fromkeys(texts))
 
 
 def format_decade(decade):
-    return _("%(decade)ss") % {"decade": get_short_decade(decade)}
+    """Its first and last year, "1990–1999": the same in every language."""
+    return f"{decade}–{decade + 9}"
 
 
 def format_hours(hours):

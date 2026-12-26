@@ -38,7 +38,9 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FewLines
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
@@ -65,6 +67,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import StatisticsSource
+from pynicotine.gtkgui.sdstatsdata import format_period
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Row
@@ -116,7 +119,8 @@ def _section(title=None, spacing=6):
 LONG_TEXT_LINES = 8
 MAX_LINE_ARTISTS = 8
 MAX_ARTIST_LINES = 5
-ARTIST_LINE_HEIGHT = 20 + 8
+MAX_LIKED_ARTIST_LINES = 3  # up to here, more lines so that an artist you like shows there
+ARTIST_LINE_HEIGHT = 24 + 8
 COVER_TEXTS_HEIGHT = 6 + 20 + 16 + 12  # under a cover, with the gap to the next row
 LONG_TEXT_CHARS = 320
 
@@ -844,6 +848,9 @@ class OwnProfileView:
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.profile_width = self.CONTENT_WIDTH
+        self.top_artists = []
+        self.shown_artists = set()
+        self.num_artist_lines = 1
         self.is_profile_stacked = False
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         profile_width = AdaptiveWidth(self.profile_box, 480, self.on_profile_width)
@@ -867,7 +874,6 @@ class OwnProfileView:
     def _build_toolbar(self):
 
         toolbar = Gtk.Box(spacing=8, margin_top=8)
-        add_css_class(toolbar, "sd-own-profile-bar")
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile
@@ -892,7 +898,8 @@ class OwnProfileView:
         # "Export CSV", on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
-        add_css_class(self.stats_menu_button, "sd-icon-button")
+        # With its edge, so that it ends where the cards under it do
+        add_css_class(self.stats_menu_button, "sd-pane-icon-button")
         menu = Gio.Menu()
         menu.append(_("Export as CSV…"), "sdstats.export")
         self.stats_menu_button.set_menu_model(menu)
@@ -900,22 +907,32 @@ class OwnProfileView:
         self.direction_box = self._segmented(
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
 
-        # In a row of their own, under the title, when both don't fit
-        self.selectors_box = Gtk.Box(spacing=16)
-        self.selectors_box.append(self.direction_box)
-
-        # No "Period:" before the choice: "7 days · 30 days · 1 year · All time" already says it, and the label would
-        # cut the title of Statistics
-        self.period_box = self._create_period_selector()
-        self.selectors_box.append(self.period_box)
-        toolbar.append(self.selectors_box)
         toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
 
+        # What the page is about, in a row of its own as in the other sections, and the period beside it, quieter
+        self.period_dropdown = create_dropdown(
+            [label for _period, label in self._get_periods()], valign=Gtk.Align.CENTER,
+            get_details=self._get_period_days)
+        self.period_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Period")])
+        self.period_dropdown.connect("notify::selected", self.on_period_selected)
+        self.selectors_box = Gtk.Box(spacing=8)
+        add_css_class(self.selectors_box, "sd-own-profile-selectors")
+        self.selectors_box.append(self.direction_box)
+        self.selectors_box.append(self.period_dropdown)
+
         self.toolbar = toolbar
-        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.toolbar_rows.append(toolbar)
-        return self.toolbar_rows
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        rows.append(toolbar)
+        rows.append(self.selectors_box)
+        return rows
+
+    @staticmethod
+    def _get_periods():
+        return ("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))
+
+    def _get_period_days(self):
+        return [format_period(self.source.get_period(period)) for period, _label in self._get_periods()]
 
     def _create_privacy_button(self):
         """"Only you", beside the title of Statistics: a click says what others can see, and leads to choosing it."""
@@ -958,17 +975,15 @@ class OwnProfileView:
     def on_toolbar_width(self, width):
 
         self.toolbar_width = width
-        self._place_selectors()
+        self._fit_privacy_text()
         return GLib.SOURCE_REMOVE
 
-    def _place_selectors(self):
-        """Uploads or downloads, and the period, beside the title if they fit, or under it."""
+    def _fit_privacy_text(self):
 
-        if not self.toolbar_width or not self.selectors_box.get_visible():
+        if not self.toolbar_width or not self.privacy_button.get_visible():
             return
 
         self._show_privacy_text(True)
-        self._move_selectors()
 
         if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.toolbar_width:
             # Better the icon alone than the title cut
@@ -977,24 +992,6 @@ class OwnProfileView:
     def _show_privacy_text(self, is_shown):
         self.privacy_label.set_visible(is_shown)
         self.privacy_button.set_tooltip_text(None if is_shown else self.privacy_label.get_label())
-
-    def _move_selectors(self):
-
-        is_under = self.selectors_box.get_parent() is self.toolbar_rows
-        width = self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-
-        if is_under:
-            width += self.selectors_box.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + self.toolbar.get_spacing()
-
-        if (width > self.toolbar_width) == is_under:
-            return
-
-        self.selectors_box.get_parent().remove(self.selectors_box)
-
-        if is_under:
-            self.toolbar.insert_child_after(self.selectors_box, self.customize_button.get_prev_sibling())
-        else:
-            self.toolbar_rows.append(self.selectors_box)
 
     @staticmethod
     def _segmented(choices, current, callback):
@@ -1013,11 +1010,6 @@ class OwnProfileView:
 
         return box
 
-    def _create_period_selector(self):
-        return self._segmented(
-            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
-            self.period, self.on_period_toggled)
-
     def _update_toolbar(self):
 
         is_profile = self.page_id in {"profile", "edit"}
@@ -1034,7 +1026,7 @@ class OwnProfileView:
 
         self.customize_button.set_visible(self.page_id == "stats")
         self.privacy_button.set_visible(self.page_id == "stats")
-        self._place_selectors()
+        self._fit_privacy_text()
 
     # Showing #
 
@@ -1072,12 +1064,14 @@ class OwnProfileView:
 
     def _update_selectors(self):
 
-        for box, value in ((self.direction_box, self.direction), (self.period_box, self.period)):
-            for button in _children(box):
-                if button.sd_value == value and not button.get_active():
-                    self._setting_toggle = True
-                    button.set_active(True)
-                    self._setting_toggle = False
+        self._setting_toggle = True
+
+        for button in _children(self.direction_box):
+            if button.sd_value == self.direction and not button.get_active():
+                button.set_active(True)
+
+        self.period_dropdown.set_selected([period for period, _label in self._get_periods()].index(self.period))
+        self._setting_toggle = False
 
     def go_back(self):
         """Back and Esc on History and Statistics return to the dashboard first; opened from someone's "Between you
@@ -1241,22 +1235,16 @@ class OwnProfileView:
             self.stats_page.filters.clear()
             selector_bar.call_when_there(self._refresh_after_selector)
 
-    def on_period_toggled(self, button, _pspec, selector_bar, period):
+    def on_period_selected(self, dropdown, _pspec):
 
-        if button.get_active() and not self._setting_toggle:
-            self.set_period(period, selector_bar)
+        if not self._setting_toggle:
+            self.set_period(self._get_periods()[dropdown.get_selected()][0])
 
-    def set_period(self, period, selector_bar=None):
-        """selector_bar: the one it was chosen in. Its piece answers the click, and the page changes as it arrives."""
+    def set_period(self, period):
 
         self.period = period
-        self.stats_page.forget_period_filters()
         self._update_selectors()
-
-        if selector_bar is not None:
-            selector_bar.call_when_there(self._refresh_after_selector)
-        else:
-            self._refresh_after_selector()
+        self._refresh_after_selector()
 
     def _refresh_after_selector(self):
 
@@ -1269,26 +1257,24 @@ class OwnProfileView:
         """On the left who you are, as a sheet; on the right your music, and a line that leads to Statistics. Both
         columns end at the same height, and what the window has left over stays under them."""
 
+        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
+
         clear_box(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
+        recommended = get_recommended()
+        num_rows = 1
+        self.top_artists = [artist for artist, _count in get_own_top_artists(
+            MAX_ARTIST_LINES * MAX_LINE_ARTISTS, self._on_folder_artists_read)]
+        num_lines = self._get_num_liked_lines()
+        self.num_artist_lines = num_lines
+        self.shown_artists = self._get_shown_artists(num_lines)
         left = self._build_profile_card(username)
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        self._fill_music(right, recommended, num_rows, num_lines)
 
         if self.is_profile_stacked:
             self.profile_box.append(left)
-        else:
-            column = FixedColumn(left)
-            column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
-            self.profile_box.append(column)
-
-        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
-
-        recommended = get_recommended()
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        self.profile_box.append(right)
-        num_rows = 1 if recommended else 2
-        self._fill_music(right, recommended, num_rows)
-
-        if self.is_profile_stacked:
+            self.profile_box.append(right)
             return
 
         # When the card on the left is taller, more covers and more artists, not a gap
@@ -1296,12 +1282,43 @@ class OwnProfileView:
                    - right.measure(Gtk.Orientation.VERTICAL, round(self._get_music_width() * get_ui_scale()))[1])
         row_height = (self._get_cover_size() + COVER_TEXTS_HEIGHT) * get_ui_scale()
         num_more = max(0, min(MAX_LATEST_ROWS - num_rows, int(missing / row_height)))
-        num_more_lines = max(0, min(MAX_ARTIST_LINES - 1, int(
+        num_more_lines = max(0, min(MAX_ARTIST_LINES - num_lines, int(
             (missing - num_more * row_height) / (ARTIST_LINE_HEIGHT * get_ui_scale()))))
 
         if num_more or num_more_lines:
             clear_box(right)
-            self._fill_music(right, recommended, num_rows + num_more, 1 + num_more_lines)
+            self._fill_music(right, recommended, num_rows + num_more, num_lines + num_more_lines)
+            self.num_artist_lines = num_lines + num_more_lines
+            shown_artists = self._get_shown_artists(self.num_artist_lines)
+
+            if self._get_other_likes(shown_artists) != self._get_other_likes(self.shown_artists):
+                self.shown_artists = shown_artists
+                left = self._build_profile_card(username)
+
+        column = FixedColumn(left)
+        column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
+        self.profile_box.append(column)
+        self.profile_box.append(right)
+
+    def _get_shown_artists(self, num_lines):
+        """The artists that fit in "The artists I have most", in lower case."""
+
+        artists = self.top_artists[:num_lines * MAX_LINE_ARTISTS]
+        width = round((self._get_music_width() - 2 - 2 * 16) * get_ui_scale())
+        lines = FewLines([create_chip(artist) for artist in artists])
+        return {artist.lower() for artist in artists[:lines.get_num_shown(width, num_lines)]}
+
+    def _get_num_liked_lines(self):
+        """The lines of artists that show as many of your likes as possible, which then aren't repeated in Likes."""
+
+        num_others = [len(self._get_other_likes(self._get_shown_artists(num_lines)))
+                        for num_lines in range(1, MAX_LIKED_ARTIST_LINES + 1)]
+        return 1 + num_others.index(min(num_others))
+
+    @staticmethod
+    def _get_other_likes(shown_artists):
+        """Your likes that aren't already among the artists you have most."""
+        return [like for like in config.sections["interests"]["likes"] if like.strip().lower() not in shown_artists]
 
     def _fill_music(self, box, recommended, num_rows, num_artist_lines=1):
 
@@ -1518,19 +1535,21 @@ class OwnProfileView:
 
         sections_box.append(section)
 
-        likes = config.sections["interests"]["likes"]
-
         from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
 
-        section = _section(spacing=8 if likes else 4)
-        section.append(section_header(_("Likes")))
+        # Only the ones that aren't among the artists on the right: by default they're the same
+        likes = self._get_other_likes(self.shown_artists)
 
-        if likes:
-            section.append(chips([get_like_name(key) for key in likes]))
-        else:
-            section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
+        if likes or not config.sections["interests"]["likes"]:
+            section = _section(spacing=8 if likes else 4)
+            section.append(section_header(_("Likes")))
 
-        sections_box.append(section)
+            if likes:
+                section.append(chips([get_like_name(key) for key in likes]))
+            else:
+                section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
+
+            sections_box.append(section)
 
         wishes = get_profile_wishes()
 
@@ -1640,6 +1659,11 @@ class OwnProfileView:
 
         for cover in self.latest_covers:
             cover.set_size(self._get_cover_size())
+
+        if (self.page_id == "profile" and self._get_other_likes(self._get_shown_artists(self.num_artist_lines))
+                != self._get_other_likes(self.shown_artists)):
+            # Other artists fit on the right, so others are repeated in Likes
+            self._fill_profile()
 
         return GLib.SOURCE_REMOVE
 
@@ -1848,7 +1872,7 @@ class OwnProfileView:
             content.append(self._build_covers(albums, num_rows))
             box.append(content)
 
-        artists = get_own_top_artists(None, self._on_folder_artists_read)
+        artists = self.top_artists[:num_artist_lines * MAX_LINE_ARTISTS]
 
         if artists or own_artists_pending():
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -1856,8 +1880,7 @@ class OwnProfileView:
             content.append(new_label(_("The artists I have most"), css_classes=("sd-t2", "sd-small")))
 
             if artists:
-                content.append(FewLines([create_chip(artist) for artist, _count in artists[
-                    :num_artist_lines * MAX_LINE_ARTISTS]], num_artist_lines))
+                content.append(FewLines([create_chip(artist) for artist in artists], num_artist_lines))
             else:
                 content.append(new_label(_("Reading the tags of your files…"), css_classes=("sd-t2", "sd-small")))
 
@@ -2611,8 +2634,22 @@ class OwnProfileView:
         core.userbrowse.browse_user(parameter.get_string())
 
     def on_stats_profile(self, _action, parameter):
+        self.show_user(parameter.get_string())
+
+    def show_user(self, username):
         self.users_view.hide_own_profile()
-        self.users_view.show_user(parameter.get_string())
+        self.users_view.show_user(username)
+
+    def show_folder(self, folder_paths):
+        """The first of these folders that is in Shared Folders, or else, as a download can be, in the file manager."""
+
+        roots = tuple(os.path.join(root_path, "") for root_path in get_share_roots())
+        shared = [folder_path for folder_path in folder_paths if os.path.join(folder_path, "").startswith(roots)]
+
+        if shared:
+            self.show_shares(shared[0])
+        else:
+            open_folder(folder_paths[0])
 
     def on_stats_discover(self, _action, parameter):
         """A genre: into your tastes, and to Discover, to find people who like it."""

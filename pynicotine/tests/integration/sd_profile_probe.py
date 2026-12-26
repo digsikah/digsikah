@@ -126,7 +126,7 @@ def main():
             except Exception:  # pylint: disable=broad-except
                 results["errors"].append(traceback.format_exc())
 
-            GLib.timeout_add(500, choose_period)
+            GLib.timeout_add(500, choose_direction_and_period)
             return False
 
         def wait(milliseconds):
@@ -135,7 +135,7 @@ def main():
             while time.monotonic() < until:
                 GLib.MainContext.default().iteration(False)
 
-        def choose_period():
+        def choose_direction_and_period():
             """The piece of the selector slides as the page changes."""
 
             own = users.own_profile
@@ -144,12 +144,20 @@ def main():
             results["selector"] = selector = []
 
             wait(1000)
-            selector_bar = own.period_box
-            button = selector_bar.get_first_child()
-            button.set_active(True)
-            selector.append([own.period, selector_bar.is_sliding()])
+            selector_bar = own.direction_box
+            selector_bar.get_last_child().set_active(True)
+            selector.append([own.direction, selector_bar.is_sliding()])
             wait(2000)
-            selector.append([own.period, selector_bar.is_sliding()])
+            selector.append([own.direction, selector_bar.is_sliding()])
+            selector_bar.get_first_child().set_active(True)
+            wait(1000)
+
+            # The period changes the page, and the page changes the period when it's empty
+            own.period_dropdown.set_selected(0)
+            results["period"] = [own.period, own.stats_page.period.period_id]
+            own.set_period("all")
+            results["period"].append(own.period_dropdown.get_selected())
+            own.set_period("30")
 
             # The line of the profile that leads to Statistics, and back
             own.show("profile")
@@ -160,10 +168,39 @@ def main():
             results["statistics_link"].append(own.page_id)
             check_collection(own)
             own.show("profile")  # with a collection that everyone sees now
+            check_likes(own)
             check_reading(own, wait)
             check_full_width(wait)
             check_recommended()
             finish()
+
+        def check_likes(own):
+            """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
+
+            from pynicotine.gtkgui import sdprofile  # pylint: disable=import-outside-toplevel
+
+            results["likes"] = []
+            get_own_top_artists = sdprofile.get_own_top_artists
+            sdprofile.get_own_top_artists = lambda *_args: [("Portishead", 10), ("Burial", 5)]
+
+            for likes in (["portishead", "techno"], ["portishead"], []):
+                config.sections["interests"]["likes"] = likes
+                own.refresh()
+                texts = get_texts(own.profile_box)
+                results["likes"].append(["Likes" in texts, "Techno" in texts or "techno" in texts])
+
+            sdprofile.get_own_top_artists = get_own_top_artists
+
+        def get_texts(widget):
+
+            texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
+            child = widget.get_first_child()
+
+            while child is not None:
+                texts += get_texts(child)
+                child = child.get_next_sibling()
+
+            return texts
 
         def check_full_width(wait):
             """Someone else's profile at full width has who they are on the left, and beside the chat it hasn't."""
@@ -262,16 +299,6 @@ def main():
             own.show("edit")
             form = own.edit_form
 
-            def get_texts(widget):
-                texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
-                child = widget.get_first_child()
-
-                while child is not None:
-                    texts += get_texts(child)
-                    child = child.get_next_sibling()
-
-                return texts
-
             def look():
                 own._update_preview()  # pylint: disable=protected-access
                 return [form.collection_content.get_visible(),
@@ -336,16 +363,13 @@ def main():
             look()
             seen.append(page.on_escape())
 
-            # A day with nothing isn't a filter, that would empty the page; one with files is
-            results["bars"] = []
-
-            for is_empty in (True, False):
-                chart = page.days_chart
-                index = next(index for index, chart_bar in enumerate(chart.bars) if chart_bar.is_empty is is_empty)
-                chart.buttons[index].emit("clicked")
-                results["bars"].append(bool(page.filters))
-
+            # The curious things are of the whole period, and a filter that leaves nothing doesn't break the page
+            tiles = list(page.facts.grid.tiles)
+            page.toggle("artist", "Nobody")
+            results["facts"] = [tiles == page.facts.grid.tiles, len(tiles) > 0]
+            results["activity"] = [len(page.activity.grid.tiles)]
             page.clear_filters()
+            results["activity"].append(len(page.activity.grid.tiles))
             return seen
 
         def finish():

@@ -68,11 +68,18 @@ class ProfileTest(TestCase):
     def test_statistics_never_stays_reading(self):
         self.assertEqual(self.results["reading"], [True, False, True, False, False])
 
-    def test_only_the_days_with_files_can_be_clicked(self):
-        self.assertEqual(self.results["bars"], [False, True])
+    def test_a_filter_leaves_the_fun_facts_alone(self):
+        self.assertEqual(self.results["facts"], [True, True])
+
+    def test_activity_with_a_filter_that_leaves_nothing(self):
+        """Only the total and the denied requests, without a best day."""
+        self.assertEqual(self.results["activity"], [2, 4])
 
     def test_selector_slides_as_the_page_changes(self):
-        self.assertEqual(self.results["selector"], [["7", True], ["7", False]])
+        self.assertEqual(self.results["selector"], [["down", True], ["down", False]])
+
+    def test_period(self):
+        self.assertEqual(self.results["period"], ["7", "7", 3])
 
     def test_the_profile_leads_to_statistics(self):
         self.assertEqual(self.results["statistics_link"], ["stats", "profile"])
@@ -103,6 +110,10 @@ class ProfileTest(TestCase):
 
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
+
+    def test_likes_doesnt_repeat_the_artists_on_the_right(self):
+        """Is there a section, and does it have the like that isn't an artist of yours."""
+        self.assertEqual(self.results["likes"], [[True, True], [False, False], [True, False]])
 
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])

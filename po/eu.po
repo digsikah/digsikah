@@ -7459,6 +7459,18 @@ msgstr "Deskargatutako fitxategiak"
 msgid "Denied requests"
 msgstr "Ukatutako eskaerak"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "In total"
+msgstr "Guztira"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When they download most"
+msgstr "Noiz deskargatzen dizuten gehien"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When you download most"
+msgstr "Noiz deskargatzen duzun gehien"
+
 #: pynicotine/gtkgui/sdprofile.py:977
 msgid "Show all your history"
 msgstr "Erakutsi historia osoa"
@@ -19055,14 +19067,6 @@ msgid "Click to see only this"
 msgstr "Egin klik hau bakarrik ikusteko"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "New users"
-msgstr "Erabiltzaile berriak"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "New sources"
-msgstr "Iturri berriak"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Only:"
 msgstr "Bakarrik:"
 
@@ -19087,14 +19091,6 @@ msgstr "Erakutsi beharreko txartelak"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Put it back as it was at first"
 msgstr "Utzi hasieran bezala"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Month by month"
-msgstr "Hilez hile"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Day by day"
-msgstr "Egunez egun"
 
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
@@ -19139,15 +19135,6 @@ msgid "%s unknown"
 msgstr "%s ezezaguna"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "Average: %s"
-msgstr "Batezbestekoa: %s"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Best month"
-msgstr "Hilabete errekorra"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "Egun errekorra"
 
@@ -19177,13 +19164,6 @@ msgid "%(num)s country"
 msgid_plural "%(num)s countries"
 msgstr[0] "Herrialde %(num)s"
 msgstr[1] "%(num)s herrialde"
-
-#: pynicotine/gtkgui/sdstatsdata.py
-#, python-format
-msgid "%(num)s artist"
-msgid_plural "%(num)s artists"
-msgstr[0] "Artista %(num)s"
-msgstr[1] "%(num)s artista"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -19311,10 +19291,6 @@ msgstr "Artista berriak"
 msgid "Decades"
 msgstr "Hamarkadak"
 
-#, python-format
-msgid "%(decade)ss"
-msgstr "Hamarkada: %(decade)s"
-
 msgid "Most downloaded"
 msgstr "Deskargatuena"
 
@@ -19338,32 +19314,8 @@ msgid "Musical tastes"
 msgstr "Musika-gustuak"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "Days and hours"
-msgstr "Egunak eta orduak"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats and requests"
-msgstr "Formatuak eta eskaerak"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Latest new artists"
 msgstr "Azken artista berriak"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "At what times"
-msgstr "Zein ordutan"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Hours"
-msgstr "Orduak"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Less"
-msgstr "Gutxiago"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Show them"
-msgstr "Erakutsi"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Biggest visit"
@@ -19395,11 +19347,6 @@ msgstr "%s fitxategi deskargatuta"
 #, python-format
 msgid "%s with no known country"
 msgstr "%s herrialde ezagunik gabe"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "Mostly %(weekday)s, %(hours)s"
-msgstr "Batez ere %(weekday)s, %(hours)s"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "It can't be filtered by this"
@@ -19444,6 +19391,10 @@ msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
 
 msgid "Only you"
 msgstr "Zuk bakarrik"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Period"
+msgstr "Aldia"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"

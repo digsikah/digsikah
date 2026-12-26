@@ -30,7 +30,7 @@ GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE
 
 REFUSED_RESULTS = {"denied", "banned"}
 # What is known of a request that was refused
-REFUSED_FILTERS = {"username", "country", "day", "month", "weekday", "hours"}
+REFUSED_FILTERS = {"username", "country"}
 
 
 class FileTags(NamedTuple):
@@ -59,7 +59,6 @@ class Transfer(NamedTuple):
     username: str
     country: "str | None"
     day: int            # date.toordinal()
-    month: int          # year * 12 + month (0-11): the same month of two years isn't the same one
     weekday: int        # 0 is Monday
     hours: int          # blocks of two hours, 0 to 11
     is_song: bool       # it can have tags; a cover or a playlist can't
@@ -243,11 +242,10 @@ def format_percent(count, total):
 
 
 class Period:
-    """The days that are counted: whole days until today, in local time. A year goes by whole months, so that no bar of
-    the chart is half empty; everything, by days while it's short."""
+    """The days that are counted: whole days until today, in local time. A year goes by whole months, and its
+    dates are said by month too, as those of everything once it's long."""
 
     MAX_DAYS_BY_DAY = 45
-    MIN_BUCKETS = 7
 
     def __init__(self, period_id, today, first_day=None):
         """first_day: when the history begins, or None when it's empty."""
@@ -256,7 +254,7 @@ class Period:
         self.today = today
         self.first_day = first_day
         self.previous = None  # (first day, last day) of what it's compared with
-        self.by_month = False
+        self.by_month = False  # how its dates are said
 
         if period_id in {"7", "30"}:
             num_days = int(period_id)
@@ -266,7 +264,7 @@ class Period:
         elif period_id == "365":
             month = today.year * 12 + today.month - 1 - 11
             self.start = date(month // 12, month % 12 + 1, 1)
-            # With a few weeks of history, a bar for each month would be only one or two
+            # With a few weeks of history, one or two months wouldn't say much
             self.by_month = first_day is None or (today - max(self.start, first_day)).days > self.MAX_DAYS_BY_DAY
             last_day = date(today.year - 1, today.month, min(today.day, 28) if today.month == 2 else today.day)
             self.previous = (date(self.start.year - 1, self.start.month, 1), last_day)
@@ -283,35 +281,6 @@ class Period:
     def covers_everything(self):
         return self.first_day is None or self.start <= self.first_day
 
-    @property
-    def bucket_kind(self):
-        """What each bar of the chart is."""
-        return "month" if self.by_month else "day"
-
-    def get_buckets(self):
-        """Since the history begins: before, half of the chart could be empty."""
-
-        first_day = max(self.start, self.first_day or self.start)
-
-        if self.by_month:
-            first_month = min(first_day.year * 12 + first_day.month - 1,
-                              self.today.year * 12 + self.today.month - self.MIN_BUCKETS)
-            return list(range(max(first_month, self.start.year * 12 + self.start.month - 1),
-                              self.today.year * 12 + self.today.month))
-
-        first = min(first_day.toordinal(), self.today.toordinal() + 1 - self.MIN_BUCKETS)
-        return list(range(max(first, self.start.toordinal()), self.today.toordinal() + 1))
-
-    def count_buckets_with_history(self):
-        """How many bars there are since the history begins, for the averages."""
-
-        first_day = max(self.start, self.first_day or self.start)
-
-        if self.by_month:
-            return (self.today.year - first_day.year) * 12 + self.today.month - first_day.month + 1
-
-        return (self.today - first_day).days + 1
-
 
 class Statistics:
     """The finished transfers of one direction, to count them by anything, with any filter."""
@@ -324,7 +293,6 @@ class Statistics:
         ever. tags: {local path: FileTags}, what is known of them so far."""
 
         self.albums = {}         # key: Album
-        self.first_days = {}     # username: the day of their first file
         self.main_genres = {}    # artist: the genre most of their files have
         self.artist_first_days = {}  # artist: the day of the first file of theirs
         self.transfers = []
@@ -359,14 +327,13 @@ class Statistics:
             artist = artists.get((file_tags.artist or "").casefold())
             self.transfers.append(Transfer(
                 username=username, country=countries[username], day=day,
-                month=moment.tm_year * 12 + moment.tm_mon - 1, weekday=moment.tm_wday, hours=moment.tm_hour // 2,
+                weekday=moment.tm_wday, hours=moment.tm_hour // 2,
                 is_song=bool(local_path) and is_audio_file(local_path),
                 artist=artist,
                 genre=genres.get((file_tags.genre or "").casefold()),
                 album=album_key, format=self._get_format(row), size=row["size"] or 0,
                 decade=file_tags.year // 10 * 10 if file_tags.year else None,
                 song=local_path if local_path and is_audio_file(local_path) else None))
-            self.first_days[username] = min(day, self.first_days.get(username, day))
 
             if artist is not None:
                 artist_genres.setdefault(artist, Counter())[self.transfers[-1].genre] += 1
@@ -419,10 +386,6 @@ class Statistics:
         start = period.start.toordinal()
         return [transfer for transfer in self.transfers if transfer.day >= start]
 
-    def is_new(self, username, period):
-        """The first file ever of this user is of the period."""
-        return self.first_days[username] >= period.start.toordinal()
-
     def get_new_artists(self, counts, period):
         """Of these counts of artists, the ones whose first file ever is of the period, the latest first. With the whole
         history all of them are, and what it says is who came last."""
@@ -461,18 +424,12 @@ class Statistics:
         return min(dated, key=lambda count: (
             self.albums[count.key].year, -count.num_files, self.albums[count.key].title), default=None)
 
-    def select(self, transfers, filters, period, skip=None):
+    def select(self, transfers, filters, skip=None):
         """The transfers that pass the filters, {kind: value}. skip: the kind of the list they are for, which shows
-        what the others leave and not only its chosen row, or several of them."""
-
-        skipped = skip if isinstance(skip, tuple) else (skip,)
+        what the others leave and not only its chosen row."""
 
         for kind, value in filters.items():
-            if kind in skipped:
-                continue
-
-            if kind == "new":
-                transfers = [transfer for transfer in transfers if self.is_new(transfer.username, period)]
+            if kind == skip:
                 continue
 
             get_value = attrgetter(kind)
@@ -536,14 +493,9 @@ def count_refused(rows, filters=None, get_country=None):
         if row["result"] not in REFUSED_RESULTS:
             continue
 
-        moment = time.localtime(row["finished_at"] or 0)
         values = {
             "username": row["username"],
-            "country": get_country(row["username"]) if "country" in filters else None,
-            "day": date(moment.tm_year, moment.tm_mon, moment.tm_mday).toordinal(),
-            "month": moment.tm_year * 12 + moment.tm_mon - 1,
-            "weekday": moment.tm_wday,
-            "hours": moment.tm_hour // 2
+            "country": get_country(row["username"]) if "country" in filters else None
         }
 
         if all(values[kind] == value for kind, value in filters.items()):

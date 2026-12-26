@@ -62,6 +62,7 @@ class Note:
     """The note above the status bar. There is one, and a new text replaces the one on show."""
 
     current = None
+    BOTTOM_GAP = 8
 
     def __init__(self, anchor):
 
@@ -105,7 +106,9 @@ class Note:
     def show(self, text, icon_name=CHECK_ICON, show_time=LONG_TIME, button_label=None, callback=None):
         """button_label, callback: what to do next, when there's something to do."""
 
-        if not self.anchor.get_mapped():
+        anchor = self._get_anchor()
+
+        if anchor is None:
             return
 
         if self.timer_id:
@@ -122,10 +125,29 @@ class Note:
 
         # Centred above the status bar
         rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = self.anchor.get_width() // 2, 0, 1, 1
+        rectangle.x, rectangle.y, rectangle.width, rectangle.height = anchor.get_width() // 2, 0, 1, 1
+
+        if anchor is not self.anchor:
+            rectangle.y = max(0, anchor.get_height() - self.anchor.get_height() - self.BOTTOM_GAP)
+
+        if self.popover.get_parent() is not anchor:
+            self.popover.popdown()
+            self.popover.unparent()
+            self.popover.set_parent(anchor)
+
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.timer_id = GLib.timeout_add(show_time, self.fade_out)
+
+    def _get_anchor(self):
+        """The status bar, or the whole window where there is none, as in your profile. None with the window hidden."""
+
+        if self.anchor.get_mapped():
+            return self.anchor
+
+        window = self.anchor.get_root()
+        content = window.get_child() if window is not None else None
+        return content if content is not None and content.get_mapped() else None
 
     def fade_out(self):
         add_css_class(self.popover, "sd-note-out")
