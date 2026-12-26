@@ -343,7 +343,8 @@ class PersonProfileView:
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
                 line=self._get_status_line(username, city), picture=self._get_picture(username),
                 buttons=self._build_buttons(username))
-            self._fill_card(self.page_box, [self._build_numbers(username, is_centered=False), *self._build_artists(username)])
+            self._fill_card(
+                self.page_box, [self._build_numbers(username, is_centered=False), *self._build_artists(username)])
             return
 
         buttons = self._build_buttons(username)
