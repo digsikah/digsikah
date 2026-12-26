@@ -1453,6 +1453,8 @@ class ColumnTreeView:
 
         if cell.expander is not None:
             cell.expander.set_list_row(tree_row)
+            is_root = tree_row.get_depth() == 0
+            (cell.expander.add_css_class if is_root else cell.expander.remove_css_class)("sd-tree-root")
 
         cell.row = row
         row.cells.add(cell)

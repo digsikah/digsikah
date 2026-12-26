@@ -74,6 +74,7 @@ from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
 from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
+from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 
@@ -388,7 +389,8 @@ class MyShares:
             actions.add_action(action)
 
         # The right-click menu of the list: on the selected rows, as the bar below
-        for action_name, callback in (("open-files", self.on_open_files_action),
+        for action_name, callback in (("collapse-all", self.on_collapse_all),
+                                      ("open-files", self.on_open_files_action),
                                       ("lock", self.on_lock_with_permission),
                                       ("unlock", self.on_unlock),
                                       ("access-panel", lambda *_args: idle_add(self.show_access_panel)),
@@ -1216,6 +1218,7 @@ class MyShares:
         box.set_tooltip_text(folder_path if is_repeated else None)
 
         label.set_text(name)
+        (label.add_css_class if depth == 0 else label.remove_css_class)("sd-tree-root")
         num_files = self._get_num_root_files().get(folder_path, 0) if depth == 0 else 0
         count_label.set_text(humanize(num_files))
         count_label.set_visible(num_files > 0)
@@ -1339,7 +1342,10 @@ class MyShares:
         for shares in core.shares.get_shared_folders():
             for _virtual_name, root_path, *_unused in shares:
                 self.root_paths.append(root_path)
-                self._add_folder_rows(root_path, 0, database)
+
+        # In the order you added them they're hard to find; the order they're saved in doesn't change
+        for root_path in sorted(self.root_paths, key=folder_sort_key):
+            self._add_folder_rows(root_path, 0, database)
 
         shown_folders = (self.folder_paths, self.folder_expanders, self._get_num_root_files())
 
@@ -1428,16 +1434,31 @@ class MyShares:
         else:
             self.expanded_paths.add(folder_path)
 
-        if config.sections["souldigger"]["myshares_tree"] == "remember":
-            config.sections["souldigger"]["myshares_expanded"] = sorted(self.expanded_paths)
-            config.write_configuration()
-
+        self._save_expanded()
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
         if goes_to_folder:
             self.open_folder(folder_path)
         else:
             self.refresh_folders()
+
+    def _save_expanded(self):
+
+        if config.sections["souldigger"]["myshares_tree"] == "remember":
+            config.sections["souldigger"]["myshares_expanded"] = sorted(self.expanded_paths)
+            config.write_configuration()
+
+    def on_collapse_all(self, *_args):
+        """Only the shared folders stay in sight. As when closing one, you go to the one you were inside of."""
+
+        root_path = self._get_root_path(self.current_folder)
+        self.expanded_paths.clear()
+        self._save_expanded()
+
+        if root_path in (None, self.current_folder) or self.locked_only or self.search_query:
+            self.refresh_folders()
+        else:
+            self.open_folder(root_path)
 
     @staticmethod
     def _menu_item(label, action_name, path=None):
@@ -1483,6 +1504,11 @@ class MyShares:
             # A folder inside: open it; its lock is set in the list, as for files
             menu = Gio.Menu()
             menu.append_item(self._menu_item(_("Open in File Manager"), "myshares.open-folder", folder_path))
+
+        if any(has_children and is_expanded for has_children, is_expanded in self.folder_expanders.values()):
+            section = Gio.Menu()
+            section.append_item(self._menu_item(_("Collapse All"), "myshares.collapse-all"))
+            menu.append_section(None, section)
 
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
@@ -1698,17 +1724,20 @@ class MyShares:
         check_personal_documents(self.window.application, folder_paths,
                                  lambda: self._add_shared_folders_checked(folder_paths))
 
-    @staticmethod
-    def _add_shared_folders_checked(folder_paths):
+    def _add_shared_folders_checked(self, folder_paths):
 
-        added = False
+        added_paths = [os.path.normpath(folder_path) for folder_path in folder_paths
+                       if core.shares.add_share(folder_path)]
 
-        for folder_path in folder_paths:
-            added = bool(core.shares.add_share(folder_path)) or added
+        if not added_paths:
+            return
 
-        if added:
-            config.write_configuration()
-            core.shares.rescan_shares()
+        config.write_configuration()
+
+        # It goes to its place by name, which may be far down: chosen and in sight, without waiting for the scan
+        self.refresh_folders()
+        self.open_folder(min(added_paths, key=folder_sort_key))
+        core.shares.rescan_shares()
 
     def on_add_folder(self, *_args):
 
@@ -1986,7 +2015,7 @@ class MyShares:
             return False
 
         menu = self._create_folder_menu(root_path)
-        others = [path for path in self.root_paths if path != root_path]
+        others = [path for path in sorted(self.root_paths, key=folder_sort_key) if path != root_path]
 
         if others:
             section = Gio.Menu()

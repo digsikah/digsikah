@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
+from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
 
 MAX_FILES_COUNTED = 200000
@@ -361,7 +362,7 @@ class SouldiggerWizard(Dialog):
         for virtual_name, folder_path, *_unused in config.sections["transfers"]["buddyshared"]:
             shares.append((virtual_name, folder_path))
 
-        return shares
+        return sorted(shares, key=lambda share: folder_sort_key(share[1]))
 
     def update_shares(self):
 
