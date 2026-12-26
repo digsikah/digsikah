@@ -205,15 +205,24 @@ class PrivateChats(IconNotebook):
             if not tab.loaded:
                 tab.load()
 
-            # Remove highlight if selected tab belongs to a user in the list of highlights
-            self.unhighlight_user(username)
             break
 
     def is_page_on_screen(self, page):
-        """A conversation hidden by its user's card at full width isn't being read: what arrives is new."""
+        """A conversation hidden by its user's card at full width isn't being read: what arrives is new. Nor with the
+        window in the tray or behind another one."""
 
-        return super().is_page_on_screen(page) and not any(
+        return super().is_page_on_screen(page) and self.window.is_active() and not any(
             tab.container == page and tab.sd_is_person_full for tab in self.pages.values())
+
+    def _remove_unread_page(self, page):
+        """The tray icon and the window title forget a message together with the badge of its conversation."""
+
+        super()._remove_unread_page(page)
+
+        for username, tab in self.pages.items():
+            if tab.container == page:
+                self.unhighlight_user(username)
+                break
 
     # Back: the conversation, and whether its user's card had the whole width #
 
@@ -287,11 +296,8 @@ class PrivateChats(IconNotebook):
 
         page = self.get_current_page()
 
-        for username, tab in self.pages.items():
-            if tab.container == page:
-                # Remove highlight
-                self.unhighlight_user(username)
-                break
+        if page is not None and self.is_page_on_screen(page):
+            self.remove_tab_changed(page)
 
     def user_status(self, msg):
 
@@ -626,7 +632,6 @@ class PrivateChat:
 
     def clear(self):
         self.chat_view.clear()
-        self.chats.unhighlight_user(self.username)
 
     def destroy(self):
 
@@ -827,7 +832,6 @@ class PrivateChat:
 
             # What arrived while the chat was hidden has now been seen
             self.chats.remove_tab_changed(self.container)
-            self.chats.unhighlight_user(self.username)
             self.on_focus()
 
     def sd_is_current(self):
@@ -923,7 +927,7 @@ class PrivateChat:
                 "user": self.username
             })
 
-        if self.sd_is_current() and not self.sd_is_person_full and self.window.is_active():
+        if self.chats.is_page_on_screen(self.container):
             # Don't show notifications if the chat is open and the window is in use
             return
 

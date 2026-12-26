@@ -104,3 +104,25 @@ class TrayTest(TestCase):
         self.assertEqual(position((2000, 20), (0, 60, 2560, 1440)), (2000, 72))
         # A second screen on the left
         self.assertEqual(position((-1900, 1060), (-1920, 0, 0, 1020)), (-1900, 776))
+
+    def test_dot(self):
+        """The dot of the icon is there exactly when Social has something to read, also with what you closed."""
+
+        nothing, private, mention = [False, 0, 0], [True, 1, 0], [True, 0, 1]
+        self.assertEqual(self.results["dot"], {
+            "nothing": nothing,
+            "ordinary message in a room": nothing,
+            "mention in a room": mention,
+            "room opened": nothing,
+            "room closed without reading it": nothing,
+            "mention in the feed of all rooms": mention,
+            "feed opened": nothing,
+            "private message": private,
+            "conversation opened": nothing,
+            "message in the open conversation": nothing,
+            "conversation closed without reading it": nothing,
+            "message with the window in the tray": private,
+            "window back": nothing,
+            "window back in another conversation": private,
+            "the one with the message opened": nothing
+        })
