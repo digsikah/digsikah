@@ -1432,7 +1432,7 @@ windowcontrols > button:backdrop { color: var(--sd-t3); }
 
 /* ===== WINDOW FRAME ===== */
 
-/* Title bar: logo, name and BETA; 40 px */
+/* Title bar: logo, name and BETA; 40 px. BETA is plain grey text: a filled piece looks like a button */
 headerbar.sd-titlebar {
     min-height: 40px;
     padding: 0 0 0 16px;
@@ -1448,16 +1448,10 @@ headerbar.sd-titlebar windowcontrols > button { min-height: 40px; }
 headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 40px; }
 .sd-logo { color: var(--sd-accent); -gtk-icon-size: 16px; }
 .sd-brand { font-weight: 600; font-size: var(--sd-fs-list); }
-.sd-beta {
-    font-size: var(--sd-fs-list);
-    font-weight: 600;
-    color: var(--sd-onA);
-    background-color: var(--sd-accent);
-    border-radius: 4px;
-    padding: 0 4px;
-}
+.sd-beta { font-size: var(--sd-fs-list); color: var(--sd-t2); margin-left: -4px; }
 
-/* Row of top tabs, with lines above and below */
+/* Row of top tabs, with lines above and below. As in WinUI's top NavigationView, every tab has the normal text colour
+   (the chosen one stands out by its semibold name and its line) */
 .sd-tabrow {
     padding: 2px 12px 0 12px;
     margin-bottom: 12px;
@@ -1470,11 +1464,11 @@ button.sd-maintab {
     border-radius: 0;
     background: none;
     box-shadow: none;
-    color: var(--sd-t2);
+    color: var(--sd-t0);
     font-size: var(--sd-fs-list);
     font-weight: normal;
 }
-button.sd-maintab:hover { color: var(--sd-t0); background: none; }
+button.sd-maintab:hover:not(:checked) { background-color: var(--sd-hover); border-radius: 4px 4px 0 0; }
 button.sd-maintab:checked {
     color: var(--sd-t00);
     font-weight: 600;
