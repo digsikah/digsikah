@@ -50,6 +50,7 @@ class _MediaFoundationPlayer:
     _VT_I8, _VT_UI8 = 20, 21  # GetPosition gives VT_I8, GetDuration gives VT_UI8
     _UNITS_PER_SECOND = 10_000_000  # 100 ns
     _OPEN_TIMEOUT = 8  # seconds
+    _ORDER_TIME = 1  # seconds Windows has to obey play() or pause(), which only ask for it and return at once
 
     def __init__(self):
 
@@ -79,6 +80,7 @@ class _MediaFoundationPlayer:
         self._started = False
         self._paused = False
         self._failed = False
+        self._ordered_at = None
         self._volume = 0.7
         self._opened_at = 0
         self.last_times = {}  # index: (HRESULT, vt, raw value), to write in the log what Windows answers
@@ -107,6 +109,7 @@ class _MediaFoundationPlayer:
 
         self._close()
         self._started = self._paused = self._failed = False
+        self._ordered_at = None
         player = self._ctypes.c_void_p()
         result = self._mfplay.MFPCreateMediaPlayer(file_path, 1, 0, None, None, self._ctypes.byref(player))
 
@@ -124,11 +127,13 @@ class _MediaFoundationPlayer:
     def play(self):
         if self._player is not None:
             self._paused = False
+            self._ordered_at = time.monotonic()
             self._call(self._PLAY)
 
     def pause(self):
         if self._player is not None:
             self._paused = True
+            self._ordered_at = time.monotonic()
             self._call(self._PAUSE)
 
     def _get_raw_state(self):
@@ -150,6 +155,12 @@ class _MediaFoundationPlayer:
             return EMPTY
 
         state = self._get_raw_state()
+
+        if (state in {self._STATE_PLAYING, self._STATE_PAUSED} and self._ordered_at is not None
+                and time.monotonic() - self._ordered_at < self._ORDER_TIME):
+            # Right after an order Windows still answers the state of before: what was asked for is what counts.
+            # Otherwise the button changed late, and a second quick click repeated the first one
+            state = self._STATE_PAUSED if self._paused else self._STATE_PLAYING
 
         if state == self._STATE_PLAYING:
             self._started = True
