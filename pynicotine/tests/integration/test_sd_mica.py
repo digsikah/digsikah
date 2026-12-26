@@ -140,6 +140,41 @@ class MicaTest(TestCase):
             sdmica.refresh()
             self.assertEqual(self.has_mica(), wanted)
 
+    def test_opaque_before_mica_goes(self):
+        """It flickered: Windows took Mica away while the window was still see-through."""
+
+        from pynicotine.gtkgui.widgets import sdmica
+
+        self.window.show()
+        self.wait()
+        self.windows.backdrops.clear()
+        self.window.painted = False
+        self.wanted = False
+        sdmica.refresh()
+
+        self.assertFalse(self.has_mica())
+        self.assertEqual(self.windows.backdrops, [])  # Windows still has it, behind an opaque window
+        self.wait()
+        self.assertEqual(self.windows.backdrops, [(NONE, True)])
+        self.assertFalse(self.window.widget.has_css_class(sdmica.LEAVING_CSS_CLASS))
+
+    def test_off_and_on_again_quickly(self):
+
+        from pynicotine.gtkgui.widgets import sdmica
+
+        self.window.show()
+        self.wait()
+        self.windows.backdrops.clear()
+
+        for wanted in (False, True):
+            self.wanted = wanted
+            sdmica.refresh()
+
+        self.wait()
+        self.assertEqual([backdrop for backdrop, _is_ready in self.windows.backdrops], [MICA])
+        self.assertTrue(self.has_mica())
+        self.assertFalse(self.window.widget.has_css_class(sdmica.LEAVING_CSS_CLASS))
+
     def test_shown_again_from_the_tray(self):
         """As at the start: without it first. Set again right away, the window stayed plain grey."""
 
