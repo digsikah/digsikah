@@ -45,6 +45,19 @@ class BoardTest(TestCase):
             [[("activity", 4)]]
         ])
 
+    def test_more_cards_than_columns(self):
+        """Of your downloads, once the hidden ones are shown: in rows as alike as possible, without holes."""
+
+        card_ids = [card_id for card_id, shape in StatisticsPage.DOWN_CARDS.items() if shape.group == "own_tastes"]
+
+        for num_shown, expected in ((4, [4]), (5, [3, 2]), (6, [3, 3]), (7, [4, 3])):
+            rows = arrange(StatisticsPage.DOWN_CARDS, card_ids[:num_shown], 4)
+
+            with self.subTest(num_shown=num_shown):
+                self.assertEqual([len(cards) for cards in rows], expected)
+                self.assertEqual([card_id for cards in rows for card_id, _span in cards], card_ids[:num_shown])
+                self.assertEqual({sum(span for _card_id, span in cards) for cards in rows}, {4})
+
     def test_two_columns(self):
 
         self.assertEqual(arrange(SHAPES, ["albums", "artists", "songs"], 2),

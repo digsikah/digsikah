@@ -104,6 +104,7 @@ class ChatRooms(IconNotebook):
         for event_name, callback in (
             ("add-room-member", self.add_room_member),
             ("add-room-operator", self.add_room_operator),
+            ("ban-user", self.update_ban),
             ("clear-room-messages", self.clear_room_messages),
             ("echo-room-message", self.echo_room_message),
             ("global-room-message", self.global_room_message),
@@ -128,6 +129,7 @@ class ChatRooms(IconNotebook):
             ("server-disconnect", self.server_disconnect),
             ("show-room", self.show_room),
             ("start", self.start),
+            ("unban-user", self.update_ban),
             ("unignore-user", self.unignore_user),
             ("unignore-user-ip", self.unignore_user),
             ("user-country", self.user_country),
@@ -392,6 +394,10 @@ class ChatRooms(IconNotebook):
     def ignore_user(self, username, *_args):
         for page in self.pages.values():
             page.ignore_user(username)
+
+    def update_ban(self, username, *_args):
+        for page in self.pages.values():
+            page.sd_update_ban(username)
 
     def unignore_user(self, username, *_args):
         for page in self.pages.values():
@@ -682,7 +688,8 @@ class ChatRoom:
                     "column_type": "icon",
                     "title": _("Status"),
                     "width": 25,
-                    "hide_header": True
+                    "hide_header": True,
+                    "sensitive_column": "is_unignored_data"
                 },
                 "country": {
                     "column_type": "icon",
@@ -840,7 +847,7 @@ class ChatRoom:
             stats = UserStats(username=username)
 
         status = stats.status or UserStatus.OFFLINE
-        status_icon_name = USER_STATUS_ICON_NAMES.get(status, "")
+        status_icon_name = self._sd_get_status_icon(username, status)
         flag_icon_name = get_flag_icon_name(stats.country_code)
         upload_speed = stats.upload_speed or 0
         num_files = stats.num_files or 0
@@ -848,8 +855,7 @@ class ChatRoom:
         h_num_files = humanize(num_files)
         weight = Pango.Weight.NORMAL
         underline = Pango.Underline.NONE
-        is_unignored = not (core.network_filter.is_user_ignored(username)
-                            or core.network_filter.is_user_ip_ignored(username))
+        is_unignored = not self._sd_is_dimmed(username)
         private_room = core.chatrooms.private_rooms.get(self.room_name)
 
         if private_room is not None:
@@ -984,7 +990,9 @@ class ChatRoom:
         if username_weight != Pango.Weight.NORMAL:
             return _("%(username)s (%(role)s)") % {"username": username, "role": _("Room Operator")}
 
-        reason = None if self.is_global else self._sd_get_known_reason(username)
+        from pynicotine.gtkgui.sdusers import get_ban_tooltip  # pylint: disable=import-outside-toplevel
+
+        reason = get_ban_tooltip(username) or (None if self.is_global else self._sd_get_known_reason(username))
         return f"{username}\n{reason}" if reason else username
 
     def on_row_activated(self, _list_view, _path, _column):
@@ -1188,7 +1196,7 @@ class ChatRoom:
             self._sd_show_join_or_leave(username, _("%s left the room") % username)
 
         if self.is_private:
-            status_icon_name = USER_STATUS_ICON_NAMES[UserStatus.OFFLINE]
+            status_icon_name = self._sd_get_status_icon(username, UserStatus.OFFLINE)
             empty_str = ""
             empty_int = 0
 
@@ -1589,14 +1597,15 @@ class ChatRoom:
 
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER, keeps_width=True,
+        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER,
                                                   tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
-        box.append(self.sd_filter_dropdown)
 
-        # The people you know and the countries with the most people, one click away (the same filter as the list)
+        # The people you know and the countries with the most people, one click away (the same filter as the list). They
+        # go before the list: after it they would move from under the pointer, as it's as wide as what it says
         self.sd_filter_chips = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
         box.append(shrinkable(self.sd_filter_chips))
+        box.append(self.sd_filter_dropdown)
         self.sd_filter_chip_keys = []
         self.sd_filter_queued = False
 
@@ -1881,6 +1890,34 @@ class ChatRoom:
         if self.sd_resources is not None:
             self.sd_resources.queue_refresh()
 
+    @staticmethod
+    def _sd_is_dimmed(username):
+        """Someone you ignore or banned: their row steps back."""
+
+        return (core.network_filter.is_user_ignored(username) or core.network_filter.is_user_ip_ignored(username)
+                or core.network_filter.is_user_banned(username))
+
+    @staticmethod
+    def _sd_get_status_icon(username, status):
+        """The dot of their status, or the ⊘ of someone you banned, as on their picture in the other lists."""
+
+        if core.network_filter.is_user_banned(username):
+            return "sd-prohibited-small-symbolic"
+
+        return USER_STATUS_ICON_NAMES.get(status, "")
+
+    def sd_update_ban(self, username):
+
+        column_ids = ["status", "is_unignored_data"]
+        values = [self._sd_get_status_icon(username, core.users.statuses.get(username, UserStatus.ONLINE)),
+                  not self._sd_is_dimmed(username)]
+        iterator = self.users_list_view.iterators.get(username)
+
+        if iterator is None:
+            self._sd_set_hidden_values(username, column_ids, values)
+        else:
+            self.users_list_view.set_row_values(iterator, column_ids=column_ids, values=values)
+
     def ignore_user(self, username):
 
         iterator = self.users_list_view.iterators.get(username)
@@ -1896,8 +1933,7 @@ class ChatRoom:
 
         iterator = self.users_list_view.iterators.get(username)
 
-        if (core.network_filter.is_user_ignored(username)
-                or core.network_filter.is_user_ip_ignored(username)):
+        if self._sd_is_dimmed(username):
             return
 
         if iterator is None:
@@ -1961,11 +1997,16 @@ class ChatRoom:
             hidden_values = self.sd_hidden_rows.get(username)
 
             if hidden_values is not None and msg.status in USER_STATUS_ICON_NAMES:
-                hidden_values[0] = USER_STATUS_ICON_NAMES[msg.status]
+                hidden_values[0] = self._sd_get_status_icon(username, msg.status)
             return
 
         if username not in core.chatrooms.joined_rooms[self.room_name].users:
             # Private room member offline/not currently joined
+            return
+
+        if core.network_filter.is_user_banned(username):
+            # Their row has the ⊘ in the place of the dot, and nobody needs to know when they come and go
+            self.chat_view.update_user_tag(username)
             return
 
         status = msg.status

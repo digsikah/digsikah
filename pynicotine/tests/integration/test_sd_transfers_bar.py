@@ -31,6 +31,8 @@ class TransfersBarTest(TestCase):
         page.sd_toolbar_actions = Gtk.Box()
         page.sd_search_overlay = Gtk.Overlay()
         page.paths = {}
+        page.sd_clear_button = None
+        page.sd_pending_clear = None
         self.page = page
         self.module = transfers
 
@@ -70,3 +72,49 @@ class TransfersBarTest(TestCase):
         self.assertFalse(content.has_css_class("sd-moving"))
         # No empty space at the right margin
         self.assertEqual(self.page.status_label.get_width_chars(), -1)
+
+    def test_clear_is_off_with_nothing_to_clear(self):
+        """The button looks at what is finished, the options under its arrow at the rest, and neither of them at what is
+        already hidden while "Undo" is there."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.downloads import Downloads  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.uploads import Uploads  # pylint: disable=import-outside-toplevel
+        from pynicotine.transfers import Transfer  # pylint: disable=import-outside-toplevel
+        from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+        labels = ("Clear failed", "Clear paused", "Clear everything…")
+
+        for page_class, page_type, status, expected in (
+            (Downloads, "download", TransferStatus.FINISHED, (True, False, False, True)),
+            (Downloads, "download", TransferStatus.FILTERED, (True, False, False, True)),
+            (Downloads, "download", TransferStatus.PAUSED, (False, False, True, True)),
+            (Downloads, "download", TransferStatus.QUEUED, (False, False, False, True)),
+            (Downloads, "download", TransferStatus.CANCELLED, (False, True, False, True)),
+            (Downloads, "download", TransferStatus.USER_LOGGED_OFF, (False, False, False, True)),
+            (Uploads, "upload", TransferStatus.FINISHED, (True, False, None, True)),
+            (Uploads, "upload", TransferStatus.USER_LOGGED_OFF, (False, True, None, True))
+        ):
+            with self.subTest(page=page_type, status=status):
+                transfer = Transfer("someone", "Music\\One.mp3", "", 10)
+                transfer.status = status
+                page = page_class.__new__(page_class)
+                page.type = page_type
+                page.sd_pending_clear = None
+                page.sd_clear_button = Gtk.Button()
+                enabled = {}
+                page.sd_popup_menu_more_clear = Mock(actions={
+                    label: Mock(set_enabled=lambda value, label=label: enabled.update({label: value}))
+                    for label in labels if page_type == "download" or label != "Clear paused"})
+
+                def update():
+                    page.update_clear_button()  # pylint: disable=cell-var-from-loop
+                    # pylint: disable-next=protected-access,cell-var-from-loop
+                    page._on_sd_clear_menu_opened(Mock(get_active=lambda: True))
+                    # pylint: disable-next=cell-var-from-loop
+                    return page.sd_clear_button.get_sensitive(), *(enabled.get(label) for label in labels)
+
+                with patch.object(page_class, "_get_core_transfers", return_value={"key": transfer}):
+                    self.assertEqual(update(), expected)
+                    page.sd_pending_clear = {transfer: status}
+                    self.assertEqual(update(), tuple(None if value is None else False for value in expected))

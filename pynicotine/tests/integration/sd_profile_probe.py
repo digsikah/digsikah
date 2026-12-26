@@ -70,13 +70,13 @@ def main():
                 results["box_height"] = own.profile_box.measure(
                     Gtk.Orientation.VERTICAL, max(own.profile_box.get_width(), 1000))[0]
 
-                # Banned from History: the name goes red and back on the row that is there
+                # Banned from History: the name goes grey and back on the row that is there
                 database = core.souldigger.db
                 database.add_transfer("up", "leecher", "Music\\Album\\01.flac", "denied", reason="no_share")
                 own.show("history")
 
                 def marked():
-                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-red")]
+                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-banned-name")]
 
                 marks = []
                 results["ban_marks"] = marks
@@ -176,12 +176,71 @@ def main():
             own.go_back()
             results["statistics_link"].append(own.page_id)
             check_collection(own)
+            check_collection_page(own, wait)
             own.show("profile")  # with a collection that everyone sees now
             check_likes(own)
             check_reading(own, wait)
             check_full_width(wait)
             check_recommended()
             finish()
+
+        def check_collection_page(own, wait):
+            """"My collection": jumping, finding, opening an album and coming back, and an album that plays whole."""
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.sdcollectionitems import create_items
+
+            albums = [(f"/m/{number}", [f"/m/{number}/1.flac", f"/m/{number}/2.flac"]) for number in range(120)]
+            tags = {file_path: FileTags("Dub", f"Artist {folder_path[3:]}", f"Title {folder_path[3:]}", None,
+                                        1970 + int(folder_path[3:]) // 3)
+                    for folder_path, file_paths in albums for file_path in file_paths}
+            tags["/m/loose.flac"] = FileTags("Dub", "Someone", None, None, 1990)
+            get_collection, own.get_collection = own.get_collection, lambda *_args: {"items": items}
+            items = create_items(albums, ["/m/loose.flac"], tags, {})
+            page = own.collection_page
+            results["collection_page"] = steps = {}
+
+            own.show("collection")
+            wait(500)
+            steps["places"] = [page.place_label.get_label()]
+            page.jump(page.places[2].row)
+            wait(800)
+            steps["places"].append(page.place_label.get_label())
+            scrolled = page.scrolled.get_vadjustment().get_value()
+
+            page.show_album(page.find_album((False, "/m/7/1.flac")))
+            wait(300)
+            steps["back"] = [own.page_id, own.get_back_text()]
+            results["min_widths"]["album"] = (
+                own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0] / get_ui_scale())
+            own.go_back()
+            wait(300)
+            steps["back"] += [own.page_id, scrolled == page.scrolled.get_vadjustment().get_value() > 0]
+            results["min_widths"]["collection"] = (
+                own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0] / get_ui_scale())
+
+            page.search_entry.set_text("someone")
+            wait(700)
+            steps["found"] = [label.get_label() for label in page.kind_counts.values()]
+            page.search_entry.set_text("")
+            wait(700)
+
+            # What isn't shared any more goes
+            own.get_collection = lambda *_args: None
+            own.refresh()
+            steps["empty"] = page.has_music()
+            own.go_back()
+            steps["back"].append(own.page_id)
+            own.get_collection = get_collection
+
+            # The songs of an album follow each other, whatever the option says
+            player = self.sd_player
+            steps["queue"] = []
+
+            for player.file_path, player.queue in (("a", ("a", "b")), ("b", ("a", "b")), ("c", ())):
+                steps["queue"].append(player._get_next_file())  # pylint: disable=protected-access
+
+            player.file_path, player.queue = None, ()
 
         def check_likes(own):
             """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
@@ -212,7 +271,10 @@ def main():
             return texts
 
         def check_full_width(wait):
-            """Someone else's profile at full width has who they are on the left, and beside the chat it hasn't."""
+            """Someone else's profile has the same card beside the chat and at full width: who they are, and their
+            folders in the same card. Only at full width the folders have their tree and tools."""
+
+            from pynicotine.gtkgui.sdpersoncard import PersonColumns  # pylint: disable=import-outside-toplevel
 
             results["full_width"] = []
             users.hide_own_profile()
@@ -223,9 +285,10 @@ def main():
                 pane = users.person_profile.get_chat_pane()
                 pane.on_full_changed(is_full)
                 wait(500)
+                card = users.person_profile.widget.get_ancestor(PersonColumns)
                 results["full_width"].append([
-                    pane.side_holder.get_mapped(), pane.side_box.get_first_child() is not None,
-                    pane.folders.widget.get_mapped()])
+                    card is not None and card.get_mapped(), pane.folders.widget.get_ancestor(PersonColumns) is card,
+                    pane.is_full])
 
         def check_recommended():
             """The folder of an album they recommend, however the version of Digsikah they use writes it."""

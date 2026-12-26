@@ -104,7 +104,7 @@ class ScheduleTimeline:
 
         self.get_times = get_times
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=32)  # under the title
         add_css_class(self.widget, "sd-timeline")
 
         self.track = DayLine(overflow=Gtk.Overflow.HIDDEN, accessible_role=Gtk.AccessibleRole.IMG)

@@ -802,6 +802,7 @@ class PrivateChat:
             return
 
         self._sd_update_name_link()
+        self.sd_person_pane.set_hidden(is_hidden)
 
         if not is_hidden and self.sd_is_full_for_width:
             self.sd_set_person_full(False)

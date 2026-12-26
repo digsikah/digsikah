@@ -35,8 +35,8 @@ class RenamePatterns:
     def __init__(self):
 
         self.last_entry = None
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16, margin_end=16,
-                              margin_top=8, margin_bottom=8)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=48, margin_end=16,
+                              margin_top=16, margin_bottom=8)
         self.entries = {}
 
         for key, label, accessible_name, has_restore in (
@@ -63,7 +63,7 @@ class RenamePatterns:
             self.widget.append(row)
 
         tokens = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=4,
-                             max_children_per_line=12)
+                             max_children_per_line=12, halign=Gtk.Align.START)
         tokens.append(_small_label(_("Add:")))
         names = sdrename.token_names()
 
@@ -107,8 +107,8 @@ class RenamePreview:
 
     def __init__(self):
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_start=16, margin_end=16,
-                              margin_top=8, margin_bottom=12)
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_start=48, margin_end=16,
+                              margin_top=8, margin_bottom=16)
         title = Gtk.Label(label=_("Preview"), xalign=0)
         add_css_class(title, "sd-settings-row-title")
         self.widget.append(title)

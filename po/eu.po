@@ -4316,6 +4316,13 @@ msgstr "%s · ireki Igoerak"
 msgid "Wish found: %s"
 msgstr "Nahia aurkitu da: %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek dauka"
+msgstr[1] "Nahia aurkitu da: %(wish)s, %(num)s erabiltzailek daukate"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -8576,6 +8583,9 @@ msgstr "Ordutegi batekin"
 msgid "Every day, during these hours, uploads slow down to the limit you choose"
 msgstr "Egunero, ordu hauetan, igoerak aukeratzen duzun mugaraino moteltzen dira"
 
+msgid "Hours"
+msgstr "Orduak"
+
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
 msgstr "Noiztik"
@@ -8583,11 +8593,6 @@ msgstr "Noiztik"
 #: pynicotine/gtkgui/sdsettings.py:754
 msgid "to"
 msgstr "noiz arte"
-
-#: pynicotine/gtkgui/sdsettings.py:341
-#, python-format
-msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
-msgstr "Egunero %(start)s-(e)tik %(end)s-(e)ra, gehienez %(speed)s"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -9002,10 +9007,6 @@ msgstr "Zure izena Soulseek-en. Ezin da aldatu: beste bat izateko, kontu berri b
 msgid "Password"
 msgstr "Pasahitza"
 
-#: pynicotine/gtkgui/sdsettings.py:926
-msgid "Change password…"
-msgstr "Aldatu pasahitza…"
-
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Saioa"
@@ -9146,8 +9147,8 @@ msgid "Settings, data, backups and logs on this computer. Your music is never to
 msgstr "Ordenagailu honetako ezarpenak, datuak, babeskopiak eta erregistroak. Musika ez da ukitzen"
 
 #: pynicotine/gtkgui/sdsettings.py:976
-msgid "Delete my data…"
-msgstr "Ezabatu nire datuak…"
+msgid "Delete…"
+msgstr "Ezabatu…"
 
 #: pynicotine/gtkgui/sdsettings.py:979
 #: pynicotine/gtkgui/ui/settings/plugin.ui:52
@@ -15903,9 +15904,6 @@ msgstr "Baliabideak"
 msgid "Back to the room's users"
 msgstr "Itzuli gelako erabiltzaileetara"
 
-msgid "On the wall they're looking for things you have"
-msgstr "Horman zuk dituzun gauzak bilatzen dituzte"
-
 msgid "Folders shared here"
 msgstr "Hemen partekatutako karpetak"
 
@@ -15915,14 +15913,8 @@ msgstr "Horman"
 msgid "Who shares most"
 msgstr "Gehien partekatzen dutenak"
 
-msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
-msgstr "Oraindik ez dago ezer. Norbaitek hemen karpeta bat partekatzen duenean, edo horman zuk duzun zerbait eskatzen duenean, hemen ikusiko duzu."
-
-#, python-format
-msgid "You have %s folder that matches"
-msgid_plural "You have %s folders that match"
-msgstr[0] "%s karpeta duzu bat datorrena"
-msgstr[1] "%s karpeta dituzu bat datozenak"
+msgid "No folders shared here yet"
+msgstr "Oraindik ez da karpetarik partekatu hemen"
 
 #: souldigger
 msgid "Show more"
@@ -17664,8 +17656,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "Goian, Erabiltzaileak, Gelak eta Aurkitu. Erabiltzaileak atalean jarraitzen dituzunak eta idazten diezunak daude: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Aurkitu atalean zure gustuak dituzten erabiltzaileak aurkituko dituzu."
+msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "Goian, Erabiltzaileak, Gelak eta Aurkitu. Erabiltzaileak atalean zure elkarrizketak eta jarraitzen dituzunak daude: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Aurkitu atalean zure gustuak dituzten erabiltzaileak aurkituko dituzu."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -17688,8 +17680,8 @@ msgid "Social: the same, at the top"
 msgstr "Soziala: gauza bera, goian"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Erabiltzaileak, Gelak eta Aurkitu ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Koadro horren izkinako botoiak zabalera osoa ematen dio. Bilaketa-eremua bilatzen duen zerrendaren gainean dago."
+msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Erabiltzaileak, Gelak eta Aurkitu ere goian daude. Erabiltzaileak atalean zure elkarrizketak eta, ondoan, jarraitzen dituzunak daude: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Koadro horren izkinako botoiak zabalera osoa ematen dio. Bilaketa-eremua bilatzen duen zerrendaren gainean dago."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -17944,16 +17936,8 @@ msgid "All people"
 msgstr "Guztiak"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "With news"
-msgstr "Berritasunekin"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Suggested"
 msgstr "Iradokiak"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "They added folders in the last 30 days"
-msgstr "Azken 30 egunetan karpetak gehitu dituzte"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "New folders"
@@ -17962,10 +17946,6 @@ msgstr "Karpeta berriak"
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Jaitsi diozuna"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if the users you follow have added folders."
-msgstr "Egunean behin, jarraitzen dituzun erabiltzaileek karpetarik gehitu duten begiratzen dugu."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Nothing new from %s"
@@ -18768,16 +18748,8 @@ msgid "All folders"
 msgstr "Denak"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "All users"
-msgstr "Denak"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Itzuli zure erabiltzaileetara"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Nobody here yet"
-msgstr "Oraindik ez dago inor"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Other rooms"
@@ -18805,8 +18777,8 @@ msgid "Your users and your chats"
 msgstr "Zure erabiltzaileak eta zure txatak"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "Zerrenda bakarrean daude, Soziala › Erabiltzaileak atalean: jarraitzen dituzunak eta idazten diezunak. Mezu berrienak lehenengo doaz. Aukeratu bat txata ikusteko eta, ondoan, bere profila eta karpetak: berriak, harengandik deskargatutakoa edo denak. Debekatutakoak ··· › Debekatutako erabiltzaileak atalean daude."
+msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+msgstr "Soziala › Erabiltzaileak atalean daude. Elkarrizketak zerrendan hitz egin duzunak daude, mezu berrienak lehenengo. Jarraitzen zerrendan, jarraitzen dituzunak: nor dagoen konektatuta eta nork dituen karpeta berriak. Aukeratu bat txata ikusteko eta, ondoan, bere profila eta karpetak: berriak, harengandik deskargatutakoa edo denak. Debekatutakoak ··· › Debekatutako erabiltzaileak atalean daude."
 
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
@@ -19223,9 +19195,6 @@ msgstr "Gehien deskargatzen dizkizuten abestiak"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Inork ez du abesti solterik deskargatu: album osoak bakarrik."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Ez duzu abesti solterik deskargatu: album osoak bakarrik."
-
 msgid "New artists"
 msgstr "Artista berriak"
 
@@ -19333,6 +19302,43 @@ msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
 msgid "Only you"
 msgstr "Zuk bakarrik"
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] "abesti solte %(num)s"
+msgstr[1] "%(num)s abesti solte"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest downloads"
+msgstr "Azken deskargak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Ireki abestia"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Ez dago abestirik aldi honetan."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Beste batzuk deskargatutakoan, hemen agertuko dira zure artistak, zure generoak eta beste bitxikeria batzuk."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "eta beste %(num)s, fitxategi 1ekin"
+msgstr[1] "eta beste %(num)s, fitxategi 1ekin"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s, fitxategi 1ekin"
+msgstr[1] "%(num)s, fitxategi bana"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
 msgstr "Txartel guztiak ezkutatuta daude. Aukeratu zein erakutsi hemen: «···» › Pertsonalizatu."
@@ -19343,32 +19349,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "«%s» ezkutatuta dago. Hemen berreskura dezakezu: «···» › Pertsonalizatu."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "Ez duzu album osorik deskargatu: abesti solteak bakarrik."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Azken albumak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Azken abesti solteak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Azken abestiak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Aurkikuntzak"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Zure gustuak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "Nondik ateratzen duzun"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"
@@ -19833,3 +19815,217 @@ msgstr "Erakutsi deskargetan"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
+
+#: pynicotine/sddates.py
+msgid "January %(year)s"
+msgstr "%(year)sko urtarrila"
+
+#: pynicotine/sddates.py
+msgid "February %(year)s"
+msgstr "%(year)sko otsaila"
+
+#: pynicotine/sddates.py
+msgid "March %(year)s"
+msgstr "%(year)sko martxoa"
+
+#: pynicotine/sddates.py
+msgid "April %(year)s"
+msgstr "%(year)sko apirila"
+
+#: pynicotine/sddates.py
+msgid "May %(year)s"
+msgstr "%(year)sko maiatza"
+
+#: pynicotine/sddates.py
+msgid "June %(year)s"
+msgstr "%(year)sko ekaina"
+
+#: pynicotine/sddates.py
+msgid "July %(year)s"
+msgstr "%(year)sko uztaila"
+
+#: pynicotine/sddates.py
+msgid "August %(year)s"
+msgstr "%(year)sko abuztua"
+
+#: pynicotine/sddates.py
+msgid "September %(year)s"
+msgstr "%(year)sko iraila"
+
+#: pynicotine/sddates.py
+msgid "October %(year)s"
+msgstr "%(year)sko urria"
+
+#: pynicotine/sddates.py
+msgid "November %(year)s"
+msgstr "%(year)sko azaroa"
+
+#: pynicotine/sddates.py
+msgid "December %(year)s"
+msgstr "%(year)sko abendua"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no songs in the folders you share."
+msgstr "Partekatzen dituzun karpetetan ez dago abestirik."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Years"
+msgstr "Urteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Recent"
+msgstr "Azkenak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Loose songs"
+msgstr "Abesti solteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large covers"
+msgstr "Azal handiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small covers"
+msgstr "Azal txikiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search your collection"
+msgstr "Bilatu zure bilduman"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Manage the files in Shared folders"
+msgstr "Kudeatu fitxategiak Partekatutako karpetetan"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show in Shared folders"
+msgstr "Erakutsi Partekatutako karpetetan"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No year"
+msgstr "Urterik gabe"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Other genres"
+msgstr "Beste genero batzuk"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "%s. Go to another one"
+msgstr "%s. Joan beste batera"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Disc %s"
+msgstr "%s. diskoa"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "More by %s"
+msgstr "%s: gehiago"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play “%s”"
+msgstr "Erreproduzitu «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No album with “%s”"
+msgstr "Ez dago «%s» duen albumik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose song with “%s”"
+msgstr "Ez dago «%s» duen abesti solterik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Erakutsi albumak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Erakutsi abesti solteak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Reading the tags of your files… %(num)s of %(total)s"
+msgstr "Zure fitxategien etiketak irakurtzen… %(num)s / %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s song"
+msgid_plural "%(num)s songs"
+msgstr[0] "%(num)s abesti"
+msgstr[1] "%(num)s abesti"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s album."
+msgid_plural "There are %(num)s albums."
+msgstr[0] "Album %(num)s dago."
+msgstr[1] "%(num)s album daude."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s loose song."
+msgid_plural "There are %(num)s loose songs."
+msgstr[0] "Abesti solte %(num)s dago."
+msgstr[1] "%(num)s abesti solte daude."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your music as covers"
+msgstr "Zure musika azaletan"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Bilduma osoa», zure profilean, partekatzen duzuna urte, genero edo artisten arabera erakusten du. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Online · %s"
+msgstr "Konektatuta · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Offline · %s"
+msgstr "Deskonektatuta · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't talked to anyone yet"
+msgstr "Oraindik ez duzu inorekin hitz egin"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Nor den"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Gauza gehiago"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "Zure oharra"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "Gehitu bat"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Bilatu bere karpetetan"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Bere musika konektatzen denean ikusiko duzu"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Ezer ez dator bat «%s» bilaketarekin"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr "toki bat libre"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr "tokirik ez libre"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr "Hau ere partekatzen du"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr "Hau ere gustuko du"

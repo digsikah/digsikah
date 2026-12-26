@@ -60,14 +60,14 @@ def main():
     def measure_card(card, root):
         box = row_box(card)
 
-        if not isinstance(box, Gtk.Box):
-            return None
+        if not isinstance(box, Gtk.Box) or box.get_orientation() != Gtk.Orientation.HORIZONTAL:
+            return None  # A block of its own, as the patterns of the names
 
         control, chevron = last_widgets(box)
         _start, card_end = get_ends(card, root)
-        result = {"space": None, "options": [], "texts": []}
+        result = {"space": None, "texts": []}
 
-        if control is not None and box.get_orientation() == Gtk.Orientation.HORIZONTAL:
+        if control is not None:
             # The width of each text, and the space from it to the control
             for label in get_card_texts(box):
                 text_start, text_end = get_ends(label, root)
@@ -76,14 +76,6 @@ def main():
         if chevron is not None:
             # Its drawing, 16 px in the middle of the button
             result["space"] = card_end - (sum(get_ends(chevron, root)) // 2 + 8)
-            # The order of the tabs has only the ˅: nothing over it to line up with
-            control_end = get_ends(control, root)[1] if control is not None else None
-
-            for option in children(card.sd_expander_children) if control is not None else ():
-                option_control, _chevron = last_widgets(option.get_last_child())
-
-                if option_control is not None:
-                    result["options"].append(control_end - get_ends(option_control, root)[1])
 
         elif control is not None:
             result["space"] = card_end - get_ends(control, root)[1]
@@ -102,13 +94,12 @@ def main():
                 open_expanders(child)
 
     def check_own_cards(settings):
-        """The options that depend on another one: folded under a ˅ or in a card of their own that comes and goes."""
+        """The options that depend on another one, each in a card of its own that comes and goes."""
 
-        folded = {}
-
-        for _section_id, row in settings.all_rows:
-            if hasattr(row, "expander"):
-                folded[row.expander] = folded.get(row.expander, 0) + 1
+        # A ˅ beside a switch would take it out of line with the others
+        switch_keys = [row.key for _section_id, row in settings.all_rows if row.kind == "switch"
+                       and any(widget.has_css_class("sd-settings-expander")
+                               for widget in children(row.found_widget.get_first_child()))]
 
         words = next(row for _section_id, row in settings.all_rows if row.key == "censorwords")
         field = next(row for section_id, row in settings.all_rows if section_id == "chat" and row.revealer is not None)
@@ -124,8 +115,7 @@ def main():
         for is_active in (False, True, False):
             words.widget.set_active(is_active)
             states.append(field.revealer.get_reveal_child())
-            counts.append(settings._count_cards(  # pylint: disable=protected-access
-                advanced, settings._get_own_card_rows(advanced)))  # pylint: disable=protected-access
+            counts.append(settings._count_cards(advanced))  # pylint: disable=protected-access
             settings.on_open_found("chat", field)
 
         sdsettings.show_found = original
@@ -133,7 +123,7 @@ def main():
         asks = config.sections["ui"]["exitdialog"]
         ask.widget.set_active(True)
 
-        return {"folded": list(folded.values()), "states": states, "asks": bool(asks),
+        return {"switches_with_chevron": switch_keys, "states": states, "asks": bool(asks),
                 "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts}
 
     def get_card_icons(widget):
@@ -146,7 +136,7 @@ def main():
         column = page.get_child().get_child()  # the viewport's child
         margins = column.child.get_margin_start() + column.child.get_margin_end()
         page_start, page_end = get_ends(page, root)
-        result = {"cards": [], "spaces": [], "options": [], "icons": [], "texts": [],
+        result = {"cards": [], "spaces": [], "icons": [], "texts": [],
                   "wide": column._get_maximum(1700) - margins,  # pylint: disable=protected-access
                   "narrow": column._get_maximum(700) - margins}  # pylint: disable=protected-access
 
@@ -163,7 +153,6 @@ def main():
 
                     if measured is not None and measured["space"] is not None:
                         result["spaces"].append(measured["space"])
-                        result["options"] += measured["options"]
                 else:
                     visit(child)
 

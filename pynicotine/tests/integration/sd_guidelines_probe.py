@@ -74,6 +74,14 @@ def main():
 
             database = core.souldigger.db
 
+            if page_id == "album":
+                collection_page = window.sd_users.own_profile.collection_page
+                collection_page.show_album(collection_page.items["albums"][0])
+                return
+
+            if page_id == "collection":
+                show_collection()
+
             if page_id == "profile":
                 database.set_file_tags({"/m/1.flac": (FileTags(genre="Dub", artist="King Tubby", album="Roots"), 1)})
 
@@ -82,6 +90,17 @@ def main():
                                           size=1000, finished_at=time.time())
 
             window.sd_users.show_own_profile(page_id)
+
+        def show_collection():
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.sdcollectionitems import create_items
+            from pynicotine.sdstats import FileTags
+
+            file_paths = [f"/m/{number}.flac" for number in range(1, 5)]
+            tags = {file_path: FileTags("Dub", "King Tubby", "Roots", None, 1976) for file_path in file_paths}
+            items = create_items([("/m", file_paths[:2])], file_paths[2:], tags, {})
+            window.sd_users.own_profile.get_collection = lambda *_args: {"items": items}
 
         def show_edit_profile():
 
@@ -232,19 +251,47 @@ def main():
                     ("license", lambda: LicenseTextDialog(application)),
                     ("third-party", lambda: ThirdPartyDialog(application)))
 
+        def show_room():
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core
+            from pynicotine.events import events
+            from pynicotine.slskmessages import JoinRoom, UserStats, UserStatus
+
+            window.change_main_page(window.chatrooms_page)
+            core.chatrooms.show_room("Room")
+            login_status = core.users.login_status
+            core.users.login_status = UserStatus.ONLINE
+            events.emit("join-room", JoinRoom(room_name="Room", users=[
+                UserStats(username=f"user{number}", status=UserStatus.ONLINE, num_files=1000,
+                          country_code="US" if number % 3 else "ES") for number in range(12)]))
+            core.users.login_status = login_status
+
+        def show_search_filters():
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+            window.change_main_page(window.search_page)
+            core.search.do_search("a song", "global")
+            window.search.sd_filters_button.set_active(True)
+
         yield from (
             ("downloads", lambda: window.change_main_page(window.downloads_page)),
             ("downloads-notices", lambda: [banner.set_visible(True) for banner in (
                 window.downloads.own_minimum_banner, window.downloads.stuck_banner) if banner is not None]),
             ("uploads", lambda: window.change_main_page(window.uploads_page)),
             ("search", lambda: window.change_main_page(window.search_page)),
-            ("wishes", window.search.show_wishes),
+            ("search-filters", show_search_filters),
+            ("wishes", lambda: (window.search.sd_filters_button.set_active(False), window.search.show_wishes())),
             ("users", lambda: window.change_main_page(window.userbrowse_page)),
             ("discover", lambda: window.sd_users.view_buttons["discover"].set_active(True)),
             ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
+            ("room", show_room),
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("collection", lambda: show_own_profile("collection")),
+            ("album", lambda: show_own_profile("album")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),
@@ -292,6 +339,7 @@ def main():
         # Nor the options with a card of their own, which is only there while they apply
         config.sections["words"]["censorwords"] = True
         config.sections["souldigger"]["player_enabled"] = True
+        config.sections["souldigger"]["slowdown_schedule"] = True
         config.sections["souldigger"]["slowdown_fullscreen"] = True
         config.sections["souldigger"]["slowdown_battery"] = True
         places = get_places(self)

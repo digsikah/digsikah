@@ -142,6 +142,18 @@ class ProfileTextTest(TestCase):
             ("broadcast -flac", ["Music\\Broadcast\\Tender Buttons"])
         ])
 
+    def test_a_wish_is_found_by_whole_words(self):
+
+        from pynicotine.sdprofiletext import find_wish_matches
+
+        folders = {"Music\\Netsky\\[2012] 2 Deluxe": ["01 - Come Alive.mp3"],
+                   "Music\\Luxe\\Singles": ["Luxe_-_One.flac"]}
+
+        self.assertEqual(find_wish_matches(["luxe"], folders), [("luxe", ["Music\\Luxe\\Singles"])])
+        self.assertEqual(find_wish_matches(["net*"], folders), [("net*", ["Music\\Netsky\\[2012] 2 Deluxe"])])
+        self.assertEqual(find_wish_matches(["*luxe -mp"], folders), [("*luxe -mp", sorted(folders, key=str.lower))])
+        self.assertEqual(find_wish_matches(["*", "net"], folders), [])
+
     def test_last_seen_of_people_you_follow(self):
         """Kept when they leave, or when we do; nothing for people you don't follow."""
 

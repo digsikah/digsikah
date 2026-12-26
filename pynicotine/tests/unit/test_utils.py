@@ -6,6 +6,7 @@ import os
 from unittest import TestCase
 
 from pynicotine.utils import clean_file
+from pynicotine.utils import folder_sort_key
 from pynicotine.utils import natural_sort_key
 from pynicotine.utils import safe_path_join
 
@@ -121,6 +122,16 @@ class UtilsTest(TestCase):
         """2. before 10., and no name of another user can make the sorting fail."""
 
         self.assertEqual(sorted(["10. b", "2. a", "B", "a"], key=natural_sort_key), ["2. a", "10. b", "a", "B"])
+        self.assertEqual(sorted(["Zouk", "\u00c8tnica", "electro", "FUNK"], key=natural_sort_key),
+                         ["electro", "\u00c8tnica", "FUNK", "Zouk"])
 
         for name in ("10\u00b2 - x.mp3", "3\u00b22", "1\u2460", "9" * 6000, "\u0663", ""):
             self.assertIsInstance(natural_sort_key(name), tuple)
+
+    def test_folder_sort_key(self):
+        """Shared folders go by their name, not by where they are."""
+
+        folder_paths = [os.path.join(os.sep, *parts) for parts in (
+            ("a", "Dance"), ("z", "Bass"), ("b", "10. Dub"), ("b", "2. Dub"), ("y", "bass"))]
+        self.assertEqual(sorted(folder_paths, key=folder_sort_key), [
+            folder_paths[index] for index in (3, 2, 4, 1, 0)])

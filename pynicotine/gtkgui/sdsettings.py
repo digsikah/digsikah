@@ -44,7 +44,6 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
-from pynicotine.gtkgui.widgets.sdtimepicker import format_time
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -170,6 +169,8 @@ OPTION_ICONS = {
     'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
+    'Hours': "sd-fl-clock-symbolic",
+    'Limit during those hours': "sd-fl-arrow-trending-down-symbolic",
     'On battery': "sd-battery-symbolic",
     'Limit in full screen': "sd-fl-desktop-arrow-down-symbolic",
     'Limit on battery': "sd-fl-plug-disconnected-symbolic",
@@ -251,11 +252,6 @@ SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbol
                         ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
-# When fewer options than this depend on another one, they aren't folded under a ˅: each gets a card of its own below,
-# only while it applies. Opening a card for one or two options isn't worth it, and the ˅ moves the switch out of line
-EXPANDER_MIN_OPTIONS = 3
-
-
 class Row:
     """One option: a title, a line that explains it, and its control."""
 
@@ -263,7 +259,7 @@ class Row:
                  key=None, options=None, minimum=0, maximum=0,
                  unit="", get=None, set=None,  # pylint: disable=redefined-builtin
                  apply=None, button=None, callback=None, sensitive=None, link=None, placeholder=None,
-                 place=None, summary=None, off_on=None):
+                 place=None, warning=None, off_on=None, line_title=""):
 
         self.kind = kind
         self.title = title
@@ -284,12 +280,12 @@ class Row:
         # Only inside a card's ˅. "line": the control right after its title; "beside" and "below": in the same block as
         # the option before, with no line between them
         self.place = place
+        self.line_title = line_title  # of a card with more than one control (place="line", then "beside")
         self.off_on = off_on  # what a switch saves in the config when it isn't False and True
-        self.summary = summary  # what takes the place of the subtitle while the switch is on: its values, in a line
+        self.warning = warning  # takes the place of the subtitle while the switch is on, if it has something to say
         self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
         self.found_widget = None  # what lights up when you come from the search
-        self.found_card = None  # the card it's folded in, if any
         self.revealer = None  # shows its card only while the option above needs it
         self.parent_card = None  # the card of that option
 
@@ -351,16 +347,14 @@ ADVANCED = Row("advanced", "")
 
 # Values that are more than one key #
 
-def _get_schedule_summary():
+def _get_schedule_warning():
 
     options = config.sections["souldigger"]
-    start, end = format_time(options["slowdown_schedule_from"]), format_time(options["slowdown_schedule_to"])
 
-    if start == end:
+    if options["slowdown_schedule_from"] == options["slowdown_schedule_to"]:
         return _("The schedule is empty: the start and end are the same")
 
-    return _("Every day from %(start)s to %(end)s, at %(speed)s at most") % {
-        "start": start, "end": end, "speed": human_speed_limit(options["slowdown_schedule_speed"])}
+    return ""
 
 
 def _get_censored_words():
@@ -737,7 +731,7 @@ class SouldiggerSettings:
                   "so"), "souldigger", "check_updates"),
             Row("switch", _("Show what's new after an update"),
                 _("Once, the first time Digsikah opens after an update"), "souldigger", "whats_new_enabled"),
-            Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
+            Row("button", _("What's new"), _("What changed in the latest versions"), button=_("Show"),
                 callback=self.on_whats_new),
             # New features to try, turned off, before they're part of Digsikah (in General, as in PowerToys)
             group(_("Experimental features")),
@@ -914,11 +908,11 @@ class SouldiggerSettings:
                 _("Tidy names from the tags, without the junk others add. When it's off, the originals are "
                   "kept"), "souldigger", "rename_enabled"),
             Row("custom", "", callback=lambda: rename_patterns.widget, sensitive=_renaming),
+            Row("custom", "", callback=lambda: rename_patterns.preview.widget, place="below", sensitive=_renaming),
             Row("switch", _("If it has no tags, clean up the original name"),
                 _("Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"),
                 "souldigger", "rename_clean_untagged", sensitive=_renaming,
                 apply=rename_patterns.preview.update),
-            Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming),
             # Asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Add the cover of an album if it's missing"),
                 _("Looks for it on MusicBrainz, by artist and album. It never replaces a picture already "
@@ -943,8 +937,8 @@ class SouldiggerSettings:
             group(_("Throttle Uploads")),
             Row("switch", _("On a schedule"),
                 _("Every day, during these hours, uploads slow down to the limit you "
-                  "choose"), "souldigger", "slowdown_schedule", summary=_get_schedule_summary),
-            Row("time", _("From"), "", "souldigger", "slowdown_schedule_from", place="line",
+                  "choose"), "souldigger", "slowdown_schedule", warning=_get_schedule_warning),
+            Row("time", _("From"), "", "souldigger", "slowdown_schedule_from", place="line", line_title=_("Hours"),
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("time", _("to"), "", "souldigger", "slowdown_schedule_to", place="beside",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
@@ -952,7 +946,7 @@ class SouldiggerSettings:
             Row("custom", "", callback=lambda: self.schedule_timeline.widget, place="below",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("choice", _("Limit during those hours"), "",
-                "souldigger", "slowdown_schedule_speed", place="line",
+                "souldigger", "slowdown_schedule_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("switch", _("In full screen"),
                 _("While you play or watch a video in full screen. Afterwards, they go back to normal speed"),
@@ -1153,7 +1147,7 @@ class SouldiggerSettings:
             Row("label", _("Username"), _("Your name on Soulseek. It can't be changed: for another one, you need a new "
                                           "account"),
                 get=lambda: config.sections["server"]["login"] or "—"),
-            Row("button", _("Password"), "", button=_("Change password…"), callback=self.on_change_password),
+            Row("button", _("Password"), "", button=_("Change…"), callback=self.on_change_password),
             Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
                 button=_("Sign out"), callback=self.on_log_out),
             group(_("Network")),
@@ -1206,7 +1200,7 @@ class SouldiggerSettings:
                 button=_("Import…"), callback=self.on_import),
             Row("button", _("Delete my data"),
                 _("Settings, data, backups and logs on this computer. Your music is never touched"),
-                button=_("Delete my data…"), callback=self.on_delete_data),
+                button=_("Delete…"), callback=self.on_delete_data),
             # Only our own add-ons, checked and translated; none of Nicotine+'s plugins
             group(_("Add-ons")),
             Row("addon", "FLAC Detective", key="flac_detective", get=lambda: None),
@@ -1303,16 +1297,15 @@ class SouldiggerSettings:
         add_css_class(title_label, "sd-settings-title")
         header.append(title_label)
 
-        own_card_rows = self._get_own_card_rows(rows)
         advanced_rows = rows[rows.index(ADVANCED) + 1:] if ADVANCED in rows else []
-        num_advanced = self._count_cards(advanced_rows, own_card_rows)
+        num_advanced = self._count_cards(advanced_rows)
 
         if num_advanced:
             link = Gtk.Button(valign=Gtk.Align.CENTER)
 
             def update_link():
                 # A card that comes and goes with the option above counts while you see it
-                count = self._count_cards(advanced_rows, own_card_rows)
+                count = self._count_cards(advanced_rows)
                 link.set_label(ngettext("%s advanced option below ↓", "%s advanced options below ↓", count) % count)
 
             update_link()
@@ -1325,7 +1318,6 @@ class SouldiggerSettings:
         self._append_page_intro(box, section_id)
         card = None
         last_card = None
-        last_line = None
         advanced_box = None
 
         for row in rows:
@@ -1361,47 +1353,8 @@ class SouldiggerSettings:
 
             row.page_icon = None
 
-            if row in own_card_rows:
-                self._append_own_card(parent, last_card, row, section_id)
-                self.all_rows.append((section_id, row))
-                continue
-
             if row.sensitive is not None and last_card is not None:
-                # Options that depend on the switch above go inside its card, as the items of a Windows 11
-                # SettingsExpander: folded under a chevron, greyed out while the switch is off
-                expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card, row.sensitive)
-                row.expander = expander
-                row_widget = self._create_row(row)
-                row_widget.set_margin_top(8)  # SettingsExpanderItemPadding
-                row_widget.set_margin_bottom(8)
-
-                if row.place in {"beside", "below"}:
-                    (last_line if row.place == "beside" else last_line.get_parent()).append(row_widget)
-                    row.child_box = row.found_widget = last_line.sd_child_box
-                    row.found_card = last_card
-                    self.all_rows.append((section_id, row))
-                    continue
-
-                if row.place == "line":
-                    last_line = Gtk.Box(spacing=12)
-                    last_line.append(row_widget)
-                    row_widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=10,
-                                         margin_bottom=10, valign=Gtk.Align.CENTER)
-                    row_widget.append(last_line)
-
-                row_widget.set_margin_start(48)
-                row_widget.set_margin_end(64)  # its control ends under the one of the card, not under the ˅
-                child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-                add_css_class(child_box, "sd-settings-child")
-                child_box.append(Gtk.Separator())
-                child_box.append(row_widget)
-                last_card.sd_expander_children.append(child_box)
-
-                if row.place == "line":
-                    last_line.sd_child_box = child_box
-
-                row.child_box = row.found_widget = child_box
-                row.found_card = last_card
+                self._append_dependent_row(parent, last_card, row, section_id)
                 self.all_rows.append((section_id, row))
                 continue
 
@@ -1423,7 +1376,7 @@ class SouldiggerSettings:
             last_card = card
 
             if row.kind == "order":
-                self._add_expander(card, lambda: False)
+                self._add_expander(card)
                 child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 add_css_class(child_box, "sd-settings-child")
                 child_box.append(Gtk.Separator())
@@ -1445,54 +1398,68 @@ class SouldiggerSettings:
         self.section_boxes[section_id] = scrolled
         return scrolled
 
-    @staticmethod
-    def _get_own_card_rows(rows):
-        """The options that depend on the one above and are too few for a ˅ (EXPANDER_MIN_OPTIONS)."""
+    def _append_dependent_row(self, parent, card_above, row, section_id):
+        """An option that depends on the one above: a card like the others that slides out while it applies. A ˅ would
+        move the switch out of line with the others."""
 
-        own_card_rows = []
-        dependent_rows = []
-        has_card = False
+        if row.place in {"beside", "below"}:
+            # In the card of the previous one: the end of a schedule, its bar of the day, the preview of a name
+            card = parent.get_last_child().get_last_child().get_child()
+            row_widget = self._create_row(row)
 
-        for row in (*rows, ADVANCED):
-            if row.sensitive is not None and has_card:
-                dependent_rows.append(row)
-                continue
+            if row.place == "beside":
+                card.sd_line.append(row_widget)
+            else:
+                card.sd_body.append(row_widget)
+        else:
+            if card_above.get_parent() is parent:
+                # Both in a box without spacing: the 4 px between them come and go with the second card
+                cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                parent.remove(card_above)
+                cards.append(card_above)
+                parent.append(cards)
 
-            if len(dependent_rows) < EXPANDER_MIN_OPTIONS:
-                own_card_rows += dependent_rows
+            if row.place != "line":
+                row.page_icon = self._get_option_icon(row, section_id)
 
-            dependent_rows = []
-            has_card = row.kind not in {"group", "advanced"}
+            row_widget = self._create_row(row)
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4)
+            add_css_class(card, "sd-card")
+            add_css_class(card, "sd-settings-card")
+            card.sd_body = card
 
-        return own_card_rows
+            if row.place == "line":
+                card.sd_body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+                card.append(card.sd_body)
 
-    def _append_own_card(self, parent, card_above, row, section_id):
-        """An option that depends on the one above, in a card like the others that slides out while it applies."""
+                for set_margin in (card.sd_body.set_margin_start, card.sd_body.set_margin_end,
+                                   card.sd_body.set_margin_top, card.sd_body.set_margin_bottom):
+                    set_margin(16)
 
-        if card_above.get_parent() is parent:
-            # Both in a box without spacing: the 4 px between them come and go with the second card
-            cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            parent.remove(card_above)
-            cards.append(card_above)
-            parent.append(cards)
+                card.sd_line = Gtk.Box(spacing=12)
+                icon = Gtk.Image(icon_name=self._get_icon(row.line_title, section_id), margin_end=4)
+                add_css_class(icon, "sd-settings-row-icon")
+                title = Gtk.Label(label=row.line_title, xalign=0, hexpand=True)
+                add_css_class(title, "sd-settings-row-title")
+                card.sd_line.append(icon)
+                card.sd_line.append(title)
+                card.sd_line.append(row_widget)
+                card.sd_body.append(card.sd_line)
+            else:
+                card.sd_body.append(row_widget)
 
-        row.page_icon = self._get_option_icon(row, section_id)
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=4)
-        add_css_class(card, "sd-card")
-        add_css_class(card, "sd-settings-card")
-        card.append(self._create_row(row))
+            # 333 ms to open and 167 ms to close, as the content of WinUI's Expander
+            card_above.get_parent().append(Gtk.Revealer(
+                child=card, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=333,
+                reveal_child=bool(row.sensitive())))
 
-        # The same slide as the options under a ˅ (333 ms to open, 167 ms to close)
-        row.revealer = Gtk.Revealer(child=card, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
-                                    transition_duration=333, reveal_child=bool(row.sensitive()))
-        card_above.get_parent().append(row.revealer)
+        row.revealer = card.get_parent()
         row.found_widget = card
         row.parent_card = card_above
 
     @staticmethod
-    def _count_cards(rows, own_card_rows):
-        """The link counts the options you see, one per card. An option that depends on the switch above and is folded
-        inside that card isn't counted again"""
+    def _count_cards(rows):
+        """The link counts the options you see, one per card."""
 
         count = 0
         after_card = False
@@ -1502,7 +1469,7 @@ class SouldiggerSettings:
                 after_card = False
                 continue
 
-            if row.sensitive is not None and after_card and not (row in own_card_rows and row.sensitive()):
+            if row.sensitive is not None and after_card and (row.place in {"beside", "below"} or not row.sensitive()):
                 continue
 
             if row.kind != "note":
@@ -1513,8 +1480,8 @@ class SouldiggerSettings:
         return count
 
     @staticmethod
-    def _add_expander(card, is_needed):
-        """The ˅ at the end of an option's card that shows the options that depend on it (SettingsExpander)."""
+    def _add_expander(card):
+        """The ˅ at the end of a card without a switch that shows what it holds (SettingsExpander)."""
 
         button = Gtk.ToggleButton(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER,
                                   tooltip_text=_("More options"))
@@ -1541,41 +1508,23 @@ class SouldiggerSettings:
         # The button has 8 px around its drawing: with half the margin, the ˅ is as far from the edge as a › or a switch
         row_box.set_margin_end(8)
 
-        # Turning the option on unfolds what goes with it (the hours of a schedule…), so you see what to set. Or turning
-        # it off, when that's when it applies
-        widgets = [row_box]
-
-        while widgets:
-            widget = widgets.pop()
-
-            if isinstance(widget, Gtk.Switch):
-                widget.connect("notify::active", lambda switch, _param: is_needed() and button.set_active(True))
-                break
-
-            child = widget.get_first_child()
-
-            while child is not None:
-                widgets.append(child)
-                child = child.get_next_sibling()
-
         row_box.append(button)
-        card.sd_expander = button
-        return button
 
     def _get_option_icon(self, row, section_id):
 
-        if row.kind in {"custom", "note"}:
-            return None
+        return None if row.kind in {"custom", "note"} else self._get_icon(row.title, section_id)
+
+    def _get_icon(self, title, section_id):
 
         if self._option_icons is None:
-            self._option_icons = {_(title): icon for title, icon in OPTION_ICONS.items()}
+            self._option_icons = {_(option): icon for option, icon in OPTION_ICONS.items()}
             self._section_icons = {sid: icon for sid, _title, icon, _rows in self.sections}
 
-        for (option_section_id, title), icon in SECTION_OPTION_ICONS.items():
-            if option_section_id == section_id and _(title) == row.title:
+        for (option_section_id, option_title), icon in SECTION_OPTION_ICONS.items():
+            if option_section_id == section_id and _(option_title) == title:
                 return icon
 
-        return self._option_icons.get(row.title) or self._section_icons.get(section_id)
+        return self._option_icons.get(title) or self._section_icons.get(section_id)
 
     @staticmethod
     def _get_page_intros():
@@ -1663,7 +1612,7 @@ class SouldiggerSettings:
             texts.append(card_width(row.widget))
 
         if row.subtitle or row.kind in {"addon", "order"}:
-            text = row.summary() if row.summary is not None and row.get_value() else row.subtitle
+            text = self._get_subtitle(row)
             subtitle = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=70)
             add_css_class(subtitle, "sd-t2")
             add_css_class(subtitle, "sd-small")
@@ -1733,23 +1682,27 @@ class SouldiggerSettings:
 
         return box
 
+    @staticmethod
+    def _get_subtitle(row):
+        return (row.warning() if row.warning is not None and row.get_value() else "") or row.subtitle
+
     def update_sensitivity(self):
 
         self.schedule_timeline.refresh()
 
         for _section_id, row in self.all_rows:
-            if row.summary is not None:
-                row.subtitle_label.set_label(row.summary() if row.get_value() else row.subtitle)
+            if row.warning is not None:
+                row.subtitle_label.set_label(self._get_subtitle(row))
+
+            if row.revealer is not None:
+                is_needed = bool(row.sensitive())
+                row.revealer.set_transition_duration(333 if is_needed else 167)
+                row.revealer.set_reveal_child(is_needed)
 
             box = getattr(row, "row_box", None)
 
             if box is not None:
-                is_needed = bool(row.sensitive())
-                box.set_sensitive(is_needed)
-
-                if row.revealer is not None:
-                    row.revealer.set_transition_duration(333 if is_needed else 167)
-                    row.revealer.set_reveal_child(is_needed)
+                box.set_sensitive(bool(row.sensitive()))
 
         for update_link in self.advanced_link_updaters:
             update_link()
@@ -1833,7 +1786,7 @@ class SouldiggerSettings:
             box = Gtk.Box(spacing=12)
             row.spinner = Gtk.Spinner(visible=False)
             row.widget = Gtk.Button()
-            add_css_class(row.widget, "sd-settings-control")  # its narrowest width, as the buttons of the other cards
+            add_css_class(row.widget, "sd-settings-control")
             row.widget.connect("clicked", self.on_addon_button, row)
             box.append(row.spinner)
             box.append(row.widget)
@@ -2475,7 +2428,7 @@ class SouldiggerSettings:
             show_found(self.section_boxes[section_id], row.parent_card)
 
         elif row.found_widget is not None:
-            show_found(self.section_boxes[section_id], row.found_widget, row.found_card)
+            show_found(self.section_boxes[section_id], row.found_widget)
 
     def go_back_to_results(self):
         """Back from an option you opened from the results returns to them."""

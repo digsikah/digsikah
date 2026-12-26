@@ -79,7 +79,9 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["chips"], [[1, True], [3, True], False, [{}, False]])
 
     def test_each_direction_has_its_board(self):
-        self.assertEqual(self.results["boards"], [["found", []], ["music", []], ["found", ["formats"]]])
+        self.assertEqual(self.results["boards"], [
+            ["latest", ["decades", "map", "new_artists"]], ["music", []],
+            ["latest", ["decades", "formats", "map", "new_artists"]]])
 
     def test_selector_slides_as_the_page_changes(self):
         self.assertEqual(self.results["selector"], [["down", True], ["down", False]])
@@ -90,8 +92,8 @@ class ProfileTest(TestCase):
     def test_the_profile_leads_to_statistics(self):
         self.assertEqual(self.results["statistics_link"], ["stats", "profile"])
 
-    def test_someone_at_full_width_has_the_shape_of_your_profile(self):
-        self.assertEqual(self.results["full_width"], [[True, True, True], [False, False, True]])
+    def test_someone_has_the_same_card_beside_the_chat_and_at_full_width(self):
+        self.assertEqual(self.results["full_width"], [[True, True, True], [True, True, False]])
 
     def test_recommended_albums_are_found_in_their_folders(self):
 
@@ -113,6 +115,17 @@ class ProfileTest(TestCase):
     def test_collection_is_yours_until_you_say_who_sees_it(self):
         self.assertEqual(self.results["collection"],
                          [[False, False], [True, True], [True, True], "nobody", "everyone"])
+
+    def test_your_collection_as_covers(self):
+
+        steps = self.results["collection_page"]
+        self.assertEqual(steps["places"], ["2000–2009", "1980–1989"])
+        self.assertEqual(steps["back"], ["album", "Back to My collection", "collection", True, "profile"])
+        self.assertEqual(steps["found"], ["0", "1"])
+        self.assertFalse(steps["empty"])
+
+    def test_an_album_plays_whole(self):
+        self.assertEqual(self.results["collection_page"]["queue"], ["b", None, None])
 
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])

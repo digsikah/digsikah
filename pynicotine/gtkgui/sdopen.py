@@ -13,10 +13,11 @@ from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 
 
-def open_files(window, file_paths, can_play=True):
-    """One song goes to the player you chose; the rest, to the program Windows uses for them."""
+def open_files(window, file_paths, can_play=True, queue=()):
+    """One song goes to the player you chose; the rest, to the program Windows uses for them. queue: the songs that the
+    small player goes on with, an album."""
 
-    if can_play and len(file_paths) == 1 and _open_in_player(window, file_paths[0]):
+    if can_play and len(file_paths) == 1 and _open_in_player(window, file_paths[0], queue):
         return
 
     programs = []
@@ -33,7 +34,7 @@ def open_files(window, file_paths, can_play=True):
         _refuse_programs(window, programs)
 
 
-def _open_in_player(window, file_path):
+def _open_in_player(window, file_path, queue=()):
     """A song asks the first time where to open it, like Windows' How do you want to open this file?, even if the small
     player is off; with Remember it doesn't ask again (Settings › General › Player). True if the player took it or the
     question is on the screen."""
@@ -58,7 +59,7 @@ def _open_in_player(window, file_path):
             config.write_configuration()
             window.sd_player.update_enabled()
 
-        window.sd_player.play_file(file_path)
+        window.sd_player.play_file(file_path, queue)
 
     if mode == "player":
         if not sdplayer.is_enabled():

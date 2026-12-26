@@ -136,7 +136,13 @@ class ChatNarrow:
 
             while child is not None:
                 if child is not sidebar.widget:
-                    child.set_visible(self.shows_detail(box_page_id) and not is_alone)
+                    is_shown = self.shows_detail(box_page_id) and not is_alone
+
+                    if box_page_id == "private":
+                        # "Pick someone" takes the place of the conversation
+                        is_shown = is_shown and (child is sidebar.pick_card) == sidebar.is_picking
+
+                    child.set_visible(is_shown)
 
                 child = child.get_next_sibling()
 

@@ -450,8 +450,8 @@ def with_icon(button, icon_name):
 
 
 def split_button(button, menu_button):
-    """The SplitButton of Windows 11: a button and, stuck to it, a ⌄ with the other ways to do the same. They're drawn as
-    one: a single 1 px line between them, and both look pressed while the menu is open."""
+    """The SplitButton of Windows 11: a button and, stuck to it, a ⌄ with the other ways to do the same. They're drawn
+    as one: a single 1 px line between them, and both look pressed while the menu is open."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 

@@ -19,7 +19,6 @@ from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
-from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.utils import humanize
 
 
@@ -45,14 +44,13 @@ def get_summary(codes, any_text=None):
 class CountryPicker:
     """get_counts() → {code: how many} of the countries in the list now; on_changed(codes) when you pick."""
 
-    CHIP_WIDTH = 240  # As a field, the list is as wide as the field, like the drop-down lists beside it
+    LIST_WIDTH = 240  # Room for the names, however short what the button says is
     MAX_HEIGHT = 268  # Seven rows and a half: the cut one says there's more below
 
     def __init__(self, on_changed, get_counts=None, chip=False, any_text=None):
 
         self.on_changed = on_changed
         self.get_counts = get_counts or dict
-        self.is_chip = chip
         self.any_text = any_text  # Under a label that already says "Country"
         self.codes = []
         self._updating = False
@@ -61,9 +59,9 @@ class CountryPicker:
         self.flag = Gtk.Image(icon_name="sd-globe-symbolic")
         content.append(self.flag)
         self.label = Gtk.Label(label=get_summary((), any_text), ellipsize=Pango.EllipsizeMode.END,
-                               max_width_chars=8 if any_text else 22, xalign=0, hexpand=not chip)
+                               max_width_chars=13 if any_text else 22, xalign=0, hexpand=not chip)
         content.append(self.label)
-        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic"))
+        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
 
         self.button = Gtk.MenuButton(child=content, valign=Gtk.Align.CENTER, tooltip_text=_("Filter by country"))
         add_css_class(self.button, "sd-country-picker")
@@ -80,7 +78,7 @@ class CountryPicker:
         self.popover.connect("show", self._on_show)
 
         box = self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
-                                     width_request=self.CHIP_WIDTH if chip else -1)
+                                     width_request=self.LIST_WIDTH)
         self.entry = Gtk.SearchEntry(placeholder_text=_("Find a country"), hexpand=True, margin_start=8,
                                      margin_end=8, margin_top=8)
         self.entry.set_width_chars(1)
@@ -141,10 +139,6 @@ class CountryPicker:
 
         for code in present + others:
             self.list_box.append(self._create_row(code, counts.get(code), is_present=code in present))
-
-        if not self.is_chip:
-            # What the popover adds around its content (the border) isn't part of the width of the field
-            set_size_request_unscaled(self.content, self.button.get_width() - 2, -1)
 
         self.clear_button.set_visible(bool(self.codes))
         self.entry.set_text("")

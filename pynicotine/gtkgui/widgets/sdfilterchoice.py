@@ -27,10 +27,11 @@ class FilterChoice:
         self.dropdown = create_dropdown(
             [_("Any value")] + [text for _condition, text in options] + [_("Customize…")])
         self.dropdown.set_valign(Gtk.Align.CENTER)
+        self.dropdown.set_halign(Gtk.Align.START)  # as wide as what it says, not as its column
         set_name(self.dropdown, name)
         self.dropdown.connect("notify::selected", self._on_selected)
 
-        # As narrow as the list: one takes the place of the other
+        # One takes the place of the other
         self.widget = Gtk.Stack(hexpand=True, hhomogeneous=True, vhomogeneous=True)
         self.widget.add_named(self.dropdown, "list")
         self.widget.add_named(field, "field")

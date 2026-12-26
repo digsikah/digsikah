@@ -1,0 +1,181 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The card of a person, the same wherever someone's profile is shown (beside a chat, at full width, in a room, in
+Discover and in Banned users): who they are in a column as wide as in your own profile, a line, and beside it their
+music. In a narrow card, one over the other."""
+
+from gi.repository import Graphene
+from gi.repository import Gsk
+from gi.repository import Gtk
+
+from pynicotine.gtkgui.sdlayout import add_header_reference
+from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
+
+
+class PersonColumns(Gtk.Widget):
+    """person and main side by side with a line between them or, narrower than STACKED_WIDTH, person over main.
+
+    is_whole: when stacked, person takes all the height it needs, because the page that holds this scrolls. Without it,
+    main keeps its minimum height and person gets the rest.
+    on_stacked(is_stacked) runs when it changes, after the widget has its place."""
+
+    __gtype_name__ = "DigsikahPersonColumns"
+
+    PERSON_WIDTH = 320    # as the card of your own profile
+    STACKED_WIDTH = 700   # px at 100 %
+
+    def __init__(self, person, main, is_whole=True, on_stacked=None):
+
+        super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        self.person = person
+        self.main = main
+        self.is_whole = is_whole
+        self.on_stacked = on_stacked
+        self.is_stacked = None
+        self.line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+
+        for child in (person, self.line, main):
+            child.set_parent(self)
+
+    def show_person(self, is_visible):
+
+        self.person.set_visible(is_visible)
+        self.line.set_visible(is_visible)
+
+    def _get_person_width(self):
+        return max(round(self.PERSON_WIDTH * get_ui_scale()), self._measure(self.person, True)[0])
+
+    @staticmethod
+    def _measure(child, is_width, for_size=-1):
+        orientation = Gtk.Orientation.HORIZONTAL if is_width else Gtk.Orientation.VERTICAL
+        return child.measure(orientation, for_size)[:2] if child.get_visible() else (0, 0)
+
+    def _is_narrow(self, width):
+
+        return (width < round(self.STACKED_WIDTH * get_ui_scale())
+                or width - self._get_person_width() - 1 < self._measure(self.main, True)[0])
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, orientation, for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            main_min, main_natural = self._measure(self.main, True)
+            minimum = max(self._measure(self.person, True)[0], main_min)
+            return minimum, max(minimum, self._get_person_width() + 1 + main_natural), -1, -1
+
+        if for_size < 0 or not self._is_narrow(for_size):
+            person_width = self._get_person_width()
+            main_width = max(-1, for_size - person_width - 1) if for_size >= 0 else -1
+            person_min, person_natural = self._measure(self.person, False, person_width)
+            main_min, main_natural = self._measure(self.main, False, main_width)
+            minimum = max(person_min, main_min)
+            return minimum, max(minimum, person_natural, main_natural), -1, -1
+
+        person_min, person_natural = self._measure(self.person, False, for_size)
+        main_min, main_natural = self._measure(self.main, False, for_size)
+        return ((person_natural if self.is_whole else person_min) + 1 + main_min,
+                person_natural + 1 + main_natural, -1, -1)
+
+    @staticmethod
+    def _allocate(child, pos_x, pos_y, width, height):
+
+        if child.get_visible():
+            child.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
+            child.allocate(width, height, -1, Gsk.Transform().translate(Graphene.Point().init(pos_x, pos_y)))
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        is_stacked = self._is_narrow(width)
+
+        if is_stacked != self.is_stacked:
+            self.is_stacked = is_stacked
+
+            if self.on_stacked is not None:
+                # What it holds can't change while it's being given its place
+                idle_add(self._on_stacked)
+
+        if not self.person.get_visible():
+            self._allocate(self.main, 0, 0, width, height)
+
+        elif is_stacked:
+            main_min = self._measure(self.main, False, width)[0]
+            person_min, person_natural = self._measure(self.person, False, width)
+            person_height = max(person_min, min(person_natural, height - main_min - 1))
+            self._allocate(self.person, 0, 0, width, person_height)
+            self._allocate(self.line, 0, person_height, width, 1)
+            self._allocate(self.main, 0, person_height + 1, width, max(main_min, height - person_height - 1))
+        else:
+            person_width = self._get_person_width()
+            self._allocate(self.person, 0, 0, person_width, height)
+            self._allocate(self.line, person_width, 0, 1, height)
+            self._allocate(self.main, person_width + 1, 0, width - person_width - 1, height)
+
+    def _on_stacked(self):
+
+        if self.on_stacked is not None:
+            self.on_stacked(self.is_stacked)
+
+        return False
+
+    def do_dispose(self):
+
+        self.on_stacked = None
+
+        for child in (self.person, self.line, self.main):
+            if child is not None:
+                child.unparent()
+
+        self.person = self.line = self.main = None
+
+
+def corner_button(icon_name, tooltip, callback, is_start=False):
+    """A button in a top corner of the person's column, in the 48 px of the headers beside it: ⛶ or ←."""
+
+    button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip, valign=Gtk.Align.START,
+                        halign=Gtk.Align.START if is_start else Gtk.Align.END, margin_top=8, margin_start=8,
+                        margin_end=8)
+    button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
+    add_css_class(button, "flat")
+    add_css_class(button, "sd-icon-button")
+
+    if is_start:
+        add_css_class(button, "sd-back-arrow")  # the arrow narrows while pressed
+
+    button.connect("clicked", callback)
+    return button
+
+
+def set_corner_button(button, icon_name, tooltip):
+
+    button.set_icon_name(icon_name)
+    button.set_tooltip_text(tooltip)
+    button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
+
+
+def with_header_reference(widget):
+    """Who they are has no header of its own: this holds the 48 px that the line of the box on the left follows, while
+    no other header sets it. Returns (the widget to show, the reference to show or hide)."""
+
+    reference = Gtk.Box(valign=Gtk.Align.START, halign=Gtk.Align.START, can_target=False)
+    add_css_class(reference, "sd-person-header-reference")
+    add_header_reference(reference)
+    overlay = Gtk.Overlay(child=widget, hexpand=True, vexpand=True)
+    overlay.add_overlay(reference)
+    return overlay, reference
+
+
+def music_header(title):
+    """The 48 px header of each part of their music, as those of the boxes of your profile. Returns (header, title)."""
+
+    from pynicotine.gtkgui.sdcommon import new_label  # pylint: disable=import-outside-toplevel
+
+    header = Gtk.Box(spacing=8)
+    add_css_class(header, "sd-dash-header")
+    label = new_label(title, css_classes=("sd-box-title",), hexpand=True)
+    header.append(label)
+    return header, label

@@ -4350,6 +4350,13 @@ msgstr "%s · ouvrir Envois"
 msgid "Wish found: %s"
 msgstr "Souhait trouvé : %s"
 
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Wish found: %(wish)s, %(num)s user has it"
+msgid_plural "Wish found: %(wish)s, %(num)s users have it"
+msgstr[0] "Souhait trouvé : %(wish)s, %(num)s utilisateur l'a"
+msgstr[1] "Souhait trouvé : %(wish)s, %(num)s utilisateurs l'ont"
+
 #: pynicotine/gtkgui/sdbell.py:262 pynicotine/gtkgui/wishes.py:383
 #, python-format
 msgid "%s user has it"
@@ -8629,6 +8636,9 @@ msgstr "Selon l'horaire"
 msgid "Every day, during these hours, uploads slow down to the limit you choose"
 msgstr "Chaque jour, pendant ces heures, les envois sont freinés jusqu'à la limite choisie"
 
+msgid "Hours"
+msgstr "Heures"
+
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
 msgstr "De"
@@ -8636,11 +8646,6 @@ msgstr "De"
 #: pynicotine/gtkgui/sdsettings.py:754
 msgid "to"
 msgstr "à"
-
-#: pynicotine/gtkgui/sdsettings.py:341
-#, python-format
-msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
-msgstr "Chaque jour de %(start)s à %(end)s, à %(speed)s au maximum"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -9050,10 +9055,6 @@ msgstr "Votre nom sur Soulseek. Il ne peut pas changer : pour un autre, il faut 
 msgid "Password"
 msgstr "Mot de passe"
 
-#: pynicotine/gtkgui/sdsettings.py:926
-msgid "Change password…"
-msgstr "Changer le mot de passe…"
-
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Session"
@@ -9195,8 +9196,8 @@ msgid "Settings, data, backups and logs on this computer. Your music is never to
 msgstr "Paramètres, données, sauvegardes et journaux de cet ordinateur. Jamais votre musique"
 
 #: pynicotine/gtkgui/sdsettings.py:976
-msgid "Delete my data…"
-msgstr "Supprimer mes données…"
+msgid "Delete…"
+msgstr "Supprimer…"
 
 #: pynicotine/gtkgui/sdsettings.py:979
 #: pynicotine/gtkgui/ui/settings/plugin.ui:52
@@ -18415,9 +18416,6 @@ msgstr "Ressources"
 msgid "Back to the room's users"
 msgstr "Revenir aux utilisateurs du salon"
 
-msgid "On the wall they're looking for things you have"
-msgstr "Sur le mur, on cherche des choses que vous avez"
-
 msgid "Folders shared here"
 msgstr "Dossiers partagés ici"
 
@@ -18427,14 +18425,8 @@ msgstr "Sur le mur"
 msgid "Who shares most"
 msgstr "Ceux qui partagent le plus"
 
-msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
-msgstr "Rien pour l'instant. Quand quelqu'un partagera un dossier ici, ou demandera sur le mur quelque chose que vous avez, vous le verrez ici."
-
-#, python-format
-msgid "You have %s folder that matches"
-msgid_plural "You have %s folders that match"
-msgstr[0] "Vous avez %s dossier qui correspond"
-msgstr[1] "Vous avez %s dossiers qui correspondent"
+msgid "No folders shared here yet"
+msgstr "Aucun dossier partagé ici pour l'instant"
 
 #: souldigger
 msgid "Show more"
@@ -20189,8 +20181,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Onglet suivant : recherches, utilisateurs ouverts, conversations"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "En haut, Utilisateurs, Salons et Découvrir. Dans Utilisateurs, vous avez ceux que vous suivez et ceux à qui vous écrivez : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Dans Découvrir, vous trouverez des utilisateurs qui ont vos goûts."
+msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "En haut, Utilisateurs, Salons et Découvrir. Dans Utilisateurs, vous avez vos conversations et ceux que vous suivez : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Dans Découvrir, vous trouverez des utilisateurs qui ont vos goûts."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -20213,8 +20205,8 @@ msgid "Social: the same, at the top"
 msgstr "Social : pareil, en haut"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Utilisateurs, Salons et Découvrir sont aussi en haut. Utilisateurs réunit ceux que vous suivez et vos discussions dans une seule liste : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le bouton dans le coin de ce panneau lui donne toute la largeur. Le champ de recherche est au-dessus de la liste où il cherche."
+msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
+msgstr "Utilisateurs, Salons et Découvrir sont aussi en haut. Utilisateurs réunit vos conversations et, à côté, ceux que vous suivez : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le bouton dans le coin de ce panneau lui donne toute la largeur. Le champ de recherche est au-dessus de la liste où il cherche."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -20471,16 +20463,8 @@ msgid "All people"
 msgstr "Tous"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "With news"
-msgstr "Avec du nouveau"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Suggested"
 msgstr "Suggérés"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "They added folders in the last 30 days"
-msgstr "Ils ont ajouté des dossiers ces 30 derniers jours"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "New folders"
@@ -20489,10 +20473,6 @@ msgstr "Nouveaux dossiers"
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Déjà téléchargé"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if the users you follow have added folders."
-msgstr "Une fois par jour, nous regardons si les utilisateurs que vous suivez ont ajouté des dossiers."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Nothing new from %s"
@@ -21292,16 +21272,8 @@ msgid "All folders"
 msgstr "Tous"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "All users"
-msgstr "Tous"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Retour à vos utilisateurs"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Nobody here yet"
-msgstr "Personne pour l'instant"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Other rooms"
@@ -21329,8 +21301,8 @@ msgid "Your users and your chats"
 msgstr "Vos utilisateurs et vos discussions"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "Ils sont dans une seule liste, dans Social › Utilisateurs : ceux que vous suivez et ceux à qui vous écrivez. Les messages les plus récents viennent d'abord. Choisissez-en un pour voir la discussion et, à côté, son profil et ses dossiers : les nouveaux, ce que vous avez téléchargé chez lui ou tous. Les bannis sont dans ··· › Utilisateurs bannis."
+msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+msgstr "Ils sont dans Social › Utilisateurs. Conversations réunit ceux avec qui vous avez parlé, les messages les plus récents d'abord. Suivi réunit ceux que vous suivez : qui est en ligne et qui a de nouveaux dossiers. Choisissez-en un pour voir la discussion et, à côté, son profil et ses dossiers : les nouveaux, ce que vous avez téléchargé chez lui ou tous. Les bannis sont dans ··· › Utilisateurs bannis."
 
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
@@ -21747,9 +21719,6 @@ msgstr "Morceaux les plus téléchargés chez vous"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Personne n'a téléchargé de morceau isolé : seulement des albums entiers."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Vous n'avez téléchargé aucun morceau isolé : seulement des albums entiers."
-
 msgid "New artists"
 msgstr "Nouveaux artistes"
 
@@ -21857,6 +21826,43 @@ msgstr "Les autres programmes Soulseek n'affichent que du texte"
 msgid "Only you"
 msgstr "Vous seul(e)"
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] "%(num)s morceau isolé"
+msgstr[1] "%(num)s morceaux isolés"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest downloads"
+msgstr "Derniers téléchargements"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Ouvrir le morceau"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Aucun morceau sur cette période."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Quand vous en aurez téléchargé quelques-uns de plus, vos artistes, vos genres et d'autres curiosités s'afficheront ici."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "et %(num)s de plus avec 1 fichier"
+msgstr[1] "et %(num)s de plus avec 1 fichier"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s avec 1 fichier"
+msgstr[1] "%(num)s avec 1 fichier chacun"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
 msgstr "Toutes les cartes sont masquées. Choisissez celles à afficher dans « ··· » › Personnaliser."
@@ -21867,32 +21873,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "« %s » est masqué. Vous pouvez le remettre dans « ··· » › Personnaliser."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "Vous n'avez téléchargé aucun album entier : seulement des morceaux isolés."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Derniers albums"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Derniers morceaux isolés"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Derniers morceaux"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Découvertes"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Vos goûts"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "D'où ça vient"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"
@@ -22357,3 +22339,217 @@ msgstr "Afficher dans les téléchargements"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Fermer ce qui est ouvert au premier plan : un menu, les Paramètres, cette aide…"
+
+#: pynicotine/sddates.py
+msgid "January %(year)s"
+msgstr "Janvier %(year)s"
+
+#: pynicotine/sddates.py
+msgid "February %(year)s"
+msgstr "Février %(year)s"
+
+#: pynicotine/sddates.py
+msgid "March %(year)s"
+msgstr "Mars %(year)s"
+
+#: pynicotine/sddates.py
+msgid "April %(year)s"
+msgstr "Avril %(year)s"
+
+#: pynicotine/sddates.py
+msgid "May %(year)s"
+msgstr "Mai %(year)s"
+
+#: pynicotine/sddates.py
+msgid "June %(year)s"
+msgstr "Juin %(year)s"
+
+#: pynicotine/sddates.py
+msgid "July %(year)s"
+msgstr "Juillet %(year)s"
+
+#: pynicotine/sddates.py
+msgid "August %(year)s"
+msgstr "Août %(year)s"
+
+#: pynicotine/sddates.py
+msgid "September %(year)s"
+msgstr "Septembre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "October %(year)s"
+msgstr "Octobre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "November %(year)s"
+msgstr "Novembre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "December %(year)s"
+msgstr "Décembre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no songs in the folders you share."
+msgstr "Il n'y a pas de morceaux dans les dossiers que vous partagez."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Years"
+msgstr "Années"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Recent"
+msgstr "Récents"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Loose songs"
+msgstr "Morceaux isolés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large covers"
+msgstr "Grandes pochettes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small covers"
+msgstr "Petites pochettes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search your collection"
+msgstr "Chercher dans votre collection"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Manage the files in Shared folders"
+msgstr "Gérer les fichiers dans Dossiers partagés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show in Shared folders"
+msgstr "Afficher dans Dossiers partagés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No year"
+msgstr "Sans année"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Other genres"
+msgstr "Autres genres"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "%s. Go to another one"
+msgstr "%s. Aller à un autre"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Disc %s"
+msgstr "Disque %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "More by %s"
+msgstr "Plus de %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play “%s”"
+msgstr "Lire « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No album with “%s”"
+msgstr "Aucun album avec « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose song with “%s”"
+msgstr "Aucun morceau isolé avec « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Afficher les albums"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Afficher les morceaux isolés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Reading the tags of your files… %(num)s of %(total)s"
+msgstr "Lecture des étiquettes de vos fichiers… %(num)s sur %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s song"
+msgid_plural "%(num)s songs"
+msgstr[0] "%(num)s morceau"
+msgstr[1] "%(num)s morceaux"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s album."
+msgid_plural "There are %(num)s albums."
+msgstr[0] "Il y a %(num)s album."
+msgstr[1] "Il y a %(num)s albums."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s loose song."
+msgid_plural "There are %(num)s loose songs."
+msgstr[0] "Il y a %(num)s morceau isolé."
+msgstr[1] "Il y a %(num)s morceaux isolés."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your music as covers"
+msgstr "Votre musique en pochettes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "« Toute la collection », dans votre profil, montre ce que vous partagez par années, genres ou artistes. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Online · %s"
+msgstr "En ligne · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Offline · %s"
+msgstr "Hors ligne · %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't talked to anyone yet"
+msgstr "Vous n'avez encore parlé à personne"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr "Qui est-ce"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr "Autres informations"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr "Votre remarque"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr "En ajouter une"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr "Chercher dans ses dossiers"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr "Vous verrez sa musique à sa prochaine connexion"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr "Rien ne correspond à « %s »"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr "une place libre"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr "aucune place libre"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr "Partage aussi"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr "Aime aussi"

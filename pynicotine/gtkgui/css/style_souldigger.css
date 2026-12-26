@@ -27,6 +27,7 @@
     /* Surfaces */
     --sd-win: #f3f3f3;
     --sd-card: #ffffff;
+    --sd-ban-ground: #ffffff;              /* Under the ⊘ of a banned user */
     --sd-card-stroke: rgba(0, 0, 0, 0.09); /* Edge of the cards (stronger in light mode) */
     /* Three layers in light mode, like Windows 11 File Explorer: the frame (title, tabs, status bar) one shade darker →
        background → white cards lifted with a shadow */
@@ -112,6 +113,7 @@
 
         --sd-win: #202020;
         --sd-card: #2b2b2b;
+        --sd-ban-ground: #2b2b2b;
         --sd-card-stroke: rgba(0, 0, 0, 0.1);  /* WinUI's CardStrokeColorDefault: darker than the page, not lighter */
         /* Dark mode stays as it was */
         --sd-frame: #202020;
@@ -588,6 +590,7 @@ popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-bro
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("sd-chevron-down-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-up { background-image: -gtk-icontheme("sd-chevron-up-symbolic"); }
+popover.menu modelbutton.sd-mi-collapse-all { background-image: -gtk-icontheme("sd-collapse-all-symbolic"); }
 popover.menu modelbutton.sd-mi-clear { background-image: -gtk-icontheme("sd-clear-symbolic"); }
 popover.menu modelbutton.sd-mi-dismiss { background-image: -gtk-icontheme("sd-dismiss-symbolic"); }
 popover.menu modelbutton.sd-mi-document { background-image: -gtk-icontheme("sd-document-symbolic"); }
@@ -859,9 +862,10 @@ checkbutton check, checkbutton radio, check.view {
     box-shadow: none;
 }
 checkbutton check, check.view { border-radius: 4px; }
-/* WinUI's CheckBox: 20 px with its border, and 8 px to the text */
+/* 16 px with its border, as in the rows of files, and 8 px to the text: the 20 px of WinUI's CheckBox go with a text of
+   14, and beside ours of 12 they looked too large */
 checkbutton { border-spacing: 8px; }
-checkbutton check, checkbutton radio { min-width: 18px; min-height: 18px; padding: 0; -gtk-icon-size: 14px; }
+checkbutton check, checkbutton radio { min-width: 14px; min-height: 14px; padding: 0; -gtk-icon-size: 12px; }
 checkbutton check:hover, checkbutton radio:hover, check.view:hover { background-color: var(--sd-ctl-hover); }
 checkbutton check:disabled, checkbutton radio:disabled { border-color: var(--sd-td); }
 checkbutton check:checked, checkbutton check:indeterminate, checkbutton radio:checked,
@@ -880,8 +884,8 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 
 /* ===== 9. DROPDOWNS AND TEXT FIELDS ===== */
 
-/* The ⌄ of a ComboBox is 14 px from the edge */
-dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
+/* The ⌄ you see is as far from its edge as the text from the other, 12 px: its drawing leaves 2 px in its 12 px box */
+dropdown > button { min-height: 32px; padding: 0 10px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
 dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
 /* GTK puts the chosen option inside a list row: only the whole field lights up, not a second rectangle behind the text */
@@ -1450,8 +1454,9 @@ headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 
 .sd-brand { font-weight: 600; font-size: var(--sd-fs-list); }
 .sd-beta { font-size: var(--sd-fs-list); color: var(--sd-t2); margin-left: -4px; }
 
-/* Row of top tabs, with lines above and below. As in WinUI's top NavigationView, every tab has the normal text colour
-   (the chosen one stands out by its semibold name and its line) */
+/* Row of top tabs, with lines above and below. The tabs that aren't chosen are a little softer than the
+   normal text, well above the grey of what is off; under the mouse only the name and the icon turn to the brightest text.
+   No background: next to the dividers and the line below, a grey box looks like a tab half chosen */
 .sd-tabrow {
     padding: 2px 12px 0 12px;
     margin-bottom: 12px;
@@ -1464,11 +1469,11 @@ button.sd-maintab {
     border-radius: 0;
     background: none;
     box-shadow: none;
-    color: var(--sd-t0);
+    color: color-mix(in srgb, var(--sd-t0) 50%, var(--sd-t2));
     font-size: var(--sd-fs-list);
     font-weight: normal;
 }
-button.sd-maintab:hover:not(:checked) { background-color: var(--sd-hover); border-radius: 4px 4px 0 0; }
+button.sd-maintab:hover { color: var(--sd-t00); background: none; }
 button.sd-maintab:checked {
     color: var(--sd-t00);
     font-weight: 600;
@@ -1561,9 +1566,9 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 .sd-split-button > button.suggested-action:disabled { box-shadow: inset -1px 0 var(--sd-ctl-stroke); }
 .sd-split-button > button.sd-chip:checked { box-shadow: inset -1px 0 rgba(0, 0, 0, 0.2156); }
 /* With the menu open both parts look pressed (FlyoutOpen in WinUI) */
-.sd-split-button.sd-open > button,
+.sd-split-button.sd-open > button:not(:disabled),
 .sd-split-button.sd-open > menubutton > button { background-color: var(--sd-ctl-press); color: var(--sd-t2); }
-.sd-split-button.sd-open > button.suggested-action,
+.sd-split-button.sd-open > button.suggested-action:not(:disabled),
 .sd-split-button.sd-open > menubutton.suggested-action > button {
     background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); color: var(--sd-onA-press);
 }
@@ -1675,11 +1680,13 @@ popover.sd-activity-popover > contents { padding: 0 0 8px 0; }
 button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
+/* On the corner of the icon, as the bell's own dot, with a ring in the colour of the row so it doesn't touch the lines */
+.sd-activity-item .sd-unseen-dot { margin: -2px -2px 0 0; box-shadow: 0 0 0 1.5px var(--sd-fly); }
+.sd-activity-item:hover .sd-unseen-dot { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sd-t00) 6%, var(--sd-fly)); }
 .sd-seen-dot { min-width: 6px; min-height: 6px; }
-/* One line of alignment in each row of Activity: dot, icon and chevron centred on the title's first line,
-   which is always 20 px (Fluent Body 14/20), whatever the font gives by itself */
-.sd-activity-item .sd-activity-title { line-height: 20px; }
-.sd-activity-item .sd-activity-cell { min-height: 20px; }
+/* The title is 12/16 (Fluent Caption), like the grey line under it, and the chevron is centred on its first line */
+.sd-activity-item .sd-activity-title { line-height: 16px; }
+.sd-activity-item .sd-activity-cell { min-height: 16px; }
 
 /* Settings in 12 sections */
 list.sd-settings-sidebar { background-color: transparent; }
@@ -1878,6 +1885,9 @@ listview.sd-folder-tree > row:selected {
     background-repeat: no-repeat;
 }
 image.sd-tree-expander { color: var(--sd-t2); -gtk-icon-size: 12px; min-width: 16px; }
+/* The shared folders over the ones inside them, in your tree and in those of others */
+listview.sd-folder-tree label.sd-tree-root,
+columnview.sd-browse-tree treeexpander.sd-tree-root label { font-weight: 600; }
 image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 /* With the tree open beside it, its button needs no fill to say so */
 .sd-path-header button.sd-icon-button:checked:not(:hover) { background-color: transparent; color: var(--sd-t0); }
@@ -2141,12 +2151,9 @@ list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: 
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 42px; }  /* + 24 + the border */
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
 .sd-settings-card > * > label.sd-card-text { min-height: 34px; }
-/* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
+/* A button is as wide as its text, like everywhere else in the program: with the 120 px of a SettingsCard
+   (SettingsCardContentControlMinWidth) short ones had more air than text. A number field does need them */
 spinbutton.sd-settings-control { min-width: 120px; }
-/* A drop-down is as wide as the option it shows (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
-   narrower than its list (ComboBoxPopupThemeMinWidth) */
-dropdown.sd-settings-control { min-width: 80px; }
-button.sd-settings-control { min-width: 96px; }
 /* What a control says is as big as the title beside it (ControlContentThemeFontSize, 14), not smaller; its list too */
 .sd-settings-control, .sd-settings-control popover { font-size: var(--sd-fs-body); }
 /* With the control right after it, the title is only the lead-in: what you read is the value */
@@ -2715,7 +2722,7 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-now { background-color: var(--sd-t0); }
 
 /* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
-menubutton.sd-field-button.sd-time-picker > button { min-width: 60px; padding: 0 14px 0 12px; }  /* as wide as its flyout */
+menubutton.sd-field-button.sd-time-picker > button { padding: 0 10px 0 12px; }
 menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
 menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
 popover.sd-time-flyout > contents { padding: 4px; }
@@ -3006,6 +3013,8 @@ list.sd-discover-people > row:selected {
     color: inherit;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
+list.sd-inbox-list > row.sd-has-news label.sd-inbox-preview { color: var(--sd-t0); }
+list.sd-inbox-list separator.sd-chat-group-line { margin: 4px 12px; }
 list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-preview { color: var(--sd-t0); }
@@ -3025,6 +3034,8 @@ list.sd-chat-list label.sd-chat-tag {
 .sd-room-people-filter { margin: 12px 16px 8px 16px; }
 /* User · Country · Speed · Files: the column headers of the other tables, and the 16 px of every card at the sides */
 treeview.sd-room-people { margin: 0 16px; background-color: transparent; }
+/* Someone you ignore or banned: grey, but it still has to be read */
+treeview.sd-room-people.view:disabled, treeview.sd-room-people.view .cell:disabled { color: var(--sd-t3); }
 treeview.sd-room-people.view > header > button {
     padding: 0 12px;  /* over the text of the cells */
     border: none;
@@ -3121,7 +3132,6 @@ label.sd-room-card-name { font-size: var(--sd-fs-body); font-weight: 600; color:
 }
 button.sd-room-resource-button { padding: 0; border-radius: 4px; }
 button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-tile-hover); }
-box.sd-room-member-bar { padding-left: 8px; }  /* the arrow, 8 px inside its button, on the line of the titles */
 
 /* The rooms while you're in none */
 .sd-room-directory { padding: 16px; }  /* The 16 px of every card */
@@ -3323,8 +3333,7 @@ dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
 popover.sd-wishes-flyout list.sd-wish-ideas > row, list.sd-recent-list > row { margin-top: 2px; margin-bottom: 2px; }
 dropdown > popover.menu listview > row { margin-left: 0; margin-right: 0; }
 
-/* The profile in the card beside a private chat, as wide as their folders: the picture round, and the artists as chips
-   (in colour the ones you have too) */
+/* The profile of someone else: the picture round, and the artists as chips */
 box.sd-chat-profile-picture, overlay.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 28px; }
 box.sd-chat-profile-picture label.sd-profile-initial { font-size: var(--sd-fs-title); }  /* 72 px circle, 28 */
@@ -3347,11 +3356,6 @@ label.sd-profile-tag {
     background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
 }
 button.sd-chat-tag:hover { background-color: color-mix(in srgb, var(--sd-t00) 11%, transparent); }
-button.sd-chat-tag.sd-chat-tag-common {
-    color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
-    background-color: color-mix(in srgb, var(--sd-accent) 16%, transparent);
-}
-button.sd-chat-tag.sd-chat-tag-common:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
 /* The files beside a private chat, in two lines (the name, and under it in grey the quality and duration) */
 label.sd-cell-subtitle { color: var(--sd-t2); }
 columnview.sd-files-two-lines > listview > row > cell { padding-top: 4px; padding-bottom: 4px; }
@@ -3379,10 +3383,8 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
 .sd-main button.sd-details-request { min-height: 48px; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
 .sd-main button.sd-details-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
 .sd-main button.sd-details-request:active { background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent); }
-/* A 20 px box filled the 24 px file rows and touched the line above. 16 px, like the item check boxes of File Explorer,
-   leaves 4 px above and below */
+/* In the 24 px file rows its 16 px leave 4 above and below */
 checkbutton.sd-row-check { padding: 0; min-height: 0; }
-checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
 /* With nothing ticked, the boxes of a list only show where you are, with the pointer or the keyboard, as in File
    Explorer. They keep their place, so nothing moves. Once there are ticks, all of them show (widgets/sdchecklist.py) */
 .sd-check-list:not(.sd-marking) checkbutton.sd-row-check { opacity: 0; }
@@ -3390,9 +3392,9 @@ checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-
 .sd-check-list:not(.sd-marking) > listview > row:focus:focus-visible checkbutton.sd-row-check,
 .sd-check-list:not(.sd-marking) > header:hover checkbutton.sd-row-check,
 .sd-check-list:not(.sd-marking) > header checkbutton.sd-row-check:focus-visible { opacity: 1; }
-/* The ones a Gtk.TreeView draws take their size from the icon plus what is around it: 14 + 2 + 2 of border, the same
-   18 px */
-check.view { padding: 1px; margin: 0; -gtk-icon-size: 14px; }
+/* The ones a Gtk.TreeView draws take their size from the icon plus what is around it: 12 + 2 + 2 of border, the same
+   16 px */
+check.view { padding: 1px; margin: 0; -gtk-icon-size: 12px; }
 
 /* Access like the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips under it,
    12 px from the edges like the Chat's list; on the right, a box with its 48 px header on the same line and the content
@@ -3467,35 +3469,47 @@ label.sd-rooms-all-title { margin: 0 16px; }
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 
-/* The profile beside a chat, over their folders. Three levels: their numbers (20), the titles of the groups and what they
-   wrote (14) and the rest (12). The facts go in boxes of four equal columns, one under the other */
-box.sd-person-facts {
-    padding: 12px 0;
-    border-radius: 4px;
-    background-color: var(--sd-tile);
-    box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
-}
-box.sd-person-facts label { font-feature-settings: "tnum"; }
-box.sd-person-facts box.vertical { padding: 0 16px; }
-box.sd-person-facts.sd-narrow { padding: 12px 8px; }
-box.sd-person-facts.sd-narrow box.vertical { padding: 0 8px; }
-/* The menu and the emojis of the note are inside its columns, but are not columns */
-box.sd-person-facts.sd-person-facts popover box.vertical { padding: 0; }
-box.sd-person-facts.sd-narrow.vertical { border-spacing: 12px; }
-box.sd-person-fact { min-height: 28px; }  /* the line of a 20 px number, the stars and the note */
-box.sd-person-group-header { min-height: 24px; }  /* as tall without its link */
-box.sd-person-folders-header { min-height: 32px; }  /* and this one without its selector */
-.sd-person-about label { font-size: var(--sd-fs-body); }
-.sd-chat-person label.sd-profile-card-title { font-size: var(--sd-fs-body); }
-.sd-chat-person box.sd-profile-rule-row { min-height: 24px; }  /* as the albums beside them */
-/* The first star, 16 px inside its 24, on the line of the title */
-box.sd-rating-stars { margin-left: -4px; }
-entry.sd-note-entry { margin-top: 4px; font-size: var(--sd-fs-list); }
+/* The card of a person (sdpersoncard), the same beside a chat, at full width, in a room, in Discover and in Banned users:
+   the card of your own profile, a line, and their music */
+.sd-person-header-reference { min-width: 1px; min-height: 48px; }
+.sd-banned-picture { filter: grayscale(1); opacity: .6; }
+/* A value that opens something, on the line of the ones that only say it */
+button.sd-value-button { min-height: 22px; min-width: 0; padding: 0 4px; margin: -4px; font-weight: 600; color: var(--sd-t00); }
+button.sd-value-button image { -gtk-icon-size: 12px; color: var(--sd-t2); }
+button.sd-value-button.sd-value-text, button.sd-value-button.sd-value-link { font-weight: normal; }
+button.sd-value-button.sd-value-link { color: var(--sd-accent); }
+/* The last star ends where the values do: 16 px inside its 24 */
+grid.sd-profile-facts box.sd-rating-stars { margin: -4px -4px -4px 0; }
+/* The rest of their artists step back behind the ones you have in common */
+label.sd-artist-links, label.sd-artist-links link { color: var(--sd-t2); text-decoration: none; }
+label.sd-artist-links link:hover { color: var(--sd-t00); text-decoration: underline; }
+/* The albums they recommend: the title without a line, and the name and the artist of each one */
+box.sd-person-albums { border-bottom: 1px solid var(--sd-l1); }
+box.sd-person-albums > box.sd-dash-header { box-shadow: none; }
+box.sd-person-albums > grid { padding: 0 16px 16px 16px; }
+button.sd-person-album { padding: 4px 8px; margin: -4px -8px; min-height: 0; font-weight: normal; color: var(--sd-t00); }
+/* ← on the line of the titles, 8 px inside its button */
+button.sd-icon-button.sd-header-back { margin-left: -8px; }
+/* Their folders go from edge to edge of the card, without boxes of their own */
+.sd-chat-person-folders .sd-card { border: none; border-radius: 0; box-shadow: none; background: none; }
+.sd-chat-person-folders .sd-myshares-paned > separator { min-width: 1px; background: var(--sd-l1); }
+entry.sd-note-entry { font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
    its line, rows of Discover with a round 32 px icon in place of a picture, and the facts of the chosen item with the
    16 px of every card */
 box.sd-template-header button.sd-chat-new-room { margin: 0; }  /* centred in the 48 px, as the title */
+/* Two lists that share a box: their names are its title, the chosen one on grey, as the chosen row below. The line in
+   the accent colour is only for the sections at the top */
+button.sd-title-view { min-height: 32px; min-width: 0; margin: 8px 0; padding: 0 12px; border: none; border-radius: 4px; }
+box.sd-title-views { margin-left: -12px; }  /* the name on the line of a title, the grey on that of a chosen row */
+button.sd-title-view, button.sd-title-view:active, button.sd-title-view:checked { background-color: transparent; box-shadow: none; }
+button.sd-title-view:hover { background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent); box-shadow: none; }
+box:not(.sd-searching) > button.sd-title-view:checked { background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
+button.sd-title-view > box > label:first-child { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t2); }
+button.sd-title-view:hover > box > label:first-child,
+box:not(.sd-searching) > button.sd-title-view:checked > box > label:first-child { color: var(--sd-t00); }
+.sd-view-strip { margin: 8px 0 4px 16px; }
 box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the title (card_header) */
 /* The field that filters a list, below the header's line: 12 px of air on each side of it */
 .sd-template-field { margin: 12px 16px 0 16px; }
@@ -3513,18 +3527,39 @@ image.sd-template-row-icon {
 }
 
 /* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
-   "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
-   the 48 px header of Discover and Following, the ⊘ alone after the name; in History, the name in red */
+   "⊘ Banned by you". In the lists, the person steps back: the picture in grey with a ⊘ where the status dot was, the
+   name in grey, and the words in the grey line under it. Never red: a ban is neither an error nor urgent */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;
-    color: var(--sd-red);
-    background-color: var(--sd-redtint);
+    color: var(--sd-t2);
+    background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
     font-size: var(--sd-fs-small);
     font-weight: 600;
 }
-/* The second selector wins over the grey of the other icons of a chat row */
-image.sd-banned-mark, list.sd-chat-list > row image.sd-banned-mark { color: var(--sd-red); }
+image.sd-banned-mark { color: var(--sd-t2); }
+.sd-person-avatar-box.sd-banned > .sd-person-avatar {
+    background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
+    color: var(--sd-t3);
+}
+.sd-person-avatar-box.sd-banned > .sd-chat-profile-picture { filter: grayscale(1); opacity: .6; }
+/* Opaque also over Mica, so the picture doesn't show through the ⊘ */
+image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban {
+    -gtk-icon-size: 12px;
+    min-width: 12px;
+    min-height: 12px;
+    padding: 1px;
+    margin: 0 -2px -2px 0;
+    border-radius: 7px;
+    color: var(--sd-t2);
+    background-color: var(--sd-ban-ground);
+}
+/* The name stays above the line under it, as in the other rows, one grey lower each */
+label.sd-banned-name,
+list.sd-inbox-list label.sd-inbox-name.sd-banned-name,
+list.sd-discover-people label.sd-person-name.sd-banned-name,
+box.sd-stats-row > box > box > label.sd-banned-name:first-child { color: var(--sd-t2); }
+label.sd-t2.sd-banned-line { color: var(--sd-t3); }
 
 /* ===== 14. CONTROL MICROANIMATIONS ===== */
 /* The small gestures of WinUI controls, with the values of their templates (microsoft-ui-xaml): 83 ms
@@ -3711,13 +3746,14 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
 .sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }
 
 /* Download the folder: a field that opens a menu, with the arrow of the drop-downs, and the box with the files */
-menubutton.sd-field-button > button { min-height: 32px; padding: 0 12px 0 8px; font-weight: normal; }
+menubutton.sd-field-button > button { min-height: 32px; padding: 0 8px; font-weight: normal; }
 menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
-menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
+menubutton > button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
+menubutton.sd-lock-button > button { padding: 0 10px 0 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
 /* The one that selects everything, like those of the rows under it */
-.sd-download-files checkbutton.sd-row-check > check { padding: 0; margin: 0; -gtk-icon-size: 14px; }
+.sd-download-files checkbutton.sd-row-check > check { padding: 0; margin: 0; }
 .sd-download-files treeview.view > header > button.sd-icon-column { padding: 0; min-width: 0; }
 .sd-download-files treeview.view > header > button { border: none; letter-spacing: 0.03em; box-shadow: inset 0 -1px var(--sd-l3); }
 .sd-download-files treeview.view > header > button > box { box-shadow: none; font-size: var(--sd-fs-list); }
@@ -3789,6 +3825,7 @@ listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none
 listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
 .sd-stats-cover image { -gtk-icon-size: 32px; }
+.sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
 .sd-stats-album.sd-on > .sd-stats-cover { outline: 2px solid var(--sd-accent); outline-offset: 0; }
@@ -3817,3 +3854,26 @@ box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4p
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; border-radius: 12px; }
 box.sd-stats-customize { padding: 12px; }
+
+/* "My collection": the covers of what you share, and an album */
+listview.sd-collection-list { background: none; padding: 0; }
+listview.sd-collection-list > row { padding: 0; margin: 0; background: none; border-radius: 0; }
+listview.sd-collection-list > row:hover, listview.sd-collection-list > row:active { background: none; }
+/* The text of its button, not the edge, lined up with the covers */
+box.sd-collection-header { min-height: 49px; padding: 0 16px 0 4px; box-shadow: inset 0 -1px var(--sd-l1); }
+box.sd-collection-header > button { padding: 0 12px; min-height: 32px; }
+box.sd-collection-header > button.sd-inert { background: none; }
+button.sd-collection-letter { min-width: 40px; min-height: 32px; padding: 0; font-weight: normal; }
+.sd-collection-sizes > button { padding: 0 8px; }
+/* What plays when you click it says so, over its cover */
+image.sd-cover-play { min-width: 32px; min-height: 32px; margin: 8px; border-radius: 16px; color: var(--sd-onA);
+    background-color: var(--sd-accent); opacity: 0; }
+button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play { opacity: 1; }
+box.sd-album-songs { padding: 4px 0; }
+label.sd-album-disc { padding: 12px 16px 4px 16px; }
+button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
+    font-weight: normal; }
+button.sd-album-song:hover { background-color: var(--sd-hover); }
+button.sd-album-song:active { background-color: var(--sd-press); }
+button.sd-album-song:focus-visible { outline-offset: -2px; }
+button.sd-album-song.sd-playing label, button.sd-album-song.sd-playing image { color: var(--sd-accent); }

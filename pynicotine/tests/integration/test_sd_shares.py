@@ -87,6 +87,20 @@ class SharesTest(TestCase):
         self.assertEqual(sum(self.results["num-files"]), 1)
         self.assertEqual(self.results["scan"], [False, True, False])
 
+    def test_folders_go_by_name(self):
+        """The shared folders go in alphabetical order, and one you add is chosen in its place, in sight."""
+
+        self.assertEqual(self.results["tree-order"], [
+            ["1. Folder", "2. Folder", "3. Folder"],
+            ["60. Folder", "Breaks", "Digsikah", "\u00c8tnica", "music", "Zouk"], "Breaks"])  # Digsikah: the downloads
+        self.assertEqual(self.results["added"], [["Breaks", "Breaks", False, True]] * 2)
+
+    def test_shared_folders_stand_out_over_the_ones_inside(self):
+        self.assertEqual(self.results["weights"], [[False, 400], [True, 600]])
+
+    def test_collapse_all(self):
+        self.assertEqual(self.results["collapsed"], [True, [], True, True])
+
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
 

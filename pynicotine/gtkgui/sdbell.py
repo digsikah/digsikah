@@ -19,12 +19,14 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import animations_enabled
+from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
@@ -369,25 +371,23 @@ class ActivityBell:
 
     def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True, show_icon=True):
 
-        # A grid of fixed columns, like the Windows 11 notification center: unread dot | icon | texts | chevron. Dot,
-        # icon and chevron sit in the middle of the title's first line (20 px, Body 14/20), never in the middle of the
-        # whole row, so the three line up however many lines the texts take, and every text starts at the same x
-        row = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
-        lead = Gtk.Box(spacing=8)
+        # Fixed columns: icon | texts | chevron. The icon starts where "Activity" and the days do, and the unread dot
+        # sits on its corner, as on the bell of the top bar (WinUI's InfoBadge): with a column of its own, every read
+        # notice was left with an empty space before its icon. Icon and chevron are level with the title's first line
+        row = Gtk.Box(spacing=16)
 
-        unseen = Gtk.Box()
-        add_css_class(unseen, "sd-unseen-dot" if not item["seen"] and show_dot else "sd-seen-dot")
-        lead.append(self._first_line_cell(unseen))
-
-        icon = Gtk.Image(icon_name=self.ICONS.get(item["kind"], "sd-info-symbolic"), opacity=int(show_icon))
+        icon = first_line_icon(self.ICONS.get(item["kind"], "sd-info-symbolic"))
         add_css_class(icon, "sd-t2")
-        lead.append(self._first_line_cell(icon))
+        unseen = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START)
+        add_css_class(unseen, "sd-unseen-dot" if not item["seen"] and show_dot else "sd-seen-dot")
+        lead = Gtk.Overlay(child=icon, valign=Gtk.Align.START, opacity=int(show_icon))
+        lead.add_overlay(unseen)
         row.append(lead)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
         label = Gtk.Label(xalign=0, wrap=True, max_width_chars=40, use_markup=True)
         add_css_class(label, "sd-activity-title")
-        label.set_markup(markup)
+        label.set_markup(tie_words(markup))
         texts.append(label)
 
         songs_label = self._create_songs_label(item)
@@ -395,7 +395,8 @@ class ActivityBell:
         if songs_label is not None:
             texts.append(songs_label)
 
-        detail_label = Gtk.Label(label=detail, xalign=0, wrap=True, max_width_chars=40)
+        # "and 19 more" stays together
+        detail_label = Gtk.Label(label=tie_words(detail, last_letters=8), xalign=0, wrap=True, max_width_chars=40)
         add_css_class(detail_label, "sd-t3")
         add_css_class(detail_label, "sd-small")
         texts.append(detail_label)
@@ -409,7 +410,7 @@ class ActivityBell:
 
     @staticmethod
     def _first_line_cell(widget):
-        """The widget centred on the height of the title's first line (.sd-activity-cell, 20 px)."""
+        """The widget centred on the height of the title's first line (.sd-activity-cell, 16 px)."""
 
         widget.set_halign(Gtk.Align.CENTER)
         widget.set_valign(Gtk.Align.CENTER)
@@ -519,10 +520,13 @@ class ActivityBell:
 
         if kind == "wish":
             num_users = data.get("users", 0)
-            text = _("Wish found: %s") % bold(data.get("label") or data.get("query", ""))
+            wish = bold(data.get("label") or data.get("query", ""))
+            text = _("Wish found: %s") % wish
 
             if num_users:
-                text += ", " + escape(ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))
+                text = ngettext("Wish found: %(wish)s, %(num)s user has it",
+                                "Wish found: %(wish)s, %(num)s users have it", num_users) % {
+                    "wish": wish, "num": humanize(num_users)}
 
             # Straight to the wish's results, which is where you download it from
             return (text, _("%s · see the results") % when,

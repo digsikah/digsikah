@@ -39,6 +39,9 @@ from pynicotine.utils import humanize
 
 class Downloads(Transfers):
 
+    # Also what your filters skipped: it would stay behind as an album of its own, with nothing left to do
+    CLEAR_FINISHED_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
+
     def __init__(self, window):
 
         self.retry_label = _("_Resume")
@@ -559,8 +562,7 @@ class Downloads(Transfers):
         self.clear_with_undo(statuses={TransferStatus.QUEUED})
 
     def on_clear_finished(self, *_args):
-        """Also what your filters skipped: it would stay behind as an album of its own, with nothing left to do."""
-        self.clear_with_undo(statuses={TransferStatus.FINISHED, TransferStatus.FILTERED})
+        self.clear_with_undo(statuses=self.CLEAR_FINISHED_STATUSES)
 
     def on_clear_paused(self, *_args):
         self.clear_with_undo(statuses={TransferStatus.PAUSED})

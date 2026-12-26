@@ -9,6 +9,7 @@ import re
 import gi
 gi.require_version("Gtk", "4.0")
 
+from gi.repository import Graphene  # noqa: E402  pylint: disable=wrong-import-position
 from gi.repository import Gtk     # noqa: E402  pylint: disable=wrong-import-position
 from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-position
 
@@ -24,11 +25,12 @@ FIELD_WIDTH = 360          # The widest thing you write in, in a page or in a di
 BAR_FIELD_WIDTH = 480      # The main field of a bar, as the AutoSuggestBox of Windows
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
 STRETCH_TOLERANCE = 8
+ARROW_GAP = 12             # From the text of a drop-down to its ˅, 8 and what the letters leave
+BUTTON_PADDING = 24
 TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
 PICTURE_AIR = 8
-SETTINGS_CONTROL_WIDTH = 120   # SettingsCardContentControlMinWidth
-SETTINGS_DROPDOWN_WIDTH = 80   # ComboBoxPopupThemeMinWidth
+SETTINGS_NUMBER_WIDTH = 120    # SettingsCardContentControlMinWidth, only for number fields
 CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
@@ -222,12 +224,13 @@ def get_button_problems(button):
     if len(text) > BUTTON_TEXT_LENGTH and not is_choice and not classes & CONTENT_BUTTON_CLASSES:
         problems.append(("button-text", f"{len(text)}: {text}"))
 
-    natural_width = button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+    # What it says and its padding, without a narrowest width that would leave air around it
+    natural_width = button.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale() + BUTTON_PADDING
     # The buttons of a dialog and the parts of a selector are as wide as the widest one
     is_even = is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented"}
 
     if get_size(button)[0] > natural_width + STRETCH_TOLERANCE and not is_even:
-        problems.append(("button-stretched", f"{text}: {get_size(button)[0]} px, its text needs {natural_width}"))
+        problems.append(("button-stretched", f"{text}: {get_size(button)[0]} px, its text needs {natural_width:.0f}"))
 
     if (not classes & SMALL_BUTTON_CLASSES and not places & SMALL_BUTTON_PLACES
             and get_size(button)[1] not in BUTTON_HEIGHTS):
@@ -251,11 +254,16 @@ def get_place_problems(widget, classes):
         if get_size(widget)[0] != get_size(widget.get_first_child())[0] + get_size(arrow)[0]:
             problems.append(("split-gap", get_button_text(widget)))
 
-    if "sd-settings-control" in classes and isinstance(widget, (Gtk.Button, Gtk.DropDown, Gtk.SpinButton)):
-        # A drop-down is as wide as its longest option, down to the narrowest list of WinUI
-        if get_size(widget)[0] < (SETTINGS_DROPDOWN_WIDTH if isinstance(widget, Gtk.DropDown)
-                                  else SETTINGS_CONTROL_WIDTH):
+    if "sd-settings-control" in classes and isinstance(widget, Gtk.SpinButton):
+        if get_size(widget)[0] < SETTINGS_NUMBER_WIDTH:
             problems.append(("settings-control", f"{get_size(widget)[0]} px: {get_button_text(widget)}"))
+
+    if "sd-settings-control" in classes and isinstance(widget, Gtk.Button) and widget.get_child() is not None:
+        # A button is as wide as what it says: no narrowest width that leaves air around a short text
+        air = get_size(widget)[0] - widget.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale()
+
+        if air > BUTTON_PADDING + 2:
+            problems.append(("settings-button", f"{air:g} px of air: {get_button_text(widget)}"))
 
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
         problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))
@@ -322,6 +330,32 @@ def get_field_problems(widget):
     return []
 
 
+def get_arrow_problems(widget):
+    """The gap between what a drop-down or a button with a menu says and its ˅. The width it asks for says nothing: a
+    narrowest width, or that of its longest option, would be part of it."""
+
+    holder = widget.get_parent()
+
+    if not isinstance(widget, Gtk.Button) or not isinstance(holder, (Gtk.DropDown, Gtk.MenuButton)):
+        return []
+
+    parts = [part for part in walk(widget) if part.get_mapped()]
+    labels = [part for part in parts if isinstance(part, Gtk.Label) and part.get_text().strip()]
+    arrow = next((part for part in parts if part.get_css_name() == "arrow" or isinstance(part, Gtk.Image)
+                  and part.get_icon_name() == "sd-chevron-down-symbolic"), None)
+
+    if not labels or arrow is None:
+        return []
+
+    label = labels[-1]
+    _ink, text = label.get_layout().get_pixel_extents()
+    _is_ok, start = label.compute_point(widget, Graphene.Point())
+    text_end = start.x + label.get_layout_offsets()[0] + text.x + text.width
+    gap = (get_edges(arrow, widget)[0] - text_end) / get_ui_scale()
+
+    return [("arrow-air", f"{gap:.0f} px before the ˅: {label.get_text()}")] if gap > ARROW_GAP else []
+
+
 def get_type_problems(root, label):
     """The text of a dialog is as large as that of the program, except in the ones with a long text to read."""
 
@@ -360,6 +394,7 @@ def audit(root):
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))
 
         problems += get_field_problems(widget)
+        problems += get_arrow_problems(widget)
 
         if isinstance(widget, Gtk.Label):
             text = widget.get_text().strip()

@@ -75,11 +75,11 @@ class SettingsAlignTest(TestCase):
         self.assertGreater(len(icons), 50)
         self.assertEqual(sorted({icon for icon in icons if icons.count(icon) > 1}), [])
 
-    def test_a_few_options_have_their_own_cards(self):
-        """A ˅ that hides one or two options isn't worth opening: they're cards below, only while they apply."""
+    def test_options_of_a_switch_have_their_own_cards(self):
+        """A ˅ beside a switch takes it out of line with the others: its options are cards below, only while they
+        apply."""
 
-        self.assertTrue(self.own_cards["folded"])
-        self.assertGreaterEqual(min(self.own_cards["folded"]), 3)
+        self.assertEqual(self.own_cards["switches_with_chevron"], [])
         # The filtered words, only while messages with them are hidden
         self.assertEqual(self.own_cards["states"], [False, True, False])
         self.assertFalse(self.own_cards["asks"])
@@ -90,15 +90,6 @@ class SettingsAlignTest(TestCase):
         self.assertEqual(self.own_cards["found"], [True, True])
         first, second, last = self.own_cards["counts"]
         self.assertEqual((second - first, last), (1, first))
-
-    def test_options_under_a_card_end_under_its_control(self):
-
-        self.assertTrue(any(result["options"] for result in self.results.values()), msg="no card with ˅ was measured")
-
-        for section_id, result in self.results.items():
-            with self.subTest(section=section_id):
-                self.assertTrue(all(abs(offset) <= 1 for offset in result["options"]),
-                                msg=f"the options end {result['options']} px away from the control of their card")
 
     def test_cards_keep_a_readable_width_and_centred(self):
         """On a 1366 px screen the cards leave free space on both sides; on a big one they stop at 1000 px."""

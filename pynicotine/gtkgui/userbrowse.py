@@ -995,6 +995,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_folders_widget = None
         self.sd_folders_lent_to = None
         self.sd_files_beside = False
+        self.sd_beside = None        # the header of the card beside a chat (PersonFolders), that says where you are
+        self._is_sd_at_roots = False
 
         if self.sd_layout:
             self._sd_arrange_page()
@@ -1024,9 +1026,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         return self._on_sd_back()
 
-    def sd_lend_folders(self, holder, is_full=False):
+    def sd_lend_folders(self, holder, is_full=False, has_tools=False, beside=None):
         """The folders go into the card beside a private chat, and come back when this tab is shown. is_full: the card
-        has the whole width."""
+        has the whole width. has_tools: with the tree, the search field and the path; without them, the header of the
+        card (beside) says where you are, goes back and searches."""
 
         folders = self.sd_folders_widget
 
@@ -1049,6 +1052,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self._set_sd_compact_breadcrumb(True)
 
         self._set_sd_files_beside(not is_full)
+        self._set_sd_tools(has_tools, is_lent=True)
+        self.sd_beside = None if has_tools else beside
+
+        if beside is not None and has_tools:
+            beside.set_place(None)
+
+        if has_tools and self._is_sd_at_roots:
+            # The tree shows them, and the first one is open as always
+            self.folder_tree_view.select_row()
+
+        self._show_sd_roots_if_top()
+        self._update_sd_navigation_buttons()
 
     def sd_return_folders(self):
 
@@ -1061,6 +1076,90 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         holder.remove(self.sd_folders_widget)
         self.sd_folders_box.append(self.sd_folders_widget)
         self._set_sd_files_beside(False)
+        self._set_sd_tools(True, is_lent=False)
+        self.sd_beside = None
+
+    def _set_sd_tools(self, has_tools, is_lent):
+        """In the card of a person the folders go from edge to edge, without boxes of their own."""
+
+        margin = 0 if is_lent else 12
+
+        for widget in (self.sd_folders_paned, self.sd_state_card):
+            for set_margin in (widget.set_margin_start, widget.set_margin_end, widget.set_margin_bottom):
+                set_margin(margin)
+
+        self.sd_path_header.set_visible(has_tools)
+        self.sd_tree_button.set_visible(not is_lent)
+        self.sd_left_card.set_visible(has_tools and (is_lent or self.sd_tree_button.get_active()))
+
+    # Without the tree, the first folders they share are rows as the rest #
+
+    def _get_sd_roots(self):
+        return sorted((path for path in self.sd_folder_info if "\\" not in path), key=natural_sort_key)
+
+    def _show_sd_roots_if_top(self):
+        """Beside a chat, someone who shares several folders shows all of them, not what's inside the first one."""
+
+        if (self.sd_beside is None or self.queued_path or "\\" in (self.active_folder_path or "")
+                or self._is_sd_at_roots or self.sd_back_history or len(self._get_sd_roots()) < 2):
+            return
+
+        self._show_sd_roots()
+
+    def _show_sd_roots(self):
+
+        browsed_user = core.userbrowse.users.get(self.username)
+
+        if browsed_user is None:
+            return
+
+        self.sd_back_history.clear()
+        self.folder_tree_view.unselect_all_rows()
+        self.file_list_view.clear()
+        self.active_folder_path = None
+        self._is_sd_at_roots = True
+        self.sd_files_stack.set_visible_child_name("files")
+        self.file_list_view.freeze()
+        self._add_sd_folder_rows(browsed_user, self._get_sd_roots())
+        self.file_list_view.unfreeze()
+        self._update_sd_navigation_buttons()
+
+    def sd_get_place(self):
+        """The folder you're in, if you can go out of it: "Kind of Blue (1959)"."""
+
+        path = self.active_folder_path or ""
+
+        if "\\" not in path and len(self._get_sd_roots()) < 2:
+            return None
+
+        return path.rpartition("\\")[2] or None
+
+    def sd_open_folder(self, folder_path):
+        """A folder of theirs, also a locked one that has unlocked files too, which is one with it in the tree."""
+
+        if folder_path not in self.folder_tree_view.iterators and folder_path.endswith(LOCKED_FOLDER_SUFFIX):
+            folder_path = folder_path[:-len(LOCKED_FOLDER_SUFFIX)]
+
+        self._sd_open_folder(folder_path)
+
+    def sd_leave_place(self):
+        """← beside a chat: the folder you came from, or else the one above."""
+
+        if self.sd_back_history:
+            self._on_sd_back()
+            return
+
+        path = self.active_folder_path or ""
+
+        if "\\" in path:
+            self._sd_going_back = True
+
+            try:
+                self._on_sd_up()
+            finally:
+                self._sd_going_back = False
+        elif len(self._get_sd_roots()) > 1:
+            self._show_sd_roots()
 
     SD_BESIDE_HIDDEN_COLUMNS = ("quality", "length", "row_action")
 
@@ -1159,7 +1258,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # Right card
         self.path_bar_container.set_valign(Gtk.Align.CENTER)
-        path_header = Gtk.Box(spacing=8)
+        path_header = self.sd_path_header = Gtk.Box(spacing=8)
         add_css_class(path_header, "sd-breadcrumb-bar")
         sdlayout.add_header_reference(path_header)
 
@@ -1243,8 +1342,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         paned.set_shrink_end_child(False)
         # While their list comes, or if it doesn't, the common state screen instead of an empty paned
         self.sd_state = StateView("sd-folder-symbolic")
-        state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12,
-                             margin_bottom=12)
+        state_card = self.sd_state_card = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         add_css_class(state_card, "sd-card")
         # On a short screen (1366×768 at 125 %) it scrolls: with its grey rows it made the window taller than the
         # screen, also once the list was there, and the field to write to them ended up off it
@@ -1296,6 +1395,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.selected_files.clear()
         self.sd_folder_info = {}
         self.sd_folder_children = {}
+        self._is_sd_at_roots = False
         self.sd_back_history.clear()
 
         self.folder_tree_view.clear()
@@ -1482,6 +1582,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.retry_button.set_visible(False)
         elif not is_empty:
             self.browse_queued_path()
+
+            if self.sd_layout:
+                self._show_sd_roots_if_top()
 
         self.set_finished()
 
@@ -1799,6 +1902,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.file_list_view.clear()
 
         self.active_folder_path = folder_path
+        self._is_sd_at_roots = False
         self._update_sd_navigation_buttons()
 
         if not folder_path:
@@ -2061,6 +2165,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if not hasattr(self, "sd_back_button"):
             return
+
+        if self.sd_beside is not None:
+            self.sd_beside.set_place(self)
 
         self.sd_back_button.set_sensitive(bool(self.sd_back_history))
         self.sd_up_button.set_sensitive("\\" in (self.active_folder_path or ""))
@@ -3076,6 +3183,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_search_accelerator(self, *_args):
         """Ctrl+F - Find."""
+
+        if self.sd_beside is not None:
+            self.sd_beside.start_search()
+            return True
 
         if self.sd_layout and not self.sd_tree_button.get_active():
             # The search field is above the tree: show it again

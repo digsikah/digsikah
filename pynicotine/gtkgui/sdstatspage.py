@@ -4,8 +4,11 @@
 """Statistics: a board of cards about what others download from you, or what you download. All of it can be clicked,
 and then the whole page shows only that: an artist, a day, a country… A right click opens the menu of the thing."""
 
+import os
+
 from collections import Counter
 from datetime import date
+from functools import partial
 from time import monotonic
 from typing import NamedTuple
 
@@ -19,6 +22,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdopen import open_files
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_day
 from pynicotine.gtkgui.sdstatsdata import format_days
@@ -36,8 +40,11 @@ from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
+from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdboard import GAP
 from pynicotine.gtkgui.widgets.sdboard import HEADER_HEIGHT
+from pynicotine.gtkgui.widgets.sdboard import LIST_HEIGHT
 from pynicotine.gtkgui.widgets.sdboard import Board
 from pynicotine.gtkgui.widgets.sdboard import BoardCard
 from pynicotine.gtkgui.widgets.sdboard import CardShape
@@ -130,10 +137,7 @@ class RowCell(Gtk.Box):
         self.flag = Gtk.Image(valign=Gtk.Align.CENTER)
         add_css_class(self.flag, "sd-stats-flag")
         name_box.append(self.flag)
-        self.ban_mark = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
-        self.ban_mark.sd_username = None
-        add_css_class(self.ban_mark, "sd-banned-mark")
-        name_box.append(self.ban_mark)
+        self.name_label.sd_username = None
         # Over the bar and not after it: all the bars end at the edge of the texts
         self.value_label = new_label(xalign=1, css_classes=("sd-t2",), ellipsize=False, hexpand=True)
         name_box.append(self.value_label)
@@ -158,7 +162,7 @@ class RowCell(Gtk.Box):
         self.note_label.set_visible(True)
         self.note_label.set_label(text)
         self.set_tooltip_text(None)
-        self.ban_mark.sd_username = None
+        self.name_label.sd_username = None
 
         for css_class in ("sd-on", "sd-dim"):
             remove_css_class(self, css_class)
@@ -166,7 +170,7 @@ class RowCell(Gtk.Box):
     def show_row(self, row, start=None):
         """start: the fraction its bar comes from, or None to paint it at once."""
 
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
         self.row = row
         is_user = row.username is not None
@@ -182,20 +186,20 @@ class RowCell(Gtk.Box):
         self.second_label.set_visible(bool(row.second_line))
         set_css_class(self, "sd-stats-row-tall", self.is_tall or bool(row.second_line))
         self.middle.set_spacing(0 if row.second_line else 4)
-        self.meter.set_visible(not row.second_line)
+        # Without either, only the name: an empty bar would say it's nothing
+        self.meter.set_visible(not row.second_line and row.fraction > 0)
         self.meter.set_fraction(row.fraction, start=row.fraction if start is None else start)
         self.set_tooltip_text(row.tooltip or None)
 
         self.avatar.widget.set_visible(is_user)
         self.leading_flag.set_visible(not is_user and row.country is not None)
         self.flag.set_visible(is_user and row.country is not None)
-        self.ban_mark.sd_username = row.username
+        self.name_label.sd_username = row.username
+        update_banned_name(self.name_label, row.username)
 
         if is_user:
             self.avatar.set_username(row.username)
-            update_banned_mark(self.ban_mark, row.username)
-        else:
-            self.ban_mark.set_visible(False)
+            self.avatar.refresh_ban()
 
         if row.country is not None:
             flag = self.flag if is_user else self.leading_flag
@@ -213,12 +217,14 @@ class RowList(Gtk.Stack):
     __gtype_name__ = "SdStatsList"
 
     COLUMN_WIDTH = 400
+    ROW_HEIGHT = 40
+    TALL_ROW_HEIGHT = 48
+    MARGIN = 20  # over the first row and under the last one
 
     def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None):
         """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None)."""
 
         super().__init__(vexpand=True, hexpand=True)
-        self.column_width = self.COLUMN_WIDTH
         self.on_click = on_click
         self.on_menu = on_menu
         self.on_hover = on_hover
@@ -228,6 +234,7 @@ class RowList(Gtk.Stack):
         self.note = ""
         self.selected = None
         self._fractions = {}
+        self._place_before = None  # where it was scrolled before a row was chosen
         self._cells = set()
 
         self.model = Gtk.StringList()
@@ -252,11 +259,17 @@ class RowList(Gtk.Stack):
 
     def set_card_size(self, width, _height):
 
-        num_columns = max(1, round(width / get_ui_scale() / self.column_width))
+        num_columns = max(1, round(width / get_ui_scale() / self.COLUMN_WIDTH))
 
         if num_columns != self.view.get_max_columns():
             self.view.set_max_columns(num_columns)
             self.view.set_min_columns(num_columns)
+
+    def get_rows_height(self):
+        """What all of it takes in one column, in effective px."""
+
+        note_height = max(self.ROW_HEIGHT, 12 + 16 * len(self.note.split("\n"))) if self.note else 0
+        return self.MARGIN + len(self.rows) * (self.TALL_ROW_HEIGHT if self.is_tall else self.ROW_HEIGHT) + note_height
 
     def show_text(self, text):
 
@@ -288,6 +301,16 @@ class RowList(Gtk.Stack):
 
         self._fractions = {row.key: row.fraction for row in rows}
 
+        if not is_same or selected is None:
+            place, self._place_before = self._place_before if is_same else None, None
+
+            if place is not None:
+                # Where it was before it went to the chosen row
+                self.scrolled.get_vadjustment().set_value(place)
+
+        elif self._place_before is None:
+            self._place_before = self.scrolled.get_vadjustment().get_value()
+
         if selected is not None:
             idle_add(self._show_selected)
 
@@ -318,7 +341,7 @@ class RowList(Gtk.Stack):
             cell, cell.row, pos_x, pos_y))
 
         if self.ban_marks is not None:
-            self.ban_marks.append(cell.ban_mark)
+            self.ban_marks.append(cell.name_label)
 
         if self.on_hover is not None:
             motion = Gtk.EventControllerMotion()
@@ -409,12 +432,38 @@ class Cover(Gtk.Widget):
         self.can_shrink = False  # in columns of the same width, that must not keep the window from getting narrower
         self.key = None
         self.picture = None
-        self.icon = None
+        self.icon = None  # what shows without a cover: a disc, or an initial
+        self._initial = ""
         add_css_class(self, "sd-stats-backdrop" if is_backdrop else "sd-stats-cover")
 
         if not is_backdrop:
-            self.icon = Gtk.Image(icon_name="sd-fl-album-symbolic", halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            self.icon = self._create_disc()
             self.icon.set_parent(self)
+
+    def set_initial(self, name):
+        """Without a cover, the initial of this name on its colour, as the people with no photo: in a row of songs, many
+        discs in a row would all look the same. Empty, the disc."""
+
+        if name == self._initial:
+            return
+
+        self._initial = name
+        is_visible = self.icon.get_visible()
+        self.icon.unparent()
+
+        if name:
+            self.icon = Gtk.Label(label=get_initial(name), visible=is_visible)
+            add_css_class(self.icon, "sd-cover-initial")
+            add_css_class(self.icon, f"sd-person-colour-{get_colour_index(name)}")
+        else:
+            self.icon = self._create_disc()
+            self.icon.set_visible(is_visible)
+
+        self.icon.set_parent(self)
+
+    @staticmethod
+    def _create_disc():
+        return Gtk.Image(icon_name="sd-fl-album-symbolic", halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
 
     def show_album(self, key, album, loader):
 
@@ -495,6 +544,19 @@ class Cover(Gtk.Widget):
             self.icon = None
 
 
+class LooseSong(NamedTuple):
+    """A song you downloaded on its own, with what it takes to find its cover."""
+
+    title: str
+    artist: str
+    folder_paths: tuple
+    file_path: str
+
+    @property
+    def cover_kind(self):
+        return "song"
+
+
 class AlbumItem(NamedTuple):
     key: tuple
     album: object
@@ -503,6 +565,7 @@ class AlbumItem(NamedTuple):
     value: str
     tooltip: str
     is_outside: bool = False  # not in what the page is filtered by: after the others, paler
+    initial: str = ""  # the name whose initial it shows without a cover; empty, a disc
 
 
 class AlbumCell(Gtk.Box):
@@ -529,6 +592,8 @@ class AlbumCell(Gtk.Box):
     def show_item(self, item, loader, is_selected, is_dimmed):
 
         self.item = item
+
+        self.cover.set_initial(item.initial)
         self.cover.show_album(item.key, item.album, loader)
 
         for label, text in zip(self.labels, (item.title, item.artist, item.value)):
@@ -611,7 +676,7 @@ class AlbumShelf(Gtk.Stack):
 
     @classmethod
     def get_card_height(cls, width):
-        return round((HEADER_HEIGHT + 2 * 12 + 2 + cls.get_cover_size(width) + cls.TEXTS_HEIGHT) * get_ui_scale())
+        return round((HEADER_HEIGHT + 2 * 12 + 3 + cls.get_cover_size(width) + cls.TEXTS_HEIGHT) * get_ui_scale())
 
     def set_card_size(self, width, _height):
 
@@ -887,21 +952,26 @@ class StatisticsPage:
         "new_artists": CardShape("tastes"),
         "activity": CardShape("activity", span=4, has_header=False)
     }
-    # Of what others take, what they like; of what you take, what you find and who from: nobody downloads the same twice
-    DOWN_GROUPS = ("found", "own_tastes", "sources", "facts", "activity")
+    # What others take says what they like most. You download each thing once: what came last and, below, only what
+    # repeats
+    DOWN_GROUPS = ("latest", "own_tastes", "facts", "activity")
     DOWN_CARDS = {
-        "albums": CardShape("found", span=2),
-        "new_artists": CardShape("found"),
-        "songs": CardShape("found"),
+        "albums": CardShape("latest", span=4),
         "artists": CardShape("own_tastes"),
         "genres": CardShape("own_tastes"),
-        "decades": CardShape("own_tastes"),
         "formats": CardShape("own_tastes"),
-        "users": CardShape("sources", span=3, height=224),
-        "map": CardShape("sources", height=224),
+        "users": CardShape("own_tastes"),
+        "decades": CardShape("own_tastes"),
+        "new_artists": CardShape("own_tastes"),
+        "map": CardShape("own_tastes"),
         "facts": CardShape("facts", span=4, has_header=False),
         "activity": CardShape("activity", span=4, has_header=False)
     }
+    # Shown from Customize: they say little of songs from here and there
+    DOWN_HIDDEN = ("decades", "map", "new_artists")
+    DOWN_LISTS = {"artists": "artist", "genres": "genre", "formats": "format", "users": "username"}
+    MIN_LIST_HEIGHT = 192  # two or three rows
+    MIN_DOWN_FILES = 10  # with less, there's nothing to compare yet
 
     def __init__(self, own_profile):
 
@@ -914,6 +984,7 @@ class StatisticsPage:
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
         self._selected_transfers = {}
         self._fact_mark = None
+        self._down_height = LIST_HEIGHT
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=4)
@@ -922,6 +993,10 @@ class StatisticsPage:
         self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show in “…” › Customize."),
                                           css_classes=("sd-t2",), wrap=True)
         content.append(readable_text(self.all_hidden_label))
+        self.few_label = new_label(
+            _("When you've downloaded a few more, your artists, your genres and other curious things show up here."),
+            css_classes=("sd-t2",), wrap=True)
+        content.append(readable_text(self.few_label))
         self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
         add_css_class(self.empty_box, "sd-card")
         add_css_class(self.empty_box, "sd-stats-empty")
@@ -964,6 +1039,7 @@ class StatisticsPage:
         }
         heights = {"albums": AlbumShelf.get_card_height, "facts": self.facts.get_card_height,
                    "activity": self.activity.get_card_height}
+        heights.update((card_id, partial(self._get_list_height, card_id)) for card_id in self.DOWN_LISTS)
 
         for card_id, shape in self.CARDS.items():
             self.board.add_card(BoardCard(card_id, shape, contents[card_id], get_height=heights.get(card_id)))
@@ -976,6 +1052,19 @@ class StatisticsPage:
         for card_id, content in contents.items():
             if card_id != "map":
                 cards[card_id].on_size_changed = content.set_card_size
+
+    def _get_list_height(self, card_id, _width):
+        """Of your downloads, as tall as the fullest of the lists, so that a few names don't leave a hole. While the
+        page is filtered it stays, or everything below would jump."""
+
+        height = self.CARDS[card_id].height if self._board_direction == "up" else self._down_height
+        return round(height * get_ui_scale())
+
+    def _update_down_height(self):
+
+        if not self.filters:
+            tallest = max(self.lists[kind].get_rows_height() for kind in self.DOWN_LISTS.values())
+            self._down_height = max(self.MIN_LIST_HEIGHT, min(LIST_HEIGHT, HEADER_HEIGHT + tallest))
 
     def _create_map(self):
         """The map and, beside it, its countries. For downloads, only the countries: where you take it from matters less
@@ -1016,7 +1105,7 @@ class StatisticsPage:
         """The names of what is kept of the board: its order and its hidden cards."""
 
         return ("stats_board_order", "stats_board_hidden") if self._board_direction == "up" else (
-            "stats_board_down_order", "stats_board_down_hidden")
+            "stats_downloads_order", "stats_downloads_hidden")
 
     def _set_board_direction(self, direction):
 
@@ -1031,9 +1120,7 @@ class StatisticsPage:
             # Of a board with other cards, that were placed in another way
             order = []
 
-        # Over three columns, three users side by side
-        self.lists["username"].column_width = RowList.COLUMN_WIDTH if direction == "up" else 320
-        self.board.set_layout(groups, cards, order, hidden)
+        self.board.set_layout(groups, cards, order, hidden, () if direction == "up" else self.DOWN_HIDDEN)
 
     # Filters #
 
@@ -1047,6 +1134,17 @@ class StatisticsPage:
         self._fill()
 
     def _on_album_clicked(self, key):
+
+        if not self._is_up:
+            # Seeing the page only for one song says nothing: it opens
+            item = next(item for item in self.shelf.items if item.key == key)
+
+            if key[0] == "song":
+                open_files(self.own_profile.users_view.window, [item.album.file_path])
+            else:
+                self.own_profile.show_folder(item.album.folder_paths)
+
+            return
 
         if any(item.is_outside for item in self.shelf.items if item.key == key):
             # With the other filters, nothing would be left: only this one
@@ -1081,7 +1179,7 @@ class StatisticsPage:
         adjustment = self.scrolled.get_vadjustment()
         adjustment.set_value(0)
 
-        if card_id is None or card_id in self.board.hidden:
+        if card_id not in self.board.visible_order:
             return
 
         started_at = monotonic()
@@ -1234,7 +1332,7 @@ class StatisticsPage:
         box.append(reset_button)
 
         def update_reset():
-            reset_button.set_sensitive(not self.board.is_default or bool(self.board.hidden))
+            reset_button.set_sensitive(not self.board.is_default or self.board.hidden != self.board.default_hidden)
 
         update_reset()
         popover.set_child(box)
@@ -1287,6 +1385,9 @@ class StatisticsPage:
 
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
+        has_few = not self._is_up and len(self._transfers) < self.MIN_DOWN_FILES
+        self.board.set_withheld(card_id for card_id in self.board.default_order if has_few and card_id != "albums")
+        self.few_label.set_visible(has_few and not is_empty)
         self._update_all_hidden()
 
         if is_empty:
@@ -1302,6 +1403,7 @@ class StatisticsPage:
         self._fill_users()
         self._fill_countries()
         self._fill_formats()
+        self._update_down_height()
         self._fill_activity()
 
     def _fill_empty(self):
@@ -1317,10 +1419,9 @@ class StatisticsPage:
 
         is_up = self._is_up
         titles = {
-            "albums": (_("Albums they download most") if is_up else _("Latest albums"), _("Albums")),
+            "albums": (_("Albums they download most"), _("Albums")) if is_up else (_("Latest downloads"), None),
             "artists": (_("Artists they download most") if is_up else _("Artists"), _("Artists")),
-            "songs": (_("Songs they download most") if is_up else _("Latest songs on their own"),
-                      _("Songs") if is_up else _("Latest songs")),
+            "songs": (_("Songs they download most"), _("Songs")),
             "map": (_("Where they download from") if is_up else _("Countries"), _("Countries")),
             "users": (_("Who downloads most from you") if is_up else _("Who you download most from"), _("Users")),
             "facts": (_("Fun facts"), None),
@@ -1335,18 +1436,16 @@ class StatisticsPage:
             card.set_titles(*titles[card_id])
 
         num_countries = len({transfer.country for transfer in self._select() if transfer.country is not None})
-        details = {
-            ("users" if is_up else "sources"): ngettext("%(num)s country", "%(num)s countries", num_countries) % {
-                "num": humanize(num_countries)} if num_countries else ""
-        }
-
-        for group_id, title in (
-            ("music", _("Music")), ("users", _("Users and countries")), ("facts", _("Fun facts")),
-            ("tastes", _("Musical tastes")), ("activity", _("Activity")), ("found", _("Discoveries")),
-            ("own_tastes", _("Your tastes")), ("sources", _("Where you get it from"))
-        ):
-            if group_id in self.board.groups:
-                self.board.groups[group_id].set_texts(title, details.get(group_id, ""))
+        # The only card of "latest" already says its name
+        self.board.set_group_texts({
+            "music": (_("Music"), ""),
+            "users": (_("Users and countries"), ngettext("%(num)s country", "%(num)s countries", num_countries) % {
+                "num": humanize(num_countries)} if num_countries else ""),
+            "facts": (_("Fun facts"), ""),
+            "tastes": (_("Musical tastes"), ""),
+            "activity": (_("Activity"), ""),
+            "own_tastes": (_("Your tastes"), "")
+        })
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):
@@ -1404,12 +1503,30 @@ class StatisticsPage:
                                 (len(count.usernames) if by_people else count.num_files) / maximum, value,
                                 self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
 
+            if not self._is_up:
+                rows, note = self._get_repeated(kind, rows, counts, note)
+
             self._show_rows(kind, rows, note)
 
         self._fill_new_artists()
         self._fill_loose_songs()
         self._fill_albums()
         self._fill_decades()
+
+    def _get_repeated(self, kind, rows, counts, note=""):
+        """Of your downloads, only what you took two files or more of: bars that are all of one file compare nothing.
+        The others are said in one line, before the note of what isn't known."""
+
+        single = {count.key for count in counts if count.num_files == 1} - {self.filters.get(kind)}
+        repeated = [row for row in rows if row.key not in single]
+
+        if single:
+            text = ngettext("and %(num)s more with 1 file", "and %(num)s more with 1 file",
+                            len(single)) if repeated else ngettext(
+                                "%(num)s with 1 file", "%(num)s with 1 file each", len(single))
+            note = "\n".join(line for line in (text % {"num": humanize(len(single))}, note) if line)
+
+        return repeated, note
 
     def _fill_new_artists(self):
         """The artists that weren't there before, the last one first."""
@@ -1433,7 +1550,7 @@ class StatisticsPage:
             title = _("Latest new artists")
             rows = [Row(artist, artist, 0, format_days_ago(
                 self.statistics.artist_first_days[artist], self.period.today.toordinal()),
-                second_line=genres.get(artist, "\u2013"), is_inert=True)
+                second_line=genres.get(artist, ""), is_inert=True)
                 for artist in self.statistics.get_last_new_artists(self.period)]
 
         self.board.cards["new_artists"].set_titles(title, _("New artists"))
@@ -1447,35 +1564,30 @@ class StatisticsPage:
         return next((transfer.artist for transfer in self._transfers if transfer.song == song), None)
 
     def _fill_loose_songs(self):
-        """What others take one by one, by how many people, or what you did, the last one first: nobody downloads the
-        same song twice."""
+        """What others take one by one, by how many people."""
+
+        if not self._is_up:
+            return
 
         selected = self.filters.get("song")
         loose = self.statistics.select_loose_songs(
             self._select("song" if selected is not None else None), self._transfers)
-        counts = [count for count in count_by(loose, "song")]
+        counts = sorted(count_by(loose, "song"), key=lambda count: (
+            -len(count.usernames), -count.num_files, count.key))
         artists = {transfer.song: transfer.artist for transfer in loose}
-        today = self.period.today.toordinal()
         rows = []
-
-        if self._is_up:
-            counts.sort(key=lambda count: (-len(count.usernames), -count.num_files, count.key))
-        else:
-            counts.sort(key=lambda count: (-max(count.days), count.key))
 
         for count in counts:
             artist = artists[count.key] or ""
             num_users = len(count.usernames)
             rows.append(Row(
                 count.key, get_song_title(count.key, artist), num_users / len(counts[0].usernames),
-                format_users(num_users) if self._is_up else format_days_ago(max(count.days), today),
+                format_users(num_users),
                 self._join_tooltip(f"{format_files(count.num_files)} · {human_size(count.num_bytes)}",
                                    is_selected=selected == count.key),
-                detail=artist if self._is_up else "", can_cut_detail=True,
-                second_line="" if self._is_up else artist or "\u2013"))
+                detail=artist, can_cut_detail=True))
 
-        self._show_rows("song", rows, nothing_text=_("Nobody has taken a song on its own: only whole albums.")
-                        if self._is_up else _("You haven't downloaded any song on its own: only whole albums."))
+        self._show_rows("song", rows, nothing_text=_("Nobody has taken a song on its own: only whole albums."))
 
     def _fill_decades(self):
         """By the year of the tags, the ones with more files first, as in the other lists."""
@@ -1498,29 +1610,59 @@ class StatisticsPage:
 
     def _fill_albums(self):
 
-        counts = self._sort_albums(self._count("album"))
-
-        if counts:
+        if self._is_up:
+            counts = self.statistics.sort_albums(self._count("album"))
             items = [self._get_album_item(count) for count in counts]
-
-            if any(kind != "album" for kind in self.filters):
-                # A filter can leave two or three albums in a row of nine: the others go after them, paler, as the
-                # other genres or countries in their lists
-                outside = [count for count in count_by(self._transfers, "album")
-                           if count.key not in self.counts["album"]]
-                self.counts["album"].update((count.key, count) for count in outside)
-                items += [self._get_album_item(count)._replace(is_outside=True)
-                          for count in self._sort_albums(outside)]
-
-            self.shelf.set_items(items, self.filters.get("album"))
+            nothing_text = _("No file says in its tags what album it's from.")
         else:
-            self.shelf.show_text(self._get_nothing_text(
-                _("No file says in its tags what album it's from.") if not self.counts["album"].keys() - {None}
-                else _("You haven't downloaded any whole album: only songs on their own.")))
+            items = self._get_latest_items(self._select())
+            nothing_text = _("No songs in this period.")
 
-    def _sort_albums(self, counts):
-        return (self.statistics.sort_albums(counts) if self._is_up
-                else self.statistics.sort_latest_albums(counts, self._transfers))
+        if not items:
+            self.shelf.show_text(self._get_nothing_text(nothing_text))
+            return
+
+        if any(kind != "album" for kind in self.filters):
+            # A filter can leave two or three albums in a row of nine: the others go after them, paler, as the other
+            # genres or countries in their lists
+            if self._is_up:
+                outside_counts = [count for count in count_by(self._transfers, "album")
+                                  if count.key not in self.counts["album"]]
+                self.counts["album"].update((count.key, count) for count in outside_counts)
+                outside = [self._get_album_item(count) for count in self.statistics.sort_albums(outside_counts)]
+            else:
+                shown = {item.key for item in items}
+                outside = [item for item in self._get_latest_items(self._transfers) if item.key not in shown]
+
+            items += [item._replace(is_outside=True) for item in outside]
+
+        self.shelf.set_items(items, self.filters.get("album"))
+
+    def _get_latest_items(self, transfers):
+        """The songs and the albums you downloaded, together: whoever takes songs from here and there has no albums."""
+
+        today = self.period.today.toordinal()
+        items = []
+
+        for kind, key, transfer, num_files in self.statistics.get_latest(transfers, self._transfers):
+            day = format_days_ago(transfer.day, today)
+
+            if kind == "song":
+                title = get_song_title(key, transfer.artist)
+                items.append(AlbumItem(
+                    key=(kind, key), album=LooseSong(title, transfer.artist or "", (os.path.dirname(key),), key),
+                    title=title, artist=transfer.artist or "", value=day,
+                    tooltip="\n".join((transfer.username, _("Open the song"))), initial=transfer.artist or title))
+                continue
+
+            album = self.statistics.albums[key]
+            items.append(AlbumItem(
+                key=(kind, key), album=album, title=album.title,
+                artist=_("Various artists") if album.is_compilation else album.artist,
+                value=f"{day} · {format_files(num_files)}",
+                tooltip="\n".join((transfer.username, _("Open the folder"))), initial=album.artist or album.title))
+
+        return items
 
     def _get_nothing_text(self, text=None):
         return text if text and not self.filters else _("Nothing with this filter.")
@@ -1569,10 +1711,11 @@ class StatisticsPage:
                     is_selected=self.filters.get("username") == count.key),
                 username=count.key, country=countries[count.key],
                 second_line="" if self._is_up else ", ".join(
-                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)) or "\u2013")
+                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)
+                ) or human_size(count.num_bytes))
             for count in counts
         ]
-        self._show_rows("username", rows)
+        self._show_rows("username", *((rows,) if self._is_up else self._get_repeated("username", rows, counts)))
 
     def _fill_countries(self):
 
@@ -1611,6 +1754,12 @@ class StatisticsPage:
     def _fill_formats(self):
 
         counts = self._count("format")
+
+        if not self._is_up:
+            # The cover that comes with an album isn't a format you like
+            songs = {transfer.format for transfer in self._transfers if transfer.is_song}
+            counts = [count for count in counts if count.key in songs]
+
         total = sum(count.num_files for count in counts)
         rows = [
             Row(count.key, format_format(count.key, self.statistics.with_bits), count.num_files / counts[0].num_files,
@@ -1740,7 +1889,7 @@ class StatisticsPage:
             moment.year * 12 + moment.month - 1)
 
     def _add_user_marks(self, button, line, username):
-        """The menu of the user, and the red mark if they are banned."""
+        """The menu of the user, and the ⊘ if they are banned."""
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
 

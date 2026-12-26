@@ -188,10 +188,10 @@ def get_topics():
                "words. With “Find another source” you see the other users who have the same album, with the same "
                "quality or better, and you switch with one click. It never changes on its own.")),
             (_("Your users and your chats"),
-             _("They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest "
-               "messages come first. Pick one to see the chat and, beside it, their profile and their folders: the "
-               "new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned "
-               "users.")),
+             _("They're in Social › Users. Conversations has the ones you've written with, the latest messages "
+               "first. Following has the ones you follow: who's online and who has new folders. Pick one to see the "
+               "chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, "
+               "or all of them. The banned ones are in ··· › Banned users.")),
             (_("Chat rooms"),
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
@@ -259,6 +259,9 @@ def get_topics():
               _("Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to "
                 "say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in "
                 "the pane on the right; to remove it, leave it empty.")),
+             (_("Your music as covers"),
+              _("“All your collection”, in your profile, shows what you share by years, genres or artists. It's a "
+                "place to look and listen: the files are managed in Shared folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days.")),

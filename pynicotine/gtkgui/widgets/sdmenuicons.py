@@ -46,6 +46,7 @@ MENU_ICONS = {
     # A group of a list
     "Expand": "sd-chevron-down-symbolic",
     "Collapse": "sd-chevron-up-symbolic",
+    "Collapse All": "sd-collapse-all-symbolic",  # as the button of Search and Transfers
 
     # A card of Statistics
     "Move before": "sd-arrow-left-symbolic",
@@ -63,6 +64,7 @@ MENU_ICONS = {
     "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # An explanation, like Help
     "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
     "Show it in its folder": "sd-fl-folder-arrow-right-symbolic",
+    "Show in Shared folders": "sd-fl-folder-arrow-right-symbolic",
 
     # Remove
     "Remove from list": "sd-remove-symbolic",

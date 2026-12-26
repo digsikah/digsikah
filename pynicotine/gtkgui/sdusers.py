@@ -66,8 +66,8 @@ def get_ban_text(username, database=None):
 
 
 def banned_badge(username, database=None):
-    """The red "⊘ Banned" badge beside their name, in the big header of their page and of the card beside a chat, so
-    a ban is visible at a glance. None if they aren't banned."""
+    """The grey "⊘ Banned by you" badge beside their name, in the big header of their page and of the card beside a
+    chat, so a ban is visible at a glance. None if they aren't banned."""
 
     text = get_ban_text(username, database)
 
@@ -82,40 +82,46 @@ def banned_badge(username, database=None):
     return badge
 
 
-def update_banned_mark(image, username, database=None):
-    """The small red ⊘ after a name in the lists of Social (conversations and opened profiles) and in the header of
-    Discover."""
+def get_ban_tooltip(username):
+    """"Banned by you · Can't download from you", or None if they aren't banned."""
 
-    text = get_ban_text(username, database)
+    text = get_ban_text(username)
+    return _("Banned by you") + " · " + text if text else None
+
+
+def update_banned_mark(image, username):
+    """The small grey ⊘ after a name that has no picture beside it, which is where the ⊘ goes otherwise."""
+
+    text = get_ban_tooltip(username)
     image.set_visible(text is not None)
-    image.set_tooltip_text(_("Banned by you") + " · " + text if text else None)
+    image.set_tooltip_text(text)
 
 
-def name_with_banned_mark(name_label):
-    """A box with name_label and the (hidden) red ⊘ right after it, which takes the label's place, if it has one, and
-    its stretch, so what comes after the name stays where it was whether the ⊘ shows or not. Returns the box and
-    the ⊘."""
+def update_banned_name(label, username, is_grey=True):
+    """The name of someone you banned steps back to grey, in every list. is_grey: False while their row has something to
+    read. Returns whether they are banned."""
+
+    text = get_ban_tooltip(username)
+    (add_css_class if text and is_grey else remove_css_class)(label, "sd-banned-name")
+    # Not only a colour: screen readers say it too
+    label.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text or ""])
+    return text is not None
+
+
+def banned_mark(name_label):
+    """A (hidden) ⊘ right after name_label, in a box that takes the label's place and its stretch, so what comes after
+    the name stays where it was whether the ⊘ shows or not."""
 
     image = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
     add_css_class(image, "sd-banned-mark")
     parent = name_label.get_parent()
     holder = Gtk.Box(spacing=6, hexpand=name_label.get_hexpand(), visible=True)
-
-    if parent is not None:
-        previous = name_label.get_prev_sibling()
-        parent.remove(name_label)
-        parent.insert_child_after(holder, previous)
-
+    previous = name_label.get_prev_sibling()
+    parent.remove(name_label)
+    parent.insert_child_after(holder, previous)
     name_label.set_hexpand(False)
     holder.append(name_label)
     holder.append(image)
-    return holder, image
-
-
-def banned_mark(name_label):
-    """The ⊘ of name_with_banned_mark, for a name that is already in its row."""
-
-    _holder, image = name_with_banned_mark(name_label)
     return image
 
 
@@ -350,11 +356,11 @@ class UsersView:
         """Following · N on your profile leads here."""
         self.show_users("following")
 
-    def show_users(self, chip="all"):
-        """Your users and their conversations, in Social's list."""
+    def show_users(self, view=None):
+        """Your users and their conversations, in Social's list. view: "chats" or "following"; None, the last one."""
 
         self.hide_own_profile()
-        self.window.sd_chrome.chat_sidebar.show_users(chip)
+        self.window.sd_chrome.chat_sidebar.show_users(view)
 
     def hide_own_profile(self):
 

@@ -12,7 +12,7 @@ from typing import NamedTuple
 
 from pynicotine.core import core
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
-from pynicotine.sdcollection import get_album_folder
+from pynicotine.sdcollection import group_albums
 from pynicotine.sdtastes import guess_folder_artists
 
 MAX_GENRES = 3
@@ -22,13 +22,24 @@ MAX_ARTISTS = 5
 FOLDER_ARTISTS = {}
 FOLDER_GENRES = {}
 
+# Song (real path): the album its tags say, or None. Only the ones that were read
+SONG_ALBUMS = {}
+
 _cache = {"files": None, "key": None, "collection": None}
+
+
+def set_song_albums(titles):
+    """What the tags of your songs say, just read. {real path: album or None}"""
+
+    SONG_ALBUMS.clear()
+    SONG_ALBUMS.update(titles)
+    _cache["files"] = None
 
 
 class PublicCollection(NamedTuple):
 
     num_files: int
-    num_albums: int
+    num_albums: int  # 0 while the tags of some song aren't read: a wrong number is never said
     num_bytes: int
     num_songs: int
     formats: tuple   # ((name, songs)), the most common first
@@ -66,7 +77,7 @@ def get_public_files(files, rules, normalize_path):
 def summarize_public_collection(sizes, share_roots=()):
     """sizes: {real path: bytes} of what is public."""
 
-    albums = set()
+    song_paths = []
     songs = Counter()    # folder: how many songs
     formats = Counter()
 
@@ -77,7 +88,12 @@ def summarize_public_collection(sizes, share_roots=()):
             folder_path = os.path.dirname(file_path)
             songs[folder_path] += 1
             formats[extension.upper()] += 1
-            albums.add(get_album_folder(folder_path))
+            song_paths.append(file_path)
+
+    albums = ()
+
+    if all(file_path in SONG_ALBUMS for file_path in song_paths):
+        albums, _loose = group_albums({file_path: SONG_ALBUMS[file_path] for file_path in song_paths})
 
     artists = Counter()
     genres = Counter()
@@ -123,6 +139,12 @@ def get_public_collection():
         return _cache["collection"]
 
     paths = get_public_files(files, rules, database.normalize_path)
+
+    if any(file_path not in SONG_ALBUMS for file_path in paths):
+        # Your profile hasn't been opened since the program started: what was read the other times
+        SONG_ALBUMS.update((file_path, tags.album) for file_path, (tags, _modified_at) in
+                           database.get_file_tags().items() if file_path in files)
+
     sizes = {file_path: files[file_path][1] or 0 for file_path in paths}
     roots = [folder_path for shares in core.shares.get_shared_folders() for _name, folder_path, *_unused in shares]
     collection = summarize_public_collection(sizes, roots) if sizes else None

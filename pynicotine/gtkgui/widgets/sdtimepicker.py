@@ -51,7 +51,7 @@ class TimePicker(Gtk.MenuButton):
         self.minute_values = sorted(set(range(0, 60, MINUTE_STEP)) | {self.minutes})
 
         content = Gtk.Box(spacing=8)
-        self.label = Gtk.Label(xalign=0, hexpand=True, width_chars=5)
+        self.label = Gtk.Label(xalign=0)
         content.append(self.label)
         arrow = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(arrow, "sd-field-arrow")
