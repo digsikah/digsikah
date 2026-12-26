@@ -17535,10 +17535,6 @@ msgid "Public note"
 msgstr "Ohar publikoa"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Add a public note…"
-msgstr "Gehitu ohar publikoa…"
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
@@ -19776,6 +19772,10 @@ msgstr "%(total)s(e)tik %(num)s(e)rako sarbidea"
 
 msgid "Edit the note"
 msgstr "Editatu oharra"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Users of Digsikah will see it."
+msgstr "Digsikah erabiltzen duten erabiltzaileek ikusiko dute."
 
 msgid "%(num)s song selected"
 msgid_plural "%(num)s songs selected"

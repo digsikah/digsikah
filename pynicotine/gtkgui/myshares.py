@@ -3131,6 +3131,7 @@ class MyShares:
                         if entry.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN), None)
         self._is_filling_details = True
         _clear(self.details_content)
+        self.details_content.set_spacing(24)
         self._is_filling_details = False
         self.details_entries.clear()
 
@@ -3463,15 +3464,18 @@ class MyShares:
         self.details_icon.set_from_icon_name("sd-document-symbolic" if file_paths else "sd-folder-symbolic")
         self.details_title.set_text(title)
         self.details_count.set_text("")
+        self.details_content.set_spacing(16)  # as much under the cover as beside it
         self._fill_details_identity(database, paths, folder_paths, file_paths)
 
         if database is None:
             return
 
-        self._fill_details_who(database, paths, folder_paths)
+        cards = self._details_section()
+        cards.set_spacing(12)
+        self._fill_details_who(database, paths, folder_paths, cards)
 
         if len(paths) == 1:
-            self._fill_details_note(paths[0])
+            self._fill_details_note(paths[0], cards)
 
     def _fill_details_identity(self, database, paths, folder_paths, file_paths):
         """The cover and, beside it, what there is and how many users downloaded it."""
@@ -3524,15 +3528,14 @@ class MyShares:
 
         return _("Everyone can see it and download it.")
 
-    def _fill_details_who(self, database, paths, folder_paths):
+    def _fill_details_who(self, database, paths, folder_paths, cards):
         """One card for the lock and who has access, as both answer who can download it. With it open to everyone
         there's nobody to add."""
 
         mode = self._selected_lock_mode(paths)
         inside = self._locked_rows_inside(database, paths[0]) if len(paths) == 1 and folder_paths else []
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, overflow=Gtk.Overflow.HIDDEN)
-        add_css_class(card, "sd-details-card")
-        self._details_section().append(card)
+        card = self._details_card()
+        cards.append(card)
 
         def add_part(widget):
             if card.get_first_child() is not None:
@@ -3550,19 +3553,11 @@ class MyShares:
 
         dropdown = create_dropdown(options, is_mixed=mode is None, tooltip_text=self.locks_help_text)
         dropdown.set_selected(modes.index(mode))
-        dropdown.set_valign(Gtk.Align.CENTER)
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
         sdkeyboard.set_name(dropdown, _("Who can download it"))
         self.details_lock = dropdown
 
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16, margin_end=12,
-                         margin_top=12, margin_bottom=16)
-        title_row = Gtk.Box(spacing=12)
-        title = _label(_("Who can download it"), css_classes=("sd-body-strong",))
-        title.set_hexpand(True)
-        title_row.append(title)
-        title_row.append(dropdown)
-        header.append(title_row)
+        header = self._details_card_header(_("Who can download it"), dropdown)
         header.append(readable_text(_label(
             self._get_who_text(mode, bool(inside)), css_classes=("sd-t2", "sd-small"), wrap=True)))
         add_part(header)
@@ -3666,39 +3661,60 @@ class MyShares:
         button.connect("clicked", lambda *_args: self._open_in_pane("request", request["id"]))
         return button
 
-    def _fill_details_note(self, path):
-        """The last and the quietest: a line to add it, or the note itself."""
+    @staticmethod
+    def _details_card():
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, overflow=Gtk.Overflow.HIDDEN)
+        add_css_class(card, "sd-details-card")
+        return card
+
+    @staticmethod
+    def _details_card_header(title, control=None):
+        """The top of a card: its title with a control at the right, and what goes under them."""
+
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16, margin_end=16,
+                         margin_top=16, margin_bottom=16)
+        title_row = Gtk.Box(spacing=12, height_request=32)  # as tall without a control
+        label = _label(title, css_classes=("sd-body-strong",), wrap=True)  # German beside a long option
+        label.set_hexpand(True)
+        title_row.append(label)
+
+        if control is not None:
+            control.set_valign(Gtk.Align.CENTER)
+            title_row.append(control)
+
+        header.append(title_row)
+        return header
+
+    def _fill_details_note(self, path, cards):
+        """The note has a card of its own, as it has nothing to do with who can download it."""
 
         note = get_database().get_public_note(path)
+        hint = readable_text(_label(
+            _("Users of Digsikah will see it."), css_classes=("sd-t2", "sd-small"), wrap=True))
+        card = self._details_card()
+        cards.append(card)
 
         if "note" in self.details_writing:
-            entry = Gtk.Entry(max_length=80, placeholder_text=_("Add a public note…"),
-                              tooltip_text=_("Only people who use Digsikah can see it"))
+            entry = Gtk.Entry(max_length=80)
+            sdkeyboard.set_name(entry, _("Public note"))
             self._add_details_entry("note", entry)
             entry.connect("activate", self.on_details_note_saved, path)
             focus = Gtk.EventControllerFocus()
             focus.connect("leave", lambda *_args: self.on_details_note_saved(entry, path))
             entry.add_controller(focus)
-            self._details_section().append(entry)
+            header = self._details_card_header(_("Public note"))
+            header.append(entry)
+            header.append(hint)
+            card.append(header)
             return
 
-        button = Gtk.Button(css_classes=["sd-details-note"], halign=Gtk.Align.START,
-                            tooltip_text=_("Only people who use Digsikah can see it"))
-        box = Gtk.Box(spacing=12)
-        icon = Gtk.Image(icon_name="sd-edit-symbolic", css_classes=["sd-t2"])
-        box.append(icon)
-
-        if note:
-            icon.set_valign(Gtk.Align.START)
-            icon.set_margin_top(2)
-            box.append(readable_text(_label(note, wrap=True)))
-            sdkeyboard.set_name(button, f"{_('Edit the note')}: {note}")
-        else:
-            box.append(_label(_("Add a public note"), css_classes=("sd-t2",)))
-
-        button.set_child(box)
+        button = Gtk.Button(label=_("Edit") if note else _("Add"))
+        sdkeyboard.set_name(button, _("Edit the note") if note else _("Add a public note"))
         button.connect("clicked", lambda *_args: self._write_in_details("note"))
-        self._details_section().append(button)
+        header = self._details_card_header(_("Public note"), button)
+        header.append(readable_text(_label(note, wrap=True)) if note else hint)
+        card.append(header)
 
     def on_details_lock_changed(self, dropdown, _param, modes):
 
