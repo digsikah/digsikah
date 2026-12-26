@@ -28,8 +28,8 @@ def get_news():
                "one list. The field at the top looks in everything you share, songs too.")),
             (_("Social: the same, at the top"),
              _("Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the "
-               "ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The "
-               "button in the corner of that card gives it the whole width. The search field is on top of the list it "
+               "ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. "
+               "The button in the corner of that card gives it the whole width. The search field is on top of the list it "
                "looks in.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone

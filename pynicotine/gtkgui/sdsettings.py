@@ -44,7 +44,6 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
-from pynicotine.gtkgui.widgets.sdtimepicker import format_time
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -1319,7 +1318,6 @@ class SouldiggerSettings:
         self._append_page_intro(box, section_id)
         card = None
         last_card = None
-        last_line = None
         advanced_box = None
 
         for row in rows:
@@ -1705,7 +1703,6 @@ class SouldiggerSettings:
 
             if box is not None:
                 box.set_sensitive(bool(row.sensitive()))
-
 
         for update_link in self.advanced_link_updaters:
             update_link()

@@ -12,8 +12,8 @@ except (ImportError, ValueError):
     ColumnTreeView = None  # GTK isn't installed
 
 # (column, width, minimum width), the nearest to the line first
-LEFT = [("size", 100, 85), ("file", 600, 80)]
-RIGHT = [("quality", 150, 80), ("status", 170, 65)]
+LEFT = (("size", 100, 85), ("file", 600, 80))
+RIGHT = (("quality", 150, 80), ("status", 170, 65))
 
 
 @unittest.skipIf(ColumnTreeView is None, "GTK is missing")
@@ -42,7 +42,7 @@ class ColumnWidthsTest(unittest.TestCase):
     def test_the_line_stops_when_nothing_is_left(self):
 
         self.assertEqual(self.resize(5000), {"size": 275, "file": 600, "quality": 80, "status": 65})
-        self.assertEqual(self.resize(50, right=[]), {"size": 100, "file": 600})
+        self.assertEqual(self.resize(50, right=()), {"size": 100, "file": 600})
 
     def test_a_narrow_window_keeps_every_column_inside(self):
 

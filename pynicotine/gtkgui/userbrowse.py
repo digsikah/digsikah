@@ -1342,8 +1342,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         paned.set_shrink_end_child(False)
         # While their list comes, or if it doesn't, the common state screen instead of an empty paned
         self.sd_state = StateView("sd-folder-symbolic")
-        state_card = self.sd_state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12,
-                             margin_bottom=12)
+        state_card = self.sd_state_card = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         add_css_class(state_card, "sd-card")
         # On a short screen (1366×768 at 125 %) it scrolls: with its grey rows it made the window taller than the
         # screen, also once the list was there, and the field to write to them ended up off it

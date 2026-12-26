@@ -321,7 +321,8 @@ def human_size_limit(megabytes: int) -> str:
 
 @lru_cache(maxsize=32768)
 def natural_sort_key(name: str) -> tuple:
-    """Sorts 2. before 10., and É with E, as Windows Explorer does. Kept, as sorting a list asks the same names many times."""
+    """Sorts 2. before 10., and É with E, as Windows Explorer does. Kept, as sorting a list asks the same names many
+    times."""
     # Not isdigit(): "²" is one too, and int() doesn't take it, nor a number of thousands of digits
     return tuple((0, int(part), "") if part.isdecimal() and len(part) <= 255 else (1, 0, strip_accents(part).casefold())
                  for part in re.split(r"(\d+)", name))
