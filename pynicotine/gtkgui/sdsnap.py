@@ -16,7 +16,6 @@ Anything that fails leaves the window as it was: the button keeps working as a n
 
 import sys
 
-
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -45,6 +44,7 @@ class SnapLayouts:
         self.button = None
         self.is_hovered = False
         self.is_pressed = False
+        self.is_button_down = False
         self.has_failed = False
         self.user32 = None
 
@@ -183,7 +183,7 @@ class SnapLayouts:
                 position = self._get_position(lparam)
 
                 if position is not None and self._is_over_button(position):
-                    idle_add(self._set_state, True, self.is_pressed)
+                    idle_add(self._set_state, True, self.is_button_down)
                     return HTMAXBUTTON
 
                 result = self.user32.CallWindowProcW(self.old_proc, hwnd, msg, wparam, lparam)
@@ -192,18 +192,23 @@ class SnapLayouts:
             if msg in (WM_NCMOUSEMOVE, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCLBUTTONDBLCLK) \
                     and wparam == HTMAXBUTTON:
                 if msg == WM_NCLBUTTONDOWN:
+                    # Noted right away: a quick click ends before the button has been drawn as pressed
+                    self.is_button_down = True
                     idle_add(self._set_state, True, True)
 
                 elif msg == WM_NCLBUTTONUP:
-                    if self.is_pressed:
+                    if self.is_button_down:
                         idle_add(self._toggle_maximized)
 
+                    self.is_button_down = False
                     idle_add(self._set_state, True, False)
 
                 # Handled here: Windows would draw its old-style button otherwise
                 return 0
 
             if msg in (WM_NCMOUSELEAVE, WM_MOUSEMOVE) or (msg == WM_NCMOUSEMOVE and wparam != HTMAXBUTTON):
+                self.is_button_down = False
+
                 if self.is_hovered:
                     idle_add(self._set_state, False, False)
 

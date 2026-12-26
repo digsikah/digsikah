@@ -7,6 +7,7 @@ import os
 from types import SimpleNamespace
 from unittest import skipIf
 from unittest import TestCase
+from unittest.mock import patch
 
 HTTRANSPARENT = -1
 HTCLIENT = 1
@@ -78,3 +79,30 @@ class SnapLayoutsTest(TestCase):
         self.assertEqual(self.ask(500, 500), HTCLIENT)
         self.assertEqual(self.ask(500, 1395, windows_answer=HTCLOSE), HTCLOSE)
         self.assertFalse(self.snap.has_failed)
+
+    def get_toggles(self, *message_names):
+        """How many times the window is maximized, when nothing is drawn until the end."""
+
+        from pynicotine.gtkgui import sdsnap  # pylint: disable=import-outside-toplevel
+
+        waiting = []
+        toggles = []
+
+        with (patch.object(sdsnap, "idle_add", lambda callback, *args: waiting.append((callback, args))),
+              patch.object(sdsnap, "add_css_class"), patch.object(sdsnap, "remove_css_class"),
+              patch.object(self.snap, "_toggle_maximized", lambda: toggles.append(True))):
+            for name in message_names:
+                # pylint: disable-next=protected-access
+                self.snap._window_proc(1, getattr(sdsnap, name), HTMAXBUTTON, 0)
+
+            for callback, args in waiting:
+                callback(*args)
+
+        return len(toggles)
+
+    def test_quick_click_while_something_is_drawn(self):
+        self.assertEqual(self.get_toggles("WM_NCLBUTTONDOWN", "WM_NCLBUTTONUP"), 1)
+
+    def test_no_click(self):
+        self.assertEqual(self.get_toggles("WM_NCLBUTTONUP"), 0)
+        self.assertEqual(self.get_toggles("WM_NCLBUTTONDOWN", "WM_NCMOUSELEAVE", "WM_NCLBUTTONUP"), 0)
