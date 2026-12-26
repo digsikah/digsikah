@@ -460,9 +460,17 @@ def _wish_words(query):
         if word.startswith("-") and len(word) > 1:
             exclude.append(word[1:])
         elif word not in {"-"}:
-            include.append(word.strip("*"))
+            include.append(word)
 
-    return [word for word in include if word], exclude
+    return ([word for word in include if word.strip("*")], [word for word in exclude if word.strip("*")])
+
+
+def _whole_word(word):
+    """What finds a word of a wish: "gala" isn't in "galaxy", as in a Soulseek search. "*gala" is the end of a word."""
+
+    start = "" if word.startswith("*") else r"(?<![^\W_])"
+    end = "" if word.endswith("*") else r"(?![^\W_])"
+    return re.compile(start + re.escape(word.strip("*")) + end)
 
 
 def find_wish_matches(wishes, folders):
@@ -480,11 +488,15 @@ def find_wish_matches(wishes, folders):
             continue
 
         found = []
+        plain = [word.strip("*") for word in include]  # quick, to look closely only at the few folders that have them
+        include = [_whole_word(word) for word in include]
+        exclude = [_whole_word(word) for word in exclude]
 
         for folder_path, folder_lower, files_lower in lowered:
             haystack = folder_lower + " " + files_lower
 
-            if all(word in haystack for word in include) and not any(word in haystack for word in exclude):
+            if (all(word in haystack for word in plain) and all(word.search(haystack) for word in include)
+                    and not any(word.search(haystack) for word in exclude)):
                 found.append(folder_path)
 
         if found:
