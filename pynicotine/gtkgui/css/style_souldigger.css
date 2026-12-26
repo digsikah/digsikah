@@ -3281,7 +3281,11 @@ menubutton.sd-dash-cell > button:checked, .sd-main menubutton.sd-dash-cell.popup
 .sd-main menubutton.sd-dash-cell.popup > button:checked { background-color: var(--sd-press); }
 menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* The lines go between the numbers: the card already has its border */
-grid > .sd-dash-cell-after:not(.sd-card) { border-left: 1px solid var(--sd-l1); }
+/* Between two parts of a card the line doesn't touch its edges: the same 16 px of air as the content */
+grid > .sd-dash-cell-after:not(.sd-card), .sd-stats-beside {
+  border-left: 1px solid;
+  border-image: linear-gradient(to bottom, transparent 16px, var(--sd-l1) 16px, var(--sd-l1) calc(100% - 16px), transparent calc(100% - 16px)) 1;
+}
 grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
 /* A card of one line, as those of Settings */
 box.sd-dash-line { min-height: 68px; padding: 0 16px; }
@@ -3749,8 +3753,6 @@ gridview.sd-stats-list > child { padding: 0; margin: 0; border-radius: 4px; back
 gridview.sd-stats-list > child:hover { background-color: var(--sd-hover); }
 gridview.sd-stats-list > child:active { background-color: var(--sd-press); }
 gridview.sd-stats-list > child:not(.activatable):hover { background: none; }
-/* The countries beside their map */
-.sd-stats-beside { border-left: 1px solid var(--sd-l1); }
 box.sd-stats-row { min-height: 40px; padding: 0 8px; border-radius: 4px; }
 box.sd-stats-row.sd-stats-row-tall { min-height: 48px; }
 box.sd-stats-row > box > box > label:first-child { color: var(--sd-t00); }
