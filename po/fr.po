@@ -19201,8 +19201,8 @@ msgstr "Module complémentaire installé : %s"
 
 #: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "There's no published version of Digsikah %s with this add-on yet. You can install it from a file"
-msgstr "Il n'existe pas encore de version publiée de Digsikah %s avec ce module complémentaire. Vous pouvez l'installer à partir d'un fichier"
+msgid "It isn't published yet. You can install it when Digsikah %s comes out"
+msgstr "Il n'est pas encore publié. Vous pourrez l'installer à la sortie de Digsikah %s"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't download it. Check your connection and try again later."

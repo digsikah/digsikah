@@ -1831,6 +1831,7 @@ class SouldiggerSettings:
             box = Gtk.Box(spacing=12)
             row.spinner = Gtk.Spinner(visible=False)
             row.widget = Gtk.Button()
+            add_css_class(row.widget, "sd-settings-control")  # its narrowest width, as the buttons of the other cards
             row.widget.connect("clicked", self.on_addon_button, row)
             box.append(row.spinner)
             box.append(row.widget)
@@ -2237,10 +2238,9 @@ class SouldiggerSettings:
         }
         description = descriptions.get(addon_id, "")
         state = core.addons.get_state(addon_id) if core.addons is not None else sdaddons.STATE_NOT_INSTALLED
-        error = core.addons.get_last_error(addon_id) if core.addons is not None else None
 
         if state == sdaddons.STATE_WORKING:
-            return description, _("Downloading and installing…"), None
+            return None, _("Downloading and installing…"), None  # alone, to stay on one line
 
         if state == sdaddons.STATE_SYSTEM:
             return description, _("Already installed in Python on this computer"), None
@@ -2249,17 +2249,27 @@ class SouldiggerSettings:
             return description, _("Installed"), _("Uninstall")
 
         if state == sdaddons.STATE_OUTDATED:
-            return description, error or _("Made for another version of Digsikah"), _("Update")
+            return description, _("Made for another version of Digsikah"), _("Update")
 
-        return description, error, _("Install")
+        return description, None, _("Install")
 
     def _update_addon_row(self, row):
 
         from pynicotine import sdaddons
 
         description, state_text, button_label = self._get_addon_texts(row.key)
-        row.subtitle_label.set_label(" · ".join(text for text in (description, state_text) if text))
         is_working = core.addons is not None and core.addons.get_state(row.key) == sdaddons.STATE_WORKING
+        error = core.addons.get_last_error(row.key) if core.addons is not None and not is_working else None
+
+        # Why it couldn't be installed takes the place of the description, in red: at the end of it nobody saw it
+        row.subtitle_label.set_label(error or " · ".join(text for text in (description, state_text) if text))
+
+        if error:
+            row.subtitle_label.remove_css_class("sd-t2")
+            add_css_class(row.subtitle_label, "sd-red")
+        else:
+            row.subtitle_label.remove_css_class("sd-red")
+            add_css_class(row.subtitle_label, "sd-t2")
 
         row.spinner.set_visible(is_working)
         row.spinner.set_spinning(is_working)

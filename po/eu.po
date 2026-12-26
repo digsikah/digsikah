@@ -16683,8 +16683,8 @@ msgstr "Gehigarria instalatuta: %s"
 
 #: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "There's no published version of Digsikah %s with this add-on yet. You can install it from a file"
-msgstr "Oraindik ez dago gehigarri hau duen Digsikah %s bertsio argitaraturik. Fitxategi batetik instala dezakezu"
+msgid "It isn't published yet. You can install it when Digsikah %s comes out"
+msgstr "Oraindik ez dago argitaratuta. Digsikah %s ateratzen denean instalatu ahal izango duzu"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't download it. Check your connection and try again later."

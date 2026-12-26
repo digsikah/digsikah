@@ -19648,8 +19648,8 @@ msgstr "Erweiterung installiert: %s"
 
 #: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "There's no published version of Digsikah %s with this add-on yet. You can install it from a file"
-msgstr "Es gibt noch keine veröffentlichte Version von Digsikah %s mit dieser Erweiterung. Du kannst sie aus einer Datei installieren"
+msgid "It isn't published yet. You can install it when Digsikah %s comes out"
+msgstr "Sie ist noch nicht veröffentlicht. Du kannst sie installieren, sobald Digsikah %s erscheint"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't download it. Check your connection and try again later."
