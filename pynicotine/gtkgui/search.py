@@ -1328,6 +1328,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     # Results a few at a time #
 
     RESPONSES_TIME = 0.006  # seconds in a row: with 60 frames per second there are 16.7 ms for everything
+    RESPONSES_PAUSE = 10    # ms, for the window to draw
     COUNT_DELAY = 200       # ms
 
     def _sd_on_response(self, msg):
@@ -1337,8 +1338,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_responses.append(msg)
 
         if self.sd_responses_source_id is None:
-            # After drawing, which comes first
-            self.sd_responses_source_id = GLib.idle_add(self._sd_add_responses)
+            # Not when idle: on Windows, while "Searching…" pulses there is always a frame to draw first, and the
+            # results would wait until you went to another section
+            self.sd_responses_source_id = GLib.timeout_add(self.RESPONSES_PAUSE, self._sd_add_responses)
 
     def _sd_add_responses(self):
 
@@ -1371,7 +1373,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         finally:
             self.sd_is_adding_responses = False
             has_more = bool(self.sd_responses) or self.sd_responding_page is not None
-            self.sd_responses_source_id = GLib.idle_add(self._sd_add_responses) if has_more else None
+            self.sd_responses_source_id = (
+                GLib.timeout_add(self.RESPONSES_PAUSE, self._sd_add_responses) if has_more else None)
 
         return GLib.SOURCE_REMOVE
 

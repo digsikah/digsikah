@@ -8,6 +8,7 @@ python3 sd_search_tabs_probe.py out.json [args]."""
 import json
 import os
 import sys
+import time
 import traceback
 import types
 
@@ -336,6 +337,24 @@ def main():
             yield
 
         results["in steps"]["closed"] = [len(searches.sd_responses), searches.sd_responding_page is None]
+
+        # As on Windows while "Searching…" pulses: there is always something to draw, and nothing is ever idle
+        def draw():
+            time.sleep(0.002)
+            return GLib.SOURCE_CONTINUE
+
+        source_id = GLib.idle_add(draw, priority=GLib.PRIORITY_HIGH_IDLE + 20)
+        core.search.do_search("always drawing", "global")
+        page = get_page()
+
+        for msg in get_messages(page):
+            events.emit("file-search-response", msg)
+
+        for _number in range(20):
+            yield
+
+        results["in steps"]["always drawing"] = page.num_results_found
+        GLib.source_remove(source_id)
 
     def init(window, *args, **kwargs):
 

@@ -135,6 +135,11 @@ class SearchTabsTest(TestCase):
         self.assertTrue(in_steps["unique ids"])
         self.assertEqual(in_steps["closed"], [0, True])
 
+    def test_results_arrive_while_it_draws(self):
+        """"Searching…" pulses without a pause: the results can't wait for a free moment."""
+
+        self.assertEqual(self.results["in steps"]["always drawing"], 480)
+
     def test_add_button_never_leaves_its_tab(self):
         """4 px after the last tab in every frame, also while the tab opens and its number grows."""
 
