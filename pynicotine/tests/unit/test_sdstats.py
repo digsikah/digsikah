@@ -189,17 +189,36 @@ class SongsTest(TestCase):
         only_anna = [transfer for transfer in transfers if transfer.username == "anna"][:1]
         self.assertEqual(statistics.select_loose_songs(only_anna, transfers), [])
 
-    def test_latest_albums(self):
-        """The last one first, and an album you only took some songs of is among the loose songs."""
+    def test_latest_downloads(self):
+        """The last one first: an album is one, and of an album you only took a song of, it's the song."""
 
         old, new, loose = ([f"/m/{name}/{number}.mp3" for number in range(1, 7)] for name in ("old", "new", "loose"))
         tags = {path: FileTags(None, "X", path.split("/")[2]) for path in old + new + loose}
         statistics = Statistics(
-            [row(loose[0])] + [row(path) for path in new] + [row(path, day=date(2026, 12, 1)) for path in old], tags,
-            lambda _username: None)
-        counts = count_by(statistics.transfers, "album")
-        latest = statistics.sort_latest_albums(counts, statistics.transfers)
-        self.assertEqual([statistics.albums[count.key].title for count in latest], ["new", "old"])
+            [row(loose[0]), row("/m/x/cover.jpg")] + [row(path) for path in new] + [row(loose[0])]
+            + [row(path, day=date(2026, 12, 1)) for path in old], tags, lambda _username: None, is_down=True)
+        latest = statistics.get_latest(statistics.transfers, statistics.transfers)
+        self.assertEqual([(kind, key if kind == "song" else statistics.albums[key].title, num_files)
+                          for kind, key, _transfer, num_files in latest],
+                         [("song", loose[0], 1), ("album", "new", 6), ("album", "old", 6)])
+
+        # With a filter that leaves one song of the album, it's still the album
+        only_one = [transfer for transfer in statistics.transfers if transfer.song == new[0]]
+        self.assertEqual([(kind, num_files) for kind, _key, _transfer, num_files in statistics.get_latest(
+            only_one, statistics.transfers)], [("album", 1)])
+
+    def test_downloads_with_mostly_unknown_bits(self):
+        """One FLAC and not two: Soulseek often doesn't say the bits."""
+
+        for num_unknown, expected in ((3, {("FLAC", None)}), (1, {("FLAC", None), ("FLAC", 16)})):
+            rows = [row("/m/a.flac", quality="16")] + [row(f"/m/{number}.flac") for number in range(num_unknown)]
+
+            with patch.object(sdstats, "unpack_quality",
+                              lambda quality: type("Quality", (), {"bit_depth": 16})() if quality else None):
+                statistics = Statistics(rows, {}, lambda _username: None, is_down=True)
+
+            with self.subTest(num_unknown=num_unknown):
+                self.assertEqual({transfer.format for transfer in statistics.transfers}, expected)
 
     def test_downloaded_album_whose_files_are_gone(self):
         """Its folder says how it's called, if it was taken whole and nothing is known of any of its songs."""
@@ -210,10 +229,11 @@ class SongsTest(TestCase):
         rows = folder("music/Maldonados/2013 - Entremaliadures", 6) + folder("music/New folder", 6) + folder(
             "music/Some songs", 3) + folder("music/Hits", 6)
         tags = {"music/Hits/00.mp3": FileTags(None, "X")}
-        statistics = Statistics(rows, tags, lambda _username: None, names_folders=True)
-        latest = statistics.sort_latest_albums(count_by(statistics.transfers, "album"), statistics.transfers)
-        self.assertEqual([(statistics.albums[count.key].artist, statistics.albums[count.key].title, count.num_files)
-                          for count in latest], [("Maldonados", "Entremaliadures", 6)])
+        statistics = Statistics(rows, tags, lambda _username: None, is_down=True)
+        latest = [(statistics.albums[key].artist, statistics.albums[key].title, num_files)
+                  for kind, key, _transfer, num_files in statistics.get_latest(
+                      statistics.transfers, statistics.transfers) if kind == "album"]
+        self.assertEqual(latest, [("Maldonados", "Entremaliadures", 6)])
 
         # What others take from you is called as its tags say, or not at all
         self.assertEqual(Statistics(rows, tags, lambda _username: None).albums, {})

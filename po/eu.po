@@ -19219,9 +19219,6 @@ msgstr "Gehien deskargatzen dizkizuten abestiak"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Inork ez du abesti solterik deskargatu: album osoak bakarrik."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Ez duzu abesti solterik deskargatu: album osoak bakarrik."
-
 msgid "New artists"
 msgstr "Artista berriak"
 
@@ -19330,8 +19327,34 @@ msgid "Only you"
 msgstr "Zuk bakarrik"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "No whole album is known: some files don't say what album they're from."
-msgstr "Ez da album osorik ageri: fitxategi batzuek ez dute esaten zein albumetakoak diren."
+msgid "Latest downloads"
+msgstr "Azken deskargak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Ireki abestia"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Ez dago abestirik aldi honetan."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Beste batzuk deskargatutakoan, hemen agertuko dira zure artistak, zure generoak eta beste bitxikeria batzuk."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "eta beste %(num)s, fitxategi 1ekin"
+msgstr[1] "eta beste %(num)s, fitxategi 1ekin"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s, fitxategi 1ekin"
+msgstr[1] "%(num)s, fitxategi bana"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
@@ -19343,32 +19366,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "«%s» ezkutatuta dago. Hemen berreskura dezakezu: «···» › Pertsonalizatu."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "Ez duzu album osorik deskargatu: abesti solteak bakarrik."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Azken albumak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Azken abesti solteak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Azken abestiak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Aurkikuntzak"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Zure gustuak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "Nondik ateratzen duzun"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"

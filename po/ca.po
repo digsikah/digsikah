@@ -20855,9 +20855,6 @@ msgstr "Cançons que més et baixen"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Ningú no ha baixat cap cançó solta: només àlbums sencers."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "No has baixat cap cançó solta: només àlbums sencers."
-
 msgid "New artists"
 msgstr "Artistes nous"
 
@@ -20966,8 +20963,34 @@ msgid "Only you"
 msgstr "Només tu"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "No whole album is known: some files don't say what album they're from."
-msgstr "No consta cap àlbum sencer: hi ha fitxers que no diuen de quin àlbum són."
+msgid "Latest downloads"
+msgstr "Últimes baixades"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Obre la cançó"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Cap cançó en aquest període."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Quan n'hagis baixat uns quants més, aquí hi sortiran els teus artistes, els teus gèneres i altres curiositats."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "i %(num)s més amb 1 fitxer"
+msgstr[1] "i %(num)s més amb 1 fitxer"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s amb 1 fitxer"
+msgstr[1] "%(num)s amb 1 fitxer cadascun"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
@@ -20979,32 +21002,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "«%s» ja no es veu. Ho pots recuperar a «···» › Personalitza."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "No has baixat cap àlbum sencer: només cançons soltes."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Últims àlbums"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Últimes cançons soltes"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Últimes cançons"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Descobriments"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Els teus gustos"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "D'on ho treus"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"

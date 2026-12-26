@@ -79,7 +79,9 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["chips"], [[1, True], [3, True], False, [{}, False]])
 
     def test_each_direction_has_its_board(self):
-        self.assertEqual(self.results["boards"], [["found", []], ["music", []], ["found", ["formats"]]])
+        self.assertEqual(self.results["boards"], [
+            ["latest", ["decades", "map", "new_artists"]], ["music", []],
+            ["latest", ["decades", "formats", "map", "new_artists"]]])
 
     def test_selector_slides_as_the_page_changes(self):
         self.assertEqual(self.results["selector"], [["down", True], ["down", False]])

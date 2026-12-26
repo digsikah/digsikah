@@ -21743,9 +21743,6 @@ msgstr "Morceaux les plus téléchargés chez vous"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Personne n'a téléchargé de morceau isolé : seulement des albums entiers."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Vous n'avez téléchargé aucun morceau isolé : seulement des albums entiers."
-
 msgid "New artists"
 msgstr "Nouveaux artistes"
 
@@ -21854,8 +21851,34 @@ msgid "Only you"
 msgstr "Vous seul(e)"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "No whole album is known: some files don't say what album they're from."
-msgstr "Aucun album entier n'est connu : certains fichiers ne disent pas de quel album ils viennent."
+msgid "Latest downloads"
+msgstr "Derniers téléchargements"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Ouvrir le morceau"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Aucun morceau sur cette période."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Quand vous en aurez téléchargé quelques-uns de plus, vos artistes, vos genres et d'autres curiosités s'afficheront ici."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "et %(num)s de plus avec 1 fichier"
+msgstr[1] "et %(num)s de plus avec 1 fichier"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s avec 1 fichier"
+msgstr[1] "%(num)s avec 1 fichier chacun"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
@@ -21867,32 +21890,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "« %s » est masqué. Vous pouvez le remettre dans « ··· » › Personnaliser."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "Vous n'avez téléchargé aucun album entier : seulement des morceaux isolés."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Derniers albums"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Derniers morceaux isolés"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Derniers morceaux"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Découvertes"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Vos goûts"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "D'où ça vient"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"
