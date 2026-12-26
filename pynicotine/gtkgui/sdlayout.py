@@ -646,7 +646,7 @@ def add_header_line(box, after_widget, min_space=0):
 def tooltip_above(widget):
     """The tooltip of a button in a bar over a list shows above it, so it doesn't cover the column titles. GTK always
     puts its own tooltip below, so this is a small popover without an arrow that takes the widget's tooltip text (and
-    follows it when it changes), after the usual half second."""
+    follows it when it changes), after the usual half second. A key hides it, Ctrl too, as GTK's own and Windows'."""
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
@@ -657,7 +657,7 @@ def tooltip_above(widget):
                           can_focus=False)
     popover.add_css_class("sd-tooltip-above")
     popover.set_parent(widget)
-    state = {"timer": None, "text": None}
+    state = {"timer": None, "text": None, "root": None}
 
     def take_text(*_args):
         text = widget.get_tooltip_text()
@@ -672,11 +672,29 @@ def tooltip_above(widget):
             GLib.source_remove(state["timer"])
             state["timer"] = None
 
+    def on_key_pressed(*_args):
+        on_leave()
+        return False  # The key still does what it does
+
+    def watch_keys():
+        state["root"] = widget.get_root()
+        state["keys"] = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        state["keys"].connect("key-pressed", on_key_pressed)
+        state["root"].add_controller(state["keys"])
+
+    def stop_watching_keys(*_args):
+        if state["root"] is not None:
+            state["root"].remove_controller(state["keys"])
+            state["root"] = None
+
     def show():
         state["timer"] = None
 
         if state["text"] and widget.get_mapped() and widget.is_sensitive():
             popover.popup()
+
+            if state["root"] is None:
+                watch_keys()
 
         return False
 
@@ -687,6 +705,7 @@ def tooltip_above(widget):
     def on_leave(*_args):
         stop_timer()
         popover.popdown()
+        stop_watching_keys()
 
     motion = Gtk.EventControllerMotion()
     motion.connect("enter", on_enter)

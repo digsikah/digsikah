@@ -26,6 +26,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
@@ -1135,9 +1136,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # The field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
         search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
-        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(self.search_entry.get_placeholder_text() or "",
-                                                                  "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        sdkeyboard.set_name(self.search_entry, self.search_entry.get_placeholder_text() or "")
 
         if self.sd_layout:
             # Type to jump to a folder or a file, as in File Explorer
@@ -1733,8 +1733,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if getattr(self, "sd_compact_breadcrumb", False) and num_parts > first_part:
             # Beside the chat there's room only for the folder you're in (back and up go out of it); a long name ends in
             # an ellipsis, as in File Explorer, instead of being cut at its start
-            label = Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0)
-            button = Gtk.Button(child=label, valign=Gtk.Align.CENTER, tooltip_text=folder_path_split[-1])
+            label = sdlayout.full_text_when_cut(
+                Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0))
+            button = Gtk.Button(child=label, valign=Gtk.Align.CENTER)
             add_css_class(button, "flat")
             add_css_class(button, "sd-crumb")
             add_css_class(button, "sd-crumb-current")

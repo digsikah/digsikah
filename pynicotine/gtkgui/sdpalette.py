@@ -65,7 +65,7 @@ class CommandPalette:
         commands = []
 
         for index, (group_id, label, icon_name, _page_ids, _sub_labels) in enumerate(chrome.get_ordered_groups()):
-            # Ctrl+1…6, in the order of the tabs, as their tooltips and Help say
+            # Ctrl+1…6, in the order of the tabs, as Help says
             commands.append((_("Go to %s") % label, icon_name, f"Ctrl+{index + 1}" if index < 9 else None, "",
                              lambda group_id=group_id: self._go_to_group(group_id)))
 

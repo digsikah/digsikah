@@ -2245,7 +2245,7 @@ class ChatRoom:
             }
         else:
             label = _("R_oom Wall")
-            tooltip_text = _("Room Wall")
+            tooltip_text = None  # The button already says it
 
         self.room_wall_label.set_label(label)
         self.room_wall_button.set_tooltip_text(tooltip_text)

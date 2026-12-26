@@ -680,8 +680,8 @@ class MyShares:
         self.search_entry.connect("search-changed", self.on_search_changed)
         self.search_entry.connect("stop-search", lambda *_args: self.leave_search())  # Esc
         self.search_entry.connect("activate", lambda *_args: self.file_view.grab_focus())
-        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        sdkeyboard.set_name(self.search_entry, _("Search your shared folders"))
         Accelerator("<Primary>f", self.container, self.on_search_accelerator)
         return self.search_entry
 
@@ -814,7 +814,7 @@ class MyShares:
         header.append(title)
 
         self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add")),
-                                            valign=Gtk.Align.CENTER, tooltip_text=_("Add folder"))
+                                            valign=Gtk.Align.CENTER)
         sdkeyboard.set_name(self.add_folder_button, _("Add folder"))
         self.add_folder_button.connect("clicked", self.on_add_folder)
         header.append(self.add_folder_button)

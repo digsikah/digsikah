@@ -28,6 +28,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
@@ -1236,8 +1237,8 @@ class Transfers:
         self.sd_search_entry.connect("search-changed", self.on_show_search_changed)
 
         search_overlay = Gtk.Overlay(child=self.sd_search_entry, valign=Gtk.Align.CENTER, margin_end=8)
-        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.sd_search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search downloads"), "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        sdkeyboard.set_name(self.sd_search_entry, _("Search downloads"))
         Accelerator("<Primary>f", self.container, self.on_show_search_accelerator)
 
         self.sd_show_bar = show_bar

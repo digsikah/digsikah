@@ -828,8 +828,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         # Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
-        # The shortcut goes in the field's tooltip, as for every field Ctrl+F reaches
-        entry.set_tooltip_text(with_shortcut(entry.get_placeholder_text(), "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        set_name(entry, entry.get_placeholder_text())
 
         history_button = next(iter(self.search_combobox.dropdown), None)
 

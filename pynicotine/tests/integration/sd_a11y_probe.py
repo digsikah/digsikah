@@ -142,6 +142,14 @@ def main():  # pylint: disable=too-many-statements
                 chrome._navigating_by_tab = False  # pylint: disable=protected-access
             return show
 
+        def get_tabs(is_compact):
+            """The tooltip of each top tab, and whether it has a name of its own"""
+
+            chrome.apply_compact(is_compact)
+            return [[button.get_tooltip_text(),
+                     Gtk.test_accessible_has_property(button, Gtk.AccessibleProperty.LABEL)]
+                    for button in chrome.group_buttons.values()]
+
         rooms = SimpleNamespace(
             rooms=[SimpleNamespace(name=name, num_users=num_users)
                    for name, num_users in (("Electronic", 120), ("Jazz", 40), ("Catalunya", 12))],
@@ -171,6 +179,9 @@ def main():  # pylint: disable=too-many-statements
                 if index > 0:
                     name = steps[index - 1][0]
                     results[name] = {"unnamed": audit(window.widget), "tab": tab_walk(window.widget)}
+
+                    if name == "search":
+                        results[name].update({"compact_tabs": get_tabs(True), "wide_tabs": get_tabs(False)})
 
                 if index >= len(steps):
                     with open(output_path, "w", encoding="utf-8") as file_handle:
