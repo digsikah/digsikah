@@ -312,6 +312,18 @@ def add_unselect_on_empty_click(scrolled_window, selection, can_unselect=None):
     scrolled_window.add_controller(gesture)
 
 
+def show_focus_among_selected(view, selection):
+    """With one row selected, its background says where the keyboard is; with several, the style has to say in which."""
+
+    def on_selection_changed(*_args):
+        if selection.get_selection().get_size() > 1:
+            add_css_class(view, "sd-many-selected")
+        else:
+            view.remove_css_class("sd-many-selected")
+
+    selection.connect("selection-changed", on_selection_changed)
+
+
 # The lists that are open, so Reset window and column sizes can reach them
 LIVE_COLUMN_VIEWS = weakref.WeakSet()
 
@@ -512,6 +524,7 @@ class ColumnTreeView:
 
         # A click on the empty space under the rows clears the selection, as in Windows
         add_unselect_on_empty_click(parent, self.selection)
+        show_focus_among_selected(self.widget, self.selection)
 
         Accelerator("<Primary>c", self.widget, self.on_copy_cell_data_accelerator)
         Accelerator("Left", self.widget, self.on_collapse_row_accelerator)

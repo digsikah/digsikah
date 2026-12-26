@@ -10,6 +10,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdkeyboard
+from pynicotine.gtkgui.widgets.columnview import show_focus_among_selected
 
 PAGE_ROWS = 10
 
@@ -42,13 +43,15 @@ class CheckList:
         keys.connect("key-pressed", self._on_key_pressed)
         view.add_controller(keys)
 
+        show_focus_among_selected(view, selection)
         view.connect("map", lambda *_args: GLib.idle_add(self._add_header_check))
 
     # Rows #
 
     def _setup(self, _factory, list_item):
 
-        check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+        # The keyboard is on the row, never on its box too: Space ticks it
+        check = Gtk.CheckButton(valign=Gtk.Align.CENTER, focusable=False)
         check.add_css_class("sd-row-check")  # 16 px, with room above and below in a 24 px row
         check.connect("toggled", self._on_check_toggled, list_item)
         list_item.set_child(check)
@@ -214,10 +217,10 @@ class CheckList:
 
     def _on_key_pressed(self, _controller, keyval, _keycode, state):
 
-        if not self.is_marking or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK):
+        if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK):
             return False
 
-        if keyval == Gdk.KEY_Escape:
+        if keyval == Gdk.KEY_Escape and self.is_marking:
             self.selection.unselect_all()
             return True
 
@@ -227,8 +230,14 @@ class CheckList:
             return False
 
         if keyval in {Gdk.KEY_space, Gdk.KEY_KP_Space}:
-            self._mark(position, not self.selection.is_selected(position))
-            return True
+            if self.column.get_visible():
+                self._mark(position, not (self.is_marking and self.selection.is_selected(position)))
+                return True
+
+            return False
+
+        if not self.is_marking:
+            return False
 
         last = self.selection.get_n_items() - 1
         target = {
