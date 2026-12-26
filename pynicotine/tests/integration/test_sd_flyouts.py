@@ -84,6 +84,12 @@ class FlyoutsTest(TestCase):
         self.assertLess(empty, 330)
         self.assertGreaterEqual(with_wishes, 360)
 
+    def test_downloaded_wish(self):
+        """A wish you already have stays in sight a few days, in case it wasn't the one."""
+
+        self.assertEqual(self.results["wish_downloaded"],
+                         {"last": True, "menu": 2, "count": "1", "searched again": True})
+
     def test_wish_groups_only_with_both(self):
         """A single group needs no title: it was bigger than the wishes and said nothing."""
 

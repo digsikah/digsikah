@@ -298,6 +298,21 @@ def main():
         flyout.refresh()
         yield
         results["wish_groups"].append(count_titles())
+
+        # One already downloaded, last, with its own menu; from there it's searched again
+        core.wishes._set_inactive(queries[1], "downloaded")  # pylint: disable=protected-access
+        flyout.refresh()
+        yield
+        list_row = flyout.wishes_list.get_row_at_index(1)
+        list_row.get_child().get_last_child().emit("clicked")
+        yield
+        results["wish_downloaded"] = {
+            "last": list_row.sd_query == queries[1], "menu": len(flyout.wish_menu.items),
+            "count": flyout.button_count.get_text()}
+        flyout.wish_menu.popup_menu.popdown()
+        flyout.on_keep_searching()
+        yield
+        results["wish_downloaded"]["searched again"] = core.search.is_wish(queries[1])
         flyout.popover.popdown()
         yield
 

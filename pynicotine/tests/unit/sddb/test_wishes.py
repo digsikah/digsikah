@@ -467,3 +467,32 @@ class WishVersionsTest(WishesTestBase):
         self.respond(query, "dubwise", path)
         core.wishes._auto_download(query)  # pylint: disable=protected-access
         self.assertEqual(self.db.get_wish(query)["source_user"], "dubwise")
+
+    def test_not_this_one(self):
+        """It searches again with the same conditions, and never downloads the same file, from anyone."""
+
+        query = core.wishes.add_record(self.ARTIST, "One Day (Original Mix)", min_quality=QUALITY_FLAC,
+                                       auto_download=True, search_now=False)
+        self.db.set_wish_source(query, "ddudule5", self.REMIX.rpartition("\\")[0])
+        self.db.set_wish_state(query, DOWNLOADED)
+        self.assertEqual([row["query"] for row in core.wishes.get_recent_downloaded(self.db.get_wishes())], [query])
+
+        path = "Natasza & Oscarsix\\One Day.flac"
+        core.wishes.keep_searching(query)
+        self.respond(query, "ddudule5", path)
+        core.wishes._auto_download(query)  # pylint: disable=protected-access
+        core.downloads.transfers["ddudule5" + path].status = TransferStatus.FINISHED
+        self.db.add_transfer("down", "ddudule5", path, "done", size=1000)
+        events.emit("souldigger-download-finished", "ddudule5", path, "", 1000)
+        self.assertEqual(self.db.get_wish(query)["state"], DOWNLOADED)
+
+        core.wishes.keep_searching(query)
+        row = self.db.get_wish(query)
+        self.assertEqual((row["state"], row["min_quality"], row["auto_download"]), (PENDING, QUALITY_FLAC, 1))
+
+        for username, name in (("ddudule5", path), ("same_file", "Natasza & Oscarsix\\One Day copy.flac")):
+            self.respond(query, username, name)
+            self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+        core.wishes.remove(query)
+        self.assertNotIn(query, config.sections["souldigger"]["wish_rejected"])

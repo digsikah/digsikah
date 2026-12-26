@@ -343,6 +343,7 @@ class Config:
                 "chat_auto_archive_days": 30,  # 0 = never
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
+                "wish_rejected": {},  # Wish: [[user, path, size], …] of what it downloaded and wasn't it
                 "seen_tips": [],  # Teaching tips already closed
                 "separate_strangers": True,
                 "room_spam_filter": True,

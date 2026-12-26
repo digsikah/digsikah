@@ -69,7 +69,7 @@ class WishesFlyout:
 
         self.searches = searches
         self.refresh_id = None
-        self.has_two_groups = False
+        self.has_groups = False
         self.menu_query = None
         self.clicked_query = None
 
@@ -172,12 +172,6 @@ class WishesFlyout:
 
         # The ··· of each wish and the right click on its row: the commands of an open wish, without opening it
         self.wish_menu = PopupMenu(searches.window.application, self.wishes_list, self.on_wish_menu)
-        self.wish_menu.add_items(
-            ("#" + _("Search now"), self.on_search_wish_now),
-            ("#" + _("Edit Wish"), self.on_edit_wish),
-            ("", None),
-            ("#" + _("Remove wish"), self.on_remove_wish)
-        )
         self.wishes_list.sd_select_row_at = self._pick_wish_at
         self.no_match = new_label(_("No results"), css_classes=("sd-t2",))
         self.no_match.set_margin_start(16)
@@ -226,15 +220,15 @@ class WishesFlyout:
         return empty
 
     def _set_group_title(self, list_row, previous_row):
-        """Found first, then the ones still searched for: a title for each group, like the days of the bell. Small and
-        grey, so the wishes stand out, and only with both groups: a single one says nothing."""
+        """Found first, then the ones still searched for, and last the ones downloaded these days: a title for each
+        group, like the days of the bell. Small and grey, so the wishes stand out, and only with more than one group:
+        a single one says nothing."""
 
-        if not self.has_two_groups or (previous_row is not None and previous_row.sd_is_found == list_row.sd_is_found):
+        if not self.has_groups or (previous_row is not None and previous_row.sd_group == list_row.sd_group):
             list_row.set_header(None)
             return
 
-        title = new_label(_("Found ones") if list_row.sd_is_found else _("Still searching"),
-                          css_classes=("sd-caption", "sd-t2", "sd-wishes-group"))
+        title = new_label(list_row.sd_group, css_classes=("sd-caption", "sd-t2", "sd-wishes-group"))
 
         if previous_row is not None:
             add_css_class(title, "sd-wishes-next-group")
@@ -265,6 +259,10 @@ class WishesFlyout:
         active = [row for row in wishes if row["state"] in ACTIVE_STATES]
         active.sort(key=lambda row: (row["state"] != FOUND, -(row["created_at"] or 0)))
         return wishes, active
+
+    def _get_downloaded(self, wishes):
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        return core.wishes.get_recent_downloaded(wishes) if core.wishes is not None else []
 
     def _update_button_idle(self):
         self.update_button()
@@ -305,6 +303,7 @@ class WishesFlyout:
     def refresh(self, *_args):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import DOWNLOADED  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import KIND_TEXT  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_kind  # pylint: disable=import-outside-toplevel
@@ -312,8 +311,9 @@ class WishesFlyout:
         from pynicotine.sdwishes import is_unlocked_only  # pylint: disable=import-outside-toplevel
 
         wishes_data = self.searches.wishes_data
-        _wishes, active = self._get_wishes()
+        wishes, active = self._get_wishes()
         self.update_button(active)
+        listed = active + self._get_downloaded(wishes)
 
         page = self._get_open_search()
         self.save_list.set_visible(page is not None)
@@ -321,22 +321,26 @@ class WishesFlyout:
         if page is not None:
             self.save_term.set_label(page.text)
 
-        self.filter_entry.set_visible(len(active) > self.FILTER_FROM or bool(self.filter_entry.get_text()))
+        self.filter_entry.set_visible(len(listed) > self.FILTER_FROM or bool(self.filter_entry.get_text()))
         filter_text = fold(self.filter_entry.get_text().strip())[0]
-        shown = [row for row in active if filter_text in fold(get_label(row))[0]
-                 or filter_text in fold(row["query"])[0]] if filter_text else active
+        shown = [row for row in listed if filter_text in fold(get_label(row))[0]
+                 or filter_text in fold(row["query"])[0]] if filter_text else listed
 
         while (child := self.wishes_list.get_row_at_index(0)) is not None:
             self.wishes_list.remove(child)
 
-        self.has_two_groups = len({row["state"] == FOUND for row in shown}) == 2
+        groups = {FOUND: _("Found ones"), DOWNLOADED: _("Downloaded ones")}
+        self.has_groups = len({groups.get(row["state"]) for row in shown}) > 1
 
         for row in shown:
             is_found = row["state"] == FOUND
             has_record = get_kind(row) != KIND_TEXT
-            list_row = Gtk.ListBoxRow(tooltip_text=_("Open its results"))
+            is_downloaded = row["state"] == DOWNLOADED
+            list_row = Gtk.ListBoxRow(
+                tooltip_text=_("Show in Downloads") if is_downloaded else _("Open its results"))
             list_row.sd_query = row["query"]
-            list_row.sd_is_found = is_found
+            list_row.sd_group = groups.get(row["state"]) or _("Still searching")
+            list_row.sd_is_downloaded = is_downloaded
             line = Gtk.Box(spacing=8)
             add_css_class(line, "sd-wish-idea")
 
@@ -359,7 +363,7 @@ class WishesFlyout:
             if detail:
                 detail_line = Gtk.Box(spacing=4)
 
-                if not is_found and is_unlocked_only(row) and core.wishes.get_status(row)[1]:
+                if not is_found and not is_downloaded and is_unlocked_only(row) and core.wishes.get_status(row)[1]:
                     lock = Gtk.Image(icon_name="sd-lock-symbolic", pixel_size=12)
                     add_css_class(lock, "sd-t2")
                     detail_line.append(lock)
@@ -380,13 +384,13 @@ class WishesFlyout:
             self.wishes_list.append(list_row)
 
         self.wishes_list.set_visible(bool(shown))
-        self.no_match.set_visible(bool(active) and not shown)
-        self.wishes_empty.set_visible(not active)
+        self.no_match.set_visible(bool(listed) and not shown)
+        self.wishes_empty.set_visible(not listed)
         # Without wishes, only as wide as its text and buttons
-        self.outer.set_size_request(self.WIDTH if active else -1, -1)
-        self.header.set_visible(bool(active))
-        self.save_list.set_margin_top(0 if active else 4)
-        self.top_line.set_visible(bool(active) or page is not None)
+        self.outer.set_size_request(self.WIDTH if listed else -1, -1)
+        self.header.set_visible(bool(listed))
+        self.save_list.set_margin_top(0 if listed else 4)
+        self.top_line.set_visible(bool(listed) or page is not None)
 
     def _get_open_search(self):
         """The search tab you're on, if it can become a wish: it found nothing, or only locked files (and it isn't
@@ -429,7 +433,7 @@ class WishesFlyout:
         self.clicked_query = query
         self.wish_menu.popup_from_button(button)
 
-    def on_wish_menu(self, *_args):
+    def on_wish_menu(self, menu, *_args):
 
         if self.clicked_query is None:
             # With the keyboard (the menu key): the wish that has the focus
@@ -437,6 +441,25 @@ class WishesFlyout:
             self.clicked_query = getattr(list_row, "sd_query", None)
 
         self.menu_query, self.clicked_query = self.clicked_query, None
+        is_downloaded = any(row["query"] == self.menu_query for row in self._get_downloaded(self._get_wishes()[0]))
+        menu.clear()
+
+        if is_downloaded:
+            # Nothing to search nor to edit: only whether it was the one
+            menu.add_items(
+                ("#" + _("Not this one, keep searching"), self.on_keep_searching),
+                ("", None),
+                ("#" + _("Remove from list"), self.on_remove_wish)
+            )
+        else:
+            menu.add_items(
+                ("#" + _("Search now"), self.on_search_wish_now),
+                ("#" + _("Edit Wish"), self.on_edit_wish),
+                ("", None),
+                ("#" + _("Remove wish"), self.on_remove_wish)
+            )
+
+        menu.update_model()
 
     def on_search_wish_now(self, *_args):
 
@@ -445,6 +468,15 @@ class WishesFlyout:
 
         if self.menu_query:
             core.wishes.search_now(self.menu_query)
+            show_note(_("Searching…"))
+
+    def on_keep_searching(self, *_args):
+
+        # It goes up to the ones still searched for, in sight
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+        if self.menu_query:
+            core.wishes.keep_searching(self.menu_query)
             show_note(_("Searching…"))
 
     def on_edit_wish(self, *_args):
@@ -466,5 +498,13 @@ class WishesFlyout:
             core.wishes.remove(self.menu_query)
 
     def on_wish_activated(self, _list_box, list_row):
+
         self.popover.popdown()
+
+        if list_row.sd_is_downloaded:
+            window = self.searches.window
+            window.sd_chrome.bell.show_download_folder(
+                self.searches.wishes_data.get_download_folder(list_row.sd_query))
+            return
+
         self.searches.open_wish(list_row.sd_query)

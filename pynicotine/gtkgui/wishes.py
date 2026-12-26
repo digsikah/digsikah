@@ -70,6 +70,13 @@ class WishesData:
         database = self.get_database()
         return database.get_wishes() if database is not None else []
 
+    def get_download_folder(self, query):
+        """The folder in Downloads of a wish you already have."""
+
+        database = self.get_database()
+        row = database.get_wish(query) if database is not None else None
+        return core.activity.get_wish_folder(row) if row is not None else ""
+
     def get_list_detail(self, row):
         """What a wish has to tell in the flyout of Wishes, where found and searched ones are in groups: who has the
         found one, and why another is taking long (only locked, slow). Nothing for one that is searched as usual."""
@@ -79,6 +86,9 @@ class WishesData:
                 # Who had it went away with an earlier session; a click searches it again
                 return _("Open it to see who has it")
 
+            return self.get_status_text(row)
+
+        if row["state"] == DOWNLOADED:
             return self.get_status_text(row)
 
         num_locked = core.wishes.get_status(row)[1] if is_unlocked_only(row) else 0

@@ -21,6 +21,7 @@ import unicodedata
 from dataclasses import dataclass
 from dataclasses import field
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
@@ -395,6 +396,7 @@ class Wishes:
     SLOW_INTERVAL = 24 * 60 * 60     # ...searched once a day
     AUTO_DOWNLOAD_DELAY = 10         # Seconds to wait for more results before choosing
     MAX_SOURCES = 30
+    DOWNLOADED_VISIBLE = 7 * 24 * 60 * 60  # How long a downloaded wish stays in sight, in case it isn't the one
     # Statuses that may still end well by themselves. Any other is a no from the other side
     HOPEFUL_STATUSES = frozenset(TransferStatus) | {
         TransferRejectReason.PENDING_SHUTDOWN, TransferRejectReason.FILE_READ_ERROR,
@@ -487,6 +489,7 @@ class Wishes:
 
         db.remove_wish(wish)
         self.sources.pop(wish, None)
+        config.sections["souldigger"]["wish_rejected"].pop(wish, None)
         self._emit_changed(wish)
 
     def _wish_renamed(self, current_wish, new_wish, _search):
@@ -589,6 +592,60 @@ class Wishes:
 
         self.search_now(query)
         self._emit_changed(query)
+
+    def keep_searching(self, query):
+        """What a wish downloaded wasn't it: search again, with the same conditions, and leave out those files, from
+        anyone who has the same ones."""
+
+        db = self.db
+        row = db.get_wish(query) if db is not None else None
+
+        if row is None or row["state"] != DOWNLOADED:
+            return
+
+        if row["source_user"] and row["source_folder"]:
+            files = [[row["source_user"], download["virtual_path"], download["size"] or 0]
+                     for download in db.get_folder_downloads(row["source_user"], row["source_folder"])
+                     if self._is_song_of(row, download["virtual_path"])]
+            rejected = config.sections["souldigger"]["wish_rejected"]
+            rejected[query] = rejected.get(query, []) + [file for file in files if file not in rejected.get(query, [])]
+            config.write_configuration()
+
+        self.restore(query)
+
+    @staticmethod
+    def _is_song_of(row, virtual_path):
+        """If a file of the folder a wish came from is what was downloaded for it: all the songs of an album, but only
+        the song of a song. From an older version it can be another version of it."""
+
+        if virtual_path.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
+            return False
+
+        if get_kind(row) in {KIND_TEXT, KIND_ALBUM}:
+            return True
+
+        base_title = split_version(row["title"])[0]
+        return record_words(base_title) <= _path_words(virtual_path)
+
+    @staticmethod
+    def _is_rejected(query, source):
+
+        files = config.sections["souldigger"]["wish_rejected"].get(query)
+
+        if not files:
+            return False
+
+        paths = {(username, path) for username, path, _size in files}
+        sizes = {size for _username, _path, size in files if size}
+        return any((source.username, path) in paths or size in sizes for path, size, *_rest in source.files
+                   if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS)
+
+    def get_recent_downloaded(self, rows):
+        """The wishes among these that were downloaded these days, the newest first."""
+
+        since = time.time() - self.DOWNLOADED_VISIBLE
+        return sorted((row for row in rows if row["state"] == DOWNLOADED and (row["done_at"] or 0) >= since),
+                      key=lambda row: -row["done_at"])
 
     def _set_inactive(self, query, state):
 
@@ -802,7 +859,8 @@ class Wishes:
                 if not meets_quality(source, row["min_quality"]):
                     continue
 
-                if (query, source.username, source.folder_path) in self._failed_sources:
+                if (query, source.username, source.folder_path) in self._failed_sources \
+                        or self._is_rejected(query, source):
                     continue
 
                 if len(sources) >= self.MAX_SOURCES and (source.username, source.folder_path) not in sources:

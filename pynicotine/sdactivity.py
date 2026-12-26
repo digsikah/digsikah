@@ -231,7 +231,7 @@ class Activity:
         # "Artist — Album", as Wish found says it, not the text we search with
         row = self.db.get_wish(query) if self.db is not None else None
         label = get_label(row) if row is not None else query
-        folder_path = self._get_wish_folder(row) if row is not None else ""
+        folder_path = self.get_wish_folder(row) if row is not None else ""
         self.add("wish_done", query=query, label=label, path=folder_path)
 
         if is_kind_enabled("done") and not is_do_not_disturb():
@@ -239,7 +239,7 @@ class Activity:
                 label, title=_("Wish downloaded"), target=make_target("downloads", folder_path))
 
     @staticmethod
-    def _get_wish_folder(row):
+    def get_wish_folder(row):
         """Where the album you wished for was downloaded, so that a click selects it."""
 
         prefix = (row["source_folder"] or "") + "\\"
