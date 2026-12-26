@@ -64,9 +64,9 @@ class FindPage:
         # The same margins as the pages of Settings, so everything starts at the same place
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
                            margin_top=EDGE, margin_bottom=EDGE)
-        self.title = Gtk.Label(xalign=0, wrap=True, margin_bottom=8)
+        self.title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.title, "sd-settings-title")
-        self.count = Gtk.Label(xalign=0, margin_bottom=8)
+        self.count = Gtk.Label(xalign=0, margin_bottom=12)
         add_css_class(self.count, "sd-t2")
         self.box.append(self.title)
         self.box.append(self.count)
@@ -164,7 +164,7 @@ class FindPage:
             add_css_class(icon, "sd-settings-row-icon")
             box.append(icon)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
         texts.append(card_text(title))

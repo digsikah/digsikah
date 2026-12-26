@@ -312,13 +312,15 @@ class I18nTest(TestCase):
                 (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
                 (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"),
                 (r"\b[Cc]onnectors?\b", "complement"),
-                (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre")
+                (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre"),
+                (r"^Porta(-ho|-les| les| dades)\b|'ha portat res", "Importa")
             ),
             "es": (
                 (r"[Rr]e+stable[cz]", "Restaurar"), (r"^Olvidar", "Limpiar"),
                 (r"[Ee]n línea|[Ff]uera de línea", "Conectado"),
                 (r"[Vv]olver a escanear", "Reescanear"), (r"[Uu]nirse|[Úú]nete|[Aa]bandonar", "Entrar, Salir"),
-                (r"\b[Pp]lugins?\b", "complemento"), (r"[Ii]nterrumpi", "Detener"), (r"[Rr]enombrar", "Cambiar nombre")
+                (r"\b[Pp]lugins?\b", "complemento"), (r"[Ii]nterrumpi", "Detener"), (r"[Rr]enombrar", "Cambiar nombre"),
+                (r"\b[Tt]raer(l[oa]s)?\b|[Tt]raído", "Importar")
             ),
             "fr": (
                 (r"\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\b", "vous"), (r"^Oublier", "Effacer"), (r"^Enlever", "Retirer"),
@@ -326,11 +328,13 @@ class I18nTest(TestCase):
             ),
             "de": (
                 (r"\b[Pp]lugins?\b", "Erweiterung"), (r"\b[Ss]cannen\b", "einlesen"), (r"[Cc]hat-Räume", "Chaträume"),
-                (r"(aus|ein)klappen", "auf-, zuklappen"), (r"\bPlatten?\b,? ", "Album"), (r"vergessen$", "leeren")
+                (r"(aus|ein)klappen", "auf-, zuklappen"), (r"\bPlatten?\b,? ", "Album"), (r"vergessen$", "leeren"),
+                (r"^Übernehmen|Daten.* übernehmen", "importieren")
             ),
             "it": (
                 (r"\b[Pp]lugin\b", "componente aggiuntivo"), (r"^_?Rimuovi", "Togli"), (r"^Cancell", "Elimina"),
-                (r"^Dimentica", "Pulisci"), (r"[Oo]ffline|[Ii]n linea", "disconnesso"), (r"[Aa]bbandona", "Esci")
+                (r"^Dimentica", "Pulisci"), (r"[Oo]ffline|[Ii]n linea", "disconnesso"), (r"[Aa]bbandona", "Esci"),
+                (r"^Porta (\(|i |dati )|^Portali|stato portato", "Importa")
             ),
             "eu": (
                 (r"\b[Pp]lugin", "gehigarri"), (r"^Ahaztu", "Garbitu"), (r"bertan behera", "eten")

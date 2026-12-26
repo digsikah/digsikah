@@ -6475,7 +6475,7 @@ msgstr "Ultima volta: %(date)s, da %(program)s"
 
 #: pynicotine/gtkgui/sdimportdialog.py:93
 msgid "Import"
-msgstr "Porta"
+msgstr "Importa"
 
 #: pynicotine/gtkgui/sdimportdialog.py:96
 msgid "Continue"
@@ -6483,7 +6483,7 @@ msgstr "Continua"
 
 #: pynicotine/gtkgui/sdimportdialog.py:105
 msgid "Import your data"
-msgstr "Porta i tuoi dati"
+msgstr "Importa i tuoi dati"
 
 #: pynicotine/gtkgui/sdimportdialog.py:118
 msgid ""
@@ -6586,7 +6586,7 @@ msgid ""
 "SoulseekQt, go to Options › Extras › Export Client Configuration Data, save "
 "it again and choose the file you just saved."
 msgstr ""
-"Questo file non è di SoulseekQt, oppure è danneggiato. Non è stato portato "
+"Questo file non è di SoulseekQt, oppure è danneggiato. Non è stato importato "
 "niente. In SoulseekQt vai su Options › Extras › Export Client Configuration "
 "Data, salvalo di nuovo e scegli il file appena salvato."
 
@@ -6683,8 +6683,8 @@ msgid ""
 "They go back to the queue. If you also import “Where you download”, "
 "unfinished ones continue where they left off"
 msgstr ""
-"Tornano in coda. Se porti anche «Dove scarichi», quelli a metà riprendono da "
-"dove erano"
+"Tornano in coda. Se importi anche «Dove scarichi», quelli a metà riprendono "
+"da dove erano"
 
 #: pynicotine/gtkgui/sdimportdialog.py:280
 msgid "They go to Wishes as “Pending”, with “Download automatically” off"
@@ -6718,7 +6718,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdimportdialog.py:314
 #, python-format
 msgid "What you import from %s"
-msgstr "Cosa porti da %s"
+msgstr "Cosa importi da %s"
 
 #: pynicotine/gtkgui/sdimportdialog.py:318
 msgid ""
@@ -6730,7 +6730,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:321
 msgid "We can import all this. Uncheck what you don't want."
-msgstr "Possiamo portare tutto questo. Togli la spunta a ciò che non vuoi."
+msgstr "Possiamo importare tutto questo. Togli la spunta a ciò che non vuoi."
 
 #: pynicotine/gtkgui/sdimportdialog.py:324
 msgid "Close Nicotine+ first"
@@ -6752,7 +6752,7 @@ msgstr "Ricontrolla"
 
 #: pynicotine/gtkgui/sdimportdialog.py:333
 msgid "There's nothing to import."
-msgstr "Non c'è niente da portare."
+msgstr "Non c'è niente da importare."
 
 #: pynicotine/gtkgui/sdimportdialog.py:341
 #, python-format
@@ -6776,12 +6776,12 @@ msgstr "Aggiungi (%s)"
 #: pynicotine/gtkgui/sdimportdialog.py:379
 #, python-format
 msgid "Import (%s)"
-msgstr "Porta (%s)"
+msgstr "Importa (%s)"
 
 #: pynicotine/gtkgui/sdimportdialog.py:407
 #, python-format
 msgid "Nothing was imported, because something failed: %s"
-msgstr "Non è stato portato niente, perché qualcosa non ha funzionato: %s"
+msgstr "Non è stato importato niente, perché qualcosa non ha funzionato: %s"
 
 #: pynicotine/gtkgui/sdimportdialog.py:426
 msgid "Done!"
@@ -6884,7 +6884,7 @@ msgstr "Da dove"
 
 #: pynicotine/gtkgui/sdimportdialog.py:474
 msgid "What you import"
-msgstr "Cosa porti"
+msgstr "Cosa importi"
 
 #: pynicotine/gtkgui/sdimportdialog.py:474 pynicotine/gtkgui/sdprofile.py:262
 #: pynicotine/gtkgui/sdtour.py:170 pynicotine/gtkgui/sdwizard.py:816
@@ -9189,7 +9189,7 @@ msgstr "I tuoi dati"
 
 #: pynicotine/gtkgui/sdsettings.py:969
 msgid "Import data from another program"
-msgstr "Porta dati da un altro programma"
+msgstr "Importa dati da un altro programma"
 
 #: pynicotine/gtkgui/sdsettings.py:971
 msgid "From Nicotine+ or SoulseekQt: users, bans, folders and wishes. Only what's missing is added"
@@ -9197,7 +9197,7 @@ msgstr "Da Nicotine+ o SoulseekQt: utenti, ban, cartelle e desideri. Si aggiunge
 
 #: pynicotine/gtkgui/sdsettings.py:973 pynicotine/gtkgui/sdwizard.py:235
 msgid "Import…"
-msgstr "Portali…"
+msgstr "Importa…"
 
 #: pynicotine/gtkgui/sdsettings.py:975
 msgid "Settings, data, backups and logs on this computer. Your music is never touched"
@@ -19217,7 +19217,9 @@ msgid "An extra part of Digsikah that you install with one click from Settings �
 msgstr "Una parte in più di Digsikah che si installa con un clic da Impostazioni › Strumenti, come FLAC Detective."
 
 msgid "We found it on this computer. We can import your account, the people you follow, bans, folders, pending downloads and wishes."
-msgstr "L'abbiamo trovato su questo computer. Possiamo portare il tuo account, gli utenti che segui, i ban, le cartelle, i download in sospeso e i desideri."
+msgstr ""
+"L'abbiamo trovato su questo computer. Possiamo importare il tuo account, gli "
+"utenti che segui, i ban, le cartelle, i download in sospeso e i desideri."
 
 msgid "By default, people who share fewer than %(min)s files can't download anything from you. You can change it in Settings › Shared folders (with 0, it works like Soulseek)."
 msgstr "Per impostazione predefinita, chi condivide meno di %(min)s file non può scaricare niente da te. Puoi cambiarlo in Impostazioni › Cartelle condivise (con 0 funziona come Soulseek)."
@@ -22206,7 +22208,7 @@ msgid "Double-click a song, or an album to get it whole. You can also right-clic
 msgstr "Fai doppio clic su un brano, o su un album per averlo intero. Puoi anche fare clic destro, o trascinarlo su Trasferimenti. Arriva nella tua cartella dei download."
 
 msgid "Import from SoulseekQt or Nicotine+…"
-msgstr "Porta i dati da SoulseekQt o Nicotine+…"
+msgstr "Importa i dati da SoulseekQt o Nicotine+…"
 
 msgid "It's their rule, and it applies from the first day. Share a folder and try again, or look for another source."
 msgstr "È la sua regola, e vale dal primo giorno. Condividi una cartella e riprova, o cerca un'altra fonte."

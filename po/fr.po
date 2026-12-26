@@ -19306,7 +19306,10 @@ msgid "An extra part of Digsikah that you install with one click from Settings �
 msgstr "Une partie en plus de Digsikah qui s'installe en un clic depuis Paramètres › Outils, comme FLAC Detective."
 
 msgid "We found it on this computer. We can import your account, the people you follow, bans, folders, pending downloads and wishes."
-msgstr "Nous l'avons trouvé sur cet ordinateur. Nous pouvons en reprendre votre compte, les utilisateurs que vous suivez, les bannissements, les dossiers, les téléchargements en attente et les souhaits."
+msgstr ""
+"Nous l'avons trouvé sur cet ordinateur. Nous pouvons importer votre "
+"compte, les utilisateurs que vous suivez, les bannissements, les dossiers, "
+"les téléchargements en attente et les souhaits."
 
 msgid "By default, people who share fewer than %(min)s files can't download anything from you. You can change it in Settings › Shared folders (with 0, it works like Soulseek)."
 msgstr "Par défaut, les utilisateurs qui partagent moins de %(min)s fichiers ne peuvent rien télécharger chez vous. Vous pouvez le modifier dans Paramètres › Dossiers partagés (avec 0, cela fonctionne comme Soulseek)."
