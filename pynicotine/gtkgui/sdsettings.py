@@ -339,7 +339,7 @@ def _call_when_closed(function):
         function()
         return GLib.SOURCE_REMOVE
 
-    GLib.idle_add(call)
+    idle_add(call)
 
 
 def group(title):

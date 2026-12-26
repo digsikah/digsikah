@@ -4329,6 +4329,10 @@ class MyShares:
     def show_item(self, path):
         """Opens the folder where it is, in Files, and selects it."""
 
+        if not self.folder_paths:
+            # Shared Folders hasn't been opened yet, and it's still about to read them
+            self.refresh()
+
         real_path = self._real_path(path)
         self.show_files_view()
         parent_path = os.path.dirname(real_path)

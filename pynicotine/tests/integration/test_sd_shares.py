@@ -55,6 +55,9 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["views"], [[True, False], [True, True, True, True], [True, True, True, True]])
         self.assertTrue(self.results["last-lock"])
 
+    def test_item_shown_before_the_section_was_open(self):
+        self.assertEqual(self.results["first-item"], [False, "music", ["Locked", "cover.jpg"]])
+
     def test_path(self):
         self.assertTrue(self.results["path"])
         self.assertTrue(self.results["path-click"])

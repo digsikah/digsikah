@@ -43,6 +43,13 @@ def main():
         database = core.souldigger.db
         locked_path = os.path.join(music_path, "Locked")
         window.change_main_page(window.myshares_ui.page)
+
+        # Something to show in it (an album of Statistics…) before the section has ever been open: its folder, and not
+        # the first one
+        results["first-item"] = [bool(shares.folder_paths)]
+        shares.show_item(locked_path)
+        results["first-item"] += [os.path.basename(shares.current_folder or ""),
+                                  [os.path.basename(row["path"]) for row in shares.file_rows]]
         shares.refresh()
 
         def view():
