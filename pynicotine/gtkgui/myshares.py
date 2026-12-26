@@ -25,6 +25,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import SharedSongs
+from pynicotine.gtkgui.sddetails import read_title
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -39,6 +40,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import open_folder
+from pynicotine.gtkgui.widgets.sdnote import show_file_in_folder
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
@@ -80,6 +82,7 @@ MAX_SEARCH_RESULTS = 500
 DETAILS_PANE_WIDTH = 360  # as the side pane of Social and the people of a room
 ACCESS_MAX_ROWS = 5  # of each list of the pane; the rest, with "Show N more"
 DETAILS_MAX_LOCKED_ROWS = 50
+DETAILS_MAX_DOWNLOADERS = 200  # the latest ones
 
 DURATION_LABELS = {
     GrantDuration.ONCE: _("Once"),
@@ -301,6 +304,8 @@ class MyShares:
         self.details_writing = {}
         self.details_entries = {}
         self.details_paths = []
+        self.is_showing_downloaders = False  # who downloaded what you selected, in the place of its details
+        self.details_downloaders_button = None
         self.known_files = {}
         self._is_filling_details = False
         self.file_properties = None
@@ -367,6 +372,8 @@ class MyShares:
         actions = Gio.SimpleActionGroup()
 
         for action_name, callback in (("open-folder", self.on_open_folder_action),
+                                      ("show-file", lambda _action, parameter: show_file_in_folder(
+                                          parameter.get_string())),
                                       ("stop-sharing", self.on_stop_sharing_action),
                                       ("go-to-folder", lambda _action, parameter: self.open_folder(
                                           parameter.get_string())),
@@ -1513,14 +1520,31 @@ class MyShares:
         if not self.file_selection.is_selected(position):
             self.file_selection.select_item(position, not self.file_checks.is_marking)
 
+        menu = self._create_file_menu(self.file_rows[position])
+
+        if menu is None:
+            return False
+
+        popup_menu_at(widget, menu, pos_x, pos_y)
+        return True
+
+    def _update_details_menu(self, menu_button):
+        """The ··· of the details pane has the menu of the right click."""
+
+        selected_paths = self._get_selected_paths()
+        row = next((row for row in self.file_rows if row["path"] in selected_paths), None)
+        menu_button.set_menu_model(self._create_file_menu(row) if row is not None else None)
+
+    def _create_file_menu(self, row):
+        """The menu of the selected rows. The row: the one under the pointer."""
+
         database = get_database()
 
         if database is None:
-            return False
+            return None
 
         selected_paths = self._get_selected_paths()
         modes = [database.get_effective_rule(path)[1] for path in selected_paths]
-        row = self.file_rows[position]
 
         menu = Gio.Menu()
         section = Gio.Menu()
@@ -1547,8 +1571,8 @@ class MyShares:
             section.append_item(self._menu_item(_("Show it in its folder"), "myshares.go-to-path", row["path"]))
 
         section.append_item(self._menu_item(
-            _("Open in File Manager") if row["is_folder"] else _("Open folder"), "myshares.open-folder",
-            row["path"] if row["is_folder"] else os.path.dirname(row["path"])))
+            _("Open in File Manager"), "myshares.open-folder" if row["is_folder"] else "myshares.show-file",
+            row["path"]))
         menu.append_section(None, section)
 
         section = Gio.Menu()
@@ -1580,8 +1604,7 @@ class MyShares:
             section.append_item(item)
             menu.append_section(None, section)
 
-        popup_menu_at(widget, menu, pos_x, pos_y)
-        return True
+        return menu
 
     def on_open_files_action(self, *_args):
 
@@ -1808,6 +1831,10 @@ class MyShares:
 
         if self.preview_as is not None:
             self.on_preview_back()
+            return True
+
+        if self.is_showing_downloaders:
+            self._show_downloaders(False)
             return True
 
         chrome = getattr(self.window, "sd_chrome", None)
@@ -3054,7 +3081,6 @@ class MyShares:
         add_css_class(card, "sd-details-pane")
 
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=8, height_request=32)
-        self.details_icon = Gtk.Image(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER)
         self.details_title = _label(css_classes=("sd-box-title",))
         self.details_title.set_valign(Gtk.Align.CENTER)
         self.details_title.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # cut before the extension: "…" next to its dot
@@ -3065,7 +3091,6 @@ class MyShares:
         self.details_back_button = self._back_button(
             _("Back to the folder"), lambda *_args: self._set_pane_alone(False))
         header.append(self.details_back_button)
-        header.append(self.details_icon)
         header.append(self.details_title)
         header.append(self.details_count)
 
@@ -3083,6 +3108,13 @@ class MyShares:
         sdkeyboard.set_name(self.access_menu_button, _("More"))
         self.access_menu.set_menu_button(self.access_menu_button)
         header.append(self.access_menu_button)
+
+        self.details_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
+                                                  valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.details_menu_button, "sd-pane-icon-button")
+        sdkeyboard.set_name(self.details_menu_button, _("More"))
+        self.details_menu_button.set_create_popup_func(self._update_details_menu)
+        header.append(self.details_menu_button)
         card.append(header)
         sdlayout.add_header_line(card, header, min_space=8)
 
@@ -3111,6 +3143,8 @@ class MyShares:
         self.details_pane.add_named(group_card, "group")
         answers_card, self.answers_header, self.answers_content = self._create_access_card()
         self.details_pane.add_named(answers_card, "answers")
+        downloaders_card, self.downloaders_header, self.downloaders_content = self._create_access_card()
+        self.details_pane.add_named(downloaders_card, "downloaders")
         return self.details_pane
 
     def _get_details_lock_area(self):
@@ -3151,6 +3185,7 @@ class MyShares:
         if selected_paths != self.details_paths:
             self.details_paths = selected_paths
             self.details_writing.clear()
+            self.is_showing_downloaders = False
 
         focused = next((key for key, entry in self.details_entries.items()
                         if entry.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN), None)
@@ -3171,9 +3206,15 @@ class MyShares:
             return
 
         self.shown_request_id = None
+
+        if self.is_showing_downloaders:
+            self._fill_downloaders(selected_paths[0])
+            self.details_pane.set_visible_child_name("downloaders")
+            return
+
         self.details_pane.set_visible_child_name("details")
-        self.details_icon.set_visible(bool(selected_paths))
         self.access_menu_button.set_visible(not selected_paths)
+        self.details_menu_button.set_visible(bool(selected_paths))
         self.details_back_button.set_visible(self.is_pane_alone)
 
         if not selected_paths:
@@ -3497,16 +3538,16 @@ class MyShares:
         folder_paths = [path for path in paths if os.path.isdir(encode_path(path, prefix=False))]
         file_paths = [path for path in paths if path not in folder_paths]
 
-        if len(paths) == 1:
-            title = _real_name(paths[0])
-        else:
+        if len(paths) > 1:
             title = self._get_selection_text(paths)
+        elif folder_paths:
+            title = _("Folder")
+        else:
+            title = _("Song") if is_song(paths[0]) else _("File")
 
-        self.details_icon.set_from_icon_name("sd-document-symbolic" if file_paths else "sd-folder-symbolic")
         self.details_title.set_text(title)
         self.details_count.set_text("")
-        self.details_content.set_spacing(16)  # as much under the cover as beside it
-        self._fill_details_identity(database, paths, folder_paths, file_paths)
+        self._fill_details_identity(paths, folder_paths, file_paths)
 
         if database is None:
             return
@@ -3516,49 +3557,145 @@ class MyShares:
         self._fill_details_who(database, paths, folder_paths, cards)
 
         if len(paths) == 1:
+            self._fill_details_downloaders(database, paths[0], bool(folder_paths), cards)
             self._fill_details_note(paths[0], cards)
 
-    def _fill_details_identity(self, database, paths, folder_paths, file_paths):
-        """The cover and, beside it, what there is and how many users downloaded it."""
+    def _fill_details_identity(self, paths, folder_paths, file_paths):
+        """The cover, what it's called and what there is, in the middle, and what you can do with it."""
 
         song_paths = [path for path in file_paths if is_song(path)]
 
         for folder_path in folder_paths:
             song_paths += self.shared_songs.get(folder_path)
 
-        box = Gtk.Box(spacing=16)
-        box.append(DetailsCover(song_paths, self.details_icon.get_icon_name(), self.requested_items.covers))
-        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER, hexpand=True)
+        icon_name = "sd-fl-album-symbolic" if file_paths and song_paths else (
+            "sd-document-symbolic" if file_paths else "sd-folder-symbolic")
+        section = self._details_section()
+        section.set_spacing(12)
+        section.append(DetailsCover(song_paths, icon_name, self.requested_items.covers))
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        section.append(lines)
 
-        for index, text in enumerate(self._get_details_facts(folder_paths, file_paths, song_paths)):
-            lines.append(_label(text, css_classes=("sd-t2",) if index else ()))
+        def add_line(text, *css_classes):
+            line = Gtk.Label(label=text, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, lines=2,
+                             ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER,
+                             halign=Gtk.Align.CENTER, css_classes=css_classes)
+            lines.append(sdlayout.full_text_when_cut(line))
 
         if len(paths) == 1:
-            if self._is_in_list():
-                # The lists of things from everywhere don't say where each one is; a folder has it in the path above
-                where = self._where(paths[0])
+            title, artist = (_real_name(paths[0]), "") if folder_paths else read_title(paths[0])
+            add_line(title, "sd-subtitle")
 
-                if where:
-                    lines.append(_label(where, css_classes=("sd-t2",)))
+            if artist:
+                add_line(artist)
 
-            num_people = database.count_people_who_downloaded(paths[0]) if database is not None else 0
+        # A line that doesn't fit is cut between two facts, never inside one
+        facts = " · ".join(self._get_details_facts(folder_paths, file_paths, song_paths))
+        add_line(" · ".join(fact.replace(" ", "\u00a0") for fact in facts.split(" · ")), "sd-t2")
 
-            if num_people:
-                # Of a folder it's enough with one file, and "downloaded it" sounded like all of it
-                text = ngettext("%(num)s user downloaded something from it",
-                                "%(num)s users downloaded something from it", num_people) if folder_paths else ngettext(
-                                    "%(num)s user downloaded it", "%(num)s users downloaded it", num_people)
-                people_box = Gtk.Box(spacing=6)
-                people_box.append(Gtk.Image(
-                    icon_name="sd-fl-people-team-symbolic", valign=Gtk.Align.START, css_classes=["sd-t2"]))
-                people_box.append(_label(text % {"num": humanize(num_people)}, css_classes=("sd-t2",), wrap=True))
-                lines.append(people_box)
+        if len(paths) > 1:
+            return
 
-        box.append(lines)
-        self._details_section().append(box)
+        if self._is_in_list():
+            # The lists of things from everywhere don't say where each one is; a folder has it in the path above
+            where = self._where(paths[0])
+
+            if where:
+                add_line(where, "sd-t2")
+
+        section.append(self._create_details_buttons(paths[0], bool(folder_paths)))
+
+    def _create_details_buttons(self, path, is_folder):
+
+        row = next((row for row in self.file_rows if row["path"] == path), None)
+        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=4)
+
+        if is_folder:
+            open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
+            open_button.connect("clicked", lambda *_args: self.open_folder(path))
+            show_button = Gtk.Button(label=_("Open in File Manager"))
+            show_button.connect("clicked", lambda *_args: open_folder(path))
+        else:
+            if row is not None and self._is_playable(row):
+                open_button = Gtk.Button(child=self._icon_and_label("sd-play-filled-symbolic", _("Play")),
+                                         action_name="app.sd-play-file", action_target=GLib.Variant("s", path))
+            else:
+                # Without the small player, in the program you use for it, as a double click
+                open_button = Gtk.Button(child=self._icon_and_label("sd-open-external-symbolic", _("Open")))
+                open_button.connect("clicked", lambda *_args: sdopen.open_files(self.window, [path]))
+
+            show_button = Gtk.Button(label=_("Open in File Manager"))
+            show_button.connect("clicked", lambda *_args: show_file_in_folder(path))
+
+        buttons.append(open_button)
+        buttons.append(show_button)
+        return buttons
+
+    def _fill_details_downloaders(self, database, path, is_folder, cards):
+        """How many users downloaded it. A click says who and when."""
+
+        num_people = database.count_people_who_downloaded(path)
+        self.details_downloaders_button = None
+
+        if not num_people:
+            return
+
+        # Of a folder it's enough with one file, and "downloaded it" sounded like all of it
+        text = ngettext("%(num)s user downloaded something from it",
+                        "%(num)s users downloaded something from it", num_people) if is_folder else ngettext(
+                            "%(num)s user downloaded it", "%(num)s users downloaded it", num_people)
+        button = self._details_card_row("sd-fl-people-team-symbolic", text % {"num": humanize(num_people)}, opens=True)
+        add_css_class(button, "sd-details-alone")
+        button.connect("clicked", lambda *_args: self._show_downloaders(True))
+        self.details_downloaders_button = button
+        card = self._details_card()
+        card.append(button)
+        cards.append(card)
+
+    def _show_downloaders(self, is_shown):
+
+        self.is_showing_downloaders = is_shown
+        self.refresh_details()
+        button = self.downloaders_header.get_first_child() if is_shown else self.details_downloaders_button
+
+        if button is not None:
+            button.grab_focus()
+
+    def _fill_downloaders(self, path):
+        """Who downloaded what you selected and when, the latest first."""
+
+        is_folder = os.path.isdir(encode_path(path, prefix=False))
+        _clear(self.downloaders_header)
+        self.downloaders_header.append(self._back_button(_("Back"), lambda *_args: self._show_downloaders(False)))
+        self.downloaders_header.append(_label(
+            _("Who downloaded something from it") if is_folder else _("Who downloaded it"),
+            css_classes=("sd-body-strong",)))
+        _clear(self.downloaders_content)
+        database = get_database()
+        people = database.get_people_who_downloaded(path) if database is not None else []
+        list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(list_box, "sd-request-list")
+        add_css_class(list_box, "sd-pane-list")
+        list_box.connect("row-activated", lambda _list_box, row: core.userinfo.show_user(row.sd_username))
+
+        for username, last_at, file_paths in people[:DETAILS_MAX_DOWNLOADERS]:
+            when = format_time_ago(last_at)
+
+            if is_folder:
+                num_files = len(file_paths)
+                text = (ngettext("%s song", "%s songs", num_files) if all(map(is_song, file_paths))
+                        else ngettext("%s file", "%s files", num_files)) % humanize(num_files)
+                row = self._create_access_row(username, _label(text, css_classes=("dim-label",)), when=when)
+            else:
+                row = self._create_access_row(username, _label(when, css_classes=("dim-label",)))
+
+            row.sd_username = username
+            list_box.append(row)
+
+        self.downloaders_content.append(list_box)
 
     @staticmethod
-    def _get_who_text(mode, has_locked_inside):
+    def _get_who_text(mode):
 
         if mode is None:
             return _("They have different locks. The one you choose is for all of them.")
@@ -3569,10 +3706,7 @@ class MyShares:
         if mode == PathMode.LOCKED:
             return _("Everyone can see it, but they have to ask you for it.")
 
-        if has_locked_inside:
-            return _("Everyone can download it, except what has a lock inside.")
-
-        return _("Everyone can see it and download it.")
+        return _("Everyone can download it, except what has a lock inside.")
 
     def _fill_details_who(self, database, paths, folder_paths, cards):
         """One card for the lock and who has access, as both answer who can download it. With it open to everyone
@@ -3604,8 +3738,12 @@ class MyShares:
         self.details_lock = dropdown
 
         header = self._details_card_header(_("Who can download it"), dropdown)
-        header.append(readable_text(_label(
-            self._get_who_text(mode, bool(inside)), css_classes=("sd-t2", "sd-small"), wrap=True)))
+
+        if mode != PathMode.PUBLIC or inside:
+            # "Everyone" says it all
+            header.append(readable_text(_label(
+                self._get_who_text(mode), css_classes=("sd-t2", "sd-small"), wrap=True)))
+
         add_part(header)
 
         if self.details_card.get_mapped():

@@ -394,6 +394,28 @@ def main():
         shares.file_selection.unselect_all()
         shares.refresh()
 
+        # What the pane says of a song, and who downloaded it in its place: Back closes it, and another selection too
+        song_path = os.path.join(music_path, "01 - Untagged.mp3")
+
+        with open(song_path, "wb") as file_handle:
+            file_handle.write(b"x")
+
+        database.add_transfer("up", "friend", "x", "done", local_path=song_path)
+        shares.open_folder(music_path)
+        song_index = next(index for index, row in enumerate(shares.file_rows) if row["path"] == song_path)
+        shares.file_selection.select_item(song_index, True)
+        labels = get_labels(shares.details_content)
+        results["song"] = [shares.details_title.get_text(), "01 - Untagged" in labels, "1 user downloaded it" in labels]
+        shares.details_downloaders_button.emit("clicked")
+        results["downloaders"] = [pane(), "friend" in get_labels(shares.downloaders_content),
+                                  shares.sd_leave_subview(), pane()]
+        shares.details_downloaders_button.emit("clicked")
+        shares.file_selection.select_item(0 if song_index else 1, True)
+        results["downloaders"].append(pane())
+        shares.file_selection.unselect_all()
+        os.remove(song_path)
+        shares.open_folder(music_path)
+
         # A list of the health of the collection from the one with everything with a lock; neither is what others see
         shares.set_locked_only(True)
         shares.set_health_view("untagged")

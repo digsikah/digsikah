@@ -31,4 +31,11 @@ class PeopleWhoDownloadedTest(TestCase):
         self.assertEqual(database.count_people_who_downloaded(folder_path), 2)
         self.assertEqual(database.count_people_who_downloaded(song_path), 1)
         self.assertEqual(database.count_people_who_downloaded(os.path.join(os.sep, "music", "Other")), 0)
+
+        # Who and how many files, the latest first; the same file twice counts once
+        database.add_transfer("up", "anna", "x", "done", local_path=song_path)
+        database._query("UPDATE transfer_history SET finished_at = 100 WHERE username = 'pol'")
+        self.assertEqual(
+            [(username, len(paths)) for username, _last_at, paths in database.get_people_who_downloaded(folder_path)],
+            [("anna", 2), ("pol", 1)])
         database.close()

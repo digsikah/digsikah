@@ -1212,13 +1212,27 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     def count_people_who_downloaded(self, path: str) -> int:
         """How many users downloaded a file of yours, or something inside a folder."""
+        return len(self.get_people_who_downloaded(path))
+
+    def get_people_who_downloaded(self, path: str) -> list[tuple[str, int, set[str]]]:
+        """Who downloaded a file of yours, or something inside a folder, the latest first: [(username, when the last
+        one, the files)]."""
 
         key = self.normalize_path(path)
+        people = {}
 
-        return len({row["username"] for row in self._query(
-            "SELECT DISTINCT username, local_path FROM transfer_history "
-            "WHERE direction = 'up' AND result = 'done' AND local_path IS NOT NULL")
-            if self.is_inside(self.normalize_path(row["local_path"]), key)})
+        for row in self._query(
+                "SELECT username, local_path, MAX(finished_at) AS last_at FROM transfer_history "
+                "WHERE direction = 'up' AND result = 'done' AND local_path IS NOT NULL GROUP BY username, local_path"):
+            file_key = self.normalize_path(row["local_path"])
+
+            if self.is_inside(file_key, key):
+                last_at, file_keys = people.get(row["username"], (0, set()))
+                file_keys.add(file_key)
+                people[row["username"]] = (max(last_at, row["last_at"] or 0), file_keys)
+
+        return sorted(((username, last_at, file_keys) for username, (last_at, file_keys) in people.items()),
+                      key=lambda person: (-person[1], person[0].lower()))
 
     def get_transfers(self, direction: str | None = None, username: str | None = None,
                       limit: int = 500) -> list[sqlite3.Row]:

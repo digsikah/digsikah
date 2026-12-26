@@ -1864,7 +1864,7 @@ msgstr "Abrir un archivo"
 #: pynicotine/gtkgui/myshares.py:977
 #: pynicotine/gtkgui/widgets/filechooser.py:288
 msgid "Open in File Manager"
-msgstr "Abrir en el gestor de archivos"
+msgstr "Mostrar en el Explorador"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:359
 #: pynicotine/gtkgui/dialogs/preferences.py:1169
@@ -19470,10 +19470,6 @@ msgid "Everyone can download it, except what has a lock inside."
 msgstr "Todo el mundo puede descargarlo, menos lo que tiene candado dentro."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Everyone can see it and download it."
-msgstr "Todo el mundo lo ve y puede descargarlo."
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(user)s asks you for something inside"
 msgstr "%(user)s te pide algo de dentro"
@@ -19496,6 +19492,14 @@ msgid "%(num)s user downloaded something from it"
 msgid_plural "%(num)s users downloaded something from it"
 msgstr[0] "%(num)s usuario ha descargado algo de aquí"
 msgstr[1] "%(num)s usuarios han descargado algo de aquí"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded it"
+msgstr "Quién lo ha descargado"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded something from it"
+msgstr "Quién ha descargado algo de aquí"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

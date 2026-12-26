@@ -1855,7 +1855,7 @@ msgstr "Obre el fitxer"
 #: pynicotine/gtkgui/myshares.py:977
 #: pynicotine/gtkgui/widgets/filechooser.py:288
 msgid "Open in File Manager"
-msgstr "Obre al gestor de fitxers"
+msgstr "Mostra a l'Explorador"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:359
 #: pynicotine/gtkgui/dialogs/preferences.py:1169
@@ -19169,10 +19169,6 @@ msgid "Everyone can download it, except what has a lock inside."
 msgstr "Tothom ho pot baixar, tret del que té candau a dins."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Everyone can see it and download it."
-msgstr "Tothom ho veu i ho pot baixar."
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(user)s asks you for something inside"
 msgstr "%(user)s et demana una cosa de dins"
@@ -19195,6 +19191,14 @@ msgid "%(num)s user downloaded something from it"
 msgid_plural "%(num)s users downloaded something from it"
 msgstr[0] "%(num)s usuari n'ha baixat alguna cosa"
 msgstr[1] "%(num)s usuaris n'han baixat alguna cosa"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded it"
+msgstr "Qui ho ha baixat"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Who downloaded something from it"
+msgstr "Qui n'ha baixat alguna cosa"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

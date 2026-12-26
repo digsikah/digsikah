@@ -3358,6 +3358,7 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
 .sd-main button.sd-details-card-row { padding: 0 16px; min-height: 40px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
 .sd-main button.sd-details-card-row.sd-details-part { border-top: 1px solid var(--sd-l1); }
 .sd-main button.sd-details-card-row.sd-details-note { padding: 0; }
+.sd-main button.sd-details-card-row.sd-details-alone { min-height: 48px; }
 .sd-main button.sd-details-card-row:hover { background-color: var(--sd-hover); }
 .sd-main button.sd-details-card-row:active { background-color: var(--sd-tile-press); }
 .sd-main button.sd-details-request { min-height: 48px; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
