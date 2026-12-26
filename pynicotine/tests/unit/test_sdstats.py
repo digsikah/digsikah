@@ -201,6 +201,23 @@ class SongsTest(TestCase):
         latest = statistics.sort_latest_albums(counts, statistics.transfers)
         self.assertEqual([statistics.albums[count.key].title for count in latest], ["new", "old"])
 
+    def test_downloaded_album_whose_files_are_gone(self):
+        """Its folder says how it's called, if it was taken whole and nothing is known of any of its songs."""
+
+        def folder(path, num_songs):
+            return [row(f"{path}/{number:02d}.mp3", "rebif") for number in range(num_songs)]
+
+        rows = folder("music/Maldonados/2013 - Entremaliadures", 6) + folder("music/New folder", 6) + folder(
+            "music/Some songs", 3) + folder("music/Hits", 6)
+        tags = {"music/Hits/00.mp3": FileTags(None, "X")}
+        statistics = Statistics(rows, tags, lambda _username: None, names_folders=True)
+        latest = statistics.sort_latest_albums(count_by(statistics.transfers, "album"), statistics.transfers)
+        self.assertEqual([(statistics.albums[count.key].artist, statistics.albums[count.key].title, count.num_files)
+                          for count in latest], [("Maldonados", "Entremaliadures", 6)])
+
+        # What others take from you is called as its tags say, or not at all
+        self.assertEqual(Statistics(rows, tags, lambda _username: None).albums, {})
+
     def test_song_title_comes_from_the_name_of_the_file(self):
 
         for path, artist, title in (

@@ -99,14 +99,14 @@ def get_folder_artist(folder_path, file_paths=()):
     return guess_library_artists([folder_path])[folder_path]
 
 
-def get_folder_title(folder_path, file_paths=(), folder_name=None):
-    """"Maldonados — Primeres entremaliadures" from "music\\Maldonados\\2013 - Primeres entremaliadures". When the
-    artist isn't known, folder_name (the name of the folder itself, if not given)."""
+def split_folder_title(folder_path, file_paths=(), folder_name=None):
+    """("Maldonados", "Primeres entremaliadures") from "music\\Maldonados\\2013 - Primeres entremaliadures". When the
+    artist isn't known, "" and folder_name (the name of the folder itself, if not given)."""
 
     parts, disc = split_disc_folder(folder_path)
 
     if not parts:
-        return folder_name or folder_path
+        return "", folder_name or folder_path
 
     if disc and len(parts) <= (2 if parts[0].startswith("@@") else 1):
         # "music\\Vol. 1": the folder they share isn't the name of a record
@@ -116,12 +116,19 @@ def get_folder_title(folder_path, file_paths=(), folder_name=None):
     artist = get_folder_artist(folder_path, file_paths)
 
     if artist:
-        return join_album_title(artist, _without_artist(parts[-1], artist), disc)
+        return artist, join_album_title("", _without_artist(parts[-1], artist), disc)
 
     if disc:
-        return f"{parts[-1]} · {disc}"
+        return "", f"{parts[-1]} · {disc}"
 
-    return folder_name or parts[-1]
+    return "", folder_name or parts[-1]
+
+
+def get_folder_title(folder_path, file_paths=(), folder_name=None):
+    """"Maldonados — Primeres entremaliadures", or only the name of the folder when the artist isn't known."""
+
+    artist, title = split_folder_title(folder_path, file_paths, folder_name)
+    return join_album_title(artist, title) if artist else title
 
 
 def get_full_song_title(virtual_path, file_path=None):

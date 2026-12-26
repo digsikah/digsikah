@@ -20966,6 +20966,10 @@ msgid "Only you"
 msgstr "Només tu"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "No whole album is known: some files don't say what album they're from."
+msgstr "No consta cap àlbum sencer: hi ha fitxers que no diuen de quin àlbum són."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
 msgstr "Totes les targetes estan amagades. Tria quines vols veure a «···» › Personalitza."
 

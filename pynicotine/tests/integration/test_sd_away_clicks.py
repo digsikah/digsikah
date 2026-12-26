@@ -40,4 +40,5 @@ class AwayClicksTest(TestCase):
             results = json.load(file_handle)
 
         clicked = ["away", "online"] * 3 + ["closed"]
-        self.assertEqual(results, {"errors": [], "status bar": clicked, "avatar": clicked, "tray": clicked})
+        self.assertEqual(results, {"errors": [], "status bar": clicked, "avatar": clicked, "tray": clicked,
+                                   "profile": [[True, False]] * 3})

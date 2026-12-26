@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah on Windows and clicks the "Away" switch with the real pointer, several times in a row, in the menus
-of the status bar, the avatar and the tray. Then Esc. Writes what it saw as JSON. Run by test_sd_away_clicks.py."""
+of the status bar, the avatar and the tray. Then Esc, and "Show your profile" in the menu of the avatar. Writes what it saw as JSON. Run by test_sd_away_clicks.py."""
 
 import json
 import os
@@ -98,6 +98,27 @@ def main():
             seen.append("closed" if not menu.get_visible() else "still open")
             menu.set_visible(False)
             yield 300
+
+        # The account card on top of the menu of your picture opens your profile
+        results["profile"] = seen = []
+
+        for _index in range(3):
+            window.change_main_page(window.downloads_page)
+            yield 500
+            chrome.me_button.popup()
+            yield 800
+            menu, item = chrome.me_button.get_popover(), chrome.me_header
+            user32.GetWindowRect(wintypes.HWND(menu.get_surface().get_handle()), byref(rect))
+            _success, bounds = item.compute_bounds(menu)
+            offset_x, offset_y = menu.get_surface_transform()
+            user32.SetCursorPos(int(rect.left + offset_x + bounds.get_x() + bounds.get_width() / 2),
+                                int(rect.top + offset_y + bounds.get_y() + bounds.get_height() / 2))
+            yield 300
+            user32.mouse_event(0x0002, 0, 0, 0, 0)
+            yield 60
+            user32.mouse_event(0x0004, 0, 0, 0, 0)
+            yield 1000
+            seen.append([window.sd_users.own_profile.widget.get_mapped(), menu.get_visible()])
 
     mainwindow.MainWindow.__init__ = init
 

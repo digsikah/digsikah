@@ -182,7 +182,8 @@ class RowCell(Gtk.Box):
         self.second_label.set_visible(bool(row.second_line))
         set_css_class(self, "sd-stats-row-tall", self.is_tall or bool(row.second_line))
         self.middle.set_spacing(0 if row.second_line else 4)
-        self.meter.set_visible(not row.second_line)
+        # Without either, only the name: an empty bar would say it's nothing
+        self.meter.set_visible(not row.second_line and row.fraction > 0)
         self.meter.set_fraction(row.fraction, start=row.fraction if start is None else start)
         self.set_tooltip_text(row.tooltip or None)
 
@@ -228,6 +229,7 @@ class RowList(Gtk.Stack):
         self.note = ""
         self.selected = None
         self._fractions = {}
+        self._place_before = None  # where it was scrolled before a row was chosen
         self._cells = set()
 
         self.model = Gtk.StringList()
@@ -287,6 +289,16 @@ class RowList(Gtk.Stack):
             show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(rows) + bool(note))
 
         self._fractions = {row.key: row.fraction for row in rows}
+
+        if not is_same or selected is None:
+            place, self._place_before = self._place_before if is_same else None, None
+
+            if place is not None:
+                # Where it was before it went to the chosen row
+                self.scrolled.get_vadjustment().set_value(place)
+
+        elif self._place_before is None:
+            self._place_before = self.scrolled.get_vadjustment().get_value()
 
         if selected is not None:
             idle_add(self._show_selected)
@@ -1433,7 +1445,7 @@ class StatisticsPage:
             title = _("Latest new artists")
             rows = [Row(artist, artist, 0, format_days_ago(
                 self.statistics.artist_first_days[artist], self.period.today.toordinal()),
-                second_line=genres.get(artist, "\u2013"), is_inert=True)
+                second_line=genres.get(artist, ""), is_inert=True)
                 for artist in self.statistics.get_last_new_artists(self.period)]
 
         self.board.cards["new_artists"].set_titles(title, _("New artists"))
@@ -1472,7 +1484,7 @@ class StatisticsPage:
                 self._join_tooltip(f"{format_files(count.num_files)} · {human_size(count.num_bytes)}",
                                    is_selected=selected == count.key),
                 detail=artist if self._is_up else "", can_cut_detail=True,
-                second_line="" if self._is_up else artist or "\u2013"))
+                second_line="" if self._is_up else artist or human_size(count.num_bytes)))
 
         self._show_rows("song", rows, nothing_text=_("Nobody has taken a song on its own: only whole albums.")
                         if self._is_up else _("You haven't downloaded any song on its own: only whole albums."))
@@ -1515,7 +1527,9 @@ class StatisticsPage:
             self.shelf.set_items(items, self.filters.get("album"))
         else:
             self.shelf.show_text(self._get_nothing_text(
-                _("No file says in its tags what album it's from.") if not self.counts["album"].keys() - {None}
+                _("No file says in its tags what album it's from.") if self._is_up
+                else _("No whole album is known: some files don't say what album they're from.")
+                if any(transfer.is_song and transfer.album is None for transfer in self._transfers)
                 else _("You haven't downloaded any whole album: only songs on their own.")))
 
     def _sort_albums(self, counts):
@@ -1569,7 +1583,7 @@ class StatisticsPage:
                     is_selected=self.filters.get("username") == count.key),
                 username=count.key, country=countries[count.key],
                 second_line="" if self._is_up else ", ".join(
-                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)) or "\u2013")
+                    artist for artist, _number in artists.get(count.key, Counter()).most_common(3)) or human_size(count.num_bytes))
             for count in counts
         ]
         self._show_rows("username", rows)

@@ -177,7 +177,8 @@ class StatisticsSource:
     def get_statistics(self, direction):
 
         if direction not in self._statistics:
-            self._statistics[direction] = Statistics(self._rows.get(direction, []), self.tags, get_user_country)
+            self._statistics[direction] = Statistics(
+                self._rows.get(direction, []), self.tags, get_user_country, names_folders=direction == "down")
 
         return self._statistics[direction]
 

@@ -13,10 +13,12 @@ from datetime import timedelta
 from operator import attrgetter
 from typing import NamedTuple
 
+from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdtastes import COMPILATION_WORD_PATTERN
 from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import is_artist_name
+from pynicotine.sdtitles import split_folder_title
 from pynicotine.shares import FileTypes
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_percent
@@ -292,9 +294,10 @@ class Statistics:
     MILESTONES = (10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000)
     MAX_LOOSE_SONGS = 3  # of an album: whoever takes more of them wants the album
 
-    def __init__(self, rows, tags, get_country):
+    def __init__(self, rows, tags, get_country, names_folders=False):
         """rows: the whole history of the direction, newest first, not only of a period: a user is new the first time
-        ever. tags: {local path: FileTags}, what is known of them so far."""
+        ever. tags: {local path: FileTags}, what is known of them so far. names_folders: an album whose files were gone
+        before their tags were read is called as its folder, for your downloads."""
 
         self.albums = {}         # key: Album
         self.main_genres = {}    # artist: the genre most of their files have
@@ -305,6 +308,8 @@ class Statistics:
         done = [row for row in rows if row["result"] == "done"]
         artists = get_spellings(self._get_tags(row, tags).artist for row in done)
         genres = get_spellings(self._get_tags(row, tags).genre for row in done)
+        folder_albums = self._get_folder_albums(done, tags) if names_folders else {}
+        self.albums.update(folder_albums.values())
         countries = {}
         album_songs = {}
         artist_genres = {}
@@ -327,6 +332,9 @@ class Statistics:
                 album_key = (file_tags.album.casefold(), owner)
                 # Once each: a song many people took doesn't make the album its artist's
                 album_songs.setdefault(album_key, {})[local_path] = file_tags
+
+            elif local_path and is_audio_file(local_path):
+                album_key, _album = folder_albums.get(self._get_source_folder(row), (None, None))
 
             artist = artists.get((file_tags.artist or "").casefold())
             self.transfers.append(Transfer(
@@ -356,6 +364,36 @@ class Statistics:
                 title, *get_album_artist(list(songs.values())),
                 folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
                 file_path=next(iter(songs)), year=years[0][0] if years else None)
+
+    @staticmethod
+    def _get_source_folder(row):
+        return row["username"], row["virtual_path"].rpartition("\\")[0]
+
+    def _get_folder_albums(self, rows, tags):
+        """{(username, folder): (key, Album)} of the folders someone gave you whole, when nothing is known of any of
+        their songs. With some tag, a folder that isn't an album ("Hits") would look like one."""
+
+        folders = {}
+
+        for row in rows:
+            if row["local_path"] and is_audio_file(row["local_path"]):
+                folders.setdefault(self._get_source_folder(row), {})[row["local_path"]] = self._get_tags(row, tags)
+
+        albums = {}
+
+        for source, songs in folders.items():
+            if len(songs) <= self.MAX_LOOSE_SONGS or any(file_tags != NO_TAGS for file_tags in songs.values()):
+                continue
+
+            artist, title = split_folder_title(source[1])
+
+            if not is_confusing_folder_name(title):
+                albums[source] = (title.casefold(), "\\".join(source)), Album(
+                    title, artist, is_compilation=False,
+                    folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
+                    file_path=next(iter(songs)))
+
+        return albums
 
     @staticmethod
     def _get_tags(row, tags):
