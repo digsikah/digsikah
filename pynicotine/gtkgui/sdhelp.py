@@ -265,22 +265,23 @@ def get_topics():
          ])]),
         ("search", _("How to Search"),
          _("A few tricks to find exactly what you're looking for:"), [(None, [
-             (_("To download what you find"),
-              _("Double-click a song, or an album to get it whole. You can also right-click it, or drag it to "
-                "Transfers. It arrives in your downloads folder.")),
              ("stereolab dots", _("Separate words: finds the files that have all the words, in any order.")),
              ('"dots and loops"', _("Exact phrase: in quotes, finds the words together and in that order.")),
              ("stereolab -live", _("Leave a word out: a hyphen in front of the word you don't want.")),
-             ("*lab", _("Part of a word: put an asterisk in front and it also finds words that contain it, like "
-                        "“Stereolab”.")),
+             # Other programs only answer when there's a whole word too
+             ("*lab dots", _("The end of a word: an asterisk in front also finds longer words that end like that, "
+                             "such as “Stereolab”. It needs at least one whole word beside it.")),
+             (_("They can be combined"),
+              _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
+                "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
+             (_("To download what you find"),
+              _("Double-click a song, or an album to get it whole. You can also right-click it, or drag it to "
+                "Transfers. It arrives in your downloads folder.")),
              (_("The same album from several users"),
               _("It shows up in a single row, with how many users have it and who will give it to you first. Open the "
                 "row to choose a user. When you download it, it picks the best-quality copy and then the one that "
                 "arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in "
                 "Settings › Search.")),
-             (_("They can be combined"),
-              _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
-                "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
              # The most common beginner question: how to actually find music
              (_("If an artist gives no results"),
               _("The Soulseek server hides some names. Search for the title of a song or an album and open the "

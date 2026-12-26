@@ -82,6 +82,37 @@ class SearchTest(TestCase):
             self.assertIn("kind of blue", search.included_words)
             self.assertIn("live", search.excluded_words)
 
+    def test_help_examples(self):
+        """The examples of How to Search, in Help: what others answer to each one, and what we show of it."""
+
+        paths = ("stereolab\\dots and loops\\brakhage", "stereolab\\loops and dots", "stereolab\\dots and loops live",
+                 "broadcast\\tender buttons", "broadcast\\buttons tender")
+        word_index = {}
+
+        for index, path in enumerate(paths):
+            for word in set(path.replace("\\", " ").split()):
+                word_index.setdefault(word, []).append(index)
+
+        def search(text):
+            core.search.do_search(text, SEARCH_MODE)
+            search = core.search.searches[core.search._token]
+            words = search.term_transmitted.lower().split()
+            excluded_words = {word[1:] for word in words if word.startswith("-")}
+            partial_words = {word[1:] for word in words if word.startswith("*")}
+            answered = core.search._create_search_result_list(
+                {word for word in words if word[0] not in "-*"}, excluded_words, partial_words, 100, word_index)
+            return {index for index in answered or () if all(word in paths[index] for word in search.included_words)
+                    and not any(word in paths[index] for word in search.excluded_words)}
+
+        self.assertEqual(search("stereolab dots"), {0, 1, 2})
+        self.assertEqual(search('"dots and loops"'), {0, 2})
+        self.assertEqual(search("stereolab -live"), {0, 1})
+        self.assertEqual(search("*lab dots"), {0, 1, 2})
+        self.assertEqual(search('"tender buttons" -live'), {3})
+
+        # Only the end of a word: nobody answers, so Help asks for a whole word beside it
+        self.assertEqual(search("*lab"), set())
+
     def test_repeated_search(self):
         """The same words in the same place are the same search; anything else is a new one."""
 

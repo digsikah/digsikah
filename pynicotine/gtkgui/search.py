@@ -710,8 +710,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             page = Gtk.Box(visible=True)
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
             page.append(content)
-            # Before searching: the empty screen, with how to search,
-            # inside the same card as a search with results
+            # Before searching: the empty screen, inside the same card as a search with results
             add_css_class(content, "sd-empty-card")
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)
@@ -1289,9 +1288,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.search_combobox.clear()
         self.search_combobox.unfreeze()
-
-        if self.sd_search_home is not None:
-            self.sd_search_home.refresh()
 
     def add_filter_history_item(self, filter_id, value):
         for page in self.pages.values():

@@ -136,6 +136,11 @@ def main():
                 (lambda: settings_section("privacy"), None),
                 (lambda: application.sd_settings.on_privacy_help(), None),
                 (back, None), (back, None)]),
+            # The link of the empty screen of Search, to the tricks for searching
+            ("search-tips-help", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: window.search.sd_search_home.state_view.button.emit("clicked"), None),
+                (back, None)]),
             ("settings-shares-my-shares", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: settings_section("shares"), None),

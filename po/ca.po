@@ -5614,13 +5614,9 @@ msgstr "Frase exacta: entre cometes, les paraules juntes i en aquest ordre."
 msgid "Leave a word out: a hyphen in front of the word you don't want."
 msgstr "Deixar fora una paraula: un guionet davant de la paraula que no vols."
 
-#: pynicotine/gtkgui/sdhelp.py:197
-msgid ""
-"Part of a word: put an asterisk in front and it also finds words that contain"
-" it, like “Stereolab”."
-msgstr ""
-"Part d'una paraula: amb un asterisc davant, també troba les paraules que la "
-"contenen, com «Stereolab»."
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The end of a word: an asterisk in front also finds longer words that end like that, such as “Stereolab”. It needs at least one whole word beside it."
+msgstr "El final d'una paraula: amb un asterisc davant, també troba paraules més llargues que acaben així, com «Stereolab». Cal posar-hi al costat, com a mínim, una paraula sencera."
 
 #: pynicotine/gtkgui/sdhelp.py:199
 msgid "They can be combined"
@@ -7951,14 +7947,6 @@ msgstr "Cerques recents"
 #: pynicotine/gtkgui/sdsearchhome.py:78
 msgid "Forget your search history"
 msgstr "Esborra l'historial de cerques"
-
-#: pynicotine/gtkgui/sdsearchhome.py:108
-msgid ""
-"How to search: \"exact phrase\" for words together, -word to leave a word "
-"out, *ord for part of a word. More in Help (F1)"
-msgstr ""
-"Com cercar: «frase exacta» per a paraules juntes, -paraula per deixar fora "
-"una paraula, *raula per a un tros de paraula. Més a l'Ajuda (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
 msgid "Search again"
@@ -19823,16 +19811,8 @@ msgid "You can turn it on in Settings › Search."
 msgstr "El pots activar a Configuració › Cerca."
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "You haven't searched for anything yet"
-msgstr "Encara no has cercat res"
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above."
-msgstr "Escriu a dalt un artista, un àlbum o una cançó."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
-msgstr "Escriu a dalt un artista, un àlbum o una cançó. Clica el camp per veure les cerques recents."
+msgid "Tips for better searches"
+msgstr "Trucs per cercar millor"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

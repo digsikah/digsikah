@@ -139,20 +139,27 @@ class StateView:
         if button_label:
             self.button.set_label(button_label)
 
-        self.button.remove_css_class("suggested-action")
+        for css_class in ("suggested-action", "flat", "sd-link"):
+            self.button.remove_css_class(css_class)
 
         if is_error:
             add_css_class(self.widget, "sd-state-error")
         else:
             self.widget.remove_css_class("sd-state-error")
 
-    def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None, primary=False):
-        """primary: the button is the thing to do here (accent), as "Save as wish" when a search finds nothing."""
+    def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None, primary=False,
+                   is_link=False):
+        """primary: the button is the thing to do here (accent), as "Save as wish" when a search finds nothing.
+        is_link: a link instead of a button, for something you can do but don't need, as "Tips for better searches"."""
 
         self._set(icon_name, False, title, text, button_label, callback)
 
         if primary:
             add_css_class(self.button, "suggested-action")
+
+        if is_link:
+            add_css_class(self.button, "flat")
+            add_css_class(self.button, "sd-link")
 
     def show_waiting(self, title, text="", skeleton=False):
         self._set(None, True, title, text, None, None, skeleton=skeleton)
