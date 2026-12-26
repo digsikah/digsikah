@@ -27,6 +27,7 @@ from pynicotine.utils import humanize
 
 COVER_SIZE = 48
 MAX_QUALITY_SONGS = 500
+MAX_COVERS = 100
 
 
 class RequestedItems:
@@ -34,7 +35,7 @@ class RequestedItems:
 
     def __init__(self):
 
-        self.covers = CoverLoader()
+        self.covers = CoverLoader(MAX_COVERS)
         self._items = {}
         self._callbacks = {}
         self._waiting = deque()
@@ -42,7 +43,7 @@ class RequestedItems:
 
     def forget(self):
         self._items.clear()
-        self.covers = CoverLoader()
+        self.covers = CoverLoader(MAX_COVERS)
 
     def get(self, path, virtual_path, name, callback):
         """callback(item), at once if it's known."""

@@ -52,6 +52,10 @@ class Album(NamedTuple):
     file_path: str       # the newest of its songs
     year: "int | None" = None
 
+    @property
+    def cover_kind(self):
+        return "album"
+
 
 class Transfer(NamedTuple):
     """A finished file, with everything it can be counted by. None is "not known"."""

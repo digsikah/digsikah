@@ -40,6 +40,10 @@ class RequestedItem(NamedTuple):
     file_path: str = ""          # the song that may have the cover inside
 
     @property
+    def cover_kind(self):
+        return "folder" if self.is_folder else "song"
+
+    @property
     def full_title(self):
         """"Pulp — Different Class", or only the name when it's of nobody in particular."""
 
