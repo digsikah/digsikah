@@ -22385,3 +22385,15 @@ msgstr "Digsikah è ancora aperto"
 #: pynicotine/gtkgui/mainwindow.py
 msgid "It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."
 msgstr "Continua a condividere e scaricare dall'area di notifica, accanto all'orologio. Per chiuderlo, fai clic destro sulla sua icona."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Downloaded ones"
+msgstr "Scaricati"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Not this one, keep searching"
+msgstr "Non era questo, continua a cercare"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Show in Downloads"
+msgstr "Mostra nei download"

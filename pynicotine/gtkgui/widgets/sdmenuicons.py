@@ -134,6 +134,7 @@ MENU_ICONS = {
     "Search now": "sd-search-symbolic",
     "Edit Wish": "sd-edit-symbolic",
     "Remove wish": "sd-remove-symbolic",
+    "Not this one, keep searching": "sd-search-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
 
     # Where Search looks, as in its button

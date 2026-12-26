@@ -19959,3 +19959,15 @@ msgstr "Digsikah irekita dago oraindik"
 #: pynicotine/gtkgui/mainwindow.py
 msgid "It keeps sharing and downloading from the tray, next to the clock. To close it, right-click its icon."
 msgstr "Erretilutik partekatzen eta deskargatzen jarraitzen du, erlojuaren ondoan. Ixteko, egin eskuineko klik ikonoan."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Downloaded ones"
+msgstr "Deskargatuak"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Not this one, keep searching"
+msgstr "Ez zen hau, jarraitu bilatzen"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Show in Downloads"
+msgstr "Erakutsi deskargetan"

@@ -1179,6 +1179,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "AND result = 'done' AND local_path IS NOT NULL ORDER BY id DESC LIMIT 1", (username, virtual_path))), None)
         return row["local_path"] if row is not None else None
 
+    def get_folder_downloads(self, username: str, folder_path: str) -> list[sqlite3.Row]:
+        """The files you have downloaded from someone's folder."""
+
+        prefix = folder_path + "\\"
+        return self._query(
+            "SELECT DISTINCT virtual_path, size FROM transfer_history WHERE direction = 'down' AND username = ? "
+            "AND substr(virtual_path, 1, ?) = ? AND result = 'done'", (username, len(prefix), prefix))
+
     def get_recent_download_paths(self, num_days: int = 31) -> list[sqlite3.Row]:
         return self._query(
             "SELECT virtual_path, local_path FROM transfer_history WHERE finished_at > ? AND direction = 'down' "
