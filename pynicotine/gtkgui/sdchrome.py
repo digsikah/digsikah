@@ -1330,9 +1330,30 @@ class SouldiggerChrome:
                 gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
             widget.add_controller(gesture_click)
 
+        if sys.platform == "win32":
+            popover.connect_after("map", self._keep_window_active_win32)
+
         # Going to another program closes it too, as Windows menus do
         self.window.widget.connect(
             "notify::is-active", lambda window, *_args: window.is_active() or popover.popdown())
+
+    @staticmethod
+    def _keep_window_active_win32(popover):
+        """A menu of Windows doesn't take the activation from its window. A popover does when it's clicked, and that
+        looks like going to another program: the switch of "Away" closed its own menu."""
+
+        from ctypes import windll, wintypes  # pylint: disable=import-outside-toplevel
+
+        surface = popover.get_surface()
+
+        if surface is None:
+            return
+
+        gwl_exstyle = -20
+        ws_ex_noactivate = 0x08000000
+        h_wnd = wintypes.HWND(surface.get_handle())
+        ex_style = windll.user32.GetWindowLongW(h_wnd, gwl_exstyle)
+        windll.user32.SetWindowLongW(h_wnd, gwl_exstyle, ex_style | ws_ex_noactivate)
 
     def _on_me_menu_shown(self, *_args):
         """As the menu opens, the button's picture fades and shrinks while the account card's grows from the same
