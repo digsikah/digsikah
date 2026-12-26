@@ -283,7 +283,7 @@ def artist_weight(key, hits):
     if found <= 0:
         return EMPTY_WEIGHT
 
-    return 1.0 / (1.0 + found / 10.0)
+    return min(1.0, (10.0 / found) ** 0.5)
 
 
 def pick_searched_artists(own_artists, likes, hits, recent, rng, count=SEARCHED_ARTISTS, removed=()):

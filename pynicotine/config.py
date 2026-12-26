@@ -375,7 +375,6 @@ class Config:
                 "likes_auto_migrated": False,
                 "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
-                "discover_artist_hits": {},  # Artist key: people who answered its last background search
                 "discover_recent": [],  # Artists searched in the last rounds of Discover (they wait)
                 "discover_countries": [],  # The countries picked on Discover's Country chip
                 "likes_names": {},  # "Parov Stelar" for "parov stelar": the server keeps likes in lower case
@@ -785,6 +784,9 @@ class Config:
                 "onematch",
                 "aliases",
                 "censorfill"
+            ),
+            "souldigger": (
+                "discover_artist_hits",
             ),
             "players": (
                 "default",

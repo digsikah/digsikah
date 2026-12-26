@@ -18982,16 +18982,18 @@ msgstr "Was gespeichert wird, und wie"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last folders"
-" you saw of each user are kept for 30 days, so you can see them when they're "
-"offline. Your Soulseek password is saved without encryption in the settings "
-"file: keep your Windows account safe."
+"Chats are saved unless you turn that off (Settings › Tools). The last "
+"folders you saw of each user are kept for 30 days, so you can see them when "
+"they're offline. Discover also keeps, for 30 days, which of your artists "
+"each user shares. Your Soulseek password is saved without encryption in the "
+"settings file: keep your Windows account safe."
 msgstr ""
 "Chats werden gespeichert, wenn du es nicht ausschaltest (Einstellungen › "
 "Werkzeuge). Die letzten Ordner, die du von jedem Benutzer gesehen hast, "
 "werden 30 Tage aufbewahrt, damit du sie sehen kannst, wenn er offline ist. "
-"Dein Soulseek-Passwort wird unverschlüsselt in der Einstellungsdatei "
-"gespeichert: Schütze dein Windows-Konto."
+"Entdecken speichert außerdem 30 Tage lang, welche deiner Künstler jeder "
+"Benutzer teilt. Dein Soulseek-Passwort wird unverschlüsselt in der "
+"Einstellungsdatei gespeichert: Schütze dein Windows-Konto."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -21833,8 +21835,8 @@ msgid "You now follow %s"
 msgstr "Du folgst jetzt %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "They share:"
-msgstr "Sie teilen:"
+msgid "Artists searched:"
+msgstr "Gesuchte Künstler:"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look for users by another artist or genre"
@@ -22979,3 +22981,10 @@ msgstr "Teilt auch"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Gefällt ihnen auch"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "Shares %(num)s of your artists: %(artists)s"
+msgid_plural "Shares %(num)s of your artists: %(artists)s"
+msgstr[0] "Teilt %(num)s deiner Künstler: %(artists)s"
+msgstr[1] "Teilt %(num)s deiner Künstler: %(artists)s"

@@ -3,18 +3,17 @@
 
 """Discover, a page of Social: people with similar tastes.
 
-They come from two places:
+They come from three places:
+- Background searches of your artists: who shares them, added up from one round to the next.
 - Soulseek's "Likes" list: the server's similar users, for everyone.
 - Their library: when you pick someone, we ask for their list (without opening a Browse tab) and compare it with
 yours: what only they have, and what you have in common.
 
-Nothing is sent anywhere else, and nothing is kept on disk."""
+Nothing is sent anywhere else. Which of your artists each person shares is kept on this computer (sdsimilar)."""
 
 import os
 import random
 import time
-
-from collections import Counter
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -43,6 +42,11 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
+from pynicotine.sdsimilar import get_artist_pattern
+from pynicotine.sdsimilar import get_match_strength
+from pynicotine.sdsimilar import POINTS_PER_STEP
+from pynicotine.sdsimilar import SimilarPeople
+from pynicotine.sdsimilar import split_joint_artists
 from pynicotine.sdsongs import count_songs
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import group_copies
@@ -82,7 +86,8 @@ FIRST_SEARCHES = 3
 FIRST_SEARCH_INTERVAL = 4
 SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 # A popular artist brings thousands of answers in a minute: once there are enough people, the search stops
-MAX_USERS_PER_SEARCH = 30  # per artist, so the first artist doesn't fill the whole list
+MAX_USERS_PER_SEARCH = 1000  # enough to tell a famous artist; stopping sooner would make them all look as rare
+MAX_ASKED_PEOPLE = 50  # people of earlier rounds we ask the server about in each one: only the connected ones show
 MAX_PEOPLE = 50
 PEOPLE_PER_ARTIST = 8  # rows that name the same artist, while there are artists left to search
 ROUND_LIFETIME = 3600  # seconds: coming back to Discover after this long looks with other artists of yours
@@ -675,7 +680,10 @@ class DiscoverPage(RecordRows):
         self.downloaders = {}  # username: files they downloaded from you
         self.sources = {}  # username: (folders, files, last time), those you downloaded from and don't follow
         self._num_files = {}  # username: files they share, asked for the rows' grey line
-        self.artist_matches = {}  # username: {like: files of it they share}
+        self.similar_people = SimilarPeople()
+        self.similar_people.load()
+        self._answered = set()          # who has answered a search since you connected, so they're there
+        self._asked_people = set()      # people of earlier rounds we asked the server about in this one
         self._artists = []              # the artists of this round, by key, as the chips over the people
         self._artist_chips = {}         # like key: its chip
         self._shows_all_artists = False
@@ -687,7 +695,8 @@ class DiscoverPage(RecordRows):
         self._searched_names = {}       # like key: "Parov Stelar", for artists that aren't among your likes
         self._search_timer_id = None
         self._merge_timer_id = None
-        self._search_users = {}         # token: usernames that answered
+        self._search_users = {}         # token: usernames that share the artist
+        self._search_patterns = {}      # token: what tells the artist's name in a path
         self._list_timers = {}          # username: timer that gives up waiting for their list
         self._selected_folder = None    # the record whose songs show on the right
         self._open_copies = set()       # keys of the records with several copies you unfolded
@@ -731,7 +740,7 @@ class DiscoverPage(RecordRows):
 
         # The artists of this round go inside the box of people, over them, so the box starts at the same height as in
         # every section and nothing floats over the box beside it
-        self.artists_label = Gtk.Label(label=_("They share:"), xalign=0)
+        self.artists_label = Gtk.Label(label=_("Artists searched:"), xalign=0)
         add_css_class(self.artists_label, "sd-t2")
 
         self.artists_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
@@ -1177,6 +1186,8 @@ class DiscoverPage(RecordRows):
         remove_like(key)
 
         if key not in self._artists:
+            self.similar_people.remove_like(key)
+            self.similar_people.save()
             return
 
         self._artists = [artist for artist in self._artists if artist != key]
@@ -1185,13 +1196,11 @@ class DiscoverPage(RecordRows):
         for token in [token for token, artist in self._hidden_searches.items() if artist == key]:
             self._hidden_searches.pop(token)
             self._search_users.pop(token, None)
+            self._search_patterns.pop(token, None)
             core.search.remove_hidden_search(token)
 
-        for username in list(self.artist_matches):
-            self.artist_matches[username].pop(key, None)
-
-            if not self.artist_matches[username]:
-                del self.artist_matches[username]
+        self.similar_people.remove_like(key)
+        self.similar_people.save()
 
         if not self._artists:
             self.on_refresh()
@@ -1296,7 +1305,7 @@ class DiscoverPage(RecordRows):
             return False
 
         # Someone who has just answered a search is there
-        return True if username in self.artist_matches else None
+        return True if username in self._answered else None
 
     def _request_missing_statuses(self):
         """Ask the server, once, who of the list is connected: one small message per person."""
@@ -1323,6 +1332,11 @@ class DiscoverPage(RecordRows):
         row = self._rows.get(msg.username)
 
         if row is None:
+            if msg.username in self._asked_people:
+                self._statuses[msg.username] = msg.status
+
+                if msg.status != UserStatus.OFFLINE:
+                    self._merge_soon()
             return
 
         self._statuses[msg.username] = msg.status
@@ -1418,6 +1432,8 @@ class DiscoverPage(RecordRows):
         self._stop_searching()
         self._statuses.clear()
         self._asked_statuses.clear()
+        self._asked_people.clear()
+        self._answered.clear()
 
         for row in self._rows.values():
             row.sd_avatar.set_status(None)
@@ -1518,13 +1534,23 @@ class DiscoverPage(RecordRows):
     def _start_searching(self):
 
         self._stop_searching()
-        self.artist_matches = {}
+        self._forget_offline()
         self._artists = self._pick_artists()
         self._likes_to_search = list(self._artists)
         self._round_started_at = time.monotonic()
         self._num_searched = 0
         self._search_next_like()
         self._update_artists()
+
+    def _forget_offline(self):
+        """Each round asks again about the people of earlier ones: who was offline an hour ago may be back."""
+
+        for username in [username for username, status in self._statuses.items() if status == UserStatus.OFFLINE]:
+            del self._statuses[username]
+            self._asked_statuses.discard(username)
+
+        self._asked_people.clear()
+        self._answered.clear()
 
     def _pick_artists(self):
         """A few artists from your whole collection each time, rarer ones first, and not the ones of the last rounds;
@@ -1536,11 +1562,16 @@ class DiscoverPage(RecordRows):
         settings = config.sections["souldigger"]
         names = settings["likes_names"]
         likes = [names.get(like) or _capitalize(like) for like in config.sections["interests"]["likes"]]
-        own_artists = [artist for artist, _count in get_own_top_artists(None, self._on_own_artists_read)]
+        own_artists = split_joint_artists(
+            [artist for artist, _count in get_own_top_artists(None, self._on_own_artists_read)])
         self._lacks_own_artists = own_artists_pending() and len(own_artists) < 3 * SEARCHED_ARTISTS
-        picked = pick_searched_artists(own_artists, likes, settings["discover_artist_hits"],
+        picked = pick_searched_artists(own_artists, likes, self.similar_people.artist_people,
                                        settings["discover_recent"], random.Random(),
                                        removed=settings["likes_removed"])
+
+        for name in own_artists:
+            # Also the artists of earlier rounds that the rows name
+            self._searched_names.setdefault(like_key(name), name)
 
         for name in picked:
             self._searched_names[like_key(name)] = name
@@ -1553,20 +1584,19 @@ class DiscoverPage(RecordRows):
         if self._lacks_own_artists and not self._picked_by_you and self.container.get_mapped():
             self.on_refresh()
 
-    def _remember_hits(self, token):
-        """How many people answered an artist: the next time, the rarer ones are searched more."""
+    def _close_search(self, token):
+        """An artist searched to the end: how many people share it says how rare it is, and the next rounds search the
+        rarer ones more. One cut short isn't counted, or it would look rare."""
 
-        like = self._hidden_searches.get(token)
+        like = self._hidden_searches.pop(token, None)
+        users = self._search_users.pop(token, ())
+        self._search_patterns.pop(token, None)
 
         if like is None:
             return
 
-        hits = config.sections["souldigger"]["discover_artist_hits"]
-        hits.pop(like, None)
-        hits[like] = len(self._search_users.get(token, ()))
-
-        while len(hits) > 500:
-            hits.pop(next(iter(hits)))
+        core.search.remove_hidden_search(token)
+        self.similar_people.artist_people[like] = len(users)
 
     def _stop_searching(self):
 
@@ -1574,12 +1604,15 @@ class DiscoverPage(RecordRows):
             GLib.source_remove(self._search_timer_id)
             self._search_timer_id = None
 
+        if self._is_searching():
+            self.similar_people.save()
+
         for token in self._hidden_searches:
-            self._remember_hits(token)
             core.search.remove_hidden_search(token)
 
         self._hidden_searches.clear()
         self._search_users.clear()
+        self._search_patterns.clear()
         self._likes_to_search.clear()
 
     def _search_next_like(self):
@@ -1598,6 +1631,7 @@ class DiscoverPage(RecordRows):
 
         if token is not None:
             self._hidden_searches[token] = like
+            self._search_patterns[token] = get_artist_pattern(like)
             GLib.timeout_add_seconds(SEARCH_LIFETIME, self._end_search, token)
 
         if self._likes_to_search:
@@ -1610,13 +1644,11 @@ class DiscoverPage(RecordRows):
 
     def _end_search(self, token):
 
-        self._remember_hits(token)
-        self._search_users.pop(token, None)
-
-        if self._hidden_searches.pop(token, None) is not None:
-            core.search.remove_hidden_search(token)
+        self._close_search(token)
 
         if not self._is_searching():
+            self.similar_people.save()
+
             if self.similar_users:
                 # The people left out while there were artists to search
                 self._merge_people()
@@ -1637,31 +1669,58 @@ class DiscoverPage(RecordRows):
         if like is None or username == core.users.login_username:
             return
 
+        self._answered.add(username)
+        strength = get_match_strength(
+            like, [file_data.path for file_data in (*msg.public_files, *msg.private_files)],
+            self._search_patterns.get(msg.token))
+
+        if not strength:
+            # The words were in something else ("Aaron Taos" for "Taos")
+            return
+
         users = self._search_users.setdefault(msg.token, set())
         users.add(username)
-
-        num_files = len(msg.public_files) + len(msg.private_files)
-        matches = self.artist_matches.setdefault(username, {})
-        matches[like] = matches.get(like, 0) + num_files
+        self.similar_people.add(username, like, strength)
 
         if len(users) >= MAX_USERS_PER_SEARCH:
             # Enough: the network stops reading more answers to it
-            self._remember_hits(msg.token)
-            self._hidden_searches.pop(msg.token, None)
-            self._search_users.pop(msg.token, None)
-            core.search.remove_hidden_search(msg.token)
+            self._close_search(msg.token)
 
-        # The list is redone at most every 2 s, not at each of the hundreds of answers
+        self._merge_soon()
+
+    def _merge_soon(self):
+        """The list is redone at most every 2 s, not at each of the hundreds of answers."""
+
         if self._merge_timer_id is None:
             self._merge_timer_id = GLib.timeout_add(2000, self._on_merge_timer)
 
-    def _get_rarest_matches(self):
-        """{username: your artists they share, the ones fewest people share first}, for the grey line of each row, so
-        the rows don't all name the same artist."""
+    def _get_connected_people(self, points):
+        """Who of those that share your artists can be in the list: whoever has answered now, and the best ones of
+        earlier rounds that the server says are connected. It's asked about a few in each round, one small message per
+        person."""
 
-        num_users = Counter(like for matches in self.artist_matches.values() for like in matches)
-        return {username: sorted(matches, key=lambda like: num_users[like])
-                for username, matches in self.artist_matches.items()}
+        connected = set()
+        is_online = core.users.login_status != UserStatus.OFFLINE
+
+        for username in sorted(points, key=points.get, reverse=True):
+            status = self._get_status(username)
+
+            if username in self._answered or username == self.selected_username:
+                connected.add(username)
+
+            elif status is not None:
+                if status != UserStatus.OFFLINE:
+                    connected.add(username)
+
+            elif username in self._rows:
+                # Already in the list, which asks for their status itself
+                connected.add(username)
+
+            elif is_online and username not in self._asked_people and len(self._asked_people) < MAX_ASKED_PEOPLE:
+                self._asked_people.add(username)
+                core.send_message_to_server(GetUserStatus(username))
+
+        return connected
 
     def _on_merge_timer(self):
 
@@ -1670,16 +1729,20 @@ class DiscoverPage(RecordRows):
         return False
 
     def _merge_people(self):
-        """Everyone found, best first: each of your artists they share counts most, then how much they download
-        from you, then what the server said. Those with the same score take turns by artist."""
+        """Everyone found, best first: your artists they share count most, the rare ones more, then how much they
+        download from you, then what the server said. Those with a similar score take turns by artist."""
 
         scores = {}
 
         for username, count in self._item_counts.items():
             scores[username] = count
 
-        for username, matches in self.artist_matches.items():
-            scores[username] = scores.get(username, 0) + len(matches) * 10
+        points = self.similar_people.get_points()
+        connected = self._get_connected_people(points)
+
+        for username, score in points.items():
+            if username in connected or username in self.downloaders or username in self.sources:
+                scores[username] = scores.get(username, 0) + score
 
         for username, count in self.downloaders.items():
             scores[username] = scores.get(username, 0) + min(count, 9)
@@ -1690,7 +1753,8 @@ class DiscoverPage(RecordRows):
         scores.pop(core.users.login_username, None)
         ranked = sorted(scores.items(), key=lambda item: -item[1])
 
-        artists = {username: matches[0] for username, matches in self._get_rarest_matches().items()}
+        steps = [(username, int(score // POINTS_PER_STEP)) for username, score in ranked]
+        artists = {username: matches[0] for username, matches in self.similar_people.get_rarest_first().items()}
         # Those who download from you, or you from them, always keep their place, however many share your artists, and
         # so does everyone in the list once you've picked someone in it
         kept = set(self.downloaders).union(self.sources)
@@ -1698,7 +1762,7 @@ class DiscoverPage(RecordRows):
         if self._picked_by_you and self.selected_username is not None:
             kept.update(username for username in self._order if username in scores)
 
-        mixed = mix_by_artist(ranked, artists, PEOPLE_PER_ARTIST if self._is_searching() else None, keep=kept)
+        mixed = mix_by_artist(steps, artists, PEOPLE_PER_ARTIST if self._is_searching() else None, keep=kept)
         others = [username for username, _score in mixed if username not in kept]
         shown = kept.union(others[:max(MAX_PEOPLE - len(kept), 0)])
         self.similar_users = [item for item in mixed if item[0] in shown]
@@ -1785,7 +1849,7 @@ class DiscoverPage(RecordRows):
         chosen row and the keyboard focus don't move."""
 
         people = [username for username, _rating in self.similar_users if self._is_in_countries(username)]
-        matches = self._get_rarest_matches()
+        matches = self.similar_people.get_rarest_first()
         self._filling_people = True
 
         for username in set(self._rows).difference(people):
@@ -1845,7 +1909,7 @@ class DiscoverPage(RecordRows):
 
         # Without tastes, the list only has who downloads from you: the title says so
         only_downloaders = bool(self._rows) and all(
-            username in self.downloaders and not self.artist_matches.get(username)
+            username in self.downloaders and not self.similar_people.matches.get(username)
             and not (self.comparisons.get(username) or {}).get("common_artists")
             and username not in self._item_counts for username in self._rows)
         self.people_title.set_text(_("They download music from you") if only_downloaders
@@ -1895,8 +1959,14 @@ class DiscoverPage(RecordRows):
 
         elif matches:
             # "Parov Stelar" as on the chips, not "parov stelar"
-            reason = _("Shares %s") % ", ".join(
-                self._get_artist_name(like) for like in matches[:3])
+            artists = ", ".join(self._get_artist_name(like) for like in matches[:3])
+
+            if len(matches) > 3:
+                reason = ngettext("Shares %(num)s of your artists: %(artists)s",
+                                  "Shares %(num)s of your artists: %(artists)s", len(matches)) % {
+                                      "num": humanize(len(matches)), "artists": artists}
+            else:
+                reason = _("Shares %s") % artists
 
         elif item_likes:
             # Soulseek said which of your likes they share: say it, not just "By Likes"
@@ -2126,7 +2196,7 @@ class DiscoverPage(RecordRows):
 
         if row is not None:
             # Only their line: opening someone doesn't move the list
-            self._update_person_row(row, self._get_rarest_matches().get(username))
+            self._update_person_row(row, self.similar_people.get_rarest_first().get(username))
             self._update_people_title()
 
         if username == self.selected_username:

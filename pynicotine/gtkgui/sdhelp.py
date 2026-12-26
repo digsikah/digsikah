@@ -160,7 +160,8 @@ def get_topics():
                "reading it.")),
             (_("What's saved, and how"),
              _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
-               "are kept for 30 days, so you can see them when they're offline. Your Soulseek password is saved "
+               "are kept for 30 days, so you can see them when they're offline. Discover also keeps, for 30 days, "
+               "which of your artists each user shares. Your Soulseek password is saved "
                "without encryption in the settings file: keep your Windows account safe.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
         ])

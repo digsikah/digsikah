@@ -16425,8 +16425,8 @@ msgid "You now follow %s"
 msgstr "You now follow %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "They share:"
-msgstr "They share:"
+msgid "Artists searched:"
+msgstr "Artists searched:"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look for users by another artist or genre"
@@ -17406,3 +17406,10 @@ msgstr ""
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "Shares %(num)s of your artists: %(artists)s"
+msgid_plural "Shares %(num)s of your artists: %(artists)s"
+msgstr[0] "Shares %(num)s of your artists: %(artists)s"
+msgstr[1] "Shares %(num)s of your artists: %(artists)s"

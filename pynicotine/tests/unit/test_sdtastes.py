@@ -158,7 +158,7 @@ class SearchedArtistsTest(TestCase):
 
         hits = {"artist %s" % number: 30 for number in range(20)}
         hits["artist 0"] = 1
-        hits["artist 1"] = 30
+        hits["artist 1"] = 500
         rng = random.Random(2)
         counts = {"Artist 0": 0, "Artist 1": 0}
 

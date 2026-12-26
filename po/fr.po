@@ -18538,16 +18538,18 @@ msgstr "Ce qui est enregistré, et comment"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last folders"
-" you saw of each user are kept for 30 days, so you can see them when they're "
-"offline. Your Soulseek password is saved without encryption in the settings "
-"file: keep your Windows account safe."
+"Chats are saved unless you turn that off (Settings › Tools). The last "
+"folders you saw of each user are kept for 30 days, so you can see them when "
+"they're offline. Discover also keeps, for 30 days, which of your artists "
+"each user shares. Your Soulseek password is saved without encryption in the "
+"settings file: keep your Windows account safe."
 msgstr ""
 "Les discussions sont enregistrées sauf si vous le désactivez (Paramètres › "
 "Outils). Les derniers dossiers que vous avez vus de chaque utilisateur sont "
 "gardés 30 jours, pour que vous puissiez les voir quand il n'est pas "
-"connecté. Votre mot de passe Soulseek est enregistré sans chiffrement dans "
-"le fichier de paramètres : protégez votre compte Windows."
+"connecté. Découvrir garde aussi, 30 jours, lesquels de vos artistes chaque "
+"utilisateur partage. Votre mot de passe Soulseek est enregistré sans "
+"chiffrement dans le fichier de paramètres : protégez votre compte Windows."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -21403,8 +21405,8 @@ msgid "You now follow %s"
 msgstr "Vous suivez maintenant %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "They share:"
-msgstr "Qui partagent :"
+msgid "Artists searched:"
+msgstr "Artistes recherchés :"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look for users by another artist or genre"
@@ -22549,3 +22551,10 @@ msgstr "Partage aussi"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Aime aussi"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "Shares %(num)s of your artists: %(artists)s"
+msgid_plural "Shares %(num)s of your artists: %(artists)s"
+msgstr[0] "Partage %(num)s de vos artistes : %(artists)s"
+msgstr[1] "Partage %(num)s de vos artistes : %(artists)s"

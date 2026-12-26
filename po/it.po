@@ -18457,15 +18457,18 @@ msgstr "Cosa si salva, e come"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last folders"
-" you saw of each user are kept for 30 days, so you can see them when they're "
-"offline. Your Soulseek password is saved without encryption in the settings "
-"file: keep your Windows account safe."
+"Chats are saved unless you turn that off (Settings › Tools). The last "
+"folders you saw of each user are kept for 30 days, so you can see them when "
+"they're offline. Discover also keeps, for 30 days, which of your artists "
+"each user shares. Your Soulseek password is saved without encryption in the "
+"settings file: keep your Windows account safe."
 msgstr ""
-"Le chat si salvano se non lo disattivi (Impostazioni › Strumenti). Le ultime "
-"cartelle che hai visto di ogni utente si conservano 30 giorni, così puoi "
-"vederle quando non è connesso. La tua password di Soulseek si salva senza "
-"cifratura nel file delle impostazioni: proteggi il tuo account di Windows."
+"Le chat si salvano se non lo disattivi (Impostazioni › Strumenti). Le "
+"ultime cartelle che hai visto di ogni utente si conservano 30 giorni, così "
+"puoi vederle quando non è connesso. Scopri conserva anche, per 30 giorni, "
+"quali dei tuoi artisti condivide ogni utente. La tua password di Soulseek "
+"si salva senza cifratura nel file delle impostazioni: proteggi il tuo "
+"account di Windows."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -21310,8 +21313,8 @@ msgid "You now follow %s"
 msgstr "Ora segui %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "They share:"
-msgstr "Che condividono:"
+msgid "Artists searched:"
+msgstr "Artisti cercati:"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look for users by another artist or genre"
@@ -22456,3 +22459,10 @@ msgstr "Condivide anche"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Gli piace anche"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "Shares %(num)s of your artists: %(artists)s"
+msgid_plural "Shares %(num)s of your artists: %(artists)s"
+msgstr[0] "Condivide %(num)s dei tuoi artisti: %(artists)s"
+msgstr[1] "Condivide %(num)s dei tuoi artisti: %(artists)s"

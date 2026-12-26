@@ -16026,15 +16026,18 @@ msgstr "Zer gordetzen den, eta nola"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last folders"
-" you saw of each user are kept for 30 days, so you can see them when they're "
-"offline. Your Soulseek password is saved without encryption in the settings "
-"file: keep your Windows account safe."
+"Chats are saved unless you turn that off (Settings › Tools). The last "
+"folders you saw of each user are kept for 30 days, so you can see them when "
+"they're offline. Discover also keeps, for 30 days, which of your artists "
+"each user shares. Your Soulseek password is saved without encryption in the "
+"settings file: keep your Windows account safe."
 msgstr ""
 "Txatak gordetzen dira desaktibatzen ez baduzu (Ezarpenak › Tresnak). "
-"Erabiltzaile bakoitzaren azken karpetak 30 egunez gordetzen dira, konektatuta"
-" ez dagoenean ikusi ahal izateko. Zure Soulseek pasahitza zifratu gabe "
-"gordetzen da ezarpenen fitxategian: babestu zure Windows kontua."
+"Erabiltzaile bakoitzaren azken karpetak 30 egunez gordetzen dira, "
+"konektatuta ez dagoenean ikusi ahal izateko. Aurkitu atalak ere 30 egunez "
+"gordetzen du erabiltzaile bakoitzak zure zein artista partekatzen dituen. "
+"Zure Soulseek pasahitza zifratu gabe gordetzen da ezarpenen fitxategian: "
+"babestu zure Windows kontua."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -18879,8 +18882,8 @@ msgid "You now follow %s"
 msgstr "Orain %s erabiltzaileari jarraitzen diozu"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "They share:"
-msgstr "Partekatzen dute:"
+msgid "Artists searched:"
+msgstr "Bilatutako artistak:"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look for users by another artist or genre"
@@ -20025,3 +20028,10 @@ msgstr "Hau ere partekatzen du"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Hau ere gustuko du"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "Shares %(num)s of your artists: %(artists)s"
+msgid_plural "Shares %(num)s of your artists: %(artists)s"
+msgstr[0] "Zure %(num)s artista partekatzen ditu: %(artists)s"
+msgstr[1] "Zure %(num)s artista partekatzen ditu: %(artists)s"
