@@ -57,7 +57,9 @@ from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
 from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdstats import clean_genre
+from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.sdstats import count_by
+from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
 from pynicotine.gtkgui.sdcommon import call_from_thread
@@ -76,6 +78,7 @@ from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
 from pynicotine.gtkgui.sdstatspage import create_reading_notice
 from pynicotine.gtkgui.sdstatspage import get_change_texts
+from pynicotine.gtkgui.sdstatspage import get_refused_lines
 from pynicotine.gtkgui.sdstatspage import TileGrid
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
@@ -84,7 +87,6 @@ from pynicotine.utils import human_percent
 
 DAY = 24 * 60 * 60
 DONE_RESULTS = {"done"}
-REFUSED_RESULTS = {"denied", "banned"}
 
 
 def _children(box):
@@ -1439,7 +1441,7 @@ class OwnProfileView:
         add_css_class(icon, "sd-t2")
         row.append(icon)
         # The same link as the other cards. Without a tooltip, that would only say it again over "Edit profile"
-        self.following_link = self._dash_link(text, self.users_view.show_following)
+        self.following_link = self.create_link(text, self.users_view.show_following)
         row.append(self.following_link)
         return row
 
@@ -1608,7 +1610,7 @@ class OwnProfileView:
         return box
 
     @staticmethod
-    def _dash_link(text, callback):
+    def create_link(text, callback):
         """"All your history ›": a link with its chevron, at the right of a header."""
 
         content = Gtk.Box(spacing=4)
@@ -1782,7 +1784,7 @@ class OwnProfileView:
         """All that the period changes, in one card: the numbers and, under them, what they download most."""
 
         self.dash_period_box = self._create_period_selector()
-        self.stats_link = self._dash_link(_("All statistics"), self._open_statistics)
+        self.stats_link = self.create_link(_("All statistics"), self._open_statistics)
         self.stats_link.update_property([Gtk.AccessibleProperty.LABEL], [_("All statistics")])
         box = self._dash_box(_("Statistics"), (self.dash_period_box, self.stats_link))
         self.dash_period_box.set_sensitive(self.source.has_history)
@@ -1884,25 +1886,9 @@ class OwnProfileView:
     def _build_denied_cell(self, period):
         """Denied requests: most are from users who don't share, not from the lock."""
 
-        reasons = Counter(row["reason"] for row in self.source.get_rows("up", period)
-                          if row["result"] in REFUSED_RESULTS)
+        reasons = count_refused(self.source.get_rows("up", period))
         num_refused = sum(reasons.values())
-        lines = []
-
-        if reasons["no_share"]:
-            lines.append(ngettext("%(num)s to a user who doesn't share", "%(num)s to users who don't share",
-                                  reasons["no_share"]) % {"num": humanize(reasons["no_share"])})
-
-        if reasons["locked"]:
-            lines.append(ngettext("%(num)s because of the lock", "%(num)s because of the lock",
-                                  reasons["locked"]) % {"num": humanize(reasons["locked"])})
-
-        others = num_refused - reasons["no_share"] - reasons["locked"]
-
-        if others and lines:
-            lines.append(ngettext("%(num)s for other reasons", "%(num)s for other reasons", others) % {
-                "num": humanize(others)})
-
+        lines = get_refused_lines(reasons)
         content = self._cell_content(_("Denied requests"), humanize(num_refused), lines[0] if lines else None)
 
         if not num_refused:
@@ -1932,14 +1918,12 @@ class OwnProfileView:
 
         counts = [count for count in count_by(uploads, kind) if count.key is not None][:self.DASHBOARD_MAX_ROWS]
         rows = FittingRows(40, self.DASHBOARD_ROWS)
-        values = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # every bar ends at the same place
         num_songs = sum(1 for transfer in uploads if transfer.is_song)
 
         for count in counts:
             value = format_files(count.num_files) if kind == "artist" else format_percent(count.num_files, num_songs)
             cell = RowCell()
             cell.show_row(Row(count.key, count.key, count.num_files / counts[0].num_files, value))
-            values.add_widget(cell.value_label)
             button = Gtk.Button(child=cell)
             add_css_class(button, "flat")
             add_css_class(button, "sd-stats-row-button")
@@ -1973,7 +1957,7 @@ class OwnProfileView:
 
     def _build_collection_box(self):
 
-        link = self._dash_link(_("All your collection"), self.show_shares)
+        link = self.create_link(_("All your collection"), self.show_shares)
         box = self._dash_box(_("Your collection"), (link,))
         summary = get_collection_summary(self._on_collection_read)
 
@@ -2167,7 +2151,7 @@ class OwnProfileView:
 
     def _build_recent_box(self):
 
-        link = self._dash_link(_("All your history"), self.show_history)
+        link = self.create_link(_("All your history"), self.show_history)
         box = self._dash_box(_("Latest activity"), (link,))
         database = get_database()
         rows, repeats = group_repeated(

@@ -4,7 +4,8 @@
 """Statistics: a board of cards about what others download from you, or what you download. All of it can be clicked,
 and then the whole page shows only that: an artist, a day, a country… A right click opens the menu of the thing."""
 
-from math import ceil
+from collections import Counter
+from datetime import date
 from time import monotonic
 from typing import NamedTuple
 
@@ -30,13 +31,14 @@ from pynicotine.gtkgui.sdstatsdata import format_month
 from pynicotine.gtkgui.sdstatsdata import format_short_day
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdstatsdata import get_user_country
 from pynicotine.gtkgui.widgets import sdworldmap
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdboard import GAP
 from pynicotine.gtkgui.widgets.sdboard import HEADER_HEIGHT
-from pynicotine.gtkgui.widgets.sdboard import LOW_CARD_HEIGHT
 from pynicotine.gtkgui.widgets.sdboard import Board
 from pynicotine.gtkgui.widgets.sdboard import BoardCard
 from pynicotine.gtkgui.widgets.sdboard import CardShape
@@ -45,10 +47,11 @@ from pynicotine.gtkgui.widgets.sdcharts import Bar
 from pynicotine.gtkgui.widgets.sdcharts import BarChart
 from pynicotine.gtkgui.widgets.sdcharts import FadingScroll
 from pynicotine.gtkgui.widgets.sdcharts import Glide
+from pynicotine.gtkgui.widgets.sdcharts import HourGrid
 from pynicotine.gtkgui.widgets.sdcharts import Meter
+from pynicotine.gtkgui.widgets.sdcharts import SplitBar
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
-from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
@@ -56,12 +59,13 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
-from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.sddates import format_days_ago
 from pynicotine.sddates import get_month_name
 from pynicotine.sddates import get_short_weekday_name
+from pynicotine.sddates import get_weekday_in_sentence
 from pynicotine.sddates import get_weekday_name
 from pynicotine.sdstats import count_by
+from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_change
 from pynicotine.sdstats import get_song_title
@@ -83,8 +87,9 @@ def show_from_start(view, model, adjustment, num_items):
     """Other items in a list, from the first one. Left alone, a list that was scrolled keeps its place among the new
     items, counted from the end of the old ones: it could open at the last ones."""
 
-    model.splice(0, model.get_n_items(), [])
+    # From the top before it's emptied, or a grid keeps how far it was into its first row
     adjustment.set_value(0)
+    model.splice(0, model.get_n_items(), [])
     model.splice(0, 0, [str(index) for index in range(num_items)])
 
     if num_items and hasattr(view, "scroll_to"):
@@ -138,6 +143,9 @@ class RowCell(Gtk.Box):
         self.ban_mark.sd_username = None
         add_css_class(self.ban_mark, "sd-banned-mark")
         name_box.append(self.ban_mark)
+        # Over the bar and not after it: all the bars end at the edge of the texts
+        self.value_label = new_label(xalign=1, css_classes=("sd-t2",), ellipsize=False, hexpand=True)
+        name_box.append(self.value_label)
         self.middle.append(name_box)
         self.meter = Meter()
         self.middle.append(self.meter)
@@ -145,8 +153,6 @@ class RowCell(Gtk.Box):
         self.middle.append(self.second_label)
         self.append(self.middle)
 
-        self.value_label = new_label(xalign=1, css_classes=("sd-t2",), ellipsize=False)
-        self.append(self.value_label)
         # The last line of a list: what isn't in it
         self.note_label = new_label(css_classes=("sd-t2", "sd-small"), hexpand=True)
         self.append(self.note_label)
@@ -155,7 +161,7 @@ class RowCell(Gtk.Box):
 
         self.row = None
 
-        for widget in (self.avatar.widget, self.leading_flag, self.middle, self.value_label):
+        for widget in (self.avatar.widget, self.leading_flag, self.middle):
             widget.set_visible(False)
 
         self.note_label.set_visible(True)
@@ -175,7 +181,6 @@ class RowCell(Gtk.Box):
         is_user = row.username is not None
         self.note_label.set_visible(False)
         self.middle.set_visible(True)
-        self.value_label.set_visible(True)
         self.name_label.set_label(row.name)
         self.value_label.set_label(row.value)
         self.detail_label.set_label(row.detail)
@@ -211,9 +216,12 @@ class RowCell(Gtk.Box):
 
 
 class RowList(Gtk.Stack):
-    """The list of a card: every row there is, scrolling inside the card."""
+    """The list of a card: every row there is, scrolling inside the card. In a wide card, in two columns or three, so
+    that the values aren't far from their names."""
 
     __gtype_name__ = "SdStatsList"
+
+    COLUMN_WIDTH = 400
 
     def __init__(self, on_click, on_menu, is_tall=False, on_hover=None, ban_marks=None):
         """on_click(key); on_menu(widget, row, pos_x, pos_y) → whether there is a menu; on_hover(row or None)."""
@@ -228,7 +236,6 @@ class RowList(Gtk.Stack):
         self.note = ""
         self.selected = None
         self._fractions = {}
-        self._value_width = 0
         self._cells = set()
 
         self.model = Gtk.StringList()
@@ -236,7 +243,8 @@ class RowList(Gtk.Stack):
         factory.connect("setup", self._on_setup)
         factory.connect("bind", self._on_bind)
         factory.connect("unbind", self._on_unbind)
-        self.view = Gtk.ListView(model=Gtk.NoSelection(model=self.model), factory=factory, single_click_activate=True)
+        self.view = Gtk.GridView(model=Gtk.NoSelection(model=self.model), factory=factory, single_click_activate=True,
+                                 max_columns=1)
         add_css_class(self.view, "sd-stats-list")
         self.view.connect("activate", self._on_activate)
         self.scrolled = FadingScroll(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
@@ -249,6 +257,14 @@ class RowList(Gtk.Stack):
         text_box.append(readable_text(self.text_label))
         self.add_named(text_box, "text")
         self.add_named(create_reading_notice(), "reading")
+
+    def set_card_size(self, width, _height):
+
+        num_columns = max(1, round(width / get_ui_scale() / self.COLUMN_WIDTH))
+
+        if num_columns != self.view.get_max_columns():
+            self.view.set_max_columns(num_columns)
+            self.view.set_min_columns(num_columns)
 
     def show_text(self, text):
 
@@ -270,7 +286,6 @@ class RowList(Gtk.Stack):
         self.note = note
         self.selected = selected
         self.set_visible_child_name("list")
-        self._measure_values()
 
         if is_same:
             # The list stays where it was scrolled
@@ -283,12 +298,6 @@ class RowList(Gtk.Stack):
 
         if selected is not None:
             GLib.idle_add(self._show_selected)
-
-    def _measure_values(self):
-        """Every bar ends at the same place: the values take the width of the longest one."""
-
-        texts = sorted({row.value for row in self.rows}, key=len)[-3:]
-        self._value_width = max((self.view.create_pango_layout(text).get_pixel_size()[0] for text in texts), default=0)
 
     def _show_selected(self):
 
@@ -306,7 +315,6 @@ class RowList(Gtk.Stack):
             return
 
         row = self.rows[position]
-        set_size_request_unscaled(cell.value_label, self._value_width, -1)
         cell.show_row(row, start=self._fractions.get(row.key, 0) if self._fractions else 0)
         cell.set_state(row.key == self.selected, self.selected is not None and row.key != self.selected)
 
@@ -762,245 +770,182 @@ class AlbumShelf(Gtk.Stack):
         self._scroll.go(max(0, min(len(self.items) - num_seen, first)) * item_width)
 
 
-class FormatTable(Gtk.Box):
-    """A row for each format: its share, with a bar, and its files, data and users. In a narrow card, first the users
-    go away, and then the files."""
+class FormatShare(Gtk.Box):
+    """How much of each format there is: a bar shared out and, under it, what each colour is. The least usual ones go
+    together."""
 
     __gtype_name__ = "SdStatsFormats"
 
-    COLUMN_WIDTHS = {"files": 52, "data": 64, "users": 56}
-    MIN_WIDTHS = {"files": 320, "users": 400}
-    MIN_ROW_HEIGHT = 44
-    MAX_ROW_HEIGHT = 52
-    HEADING_HEIGHT = 34
+    MAX_PARTS = 5
 
     def __init__(self, on_click):
 
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        add_css_class(self, "sd-stats-formats")
         self.on_click = on_click
-        self.card_width = 0
-        self._rows_height = LOW_CARD_HEIGHT - HEADER_HEIGHT - self.HEADING_HEIGHT
-        self._shown = None  # what set_counts was given
-        self._columns = []  # (column id, label)
-        self._fractions = {}
-
-        heading = Gtk.Box(spacing=16)
-        add_css_class(heading, "sd-stats-table-heading")
-        heading.append(new_label(_("Format"), css_classes=("sd-t2", "sd-small"), hexpand=True))
-        self._heading_columns = self._add_columns(
-            heading, {"files": _("Files"), "data": _("Data"), "users": _("Users")}, ("sd-t2", "sd-small"))
-        self.append(heading)
-        self.rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.append(self.rows_box)
-        self.text_label = new_label(css_classes=("sd-t2",), wrap=True)
-        self.text_label.set_margin_start(16)
-        self.text_label.set_margin_end(16)
-        self.text_label.set_margin_top(12)
+        self.bar = SplitBar()
+        self.append(self.bar)
+        self.legend = Gtk.Box(spacing=8)
+        self.append(self.legend)
+        self.text_label = new_label(_("Nothing with this filter."), css_classes=("sd-t2",))
         self.append(self.text_label)
-        self.heading = heading
 
-    def _add_columns(self, box, texts, css_classes):
+    @classmethod
+    def join(cls, counts):
+        """[(key, counts)]: a part for each format, and the ones that don't fit in the last one, without a key."""
 
-        columns = []
+        if len(counts) <= cls.MAX_PARTS:
+            return [(count.key, (count,)) for count in counts]
 
-        for column_id, width in self.COLUMN_WIDTHS.items():
-            label = new_label(texts[column_id], xalign=1, css_classes=css_classes, ellipsize=False)
-            label.set_size_request(width, -1)
-            box.append(label)
-            columns.append((column_id, label))
-
-        return columns
-
-    def set_card_size(self, width, height=None):
-
-        self.card_width = width
-        scale = get_ui_scale()
-
-        if height is not None:
-            rows_height = int(height / scale) - HEADER_HEIGHT - self.HEADING_HEIGHT
-
-            if rows_height != self._rows_height:
-                self._rows_height = rows_height
-
-                if self._shown is not None:
-                    self.set_counts(*self._shown)
-                    return
-
-        for column_id, label in self._heading_columns + self._columns:
-            label.set_visible(width >= self.MIN_WIDTHS.get(column_id, 0) * scale)
+        num_alone = cls.MAX_PARTS - 1
+        return [(count.key, (count,)) for count in counts[:num_alone]] + [(None, tuple(counts[num_alone:]))]
 
     def set_counts(self, counts, with_bits, selected=None):
-        """As many formats as fit; the ones that don't, together in "Others"."""
 
-        self._shown = (counts, with_bits, selected)
-        max_rows = max(2, self._rows_height // self.MIN_ROW_HEIGHT)
-        clear_box(self.rows_box)
-        self._columns = []
+        for widget, is_shown in ((self.bar, bool(counts)), (self.legend, bool(counts)), (self.text_label, not counts)):
+            widget.set_visible(is_shown)
+
+        clear_box(self.legend)
         total = sum(count.num_files for count in counts)
-        self.heading.set_visible(bool(counts))
-        self.text_label.set_visible(not counts)
-        self.text_label.set_label(_("Nothing with this filter."))
-        rows = [(format_format(count.key, with_bits), count.key, (count,)) for count in counts]
+        pieces = []
 
-        if len(rows) > max_rows:
-            shown = rows[:max_rows - 1]
-            rows = shown + [(_("Others"), None, tuple(counts[len(shown):]))]
-
-        height = max(self.MIN_ROW_HEIGHT, min(self.MAX_ROW_HEIGHT, self._rows_height // max(1, len(rows))))
-        fractions = {}
-
-        for name, key, found in rows:
+        for index, (key, found) in enumerate(self.join(counts)):
             num_files = sum(count.num_files for count in found)
             num_bytes = sum(count.num_bytes for count in found)
             usernames = set().union(*(count.usernames for count in found))
-            fraction = num_files / total
-            fractions[name] = fraction
+            name = _("Others") if key is None else format_format(key, with_bits)
+            colour = "sd-part-others" if key is None else f"sd-part-{index}"
+            lines = [f"{name}: {format_percent(num_files, total)}",
+                     f"{format_files(num_files)} · {human_size(num_bytes)} · {format_users(len(usernames))}"]
 
-            content = Gtk.Box(spacing=16)
-            main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
-            line = Gtk.Box(spacing=8)
-            name_label = new_label(name, hexpand=True)
-            add_css_class(name_label, "sd-stats-format")
-            line.append(name_label)
-            line.append(new_label(format_percent(num_files, total), css_classes=("sd-t2",), ellipsize=False))
-            main.append(line)
-            meter = Meter()
-            meter.set_fraction(fraction, start=self._fractions.get(name, 0))
-            main.append(meter)
-            content.append(main)
-            self._columns += self._add_columns(content, {
-                "files": humanize(num_files), "data": human_size(num_bytes), "users": humanize(len(usernames))
-            }, ("sd-t2",))
+            if key is None:
+                lines.append(", ".join(format_format(count.key, with_bits) for count in found))
+            elif key != selected:
+                lines.append(_("Click to see only this"))
+
+            tooltip = "\n".join(lines)
+            is_dimmed = selected is not None and key != selected
+            piece = Gtk.Box(tooltip_text=tooltip)
+            add_css_class(piece, colour)
+            set_css_class(piece, "sd-dim", is_dimmed)
+            pieces.append((piece, num_files / total))
+
+            content = Gtk.Box(spacing=8)
+            mark = Gtk.Box(valign=Gtk.Align.CENTER)
+            add_css_class(mark, "sd-stats-mark")
+            add_css_class(mark, colour)
+            content.append(mark)
+            content.append(new_label(name))
+            content.append(new_label(format_percent(num_files, total), css_classes=("sd-t2",), ellipsize=False))
 
             if key is None:
                 # Not one thing to filter by: it only says which ones they are
-                row = Gtk.Box(tooltip_text=", ".join(format_format(count.key, with_bits) for count in found))
-                content.set_hexpand(True)
-                row.append(content)
+                item = Gtk.Box()
+                item.append(content)
             else:
-                row = Gtk.Button(child=content, tooltip_text="\n".join((
-                    _("%s per file on average") % human_size(num_bytes // num_files),
-                    *(() if key == selected else (_("Click to see only this"),)))))
-                add_css_class(row, "flat")
-                row.connect("clicked", lambda _button, key=key: self.on_click(key))
-                set_css_class(row, "sd-on", key == selected)
+                item = Gtk.Button(child=content)
+                add_css_class(item, "flat")
+                item.connect("clicked", lambda _button, key=key: self.on_click(key))
+                click = Gtk.GestureClick()
+                click.connect("released", lambda *_args, key=key: self.on_click(key))
+                piece.add_controller(click)
 
-            add_css_class(row, "sd-stats-table-row")
-            set_css_class(row, "sd-dim", selected is not None and key != selected)
-            row.set_size_request(-1, height)
-            self.rows_box.append(row)
+            item.set_tooltip_text(tooltip)
+            add_css_class(item, "sd-stats-part")
+            set_css_class(item, "sd-on", selected is not None and key == selected)
+            set_css_class(item, "sd-dim", is_dimmed)
+            self.legend.append(item)
 
-        self._fractions = fractions
-
-        if self.card_width:
-            self.set_card_size(self.card_width)
+        self.bar.set_pieces(pieces)
 
 
-class Highlights(Gtk.Box):
-    """What stands out: an album, large, and three things more."""
+class Fact(NamedTuple):
+    """Something curious: "Oldest album / Kind of Blue / Miles Davis · 1959"."""
 
-    __gtype_name__ = "SdStatsHighlights"
+    art: object                       # a widget, or the name of an icon
+    caption: str
+    title: str
+    text: str
+    on_click: object = None           # None: it only says something
+    username: "str | None" = None     # with the menu of a user
+    album: "AlbumItem | None" = None  # with the menu of an album
 
-    # In a row of lists, and in a low one: (height of the album, cover)
-    SIZES = (112, 80)
-    LOW_SIZES = (80, 56)
 
-    def __init__(self, on_click, on_menu, loader):
+class FactStrip(Gtk.Box):
+    """The curious things side by side, or two by two in a narrow window."""
 
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-        self.on_click = on_click
-        self.on_menu = on_menu
-        self.loader = loader
-        self.album = None
+    __gtype_name__ = "SdStatsFacts"
 
-        self.backdrop = Cover(is_backdrop=True)
-        self.cover = Cover(self.SIZES[1])
-        self.cover.set_valign(Gtk.Align.CENTER)
-        content = Gtk.Box(spacing=16)
-        add_css_class(content, "sd-stats-hero-content")
-        content.append(self.cover)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-        self.caption_label = new_label(css_classes=("sd-small", "sd-stats-hero-text"))
-        self.title_label = new_label(css_classes=("sd-stats-hero-title",))
-        self.detail_label = new_label(css_classes=("sd-small", "sd-stats-hero-text"))
+    MIN_TILE_WIDTH = 172
+    ROW_HEIGHT = 80
+    MAX_FACTS = 4
 
-        for label in (self.caption_label, self.title_label, self.detail_label):
-            texts.append(label)
+    def __init__(self):
+        super().__init__()
+        self.width = 0
+        self.grid = None
 
-        content.append(texts)
-        overlay = Gtk.Overlay(child=self.backdrop)
-        overlay.add_overlay(content)
-        overlay.set_measure_overlay(content, True)
-        self.hero = Gtk.Button(child=overlay, overflow=Gtk.Overflow.HIDDEN)
-        add_css_class(self.hero, "flat")
-        add_css_class(self.hero, "sd-stats-hero")
-        self.hero.connect("clicked", lambda *_args: self.on_click("album", self.album.key))
-        add_context_click(self.hero, lambda pos_x, pos_y: self.on_menu(self.hero, self.album, pos_x, pos_y))
-        self.append(self.hero)
+    def get_card_height(self, width):
 
-        self.rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, valign=Gtk.Align.CENTER)
-        add_css_class(self.rows_box, "sd-stats-highlights")
-        self.append(self.rows_box)
+        scale = get_ui_scale()
+        num_facts = len(self.grid.tiles) if self.grid is not None else 1
+        num_columns = num_facts if width / scale >= num_facts * self.MIN_TILE_WIDTH else max(1, num_facts // 2)
+        return round(self.ROW_HEIGHT * scale) * -(-num_facts // num_columns)
 
-    def set_card_size(self, _width, height):
+    def set_card_size(self, width, _height):
 
-        is_low = height <= LOW_CARD_HEIGHT * get_ui_scale()
-        hero_height, cover_size = self.LOW_SIZES if is_low else self.SIZES
-        self.hero.set_size_request(-1, hero_height)
-        self.cover.set_size(cover_size)
+        self.width = width / get_ui_scale()
 
-    def show_album(self, caption, item, is_selected):
-        """item: AlbumItem, or None when no file says its album."""
+        if self.grid is not None:
+            self.grid.set_width(self.width)
 
-        self.album = item
-        self.hero.set_visible(item is not None)
+    def set_facts(self, tiles):
+        """The buttons or boxes made by create_tile()."""
 
-        if item is None:
-            return
+        clear_box(self)
+        self.grid = TileGrid(max(1, len(tiles)), min_tile_width=self.MIN_TILE_WIDTH)
+        self.grid.set_hexpand(True)
 
-        self.caption_label.set_label(caption)
-        self.title_label.set_label(item.title)
-        self.detail_label.set_label(" · ".join(text for text in (item.artist, item.value) if text))
-        self.hero.set_tooltip_text(item.tooltip)
-        set_css_class(self.hero, "sd-on", is_selected)
-        self.cover.show_album(item.key, item.album, self.loader)
-        self.backdrop.show_album(item.key, item.album, self.loader)
+        for tile in tiles:
+            self.grid.add_tile(tile)
 
-    def clear_rows(self):
-        clear_box(self.rows_box)
+        if self.width:
+            self.grid.set_width(self.width)
 
-    def add_row(self, art, caption, title, value, flag=None, on_click=None, is_selected=False):
-
-        content = Gtk.Box(spacing=12)
-        content.append(art)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(new_label(caption, css_classes=("sd-t2", "sd-small")))
-        line = Gtk.Box(spacing=8)
-        add_css_class(line, "sd-stats-name")
-        line.append(new_label(title, css_classes=("sd-stats-strong",)))
-
-        if flag is not None:
-            image = Gtk.Image(icon_name=get_flag_icon_name(flag), valign=Gtk.Align.CENTER)
-            add_css_class(image, "sd-stats-flag")
-            line.append(image)
-
-        texts.append(line)
-        content.append(texts)
-        content.append(new_label(value, css_classes=("sd-t2",), ellipsize=False))
-        button = Gtk.Button(child=content, tooltip_text=None if is_selected else _("Click to see only this"))
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-stats-highlight")
-        set_css_class(button, "sd-on", is_selected)
-        button.connect("clicked", lambda *_args: on_click())
-        self.rows_box.append(button)
-        return button, line
+        self.append(self.grid)
 
     @staticmethod
-    def icon_tile(icon_name):
+    def create_tile(fact):
+        """The tile, and the line of its title."""
 
-        image = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
-        add_css_class(image, "sd-stats-tile")
-        return image
+        content = Gtk.Box(spacing=12)
+
+        if isinstance(fact.art, str):
+            art = Gtk.Image(icon_name=fact.art, valign=Gtk.Align.CENTER)
+            add_css_class(art, "sd-stats-tile")
+        else:
+            art = fact.art
+            art.set_valign(Gtk.Align.CENTER)
+
+        content.append(art)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+        texts.append(full_text_when_cut(new_label(fact.caption, css_classes=("sd-t2", "sd-small"))))
+        line = Gtk.Box(spacing=8)
+        line.append(full_text_when_cut(new_label(fact.title, css_classes=("sd-box-title",))))
+        texts.append(line)
+        texts.append(full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small"))))
+        content.append(texts)
+
+        if fact.on_click is None:
+            tile = Gtk.Box()
+            tile.append(content)
+        else:
+            tile = Gtk.Button(child=content)
+            add_css_class(tile, "flat")
+            tile.connect("clicked", lambda *_args: fact.on_click())
+
+        add_css_class(tile, "sd-stats-fact")
+        return tile, line
 
 
 def get_change_texts(period, value, value_before):
@@ -1020,6 +965,28 @@ def get_change_texts(period, value, value_before):
 
     text = _("%s more than before") if change > 0 else _("%s less than before")
     return text % human_percent(abs(change)), tooltip
+
+
+def get_refused_lines(reasons):
+    """Why requests were denied, {reason: number}, in words: most are from users who don't share, not from the lock."""
+
+    lines = []
+
+    if reasons["no_share"]:
+        lines.append(ngettext("%(num)s to a user who doesn't share", "%(num)s to users who don't share",
+                              reasons["no_share"]) % {"num": humanize(reasons["no_share"])})
+
+    if reasons["locked"]:
+        lines.append(ngettext("%(num)s because of the lock", "%(num)s because of the lock",
+                              reasons["locked"]) % {"num": humanize(reasons["locked"])})
+
+    others = sum(reasons.values()) - reasons["no_share"] - reasons["locked"]
+
+    if others and lines:
+        lines.append(ngettext("%(num)s for other reasons", "%(num)s for other reasons", others) % {
+            "num": humanize(others)})
+
+    return lines
 
 
 class TileGrid(Gtk.Grid):
@@ -1062,104 +1029,27 @@ class TileGrid(Gtk.Grid):
             self.add_tile(tile)
 
 
-class Figure:
-    """A number of the strip at the top, which runs to its new value, what it was before and, beside it, how it has
-    gone, day by day: the shape only, as the chart below has the scale."""
-
-    CHART_WIDTH = 120
-    MIN_WIDTH_WITH_CHART = 304
-    MAX_BARS = 34
-
-    def __init__(self, format_value):
-
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        add_css_class(self.widget, "sd-stats-figure")
-        self.chart = Gtk.Box(homogeneous=True, hexpand=False, vexpand=False, valign=Gtk.Align.END,
-                             width_request=self.CHART_WIDTH, height_request=36, can_target=False,
-                             accessible_role=Gtk.AccessibleRole.PRESENTATION)
-        add_css_class(self.chart, "sd-stats-trend")
-        self.meters = []
-        self._has_room = True
-        self._has_values = False
-        self.format_value = format_value
-        self.title_label = new_label(css_classes=("sd-t2", "sd-small"))
-        self.value_label = new_label(css_classes=("sd-profile-tile-value",))
-        self.change_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        self._glide = Glide(self.widget, lambda value: self.value_label.set_label(self.format_value(round(value))))
-
-        # The title over the chart too, as it can be long
-        self.widget.append(self.title_label)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        texts.append(self.value_label)
-        texts.append(self.change_label)
-        row = Gtk.Box(spacing=16)
-        row.append(texts)
-        row.append(self.chart)
-        self.widget.append(row)
-
-    def set_width(self, width):
-        self._has_room = width >= self.MIN_WIDTH_WITH_CHART
-        self._update_chart()
-
-    def _update_chart(self):
-        self.chart.set_visible(self._has_room and self._has_values)
-
-    def set_trend(self, values):
-        """One for each day or month. With years of them, each bar is the highest of a few."""
-
-        size = ceil(len(values) / self.MAX_BARS)
-        values = [max(values[start:start + size]) for start in range(0, len(values), size)] if values else []
-        maximum = max(values, default=0)
-        self._has_values = sum(1 for value in values if value) > 1  # a bar alone says nothing
-        self._update_chart()
-
-        if len(values) != len(self.meters):
-            clear_box(self.chart)
-            self.meters = [Meter(vertical=True) for _value in values]
-            self.chart.set_spacing(4 if len(values) <= 14 else 1)
-
-            for meter in self.meters:
-                self.chart.append(meter)
-
-        top = values.index(maximum) if maximum else None
-
-        for index, (value, meter) in enumerate(zip(values, self.meters)):
-            meter.set_fraction(value / maximum if maximum else 0)
-            set_css_class(meter, "sd-top", index == top)
-
-    def show(self, title, value, change_text, tooltip=None):
-        """value None: not known yet."""
-
-        self.title_label.set_label(title)
-        self.change_label.set_label(change_text)
-        self.widget.set_tooltip_text(tooltip)
-
-        if value is None:
-            self._glide.go(0, animate=False)
-            self.value_label.set_label("…")
-            return
-
-        self._glide.go(value)
-
-
 class StatisticsPage:
 
     METRICS = ("files", "data", "users", "artists")
+    MIN_MAP_CARD_WIDTH = 560
+    GROUPS = ("music", "users", "facts", "tastes", "days", "formats")
     CARDS = {
-        "highlights": CardShape(is_low=True, is_never_narrow=True),
-        "artists": CardShape(),
-        "genres": CardShape(),
-        "albums": CardShape(is_row=True),
-        "songs": CardShape(),
-        "new_artists": CardShape(),
-        "decades": CardShape(narrow_rank=2),
-        "users": CardShape(),
-        "map": CardShape(),
-        "countries": CardShape(narrow_rank=2),
-        "days": CardShape(is_low=True),
-        "formats": CardShape(narrow_rank=1, is_low=True),
-        "hours": CardShape(narrow_rank=2, is_low=True)
+        "albums": CardShape("music", span=2),
+        "artists": CardShape("music"),
+        "songs": CardShape("music"),
+        "map": CardShape("users", span=3, height=344),
+        "users": CardShape("users", height=344),
+        "facts": CardShape("facts", span=4, has_header=False),
+        "genres": CardShape("tastes", span=2),
+        "decades": CardShape("tastes"),
+        "new_artists": CardShape("tastes"),
+        "days": CardShape("days", span=3, has_header=False),
+        "hours": CardShape("days"),
+        "formats": CardShape("formats", span=3, height=104),
+        "denied": CardShape("formats", height=104)
     }
+    FORMATS_ALONE = CardShape("formats", span=4, height=60, has_header=False)
 
     def __init__(self, own_profile):
 
@@ -1172,21 +1062,13 @@ class StatisticsPage:
         self.statistics = None
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
         self._selected_transfers = {}
+        self._fact_mark = None
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.figures = {
-            "files": Figure(humanize), "data": Figure(human_size), "users": Figure(humanize),
-            "artists": Figure(humanize)
-        }
-        self.strip = TileGrid(len(self.figures), min_tile_width=172)
-        add_css_class(self.strip, "sd-card")
-
-        for figure in self.figures.values():
-            self.strip.add_tile(figure.widget)
-
-        content.append(self.strip)
-        self.board = Board(self._on_board_changed, self._on_card_hidden)
+        self.dates_label = new_label(css_classes=("sd-t2", "sd-stats-dates"))
+        content.append(self.dates_label)
+        self.board = Board(self.GROUPS, self._on_board_changed, self._on_card_hidden)
         content.append(self.board)
         self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
                                           css_classes=("sd-t2",), wrap=True)
@@ -1199,23 +1081,20 @@ class StatisticsPage:
 
         self._create_cards()
         options = config.sections["souldigger"]
-        self.board.set_state(options["stats_board_order"], options["stats_board_hidden"])
+        order = options["stats_board_order"]
 
-        self.scrolled = Gtk.ScrolledWindow(child=own_profile.clamp(AdaptiveWidth(content, 480, self._on_width)),
+        if any(card_id not in self.CARDS for card_id in order):
+            # Of a board with other cards, that were placed in another way
+            order = []
+
+        self.board.set_state(order, options["stats_board_hidden"])
+
+        self.scrolled = Gtk.ScrolledWindow(child=own_profile.clamp(
+            AdaptiveWidth(content, 480, lambda _width: GLib.SOURCE_REMOVE)),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         keep_page_scrolling(self.scrolled)
         self.widget.set_child(self.scrolled)
         self._create_filter_bar()
-
-    def _on_width(self, width):
-
-        width /= get_ui_scale()
-        self.strip.set_width(width)
-
-        for figure in self.figures.values():
-            figure.set_width(width / self.strip.num_columns)
-
-        return GLib.SOURCE_REMOVE
 
     # Pieces #
 
@@ -1231,118 +1110,146 @@ class StatisticsPage:
                                 on_hover=self._on_user_hovered, ban_marks=self.own_profile.stats_ban_marks),
             "country": RowList(lambda key: self.toggle("country", key), lambda *_args: False)
         }
-        self.highlights = Highlights(self.toggle, self._popup_album_menu, self.covers)
-        self.highlights_stack = Gtk.Stack(vexpand=True)
-        self.highlights_stack.add_named(self.highlights, "content")
-        self.highlights_stack.add_named(create_reading_notice(), "reading")
-        nothing_label = new_label(_("Nothing with this filter."), css_classes=("sd-t2",), wrap=True)
-        nothing_label.set_valign(Gtk.Align.START)
-        nothing_label.set_margin_start(16)
-        nothing_label.set_margin_top(12)
-        self.highlights_stack.add_named(nothing_label, "text")
-
         self.shelf = AlbumShelf(self._on_album_clicked, self._popup_album_menu, self.covers)
-        self.formats = FormatTable(lambda key: self.toggle("format", key))
+        self.facts = FactStrip()
+        self.formats = FormatShare(lambda key: self.toggle("format", key))
         contents = {
-            "highlights": self.highlights_stack, "artists": self.lists["artist"], "genres": self.lists["genre"],
-            "albums": self.shelf, "songs": self.lists["song"], "users": self.lists["username"],
-            "countries": self.lists["country"],
-            "new_artists": self.lists["new_artist"], "decades": self.lists["decade"],
-            "days": self._create_days(), "formats": self.formats, "hours": self._create_hours()
+            "albums": self.shelf, "artists": self.lists["artist"], "songs": self.lists["song"],
+            "map": self._create_map(), "users": self.lists["username"], "facts": self.facts,
+            "genres": self.lists["genre"], "decades": self.lists["decade"], "new_artists": self.lists["new_artist"],
+            "days": self._create_days(), "hours": self._create_hours(),
+            "formats": self.formats, "denied": self._create_denied()
         }
+        heights = {"albums": AlbumShelf.get_card_height, "facts": self.facts.get_card_height}
 
+        for card_id, shape in self.CARDS.items():
+            self.board.add_card(BoardCard(card_id, shape, contents[card_id], get_height=heights.get(card_id)))
+
+        cards = self.board.cards
+        cards["albums"].extras.append(self.shelf.arrows)
+        cards["map"].on_size_changed = self._on_map_size
+        cards["map"].extras.append(self.countries_label)
+        cards["denied"].extras.append(self.denied_link)
+
+        for card_id in ("albums", "artists", "songs", "users", "facts", "genres", "decades", "new_artists"):
+            cards[card_id].on_size_changed = contents[card_id].set_card_size
+
+    def _create_map(self):
+        """The map and, beside it, its countries."""
+
+        box = Gtk.Box()
         self.map = None
+        self.countries_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
 
         if sdworldmap.IS_AVAILABLE:
             self.map = WorldMap(lambda code: self.toggle("country", code), self._get_country_tooltip)
+            self.map.set_hexpand(True)
             self.map.set_margin_start(12)
             self.map.set_margin_end(12)
             self.map.set_margin_top(12)
             self.map.set_margin_bottom(12)
-            contents["map"] = self.map
+            box.append(self.map)
+            add_css_class(self.lists["country"], "sd-stats-beside")
 
-        for card_id, shape in self.CARDS.items():
-            if card_id not in contents:
-                continue
+        box.append(self.lists["country"])
+        return box
 
-            self.board.add_card(BoardCard(card_id, shape, contents[card_id],
-                                          get_height=AlbumShelf.get_card_height if card_id == "albums" else None))
+    def _on_map_size(self, width, height):
+        """The list is as wide as a card of one column, so that its edge goes on with the ones above and below."""
 
-        cards = self.board.cards
-        cards["albums"].extras.append(self.shelf.arrows)
-        cards["albums"].on_size_changed = self.shelf.set_card_size
-        cards["highlights"].on_size_changed = self.highlights.set_card_size
-        cards["formats"].on_size_changed = self.formats.set_card_size
-        self.countries_label = new_label(css_classes=("sd-t2", "sd-small"))
-        cards["countries"].extras.append(self.countries_label)
-        self.new_artists_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        cards["new_artists"].extras.append(self.new_artists_label)
-        self.songs_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        cards["songs"].extras.append(self.songs_label)
-        self.decades_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        cards["decades"].extras.append(self.decades_label)
-        cards["days"].extras.append(self.metric_dropdown)
-        cards["days"].extras.append(self.average_label)
+        has_map = self.map is not None and width / get_ui_scale() >= self.MIN_MAP_CARD_WIDTH
+        list_width = (width - 2 * round(GAP * get_ui_scale())) // 3 if has_map else width
+
+        if self.map is not None:
+            self.map.set_visible(has_map)
+            set_css_class(self.lists["country"], "sd-stats-beside", has_map)
+
+        self.lists["country"].set_hexpand(not has_map)
+        self.lists["country"].set_size_request(list_width if has_map else -1, -1)
+        self.lists["country"].set_card_size(list_width, height)
 
     def _create_days(self):
+        """The four numbers, which choose what the bars under them count."""
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        tabs = Gtk.Box(homogeneous=True)
+        box.append(tabs)
+        self.metric_titles = {}
+        self.metric_values = {}
+        self.metric_glides = {}
+        group = None
+
+        for metric in self.METRICS:
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.metric_titles[metric] = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+            texts.append(self.metric_titles[metric])
+            self.metric_values[metric] = value_label = new_label(css_classes=("sd-stats-number",))
+            texts.append(value_label)
+            format_value = human_size if metric == "data" else humanize
+            self.metric_glides[metric] = Glide(
+                value_label, lambda value, label=value_label, format_value=format_value: label.set_label(
+                    format_value(round(value))))
+            button = Gtk.ToggleButton(child=texts, group=group, active=group is None)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-stats-tab")
+            button.connect("toggled", self._on_metric_toggled, metric)
+            tabs.append(button)
+            group = group or button
+
+        heading = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=12)
+        self.days_label = new_label(css_classes=("sd-t2", "sd-small"))
+        heading.append(self.days_label)
+        self.average_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, hexpand=True)
+        heading.append(self.average_label)
+        box.append(heading)
 
         self.days_chart = BarChart(self._on_bucket_clicked, has_average=True)
         self.days_chart.set_margin_start(8)
         self.days_chart.set_margin_end(16)
-        self.days_chart.set_margin_top(12)
+        self.days_chart.set_margin_top(8)
         self.days_chart.set_margin_bottom(8)
-        self.metric_dropdown = create_dropdown(
-            [_("Files"), _("Data"), _("Users"), _("Artists")], valign=Gtk.Align.CENTER)
-        add_css_class(self.metric_dropdown, "sd-stats-metric")
-        self.metric_dropdown.set_tooltip_text(_("What the bars count"))
-        self.metric_dropdown.connect("notify::selected", self._on_metric_selected)
-        self.average_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, hexpand=True)
 
         # The scale: without it, the bars don't say how much they are
-        scale = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=16, margin_top=4,
-                        margin_bottom=8 + BarChart.AXIS_HEIGHT - 8)
+        scale = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=16, margin_bottom=BarChart.AXIS_HEIGHT)
         self.days_scale_label = new_label(xalign=1, css_classes=("sd-t2", "sd-small"), ellipsize=False)
         scale.append(self.days_scale_label)
         scale.append(Gtk.Box(vexpand=True))
         scale.append(new_label("0", xalign=1, css_classes=("sd-t2", "sd-small"), ellipsize=False))
-        box = Gtk.Box()
-        box.append(scale)
-        box.append(self.days_chart)
+        chart_box = Gtk.Box(vexpand=True)
+        chart_box.append(scale)
+        chart_box.append(self.days_chart)
+        box.append(chart_box)
         return box
 
     def _create_hours(self):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.hours_stack = Gtk.Stack(vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
-        tabs = Gtk.Box(homogeneous=True)
-        add_css_class(tabs, "sd-stats-tabs")
-        self.peak_labels = {}
-        self.hours_charts = {}
-        group = None
+        self.hour_grid = HourGrid([get_short_weekday_name(day) for day in range(HourGrid.NUM_DAYS)], self.toggle_hours)
+        self.hour_grid.set_margin_start(16)
+        self.hour_grid.set_margin_end(16)
+        self.hour_grid.set_margin_top(12)
+        self.hour_grid.set_margin_bottom(4)
+        box.append(self.hour_grid)
+        scale = HourGrid.create_scale(_("Less"), _("More"))
+        scale.set_margin_end(16)
+        scale.set_margin_bottom(12)
+        box.append(scale)
+        return box
 
-        for kind, title in (("hours", _("Busiest hours")), ("weekday", _("Busiest day"))):
-            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            texts.append(new_label(title, css_classes=("sd-t2", "sd-small")))
-            self.peak_labels[kind] = new_label(css_classes=("sd-stats-strong",))
-            texts.append(self.peak_labels[kind])
-            button = Gtk.ToggleButton(child=texts, group=group, active=group is None)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-stats-tab")
-            button.connect("toggled", self._on_hours_tab_toggled, kind)
-            tabs.append(button)
-            group = group or button
+    def _create_denied(self):
 
-            chart = BarChart(lambda key, kind=kind: self.toggle(kind, key), gap=4)
-            add_css_class(chart, "sd-quiet-chart")
-            chart.set_margin_start(16)
-            chart.set_margin_end(16)
-            chart.set_margin_top(12)
-            chart.set_margin_bottom(8)
-            self.hours_charts[kind] = chart
-            self.hours_stack.add_named(chart, kind)
-
-        box.append(tabs)
-        box.append(self.hours_stack)
+        box = Gtk.Box(spacing=8, margin_start=16, margin_end=16)
+        self.denied_number_label = new_label(css_classes=("sd-stats-number",), ellipsize=False)
+        self.denied_number_label.set_valign(Gtk.Align.BASELINE_CENTER)
+        box.append(self.denied_number_label)
+        self.denied_text_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        self.denied_text_label.set_valign(Gtk.Align.BASELINE_CENTER)
+        box.append(self.denied_text_label)
+        self.denied_box = box
+        self.denied_link = self.own_profile.create_link(_("Show them"), self.own_profile.show_denied)
+        self.denied_link.set_halign(Gtk.Align.END)
+        self.denied_link.set_valign(Gtk.Align.CENTER)
+        self.denied_link.set_hexpand(True)
         return box
 
     def _create_filter_bar(self):
@@ -1363,6 +1270,19 @@ class StatisticsPage:
             del self.filters[kind]
         else:
             self.filters[kind] = value
+
+        self._fill()
+
+    def toggle_hours(self, day, hours):
+        """Two hours of a day of the week: both things at once."""
+
+        chosen = {"weekday": day, "hours": hours}
+
+        if all(self.filters.get(kind) == value for kind, value in chosen.items()):
+            for kind in chosen:
+                del self.filters[kind]
+        else:
+            self.filters.update(chosen)
 
         self._fill()
 
@@ -1431,17 +1351,15 @@ class StatisticsPage:
     def _on_bucket_clicked(self, key):
         self.toggle(self.period.bucket_kind, key)
 
-    def _on_metric_selected(self, dropdown, _param):
+    def _on_metric_toggled(self, button, metric):
 
-        self.metric = self.METRICS[dropdown.get_selected()]
+        if not button.get_active():
+            return
+
+        self.metric = metric
 
         if self.period is not None:
             self._fill_days()
-
-    def _on_hours_tab_toggled(self, button, kind):
-
-        if button.get_active():
-            self.hours_stack.set_visible_child_name(kind)
 
     def _on_user_hovered(self, row):
 
@@ -1585,6 +1503,9 @@ class StatisticsPage:
         checks = {}
 
         for card_id in self.board.order:
+            if card_id in self.board.unavailable:
+                continue
+
             checks[card_id] = check = Gtk.CheckButton(
                 label=self.board.cards[card_id].title, active=card_id not in self.board.hidden)
             check.connect("toggled", self._on_card_toggled, card_id, lambda: update_reset())
@@ -1642,7 +1563,7 @@ class StatisticsPage:
         self._transfers = self.statistics.get_period_transfers(self.period)
         is_empty = not self._transfers
 
-        for widget in (self.strip, self.board):
+        for widget in (self.dates_label, self.board):
             widget.set_visible(not is_empty)
 
         self.empty_box.set_visible(is_empty)
@@ -1658,14 +1579,16 @@ class StatisticsPage:
         self._is_reading = self.source.is_reading(self.own_profile.direction, self.period)
         self._fill_titles()
         self._fill_filters()
-        self._fill_figures()
+        self._fill_dates()
+        self._fill_metrics()
         self._fill_songs()
         self._fill_users()
         self._fill_countries()
         self._fill_days()
         self._fill_hours()
         self.formats.set_counts(self._count("format"), self.statistics.with_bits, self.filters.get("format"))
-        self._fill_highlights()
+        self._fill_denied()
+        self._fill_facts()
 
     def _fill_empty(self):
 
@@ -1679,93 +1602,86 @@ class StatisticsPage:
     def _fill_titles(self):
 
         is_up = self._is_up
-        days_title = _("Month by month") if self.period.by_month else _("Day by day")
         titles = {
-            "highlights": (_("Highlights"), None),
-            "artists": (_("Artists they download most") if is_up else _("Artists you download most"), _("Artists")),
-            "genres": (_("Genres they download most") if is_up else _("Genres you download most"), _("Genres")),
             "albums": (_("Albums they download most") if is_up else _("Albums you download most"), _("Albums")),
+            "artists": (_("Artists they download most") if is_up else _("Artists you download most"), _("Artists")),
             "songs": (_("Songs they download most") if is_up else _("Songs on their own"), _("Songs")),
-            "new_artists": (_("New artists"), None),
-            "decades": (_("Decades"), None),
+            "map": (_("Where they download from") if is_up else _("Where you download from"), _("Countries")),
             "users": (_("Who downloads most from you") if is_up else _("Who you download most from"), _("Users")),
-            "map": (_("Where they download from") if is_up else _("Where you download from"), _("Map")),
-            "countries": (_("Countries"), None),
-            "days": (days_title, None),
-            "formats": (_("Formats they download most") if is_up else _("Formats you download most"), _("Formats")),
-            "hours": (_("When they download from you") if is_up else _("When you download"), _("Hours and days"))
+            "facts": (_("Fun facts"), None),
+            "genres": (_("Genres"), None),
+            "decades": (_("Decades"), None),
+            "new_artists": (_("New artists"), None),
+            "days": (_("Month by month") if self.period.by_month else _("Day by day"), None),
+            "hours": (_("At what times"), _("Hours")),
+            "formats": (_("Formats"), None),
+            "denied": (_("Denied requests"), _("Requests"))
         }
 
         for card_id, card in self.board.cards.items():
             card.set_titles(*titles[card_id])
 
-    def _fill_figures(self):
+        self.days_label.set_label(titles["days"][0])
+        # Others deny you a file for their own reasons, and Soulseek doesn't count them
+        self.board.set_unavailable(() if is_up else ("denied",))
+        # Alone in its group, whose title says it all
+        self.board.set_shape("formats", self.CARDS["formats"] if is_up else self.FORMATS_ALONE)
 
-        total = get_total(self._select())
-        before = None
-        is_up = self._is_up
-        # A day or a month has no "before", and neither have the new ones: they weren't there
-        can_compare = not {"day", "month", "new"} & set(self.filters)
+        num_countries = len({transfer.country for transfer in self._select() if transfer.country is not None})
+        details = {
+            "users": ngettext("%(num)s country", "%(num)s countries", num_countries) % {
+                "num": humanize(num_countries)} if num_countries else "",
+            "days": self._get_busiest_text()
+        }
 
-        if can_compare and self.period.previous is not None:
-            before = get_total(self.statistics.select(
-                self.statistics.get_period_transfers(self.period, previous=True), self.filters, self.period))
-
-        kind = self.period.bucket_kind
-        self._count(kind)
-        days = [self.counts[kind].get(key) for key in self.period.get_buckets()]
-
-        for metric, title, get_value in (
-            ("files", _("Files uploaded") if is_up else _("Files downloaded"), lambda count: count.num_files),
-            ("data", _("Data"), lambda count: count.num_bytes),
-            ("users", _("Users who downloaded from you") if is_up else _("Users"), lambda count: len(count.usernames)),
-            ("artists", _("Artists"), lambda count: len(count.artists))
+        for group_id, title in (
+            ("music", _("Music")), ("users", _("Users and countries")), ("facts", _("Fun facts")),
+            ("tastes", _("Musical tastes")), ("days", _("Days and hours")),
+            ("formats", _("Formats and requests") if is_up else _("Formats"))
         ):
-            if metric == "artists" and self._is_reading:
-                self.figures[metric].show(title, None, "")
-                self.figures[metric].set_trend([])
-                continue
+            self.board.groups[group_id].set_texts(title, details.get(group_id, ""))
 
-            value = get_value(total)
-            if not can_compare:
-                texts = ("", None)
-            elif before is None:
-                texts = (self._get_figure_detail(metric, total), None)
-            else:
-                texts = get_change_texts(self.period, value, get_value(before))
+    def _get_busiest_text(self):
+        """The two hours of the week with most files."""
 
-            self.figures[metric].show(title, value, *texts)
-            self.figures[metric].set_trend([get_value(count) if count is not None else 0 for count in days])
+        found = Counter((transfer.weekday, transfer.hours) for transfer in self._select()).most_common(1)
 
-    def _get_figure_detail(self, metric, total):
-        """What there is to say about a number when there is nothing before to compare it with."""
-
-        if not total.num_files:
+        if not found:
             return ""
 
-        if metric == "files":
-            first_day = max(self.period.start, self.period.first_day or self.period.start)
-            per_day = total.num_files / ((self.period.today - first_day).days + 1)
-            return _("%s a day on average") % humanize(round(per_day)) if per_day >= 1 else (
-                _("less than 1 a day on average"))
+        (day, hours), _num_files = found[0]
+        return _("Mostly %(weekday)s, %(hours)s") % {
+            "weekday": get_weekday_in_sentence(day), "hours": format_hours(hours)}
 
-        if metric == "data":
-            return _("%s per file") % human_size(total.num_bytes // total.num_files)
+    def _fill_dates(self):
+        """What days the page is about, as "30 days" doesn't say which ones."""
 
-        if metric == "artists":
-            num_shared = sum(1 for count in count_by(self._select(), "artist")
-                             if count.key is not None and len(count.usernames) > 1)
-            return ngettext("%(num)s with more than one user", "%(num)s with more than one user", num_shared) % {
-                "num": humanize(num_shared)}
+        first_day = max(self.period.start, self.period.first_day or self.period.start)
+        today = self.period.today
+        texts = [format_month(day.year * 12 + day.month - 1) if self.period.by_month
+                 else format_short_day(day.toordinal()) for day in (first_day, today)]
+        self.dates_label.set_label(" – ".join(dict.fromkeys(texts)))
 
-        num_back = sum(1 for count in count_by(self._select(), "username") if len(count.days) > 1)
+    def _fill_metrics(self):
 
-        if self._is_up:
-            return ngettext("%(num)s came back another day", "%(num)s came back another day", num_back) % {
-                "num": humanize(num_back)}
+        total = get_total(self._select())
 
-        return ngettext("%(num)s on more than one day", "%(num)s on more than one day", num_back) % {
-            "num": humanize(num_back)}
+        for metric, title in (
+            ("files", _("Files uploaded") if self._is_up else _("Files downloaded")), ("data", _("Data")),
+            ("users", _("Users")), ("artists", _("Artists"))
+        ):
+            self.metric_titles[metric].set_label(title)
+            glide = self.metric_glides[metric]
+
+            if metric == "artists" and self._is_reading:
+                glide.go(0, animate=False)
+                self.metric_values[metric].set_label("…")
+                continue
+
+            glide.go(self._get_metric(total, metric))
+            # A value that stays the same doesn't move, and the label may still have the dots
+            if not glide.is_moving:
+                self.metric_values[metric].set_label((human_size if metric == "data" else humanize)(round(glide.value)))
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):
@@ -1781,18 +1697,21 @@ class StatisticsPage:
                            self.lists["decade"], self.shelf):
                 widget.show_reading()
 
-            for label in (self.new_artists_label, self.decades_label, self.songs_label):
-                label.set_label("")
-
             return
 
         for kind in ("artist", "genre"):
             counts = [count for count in self._count(kind) if count.key is not None]
+            by_people = kind == "artist" and self._is_up
             songs = [transfer for transfer in self._select(kind if kind in self.filters else None) if transfer.is_song]
             num_songs = len(songs)
             num_unknown = num_songs - sum(count.num_files for count in counts)
-            maximum = counts[0].num_files if counts else 1
             note = ""
+
+            if by_people:
+                # As the albums and the songs: how many people want them
+                counts.sort(key=lambda count: -len(count.usernames))
+
+            maximum = len(counts[0].usernames) if counts and by_people else counts[0].num_files if counts else 1
 
             if num_unknown and kind == "artist":
                 note = ngettext("%(num)s file without an artist tag", "%(num)s files without an artist tag",
@@ -1803,18 +1722,22 @@ class StatisticsPage:
             rows = []
 
             for count in counts:
+                files_text = format_files(count.num_files)
                 users_text = format_users(len(count.usernames))
 
-                if kind == "artist":
-                    value = format_files(count.num_files)
+                if by_people:
+                    value = users_text
+                    detail = f"{files_text} · {human_size(count.num_bytes)}"
+                elif kind == "artist":
+                    value = files_text
                     detail = f"{human_size(count.num_bytes)} · {users_text}"
                 else:
                     value = format_percent(count.num_files, num_songs)
-                    detail = f"{format_files(count.num_files)} · {users_text}"
+                    detail = f"{files_text} · {users_text}"
 
-                rows.append(Row(count.key, count.key, count.num_files / maximum, value,
-                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key),
-                                detail=users_text if kind == "artist" else ""))
+                rows.append(Row(count.key, count.key,
+                                (len(count.usernames) if by_people else count.num_files) / maximum, value,
+                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
 
             self._show_rows(kind, rows, note)
 
@@ -1837,26 +1760,18 @@ class StatisticsPage:
                     genres.get(count.key), format_files(count.num_files)) if text))
             for count in counts
         ]
-        text = ""
 
-        if rows and self.period.covers_everything:
-            text = _("the latest first")
-        elif rows and self._is_up:
-            text = ngettext("%(num)s nobody had downloaded from you before",
-                            "%(num)s nobody had downloaded from you before", len(rows)) % {"num": humanize(len(rows))}
-        elif rows:
-            text = ngettext("%(num)s you had never downloaded", "%(num)s you had never downloaded", len(rows)) % {
-                "num": humanize(len(rows))}
-
-        elif not self.filters:
+        if rows or self.filters:
+            title = _("New artists")
+        else:
             # An empty card says less than who the last ones were
+            title = _("Latest new artists")
             rows = [Row(artist, artist, 0, format_days_ago(
                 self.statistics.artist_first_days[artist], self.period.today.toordinal()),
                 second_line=genres.get(artist, "\u2013"), is_inert=True)
                 for artist in self.statistics.get_last_new_artists(self.period)]
-            text = _("None in this period. The last ones:") if rows else ""
 
-        self.new_artists_label.set_label(text)
+        self.board.cards["new_artists"].set_titles(title, _("New artists"))
 
         if rows:
             self.lists["new_artist"].set_rows(rows, self.filters.get("artist"))
@@ -1894,7 +1809,6 @@ class StatisticsPage:
                 detail=artist if self._is_up else "", can_cut_detail=True,
                 second_line="" if self._is_up else artist or "\u2013"))
 
-        self.songs_label.set_label(_("one by one, without the whole album") if rows and self._is_up else "")
         self._show_rows("song", rows, nothing_text=_("Nobody has taken a song on its own: only whole albums.")
                         if self._is_up else _("You haven't downloaded any song on its own: only whole albums."))
 
@@ -1916,9 +1830,6 @@ class StatisticsPage:
             for count in sorted(known, key=lambda count: -count.key)
         ]
         self._show_rows("decade", rows, note, nothing_text=_("No file says its year in its tags."))
-        oldest = self.statistics.get_oldest_album(count_by(self._select(), "album"))
-        self.decades_label.set_label(
-            f"{_('Oldest album')}: {self.statistics.albums[oldest.key].year}" if oldest is not None else "")
 
     def _fill_albums(self):
 
@@ -2000,12 +1911,8 @@ class StatisticsPage:
         ]
         self._show_rows("country", rows, nothing_text=_(
             "No countries yet: they show up as Soulseek tells us where people connect from."))
-        texts = [humanize(len(known))] if known else []
-
-        if known and num_unknown:
-            texts.append(_("%s unknown") % format_percent(num_unknown, total))
-
-        self.countries_label.set_label(" · ".join(texts))
+        self.countries_label.set_label(
+            _("%s with no known country") % format_percent(num_unknown, total) if known and num_unknown else "")
 
         if self.map is not None:
             self.map.set_values({count.key: count.num_files / maximum for count in known}, self.filters.get("country"))
@@ -2019,13 +1926,13 @@ class StatisticsPage:
             f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
             is_selected=self.filters.get("country") == code)
 
-    def _get_metric(self, count):
+    def _get_metric(self, count, metric=None):
 
         if count is None:
             return 0
 
         return {"files": count.num_files, "data": count.num_bytes, "users": len(count.usernames),
-                "artists": len(count.artists)}[self.metric]
+                "artists": len(count.artists)}[metric or self.metric]
 
     def _format_metric(self, value):
         return {"files": format_files, "data": human_size, "users": format_users,
@@ -2076,7 +1983,6 @@ class StatisticsPage:
         text = format_short_day(key)
 
         if num_buckets <= 7:
-            from datetime import date  # pylint: disable=import-outside-toplevel
             moment = date.fromordinal(key)
             return f"{get_short_weekday_name(moment.weekday())} {moment.day}"
 
@@ -2086,94 +1992,139 @@ class StatisticsPage:
 
     def _fill_hours(self):
 
-        for kind, num_bars, format_key in (("hours", 12, format_hours), ("weekday", 7, get_weekday_name)):
-            counts = self._count(kind)
-            top = counts[0].key if counts else None
-            self.peak_labels[kind].set_label(format_key(top) if counts else "–")
-            bars = []
+        kinds = ("weekday", "hours")
+        chosen = {kind: self.filters[kind] for kind in kinds if kind in self.filters}
+        found = {}
 
-            for key in range(num_bars):
-                count = self.counts[kind].get(key)
-                num_files = count.num_files if count is not None else 0
-                text = f"{format_key(key)}: {format_files(num_files)}"
-                axis_text = get_short_weekday_name(key) if kind == "weekday" else (
-                    f"{key * 2} h" if key % 3 == 0 else "")
-                bars.append(Bar(key, num_files, name=text, tooltip=self._join_tooltip(
-                    text, format_users(len(count.usernames)) if count is not None else "",
-                    is_selected=count is None or self.filters.get(kind) == key),
-                    axis_text=axis_text, is_top=key == top, is_empty=count is None))
+        for transfer in self._select(kinds if chosen else None):
+            place = (transfer.weekday, transfer.hours)
+            found.setdefault(place, []).append(transfer.username)
 
-            self.hours_charts[kind].set_bars(bars, self.filters.get(kind))
+        def is_chosen(day, hours):
+            return chosen.get("weekday", day) == day and chosen.get("hours", hours) == hours
 
-    def _fill_highlights(self):
+        tooltips = {}
 
-        if self._is_reading:
-            self.highlights_stack.set_visible_child_name("reading")
+        for place in self.hour_grid.cells:
+            day, hours = place
+            usernames = found.get(place, ())
+            tooltips[place] = self._join_tooltip(
+                f"{get_weekday_name(day)}, {format_hours(hours)}: {format_files(len(usernames))}",
+                format_users(len(set(usernames))) if usernames else "",
+                is_selected=not usernames or (len(chosen) == len(kinds) and is_chosen(day, hours)))
+
+        self.hour_grid.set_values({place: len(usernames) for place, usernames in found.items()}, tooltips, is_chosen)
+
+    def _fill_denied(self):
+
+        if not self._is_up:
             return
 
+        reasons = count_refused(self.source.get_rows("up", self.period), self.filters, get_user_country)
+        lines = get_refused_lines(reasons) if reasons is not None else []
+        num_refused = sum(reasons.values()) if reasons is not None else 0
+        self.denied_number_label.set_label(humanize(num_refused) if reasons is not None else "\u2013")
+        self.denied_text_label.set_label(
+            _("It can't be filtered by this") if reasons is None else lines[0] if lines else "")
+        self.denied_box.set_tooltip_text("\n".join(lines) if len(lines) > 1 else None)
+        self.denied_link.set_visible(num_refused > 0)
+
+    def _fill_facts(self):
+
+        facts = self._get_facts()
+        tiles = []
+        marks = self.own_profile.stats_ban_marks
+
+        if self._fact_mark in marks:
+            marks.remove(self._fact_mark)
+
+        for fact in facts:
+            tile, line = FactStrip.create_tile(fact)
+            tiles.append(tile)
+
+            if fact.on_click is not None:
+                tile.set_tooltip_text(_("Click to see only this"))
+
+            if fact.username is not None:
+                self._add_user_marks(tile, line, fact.username)
+
+            if fact.album is not None:
+                add_context_click(tile, lambda pos_x, pos_y, tile=tile, item=fact.album: self._popup_album_menu(
+                    tile, item, pos_x, pos_y))
+
+        self.facts.set_facts(tiles)
+        self.board.queue_resize()
+
+    def _get_facts(self):
+
         transfers = self._select()
-        found = self.statistics.get_highlights(transfers, self.period, by_people=self._is_up,
-                                               is_new_filtered="new" in self.filters)
-        self.highlights_stack.set_visible_child_name("content" if found else "text")
-        self.highlights.show_album("", None, False)
-        self.highlights.clear_rows()
         is_up = self._is_up
-        num_users = len(get_total(transfers).usernames)
-        num_songs = sum(1 for transfer in transfers if transfer.is_song)
+        facts = []
+        oldest = None if self._is_reading else self.statistics.get_oldest_album(count_by(transfers, "album"))
 
-        for role, kind, value, count in found:
-            is_selected = self.filters.get(kind) == value
-            files_text = format_files(count.num_files)
+        if oldest is not None:
+            item = self._get_album_item(oldest)
+            cover = Cover(32)
+            add_css_class(cover, "sd-small-cover")
+            cover.show_album(item.key, item.album, self.covers)
+            facts.append(Fact(
+                cover, _("Oldest album"), item.title,
+                " · ".join(text for text in (item.artist, str(item.album.year)) if text),
+                None if self.filters.get("album") == item.key else lambda: self._show_only(album=item.key),
+                album=item))
 
-            if role == "album":
-                self.highlights.show_album(
-                    _("The album most users want") if is_up else _("The album you have downloaded most"),
-                    self._get_album_item(count), is_selected)
-                continue
+        visit = self.statistics.get_biggest_visit(transfers)
 
-            flag = None
+        if visit is not None:
+            username, day, num_files = visit
+            facts.append(Fact(
+                "sd-fl-stack-symbolic", _("Biggest visit") if is_up else _("Biggest haul"), username,
+                f"{format_files(num_files)} · {self._format_past_day(day)}",
+                None if self.filters.get("username") == username and self.filters.get("day") == day
+                else lambda: self._show_only(username=username, day=day), username=username))
 
-            if role == "record":
-                art = self.highlights.icon_tile("sd-fl-calendar-star-symbolic")
-                caption = _("Best month") if self.period.by_month else _("Best day")
-                title = format_month(value) if self.period.by_month else format_day(value)
-                value_text = files_text
+        last = self.statistics.get_last_new_country(transfers)
 
-            elif role == "regular":
-                art = PersonAvatar(value, size="small").widget
-                caption = _("Who comes back most") if is_up else _("Who you go back to most")
-                title = value
-                value_text = format_days(len(count.days))
-                flag = self.statistics_country(value)
+        if last is not None:
+            country, day = last
+            flag = Gtk.Image(icon_name=get_flag_icon_name(country))
+            add_css_class(flag, "sd-stats-large-flag")
+            facts.append(Fact(
+                flag, _("Latest new country"), get_country_name(country), self._format_past_day(day),
+                None if self.filters.get("country") == country else lambda: self._show_only(country=country)))
 
-            elif role == "new":
-                art = self.highlights.icon_tile("sd-fl-people-team-symbolic")
-                caption = _("They discovered you") if is_up else _("New sources")
-                title = ngettext("%(num)s new user", "%(num)s new users", len(count.usernames)) % {
-                    "num": humanize(len(count.usernames))}
-                value_text = _("%s of all") % format_percent(len(count.usernames), num_users)
+        milestone = self.statistics.get_last_milestone() if not self.filters else None
 
-            elif role == "genre":
-                art = self.highlights.icon_tile("sd-fl-tag-symbolic")
-                caption = _("Most downloaded genre")
-                title = value
-                value_text = format_percent(count.num_files, num_songs)
+        if milestone is not None:
+            number, day = milestone
+            facts.append(Fact(
+                "sd-fl-flag-symbolic", _("Latest milestone"),
+                (_("%s files uploaded") if is_up else _("%s files downloaded")) % humanize(number),
+                self._format_past_day(day)))
 
-            else:
-                art = self.highlights.icon_tile("sd-music-note-symbolic")
-                caption = _("Most downloaded artist")
-                title = value
-                value_text = files_text
+        if len(facts) < FactStrip.MAX_FACTS:
+            kind = self.period.bucket_kind
+            records = count_by(transfers, kind)
 
-            button, line = self.highlights.add_row(
-                art, caption, title, value_text, flag, lambda kind=kind, value=value: self.toggle(kind, value),
-                is_selected)
+            if records and self.filters.get(kind) != records[0].key:
+                record = records[0]
+                facts.append(Fact(
+                    "sd-fl-calendar-star-symbolic", _("Best month") if self.period.by_month else _("Best day"),
+                    (format_month if self.period.by_month else format_day)(record.key),
+                    format_files(record.num_files), lambda: self._show_only(**{kind: record.key})))
 
-            if role == "regular":
-                self._add_user_marks(button, line, value)
+        return facts
 
-    def statistics_country(self, username):
-        return next((transfer.country for transfer in self._select() if transfer.username == username), None)
+    def _show_only(self, **filters):
+        self.filters.update(filters)
+        self._fill()
+
+    def _format_past_day(self, day):
+        """"Nov 30", or with its year when it was another one."""
+
+        moment = date.fromordinal(day)
+        return format_short_day(day) if moment.year == self.period.today.year else format_month(
+            moment.year * 12 + moment.month - 1)
 
     def _add_user_marks(self, button, line, username):
         """The menu of the user, and the red mark if they are banned."""
@@ -2186,12 +2137,7 @@ class StatisticsPage:
         update_banned_mark(mark, username)
         line.append(mark)
         marks = self.own_profile.stats_ban_marks
-        previous = getattr(self, "_highlight_mark", None)
-
-        if previous in marks:
-            marks.remove(previous)
-
-        self._highlight_mark = mark
+        self._fact_mark = mark
         marks.append(mark)
 
         def popup(pos_x, pos_y):

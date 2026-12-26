@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from itertools import combinations
+from itertools import permutations
 from unittest import TestCase
 
 import gi
@@ -11,9 +11,11 @@ gi.require_version("Gtk", "4.0")
 # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.sdstatspage import StatisticsPage        # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import arrange           # noqa: E402
+from pynicotine.gtkgui.widgets.sdboard import get_num_columns   # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import keep_inside       # noqa: E402
-from pynicotine.gtkgui.widgets.sdboard import place_rows        # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import swap              # noqa: E402
+from pynicotine.gtkgui.widgets.sdcharts import HourGrid         # noqa: E402
+from pynicotine.gtkgui.widgets.sdcharts import split_width      # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD          # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_view       # noqa: E402
@@ -23,52 +25,54 @@ SHAPES = StatisticsPage.CARDS
 
 class BoardTest(TestCase):
 
-    def test_original_order(self):
-        self.assertEqual(arrange(SHAPES, list(SHAPES), is_default=True), [
-            [("highlights", "wide"), ("artists", "wide"), ("genres", "narrow")],
-            [("albums", "rest")],
-            [("songs", "wide"), ("new_artists", "wide"), ("decades", "narrow")],
-            [("users", "wide"), ("map", "wide"), ("countries", "narrow")],
-            [("days", "wide"), ("formats", "wide"), ("hours", "narrow")]
+    def _get_groups(self):
+
+        groups = {}
+
+        for card_id, shape in SHAPES.items():
+            groups.setdefault(shape.group, []).append(card_id)
+
+        return groups
+
+    def test_groups(self):
+        self.assertEqual(tuple(self._get_groups()), StatisticsPage.GROUPS)
+
+    def test_four_columns(self):
+
+        self.assertEqual([arrange(SHAPES, card_ids, 4) for card_ids in self._get_groups().values()], [
+            [[("albums", 2), ("artists", 1), ("songs", 1)]],
+            [[("map", 3), ("users", 1)]],
+            [[("facts", 4)]],
+            [[("genres", 2), ("decades", 1), ("new_artists", 1)]],
+            [[("days", 3), ("hours", 1)]],
+            [[("formats", 3), ("denied", 1)]]
         ])
 
-    def test_no_card_hidden_leaves_a_hole(self):
-        """Whatever is hidden, every card left is shown once and every row is full."""
+    def test_two_columns(self):
 
-        for num_hidden in range(len(SHAPES) + 1):
-            for hidden in combinations(SHAPES, num_hidden):
-                card_ids = [card_id for card_id in SHAPES if card_id not in hidden]
+        self.assertEqual(arrange(SHAPES, ["albums", "artists", "songs"], 2),
+                         [[("albums", 2)], [("artists", 1), ("songs", 1)]])
+        self.assertEqual(arrange(SHAPES, ["map", "users"], 2), [[("map", 2)], [("users", 2)]])
 
-                for is_default in (True, False):
-                    rows = arrange(SHAPES, card_ids, is_default)
-                    self.assertCountEqual([card_id for row in rows for card_id, _width in row], card_ids)
+    def test_columns_for_a_width(self):
 
-                    for row in rows:
-                        widths = [width for _card_id, width in row]
-                        self.assertTrue("rest" in widths or widths == ["wide", "wide", "narrow"], row)
+        for width, expected in ((1300, 4), (900, 4), (899, 2), (604, 2), (603, 1), (296, 1)):
+            with self.subTest(width=width):
+                self.assertEqual(get_num_columns(width), expected)
 
-                        for card_id, width in row:
-                            self.assertFalse(SHAPES[card_id].is_never_narrow and width == "narrow", row)
+    def test_no_hole_whatever_is_hidden_and_in_any_order(self):
 
-    def test_chosen_order_is_kept(self):
+        for card_ids in self._get_groups().values():
+            for num_shown in range(len(card_ids) + 1):
+                for shown in permutations(card_ids, num_shown):
+                    for num_columns in (1, 2, 4):
+                        rows = arrange(SHAPES, list(shown), num_columns)
 
-        card_ids = ["hours", "countries", "artists", "genres"]
-        rows = arrange(SHAPES, card_ids, is_default=False)
-        self.assertEqual([card_id for row in rows for card_id, _width in row], card_ids)
+                        with self.subTest(shown=shown, num_columns=num_columns):
+                            self.assertCountEqual([card_id for row in rows for card_id, _span in row], shown)
 
-    def test_albums_stay_in_the_middle(self):
-        """Three cards over them, whatever is hidden and wherever they were saved."""
-
-        order = list(SHAPES)
-        self.assertEqual(place_rows(SHAPES, order), order)
-        self.assertEqual(place_rows(SHAPES, ["albums", *(card_id for card_id in order if card_id != "albums")]), order)
-
-        placed = place_rows(SHAPES, order, hidden={"artists"})
-        shown = [card_id for card_id in placed if card_id != "artists"]
-        self.assertEqual(shown[:4], ["highlights", "genres", "songs", "albums"])
-
-        # With fewer than three, they go last
-        self.assertEqual(place_rows(SHAPES, ["albums", "users", "map"]), ["users", "map", "albums"])
+                            for row in rows:
+                                self.assertEqual(sum(span for _card_id, span in row), num_columns)
 
     def test_dragged_card_is_never_cut_by_the_sides(self):
 
@@ -79,22 +83,39 @@ class BoardTest(TestCase):
     def test_dragged_card_swaps_with_the_last_one_it_goes_over(self):
 
         start = list(SHAPES)
-        over_genres = swap(SHAPES, start, "highlights", start.index("genres"), start)
-        self.assertEqual(over_genres[:3], ["genres", "artists", "highlights"])
+        over_artists = swap(SHAPES, start, "albums", start.index("artists"), start)
+        self.assertEqual(over_artists[:3], ["artists", "albums", "songs"])
 
-        # Going on to the users, the genres are back in their place
-        over_users = swap(SHAPES, over_genres, "highlights", start.index("users"), start)
-        self.assertEqual(over_users[:4], ["users", "artists", "genres", "albums"])
-        self.assertEqual(over_users[start.index("users")], "highlights")
+        # Going on to the songs, the artists are back in their place
+        over_songs = swap(SHAPES, over_artists, "albums", start.index("songs"), start)
+        self.assertEqual(over_songs[:3], ["songs", "artists", "albums"])
 
         # Back where it was, nothing has changed
-        self.assertEqual(swap(SHAPES, over_users, "highlights", 0, start), start)
+        self.assertEqual(swap(SHAPES, over_songs, "albums", 0, start), start)
 
-    def test_albums_are_not_swapped(self):
+    def test_cards_stay_in_their_group(self):
 
         order = list(SHAPES)
-        self.assertEqual(swap(SHAPES, order, "highlights", order.index("albums")), order)
-        self.assertEqual(swap(SHAPES, order, "albums", 0), order)
+        self.assertEqual(swap(SHAPES, order, "albums", order.index("genres")), order)
+
+
+class ChartsTest(TestCase):
+
+    def test_pieces_of_a_bar_fill_it(self):
+
+        for fractions in ((1,), (0.85, 0.13, 0.02), (0.998, 0.001, 0.001), (0.25,) * 4):
+            with self.subTest(fractions=fractions):
+                sizes = split_width(fractions, 400, 2, 4)
+                self.assertEqual(sum(sizes) + 2 * (len(sizes) - 1), 400)
+                self.assertGreaterEqual(min(sizes), 4)
+
+        self.assertEqual(split_width((), 400, 2, 4), [])
+
+    def test_hour_levels(self):
+        """Only the hours with nothing look empty, and the one with most is the strongest."""
+
+        self.assertEqual([HourGrid.get_level(value, 100) for value in (0, 1, 24, 25, 60, 99, 100)],
+                         [0, 1, 1, 2, 3, 4, 4])
 
 
 class WorldMapTest(TestCase):

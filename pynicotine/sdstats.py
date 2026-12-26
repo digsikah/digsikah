@@ -28,6 +28,10 @@ YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
 
+REFUSED_RESULTS = {"denied", "banned"}
+# What is known of a request that was refused
+REFUSED_FILTERS = {"username", "country", "day", "month", "weekday", "hours"}
+
 
 class FileTags(NamedTuple):
     genre: "str | None" = None
@@ -91,13 +95,6 @@ class Count:
 
         if transfer.artist is not None:
             self.artists.add(transfer.artist)
-
-
-class Highlight(NamedTuple):
-    role: str     # "album", "record", "regular", "new", "genre" or "artist"
-    kind: str     # what a click filters by
-    value: object
-    count: Count
 
 
 def is_audio_file(file_path):
@@ -319,7 +316,7 @@ class Period:
 class Statistics:
     """The finished transfers of one direction, to count them by anything, with any filter."""
 
-    MAX_HIGHLIGHTS = 4
+    MILESTONES = (10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000)
     MAX_LOOSE_SONGS = 3  # of an album: whoever takes more of them wants the album
 
     def __init__(self, rows, tags, get_country):
@@ -466,10 +463,12 @@ class Statistics:
 
     def select(self, transfers, filters, period, skip=None):
         """The transfers that pass the filters, {kind: value}. skip: the kind of the list they are for, which shows
-        what the others leave and not only its chosen row."""
+        what the others leave and not only its chosen row, or several of them."""
+
+        skipped = skip if isinstance(skip, tuple) else (skip,)
 
         for kind, value in filters.items():
-            if kind == skip:
+            if kind in skipped:
                 continue
 
             if kind == "new":
@@ -489,41 +488,68 @@ class Statistics:
             -len(count.usernames) if by_people else -count.num_files, -count.num_bytes,
             self.albums[count.key].title))
 
-    def get_highlights(self, transfers, period, by_people, is_new_filtered=False):
-        """What stands out: the album first, then up to three things more. Nobody who came twice, or everybody new, says
-        nothing: then the genre or the artist takes its place."""
+    @staticmethod
+    def get_biggest_visit(transfers):
+        """Who took most files in one day: (username, day, how many), the last time if it was twice, or None."""
 
-        highlights = []
-        total = get_total(transfers)
-        albums = self.sort_albums(count_by(transfers, "album"), by_people)
+        visits = Counter((transfer.username, transfer.day) for transfer in transfers)
+        return max(((username, day, num_files) for (username, day), num_files in visits.items()),
+                   key=lambda visit: (visit[2], visit[1], visit[0]), default=None)
 
-        if albums:
-            highlights.append(Highlight("album", "album", albums[0].key, albums[0]))
+    def get_last_new_country(self, transfers):
+        """Of the countries of these transfers, the one that came last for the first time ever: (country, day)."""
 
-        records = count_by(transfers, period.bucket_kind)
+        first_days = {}
 
-        if records:
-            highlights.append(Highlight("record", period.bucket_kind, records[0].key, records[0]))
+        for transfer in self.transfers:
+            if transfer.country is not None:
+                first_days[transfer.country] = min(transfer.day, first_days.get(transfer.country, transfer.day))
 
-        people = sorted(count_by(transfers, "username"), key=lambda count: (-len(count.days), -count.num_files))
+        countries = {transfer.country for transfer in transfers if transfer.country is not None}
+        return max(((country, first_days[country]) for country in countries),
+                   key=lambda found: (found[1], found[0]), default=None)
 
-        if people and len(people[0].days) > 1:
-            highlights.append(Highlight("regular", "username", people[0].key, people[0]))
+    def get_last_milestone(self):
+        """The last round number of files that was reached, and when: (number, day), or None."""
 
-        if not period.covers_everything and not is_new_filtered:
-            newcomers = get_total(
-                [transfer for transfer in transfers if self.is_new(transfer.username, period)])
+        reached = [number for number in self.MILESTONES if number <= len(self.transfers)]
 
-            if 0 < len(newcomers.usernames) < len(total.usernames):
-                highlights.append(Highlight("new", "new", True, newcomers))
+        if not reached:
+            return None
 
-        for kind in ("genre", "artist"):
-            found = next((count for count in count_by(transfers, kind) if count.key is not None), None)
+        days = sorted(transfer.day for transfer in self.transfers)
+        return reached[-1], days[reached[-1] - 1]
 
-            if len(highlights) < self.MAX_HIGHLIGHTS and found is not None:
-                highlights.append(Highlight(kind, kind, found.key, found))
 
-        return highlights
+def count_refused(rows, filters=None, get_country=None):
+    """How many requests were refused for each reason, {reason: number}, of these rows of the history. None if there is
+    a filter of what isn't known of them: nobody reads the tags of a file that wasn't sent."""
+
+    filters = filters or {}
+
+    if not REFUSED_FILTERS.issuperset(filters):
+        return None
+
+    reasons = Counter()
+
+    for row in rows:
+        if row["result"] not in REFUSED_RESULTS:
+            continue
+
+        moment = time.localtime(row["finished_at"] or 0)
+        values = {
+            "username": row["username"],
+            "country": get_country(row["username"]) if "country" in filters else None,
+            "day": date(moment.tm_year, moment.tm_mon, moment.tm_mday).toordinal(),
+            "month": moment.tm_year * 12 + moment.tm_mon - 1,
+            "weekday": moment.tm_wday,
+            "hours": moment.tm_hour // 2
+        }
+
+        if all(values[kind] == value for kind, value in filters.items()):
+            reasons[row["reason"]] += 1
+
+    return reasons
 
 
 def count_by(transfers, kind):

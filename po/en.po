@@ -7309,10 +7309,6 @@ msgstr ""
 msgid "Genres they download most"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1592
-msgid "Genres you download most"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1623 pynicotine/gtkgui/sdprofile.py:1634
 #: pynicotine/gtkgui/sdprofile.py:1748
 msgid "Others"
@@ -16626,25 +16622,8 @@ msgid "Nothing with this filter."
 msgstr "Nothing with this filter."
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s per file on average"
-msgstr "%s per file on average"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Click to see only this"
 msgstr "Click to see only this"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "What the bars count"
-msgstr "What the bars count"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Busiest hours"
-msgstr "Busiest hours"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Busiest day"
-msgstr "Busiest day"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "New users"
@@ -16704,25 +16683,9 @@ msgstr "Albums you download most"
 msgid "Map"
 msgstr "Map"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats they download most"
-msgstr "Formats they download most"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats you download most"
-msgstr "Formats you download most"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "When they download from you"
-msgstr "When they download from you"
-
 #: pynicotine/gtkgui/sdhelp.py pynicotine/gtkgui/sdpersonfolders.py
 msgid "When you download"
 msgstr "When you download"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Hours and days"
-msgstr "Hours and days"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "All the history"
@@ -16782,45 +16745,12 @@ msgid "Average: %s"
 msgstr "Average: %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "The album most users want"
-msgstr "The album most users want"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "The album you have downloaded most"
-msgstr "The album you have downloaded most"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Best month"
 msgstr "Best month"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "Best day"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Who comes back most"
-msgstr "Who comes back most"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Who you go back to most"
-msgstr "Who you go back to most"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "They discovered you"
-msgstr "They discovered you"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s of all"
-msgstr "%s of all"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Most downloaded genre"
-msgstr "Most downloaded genre"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Most downloaded artist"
-msgstr "Most downloaded artist"
 
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
@@ -16862,13 +16792,6 @@ msgid "%(num)s file without an artist tag"
 msgid_plural "%(num)s files without an artist tag"
 msgstr[0] "%(num)s file without an artist tag"
 msgstr[1] "%(num)s files without an artist tag"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%(num)s new user"
-msgid_plural "%(num)s new users"
-msgstr[0] "%(num)s new user"
-msgstr[1] "%(num)s new users"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Not following anyone yet"
@@ -16984,16 +16907,10 @@ msgstr ""
 msgid "Songs on their own"
 msgstr ""
 
-msgid "one by one, without the whole album"
-msgstr ""
-
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr ""
 
 msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr ""
-
-msgid "None in this period. The last ones:"
 msgstr ""
 
 msgid "New artists"
@@ -17012,6 +16929,90 @@ msgstr ""
 msgid "Oldest album"
 msgstr ""
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Music"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Users and countries"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Fun facts"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Musical tastes"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Days and hours"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats and requests"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest new artists"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "At what times"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Hours"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Less"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Show them"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Biggest visit"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Biggest haul"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest new country"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest milestone"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s files uploaded"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s files downloaded"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s with no known country"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Mostly %(weekday)s, %(hours)s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "It can't be filtered by this"
+msgstr ""
+
 #, python-format
 msgid "%s without a year"
 msgstr ""
@@ -17024,47 +17025,6 @@ msgstr ""
 
 msgid "the latest first"
 msgstr ""
-
-#, python-format
-msgid "%(num)s nobody had downloaded from you before"
-msgid_plural "%(num)s nobody had downloaded from you before"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%(num)s you had never downloaded"
-msgid_plural "%(num)s you had never downloaded"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%s a day on average"
-msgstr ""
-
-msgid "less than 1 a day on average"
-msgstr ""
-
-#, python-format
-msgid "%s per file"
-msgstr ""
-
-#, python-format
-msgid "%(num)s with more than one user"
-msgid_plural "%(num)s with more than one user"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%(num)s came back another day"
-msgid_plural "%(num)s came back another day"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%(num)s on more than one day"
-msgid_plural "%(num)s on more than one day"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "My collection"
 msgstr ""

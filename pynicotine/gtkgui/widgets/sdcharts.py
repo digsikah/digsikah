@@ -381,6 +381,194 @@ class BarChart(Gtk.Widget):
         self.average_line = None
 
 
+class SplitBar(Gtk.Widget):
+    """A bar shared out: a piece for each part, with a gap between them."""
+
+    __gtype_name__ = "SdSplitBar"
+
+    THICKNESS = 8
+    GAP = 2
+    MIN_PIECE = 4
+
+    def __init__(self):
+        super().__init__(hexpand=True, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        self.pieces = []  # (widget, fraction)
+
+    def set_pieces(self, pieces):
+        """pieces: [(widget, fraction)], in order."""
+
+        for widget, _fraction in self.pieces:
+            widget.unparent()
+
+        self.pieces = list(pieces)
+
+        for widget, _fraction in self.pieces:
+            widget.set_parent(self)
+
+    def do_measure(self, orientation, _for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return 0, 0, -1, -1
+
+        thickness = round(self.THICKNESS * get_ui_scale())
+        return thickness, thickness, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        sizes = split_width([fraction for _widget, fraction in self.pieces], width, self.GAP, self.MIN_PIECE)
+        left = 0
+
+        for (widget, _fraction), size in zip(self.pieces, sizes):
+            _allocate(widget, width - left - size if self.get_direction() == Gtk.TextDirection.RTL else left, 0, size,
+                      height)
+            left += size + self.GAP
+
+    def do_dispose(self):
+
+        for widget, _fraction in self.pieces:
+            widget.unparent()
+
+        self.pieces = []
+
+
+def split_width(fractions, width, gap, minimum):
+    """How wide each piece is, together with the gaps as wide as the bar. The small ones can still be seen, and what
+    they take in excess comes from the largest."""
+
+    if not fractions:
+        return []
+
+    free = max(len(fractions), width - gap * (len(fractions) - 1))
+    sizes = [max(minimum, round(free * fraction)) for fraction in fractions]
+    largest = sizes.index(max(sizes))
+    sizes[largest] = max(1, sizes[largest] + free - sum(sizes))
+    return sizes
+
+
+class HourGrid(Gtk.Grid):
+    """The days of the week in rows and the hours in columns, by twos: the more there is, the stronger the colour. One
+    stop of the Tab key: the arrows go from one to another."""
+
+    __gtype_name__ = "SdHourGrid"
+
+    NUM_DAYS = 7
+    NUM_HOURS = 12
+    MAX_LEVEL = 4
+
+    def __init__(self, day_names, on_click):
+
+        super().__init__(column_spacing=2, row_spacing=2, hexpand=True, vexpand=True)
+        self.on_click = on_click
+        self.cells = {}
+        self._empty = set()
+        self._current = (0, 0)
+
+        for day, name in enumerate(day_names):
+            self.attach(self._create_label(name, margin_end=8), 0, day, 1, 1)
+
+            for hours in range(self.NUM_HOURS):
+                cell = Gtk.Button(hexpand=True, vexpand=True, focusable=(day, hours) == self._current)
+                cell.add_css_class("flat")
+                cell.add_css_class("sd-hour-cell")
+                cell.connect("clicked", self._on_clicked, day, hours)
+                self.attach(cell, hours + 1, day, 1, 1)
+                self.cells[day, hours] = cell
+
+        for hours in range(0, self.NUM_HOURS, 2):
+            self.attach(self._create_label(f"{hours * 2} h"), hours + 1, self.NUM_DAYS, 2, 1)
+
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key_pressed)
+        self.add_controller(keys)
+
+    @staticmethod
+    def _create_label(text, **kwargs):
+
+        label = Gtk.Label(label=text, xalign=0, can_target=False, **kwargs)
+        label.add_css_class("sd-t2")
+        label.add_css_class("sd-small")
+        return label
+
+    @classmethod
+    def get_level(cls, value, maximum):
+        """0, for nothing, to 4."""
+        return min(cls.MAX_LEVEL, 1 + int(cls.MAX_LEVEL * value / maximum)) if value else 0
+
+    @classmethod
+    def create_scale(cls, less_text, more_text):
+        """What the colours mean: "Less ▪▪▪▪▪ More"."""
+
+        box = Gtk.Box(spacing=2, halign=Gtk.Align.END)
+        box.append(cls._create_label(less_text, margin_end=4))
+
+        for level in range(cls.MAX_LEVEL + 1):
+            sample = Gtk.Box(valign=Gtk.Align.CENTER)
+
+            for css_class in ("sd-hour-cell", "sd-hour-sample", f"sd-level-{level}"):
+                sample.add_css_class(css_class)
+
+            box.append(sample)
+
+        box.append(cls._create_label(more_text, margin_start=4))
+        return box
+
+    def set_values(self, values, tooltips, is_chosen):
+        """values: {(day, hours): number}. tooltips: {(day, hours): text}. is_chosen(day, hours): whether the page
+        shows it; the others go paler."""
+
+        maximum = max(values.values(), default=0)
+        self._empty = {place for place in self.cells if not values.get(place)}
+
+        for place, cell in self.cells.items():
+            level = self.get_level(values.get(place, 0), maximum)
+
+            for known_level in range(self.MAX_LEVEL + 1):
+                if known_level != level:
+                    cell.remove_css_class(f"sd-level-{known_level}")
+
+            cell.add_css_class(f"sd-level-{level}")
+            cell.set_tooltip_text(tooltips[place])
+            cell.update_property([Gtk.AccessibleProperty.LABEL], [tooltips[place].split("\n")[0]])
+
+            for css_class, is_set in (("sd-dim", not is_chosen(*place)), ("sd-empty", place in self._empty)):
+                if is_set:
+                    cell.add_css_class(css_class)
+                else:
+                    cell.remove_css_class(css_class)
+
+    def _on_clicked(self, _button, day, hours):
+
+        self._set_current(day, hours)
+
+        if (day, hours) not in self._empty:
+            # An empty one would leave the whole page empty
+            self.on_click(day, hours)
+
+    def _set_current(self, day, hours):
+
+        self.cells[self._current].set_focusable(False)
+        self._current = (day, hours)
+        self.cells[self._current].set_focusable(True)
+
+    def _on_key_pressed(self, _controller, keyval, _keycode, _state):
+
+        step = {Gdk.KEY_Left: (0, -1), Gdk.KEY_Right: (0, 1), Gdk.KEY_Up: (-1, 0), Gdk.KEY_Down: (1, 0)}.get(keyval)
+
+        if step is None:
+            return Gdk.EVENT_PROPAGATE
+
+        day_step, hours_step = step
+
+        if self.get_direction() == Gtk.TextDirection.RTL:
+            hours_step = -hours_step
+
+        day = max(0, min(self.NUM_DAYS - 1, self._current[0] + day_step))
+        hours = max(0, min(self.NUM_HOURS - 1, self._current[1] + hours_step))
+        self._set_current(day, hours)
+        self.cells[day, hours].grab_focus()
+        return Gdk.EVENT_STOP
+
+
 def _allocate(widget, left, top, width, height):
 
     # GTK complains about a widget that is given a size without having been asked for it

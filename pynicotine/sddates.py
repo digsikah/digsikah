@@ -20,6 +20,8 @@ DATE_FORMATS = {
 DEFAULT_DATE_FORMAT = "%d/%m/%Y"
 # The first day of a month, in the languages that say it as an ordinal
 FIRST_DAYS = {"fr": "1er", "it": "1º"}
+# Where the days of the week always have a capital
+CAPITAL_WEEKDAYS = {"en", "de"}
 
 
 def format_clock(timestamp=None):
@@ -124,6 +126,13 @@ def get_weekday_name(weekday):
     """From 0, Monday."""
     return (_("Monday"), _("Tuesday"), _("Wednesday"), _("Thursday"), _("Friday"), _("Saturday"),
             _("Sunday"))[weekday]
+
+
+def get_weekday_in_sentence(weekday):
+    """"Monday" with other words before it: only some languages write it with a capital there."""
+
+    name = get_weekday_name(weekday)
+    return name if get_language() in CAPITAL_WEEKDAYS else name.lower()
 
 
 def get_short_weekday_name(weekday):

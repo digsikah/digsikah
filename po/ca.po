@@ -7803,10 +7803,6 @@ msgstr "No es pot escriure %(path)s: %(error)s"
 msgid "Genres they download most"
 msgstr "Gèneres que més et baixen"
 
-#: pynicotine/gtkgui/sdprofile.py:1963
-msgid "Genres you download most"
-msgstr "Gèneres que més baixes"
-
 #: pynicotine/gtkgui/sdprofile.py:1983 pynicotine/gtkgui/sdprofile.py:1994
 #: pynicotine/gtkgui/sdprofile.py:2109
 msgid "Others"
@@ -20835,25 +20831,8 @@ msgid "Nothing with this filter."
 msgstr "Res amb aquest filtre."
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s per file on average"
-msgstr "%s per fitxer de mitjana"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Click to see only this"
 msgstr "Clica-hi per veure només això"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "What the bars count"
-msgstr "Què compten les barres"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Busiest hours"
-msgstr "Hora punta"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Busiest day"
-msgstr "Dia més fort"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "New users"
@@ -20913,25 +20892,9 @@ msgstr "Àlbums que més baixes"
 msgid "Map"
 msgstr "Mapa"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats they download most"
-msgstr "Formats que més et baixen"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats you download most"
-msgstr "Formats que més baixes"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "When they download from you"
-msgstr "Quan et baixen"
-
 #: pynicotine/gtkgui/sdhelp.py pynicotine/gtkgui/sdpersonfolders.py
 msgid "When you download"
 msgstr "Quan baixes"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Hours and days"
-msgstr "Hores i dies"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "All the history"
@@ -20991,45 +20954,12 @@ msgid "Average: %s"
 msgstr "Mitjana: %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "The album most users want"
-msgstr "L'àlbum que més usuaris volen"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "The album you have downloaded most"
-msgstr "L'àlbum que més has baixat"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Best month"
 msgstr "El mes rècord"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "El dia rècord"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Who comes back most"
-msgstr "Qui més torna"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Who you go back to most"
-msgstr "A qui més tornes"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "They discovered you"
-msgstr "T'han descobert"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s of all"
-msgstr "%s del total"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Most downloaded genre"
-msgstr "Gènere més baixat"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Most downloaded artist"
-msgstr "Artista més baixat"
 
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
@@ -21071,13 +21001,6 @@ msgid "%(num)s file without an artist tag"
 msgid_plural "%(num)s files without an artist tag"
 msgstr[0] "%(num)s fitxer sense etiqueta d'artista"
 msgstr[1] "%(num)s fitxers sense etiqueta d'artista"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%(num)s new user"
-msgid_plural "%(num)s new users"
-msgstr[0] "%(num)s usuari nou"
-msgstr[1] "%(num)s usuaris nous"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Not following anyone yet"
@@ -21193,17 +21116,11 @@ msgstr "Cançons que més et baixen"
 msgid "Songs on their own"
 msgstr "Cançons soltes"
 
-msgid "one by one, without the whole album"
-msgstr "soltes, sense l'àlbum sencer"
-
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Ningú no ha baixat cap cançó solta: només àlbums sencers."
 
 msgid "You haven't downloaded any song on its own: only whole albums."
 msgstr "No has baixat cap cançó solta: només àlbums sencers."
-
-msgid "None in this period. The last ones:"
-msgstr "Cap en aquest període. Els últims:"
 
 msgid "New artists"
 msgstr "Artistes nous"
@@ -21221,6 +21138,90 @@ msgstr "La més baixada"
 msgid "Oldest album"
 msgstr "L'àlbum més antic"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Music"
+msgstr "Música"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Users and countries"
+msgstr "Usuaris i països"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Fun facts"
+msgstr "Curiositats"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Musical tastes"
+msgstr "Gustos musicals"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Days and hours"
+msgstr "Dies i hores"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats and requests"
+msgstr "Formats i peticions"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest new artists"
+msgstr "Últims artistes nous"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "At what times"
+msgstr "A quines hores"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Hours"
+msgstr "Hores"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Less"
+msgstr "Menys"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Show them"
+msgstr "Mostra-les"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Biggest visit"
+msgstr "La visita més gran"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Biggest haul"
+msgstr "La baixada més gran"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest new country"
+msgstr "L'últim país nou"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Latest milestone"
+msgstr "L'última fita"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s files uploaded"
+msgstr "%s fitxers pujats"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s files downloaded"
+msgstr "%s fitxers baixats"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s with no known country"
+msgstr "%s sense país conegut"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Mostly %(weekday)s, %(hours)s"
+msgstr "Sobretot %(weekday)s, %(hours)s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "It can't be filtered by this"
+msgstr "No es pot filtrar per això"
+
 #, python-format
 msgid "%s without a year"
 msgstr "%s sense any"
@@ -21233,47 +21234,6 @@ msgstr "Cap artista nou en aquest període."
 
 msgid "the latest first"
 msgstr "els més recents primer"
-
-#, python-format
-msgid "%(num)s nobody had downloaded from you before"
-msgid_plural "%(num)s nobody had downloaded from you before"
-msgstr[0] "%(num)s que no t'havien baixat mai"
-msgstr[1] "%(num)s que no t'havien baixat mai"
-
-#, python-format
-msgid "%(num)s you had never downloaded"
-msgid_plural "%(num)s you had never downloaded"
-msgstr[0] "%(num)s que no havies baixat mai"
-msgstr[1] "%(num)s que no havies baixat mai"
-
-#, python-format
-msgid "%s a day on average"
-msgstr "%s al dia de mitjana"
-
-msgid "less than 1 a day on average"
-msgstr "menys d'1 al dia de mitjana"
-
-#, python-format
-msgid "%s per file"
-msgstr "%s per fitxer"
-
-#, python-format
-msgid "%(num)s with more than one user"
-msgid_plural "%(num)s with more than one user"
-msgstr[0] "%(num)s amb més d'un usuari"
-msgstr[1] "%(num)s amb més d'un usuari"
-
-#, python-format
-msgid "%(num)s came back another day"
-msgid_plural "%(num)s came back another day"
-msgstr[0] "%(num)s ha tornat un altre dia"
-msgstr[1] "%(num)s han tornat un altre dia"
-
-#, python-format
-msgid "%(num)s on more than one day"
-msgid_plural "%(num)s on more than one day"
-msgstr[0] "%(num)s, en més d'un dia"
-msgstr[1] "%(num)s, en més d'un dia"
 
 msgid "My collection"
 msgstr "La meva col·lecció"

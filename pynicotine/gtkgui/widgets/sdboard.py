@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A page made of cards that can be put in any order, or hidden, as Windows' widgets board. The cards always fill the
-rows: three columns (two wide and a narrow one), or one under the other in a narrow window. A card that takes a whole
-row stays in the middle, and the others go above or below it: dragged by their header onto another one, or with their
-"…" menu, both swap places."""
+"""A page made of groups of cards, each with its title. All of it is on the same four columns (two in a narrow window,
+or one), so the edges of the cards line up from top to bottom. The cards of a group can be hidden, or change places
+with each other, dragged by their header onto another one or with their "…" menu, and they always fill their row."""
 
-from math import ceil
 from math import hypot
 from time import monotonic
 from typing import NamedTuple
@@ -27,12 +25,13 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 GAP = 12
 HEADER_HEIGHT = 49          # 48 and its line
-NARROW_WIDTH = 296
-CARD_HEIGHT = 312
-LOW_CARD_HEIGHT = 264       # a row where no card is a list
-ONE_COLUMN_WIDTH = 900      # narrower than this, one under the other
+GROUP_GAP = 28              # over the title of a group
+TITLE_GAP = 12              # under it
+LIST_HEIGHT = 272           # five rows, and the next one fading
+NUM_COLUMNS = 4
+FOUR_COLUMNS_WIDTH = 900    # narrower than this, two columns
+TWO_COLUMNS_WIDTH = 604     # narrower than this, one
 MIN_WIDTH = 296
-CARDS_ABOVE_ROW = 3         # shown over the card that takes a whole row
 DRAG_THRESHOLD = 6
 SCROLL_EDGE = 72            # a card dragged this near the edge of the page scrolls it
 SLIDE_TIME = 0.36
@@ -41,10 +40,10 @@ EASE = bezier(0.2, 0.8, 0.2, 1)
 
 
 class CardShape(NamedTuple):
-    is_row: bool = False         # takes a whole row, always in the middle: it can be hidden, but not moved
-    narrow_rank: int = 0         # the higher, the sooner it takes the narrow column
-    is_low: bool = False         # its content fits in a low row
-    is_never_narrow: bool = False
+    group: str
+    span: int = 1                # how many of the four columns it takes, with all its group shown
+    height: int = LIST_HEIGHT
+    has_header: bool = True      # without it, it can't be dragged and has no menu
 
 
 def keep_inside(left, card_width, board_width):
@@ -53,90 +52,59 @@ def keep_inside(left, card_width, board_width):
     return max(0, min(board_width - card_width, left))
 
 
-def arrange(shapes, card_ids, is_default):
-    """The rows for these cards, in order: [[(card id, width)]], where width is "wide", "narrow" or "rest" (what the
-    others leave). No row has a hole. In the original order, each row puts its narrowest card in the narrow column;
-    in a chosen order, nothing moves from where it was left, except a card that can't be narrow."""
+def get_num_columns(width):
+    """For a width in effective px."""
+    return NUM_COLUMNS if width >= FOUR_COLUMNS_WIDTH else 2 if width >= TWO_COLUMNS_WIDTH else 1
 
+
+def fill_spans(spans, num_columns):
+    """The same cards with no hole beside them: alike if they were alike, or else the widest one takes what is left."""
+
+    if len(set(spans)) == 1 and num_columns % len(spans) == 0:
+        return [num_columns // len(spans)] * len(spans)
+
+    filled = list(spans)
+    filled[spans.index(max(spans))] += num_columns - sum(spans)
+    return filled
+
+
+def arrange(shapes, card_ids, num_columns):
+    """The rows for the cards of a group, in order: [[(card id, columns it takes)]]. No row has a hole."""
+
+    if num_columns == 1 or not card_ids:
+        return [[(card_id, 1)] for card_id in card_ids]
+
+    if num_columns == NUM_COLUMNS:
+        spans = fill_spans([shapes[card_id].span for card_id in card_ids], num_columns)
+        return [list(zip(card_ids, spans))]
+
+    # The cards of one column, by twos; one that is left alone takes its row
+    narrow = [card_id for card_id in card_ids if shapes[card_id].span == 1]
+    alone = narrow[-1] if len(narrow) % 2 else None
     rows = []
-    waiting = []
-
-    def flush():
-
-        if not waiting:
-            return
-
-        num_rows = ceil(len(waiting) / 3)
-        sizes = [3] * num_rows
-
-        # The rows with a card less are the last ones
-        for index in range(3 * num_rows - len(waiting)):
-            sizes[num_rows - 1 - index % num_rows] -= 1
-
-        groups = []
-        start = 0
-
-        for size in sizes:
-            group = waiting[start:start + size]
-            start += size
-
-            if is_default:
-                group.sort(key=lambda card_id: shapes[card_id].narrow_rank)
-
-            if len(group) == 3 and shapes[group[2]].is_never_narrow:
-                group[1], group[2] = group[2], group[1]
-
-            groups.append(group)
-
-        def is_narrow(card_id):
-            return shapes[card_id].narrow_rank > 0
-
-        # With two cards in every row there is no narrow column to line up with
-        are_halves = all(len(group) == 2 for group in groups) and not all(
-            is_narrow(group[1]) and not is_narrow(group[0]) for group in groups)
-
-        for group in groups:
-            if len(group) == 1:
-                rows.append([(group[0], "rest")])
-            elif len(group) == 3:
-                rows.append([(group[0], "wide"), (group[1], "wide"), (group[2], "narrow")])
-            elif are_halves:
-                rows.append([(group[0], "rest"), (group[1], "rest")])
-            elif is_narrow(group[1]):
-                rows.append([(group[0], "rest"), (group[1], "narrow")])
-            else:
-                rows.append([(group[0], "wide"), (group[1], "rest")])
-
-        waiting.clear()
+    waiting = None
 
     for card_id in card_ids:
-        if shapes[card_id].is_row:
-            flush()
-            rows.append([(card_id, "rest")])
+        if card_id not in narrow or card_id == alone:
+            rows.append([(card_id, num_columns)])
+        elif waiting is None:
+            waiting = [(card_id, 1)]
+            rows.append(waiting)
         else:
-            waiting.append(card_id)
+            waiting.append((card_id, 1))
+            waiting = None
 
-    flush()
     return rows
 
 
-def place_rows(shapes, card_ids, hidden=()):
-    """The same order, with the cards that take a whole row after the first three that are shown."""
-
-    others = [card_id for card_id in card_ids if not shapes[card_id].is_row]
-    shown = [index for index, card_id in enumerate(others) if card_id not in hidden]
-    index = shown[CARDS_ABOVE_ROW - 1] + 1 if len(shown) >= CARDS_ABOVE_ROW else len(others)
-    return others[:index] + [card_id for card_id in card_ids if shapes[card_id].is_row] + others[index:]
-
-
 def swap(shapes, card_ids, card_id, place, from_order=None):
-    """card_id goes to a place of the order, and what was there takes its place. from_order: the order when it began to
-    be dragged, so that of all the cards it goes over only the last one moves."""
+    """card_id goes to a place of the order, and what was there takes its place, if both are of the same group.
+    from_order: the order when it began to be dragged, so that of all the cards it goes over only the last one moves."""
 
     from_order = from_order or card_ids
     other_id = from_order[place]
 
-    if shapes[card_id].is_row or shapes[other_id].is_row:
+    if shapes[card_id].group != shapes[other_id].group:
         return list(card_ids)
 
     swapped = {card_id: other_id, other_id: card_id}
@@ -164,9 +132,8 @@ class BoardCard(Gtk.Box):
         self.header = Gtk.Box(spacing=8)
         self.header.add_css_class("sd-board-header")
 
-        if not shape.is_row:
-            # The hand says the card can be moved
-            self.header.set_cursor(get_grab_cursor())
+        self.header.set_visible(shape.has_header)
+        self.can_move = False
 
         self.title_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END,
                                      accessible_role=Gtk.AccessibleRole.HEADING)
@@ -185,6 +152,13 @@ class BoardCard(Gtk.Box):
         self.menu_button.add_css_class("sd-board-menu")
         self.menu_button.set_cursor(Gdk.Cursor.new_from_name("default"))
         self.header.append(self.menu_button)
+
+    def set_can_move(self, can_move):
+        """The hand says the card can be moved."""
+
+        if can_move != self.can_move:
+            self.can_move = can_move
+            self.header.set_cursor(get_grab_cursor() if can_move else None)
 
     @property
     def title(self):
@@ -224,12 +198,34 @@ class BoardCard(Gtk.Box):
         self.title_label.set_label(title)
 
 
+class GroupTitle(Gtk.Box):
+    """The title over the cards of a group and, in grey, what sums it up."""
+
+    __gtype_name__ = "SdBoardGroup"
+
+    def __init__(self):
+
+        super().__init__(spacing=12, can_target=False)
+        self.title_label = Gtk.Label(xalign=0, valign=Gtk.Align.BASELINE_FILL,
+                                     accessible_role=Gtk.AccessibleRole.HEADING)
+        self.title_label.add_css_class("sd-board-group")
+        self.append(self.title_label)
+        self.detail_label = Gtk.Label(xalign=0, valign=Gtk.Align.BASELINE_FILL, ellipsize=Pango.EllipsizeMode.END)
+        self.detail_label.add_css_class("sd-t2")
+        self.append(self.detail_label)
+
+    def set_texts(self, title, detail=""):
+        self.title_label.set_label(title)
+        self.detail_label.set_label(detail)
+
+
 class Board(Gtk.Widget):
 
     __gtype_name__ = "SdBoard"
 
-    def __init__(self, on_changed, on_hidden):
-        """on_changed(): another order, or other cards hidden. on_hidden(card): hidden from its own menu."""
+    def __init__(self, group_ids, on_changed, on_hidden):
+        """group_ids: in order. on_changed(): another order, or other cards hidden. on_hidden(card): hidden from its
+        own menu."""
 
         super().__init__(hexpand=True)
         self.add_css_class("sd-board")
@@ -238,15 +234,20 @@ class Board(Gtk.Widget):
         self.cards = {}
         self.order = []
         self.hidden = set()
+        self.unavailable = set()   # with nothing to say for what is shown now, whether hidden or not
         self.default_order = ()
-        self.is_one_column = False
-        self._places = {}          # card id: where it is now (x, y)
+        self.groups = {}
+        self._places = {}          # card id, or title of a group: where it is now (x, y)
         self._from_places = {}     # where it leaves from
         self._appeared_at = {}
         self._moved_at = 0
         self._tick_id = None
         self._drag = None          # {"card_id", "x", "y", "start_x", "start_y", "width", "height", "order", "over"}
         self._pressed_id = None
+
+        for group_id in group_ids:
+            self.groups[group_id] = title = GroupTitle()
+            title.set_parent(self)
 
         self._slot = Gtk.Box(visible=False, can_target=False)  # where the dragged card will fall
         self._slot.add_css_class("sd-board-slot")
@@ -291,9 +292,31 @@ class Board(Gtk.Widget):
                 known.insert(index, card_id)
 
         self.hidden = {card_id for card_id in hidden if card_id in self.cards}
-        self.order = place_rows(self._shapes, known, self.hidden)
+        self.order = self._sort_by_group(known)
         self._update_children()
         self.queue_resize()
+
+    def set_unavailable(self, card_ids):
+
+        if set(card_ids) != self.unavailable:
+            self.unavailable = set(card_ids)
+            self._update_children()
+            self.queue_resize()
+
+    def set_shape(self, card_id, shape):
+
+        card = self.cards[card_id]
+
+        if shape != card.shape:
+            card.shape = shape
+            card.header.set_visible(shape.has_header)
+            self._update_children()
+            self.queue_resize()
+
+    def _sort_by_group(self, card_ids):
+
+        group_ids = list(self.groups)
+        return sorted(card_ids, key=lambda card_id: group_ids.index(self.cards[card_id].shape.group))
 
     @property
     def _shapes(self):
@@ -301,18 +324,29 @@ class Board(Gtk.Widget):
 
     @property
     def visible_order(self):
-        return [card_id for card_id in self.order if card_id not in self.hidden]
+        return [card_id for card_id in self.order if card_id not in self.hidden | self.unavailable]
 
     @property
     def is_default(self):
-        """Without the one in the middle, that may be elsewhere only because others are hidden."""
+        return self.order == self._sort_by_group(self.default_order)
 
-        return place_rows(self._shapes, self.order) == place_rows(self._shapes, self.default_order)
+    def get_group_cards(self, group_id, card_ids=None):
+        """The cards of a group that are shown, or of these ones."""
+
+        return [card_id for card_id in (self.visible_order if card_ids is None else card_ids)
+                if self.cards[card_id].shape.group == group_id]
 
     def _update_children(self):
 
         for card_id, card in self.cards.items():
-            card.set_visible(card_id not in self.hidden)
+            card.set_visible(card_id not in self.hidden | self.unavailable)
+
+        for group_id, title in self.groups.items():
+            shown = self.get_group_cards(group_id)
+            title.set_visible(bool(shown))
+
+            for card_id in shown:
+                self.cards[card_id].set_can_move(len(shown) > 1 and self.cards[card_id].shape.has_header)
 
     def _change(self, order=None, hidden=None):
         """Goes to a new order or other cards, with the cards sliding."""
@@ -329,7 +363,6 @@ class Board(Gtk.Widget):
                 self._appeared_at[card_id] = monotonic()
 
             self.hidden = hidden
-            self.order = place_rows(self._shapes, self.order, hidden)
             self._update_children()
 
         self._moved_at = monotonic()
@@ -337,7 +370,7 @@ class Board(Gtk.Widget):
         self.queue_resize()
 
     def reset(self):
-        self._change(list(self.default_order), set())
+        self._change(self._sort_by_group(self.default_order), set())
         self.on_changed()
 
     def set_card_shown(self, card_id, is_shown):
@@ -362,7 +395,7 @@ class Board(Gtk.Widget):
 
     def _get_neighbour(self, card_id, step):
 
-        movable = [known_id for known_id in self.visible_order if not self.cards[known_id].shape.is_row]
+        movable = self.get_group_cards(self.cards[card_id].shape.group)
         index = movable.index(card_id) + step
         return movable[index] if 0 <= index < len(movable) else None
 
@@ -372,7 +405,7 @@ class Board(Gtk.Widget):
 
         menu = Gio.Menu()
         section = Gio.Menu()
-        rows = () if self.cards[card_id].shape.is_row else (
+        rows = () if not self.cards[card_id].can_move else (
             (_("Move before"), "before", self._get_neighbour(card_id, -1) is not None),
             (_("Move after"), "after", self._get_neighbour(card_id, 1) is not None)
         )
@@ -425,47 +458,52 @@ class Board(Gtk.Widget):
     # Places #
 
     def _get_rects(self, width):
-        """Where each card goes: {card id: (x, y, width, height)}, and the height of it all."""
+        """Where each card, and the title of each group, goes: {id: (x, y, width, height)}, and the height of it all."""
 
         scale = get_ui_scale()
         gap = round(GAP * scale)
-        narrow = round(NARROW_WIDTH * scale)
-        wide = (width - narrow - 2 * gap) // 2
+        num_columns = get_num_columns(width / scale)
+        column_width = (width - gap * (num_columns - 1)) / num_columns
         rects = {}
         top = 0
-        shapes = self._shapes
 
-        if width < round(ONE_COLUMN_WIDTH * scale):
-            rows = [[(card_id, "rest")] for card_id in self.visible_order]
-        else:
-            rows = arrange(shapes, self.visible_order, self.is_default)
+        for group_id, title in self.groups.items():
+            card_ids = self.get_group_cards(group_id)
 
-        for row in rows:
-            free = width - gap * (len(row) - 1) - sum(
-                {"wide": wide, "narrow": narrow, "rest": 0}[size] for _card_id, size in row)
-            num_rest = sum(1 for _card_id, size in row if size == "rest")
-            left = 0
-            is_low = all(shapes[card_id].is_low for card_id, _size in row)
-            height = round((LOW_CARD_HEIGHT if is_low else CARD_HEIGHT) * scale)
+            if not card_ids:
+                continue
 
-            for index, (card_id, size) in enumerate(row):
-                is_last = index == len(row) - 1
-                card_width = {"wide": wide, "narrow": narrow, "rest": free // max(1, num_rest)}[size]
+            if top:
+                top += round(GROUP_GAP * scale) - gap
 
-                if is_last:
-                    card_width = width - left  # whatever rounding left over
+            title.measure(Gtk.Orientation.HORIZONTAL, -1)
+            title_height = title.measure(Gtk.Orientation.VERTICAL, width)[1]
+            rects["group", group_id] = (0, top, width, title_height)
+            top += title_height + round(TITLE_GAP * scale)
 
-                get_height = self.cards[card_id].get_height_for
+            for row in arrange(self._shapes, card_ids, num_columns):
+                column = 0
+                places = []
 
-                if get_height is not None:
-                    height = get_height(card_width)
+                for card_id, span in row:
+                    left = round(column * (column_width + gap))
+                    column += span
+                    places.append((card_id, left, round(column * (column_width + gap)) - gap - left))
 
-                rects[card_id] = (left, top, card_width, height)
-                left += card_width + gap
+                height = max(self._get_card_height(card_id, card_width) for card_id, _left, card_width in places)
 
-            top += height + gap
+                for card_id, left, card_width in places:
+                    rects[card_id] = (left, top, card_width, height)
+
+                top += height + gap
 
         return rects, max(0, top - gap)
+
+    def _get_card_height(self, card_id, width):
+
+        card = self.cards[card_id]
+        return card.get_height_for(width) if card.get_height_for is not None else round(
+            card.shape.height * get_ui_scale())
 
     def do_get_request_mode(self):
         return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
@@ -483,14 +521,19 @@ class Board(Gtk.Widget):
     def do_size_allocate(self, width, _height, _baseline):
 
         rects, _total_height = self._get_rects(width)
-        self.is_one_column = width < round(ONE_COLUMN_WIDTH * get_ui_scale())
         progress = self._get_progress()
 
         for card_id, (goal_x, goal_y, card_width, card_height) in rects.items():
-            card = self.cards[card_id]
             from_x, from_y = self._from_places.get(card_id, (goal_x, goal_y))
             pos_x = from_x + (goal_x - from_x) * progress
             pos_y = from_y + (goal_y - from_y) * progress
+
+            if card_id not in self.cards:
+                self._places[card_id] = (pos_x, pos_y)
+                _place(self.groups[card_id[1]], pos_x, pos_y, card_width, card_height)
+                continue
+
+            card = self.cards[card_id]
 
             if self._drag is not None and self._drag["card_id"] == card_id:
                 pos_x = keep_inside(self._drag["x"], self._drag["width"], width)
@@ -512,9 +555,9 @@ class Board(Gtk.Widget):
         if dragged is not None:
             self.snapshot_child(self._slot, snapshot)
 
-        for card in self.cards.values():
-            if card is not dragged and card.get_visible():
-                self.snapshot_child(card, snapshot)
+        for child in (*self.groups.values(), *self.cards.values()):
+            if child is not dragged and child.get_visible():
+                self.snapshot_child(child, snapshot)
 
         if dragged is not None:
             # Over the others
@@ -564,7 +607,7 @@ class Board(Gtk.Widget):
         rects, _height = self._get_rects(self.get_width())
 
         for card_id, (left, top, width, height) in rects.items():
-            if left <= pos_x < left + width and top <= pos_y < top + height:
+            if card_id in self.cards and left <= pos_x < left + width and top <= pos_y < top + height:
                 return card_id
 
         return None
@@ -582,7 +625,7 @@ class Board(Gtk.Widget):
         card_id = self._get_card_at(pos_x, pos_y)
         self._pressed_id = None
 
-        if card_id is not None and not self.cards[card_id].shape.is_row:
+        if card_id is not None and self.cards[card_id].can_move:
             _left, top = self._places.get(card_id, (0, 0))
 
             if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_button(pos_x, pos_y):
@@ -700,10 +743,11 @@ class Board(Gtk.Widget):
 
     def do_dispose(self):
 
-        for card in self.cards.values():
-            card.unparent()
+        for child in (*self.cards.values(), *self.groups.values()):
+            child.unparent()
 
         self.cards = {}
+        self.groups = {}
 
         if self._slot is not None:
             self._slot.unparent()

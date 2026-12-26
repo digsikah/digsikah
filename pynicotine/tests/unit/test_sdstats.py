@@ -17,6 +17,7 @@ from pynicotine.sdstats import FileTags
 from pynicotine.sdstats import Period
 from pynicotine.sdstats import Statistics
 from pynicotine.sdstats import count_by
+from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_album_artist
@@ -296,24 +297,62 @@ class StatisticsTest(TestCase):
                          {("FLAC", 16), ("FLAC", None), ("MP3", None)})
         self.assertEqual(statistics.with_bits, {"FLAC"})
 
-    def test_highlights(self):
+    def test_biggest_visit(self):
 
-        highlights = self.statistics.get_highlights(self.transfers, self.period, by_people=True)
+        rows = [row(f"/m/{number}.flac", "anna", day=TODAY - timedelta(days=number)) for number in range(3)]
+        rows += [row(f"/n/{number}.mp3", "pol", day=TODAY - timedelta(days=5)) for number in range(2)]
+        statistics = Statistics(rows, {}, lambda _username: None)
 
-        self.assertEqual([highlight.role for highlight in highlights], ["album", "record", "regular", "new"])
-        self.assertEqual(highlights[2].value, "anna")
-        self.assertEqual(highlights[3].count.usernames, {"pol", "marta"})
+        # Anna took more, but not in one day
+        self.assertEqual(statistics.get_biggest_visit(statistics.transfers),
+                         ("pol", (TODAY - timedelta(days=5)).toordinal(), 2))
+        self.assertIsNone(statistics.get_biggest_visit([]))
 
-    def test_highlights_say_nothing_empty(self):
+    def test_last_new_country(self):
+        """A country that had come before isn't new, even if it's the last one that came."""
 
-        # Everybody is new, and nobody came twice: the genre and the artist take their place
-        rows = [row("/m/1.flac", "anna"), row("/n/1.mp3", "pol")]
-        statistics = Statistics(rows, self.TAGS, lambda _username: None)
+        rows = [
+            row("/m/1.flac", "anna", day=TODAY - timedelta(days=90)), row("/m/1.flac", "anna"),
+            row("/m/1.flac", "pol", day=TODAY - timedelta(days=4)), row("/m/1.flac", "nobody")
+        ]
+        statistics = Statistics(rows, {}, {"anna": "ES", "pol": "JP"}.get)
+
+        self.assertEqual(statistics.get_last_new_country(statistics.transfers),
+                         ("JP", (TODAY - timedelta(days=4)).toordinal()))
+        self.assertIsNone(statistics.get_last_new_country([]))
+
+    def test_last_milestone(self):
+
+        rows = [row(f"/m/{number}.flac", day=TODAY - timedelta(days=number)) for number in range(12)]
+
+        self.assertEqual(Statistics(rows, {}, lambda _username: None).get_last_milestone(),
+                         (10, (TODAY - timedelta(days=2)).toordinal()))
+        self.assertIsNone(Statistics(rows[:9], {}, lambda _username: None).get_last_milestone())
+
+    def test_refused_requests(self):
+
+        rows = [
+            {**row("/m/1.flac", "anna", result="denied", hour=13), "reason": "no_share"},
+            {**row("/m/1.flac", "pol", result="banned"), "reason": "banned"}, {**row("/m/1.flac"), "reason": None}
+        ]
+
+        self.assertEqual(count_refused(rows), {"no_share": 1, "banned": 1})
+        self.assertEqual(count_refused(rows, {"country": "ES"}, {"anna": "ES"}.get), {"no_share": 1})
+        self.assertEqual(count_refused(rows, {"username": "pol", "hours": 6, "weekday": TODAY.weekday()}),
+                         {"banned": 1})
+
+        # Nobody knows the genre of what wasn't sent
+        self.assertIsNone(count_refused(rows, {"genre": "Jungle"}))
+
+    def test_several_filters_are_skipped(self):
+
+        rows = [row("/m/1.flac", "anna", hour=9), row("/m/1.flac", "pol", hour=20)]
+        statistics = Statistics(rows, {}, lambda _username: None)
         period = Period("7", TODAY, first_day=date(2026, 6, 1))
-        roles = [highlight.role for highlight in statistics.get_highlights(statistics.transfers, period, True)]
+        filters = {"weekday": TODAY.weekday(), "hours": 10, "username": "anna"}
 
-        self.assertEqual(roles, ["album", "record", "genre", "artist"])
-        self.assertEqual(statistics.get_highlights([], period, True), [])
+        self.assertEqual(statistics.select(statistics.transfers, filters, period), [])
+        self.assertEqual(len(statistics.select(statistics.transfers, filters, period, skip=("weekday", "hours"))), 1)
 
     def test_change(self):
 
