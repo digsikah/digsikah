@@ -3362,6 +3362,13 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    leaves 4 px above and below */
 checkbutton.sd-row-check { padding: 0; min-height: 0; }
 checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
+/* With nothing ticked, the boxes of a list only show where you are, with the pointer or the keyboard, as in File
+   Explorer. They keep their place, so nothing moves. Once there are ticks, all of them show (widgets/sdchecklist.py) */
+.sd-check-list:not(.sd-marking) checkbutton.sd-row-check { opacity: 0; }
+.sd-check-list:not(.sd-marking) > listview > row:hover checkbutton.sd-row-check,
+.sd-check-list:not(.sd-marking) > listview > row:focus:focus-visible checkbutton.sd-row-check,
+.sd-check-list:not(.sd-marking) > header:hover checkbutton.sd-row-check,
+.sd-check-list:not(.sd-marking) > header checkbutton.sd-row-check:focus-visible { opacity: 1; }
 /* The ones a Gtk.TreeView draws take their size from the icon plus what is around it: 14 + 2 + 2 of border, the same
    18 px */
 check.view { padding: 1px; margin: 0; -gtk-icon-size: 14px; }
