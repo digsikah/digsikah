@@ -17200,3 +17200,32 @@ msgstr ""
 #: pynicotine/gtkgui/sdchrome.py
 msgid "Try other words, or save the search and we'll tell you if it turns up."
 msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Who they are"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "More about them"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Your note"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Add one"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "Search their folders"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You'll see their music when they connect"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "Nothing matches “%s”"
+msgstr ""
