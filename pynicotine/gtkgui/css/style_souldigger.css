@@ -3846,7 +3846,9 @@ button.sd-collection-letter { min-width: 40px; min-height: 32px; padding: 0; fon
 /* What plays when you click it says so, over its cover */
 image.sd-cover-play { min-width: 32px; min-height: 32px; margin: 8px; border-radius: 16px; color: var(--sd-onA);
     background-color: var(--sd-accent); opacity: 0; }
-button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play { opacity: 1; }
+button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play,
+button.sd-dash-album.sd-playing image.sd-cover-play { opacity: 1; }
+button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: var(--sd-accent); }
 box.sd-album-songs { padding: 4px 0; }
 label.sd-album-disc { padding: 12px 16px 4px 16px; }
 button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;

@@ -138,11 +138,24 @@ class CollectionCell(Gtk.Button):
         self.item = item
         artist = get_artist_text(item)
         self.play_mark.set_visible(item.is_song)
+        self.update_playing()
         self.cell.cover.icon.set_from_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
         # The last line is there even when it's empty, so that all the rows are as tall
         self.cell.show_item(AlbumItem(item.key, item, item.title, artist, last_line or " ", None),
                             self.page.covers, False, False)
         set_name(self, (_("Play “%s”") % item.title if item.is_song else item.title) + f", {artist}")
+
+    def update_playing(self):
+        """What sounds, in the accent color, and over a song, its button to pause it."""
+
+        if self.item is None:
+            return
+
+        file_path, is_playing = self.page.get_playing()
+        is_open = file_path in self.item.file_paths
+        set_css_class(self, "sd-playing", is_open)
+        self.play_mark.set_from_icon_name(
+            "sd-pause-filled-symbolic" if is_open and is_playing else "sd-play-filled-symbolic")
 
     def _on_menu(self, pos_x, pos_y):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
@@ -298,6 +311,7 @@ class CollectionPage:
         self.has_chosen_kind = False
         self.place_timer_id = 0
         self.has_scrolled = False
+        self.is_listening = False
         self.is_reading = False   # the tags, for the first time
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
         self._setting = False
@@ -481,6 +495,7 @@ class CollectionPage:
 
     def refresh(self):
 
+        self._listen()
         summary = self.own_profile.get_collection(self._on_read)
         found = summary.get("items") if summary else None
 
@@ -944,10 +959,52 @@ class CollectionPage:
     def open_item(self, item):
 
         if item.is_song:
-            sdopen.open_files(self.own_profile.users_view.window, [item.file_path])
+            self.play_song(item.file_path)
             return
 
         self.show_album(item)
+
+    def get_player(self):
+        return getattr(self.own_profile.users_view.window, "sd_player", None)
+
+    def get_playing(self):
+        """The file that is in the player, or None, and whether it sounds or is paused."""
+
+        player = self.get_player()
+        return (player.file_path, player.is_playing) if player is not None else (None, False)
+
+    def _listen(self):
+        """To mark what is playing."""
+
+        player = self.get_player()
+
+        if player is not None and not self.is_listening:
+            self.is_listening = True
+            player.file_callbacks.append(self._update_playing)
+
+    def _update_playing(self):
+
+        child = self.view.get_first_child()
+
+        while child is not None:
+            row = child.get_first_child()
+
+            if isinstance(row, CollectionRow):
+                for cell in row.cells:
+                    cell.update_playing()
+
+            child = child.get_next_sibling()
+
+    def play_song(self, file_path, can_pause=True):
+        """A loose song. Previous and Next go through the ones on the page, but it doesn't go on by itself."""
+
+        if can_pause and self.get_playing()[0] == file_path:
+            self.get_player().toggle()
+            return
+
+        file_paths = [item.file_path for row in self.rows if not isinstance(row, HeaderRow)
+                      for item in row if item.is_song]
+        sdopen.open_files(self.own_profile.users_view.window, [file_path], queue=file_paths, goes_on=False)
 
     def show_album(self, album):
         self.album = album
@@ -956,9 +1013,17 @@ class CollectionPage:
     def find_album(self, key):
         return next((item for item in self.items[ALBUMS] if item.key == key), None)
 
-    def play_album(self, file_paths):
-        """All its songs, one after the other."""
-        sdopen.open_files(self.own_profile.users_view.window, file_paths[:1], queue=file_paths)
+    def play_album(self, file_paths, first_path=None, can_pause=True):
+        """All its songs, one after the other, from the first one or this one. The one that is in the player already is
+        paused, or goes on."""
+
+        first_path = first_path or file_paths[0]
+
+        if can_pause and self.get_playing()[0] == first_path:
+            self.get_player().toggle()
+            return
+
+        sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths)
 
     def popup_item_menu(self, widget, item, pos_x, pos_y):
 
@@ -988,14 +1053,21 @@ class CollectionPage:
         widget.insert_action_group("sdcollection", group)
 
     def on_play(self, _action, parameter):
-        sdopen.open_files(self.own_profile.users_view.window, [parameter.get_string()])
+
+        file_path = parameter.get_string()
+
+        if self.own_profile.page_id == "album":
+            self.play_album([song.file_path for song in self.album_page.songs], file_path, can_pause=False)
+        else:
+            self.play_song(file_path, can_pause=False)
 
     def on_play_album(self, _action, parameter):
 
         album = self.find_album((False, parameter.get_string()))
 
         if album is not None:
-            read_album_songs(album, lambda songs: self.play_album([song.file_path for song in songs]))
+            read_album_songs(album, lambda songs: self.play_album(
+                [song.file_path for song in songs], can_pause=False))
 
     def on_show(self, _action, parameter):
         self.own_profile.show_shares(parameter.get_string())
@@ -1071,6 +1143,7 @@ class AlbumPage:
         self.songs = []
         self.song_buttons = {}
         self.duration_sizes = None
+        self.play_icon = self.play_label = None
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
         self.adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.is_stacked = False
@@ -1115,7 +1188,7 @@ class AlbumPage:
     def _listen(self):
         """To mark the song that is playing."""
 
-        player = getattr(self.own_profile.users_view.window, "sd_player", None)
+        player = self.collection_page.get_player()
 
         if player is not None and not self.is_listening:
             self.is_listening = True
@@ -1178,13 +1251,14 @@ class AlbumPage:
             texts.append(label)
 
         play_content = Gtk.Box(spacing=8)
-        play_content.append(Gtk.Image(icon_name="sd-play-filled-symbolic"))
-        play_content.append(Gtk.Label(label=_("Play")))
+        self.play_icon = Gtk.Image(icon_name="sd-play-filled-symbolic")
+        self.play_label = Gtk.Label(label=_("Play"))
+        play_content.append(self.play_icon)
+        play_content.append(self.play_label)
         play_button = Gtk.Button(child=play_content, halign=Gtk.Align.START, margin_top=16,
                                  sensitive=bool(self.songs))
         add_css_class(play_button, "suggested-action")
-        play_button.connect("clicked", lambda *_args: self.collection_page.play_album(
-            [song.file_path for song in self.songs]))
+        play_button.connect("clicked", self.on_play_clicked)
         texts.append(play_button)
 
         link = self.own_profile.create_link(
@@ -1266,19 +1340,28 @@ class AlbumPage:
 
     def on_song_clicked(self, _button, file_path):
         """From this song to the end of the album."""
+        self.collection_page.play_album([song.file_path for song in self.songs], file_path)
 
+    def on_play_clicked(self, *_args):
+        """The whole album, or a pause in the song of it that is in the player."""
+
+        file_path = self.collection_page.get_playing()[0]
         file_paths = [song.file_path for song in self.songs]
-        self.collection_page.play_album(file_paths[file_paths.index(file_path):])
+        self.collection_page.play_album(file_paths, file_path if file_path in file_paths else None)
 
     def _update_playing(self):
 
-        player = getattr(self.own_profile.users_view.window, "sd_player", None)
-        playing_path = player.file_path if player is not None else None
+        playing_path, is_playing = self.collection_page.get_playing()
 
         for file_path, button in self.song_buttons.items():
-            is_playing = file_path == playing_path
-            button.sd_number.set_visible_child_name("playing" if is_playing else "number")
-            set_css_class(button, "sd-playing", is_playing)
+            is_open = file_path == playing_path
+            button.sd_number.set_visible_child_name("playing" if is_open else "number")
+            set_css_class(button, "sd-playing", is_open)
+
+        if self.play_label is not None:
+            is_playing = is_playing and playing_path in self.song_buttons
+            self.play_label.set_label(_("Pause") if is_playing else _("Play"))
+            self.play_icon.set_from_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
 
     def _get_others(self):
 

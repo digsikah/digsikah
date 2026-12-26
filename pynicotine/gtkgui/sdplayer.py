@@ -23,6 +23,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
+from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -31,10 +32,12 @@ BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
 TITLE_WIDTH = 280  # the column of the title...
 TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
-TITLE_MIN_WIDTH = 80  # ...and the least, in the smallest one: below that the bar was only its thumb
+TITLE_MIN_WIDTH = 72  # ...and the least, in the smallest one: below that the bar was only its thumb
 POSITION_MIN_WIDTH = 100
+MIN_WIDTH = 612  # what is left of the smallest window: with less, the player would make it wider
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
+RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
 
 def is_enabled():
@@ -109,8 +112,8 @@ def get_playable_download(selected_transfers, even_if_off=False):
     return file_path
 
 
-def find_next_in_folder(file_path):
-    """The next song of the same folder, in name order (Go on with the next one in the folder)."""
+def find_in_folder(file_path, step):
+    """The next song of the same folder, or with step -1 the previous one, in name order."""
 
     folder_path = os.path.dirname(file_path)
 
@@ -120,10 +123,10 @@ def find_next_in_folder(file_path):
     except OSError:
         return None
 
-    current = os.path.basename(file_path)
+    current = os.path.basename(file_path).casefold()
 
-    for name in names:
-        if name.casefold() > current.casefold():
+    for name in names if step > 0 else reversed(names):
+        if name.casefold() > current if step > 0 else name.casefold() < current:
             return os.path.join(folder_path, name)
 
     return None
@@ -184,8 +187,10 @@ class MiniPlayer:
 
         self.window = window
         self.file_path = None
-        self.queue = ()           # the songs it goes on with, whatever the option about the end of a song says
-        self.file_callbacks = []  # called when another song starts, or none
+        self.queue = ()           # the songs that Previous and Next go through: an album, or a list of loose songs
+        self.goes_on = False      # it's an album: it plays whole, whatever the option about the end of a song says
+        self.is_playing = False
+        self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
         self._save_id = None
         self._updating = False
@@ -197,7 +202,7 @@ class MiniPlayer:
         self._seek_hold_until = 0
         self._accel_label = Gtk.accelerator_get_label(Gdk.KEY_space, Gdk.ModifierType.CONTROL_MASK)
 
-        self.player_bar = Gtk.Box(accessible_role=Gtk.AccessibleRole.GROUP, spacing=12, visible=False,
+        self.player_bar = Gtk.Box(accessible_role=Gtk.AccessibleRole.GROUP, visible=False,
                                   height_request=BAR_HEIGHT, valign=Gtk.Align.END)
         self.player_bar.update_property([Gtk.AccessibleProperty.LABEL], [_("Player")])
         add_css_class(self.player_bar, "sd-player")
@@ -205,6 +210,17 @@ class MiniPlayer:
         self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.play_button, "sd-player-play")
         self.play_button.connect("clicked", self.on_toggle)
+
+        self.previous_button = Gtk.Button(icon_name="sd-previous-filled-symbolic", tooltip_text=_("Previous"),
+                                          valign=Gtk.Align.CENTER)
+        self.previous_button.connect("clicked", self.on_previous)
+        self.next_button = Gtk.Button(icon_name="sd-next-filled-symbolic", tooltip_text=_("Next"),
+                                      valign=Gtk.Align.CENTER)
+        self.next_button.connect("clicked", self.on_next)
+
+        for button, label in ((self.previous_button, _("Previous")), (self.next_button, _("Next"))):
+            button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+            add_css_class(button, "sd-icon-button")
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
@@ -281,8 +297,16 @@ class MiniPlayer:
                        self.volume_button, self.volume_scale, separator, self.open_button, self.close_button):
             controls.append(widget)
 
-        self.player_bar.append(self.play_button)
-        self.player_bar.append(TitleRow(text_box, controls))
+        buttons = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+
+        for button in (self.previous_button, self.play_button, self.next_button):
+            buttons.append(button)
+
+        self.open_separator = separator
+        self.content = Gtk.Box(spacing=12)
+        self.content.append(buttons)
+        self.content.append(TitleRow(text_box, controls))
+        self.player_bar.append(AdaptiveWidth(self.content, MIN_WIDTH, self.on_width))
 
         self._status_bar = status_bar
         self.place(None)
@@ -297,6 +321,19 @@ class MiniPlayer:
         window.application._set_accels_for_action(  # pylint: disable=protected-access
             "app.sd-player-toggle", ["<Primary>space"])
         self.update_enabled()
+
+    def on_width(self, width):
+        """In the smallest windows there's no room for everything: opening it with another player is what is used the
+        least."""
+
+        for widget in (self.open_separator, self.open_button):
+            widget.set_visible(True)
+
+        if self.content.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > width:
+            for widget in (self.open_separator, self.open_button):
+                widget.set_visible(False)
+
+        return GLib.SOURCE_REMOVE
 
     def place(self, overlay_box, has_page_margin=False):
         """At the end of the box of a page that covers the sections, or with None, over the status bar.
@@ -338,8 +375,8 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path, queue=()):
-        """queue: the songs of an album, with this one, to go on with when it ends."""
+    def play_file(self, file_path, queue=(), goes_on=True):
+        """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends."""
 
         backend = sdaudio.get_backend()
 
@@ -348,6 +385,8 @@ class MiniPlayer:
 
         self.file_path = file_path
         self.queue = tuple(queue)
+        self.goes_on = bool(queue) and goes_on
+        self.next_button.set_sensitive(self._get_file(1) is not None)
         self._cancel_seek()
         self._times_logged = False
         title, details, self._tag_duration = describe_file(file_path)
@@ -377,14 +416,19 @@ class MiniPlayer:
         for callback in self.file_callbacks:
             callback()
 
-    def _get_next_file(self):
+    def _get_file(self, step):
+        """The next song, or with step -1 the previous one: of its album or list, and without one, of its folder."""
 
-        if self.file_path in self.queue:
-            index = self.queue.index(self.file_path) + 1
-            return self.queue[index] if index < len(self.queue) else None
+        if self.file_path not in self.queue:
+            return find_in_folder(self.file_path, step)
 
-        if config.sections["souldigger"].get("player_end") == "next":
-            return find_next_in_folder(self.file_path)
+        index = self.queue.index(self.file_path) + step
+        return self.queue[index] if 0 <= index < len(self.queue) else None
+
+    def _get_file_after_end(self):
+
+        if self.goes_on or config.sections["souldigger"].get("player_end") == "next":
+            return self._get_file(1)
 
         return None
 
@@ -413,7 +457,7 @@ class MiniPlayer:
 
         if state == sdaudio.ENDED:
             # The song had ended: start it again
-            self.play_file(self.file_path, self.queue)
+            self.play_file(self.file_path, self.queue, self.goes_on)
             return
 
         if state == sdaudio.FAILED:
@@ -436,6 +480,7 @@ class MiniPlayer:
         self._cancel_seek()
         self.file_path = None
         self.queue = ()
+        self.goes_on = self.is_playing = False
         self._set_bar_visible(False)
 
         if self._timer_id is not None:
@@ -470,14 +515,19 @@ class MiniPlayer:
         state = backend.get_state()
 
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
-            next_path = self._get_next_file()
+            next_path = self._get_file_after_end()
 
             if next_path:
-                self.play_file(next_path, self.queue)
+                self.play_file(next_path, self.queue, self.goes_on)
                 return True
 
         self._last_state = state
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
+
+        if is_playing != self.is_playing:
+            self.is_playing = is_playing
+            self._tell_file()
+
         label = _("Pause") if is_playing else _("Play")
         self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
         self.play_button.set_tooltip_text(f"{label} ({self._accel_label})")
@@ -514,6 +564,23 @@ class MiniPlayer:
 
     def on_toggle(self, *_args):
         self.toggle()
+
+    def on_previous(self, *_args):
+
+        if self.file_path is None:
+            return
+
+        backend = sdaudio.get_backend()
+        position = backend.get_position() if backend is not None else None
+        previous_path = None if position and position > RESTART_AFTER else self._get_file(-1)
+        self.play_file(previous_path or self.file_path, self.queue, self.goes_on)
+
+    def on_next(self, *_args):
+
+        next_path = self._get_file(1) if self.file_path is not None else None
+
+        if next_path is not None:
+            self.play_file(next_path, self.queue, self.goes_on)
 
     def on_toggle_action(self, *_args):
 

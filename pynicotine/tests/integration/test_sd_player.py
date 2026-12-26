@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import tempfile
 
 from unittest import skipIf
 from unittest import TestCase
+from unittest.mock import Mock
+from unittest.mock import patch
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
@@ -80,3 +83,49 @@ class PlayerTest(TestCase):
         player.place(None)
         self.assertEqual(player.player_bar.get_next_sibling(), status_bar)
         self.assertFalse(player.player_bar.has_css_class("sd-player-under-page"))
+
+    def test_previous_and_next(self):
+        """Through an album or a list of loose songs, and without one, through the folder. Only an album goes on by
+        itself, and Previous starts the song again when it's well into it."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.config import config
+        from pynicotine.gtkgui import sdplayer
+
+        played = []
+        player = sdplayer.MiniPlayer.__new__(sdplayer.MiniPlayer)
+        player.play_file = lambda file_path, queue, goes_on: played.append((file_path, goes_on))
+        backend = Mock()
+
+        with (patch.dict(config.sections["souldigger"], {"player_end": "stop"}),
+              patch.object(sdplayer.sdaudio, "get_backend", lambda: backend)):
+            player.queue, player.goes_on = ("a", "b", "c"), True
+            player.file_path = "b"
+            backend.get_position.return_value = 1
+            player.on_next()
+            player.on_previous()
+            backend.get_position.return_value = 40
+            player.on_previous()
+            self.assertEqual(played, [("c", True), ("a", True), ("b", True)])
+            self.assertEqual(player._get_file_after_end(), "c")
+
+            player.goes_on = False
+            self.assertIsNone(player._get_file_after_end())
+
+            player.file_path = "c"
+            player.on_next()
+            self.assertEqual(len(played), 3)
+
+            with tempfile.TemporaryDirectory() as folder_path:
+                file_paths = [os.path.join(folder_path, name) for name in ("1.mp3", "2.flac", "3.mp3")]
+
+                for file_path in [*file_paths, os.path.join(folder_path, "cover.jpg")]:
+                    with open(file_path, "wb"):
+                        pass
+
+                player.queue, player.file_path = (), file_paths[1]
+                self.assertEqual([player._get_file(-1), player._get_file(1)], [file_paths[0], file_paths[2]])
+                player.file_path = file_paths[2]
+                self.assertIsNone(player._get_file(1))

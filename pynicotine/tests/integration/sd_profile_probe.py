@@ -238,9 +238,10 @@ def main():
             steps["queue"] = []
 
             for player.file_path, player.queue in (("a", ("a", "b")), ("b", ("a", "b")), ("c", ())):
-                steps["queue"].append(player._get_next_file())  # pylint: disable=protected-access
+                player.goes_on = bool(player.queue)
+                steps["queue"].append(player._get_file_after_end())  # pylint: disable=protected-access
 
-            player.file_path, player.queue = None, ()
+            player.file_path, player.queue, player.goes_on = None, (), False
 
         def check_likes(own):
             """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
