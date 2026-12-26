@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdchecklist import CheckList
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
@@ -918,13 +919,10 @@ class MyShares:
                                         enable_rubberband=True)
         self.file_view.add_css_class("sd-unsorted")
 
-        # Checkboxes, which follow the row selection
-        self.bound_checks = {}
-        check_factory = Gtk.SignalListItemFactory()
-        check_factory.connect("setup", self._setup_check_cell)
-        check_factory.connect("bind", self._bind_check_cell)
-        check_factory.connect("unbind", self._unbind_check_cell)
-        self.check_column = Gtk.ColumnViewColumn(factory=check_factory)
+        # Check boxes: with some ticked, a click on a row adds it
+        self.check_column = Gtk.ColumnViewColumn()
+        self.file_checks = CheckList(
+            self.file_view, self.file_selection, self.check_column, self.on_file_activated)
         self.file_view.append_column(self.check_column)
 
         self.file_columns = {}
@@ -954,10 +952,12 @@ class MyShares:
         Accelerator("<Alt>Return", self.file_view, self.on_file_properties)
         sdlayout.add_type_ahead(
             self.file_view, lambda: len(self.file_rows), lambda position: self.file_rows[position]["name"],
-            lambda position: self.file_view.scroll_to(
-                position, None, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None))
+            self.file_checks.pick)
         file_scroll = Gtk.ScrolledWindow(child=self.file_view, vexpand=True)
-        add_unselect_on_empty_click(file_scroll, self.file_selection)
+        add_unselect_on_empty_click(file_scroll, self.file_selection, lambda: not self.file_checks.is_marking)
+        cell_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        cell_click.connect("pressed", self.on_file_cell_context_click)
+        self.file_view.add_controller(cell_click)
 
         # Bottom bar: "Posa candau"
         self.selection_label = _label(css_classes=("heading",), ellipsize=False)
@@ -1200,52 +1200,14 @@ class MyShares:
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
         lock_icon.set_tooltip_text(_("Hidden") if mode == PathMode.INVISIBLE else _("Locked"))
 
-    def _setup_check_cell(self, _factory, list_item):
-
-        check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
-        check.add_css_class("sd-row-check")  # 16 px, with room above and below in a 24 px row
-        check.handler = check.connect("toggled", self.on_check_toggled, list_item)
-        list_item.set_child(check)
-
-    def _bind_check_cell(self, _factory, list_item):
-
-        position = list_item.get_position()
-        check = list_item.get_child()
-        check.handler_block(check.handler)
-        check.set_active(self.file_selection.is_selected(position))
-        check.handler_unblock(check.handler)
-        self.bound_checks[position] = check
-
-    def _unbind_check_cell(self, _factory, list_item):
-
-        position = list_item.get_position()
-
-        if self.bound_checks.get(position) is list_item.get_child():
-            del self.bound_checks[position]
-
-    def on_check_toggled(self, check, list_item):
-
-        position = list_item.get_position()
-
-        if check.get_active():
-            self.file_selection.select_item(position, False)
-        else:
-            self.file_selection.unselect_item(position)
-
-    def _sync_checks(self):
-
-        for position, check in self.bound_checks.items():
-            check.handler_block(check.handler)
-            check.set_active(self.file_selection.is_selected(position))
-            check.handler_unblock(check.handler)
-
     def _setup_cell(self, _factory, list_item):
 
         box = Gtk.Box(spacing=6)
 
         # Right click: the same commands as the bar below, for that row
-        add_context_click(box, lambda pos_x, pos_y: self._popup_file_row_menu(box, list_item, pos_x, pos_y))
-        # A click on "Who can download it" opens "Who has access…" for that row
+        add_context_click(
+            box, lambda pos_x, pos_y: self._popup_file_row_menu(box, list_item.get_position(), pos_x, pos_y))
+        # A click on the text of "Who can download it" opens "Who has access…" for that row
         who_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
         who_click.connect("pressed", self.on_who_cell_pressed)
         who_click.connect("released", self.on_who_cell_clicked, list_item)
@@ -1269,6 +1231,7 @@ class MyShares:
         inside.append(_label())
         box.append(inside)
         list_item.set_child(box)
+        self.file_checks.add_cell(list_item)
 
     def _bind_file_cell(self, _factory, list_item, key):
 
@@ -1282,6 +1245,8 @@ class MyShares:
         else:
             box.remove_css_class("sd-who")
 
+        # Only its text: the empty part of such a wide column is like the rest of the row
+        box.set_halign(Gtk.Align.START if box.sd_is_who else Gtk.Align.FILL)
         box.set_tooltip_text(_("Who has access…") if box.sd_is_who else None)
         icon.set_visible(False)
         chip.set_visible(False)
@@ -1511,20 +1476,30 @@ class MyShares:
                 or position >= len(self.file_rows)):
             return
 
+        if gesture.get_current_event_state() & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK):
+            # Adding rows to the selection, as in the rest of the row
+            return
+
         if not self.file_selection.is_selected(position):
             self.file_selection.select_item(position, True)
 
         GLib.idle_add(self.show_access_panel)
 
-    def _popup_file_row_menu(self, widget, list_item, pos_x, pos_y):
+    def on_file_cell_context_click(self, _gesture, _num_press, pos_x, pos_y):
+        """On the check box, and on the empty part of the cells."""
 
-        position = list_item.get_position()
+        position, _is_check_cell = self.file_checks.get_position_at(pos_x, pos_y)
+
+        if position is not None:
+            self._popup_file_row_menu(self.file_view, position, pos_x, pos_y)
+
+    def _popup_file_row_menu(self, widget, position, pos_x, pos_y):
 
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.file_rows):
             return False
 
         if not self.file_selection.is_selected(position):
-            self.file_selection.select_item(position, True)
+            self.file_selection.select_item(position, not self.file_checks.is_marking)
 
         database = get_database()
 
@@ -2107,8 +2082,7 @@ class MyShares:
             if row["path"] in selected_paths:
                 self.file_selection.select_item(index, False)
 
-        if selected_paths:
-            self._sync_checks()
+        self.file_checks.update()
 
         if self.file_rows or not self.current_folder:
             self.file_list_stack.set_visible_child_name("files")
@@ -2651,7 +2625,7 @@ class MyShares:
             add_css_class(self.add_folder_button, "suggested-action")
 
     def on_file_selection_changed(self, *_args):
-        self._sync_checks()
+        self.file_checks.update()
         self._update_action_bar()
 
     def _update_action_bar(self):

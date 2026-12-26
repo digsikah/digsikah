@@ -8,6 +8,7 @@ happened as JSON. Run by test_sd_gestures.py; also useful by hand: python3 sd_ge
 import json
 import os
 import sys
+import types
 
 FOLDER = "Music\\The Band\\Record (1999)"
 
@@ -19,6 +20,7 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -118,6 +120,10 @@ def main():
         window.change_main_page(window.myshares_ui.page)
         shares.refresh()
         yield
+
+        with open(os.path.join(music_folder_path, "notes.txt"), "w", encoding="utf-8"):
+            pass  # a second row
+
         shares.open_folder(music_folder_path)
         yield
         yield
@@ -131,6 +137,44 @@ def main():
         yield
         press_menu_key(window, "shares key")
         yield
+
+        # With no ticks a row is picked alone; with one, the box of the header says so and Esc takes them all away
+        checks = shares.file_checks
+
+        def get_state():
+            header = checks.header_check
+            return [shares.file_selection.get_selection().get_size(),
+                    sum(check.get_active() for check in checks.checks.values()),
+                    "some" if header.get_inconsistent() else "all" if header.get_active() else "none"]
+
+        shares.file_selection.select_item(position, True)
+        results["shares ticks"] = [get_state()]
+        checks.checks[position].activate()
+        results["shares ticks"].append(get_state())
+        checks.header_check.activate()
+        results["shares ticks"].append(get_state())
+        shares.refresh_files()
+        yield
+        results["shares ticks"].append(get_state())
+        results["shares ticks kept"] = checks.is_marking
+        checks.header_check.activate()
+        results["shares ticks"].append(get_state())
+        results["shares rows"] = len(shares.file_rows)
+
+        # Ctrl or Shift + click on "Who can download it" only selects, as in the rest of the row
+        results["shares who"] = []
+        original, shares.show_access_panel = shares.show_access_panel, lambda: results["shares who"].append("access")
+        cell = types.SimpleNamespace(sd_is_who=True)
+        list_item = types.SimpleNamespace(get_position=lambda: position)
+
+        for state in (Gdk.ModifierType.CONTROL_MASK, Gdk.ModifierType.SHIFT_MASK, Gdk.ModifierType(0)):
+            shares.file_selection.unselect_all()
+            gesture = types.SimpleNamespace(get_widget=lambda: cell, get_current_event_state=lambda state=state: state)
+            shares.on_who_cell_clicked(gesture, 1, 0, 0, list_item)
+            yield
+            results["shares who"].append(shares.file_selection.is_selected(position))
+
+        shares.show_access_panel = original
 
     def try_room(window):
 
