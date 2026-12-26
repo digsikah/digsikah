@@ -8520,6 +8520,9 @@ msgstr "Amb horari"
 msgid "Every day, during these hours, uploads slow down to the limit you choose"
 msgstr "Cada dia, durant aquestes hores, les pujades es frenen fins al límit que triïs"
 
+msgid "Hours"
+msgstr "Hores"
+
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
 msgstr "Des de"
@@ -8527,11 +8530,6 @@ msgstr "Des de"
 #: pynicotine/gtkgui/sdsettings.py:754
 msgid "to"
 msgstr "fins a"
-
-#: pynicotine/gtkgui/sdsettings.py:341
-#, python-format
-msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
-msgstr "Cada dia de %(start)s a %(end)s, a %(speed)s com a màxim"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -8944,10 +8942,6 @@ msgstr "El teu nom a Soulseek. No es pot canviar: per tenir-ne un altre, cal un 
 msgid "Password"
 msgstr "Contrasenya"
 
-#: pynicotine/gtkgui/sdsettings.py:926
-msgid "Change password…"
-msgstr "Canvia la contrasenya…"
-
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Sessió"
@@ -9087,8 +9081,8 @@ msgid "Settings, data, backups and logs on this computer. Your music is never to
 msgstr "Configuració, dades, còpies i registres d'aquest ordinador. La música no es toca mai"
 
 #: pynicotine/gtkgui/sdsettings.py:976
-msgid "Delete my data…"
-msgstr "Esborra les meves dades…"
+msgid "Delete…"
+msgstr "Esborra…"
 
 #: pynicotine/gtkgui/sdsettings.py:979
 #: pynicotine/gtkgui/ui/settings/plugin.ui:52

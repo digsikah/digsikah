@@ -27,8 +27,9 @@ STRETCH_TOLERANCE = 8
 TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
 PICTURE_AIR = 8
-SETTINGS_CONTROL_WIDTH = 120   # SettingsCardContentControlMinWidth
-SETTINGS_DROPDOWN_WIDTH = 80   # ComboBoxPopupThemeMinWidth
+SETTINGS_NUMBER_WIDTH = 120    # SettingsCardContentControlMinWidth, only for number fields
+SETTINGS_DROPDOWN_WIDTH = 64   # ComboBoxThemeMinWidth
+SETTINGS_BUTTON_AIR = 24       # what a button of Settings has besides its text: 12 px at each side
 CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
@@ -247,11 +248,18 @@ def get_place_problems(widget, classes):
         if get_size(arrow)[0] != SPLIT_ARROW_WIDTH:
             problems.append(("split-arrow", f"{get_size(arrow)[0]} px: {get_button_text(widget)}"))
 
-    if "sd-settings-control" in classes and isinstance(widget, (Gtk.Button, Gtk.DropDown, Gtk.SpinButton)):
-        # A drop-down is as wide as its longest option, down to the narrowest list of WinUI
+    if "sd-settings-control" in classes and isinstance(widget, (Gtk.DropDown, Gtk.SpinButton)):
+        # A drop-down is as wide as the option it shows, down to the narrowest one of WinUI
         if get_size(widget)[0] < (SETTINGS_DROPDOWN_WIDTH if isinstance(widget, Gtk.DropDown)
-                                  else SETTINGS_CONTROL_WIDTH):
+                                  else SETTINGS_NUMBER_WIDTH):
             problems.append(("settings-control", f"{get_size(widget)[0]} px: {get_button_text(widget)}"))
+
+    if "sd-settings-control" in classes and isinstance(widget, Gtk.Button) and widget.get_child() is not None:
+        # A button is as wide as what it says: no narrowest width that leaves air around a short text
+        air = get_size(widget)[0] - widget.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale()
+
+        if air > SETTINGS_BUTTON_AIR + 2:
+            problems.append(("settings-button", f"{air:g} px of air: {get_button_text(widget)}"))
 
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
         problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))

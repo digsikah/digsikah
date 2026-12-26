@@ -8572,6 +8572,9 @@ msgstr "Ordutegi batekin"
 msgid "Every day, during these hours, uploads slow down to the limit you choose"
 msgstr "Egunero, ordu hauetan, igoerak aukeratzen duzun mugaraino moteltzen dira"
 
+msgid "Hours"
+msgstr "Orduak"
+
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
 msgstr "Noiztik"
@@ -8579,11 +8582,6 @@ msgstr "Noiztik"
 #: pynicotine/gtkgui/sdsettings.py:754
 msgid "to"
 msgstr "noiz arte"
-
-#: pynicotine/gtkgui/sdsettings.py:341
-#, python-format
-msgid "Every day from %(start)s to %(end)s, at %(speed)s at most"
-msgstr "Egunero %(start)s-(e)tik %(end)s-(e)ra, gehienez %(speed)s"
 
 #: pynicotine/gtkgui/sdsettings.py:759
 msgid "Limit during those hours"
@@ -8998,10 +8996,6 @@ msgstr "Zure izena Soulseek-en. Ezin da aldatu: beste bat izateko, kontu berri b
 msgid "Password"
 msgstr "Pasahitza"
 
-#: pynicotine/gtkgui/sdsettings.py:926
-msgid "Change password…"
-msgstr "Aldatu pasahitza…"
-
 #: pynicotine/gtkgui/sdsettings.py:927
 msgid "Session"
 msgstr "Saioa"
@@ -9142,8 +9136,8 @@ msgid "Settings, data, backups and logs on this computer. Your music is never to
 msgstr "Ordenagailu honetako ezarpenak, datuak, babeskopiak eta erregistroak. Musika ez da ukitzen"
 
 #: pynicotine/gtkgui/sdsettings.py:976
-msgid "Delete my data…"
-msgstr "Ezabatu nire datuak…"
+msgid "Delete…"
+msgstr "Ezabatu…"
 
 #: pynicotine/gtkgui/sdsettings.py:979
 #: pynicotine/gtkgui/ui/settings/plugin.ui:52

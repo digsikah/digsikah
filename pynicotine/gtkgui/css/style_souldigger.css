@@ -880,8 +880,8 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 
 /* ===== 9. DROPDOWNS AND TEXT FIELDS ===== */
 
-/* The ⌄ of a ComboBox is 14 px from the edge */
-dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
+/* The ⌄ you see is as far from its edge as the text from the other, 12 px: its drawing leaves 2 px in its 12 px box */
+dropdown > button { min-height: 32px; padding: 0 10px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
 dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
 /* GTK puts the chosen option inside a list row: only the whole field lights up, not a second rectangle behind the text */
@@ -2123,12 +2123,12 @@ list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: 
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 42px; }  /* + 24 + the border */
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
 .sd-settings-card > * > label.sd-card-text { min-height: 34px; }
-/* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
+/* A button is as wide as its text, like everywhere else in the program: with the 120 px of a SettingsCard
+   (SettingsCardContentControlMinWidth) short ones had more air than text. A number field does need them */
 spinbutton.sd-settings-control { min-width: 120px; }
-/* A drop-down is as wide as the option it shows (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
-   narrower than its list (ComboBoxPopupThemeMinWidth) */
-dropdown.sd-settings-control { min-width: 80px; }
-button.sd-settings-control { min-width: 96px; }
+/* A drop-down is as wide as the option it shows (widgets/sddropdown.py): never
+   narrower than ComboBoxThemeMinWidth */
+dropdown.sd-settings-control { min-width: 64px; }
 /* What a control says is as big as the title beside it (ControlContentThemeFontSize, 14), not smaller; its list too */
 .sd-settings-control, .sd-settings-control popover { font-size: var(--sd-fs-body); }
 /* With the control right after it, the title is only the lead-in: what you read is the value */
@@ -2697,7 +2697,7 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-now { background-color: var(--sd-t0); }
 
 /* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
-menubutton.sd-field-button.sd-time-picker > button { min-width: 60px; padding: 0 14px 0 12px; }  /* as wide as its flyout */
+menubutton.sd-field-button.sd-time-picker > button { min-width: 64px; padding: 0 10px 0 12px; }  /* as wide as its flyout */
 menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
 menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
 popover.sd-time-flyout > contents { padding: 4px; }
@@ -3686,9 +3686,10 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
 .sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }
 
 /* Download the folder: a field that opens a menu, with the arrow of the drop-downs, and the box with the files */
-menubutton.sd-field-button > button { min-height: 32px; padding: 0 12px 0 8px; font-weight: normal; }
+menubutton.sd-field-button > button { min-height: 32px; padding: 0 8px; font-weight: normal; }
 menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
-menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
+menubutton > button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
+menubutton.sd-lock-button > button { padding: 0 10px 0 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
 /* The one that selects everything, like those of the rows under it */
