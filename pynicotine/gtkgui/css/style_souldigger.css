@@ -311,22 +311,26 @@ scale:focus-visible > trough > slider,
 tabbar tab:focus-visible,
 notebook > header > tabs > tab:focus-visible,
 stackswitcher > button:focus-visible,
-listview > row:focus-visible,
-columnview > listview > row:focus-visible,
-listbox > row:focus-visible,
 gridview > child:focus-visible {
     outline: 2px solid var(--sd-t00);
     outline-offset: -2px;
 }
 
-/* Windows 11: the frame has rounded corners; on list rows it goes inside */
+/* Windows 11: the frame has rounded corners; in a grid it goes inside */
 button:focus-visible, menubutton > button:focus-visible, dropdown > button:focus-visible,
 switch:focus-visible, tabbar tab:focus-visible, notebook > header > tabs > tab:focus-visible,
 stackswitcher > button:focus-visible { outline-offset: 1px; }
-listview > row:focus-visible,
-columnview > listview > row:focus-visible,
-listbox > row:focus-visible,
 gridview > child:focus-visible { border-radius: 4px; outline-offset: -3px; }
+
+/* The rows of a list. Moving with the arrows, the selected row is the one with the focus: its background says it, a bit
+   stronger, with no frame around it. Only when they aren't the same row (Ctrl + arrows, or several selected) a thin line
+   shows where you are. :focus is the row itself, not a button inside, which has its own frame. The contrast themes of
+   Windows keep the thick frame always (sdaccess.py) */
+listview > row:focus:focus-visible,
+list > row:focus:focus-visible { outline: 1px solid var(--sd-t2); outline-offset: -2px; border-radius: 4px; }
+listview > row:selected:focus:focus-visible,
+list > row:selected:focus:focus-visible { outline: none; }
+columnview.sd-many-selected > listview > row:selected:focus:focus-visible { outline: 1px solid var(--sd-t2); outline-offset: -2px; border-radius: 4px; }
 
 /* A reading area (Help) and an area that scrolls with the keyboard (the chat) also show the frame when you reach them
    with Tab, like Windows' ScrollViewer; otherwise the focus seems lost */
@@ -2103,7 +2107,16 @@ listview.sd-folder-tree > row:selected:hover,
 columnview.sd-browse-tree > listview > row:selected:hover,
 list.sd-wishes-list > row:selected:hover,
 list.sd-request-list > row:selected:hover,
-treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-accent) 28%, transparent); }
+treeview.view:selected:hover,
+columnview > listview > row:selected:focus:focus-visible,
+listview.sd-rows > row:selected:focus:focus-visible, list.sd-rows > row:selected:focus:focus-visible,
+listview.sd-folder-tree > row:selected:focus:focus-visible,
+columnview.sd-browse-tree > listview > row:selected:focus:focus-visible,
+list.sd-wishes-list > row:selected:focus:focus-visible,
+list.sd-request-list > row:selected:focus:focus-visible { background-color: color-mix(in srgb, var(--sd-accent) 28%, transparent); }
+/* The side navigation, grey, does the same in grey */
+list.sd-nav > row:selected:focus:focus-visible,
+list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: var(--sd-tile-hover); }
 /* Settings close to Windows 11 Settings. A big page title, cards of the same height (WinUI SettingsCard: 68 px with 16
    px inside), On / Off before the switches, whole cards that take you somewhere with ›, and a roomier sidebar with 20
    px icons */
