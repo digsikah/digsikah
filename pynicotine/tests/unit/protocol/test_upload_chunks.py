@@ -8,6 +8,7 @@ import time
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock
+from unittest.mock import patch
 
 from pynicotine.slskmessages import UploadFile
 from pynicotine.slskproto import NetworkThread
@@ -34,7 +35,8 @@ class UploadChunksTest(TestCase):
 
         self.conn = PeerConnection(
             sock=sock, addr=("127.0.0.1", 1), io_events=selectors.EVENT_READ | selectors.EVENT_WRITE,
-            init=SimpleNamespace(target_username="slow", conn_type="F"), is_established=True,
+            init=SimpleNamespace(
+                target_username="slow", conn_type="F", sock=sock, indirect_token=None, outgoing_msgs=[]), is_established=True,
             has_post_init_activity=True)
         self.upload = UploadFile(sock=sock, token=1, file_handle=io.BytesIO(bytes(FILE_SIZE)), file_size=FILE_SIZE)
         self.upload.offset = 0
@@ -76,3 +78,34 @@ class UploadChunksTest(TestCase):
         self.send_chunks(200)
         self.assertFalse(is_inactive(70))
         self.assertTrue(is_inactive(190))
+
+    def is_timed_out(self, idle_seconds):
+        """What the rest of the program is told when the connection closes after a time without activity."""
+
+        self.network._should_process_queue = True
+        self.network._conns[self.conn.sock] = self.conn
+        self.network._file_init_msgs[self.conn] = SimpleNamespace(token=1)
+        self.conn.last_active = time.monotonic() - idle_seconds
+
+        with patch("pynicotine.slskproto.events") as events:
+            self.network._close_connection(self.conn)
+
+        return next(
+            call.kwargs["timed_out"] for call in events.emit_main_thread.call_args_list
+            if call.args[0] == "file-connection-closed")
+
+    def test_slow_user_who_got_the_whole_file(self):
+        """They needed more than a minute for the end of the file, and closed the connection: it's finished."""
+
+        self.send_chunks(200)
+        self.assertFalse(self.is_timed_out(90))
+
+    def test_file_that_never_arrived(self):
+
+        self.send_chunks(200)
+        self.assertTrue(self.is_timed_out(190))
+
+    def test_file_cut_halfway(self):
+
+        self.send_chunks(30)
+        self.assertTrue(self.is_timed_out(70))

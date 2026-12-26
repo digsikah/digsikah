@@ -1198,7 +1198,7 @@ class NetworkThread(Thread):
             file_init = self._file_init_msgs.pop(conn)
 
             if self._should_process_queue:
-                timed_out = (time.monotonic() - conn.last_active) > self.CONNECTION_MAX_IDLE
+                timed_out = (time.monotonic() - conn.last_active) > self._get_max_idle(conn)
                 events.emit_main_thread(
                     "file-connection-closed", username=username, token=file_init.token,
                     sock=sock, timed_out=timed_out
@@ -1247,6 +1247,18 @@ class NetworkThread(Thread):
 
         del self._username_init_msgs[init_key]
 
+    def _get_max_idle(self, conn) -> int:
+
+        file_upload = self._file_upload_msgs.get(conn)
+
+        if (file_upload is not None and file_upload.offset is not None
+                and file_upload.offset + file_upload.num_bytes_sent >= file_upload.file_size):
+            # Digsikah: the system has the whole file, but a slow user may still be receiving the end of it, and we
+            # see no activity until they close the connection. Closing it now would lose that part
+            return self.CONNECTION_MAX_IDLE_UPLOADED
+
+        return self.CONNECTION_MAX_IDLE
+
     def _is_connection_inactive(self, conn, current_time, num_sockets: int) -> bool:
 
         if conn is self._server_conn:
@@ -1266,16 +1278,7 @@ class NetworkThread(Thread):
             # idling connections to prevent connections from piling up.
             return True
 
-        max_idle = self.CONNECTION_MAX_IDLE
-        file_upload = self._file_upload_msgs.get(conn)
-
-        if (file_upload is not None and file_upload.offset is not None
-                and file_upload.offset + file_upload.num_bytes_sent >= file_upload.file_size):
-            # Digsikah: the system has the whole file, but a slow user may still be receiving the end of it, and we
-            # see no activity until they close the connection. Closing it now would lose that part
-            max_idle = self.CONNECTION_MAX_IDLE_UPLOADED
-
-        if time_diff > max_idle:
+        if time_diff > self._get_max_idle(conn):
             # No recent activity, peer connection is stale
             return True
 
