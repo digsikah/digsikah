@@ -8093,23 +8093,12 @@ msgstr ""
 "Una barra abajo para escuchar lo que ya tienes, sin listas ni biblioteca"
 
 #: pynicotine/gtkgui/sdsettings.py:559
-msgid "When a song ends"
-msgstr "Cuando acaba una canción"
+msgid "Continue with the next song"
+msgstr "Continuar con la canción siguiente"
 
 #: pynicotine/gtkgui/sdsettings.py:560
-msgid ""
-"In the small player. It doesn't make playlists: at most, it goes on with the "
-"folder"
-msgstr ""
-"Del reproductor pequeño. No hace listas: como mucho, sigue con la carpeta"
-
-#: pynicotine/gtkgui/sdsettings.py:562
-msgid "Stops"
-msgstr "Se detiene"
-
-#: pynicotine/gtkgui/sdsettings.py
-msgid "Plays the next one"
-msgstr "Pasa a la siguiente"
+msgid "When one ends, the small player goes on with the folder"
+msgstr "Al acabar una, el reproductor pequeño sigue con la carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:566 pynicotine/gtkgui/sdsettings.py:2289
 msgid "Updates"
@@ -8275,20 +8264,12 @@ msgid "It runs at midnight. While the program is open, changes already show up r
 msgstr "Se hace a medianoche. Con el programa abierto, los cambios ya se ven al momento"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "How the folder tree opens"
-msgstr "Cómo se abre el árbol de carpetas"
+msgid "Remember how I leave the folder tree"
+msgstr "Recordar cómo dejo el árbol de carpetas"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "In the Shared folders section"
-msgstr "En la sección Carpetas compartidas"
-
-#: pynicotine/gtkgui/sdsettings.py:627
-msgid "Collapsed"
-msgstr "Plegado"
-
-#: pynicotine/gtkgui/sdsettings.py:627
-msgid "As I left it"
-msgstr "Como lo dejé"
+msgid "In the Shared folders section. Otherwise, it always opens collapsed"
+msgstr "En la sección Carpetas compartidas. Si no, siempre se abre plegado"
 
 #: pynicotine/gtkgui/sdsettings.py:628
 msgid "People who don't share"
@@ -8423,24 +8404,16 @@ msgstr ""
 "Cuando alguien te envía archivos o carpetas directamente, se guardan aquí"
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid "Who can send you folders"
-msgstr "Quién te puede enviar carpetas"
+msgid "People in my groups can send me folders"
+msgstr "Los usuarios de mis grupos me pueden enviar carpetas"
 
 #: pynicotine/gtkgui/sdsettings.py:686
-msgid ""
-"When someone sends you something you didn't ask for. Never people you've "
-"banned"
-msgstr ""
-"Cuando alguien te envía algo sin que lo hayas pedido. Nunca los que has "
-"vetado"
+msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
+msgstr "Aunque no las hayas pedido. Nadie más puede, ni los usuarios que has vetado"
 
 #: pynicotine/gtkgui/sdsettings.py:688 pynicotine/gtkgui/sdsettings.py:833
 msgid "Nobody"
 msgstr "Nadie"
-
-#: pynicotine/gtkgui/sdsettings.py:689
-msgid "People in my groups"
-msgstr "Los usuarios de mis grupos"
 
 #: pynicotine/gtkgui/sdsettings.py:690
 msgid "While you download"
@@ -8556,20 +8529,12 @@ msgid "The maximum for all uploads together. For certain times only, see “Thro
 msgstr "El máximo para todas las subidas juntas. Para ciertos momentos, mira «Frenar las subidas»"
 
 #: pynicotine/gtkgui/sdsettings.py:737
-msgid "Queue order"
-msgstr "Orden de la cola"
+msgid "My groups go first in the queue"
+msgstr "Mis grupos van primero en la cola"
 
 #: pynicotine/gtkgui/sdsettings.py:738
-msgid "Privileged users (those who donated to Soulseek) always go first"
-msgstr "Los privilegiados (los que han donado a Soulseek) siempre pasan delante"
-
-#: pynicotine/gtkgui/sdsettings.py
-msgid "Your groups first"
-msgstr "Primero tus grupos"
-
-#: pynicotine/gtkgui/sdsettings.py
-msgid "Everyone the same"
-msgstr "Todos por igual"
+msgid "Privileged users (those who donated to Soulseek) always go before everyone"
+msgstr "Los privilegiados (los que han donado a Soulseek) siempre pasan delante de todos"
 
 #: pynicotine/gtkgui/sdsettings.py:743
 msgid "How the queue is shared out"
