@@ -739,14 +739,14 @@ def hide_tooltips_under_open_menus():
     _menu_tooltips["installed"] = True
     hidden = set()
 
-    def on_map(widget, *_args):
-        if not isinstance(widget, Gtk.Popover) or widget.has_css_class("sd-tooltip-above"):
-            return True
+    def on_map(widget):
+        if widget.has_css_class("sd-tooltip-above"):
+            return
 
         owner = widget.get_parent()
 
         if owner is None:
-            return True
+            return
 
         child = owner.get_first_child()
 
@@ -761,20 +761,24 @@ def hide_tooltips_under_open_menus():
             owner.set_has_tooltip(False)
             hidden.add(owner)
 
+    def on_unmap(widget):
+        owner = widget.get_parent()
+
+        if owner in hidden:
+            hidden.discard(owner)
+            owner.set_has_tooltip(True)
+
+    def on_realize(widget, *_args):
+        # Once for each popover. A hook on "map" would run for every widget of a section each time it's opened
+        # (thousands, in a long list)
+        if isinstance(widget, Gtk.Popover) and not getattr(widget, "_sd_hides_tooltip", False):
+            widget._sd_hides_tooltip = True  # pylint: disable=protected-access
+            widget.connect("map", on_map)
+            widget.connect("unmap", on_unmap)
+
         return True
 
-    def on_unmap(widget, *_args):
-        if isinstance(widget, Gtk.Popover):
-            owner = widget.get_parent()
-
-            if owner in hidden:
-                hidden.discard(owner)
-                owner.set_has_tooltip(True)
-
-        return True
-
-    GObject.add_emission_hook(Gtk.Widget, "map", on_map)
-    GObject.add_emission_hook(Gtk.Widget, "unmap", on_unmap)
+    GObject.add_emission_hook(Gtk.Widget, "realize", on_realize)
 
 
 class ContextualCommands:

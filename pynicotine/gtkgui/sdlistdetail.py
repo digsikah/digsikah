@@ -176,6 +176,14 @@ def two_line_row(icon_name, title, line, tags=()):
     widgets (a "You're in" tag, a pin) after the title. Returns (row, title label, grey line label)."""
 
     row = Gtk.ListBoxRow(visible=True)
+    title_label, line_label = fill_two_line_row(row, icon_name, title, line, tags)
+    return row, title_label, line_label
+
+
+def fill_two_line_row(row, icon_name, title, line, tags=()):
+    """What's inside a two_line_row, for a long list whose rows are filled when they're about to be seen. Returns (title
+    label, grey line label)."""
+
     box = Gtk.Box(spacing=10, margin_top=8, margin_bottom=8, visible=True)
     add_css_class(box, "sd-template-row")
 
@@ -201,7 +209,7 @@ def two_line_row(icon_name, title, line, tags=()):
     texts.append(line_label)
     box.append(texts)
     row.set_child(box)
-    return row, title_label, line_label
+    return title_label, line_label
 
 
 class DetailCard:

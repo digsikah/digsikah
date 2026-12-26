@@ -9,6 +9,8 @@ the Private Messages and Chat Rooms pages, so both look like one screen."""
 
 import time
 
+from functools import cmp_to_key
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -21,13 +23,14 @@ from pynicotine.events import events
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.sdlayout import add_header_reference
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import selector_bar
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import ListCard
-from pynicotine.gtkgui.sdlistdetail import two_line_row
+from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -92,6 +95,10 @@ class ChatSidebar:
         self.room_detail = None  # the chosen room
         self._refill_id = None
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
+        self._directory_rows = {}      # room name: its row in the list
+        self._directory_version = 0    # goes up when a row comes, goes or changes places
+        self._directory_filtered = None  # what the list was last filtered for
+        self._directory_found = []     # the rows of the chosen chip or what's searched, in order
         self._room_list_requested = 0
         self._room_list_since = None  # since when the list has been on its way (None: not waiting)
         self._room_list_timer_id = None
@@ -256,6 +263,10 @@ class ChatSidebar:
         self._show_page_bar(page_id)
 
         if page_id == "chatrooms":
+            if self._num_near_rooms > 3 * self.NEAR_ROOMS:
+                # You went a long way down the last time: not all of that again, if you came back up
+                self._directory_filtered = None
+
             self.update_directory()
             self.request_room_list()
 
@@ -699,11 +710,9 @@ class ChatSidebar:
         for (_kind, name), (row, _labels) in self._rows.items():
             self._set_row_compact(row, name)
 
-        index = 0
-
-        while (row := self.directory_list.get_row_at_index(index)) is not None:
-            self._set_row_compact(row, row.sd_room[0])
-            index += 1
+        for row in self._directory_rows.values():
+            if row.get_child() is not None:
+                self._set_row_compact(row, row.sd_title)
 
         self.new_room_button.set_visible(not is_compact)
         self._update_users_header()
@@ -839,9 +848,6 @@ class ChatSidebar:
         selected_name = selected.sd_room[0] if selected is not None else None
         self._filling_rooms = True
 
-        while (row := list_box.get_row_at_index(0)) is not None:
-            list_box.remove(row)
-
         pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
         listed = {room_name: (num_users, is_private) for num_users, room_name, is_private in self.server_rooms}
         joined_rooms = list(self.window.chatrooms.pages)
@@ -856,6 +862,13 @@ class ChatSidebar:
         reasons, groups, order = self._room_reasons(pinned_rooms)
         counts = {"all": 0, "visited": 0, "similar": 0}
 
+        # There are hundreds of rooms, and this runs every time Rooms opens: the rows that are already there stay, and
+        # only what's different in them changes
+        old_rows = self._directory_rows
+        rows = self._directory_rows = {}
+        new_rows = []
+        has_changed = False
+
         for index, (num_users, room_name, is_private) in enumerate(first_rooms + others):
             group = groups.get(room_name)
             counts["all"] += 1
@@ -863,24 +876,89 @@ class ChatSidebar:
             if group:
                 counts[group] += 1
 
-            row = self._create_directory_row(room_name, num_users, is_private, reasons.get(room_name))
-            row.sd_is_joined = room_name in joined_rooms
-            row.sd_group = group
-            row.sd_index = index
-            row.sd_order = order.get(room_name, 0)
+            is_joined = room_name in joined_rooms
+            look = (is_private, is_joined, room_name in pinned_rooms)
+            row = old_rows.get(room_name)
+
+            if row is not None and row.sd_look == look:
+                del old_rows[room_name]
+                self._update_directory_row(row, num_users, reasons.get(room_name))
+            else:
+                row = self._create_directory_row(room_name, num_users, is_private, reasons.get(room_name))
+                row.sd_look = look
+                row.sd_is_joined = is_joined
+                new_rows.append(row)
+
+            rows[room_name] = row
+            place = (group, index, order.get(room_name, 0))
+
+            if row.sd_place != place:
+                row.sd_place = place
+                row.sd_group, row.sd_index, row.sd_order = place
+                has_changed = True
+
+        for row in old_rows.values():
+            list_box.remove(row)
+            has_changed = True
+
+        for row in new_rows:
             list_box.append(row)
 
         for key, count in counts.items():
             self.rooms_card.set_chip_count(key, count)
 
-        list_box.invalidate_sort()
+        if has_changed:
+            self._directory_version += 1
+            list_box.invalidate_sort()
+
         self._filling_rooms = False
         self._update_directory_state()
         self._select_room(selected_name)
         self._update_joined_rows()
 
-    def _create_directory_row(self, room_name, num_users, is_private, reason):
+    @staticmethod
+    def _get_directory_line(num_users, reason):
+        """The grey line of a room: its users and why it may interest you."""
 
+        users = (ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
+                 if num_users is not None else None)
+        return " · ".join(part for part in (users, reason) if part)
+
+    def _update_directory_row(self, row, num_users, reason):
+
+        if row.sd_num_users == num_users and row.sd_reason == reason:
+            return
+
+        row.sd_num_users = num_users
+        row.sd_reason = reason
+
+        if not row.sd_is_joined and row.get_child() is not None:
+            # The line of a room you're in comes from the room itself (_update_joined_rows)
+            line = self._get_directory_line(num_users, reason)
+            row.sd_line_label.set_text(line)
+            row.sd_line_label.set_visible(bool(line))
+
+    @staticmethod
+    def _create_directory_row(room_name, num_users, is_private, reason):
+        """An empty row, which _build_directory_row fills when it's about to be seen."""
+
+        title = _("All public rooms") if room_name == core.chatrooms.GLOBAL_ROOM_NAME else room_name
+        row = Gtk.ListBoxRow(visible=True)
+        row.sd_room = (room_name, is_private)
+        row.sd_title = title
+        row.sd_num_users = num_users
+        row.sd_reason = reason
+        row.sd_search = fold(title)[0]
+        row.sd_place = None
+        row.sd_is_near = False
+        return row
+
+    def _build_directory_row(self, row):
+
+        if row.get_child() is not None:
+            return
+
+        room_name, is_private = row.sd_room
         muted_icon = Gtk.Image(icon_name="sd-alert-off-symbolic", visible=False, tooltip_text=_("Muted room"))
         add_css_class(muted_icon, "sd-pin-icon")
         mention_dot = Gtk.Box(valign=Gtk.Align.CENTER, visible=False, tooltip_text=_("Someone wrote your name"))
@@ -893,17 +971,9 @@ class ChatSidebar:
             add_css_class(pin_icon, "sd-pin-icon")
             tags.insert(0, pin_icon)
 
-        users = (ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
-                 if num_users is not None else None)
-        title = _("All public rooms") if room_name == core.chatrooms.GLOBAL_ROOM_NAME else room_name
-        row, _title, line_label = two_line_row(
-            get_room_icon_name(room_name, is_private), title,
-            " · ".join(part for part in (users, reason) if part), tags=tags)
-        row.sd_room = (room_name, is_private)
-        row.sd_num_users = num_users
-        row.sd_reason = reason
-        row.sd_search = fold(title)[0]
-        row.sd_line_label = line_label
+        _title, row.sd_line_label = fill_two_line_row(
+            row, get_room_icon_name(room_name, is_private), row.sd_title,
+            self._get_directory_line(row.sd_num_users, row.sd_reason), tags=tags)
         row.sd_muted_icon = muted_icon
         row.sd_mention_dot = mention_dot
         box = row.get_child()
@@ -911,29 +981,22 @@ class ChatSidebar:
         row.sd_unread_count = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
         add_css_class(row.sd_unread_count, "sd-badge")
         box.append(row.sd_unread_count)
-        self._set_row_compact(row, title)
-        return row
+        self._set_row_compact(row, row.sd_title)
 
     def _update_joined_rows(self):
         """The rooms you're in: how many people are there, and in semibold with a number the messages you haven't
         seen."""
 
         chatrooms = self.window.chatrooms
-        index = 0
 
-        while (row := self.directory_list.get_row_at_index(index)) is not None:
-            index += 1
+        for room_name, page in chatrooms.pages.items():
+            row = self._directory_rows.get(room_name)
 
-            if not row.sd_is_joined:
-                # The rooms you're in come first
-                break
-
-            room_name = row.sd_room[0]
-            page = chatrooms.pages.get(room_name)
-
-            if page is None:
+            if row is None or not row.sd_is_joined:
+                # The list is about to be filled again
                 continue
 
+            self._build_directory_row(row)
             is_muted = room_name in config.sections["souldigger"]["muted_rooms"]
             is_unread = page.container in chatrooms.unread_pages and not is_muted
             joined_room = core.chatrooms.joined_rooms.get(room_name)
@@ -1026,24 +1089,11 @@ class ChatSidebar:
         if is_in_room:
             room_name = current[1]
 
-        first = chosen = None
-        index = 0
+        rows = [row for row in self._directory_found if is_in_room or not row.sd_is_joined]
+        chosen = next((row for row in rows if row.sd_room[0] == room_name), None)
 
-        while (row := self.directory_list.get_row_at_index(index)) is not None:
-            index += 1
-
-            if not self._directory_filter(row) or (row.sd_is_joined and not is_in_room):
-                continue
-
-            if row.sd_room[0] == room_name:
-                chosen = row
-                break
-
-            if first is None:
-                first = row
-
-        if chosen is None and not is_in_room:
-            chosen = first
+        if chosen is None and rows and not is_in_room:
+            chosen = rows[0]
 
         self._filling_rooms = True
 
@@ -1212,17 +1262,80 @@ class ChatSidebar:
 
         return chip in {"all", row.sd_group}
 
-    def _update_directory_state(self):
+    # Only the rooms near the part of the list you see are in it: with the 700 of the server, opening Rooms and every
+    # frame drawn there took several times longer. The room for the rest is empty, so the scrollbar is as if they were
+    NEAR_ROOMS = 40
+
+    def _show_near_rooms(self, show_all=False):
+
+        filtered_for = (self._directory_version, self.rooms_card.current_chip, self._filter_text, self.is_compact)
+        is_same = self._directory_filtered == filtered_for
+
+        if not is_same:
+            self._directory_filtered = filtered_for
+            self._directory_found = sorted(
+                (row for row in self._directory_rows.values() if self._directory_filter(row)),
+                key=cmp_to_key(self._sort_rooms))
+
+        found = self._directory_found
+
+        if not found:
+            num_near = 0
+        elif show_all:
+            num_near = len(found)
+        else:
+            # Down to a whole screen below the one you see, by blocks so it isn't done at every step of the wheel
+            adjustment = self.rooms_card.scrolled.get_vadjustment()
+            bottom = adjustment.get_value() + 2 * adjustment.get_page_size()
+            num_near = (int(bottom / self._get_room_row_height()) // self.NEAR_ROOMS + 1) * self.NEAR_ROOMS
+            num_near = min(num_near, len(found))
+
+        if is_same and num_near <= self._num_near_rooms:
+            return
+
+        self._num_near_rooms = num_near
+
+        for row in self._directory_rows.values():
+            row.sd_is_near = False
+
+        for row in found[:num_near]:
+            row.sd_is_near = True
+            self._build_directory_row(row)
 
         self.directory_list.invalidate_filter()
         self.directory_list.invalidate_headers()
-        filter_text = self._filter_text
-        num_visible = 0
-        index = 0
 
-        while (row := self.directory_list.get_row_at_index(index)) is not None:
-            num_visible += self._directory_filter(row)
-            index += 1
+        num_left = len(found) - num_near
+        self.rooms_left.set_size_request(-1, num_left * self._get_room_row_height() if num_left else -1)
+        self.rooms_left.set_visible(bool(num_left))
+
+    def _get_room_row_height(self):
+
+        row = self._directory_found[-1]     # not one you're in: those may have no grey line, or a title above
+        self._build_directory_row(row)
+        return max(1, row.measure(Gtk.Orientation.VERTICAL, -1)[1])
+
+    def _on_rooms_scrolled(self, *_args):
+
+        if self._num_near_rooms < len(self._directory_found):
+            self._show_near_rooms()
+
+    def _on_rooms_cursor_moved(self, list_box, step, count, *args):
+
+        if (step != Gtk.MovementStep.BUFFER_ENDS or count <= 0
+                or self._num_near_rooms >= len(self._directory_found)):
+            return
+
+        # The End key goes to the last one there is, once it has its place
+        self._show_near_rooms(show_all=True)
+        list_box.stop_emission_by_name("move-cursor")
+        after_first_frame(list_box, lambda: list_box.emit("move-cursor", step, count, *args), key=(self, "end"))
+
+    def _update_directory_state(self):
+
+        filter_text = self._filter_text
+        self._show_near_rooms()
+        num_visible = len(self._directory_found)
 
         if not self.server_rooms and core.users.login_status != UserStatus.OFFLINE and self._room_list_since is None:
             # Connected before this list was built: the list is on its way
@@ -1309,9 +1422,10 @@ class ChatSidebar:
         add_css_class(card.widget, "sd-social-users")
         self._add_search_button(card)
         self.directory_list = card.list
-        self.directory_list.set_filter_func(self._directory_filter)
+        self.directory_list.set_filter_func(lambda row: row.sd_is_near)
         self.directory_list.set_sort_func(self._sort_rooms)
         self.directory_list.set_header_func(self._rooms_header)
+        self.directory_list.connect("move-cursor", self._on_rooms_cursor_moved)
         self.directory_list.connect("row-activated", self.on_directory_row_activated)
         self.directory_list.connect("row-selected", self._on_room_selected)
 
@@ -1321,6 +1435,13 @@ class ChatSidebar:
 
         for accelerator in ("<Shift>F10", "Menu"):
             Accelerator(accelerator, self.directory_list, self.on_directory_menu_accelerator)
+
+        self._num_near_rooms = 0
+        self.rooms_left = Gtk.Box(visible=False)  # the height of the rooms that aren't near
+        card.body.insert_child_after(self.rooms_left, card.list)
+        adjustment = card.scrolled.get_vadjustment()
+        adjustment.connect("value-changed", self._on_rooms_scrolled)
+        adjustment.connect("notify::page-size", lambda *_args: idle_add(self._on_rooms_scrolled))
 
         self.room_detail = detail = DetailCard("sd-fl-chat-multiple-symbolic")
         self._detail_room = None
@@ -2168,15 +2289,12 @@ class ChatSidebar:
         if room_name is None:
             # Typed and entered fast, the list isn't filtered yet
             self.on_search_changed(self.search_entry)
-            index = 0
 
-            while (row := self.directory_list.get_row_at_index(index)) is not None:
-                index += 1
-
-                if self._directory_filter(row):
-                    self.directory_list.select_row(row)
-                    row.grab_focus()
-                    return
+            if self._directory_found:
+                row = self._directory_found[0]
+                self.directory_list.select_row(row)
+                row.grab_focus()
+                return
 
         is_private = rooms.get(room_name, False)
         self.rooms_directory_shown = False
