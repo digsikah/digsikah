@@ -441,7 +441,25 @@ def main():
                 results[name].append(["error", repr(error)])
                 return True
 
-            GLib.timeout_add(150, record, name)
+            GLib.timeout_add(150, settle, name)
+            return False
+
+        def settle(name):
+            """With the computer busy, what the jump left for later may not have run yet: a source of the lowest
+            priority waits for all of it. At most 3 s, as something may always be moving."""
+
+            sources = []
+
+            def finish():
+                for source_id in sources:
+                    if GLib.MainContext.default().find_source_by_id(source_id) is not None:
+                        GLib.source_remove(source_id)
+
+                record(name)
+                return False
+
+            sources.append(GLib.idle_add(finish, priority=GLib.PRIORITY_LOW))
+            sources.append(GLib.timeout_add(3000, finish))
             return False
 
         def record(name):
