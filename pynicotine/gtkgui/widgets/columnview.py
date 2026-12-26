@@ -857,10 +857,23 @@ class ColumnTreeView:
 
         if (self._columns.get(column.get_id()) or {}).get("column_type") == "number":
             # Size: never narrower than its longest figure ("999,9 MB"), with its padding and the room after it
-            figure_width, _figure_height = self.widget.create_pango_layout("999,9 MB").get_pixel_size()
-            min_width = max(min_width, figure_width + round(28 * get_ui_scale()))
+            min_width = max(min_width, self._get_figure_width(column.get_id()) + round(28 * get_ui_scale()))
 
         return min_width
+
+    def _get_figure_width(self, column_id):
+        """The room of the longest figure of a column of numbers. Its figures and its title line up on the right within
+        this room, which starts where the column starts. If they went to the right edge of the column instead, the line
+        on its left would move alone, with no data following it."""
+
+        sample = self._columns[column_id].get("figure_sample", "999,9 MB")
+        figure_width, _figure_height = self.widget.create_pango_layout(sample).get_pixel_size()
+
+        # The title can be longer than any figure ("Geschwindigkeit"), and its sort arrow goes before it
+        title = self._columns[column_id].get("title") or ""
+        title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
+
+        return max(figure_width, title_width)
 
     def _get_allocated_widths(self):
         """{column: width} of the visible columns, counting the margins of each title (the space up to the
@@ -1055,9 +1068,9 @@ class ColumnTreeView:
         idle_add(self._align_number_titles)
 
     def _align_number_titles(self):
-        """The title of a column of numbers (Size) is right-aligned like its figures, as in File Explorer, so the
-        column reads as one block. GTK has no API for it, so it goes on the title GTK makes; each column keeps its
-        own title when moved."""
+        """The title of a column of numbers (Size) ends where its figures end, as in File Explorer, so the column reads
+        as one block. GTK has no API for it, so it goes on the title GTK makes; each column keeps its own title when
+        moved."""
 
         header = self._get_header()
         title = header.get_first_child() if header is not None else None
@@ -1073,14 +1086,16 @@ class ColumnTreeView:
 
                 if content is not None:
                     add_css_class(content, "sd-number-title")
-                    content.set_halign(Gtk.Align.END)
-                    content.set_hexpand(True)
+                    content.set_halign(Gtk.Align.START)
+                    content.set_size_request(self._get_figure_width(column.get_id()), -1)
                     label = content.get_first_child()
                     indicator = label.get_next_sibling() if label is not None else None
 
                     if isinstance(content, Gtk.Box) and isinstance(label, Gtk.Label) and indicator is not None:
                         # The sort arrow goes before the title, so the title ends where the figures end
                         content.reorder_child_after(label, indicator)
+                        indicator.set_hexpand(True)
+                        indicator.set_halign(Gtk.Align.END)
 
             title = title.get_next_sibling()
 
@@ -1212,6 +1227,8 @@ class ColumnTreeView:
                 # A right-aligned figure needs more room before the next column, which starts on the left, as File
                 # Explorer leaves after Size
                 add_css_class(label, "sd-number-cell")
+                label.set_halign(Gtk.Align.START)
+                label.set_size_request(self._get_figure_width(column_id), -1)
 
             cell.label = cell.widget = label
             label_holder = label

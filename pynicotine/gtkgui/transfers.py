@@ -879,7 +879,7 @@ class Transfers:
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
                         "progress_class_callback": self._get_progress_class},
             # A finished one says when it finished in Status; here only the speed of what is moving
-            "speed": {"position": 6, "width": 100, "text_callback": self._get_speed_text},
+            "speed": {"position": 6, "width": 100, "figure_sample": "1023 kB/s", "text_callback": self._get_speed_text},
             # Uploads has the same last column (empty), so Size, Progress and Speed are in the same place in both tabs
             # and nothing jumps when you switch
             "find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
