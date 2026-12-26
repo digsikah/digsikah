@@ -3179,6 +3179,8 @@ window.sd-mica {
     }
 }
 window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
+/* While it's being turned off: opaque already, but GTK's shadow waits until Windows has taken Mica away */
+window.csd.sd-mica-leaving, window.csd.sd-mica-leaving:backdrop { box-shadow: none; outline: none; }
 /* Lists already sit inside a card: with a veil of their own the veil would be doubled */
 window.sd-mica columnview, window.sd-mica columnview > listview,
 window.sd-mica .sd-list-card treeview.view, window.sd-mica .sd-card treeview.view,

@@ -32,10 +32,13 @@ DWMWCP_DONOTROUND = 1
 DWMWCP_ROUND = 2
 
 CSS_CLASS = "sd-mica"
+LEAVING_CSS_CLASS = "sd-mica-leaving"  # Already opaque, while Windows still has Mica behind
 CORNER_RADIUS = 8        # Windows 11 top-level windows
 RESIZE_HANDLE_SIZE = 12  # gtkwindow.c: GTK keeps at least this much around a window that isn't maximized
 
 START_DELAY = 150        # ms after the first frame, so Windows has shown the window without Mica
+
+LEAVE_DELAY = 100        # ms after the first opaque frame, so Windows has it on screen before Mica goes
 
 _windows = []
 _ready_windows = []      # Those already on screen, where Windows takes Mica
@@ -160,7 +163,7 @@ def _turn_on_when_shown(window):
 
     if window in _ready_windows:
         _ready_windows.remove(window)
-        apply(window)
+        apply(window, at_once=True)
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
 
@@ -218,7 +221,58 @@ def _get_hwnd(window):
     return surface.get_handle()
 
 
-def apply(window):
+def apply(window, at_once=False):
+    """at_once: Mica goes without waiting for an opaque frame, for a window that isn't on screen yet."""
+
+    if not _get_hwnd(window):
+        return
+
+    widget = window.widget
+    wanted = window in _ready_windows and is_wanted()
+
+    if not wanted and not at_once and widget.get_mapped():
+        if widget.has_css_class(LEAVING_CSS_CLASS):
+            return
+
+        if widget.has_css_class(CSS_CLASS):
+            _leave(window)
+            return
+
+    widget.remove_css_class(LEAVING_CSS_CLASS)
+    _set_backdrop(window, wanted)
+
+
+def _leave(window):
+    """Turning Mica off flickered: Windows took it away at once, and until GTK painted again there was nothing behind
+    a window that was still see-through. The window turns opaque first, and Mica goes once it can't be seen. GTK's
+    shadow comes back at the end, or Mica would show in it."""
+
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
+
+    widget = window.widget
+    frame_clock = widget.get_frame_clock()
+
+    window.sd_mica_leave_id = leave_id = getattr(window, "sd_mica_leave_id", 0) + 1
+
+    def finish(*_args):
+        # Turned on again meanwhile, or even on and off: this one no longer counts
+        if window.sd_mica_leave_id == leave_id and widget.has_css_class(LEAVING_CSS_CLASS):
+            widget.remove_css_class(LEAVING_CSS_CLASS)
+            _set_backdrop(window, False)
+
+    def on_painted(*_args):
+        frame_clock.disconnect(handler_id)
+        GLib.timeout_add(LEAVE_DELAY, _guarded(window, finish))
+
+    handler_id = frame_clock.connect("after-paint", on_painted)
+
+    widget.add_css_class(LEAVING_CSS_CLASS)
+    widget.remove_css_class(CSS_CLASS)
+    widget.queue_draw()
+    _update_flyouts(window)
+
+
+def _set_backdrop(window, wanted):
 
     hwnd = _get_hwnd(window)
 
@@ -233,8 +287,6 @@ def apply(window):
                     ("cyTopHeight", c_int), ("cyBottomHeight", c_int)]
 
     dwmapi = windll.dwmapi
-    wanted = window in _ready_windows and is_wanted()
-
     value = c_int(_backdrop_type() if wanted else DWMSBT_NONE)
     result = dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_SYSTEMBACKDROP_TYPE, byref(value), sizeof(value))
     active = wanted and result == 0
@@ -320,6 +372,10 @@ def _update_clip(window):
         return
 
     from ctypes import c_void_p, windll  # pylint: disable=import-outside-toplevel
+
+    if window.widget.has_css_class(LEAVING_CSS_CLASS):
+        # The corners and the edge change at the end, with Mica
+        return
 
     _update_edges(window)
 
