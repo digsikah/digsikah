@@ -3,7 +3,8 @@
 
 """A list with a check box on each row, with the two ways of selecting of Windows. With no box ticked, a click on a row
 picks that row alone, as in File Explorer. Once there are ticks, it's the "multiple" mode of WinUI: a click anywhere on
-a row adds it or takes it away, and a click outside doesn't undo it; Esc or the box of the header does."""
+a row adds it or takes it away, and a click outside doesn't undo it; Esc or the box of the header does. The boxes only
+show when they're of use: on the row where you are, or on all of them once there are ticks."""
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -11,6 +12,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.columnview import show_focus_among_selected
+from pynicotine.gtkgui.widgets.theme import add_css_class
 
 PAGE_ROWS = 10
 
@@ -44,6 +46,7 @@ class CheckList:
         view.add_controller(keys)
 
         show_focus_among_selected(view, selection)
+        add_css_class(view, "sd-check-list")
         view.connect("map", lambda *_args: GLib.idle_add(self._add_header_check))
 
     # Rows #
@@ -132,6 +135,11 @@ class CheckList:
         elif num_selected > 1 and self.column.get_visible():
             # Also with Ctrl, Shift or dragging
             self.is_marking = True
+
+        if self.is_marking:
+            add_css_class(self.view, "sd-marking")
+        else:
+            self.view.remove_css_class("sd-marking")
 
         for position, check in self.checks.items():
             self._set_active(check, self.is_marking and self.selection.is_selected(position))
