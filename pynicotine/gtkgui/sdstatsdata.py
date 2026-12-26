@@ -57,10 +57,6 @@ def format_users(num_users):
     return ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
 
 
-def format_artists(num_artists):
-    return ngettext("%(num)s artist", "%(num)s artists", num_artists) % {"num": humanize(num_artists)}
-
-
 def format_days(num_days):
     return ngettext("%(num)s day", "%(num)s days", num_days) % {"num": humanize(num_days)}
 

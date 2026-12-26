@@ -68,8 +68,12 @@ class ProfileTest(TestCase):
     def test_statistics_never_stays_reading(self):
         self.assertEqual(self.results["reading"], [True, False, True, False, False])
 
-    def test_only_the_days_with_files_can_be_clicked(self):
-        self.assertEqual(self.results["bars"], [False, True])
+    def test_a_filter_leaves_the_fun_facts_alone(self):
+        self.assertEqual(self.results["facts"], [True, True])
+
+    def test_activity_with_a_filter_that_leaves_nothing(self):
+        """Only the total and the denied requests, without a best day."""
+        self.assertEqual(self.results["activity"], [2, 4])
 
     def test_selector_slides_as_the_page_changes(self):
         self.assertEqual(self.results["selector"], [["7", True], ["7", False]])

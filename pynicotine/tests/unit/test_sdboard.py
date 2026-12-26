@@ -14,8 +14,6 @@ from pynicotine.gtkgui.widgets.sdboard import arrange           # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import get_num_columns   # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import keep_inside       # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import swap              # noqa: E402
-from pynicotine.gtkgui.widgets.sdcharts import HourGrid         # noqa: E402
-from pynicotine.gtkgui.widgets.sdcharts import split_width      # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD          # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_view       # noqa: E402
@@ -43,9 +41,8 @@ class BoardTest(TestCase):
             [[("albums", 2), ("artists", 1), ("songs", 1)]],
             [[("map", 3), ("users", 1)]],
             [[("facts", 4)]],
-            [[("genres", 2), ("decades", 1), ("new_artists", 1)]],
-            [[("days", 3), ("hours", 1)]],
-            [[("formats", 3), ("denied", 1)]]
+            [[("genres", 1), ("decades", 1), ("formats", 1), ("new_artists", 1)]],
+            [[("activity", 4)]]
         ])
 
     def test_two_columns(self):
@@ -97,25 +94,6 @@ class BoardTest(TestCase):
 
         order = list(SHAPES)
         self.assertEqual(swap(SHAPES, order, "albums", order.index("genres")), order)
-
-
-class ChartsTest(TestCase):
-
-    def test_pieces_of_a_bar_fill_it(self):
-
-        for fractions in ((1,), (0.85, 0.13, 0.02), (0.998, 0.001, 0.001), (0.25,) * 4):
-            with self.subTest(fractions=fractions):
-                sizes = split_width(fractions, 400, 2, 4)
-                self.assertEqual(sum(sizes) + 2 * (len(sizes) - 1), 400)
-                self.assertGreaterEqual(min(sizes), 4)
-
-        self.assertEqual(split_width((), 400, 2, 4), [])
-
-    def test_hour_levels(self):
-        """Only the hours with nothing look empty, and the one with most is the strongest."""
-
-        self.assertEqual([HourGrid.get_level(value, 100) for value in (0, 1, 24, 25, 60, 99, 100)],
-                         [0, 1, 1, 2, 3, 4, 4])
 
 
 class WorldMapTest(TestCase):

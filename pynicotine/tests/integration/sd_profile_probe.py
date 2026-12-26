@@ -355,16 +355,13 @@ def main():
             look()
             seen.append(page.on_escape())
 
-            # A day with nothing isn't a filter, that would empty the page; one with files is
-            results["bars"] = []
-
-            for is_empty in (True, False):
-                chart = page.days_chart
-                index = next(index for index, chart_bar in enumerate(chart.bars) if chart_bar.is_empty is is_empty)
-                chart.buttons[index].emit("clicked")
-                results["bars"].append(bool(page.filters))
-
+            # The curious things are of the whole period, and a filter that leaves nothing doesn't break the page
+            tiles = list(page.facts.grid.tiles)
+            page.toggle("artist", "Nobody")
+            results["facts"] = [tiles == page.facts.grid.tiles, len(tiles) > 0]
+            results["activity"] = [len(page.activity.grid.tiles)]
             page.clear_filters()
+            results["activity"].append(len(page.activity.grid.tiles))
             return seen
 
         def finish():

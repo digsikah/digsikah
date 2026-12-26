@@ -138,8 +138,7 @@ class PeriodTest(TestCase):
 
         self.assertEqual(period.start, date(2026, 12, 18))
         self.assertEqual(period.previous, (date(2026, 12, 11), date(2026, 12, 17)))
-        self.assertEqual(len(period.get_buckets()), 7)
-        self.assertEqual(period.bucket_kind, "day")
+        self.assertFalse(period.by_month)
 
     def test_a_year_is_twelve_whole_months(self):
 
@@ -147,9 +146,8 @@ class PeriodTest(TestCase):
 
         self.assertEqual(period.start, date(2026, 1, 1))
         self.assertEqual(period.previous, (date(2025, 1, 1), date(2025, 12, 24)))
-        self.assertEqual(len(period.get_buckets()), 12)
-        # Not only the month: December 2025 isn't December 2026
-        self.assertEqual(Period("365", date(2027, 3, 1)).get_buckets()[0], 2026 * 12 + 3)
+        self.assertTrue(period.by_month)
+        self.assertEqual(Period("365", date(2027, 3, 1)).start, date(2026, 4, 1))
 
     def test_leap_day(self):
         self.assertEqual(Period("365", date(2028, 2, 29), first_day=date(2020, 1, 1)).previous[1], date(2027, 2, 28))
@@ -165,33 +163,12 @@ class PeriodTest(TestCase):
         short = Period("all", TODAY, first_day=date(2026, 12, 1))
         long = Period("all", TODAY, first_day=date(2025, 12, 1))
 
-        self.assertEqual((short.bucket_kind, len(short.get_buckets())), ("day", 24))
-        self.assertEqual((long.bucket_kind, len(long.get_buckets())), ("month", 13))
+        self.assertEqual((short.by_month, long.by_month), (False, True))
         self.assertTrue(long.covers_everything)
-        self.assertEqual(len(Period("all", TODAY).get_buckets()), 1)
+        self.assertEqual(Period("all", TODAY).start, TODAY)
 
-    def test_averages_count_since_the_history_begins(self):
-        """The days before the first file aren't days without files."""
-
-        for period_id, first_day, expected in (
-            ("30", TODAY - timedelta(days=11), 12), ("30", date(2020, 1, 1), 30), ("30", None, 30),
-            ("7", TODAY, 1), ("365", TODAY, 1), ("365", date(2020, 1, 1), 12)
-        ):
-            with self.subTest(period=period_id, first_day=first_day):
-                self.assertEqual(Period(period_id, TODAY, first_day).count_buckets_with_history(), expected)
-
-    def test_the_chart_starts_with_the_history(self):
-        """Half of it isn't empty when there are only two weeks, and it's never only two or three bars."""
-
-        period = Period("30", TODAY, first_day=TODAY - timedelta(days=13))
-        self.assertEqual(period.get_buckets()[0], TODAY.toordinal() - 13)
-        self.assertEqual(len(Period("30", TODAY, first_day=TODAY).get_buckets()), 7)
-        self.assertEqual(len(Period("7", TODAY, first_day=TODAY).get_buckets()), 7)
-
-        # A year with two weeks of history would be one month, or two
-        year = Period("365", TODAY, first_day=TODAY - timedelta(days=13))
-        self.assertEqual(year.bucket_kind, "day")
-        self.assertEqual(len(year.get_buckets()), 14)
+    def test_a_year_with_little_history_goes_by_days(self):
+        self.assertFalse(Period("365", TODAY, first_day=TODAY - timedelta(days=13)).by_month)
 
 
 class SongsTest(TestCase):
@@ -272,18 +249,12 @@ class StatisticsTest(TestCase):
 
         select = self.statistics.select
 
-        self.assertEqual(len(select(self.transfers, {"username": "anna"}, self.period)), 3)
-        self.assertEqual(len(select(self.transfers, {"username": "anna", "genre": "House"}, self.period)), 2)
+        self.assertEqual(len(select(self.transfers, {"username": "anna"})), 3)
+        self.assertEqual(len(select(self.transfers, {"username": "anna", "genre": "House"})), 2)
         # The list of genres shows all the genres of anna, not only the chosen one
         self.assertEqual(
-            len(select(self.transfers, {"username": "anna", "genre": "Dub"}, self.period, skip="genre")), 3)
-        self.assertEqual(select(self.transfers, {"username": "anna", "genre": "Dub"}, self.period), [])
-
-    def test_new_users_are_new_the_first_time_ever(self):
-
-        self.assertFalse(self.statistics.is_new("anna", self.period))  # she came in June
-        self.assertEqual({transfer.username for transfer in self.statistics.select(
-            self.transfers, {"new": True}, self.period)}, {"pol", "marta"})
+            len(select(self.transfers, {"username": "anna", "genre": "Dub"}, skip="genre")), 3)
+        self.assertEqual(select(self.transfers, {"username": "anna", "genre": "Dub"}), [])
 
     def test_formats(self):
 
@@ -337,21 +308,10 @@ class StatisticsTest(TestCase):
 
         self.assertEqual(count_refused(rows), {"no_share": 1, "banned": 1})
         self.assertEqual(count_refused(rows, {"country": "ES"}, {"anna": "ES"}.get), {"no_share": 1})
-        self.assertEqual(count_refused(rows, {"username": "pol", "hours": 6, "weekday": TODAY.weekday()}),
-                         {"banned": 1})
+        self.assertEqual(count_refused(rows, {"username": "pol"}), {"banned": 1})
 
         # Nobody knows the genre of what wasn't sent
         self.assertIsNone(count_refused(rows, {"genre": "Jungle"}))
-
-    def test_several_filters_are_skipped(self):
-
-        rows = [row("/m/1.flac", "anna", hour=9), row("/m/1.flac", "pol", hour=20)]
-        statistics = Statistics(rows, {}, lambda _username: None)
-        period = Period("7", TODAY, first_day=date(2026, 6, 1))
-        filters = {"weekday": TODAY.weekday(), "hours": 10, "username": "anna"}
-
-        self.assertEqual(statistics.select(statistics.transfers, filters, period), [])
-        self.assertEqual(len(statistics.select(statistics.transfers, filters, period, skip=("weekday", "hours"))), 1)
 
 
 class YearsAndNewArtistsTest(TestCase):
@@ -379,7 +339,7 @@ class YearsAndNewArtistsTest(TestCase):
         self.assertEqual(counts, {1990: 3, 1970: 2, None: 1})
         period = Period("all", TODAY, date(2026, 3, 1))
         self.assertEqual(
-            len(self.statistics.select(self.statistics.transfers, {"decade": 1990}, period)), 3)
+            len(self.statistics.select(self.statistics.transfers, {"decade": 1990})), 3)
 
     def test_oldest_album(self):
 

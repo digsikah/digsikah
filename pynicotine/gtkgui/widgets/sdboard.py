@@ -235,7 +235,6 @@ class Board(Gtk.Widget):
         self.cards = {}
         self.order = []
         self.hidden = set()
-        self.unavailable = set()   # with nothing to say for what is shown now, whether hidden or not
         self.default_order = ()
         self.groups = {}
         self._places = {}          # card id, or title of a group: where it is now (x, y)
@@ -297,23 +296,6 @@ class Board(Gtk.Widget):
         self._update_children()
         self.queue_resize()
 
-    def set_unavailable(self, card_ids):
-
-        if set(card_ids) != self.unavailable:
-            self.unavailable = set(card_ids)
-            self._update_children()
-            self.queue_resize()
-
-    def set_shape(self, card_id, shape):
-
-        card = self.cards[card_id]
-
-        if shape != card.shape:
-            card.shape = shape
-            card.header.set_visible(shape.has_header)
-            self._update_children()
-            self.queue_resize()
-
     def _sort_by_group(self, card_ids):
 
         group_ids = list(self.groups)
@@ -325,7 +307,7 @@ class Board(Gtk.Widget):
 
     @property
     def visible_order(self):
-        return [card_id for card_id in self.order if card_id not in self.hidden | self.unavailable]
+        return [card_id for card_id in self.order if card_id not in self.hidden]
 
     @property
     def is_default(self):
@@ -340,7 +322,7 @@ class Board(Gtk.Widget):
     def _update_children(self):
 
         for card_id, card in self.cards.items():
-            card.set_visible(card_id not in self.hidden | self.unavailable)
+            card.set_visible(card_id not in self.hidden)
 
         for group_id, title in self.groups.items():
             shown = self.get_group_cards(group_id)

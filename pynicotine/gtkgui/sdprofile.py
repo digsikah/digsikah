@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FewLines
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
@@ -1254,7 +1255,6 @@ class OwnProfileView:
         """selector_bar: the one it was chosen in. Its piece answers the click, and the page changes as it arrives."""
 
         self.period = period
-        self.stats_page.forget_period_filters()
         self._update_selectors()
 
         if selector_bar is not None:
@@ -2650,8 +2650,22 @@ class OwnProfileView:
         core.userbrowse.browse_user(parameter.get_string())
 
     def on_stats_profile(self, _action, parameter):
+        self.show_user(parameter.get_string())
+
+    def show_user(self, username):
         self.users_view.hide_own_profile()
-        self.users_view.show_user(parameter.get_string())
+        self.users_view.show_user(username)
+
+    def show_folder(self, folder_paths):
+        """The first of these folders that is in Shared Folders, or else, as a download can be, in the file manager."""
+
+        roots = tuple(os.path.join(root_path, "") for root_path in get_share_roots())
+        shared = [folder_path for folder_path in folder_paths if os.path.join(folder_path, "").startswith(roots)]
+
+        if shared:
+            self.show_shares(shared[0])
+        else:
+            open_folder(folder_paths[0])
 
     def on_stats_discover(self, _action, parameter):
         """A genre: into your tastes, and to Discover, to find people who like it."""

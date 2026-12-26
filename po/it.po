@@ -7423,6 +7423,18 @@ msgstr "File scaricati"
 msgid "Denied requests"
 msgstr "Richieste negate"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "In total"
+msgstr "In totale"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When they download most"
+msgstr "Quando scaricano di più da te"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When you download most"
+msgstr "Quando scarichi di più"
+
 #: pynicotine/gtkgui/sdprofile.py:977
 msgid "Show all your history"
 msgstr "Mostra tutta la cronologia"
@@ -21483,14 +21495,6 @@ msgid "Click to see only this"
 msgstr "Fai clic per vedere solo questo"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "New users"
-msgstr "Nuovi utenti"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "New sources"
-msgstr "Nuove fonti"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Only:"
 msgstr "Solo:"
 
@@ -21515,14 +21519,6 @@ msgstr "Schede da mostrare"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Put it back as it was at first"
 msgstr "Rimetti com'era all'inizio"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Month by month"
-msgstr "Mese per mese"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Day by day"
-msgstr "Giorno per giorno"
 
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
@@ -21567,15 +21563,6 @@ msgid "%s unknown"
 msgstr "%s sconosciuto"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "Average: %s"
-msgstr "Media: %s"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Best month"
-msgstr "Il mese record"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "Il giorno record"
 
@@ -21605,13 +21592,6 @@ msgid "%(num)s country"
 msgid_plural "%(num)s countries"
 msgstr[0] "%(num)s paese"
 msgstr[1] "%(num)s paesi"
-
-#: pynicotine/gtkgui/sdstatsdata.py
-#, python-format
-msgid "%(num)s artist"
-msgid_plural "%(num)s artists"
-msgstr[0] "%(num)s artista"
-msgstr[1] "%(num)s artisti"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21762,32 +21742,8 @@ msgid "Musical tastes"
 msgstr "Gusti musicali"
 
 #: pynicotine/gtkgui/sdstatspage.py
-msgid "Days and hours"
-msgstr "Giorni e ore"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Formats and requests"
-msgstr "Formati e richieste"
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Latest new artists"
 msgstr "Ultimi nuovi artisti"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "At what times"
-msgstr "A che ore"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Hours"
-msgstr "Ore"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Less"
-msgstr "Meno"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Show them"
-msgstr "Mostrale"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Biggest visit"
@@ -21819,11 +21775,6 @@ msgstr "%s file scaricati"
 #, python-format
 msgid "%s with no known country"
 msgstr "%s senza paese noto"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "Mostly %(weekday)s, %(hours)s"
-msgstr "Soprattutto %(weekday)s, %(hours)s"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "It can't be filtered by this"
