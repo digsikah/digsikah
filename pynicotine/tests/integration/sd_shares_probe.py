@@ -452,6 +452,11 @@ def main():
         wait()
         results["added"].append(added())
         tree_names = [os.path.basename(path) for depth, path, _mode in shares.folder_paths if depth == 0]
+        shares.open_folder(locked_path)
+        results["collapsed"] = [bool(shares.expanded_paths)]
+        shares.on_collapse_all()
+        results["collapsed"] += [sorted(shares.expanded_paths), shares.current_folder == music_path,
+                                 all(depth == 0 for depth, _path, _mode in shares.folder_paths)]
         results["tree-order"] = [tree_names[:3], tree_names[59:], shared[-1][0]]
 
     def init(self, *args, **kwargs):

@@ -46,6 +46,7 @@ MENU_ICONS = {
     # A group of a list
     "Expand": "sd-chevron-down-symbolic",
     "Collapse": "sd-chevron-up-symbolic",
+    "Collapse All": "sd-collapse-all-symbolic",  # as the button of Search and Transfers
 
     # A card of Statistics
     "Move before": "sd-arrow-left-symbolic",

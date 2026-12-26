@@ -95,6 +95,9 @@ class SharesTest(TestCase):
             ["60. Folder", "Breaks", "Digsikah", "\u00c8tnica", "music", "Zouk"], "Breaks"])  # Digsikah: the downloads
         self.assertEqual(self.results["added"], [["Breaks", "Breaks", False, True]] * 2)
 
+    def test_collapse_all(self):
+        self.assertEqual(self.results["collapsed"], [True, [], True, True])
+
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
 
