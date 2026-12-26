@@ -15,6 +15,7 @@ from gi.repository import Pango
 
 from pynicotine import sdspectrogram
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
@@ -75,8 +76,8 @@ class SpectrogramDialog(Dialog):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
-        # With its line from the start: shown later, the dialog was already sized and the text under the picture was cut
-        self.details_label = Gtk.Label(label="\u00a0", xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        # In its place from the start: shown later, the dialog was already sized and the text under the picture was cut
+        self.details_label = Gtk.Label(label=_("Spectrogram"), xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.details_label, "dim-label")
         box.append(self.details_label)
 
@@ -106,16 +107,21 @@ class SpectrogramDialog(Dialog):
         self.stack.set_size_request(self.WIDTH, self.HEIGHT + 24)
         box.append(self.stack)
 
+        # A sentence per line, each one within the 60 letters of a text to read
         hint = Gtk.Label(
-            label=_("A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's "
-                    "probably an MP3 saved as FLAC."),
+            label=_("A real FLAC usually reaches 20–22 kHz.\n"
+                    "If the colors cut off near 16 kHz, it was probably an MP3."),
             xalign=0, wrap=True)
         add_css_class(hint, "dim-label")
         # An MP3 doesn't claim to be anything else
         hint.set_visible(not file_path.lower().endswith(".mp3"))
         box.append(readable_text(hint))
 
-        content = sd_content_dialog_box(_("Spectrogram of %s") % os.path.basename(file_path), box, ())
+        # The song on one line, as wide as the picture: a title that wraps takes less than half of this dialog
+        content = sd_content_dialog_box(os.path.splitext(os.path.basename(file_path))[0], box, ())
+        content.sd_title_label.set_wrap(False)
+        content.sd_title_label.set_ellipsize(Pango.EllipsizeMode.END)
+        full_text_when_cut(content.sd_title_label)
 
         # Wider than a ContentDialog: the picture needs the room
         super().__init__(
@@ -182,9 +188,9 @@ class SpectrogramDialog(Dialog):
         if result.bit_depth:
             # "FLAC 16-bit · 44.1 kHz", as in the lists
             quality = _("%(bits)s-bit · %(rate)s kHz") % {"bits": result.bit_depth, "rate": _khz(result.sample_rate)}
-            details = [f"{result.format_name} {quality}".strip()]
+            details = [_("Spectrogram"), f"{result.format_name} {quality}".strip()]
         else:
-            details = [result.format_name, _("%s kHz") % _khz(result.sample_rate)]
+            details = [_("Spectrogram"), result.format_name, _("%s kHz") % _khz(result.sample_rate)]
 
         details.append(human_length(result.duration))
         self.details_label.set_label(" · ".join(detail for detail in details if detail))

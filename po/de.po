@@ -9679,11 +9679,11 @@ msgstr "Titel wird gelesen…"
 
 #: pynicotine/gtkgui/sdspectrogramview.py:104
 msgid ""
-"A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 "
-"kHz, it's probably an MP3 saved as FLAC."
+"A real FLAC usually reaches 20–22 kHz.\n"
+"If the colors cut off near 16 kHz, it was probably an MP3."
 msgstr ""
-"Ein echtes FLAC reicht meist bis 20–22 kHz. Hören die Farben bei etwa 16 kHz "
-"abrupt auf, ist es wahrscheinlich ein als FLAC gespeichertes MP3."
+"Ein echtes FLAC reicht meist bis 20–22 kHz.\n"
+"Enden die Farben abrupt bei 16 kHz, war es wohl ein MP3."
 
 #: pynicotine/gtkgui/sdspectrogramview.py:114
 #, python-format
