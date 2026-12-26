@@ -390,6 +390,8 @@ class Config:
                 "rename_file_pattern": "{track} - {title}",
                 "rename_clean_untagged": True,
                 "covers_enabled": False,
+                "collection_grouping": "years",  # "My collection": "years", "genres", "artists" or "recent"
+                "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,

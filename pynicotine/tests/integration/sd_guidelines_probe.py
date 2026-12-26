@@ -74,6 +74,14 @@ def main():
 
             database = core.souldigger.db
 
+            if page_id == "album":
+                collection_page = window.sd_users.own_profile.collection_page
+                collection_page.show_album(collection_page.items["albums"][0])
+                return
+
+            if page_id == "collection":
+                show_collection()
+
             if page_id == "profile":
                 database.set_file_tags({"/m/1.flac": (FileTags(genre="Dub", artist="King Tubby", album="Roots"), 1)})
 
@@ -82,6 +90,17 @@ def main():
                                           size=1000, finished_at=time.time())
 
             window.sd_users.show_own_profile(page_id)
+
+        def show_collection():
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.sdcollectionitems import create_items
+            from pynicotine.sdstats import FileTags
+
+            file_paths = [f"/m/{number}.flac" for number in range(1, 5)]
+            tags = {file_path: FileTags("Dub", "King Tubby", "Roots", None, 1976) for file_path in file_paths}
+            items = create_items([("/m", file_paths[:2])], file_paths[2:], tags, {})
+            window.sd_users.own_profile.get_collection = lambda *_args: {"items": items}
 
         def show_edit_profile():
 
@@ -245,6 +264,8 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("collection", lambda: show_own_profile("collection")),
+            ("album", lambda: show_own_profile("album")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),

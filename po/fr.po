@@ -22363,3 +22363,160 @@ msgstr "Afficher dans les téléchargements"
 
 msgid "Close what you have open on top: a menu, Settings, this help…"
 msgstr "Fermer ce qui est ouvert au premier plan : un menu, les Paramètres, cette aide…"
+
+#: pynicotine/sddates.py
+msgid "January %(year)s"
+msgstr "Janvier %(year)s"
+
+#: pynicotine/sddates.py
+msgid "February %(year)s"
+msgstr "Février %(year)s"
+
+#: pynicotine/sddates.py
+msgid "March %(year)s"
+msgstr "Mars %(year)s"
+
+#: pynicotine/sddates.py
+msgid "April %(year)s"
+msgstr "Avril %(year)s"
+
+#: pynicotine/sddates.py
+msgid "May %(year)s"
+msgstr "Mai %(year)s"
+
+#: pynicotine/sddates.py
+msgid "June %(year)s"
+msgstr "Juin %(year)s"
+
+#: pynicotine/sddates.py
+msgid "July %(year)s"
+msgstr "Juillet %(year)s"
+
+#: pynicotine/sddates.py
+msgid "August %(year)s"
+msgstr "Août %(year)s"
+
+#: pynicotine/sddates.py
+msgid "September %(year)s"
+msgstr "Septembre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "October %(year)s"
+msgstr "Octobre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "November %(year)s"
+msgstr "Novembre %(year)s"
+
+#: pynicotine/sddates.py
+msgid "December %(year)s"
+msgstr "Décembre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "There are no songs in the folders you share."
+msgstr "Il n'y a pas de morceaux dans les dossiers que vous partagez."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Years"
+msgstr "Années"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Recent"
+msgstr "Récents"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Loose songs"
+msgstr "Morceaux isolés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large covers"
+msgstr "Grandes pochettes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small covers"
+msgstr "Petites pochettes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search your collection"
+msgstr "Chercher dans votre collection"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Manage the files in Shared folders"
+msgstr "Gérer les fichiers dans Dossiers partagés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show in Shared folders"
+msgstr "Afficher dans Dossiers partagés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No year"
+msgstr "Sans année"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Other genres"
+msgstr "Autres genres"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "%s. Go to another one"
+msgstr "%s. Aller à un autre"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Disc %s"
+msgstr "Disque %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "More by %s"
+msgstr "Plus de %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play “%s”"
+msgstr "Lire « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No album with “%s”"
+msgstr "Aucun album avec « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose song with “%s”"
+msgstr "Aucun morceau isolé avec « %s »"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Afficher les albums"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Afficher les morceaux isolés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Reading the tags of your files… %(num)s of %(total)s"
+msgstr "Lecture des étiquettes de vos fichiers… %(num)s sur %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s song"
+msgid_plural "%(num)s songs"
+msgstr[0] "%(num)s morceau"
+msgstr[1] "%(num)s morceaux"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s album."
+msgid_plural "There are %(num)s albums."
+msgstr[0] "Il y a %(num)s album."
+msgstr[1] "Il y a %(num)s albums."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s loose song."
+msgid_plural "There are %(num)s loose songs."
+msgstr[0] "Il y a %(num)s morceau isolé."
+msgstr[1] "Il y a %(num)s morceaux isolés."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your music as covers"
+msgstr "Votre musique en pochettes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "« Toute la collection », dans votre profil, montre ce que vous partagez par années, genres ou artistes. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés."

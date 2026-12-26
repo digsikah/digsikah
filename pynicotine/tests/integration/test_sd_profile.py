@@ -116,6 +116,17 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["collection"],
                          [[False, False], [True, True], [True, True], "nobody", "everyone"])
 
+    def test_your_collection_as_covers(self):
+
+        steps = self.results["collection_page"]
+        self.assertEqual(steps["places"], ["2000–2009", "1980–1989"])
+        self.assertEqual(steps["back"], ["album", "Back to My collection", "collection", True, "profile"])
+        self.assertEqual(steps["found"], ["0", "1"])
+        self.assertFalse(steps["empty"])
+
+    def test_an_album_plays_whole(self):
+        self.assertEqual(self.results["collection_page"]["queue"], ["b", None, None])
+
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
