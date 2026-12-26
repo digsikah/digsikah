@@ -1331,8 +1331,39 @@ class SouldiggerChrome:
             widget.add_controller(gesture_click)
 
         # Going to another program closes it too, as Windows menus do
-        self.window.widget.connect(
-            "notify::is-active", lambda window, *_args: window.is_active() or popover.popdown())
+        self.window.widget.connect("notify::is-active", self._on_window_active_changed, popover)
+
+    def _on_window_active_changed(self, window, _param, popover):
+
+        if window.is_active() or not popover.get_visible():
+            return
+
+        if sys.platform != "win32":
+            popover.popdown()
+            return
+
+        # On Windows, a click on the popover takes the activation from the window, and that's not going to another
+        # program: the switch of "Away" closed its own menu. Once Windows has decided who has it
+        GLib.idle_add(self._close_unless_clicked_win32, window, popover)
+
+    @staticmethod
+    def _close_unless_clicked_win32(window, popover):
+
+        from ctypes import windll, wintypes  # pylint: disable=import-outside-toplevel
+
+        if window.is_active() or not popover.get_visible():
+            return False
+
+        get_foreground_window = windll.user32.GetForegroundWindow
+        get_foreground_window.restype = wintypes.HWND
+
+        if get_foreground_window() == popover.get_surface().get_handle():
+            # Back to the window, so it notices when you do go to another program
+            windll.user32.SetForegroundWindow(wintypes.HWND(window.get_surface().get_handle()))
+        else:
+            popover.popdown()
+
+        return False
 
     def _on_me_menu_shown(self, *_args):
         """As the menu opens, the button's picture fades and shrinks while the account card's grows from the same

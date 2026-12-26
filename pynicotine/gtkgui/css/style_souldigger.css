@@ -2691,8 +2691,8 @@ list.sd-time-list > row:selected {
     background: linear-gradient(var(--sd-accent), var(--sd-accent)) left center / 3px 16px no-repeat var(--sd-sel);
 }
 
-/* Quick access from the tray (PowerToys' Quick Access), a flyout above the taskbar */
-window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }
+/* The menu of the tray icon */
+window.sd-tray-window { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }
 
 /* The strip to move the dialogs without a title bar (What's new, pictures): no line under it, as a
  * ContentDialog, that has none */

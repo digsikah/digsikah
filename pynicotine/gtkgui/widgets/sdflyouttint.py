@@ -135,7 +135,7 @@ def show(average):
 
     for is_dark in (False, True):
         colour = "rgb(%d, %d, %d)" % get_flyout_colour(average, is_dark)
-        rules.append("window.sd-mica, window.sd-quick-access { --sd-fly: %s; --popover-bg-color: %s; }"
+        rules.append("window.sd-mica, window.sd-tray-window { --sd-fly: %s; --popover-bg-color: %s; }"
                      % (colour, colour))
 
     _set_css("%s\n@media (prefers-color-scheme: dark) { %s }" % tuple(rules))
