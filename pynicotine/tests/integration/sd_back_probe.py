@@ -80,6 +80,9 @@ def main():
         def back():
             chrome.go_back()
 
+        def say_back():
+            results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
+
         def find_field(widget):
 
             if isinstance(widget, Gtk.Text) and widget.get_editable() and widget.is_sensitive():
@@ -340,6 +343,16 @@ def main():
                 (back, None),
                 (lambda: results["full-width-another-section"].append(
                     window.privatechat.pages["other"].sd_conversation_half.get_visible()), None)]),
+            # The back button says where it leads, also when that is another page of your profile
+            ("back-text", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_own_profile("stats"), None), (say_back, None),
+                (own.show_denied, None), (say_back, None),
+                (back, None), (say_back, None),
+                (lambda: users.show_user("someone"), None), (say_back, None),
+                (back, None), (say_back, None),
+                (back, None), (say_back, None),
+                (back, None), (say_back, None)]),
             ("your-profile-folder-history", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: (window.myshares.back_history.append("/somewhere"), users.show_own_profile()), None),

@@ -398,6 +398,8 @@ class SouldiggerChrome:
         add_css_class(self.back_button, "sd-back-arrow")  # the arrow narrows while pressed
         add_css_class(self.back_button, "sd-titlebar-back")
         self.back_button.connect("clicked", lambda *_args: self.go_back())
+        # Asked for when it shows: Settings, Help and your profile go back inside first, which changes as you use them
+        self.back_button.connect("query-tooltip", self._on_back_tooltip)
         self.header_bar.pack_start(self.back_button)
 
         # One way back for the whole program. Each jump from one place to another (a profile from the chat, someone's
@@ -420,6 +422,7 @@ class SouldiggerChrome:
         self.header_bar.pack_start(brand)
         self.content_stack = None
         self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own "back"
+        self.settings_back_texts = {}  # and what the back button says of it, None if back leaves the page
 
     # Settings in the main window (B-Config) #
 
@@ -497,7 +500,8 @@ class SouldiggerChrome:
         return False
 
     def register_overlay_place(self, name, label, get_state, show_state):
-        """Settings, Help and your profile say how to find their section, topic or page again."""
+        """Settings, Help and your profile say how to find their section, topic or page again. label: its name, or a
+        function that gives it for a state."""
         self.overlay_places[name] = (label, get_state, show_state)
 
     # Back #
@@ -820,7 +824,8 @@ class SouldiggerChrome:
     def _place_label(self, place):
 
         if place[0] == "overlay":
-            return self.overlay_places.get(place[1], (None, None, None))[0]
+            label = self.overlay_places.get(place[1], (None, None, None))[0]
+            return label(place[2]) if callable(label) else label
 
         page_id, state = place[1].id, place[3]
         group = next((group for group in self.GROUPS if group[0] == self.group_of_page.get(page_id)), None)
@@ -848,18 +853,38 @@ class SouldiggerChrome:
 
         return group_label
 
-    def update_back_button(self):
+    def _get_back_text(self):
+        """Where the back button leads, in the same order as go_back(). None if there's nowhere to go."""
 
         shortcut = _("Esc") if self._is_settings_visible() else _("Alt+Left")
+        text = None
 
-        if self.back_stack:
+        if self._is_settings_visible():
+            get_text = self.settings_back_texts.get(self.content_stack.get_visible_child_name())
+            text = get_text() if get_text is not None else None
+
+        if text is None and self.back_stack:
             label = self._place_label(self.back_stack[-1])
-            text = (_("Back to %s") % label) if label else _("Back")
 
-        elif self._is_settings_visible():
+            if label == _("Your profile"):
+                text = _("Back to your profile")
+            else:
+                text = (_("Back to %s") % label) if label else _("Back")
+
+        if text is None and self._is_settings_visible():
             text = _("Back")
 
-        else:
+        return with_shortcut(text, shortcut) if text is not None else None
+
+    def _on_back_tooltip(self, _button, _pos_x, _pos_y, _keyboard_mode, tooltip):
+        tooltip.set_text(self._get_back_text() or _("Back"))
+        return True
+
+    def update_back_button(self):
+
+        text = self._get_back_text()
+
+        if text is None:
             # Always there, and greyed out with nowhere to go back to, as the back button of Windows 11 Settings, so the
             # logo and the name beside it don't move
             self.back_button.set_tooltip_text(_("Back"))
@@ -867,7 +892,7 @@ class SouldiggerChrome:
             self.back_button.set_visible(True)
             return
 
-        self.back_button.set_tooltip_text(with_shortcut(text, shortcut))
+        self.back_button.set_tooltip_text(text)
         self.back_button.set_sensitive(True)
         self.back_button.set_visible(True)
 

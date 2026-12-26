@@ -779,6 +779,15 @@ def get_quality_text(row):
     return format_quality(row["virtual_path"].rpartition("\\")[2], attributes) if attributes is not None else ""
 
 
+# Translated when they show, not when the module loads
+PAGE_TITLES = {
+    "profile": lambda: _("Your profile"),
+    "history": lambda: _("History"),
+    "stats": lambda: _("Statistics"),
+    "edit": lambda: _("Edit profile")
+}
+
+
 class HistoryData:
     """The rows of History, and its numbers."""
 
@@ -1088,6 +1097,11 @@ class OwnProfileView:
             # Space would leave
             page.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
+        chrome = getattr(self.users_view.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.update_back_button()
+
     def _open_statistics(self, direction="up", filters=None, card_id=None, period=None):
         """From a number or a name of your profile: at the top of the page, or at the card that says more of it."""
 
@@ -1124,6 +1138,19 @@ class OwnProfileView:
 
         self._leave_page()
         return True
+
+    def get_back_text(self):
+        """What the back button says while go_back() stays inside, or None."""
+
+        if self.opened_from_person or self.page_id == "profile":
+            return None
+
+        return _("Back to %s") % _("Statistics") if self.stats_return_filters is not None else _("Back to your profile")
+
+    @staticmethod
+    def get_place_label(state):
+        """The name of the page to come back to, for the back button of somewhere else."""
+        return PAGE_TITLES[state[0]]() if state is not None else _("Your profile")
 
     def _leave_page(self):
         """To the dashboard, or to Statistics as you left it if "Edit profile" or History was opened from there."""
@@ -1188,8 +1215,7 @@ class OwnProfileView:
         separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-crumb-sep")
         self.crumb_box.append(separator)
-        page_title = {"history": _("History"), "edit": _("Edit profile")}.get(self.page_id, _("Statistics"))
-        self.crumb_box.append(new_label(page_title, css_classes=("sd-person-title",)))
+        self.crumb_box.append(new_label(PAGE_TITLES[self.page_id](), css_classes=("sd-person-title",)))
 
     def refresh(self):
 
