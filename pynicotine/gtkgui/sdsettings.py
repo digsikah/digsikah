@@ -2234,7 +2234,7 @@ class SouldiggerSettings:
         from pynicotine import sdaddons
 
         descriptions = {
-            "flac_detective": _("Checks whether your FLACs come from an MP3. It takes up about 50 MB, from GitHub")
+            "flac_detective": _("Checks whether your FLACs come from an MP3. Downloads 50 MB and takes up 160 MB")
         }
         description = descriptions.get(addon_id, "")
         state = core.addons.get_state(addon_id) if core.addons is not None else sdaddons.STATE_NOT_INSTALLED

@@ -19234,8 +19234,8 @@ msgid "Choose file…"
 msgstr "Choisir un fichier…"
 
 #: Digsikah add-ons (D-367, D-399)
-msgid "Checks whether your FLACs come from an MP3. It takes up about 50 MB, from GitHub"
-msgstr "Vérifie si vos FLAC proviennent d'un MP3. Occupe environ 50 Mo, à télécharger depuis GitHub"
+msgid "Checks whether your FLACs come from an MP3. Downloads 50 MB and takes up 160 MB"
+msgstr "Vérifie si vos FLAC proviennent d'un MP3. Télécharge 50 Mo et occupe 160 Mo"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"

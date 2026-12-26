@@ -208,6 +208,37 @@ def copy_dlls():
     print(f"DLLs: {', '.join(sorted(copied))}")
 
 
+def check_in_program(package_path):
+    """The add-on runs with the standard library frozen in the program, not with this Python's: a module excluded in
+    setup.py makes it fail there, and nobody sees it. So it checks a short FLAC here without the missing ones."""
+
+    lib_path = os.path.join(package_path, "lib")
+
+    with zipfile.ZipFile(os.path.join(lib_path, "library.zip")) as zip_file:
+        available = {name.replace("\\", "/").split("/")[0].split(".")[0] for name in zip_file.namelist()}
+
+    available.update(name.split(".")[0] for name in os.listdir(lib_path))
+    available.update(sys.builtin_module_names)
+    missing = sorted(name for name in sys.stdlib_module_names if name not in available)
+
+    script = """
+import os, sys, tempfile
+missing, site_path = sys.argv[1].split(","), sys.argv[2]
+for name in missing:
+    if name not in sys.modules:
+        sys.modules[name] = None
+sys.path = [site_path] + [path for path in sys.path if "site-packages" not in path]
+import numpy, soundfile
+from flac_detective import FLACAnalyzer
+with tempfile.TemporaryDirectory() as folder_path:
+    file_path = os.path.join(folder_path, "noise.flac")
+    noise = numpy.random.default_rng(0).normal(0, 0.1, (44100 * 5, 2))
+    soundfile.write(file_path, noise, 44100, subtype="PCM_16")
+    print("Verdict of FLAC Detective:", FLACAnalyzer().analyze_file(file_path)["verdict"])
+"""
+    subprocess.check_call([sys.executable, "-B", "-c", script, ",".join(missing), SITE_PATH])
+
+
 def main():
 
     sys.path.insert(0, os.path.normpath(os.path.join(CURRENT_PATH, "..", "..")))
@@ -231,6 +262,12 @@ def main():
         if not any(os.path.exists(os.path.join(SITE_PATH, module + suffix)) for suffix in ("", ".py")):
             raise RuntimeError(f"{module} is missing from the add-on")
 
+    package_path = os.path.join(BUILD_PATH, "package", pynicotine.__application_name__)
+
+    if not os.path.isdir(package_path):
+        raise RuntimeError(f"The frozen program isn't in {package_path}: freeze it before making the add-on")
+
+    check_in_program(package_path)
     copy_dlls()
 
     # The licenses travel with the add-on, as they do with the program
@@ -263,11 +300,7 @@ def main():
     with open(zip_path, "rb") as zip_file:
         zip_hash = hashlib.sha256(zip_file.read()).hexdigest()
 
-    package_path = os.path.join(BUILD_PATH, "package", pynicotine.__application_name__)
     hashes_path = os.path.join(package_path, "addons.sha256.json")
-
-    if not os.path.isdir(package_path):
-        raise RuntimeError(f"The frozen program isn't in {package_path}: freeze it before making the add-on")
 
     with open(hashes_path, "w", encoding="utf-8") as hashes_file:
         json.dump({ADDON_ID: zip_hash}, hashes_file, indent=2)

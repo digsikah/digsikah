@@ -301,3 +301,14 @@ class AddonHashTest(TestCase):
 
         with open(build_script, encoding="utf-8") as script_file:
             self.assertIn(f'"{sdaddons.HASHES_FILE_NAME}"', script_file.read())
+
+    def test_the_program_has_what_the_addon_needs(self):
+        """scipy imports pydoc: without it in the frozen program, no FLAC was checked and nothing said so."""
+
+        setup_path = os.path.join(os.path.dirname(pynicotine.__file__), "..", "build-aux", "windows", "setup.py")
+
+        with open(setup_path, encoding="utf-8") as setup_file:
+            excluded = setup_file.read().partition("EXCLUDED_MODULES = ")[2].partition("]\n")[0]
+
+        self.assertIn('"tkinter"', excluded)
+        self.assertNotIn('"pydoc"', excluded)

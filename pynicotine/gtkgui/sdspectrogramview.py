@@ -19,6 +19,7 @@ from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
@@ -74,7 +75,8 @@ class SpectrogramDialog(Dialog):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
-        self.details_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, visible=False)
+        # With its line from the start: shown later, the dialog was already sized and the text under the picture was cut
+        self.details_label = Gtk.Label(label="\u00a0", xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.details_label, "dim-label")
         box.append(self.details_label)
 
@@ -107,11 +109,11 @@ class SpectrogramDialog(Dialog):
         hint = Gtk.Label(
             label=_("A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's "
                     "probably an MP3 saved as FLAC."),
-            xalign=0, wrap=True, max_width_chars=60)
+            xalign=0, wrap=True)
         add_css_class(hint, "dim-label")
         # An MP3 doesn't claim to be anything else
         hint.set_visible(not file_path.lower().endswith(".mp3"))
-        box.append(hint)
+        box.append(readable_text(hint))
 
         content = sd_content_dialog_box(_("Spectrogram of %s") % os.path.basename(file_path), box, ())
 
@@ -186,7 +188,6 @@ class SpectrogramDialog(Dialog):
 
         details.append(human_length(result.duration))
         self.details_label.set_label(" · ".join(detail for detail in details if detail))
-        self.details_label.set_visible(True)
         self.end_label.set_label(human_length(result.duration))
         self.stack.set_visible_child_name("image")
         return False

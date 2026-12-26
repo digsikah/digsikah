@@ -112,7 +112,9 @@ def check_flac(file_path):
         import logging  # pylint: disable=import-outside-toplevel
         from flac_detective import FLACAnalyzer  # pylint: disable=import-error,import-outside-toplevel
 
-    except ImportError:
+    except ImportError as error:
+        # Not installed, or a module is missing: without this line, an add-on that can't be loaded looks as if it worked
+        log.add_debug("FLAC Detective can't be loaded: %s", error)
         return None
 
     # It talks a lot; Digsikah's log only needs the result

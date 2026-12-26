@@ -71,10 +71,11 @@ FULL_NAME = f"{pynicotine.__application_name__}-{pynicotine.__version__}-{platfo
 NUMERIC_VERSION = re.match(r"\d+(\.\d+){0,2}", pynicotine.__version__).group()
 MANIFEST_NAME = os.path.join(CURRENT_PATH, f"{SCRIPT_NAME}.manifest") if sys.platform == "win32" else None
 
-# Include (almost) all standard library modules for plugins
+# Include (almost) all standard library modules for the add-ons. FLAC Detective needs pydoc (scipy imports it), and
+# addon.py stops the build if one it needs is excluded here
 EXCLUDED_MODULES = UNAVAILABLE_MODULES + [
     f"{MODULE_NAME}.tests",
-    "ctypes.test", "ensurepip", "idlelib", "pip", "pydoc", "pydoc_data",
+    "ctypes.test", "ensurepip", "idlelib", "pip", "pydoc_data",
     "tkinter", "turtle", "turtledemo", "unittest.test", "venv", "zoneinfo"
 ]
 INCLUDED_MODULES = [MODULE_NAME, "gi"] + list(
