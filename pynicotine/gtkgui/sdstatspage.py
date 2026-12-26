@@ -896,9 +896,7 @@ class StatisticsPage:
         self._fact_mark = None
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.dates_label = new_label(css_classes=("sd-t2", "sd-stats-dates"))
-        content.append(self.dates_label)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8)
         self.board = Board(self.GROUPS, self._on_board_changed, self._on_card_hidden)
         content.append(self.board)
         self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
@@ -1275,9 +1273,7 @@ class StatisticsPage:
         self._transfers = self.statistics.get_period_transfers(self.period)
         is_empty = not self._transfers
 
-        for widget in (self.dates_label, self.board):
-            widget.set_visible(not is_empty)
-
+        self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
         self.own_profile.customize_button.set_sensitive(not is_empty)
         self._update_all_hidden()
@@ -1291,7 +1287,6 @@ class StatisticsPage:
         self._is_reading = self.source.is_reading(self.own_profile.direction, self.period)
         self._fill_titles()
         self._fill_filters()
-        self._fill_dates()
         self._fill_songs()
         self._fill_users()
         self._fill_countries()
@@ -1338,15 +1333,6 @@ class StatisticsPage:
             ("tastes", _("Musical tastes")), ("activity", _("Activity"))
         ):
             self.board.groups[group_id].set_texts(title, details.get(group_id, ""))
-
-    def _fill_dates(self):
-        """What days the page is about, as "30 days" doesn't say which ones."""
-
-        first_day = max(self.period.start, self.period.first_day or self.period.start)
-        today = self.period.today
-        texts = [format_month(day.year * 12 + day.month - 1) if self.period.by_month
-                 else format_short_day(day.toordinal()) for day in (first_day, today)]
-        self.dates_label.set_label(" – ".join(dict.fromkeys(texts)))
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):

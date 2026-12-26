@@ -19393,6 +19393,10 @@ msgid "Only you"
 msgstr "Zuk bakarrik"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "Period"
+msgstr "Aldia"
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Erakutsi estatistikak"
 

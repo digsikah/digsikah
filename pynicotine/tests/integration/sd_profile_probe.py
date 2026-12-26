@@ -126,7 +126,7 @@ def main():
             except Exception:  # pylint: disable=broad-except
                 results["errors"].append(traceback.format_exc())
 
-            GLib.timeout_add(500, choose_period)
+            GLib.timeout_add(500, choose_direction_and_period)
             return False
 
         def wait(milliseconds):
@@ -135,7 +135,7 @@ def main():
             while time.monotonic() < until:
                 GLib.MainContext.default().iteration(False)
 
-        def choose_period():
+        def choose_direction_and_period():
             """The piece of the selector slides as the page changes."""
 
             own = users.own_profile
@@ -144,12 +144,20 @@ def main():
             results["selector"] = selector = []
 
             wait(1000)
-            selector_bar = own.period_box
-            button = selector_bar.get_first_child()
-            button.set_active(True)
-            selector.append([own.period, selector_bar.is_sliding()])
+            selector_bar = own.direction_box
+            selector_bar.get_last_child().set_active(True)
+            selector.append([own.direction, selector_bar.is_sliding()])
             wait(2000)
-            selector.append([own.period, selector_bar.is_sliding()])
+            selector.append([own.direction, selector_bar.is_sliding()])
+            selector_bar.get_first_child().set_active(True)
+            wait(1000)
+
+            # The period changes the page, and the page changes the period when it's empty
+            own.period_dropdown.set_selected(0)
+            results["period"] = [own.period, own.stats_page.period.period_id]
+            own.set_period("all")
+            results["period"].append(own.period_dropdown.get_selected())
+            own.set_period("30")
 
             # The line of the profile that leads to Statistics, and back
             own.show("profile")

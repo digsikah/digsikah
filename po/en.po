@@ -16908,6 +16908,10 @@ msgid "Only you"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "Period"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr ""
 

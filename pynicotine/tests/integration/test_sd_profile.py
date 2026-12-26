@@ -76,7 +76,10 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["activity"], [2, 4])
 
     def test_selector_slides_as_the_page_changes(self):
-        self.assertEqual(self.results["selector"], [["7", True], ["7", False]])
+        self.assertEqual(self.results["selector"], [["down", True], ["down", False]])
+
+    def test_period(self):
+        self.assertEqual(self.results["period"], ["7", "7", 3])
 
     def test_the_profile_leads_to_statistics(self):
         self.assertEqual(self.results["statistics_link"], ["stats", "profile"])

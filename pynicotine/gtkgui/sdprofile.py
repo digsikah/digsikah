@@ -38,6 +38,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FewLines
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
@@ -66,6 +67,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import StatisticsSource
+from pynicotine.gtkgui.sdstatsdata import format_period
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Row
@@ -872,7 +874,6 @@ class OwnProfileView:
     def _build_toolbar(self):
 
         toolbar = Gtk.Box(spacing=8, margin_top=8)
-        add_css_class(toolbar, "sd-own-profile-bar")
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile
@@ -897,7 +898,8 @@ class OwnProfileView:
         # "Export CSV", on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
-        add_css_class(self.stats_menu_button, "sd-icon-button")
+        # With its edge, so that it ends where the cards under it do
+        add_css_class(self.stats_menu_button, "sd-pane-icon-button")
         menu = Gio.Menu()
         menu.append(_("Export as CSV…"), "sdstats.export")
         self.stats_menu_button.set_menu_model(menu)
@@ -905,22 +907,32 @@ class OwnProfileView:
         self.direction_box = self._segmented(
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
 
-        # In a row of their own, under the title, when both don't fit
-        self.selectors_box = Gtk.Box(spacing=16)
-        self.selectors_box.append(self.direction_box)
-
-        # No "Period:" before the choice: "7 days · 30 days · 1 year · All time" already says it, and the label would
-        # cut the title of Statistics
-        self.period_box = self._create_period_selector()
-        self.selectors_box.append(self.period_box)
-        toolbar.append(self.selectors_box)
         toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
 
+        # What the page is about, in a row of its own as in the other sections, and the period beside it, quieter
+        self.period_dropdown = create_dropdown(
+            [label for _period, label in self._get_periods()], valign=Gtk.Align.CENTER,
+            get_details=self._get_period_days)
+        self.period_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Period")])
+        self.period_dropdown.connect("notify::selected", self.on_period_selected)
+        self.selectors_box = Gtk.Box(spacing=8)
+        add_css_class(self.selectors_box, "sd-own-profile-selectors")
+        self.selectors_box.append(self.direction_box)
+        self.selectors_box.append(self.period_dropdown)
+
         self.toolbar = toolbar
-        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.toolbar_rows.append(toolbar)
-        return self.toolbar_rows
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        rows.append(toolbar)
+        rows.append(self.selectors_box)
+        return rows
+
+    @staticmethod
+    def _get_periods():
+        return ("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))
+
+    def _get_period_days(self):
+        return [format_period(self.source.get_period(period)) for period, _label in self._get_periods()]
 
     def _create_privacy_button(self):
         """"Only you", beside the title of Statistics: a click says what others can see, and leads to choosing it."""
@@ -963,17 +975,15 @@ class OwnProfileView:
     def on_toolbar_width(self, width):
 
         self.toolbar_width = width
-        self._place_selectors()
+        self._fit_privacy_text()
         return GLib.SOURCE_REMOVE
 
-    def _place_selectors(self):
-        """Uploads or downloads, and the period, beside the title if they fit, or under it."""
+    def _fit_privacy_text(self):
 
-        if not self.toolbar_width or not self.selectors_box.get_visible():
+        if not self.toolbar_width or not self.privacy_button.get_visible():
             return
 
         self._show_privacy_text(True)
-        self._move_selectors()
 
         if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.toolbar_width:
             # Better the icon alone than the title cut
@@ -982,24 +992,6 @@ class OwnProfileView:
     def _show_privacy_text(self, is_shown):
         self.privacy_label.set_visible(is_shown)
         self.privacy_button.set_tooltip_text(None if is_shown else self.privacy_label.get_label())
-
-    def _move_selectors(self):
-
-        is_under = self.selectors_box.get_parent() is self.toolbar_rows
-        width = self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-
-        if is_under:
-            width += self.selectors_box.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + self.toolbar.get_spacing()
-
-        if (width > self.toolbar_width) == is_under:
-            return
-
-        self.selectors_box.get_parent().remove(self.selectors_box)
-
-        if is_under:
-            self.toolbar.insert_child_after(self.selectors_box, self.customize_button.get_prev_sibling())
-        else:
-            self.toolbar_rows.append(self.selectors_box)
 
     @staticmethod
     def _segmented(choices, current, callback):
@@ -1018,11 +1010,6 @@ class OwnProfileView:
 
         return box
 
-    def _create_period_selector(self):
-        return self._segmented(
-            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
-            self.period, self.on_period_toggled)
-
     def _update_toolbar(self):
 
         is_profile = self.page_id in {"profile", "edit"}
@@ -1039,7 +1026,7 @@ class OwnProfileView:
 
         self.customize_button.set_visible(self.page_id == "stats")
         self.privacy_button.set_visible(self.page_id == "stats")
-        self._place_selectors()
+        self._fit_privacy_text()
 
     # Showing #
 
@@ -1077,12 +1064,14 @@ class OwnProfileView:
 
     def _update_selectors(self):
 
-        for box, value in ((self.direction_box, self.direction), (self.period_box, self.period)):
-            for button in _children(box):
-                if button.sd_value == value and not button.get_active():
-                    self._setting_toggle = True
-                    button.set_active(True)
-                    self._setting_toggle = False
+        self._setting_toggle = True
+
+        for button in _children(self.direction_box):
+            if button.sd_value == self.direction and not button.get_active():
+                button.set_active(True)
+
+        self.period_dropdown.set_selected([period for period, _label in self._get_periods()].index(self.period))
+        self._setting_toggle = False
 
     def go_back(self):
         """Back and Esc on History and Statistics return to the dashboard first; opened from someone's "Between you
@@ -1246,21 +1235,16 @@ class OwnProfileView:
             self.stats_page.filters.clear()
             selector_bar.call_when_there(self._refresh_after_selector)
 
-    def on_period_toggled(self, button, _pspec, selector_bar, period):
+    def on_period_selected(self, dropdown, _pspec):
 
-        if button.get_active() and not self._setting_toggle:
-            self.set_period(period, selector_bar)
+        if not self._setting_toggle:
+            self.set_period(self._get_periods()[dropdown.get_selected()][0])
 
-    def set_period(self, period, selector_bar=None):
-        """selector_bar: the one it was chosen in. Its piece answers the click, and the page changes as it arrives."""
+    def set_period(self, period):
 
         self.period = period
         self._update_selectors()
-
-        if selector_bar is not None:
-            selector_bar.call_when_there(self._refresh_after_selector)
-        else:
-            self._refresh_after_selector()
+        self._refresh_after_selector()
 
     def _refresh_after_selector(self):
 

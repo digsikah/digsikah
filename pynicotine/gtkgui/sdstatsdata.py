@@ -79,6 +79,14 @@ def format_month(month):
     return format_month_year(month % 12, month // 12)
 
 
+def format_period(period):
+    """The days it goes over, "Dec 11 – Dec 26", as "30 days" doesn't say which ones."""
+
+    texts = [format_month(day.year * 12 + day.month - 1) if period.by_month else format_short_day(day.toordinal())
+             for day in (max(period.start, period.first_day or period.start), period.today)]
+    return " – ".join(dict.fromkeys(texts))
+
+
 def format_decade(decade):
     """Its first and last year, "1990–1999": the same in every language."""
     return f"{decade}–{decade + 9}"

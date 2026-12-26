@@ -9,11 +9,12 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 
-def create_dropdown(options=(), can_shrink=False, is_mixed=False, keeps_width=False, **properties):
+def create_dropdown(options=(), can_shrink=False, is_mixed=False, keeps_width=False, get_details=None, **properties):
     """can_shrink is for options of any length (names of folders): the field cuts them with … when there's no room, and
     the list shows them whole. With is_mixed the first option only says that the things it's about
     differ ("Mixed"): it can't be chosen from the list. keeps_width makes the field as wide as its longest option,
-    whichever is chosen: for the ones with something to click right after them, which would move."""
+    whichever is chosen: for the ones with something to click right after them, which would move. get_details()
+    gives a grey text for each option, that only the list shows, at its right; it's asked again each time it opens."""
 
     dropdown = Gtk.DropDown(model=Gtk.StringList.new(list(options)), **properties)
     ellipsize = Pango.EllipsizeMode.END if can_shrink else Pango.EllipsizeMode.NONE
@@ -45,15 +46,39 @@ def create_dropdown(options=(), can_shrink=False, is_mixed=False, keeps_width=Fa
     def on_field_bind(_factory, list_item):
         list_item.get_child().sd_label.set_text(list_item.get_item().get_string())
 
+    detail_labels = {}
+
     def on_list_setup(_factory, list_item):
-        list_item.set_child(Gtk.Label(xalign=0))
+
+        row = Gtk.Box(spacing=24)
+        row.append(Gtk.Label(xalign=0, hexpand=True))
+        list_item.set_child(row)
+
+        if get_details is not None:
+            detail_label = Gtk.Label(xalign=1)
+            detail_label.add_css_class("sd-t2")
+            row.append(detail_label)
 
     def on_list_bind(_factory, list_item):
-        is_choice = not is_mixed or list_item.get_position() > 0
+
+        position = list_item.get_position()
+        row = list_item.get_child()
+        is_choice = not is_mixed or position > 0
         list_item.set_activatable(is_choice)
         list_item.set_selectable(is_choice)
-        list_item.get_child().set_sensitive(is_choice)
-        list_item.get_child().set_text(list_item.get_item().get_string())
+        row.set_sensitive(is_choice)
+        row.get_first_child().set_text(list_item.get_item().get_string())
+
+        if get_details is not None:
+            detail_labels[position] = row.get_last_child()
+            update_details()
+
+    def update_details(*_args):
+
+        details = get_details()
+
+        for position, label in detail_labels.items():
+            label.set_text(details[position])
 
     field_factory = Gtk.SignalListItemFactory()
     field_factory.connect("setup", on_field_setup)
@@ -62,6 +87,9 @@ def create_dropdown(options=(), can_shrink=False, is_mixed=False, keeps_width=Fa
     list_factory = Gtk.SignalListItemFactory()
     list_factory.connect("setup", on_list_setup)
     list_factory.connect("bind", on_list_bind)
+
+    if get_details is not None:
+        dropdown.get_last_child().connect("show", update_details)
 
     update_sizer()
     dropdown.connect("notify::model", update_sizer)
