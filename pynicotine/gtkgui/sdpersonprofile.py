@@ -15,6 +15,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -126,21 +127,13 @@ def find_folder_by_title(folders, title):
     return found[0] if len(found) == 1 else None
 
 
-def _skeleton_value(width=56):
+def _skeleton_value(width=56, halign=Gtk.Align.END):
     """A short grey bar that pulses where a number will go, as the rows of the lists."""
 
-    bar = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.END, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+    bar = Gtk.Box(valign=Gtk.Align.CENTER, halign=halign, accessible_role=Gtk.AccessibleRole.PRESENTATION)
     bar.set_size_request(width, -1)
     add_css_class(bar, "sd-skeleton-bar")
     return bar
-
-
-def _split_number(text):
-    """Splits "18.240 files" into ("18.240", "files"): the number big, the rest beside it in grey."""
-
-    number, _separator, rest = text.partition(" ")
-    rest = rest.lstrip("· ")
-    return (number, rest) if number[:1].isdigit() else (text, "")
 
 
 MAX_ARTIST_CHIPS = 12
@@ -336,8 +329,8 @@ class PersonProfileView:
     # The card #
 
     def _build(self, username, description, blocks, city, person, database):
-        """Three groups with a line between them, as in your own profile: who they are and what they say, their numbers,
-        and what's between you two. What has nothing to say isn't there."""
+        """Groups with a line between them: who they are, their music (first what you have in common), what they say and
+        what's between you two. What has nothing to say isn't there."""
 
         pane = self.get_chat_pane()
         is_short = getattr(pane, "sd_short", False)
@@ -350,7 +343,7 @@ class PersonProfileView:
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
                 line=self._get_status_line(username, city), picture=self._get_picture(username),
                 buttons=self._build_buttons(username))
-            self._fill_card(self.page_box, [self._build_facts(username), self._build_artists(username)])
+            self._fill_card(self.page_box, [self._build_numbers(username, is_centered=False), *self._build_artists(username)])
             return
 
         buttons = self._build_buttons(username)
@@ -359,9 +352,9 @@ class PersonProfileView:
             self.page_box,
             [self._build_identity(username, self._get_status_line(username, city),
                                   self.users_view._get_status(username),  # pylint: disable=protected-access
-                                  self._get_picture(username)), buttons],
-            [self._build_about(username, description), *self._build_texts(blocks), self._build_artists(username)],
-            [self._build_facts(username)],
+                                  self._get_picture(username), self._build_numbers(username)), buttons],
+            self._build_artists(username),
+            [self._build_about(username, description), *self._build_texts(blocks)],
             [self._build_between(username, person, database), self.users_view.build_sent_requests(username)])
 
         music_box = getattr(pane, "music_box", None)
@@ -402,7 +395,7 @@ class PersonProfileView:
             ("rules", self._build_rules), ("collection", self._build_collection), ("wishes", self._build_wishes))]
 
     @staticmethod
-    def _build_identity(username, line, status, picture):
+    def _build_identity(username, line, status, picture, numbers=None):
         """Their picture, name, where they are and whether they're online, centred as in your own profile."""
 
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
@@ -442,6 +435,10 @@ class PersonProfileView:
         label.set_justify(Gtk.Justification.CENTER)
         label.set_tooltip_text(tooltip)
         texts.append(label)
+
+        if numbers is not None:
+            texts.append(numbers)
+
         box.append(texts)
 
         if badge is not None:
@@ -451,23 +448,74 @@ class PersonProfileView:
 
         return box
 
+    def _get_own_tastes(self):
+        """The artists you share and what you like, normalized: the same ones Discover compares with."""
+
+        from pynicotine.gtkgui.sddiscover import _get_own_library, _normalize  # pylint: disable=import-outside-toplevel
+
+        discover_page = getattr(self.users_view, "discover_page", None)
+
+        if discover_page is None:
+            own_artists, _own_albums = _get_own_library()
+        else:
+            if discover_page.own_library is None:
+                discover_page.own_library = _get_own_library()
+
+            own_artists, _own_albums = discover_page.own_library
+
+        return own_artists | {_normalize(like) for like in config.sections["interests"]["likes"]}
+
     def _build_artists(self, username):
-        """The artists they share most or, before you open their folders, the ones they say they like."""
+        """[what you have in common, what else]: the artists they share or, before you open their folders, the ones they
+        say they like. With nothing in common, only the ones they share most."""
+
+        from pynicotine.gtkgui.sddiscover import _normalize, get_like_name  # pylint: disable=import-outside-toplevel
 
         counts = get_artist_counts(username, self.users_view)
 
         if counts:
-            title = _("Artists they share most")
-            artists = [artist for artist, _count in counts.most_common(MAX_ARTIST_CHIPS)]
+            artists = [artist for artist, _count in counts.most_common()]
+            title, more_title = _("Artists they share most"), _("They also share")
         else:
-            from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
-
             # The server only knows them in lower case
-            title = _("They like")
-            artists = [get_like_name(like) for like in self.interests.get(username, [])
-                       if like.strip()][:MAX_ARTIST_CHIPS]
+            artists = [get_like_name(like) for like in self.interests.get(username, []) if like.strip()]
+            title, more_title = _("They like"), _("They also like")
 
-        return self._build_chips(title, artists) if artists else None
+        if not artists:
+            return []
+
+        own_tastes = self._get_own_tastes()
+        common = [artist for artist in artists if _normalize(artist) in own_tastes]
+
+        if not common:
+            return [self._build_chips(title, artists[:MAX_ARTIST_CHIPS])]
+
+        if counts:
+            common_title = ngettext("%s artist in common", "%s artists in common", len(common)) % humanize(len(common))
+        else:
+            common_title = _("In common")
+
+        others = [artist for artist in artists if artist not in set(common)][:MAX_ARTIST_CHIPS]
+        return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS]),
+                self._build_artist_links(more_title, others) if others else None]
+
+    def _build_artist_links(self, title, artists):
+        """The rest of their artists, in a quiet line of text where each name is a link."""
+
+        section = _section(spacing=4)
+        section.append(section_header(title))
+        tooltip = GLib.markup_escape_text(_("Search their folders for this artist"))
+        label = Gtk.Label(use_markup=True, wrap=True, xalign=0, label=", ".join(
+            f'<a href="{index}" title="{tooltip}">{GLib.markup_escape_text(artist)}</a>'
+            for index, artist in enumerate(artists)))
+        add_css_class(label, "sd-artist-links")
+        label.connect("activate-link", self.on_artist_link, artists)
+        section.append(label)
+        return section
+
+    def on_artist_link(self, _label, index, artists):
+        self.on_artist_clicked(None, artists[int(index)])
+        return True
 
     def _build_chips(self, title, artists):
 
@@ -492,43 +540,46 @@ class PersonProfileView:
         section.append(wrap)
         return section
 
-    def _build_facts(self, username):
-        """Their numbers, one per line, as in your own profile."""
+    def _build_numbers(self, username, is_centered=True):
+        """What they share, how fast they upload and whether they can upload to you now, in a grey line under their
+        name: "1,770 files · 2.3 MB/s · a free slot". Its tooltip has the rest. None if there's nothing to say."""
 
-        grid = Gtk.Grid(column_spacing=8, row_spacing=8)
-        add_css_class(grid, "sd-profile-facts")
-        is_offline = self._is_known_offline(username)
-        icon_names = ("sd-folder-symbolic", "sd-arrow-upload-symbolic", "sd-fl-server-symbolic", "sd-history-symbolic")
-        not_measured = _("Not measured yet")
-        num_rows = 0
+        users_view = self.users_view
+        num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
+        watched_user = core.users.watched.get(username)
+        speed = watched_user.stats.upload_speed if watched_user is not None else 0
+        info = self.user_info.get(username)
+        known = self._server_numbers_known(username)
+        parts = []
+        details = []
 
-        for icon_name, (title, (value, detail)) in zip(icon_names, self._get_numbers(username)):
-            if is_offline and value == "—":
-                # Offline, a number nobody sent isn't shown
-                continue
+        # The server sends 0 files and speed 0 when they share nothing or nobody has downloaded from them yet: that's an
+        # answer
+        if num_files or known:
+            parts.append(ngettext("%(num)s file", "%(num)s files", num_files or 0) % {"num": humanize(num_files or 0)})
 
-            icon = Gtk.Image(icon_name=icon_name)
-            add_css_class(icon, "sd-t2")
-            grid.attach(icon, 0, num_rows, 1, 1)
-            title_label = new_label(title, css_classes=("sd-t2",), hexpand=True)
-            full_text_when_cut(title_label)
-            grid.attach(title_label, 1, num_rows, 1, 1)
+        if speed:
+            parts.append(human_speed(speed))
+            details.append(_("Upload speed") + ": " + human_speed(speed))
+        elif known:
+            details.append(_("Upload speed") + ": " + _("Not measured yet"))
 
-            if isinstance(value, str):
-                is_measured = detail != not_measured
-                # "1,770 files", but "3 · one free now"
-                separator = " · " if icon_name == "sd-fl-server-symbolic" else " "
-                text = separator.join(part for part in (value, detail) if part) if is_measured else value
-                value = new_label(text, xalign=1, css_classes=("sd-profile-value",), ellipsize=False)
+        if info is not None and not self._is_known_offline(username):
+            num_slots, num_queued, slot_available = info
+            parts.append(_("a free slot") if slot_available else _("no free slots"))
+            details.append(_("Upload slots") + ": " + humanize(num_slots))
 
-                if not is_measured:
-                    value.set_tooltip_text(
-                        f"{not_measured}. " + _("The server measures it when someone downloads from them."))
+            if num_queued:
+                details.append(_("In Queue") + ": " + humanize(num_queued))
 
-            grid.attach(value, 2, num_rows, 1, 1)
-            num_rows += 1
+        if not parts:
+            return _skeleton_value(160, Gtk.Align.CENTER if is_centered else Gtk.Align.START) \
+                if self._is_waiting(username) else None
 
-        return grid if num_rows else None
+        label = new_label(" · ".join(parts), css_classes=("sd-t2",), wrap=True, xalign=0.5 if is_centered else 0)
+        label.set_justify(Gtk.Justification.CENTER if is_centered else Gtk.Justification.LEFT)
+        label.set_tooltip_text("\n".join(details) or None)
+        return label
 
     @staticmethod
     def _build_rules(rules):
@@ -640,46 +691,6 @@ class PersonProfileView:
         users_view.more_menu.set_menu_button(more_button)
         row.append(more_button)
         return row
-
-    def _get_numbers(self, username):
-        """Their numbers: [(title, (value, what it counts))]. The queue, only when someone is waiting."""
-
-        users_view = self.users_view
-        num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
-        watched_user = core.users.watched.get(username)
-        speed = watched_user.stats.upload_speed if watched_user is not None else 0
-        info = self.user_info.get(username)
-        waiting = self._is_waiting(username)
-
-        known = self._server_numbers_known(username)
-
-        def value_or_wait(text):
-            # A grey bar while their answer is on its way, "—" if it didn't come
-            return _split_number(text) if text else ((_skeleton_value(), "") if waiting else ("—", ""))
-
-        # The server sends 0 files and speed 0 when they share nothing or nobody has downloaded from them yet: that's an
-        # answer. Without a speed, "—" and why
-        tiles = [
-            (_("They share"), value_or_wait(ngettext("%(num)s file", "%(num)s files", num_files or 0)
-                                            % {"num": humanize(num_files or 0)} if num_files or known else None)),
-            (_("Upload speed"), ("—", _("Not measured yet")) if known and not speed
-             else value_or_wait(human_speed(speed) if speed else None))
-        ]
-
-        if info is not None:
-            num_slots, num_queued, slot_available = info
-            # "3 · one free now": the number, and the rest under it without its dot
-            number, _separator, rest = ((_("%s · one free now") if slot_available else _("%s · all busy"))
-                                        % humanize(num_slots)).partition(" ")
-            tiles.append((_("Upload slots"), (number, rest.removeprefix("· ")) if number[:1].isdigit()
-                          else (number + " " + rest, "")))
-
-            if num_queued:
-                tiles.append((_("In Queue"), (humanize(num_queued), "")))
-        else:
-            tiles.append((_("Upload slots"), value_or_wait(None)))
-
-        return tiles
 
     def _build_between(self, username, person, database):
         """What each of you has downloaded from the other, that opens its history, and your stars and note."""

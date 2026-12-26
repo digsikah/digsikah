@@ -3453,6 +3453,9 @@ button.sd-value-button.sd-value-text, button.sd-value-button.sd-value-link { fon
 button.sd-value-button.sd-value-link { color: var(--sd-accent); }
 /* The last star ends where the values do: 16 px inside its 24 */
 grid.sd-profile-facts box.sd-rating-stars { margin: -4px -4px -4px 0; }
+/* The rest of their artists step back behind the ones you have in common */
+label.sd-artist-links, label.sd-artist-links link { color: var(--sd-t2); text-decoration: none; }
+label.sd-artist-links link:hover { color: var(--sd-t00); text-decoration: underline; }
 /* The albums they recommend: the title without a line, and the name and the artist of each one */
 box.sd-person-albums { border-bottom: 1px solid var(--sd-l1); }
 box.sd-person-albums > box.sd-dash-header { box-shadow: none; }

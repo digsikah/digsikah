@@ -17229,3 +17229,19 @@ msgstr ""
 #, python-format
 msgid "Nothing matches “%s”"
 msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr ""
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr ""

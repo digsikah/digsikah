@@ -22289,3 +22289,19 @@ msgstr "Vedrai la sua musica quando si connette"
 #, python-format
 msgid "Nothing matches “%s”"
 msgstr "Niente corrisponde a «%s»"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "a free slot"
+msgstr "uno slot libero"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "no free slots"
+msgstr "nessuno slot libero"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also share"
+msgstr "Condivide anche"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They also like"
+msgstr "Gli piace anche"
