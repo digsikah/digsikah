@@ -18865,8 +18865,8 @@ msgstr "An der Pinnwand"
 msgid "Who shares most"
 msgstr "Wer am meisten teilt"
 
-msgid "Nothing yet. When someone shares a folder here, you'll see it here."
-msgstr "Noch nichts. Wenn jemand hier einen Ordner teilt, siehst du es hier."
+msgid "No folders shared here yet"
+msgstr "Hier wurden noch keine Ordner geteilt"
 
 #: souldigger
 msgid "Show more"

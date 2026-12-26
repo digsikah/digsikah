@@ -18420,8 +18420,8 @@ msgstr "Sur le mur"
 msgid "Who shares most"
 msgstr "Ceux qui partagent le plus"
 
-msgid "Nothing yet. When someone shares a folder here, you'll see it here."
-msgstr "Rien pour l'instant. Quand quelqu'un partagera un dossier ici, vous le verrez ici."
+msgid "No folders shared here yet"
+msgstr "Aucun dossier partagé ici pour l'instant"
 
 #: souldigger
 msgid "Show more"

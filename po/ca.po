@@ -17511,8 +17511,8 @@ msgstr "Al mur"
 msgid "Who shares most"
 msgstr "Els que més comparteixen"
 
-msgid "Nothing yet. When someone shares a folder here, you'll see it here."
-msgstr "Encara no hi ha res. Quan algú comparteixi una carpeta aquí, ho veuràs aquí."
+msgid "No folders shared here yet"
+msgstr "Encara no s'hi ha compartit cap carpeta"
 
 #: souldigger
 msgid "Show more"

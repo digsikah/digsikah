@@ -15908,8 +15908,8 @@ msgstr "Horman"
 msgid "Who shares most"
 msgstr "Gehien partekatzen dutenak"
 
-msgid "Nothing yet. When someone shares a folder here, you'll see it here."
-msgstr "Oraindik ez dago ezer. Norbaitek hemen karpeta bat partekatzen duenean, hemen ikusiko duzu."
+msgid "No folders shared here yet"
+msgstr "Oraindik ez da karpetarik partekatu hemen"
 
 #: souldigger
 msgid "Show more"

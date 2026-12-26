@@ -2741,8 +2741,7 @@ class RoomResources:
             content.append(_resource_group(_("Who shares most"), sharer_rows))
 
         if not (link_rows or sharer_rows):
-            hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, you'll see it here."),
-                             xalign=0, wrap=True)
+            hint = Gtk.Label(label=_("No folders shared here yet"), xalign=0, wrap=True)
             add_css_class(hint, "sd-t2")
             content.append(readable_text(hint))
 

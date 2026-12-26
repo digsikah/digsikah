@@ -18340,8 +18340,8 @@ msgstr "Sulla bacheca"
 msgid "Who shares most"
 msgstr "Chi condivide di più"
 
-msgid "Nothing yet. When someone shares a folder here, you'll see it here."
-msgstr "Ancora niente. Quando qualcuno condividerà una cartella qui, lo vedrai qui."
+msgid "No folders shared here yet"
+msgstr "Nessuna cartella ancora condivisa qui"
 
 #: souldigger
 msgid "Show more"
