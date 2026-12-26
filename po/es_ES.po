@@ -7692,15 +7692,6 @@ msgstr "Archivo"
 msgid "Result"
 msgstr "Resultado"
 
-#: pynicotine/gtkgui/sdprofile.py:1660
-msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-"Todas las tarjetas están ocultas. Elige cuáles quieres ver en «Personalizar»."
-
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Artists you download most"
-msgstr "Artistas que más descargas"
-
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr "Leyendo las etiquetas de los archivos…"
@@ -20965,11 +20956,6 @@ msgid "Remove %s"
 msgstr "Quitar %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "“%s” is hidden. You can bring it back in Customize."
-msgstr "«%s» ya no se ve. Puedes recuperarlo en Personalizar."
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Cards to show"
 msgstr "Tarjetas que se ven"
 
@@ -21269,6 +21255,19 @@ msgstr "Los otros programas de Soulseek solo muestran texto"
 
 msgid "Only you"
 msgstr "Solo tú"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
+msgstr "Todas las tarjetas están ocultas. Elige cuáles quieres ver en «···» › Personalizar."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in “…” › Customize."
+msgstr "«%s» ya no se ve. Puedes recuperarlo en «···» › Personalizar."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded any whole album: only songs on their own."
+msgstr "No has descargado ningún álbum entero: solo canciones sueltas."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest albums"

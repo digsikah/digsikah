@@ -7719,16 +7719,6 @@ msgstr "Fitxategia"
 msgid "Result"
 msgstr "Emaitza"
 
-#: pynicotine/gtkgui/sdprofile.py:1660
-msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-"Txartel guztiak ezkutatuta daude. Aukeratu zein erakutsi «Pertsonalizatu» "
-"botoiarekin."
-
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Artists you download most"
-msgstr "Gehien deskargatzen dituzun artistak"
-
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr "Fitxategien etiketak irakurtzen…"
@@ -19035,11 +19025,6 @@ msgid "Remove %s"
 msgstr "Kendu %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "“%s” is hidden. You can bring it back in Customize."
-msgstr "«%s» ezkutatuta dago. Pertsonalizatu botoian berreskura dezakezu."
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Cards to show"
 msgstr "Erakutsi beharreko txartelak"
 
@@ -19339,6 +19324,19 @@ msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
 
 msgid "Only you"
 msgstr "Zuk bakarrik"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
+msgstr "Txartel guztiak ezkutatuta daude. Aukeratu zein erakutsi hemen: «···» › Pertsonalizatu."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in “…” › Customize."
+msgstr "«%s» ezkutatuta dago. Hemen berreskura dezakezu: «···» › Pertsonalizatu."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded any whole album: only songs on their own."
+msgstr "Ez duzu album osorik deskargatu: abesti solteak bakarrik."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest albums"

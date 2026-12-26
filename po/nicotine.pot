@@ -7123,10 +7123,6 @@ msgstr ""
 msgid "All the cards are hidden. Choose which ones to show with “Customize”."
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Artists you download most"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr ""

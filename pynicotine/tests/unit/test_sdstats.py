@@ -36,10 +36,10 @@ def row(local_path, username="anna", size=10, day=TODAY, hour=12, result="done",
     }
 
 
-def count_albums(rows, tags, by_people):
+def count_albums(rows, tags):
 
     statistics = Statistics(rows, tags, lambda _username: None)
-    counts = statistics.sort_albums(count_by(statistics.transfers, "album"), by_people)
+    counts = statistics.sort_albums(count_by(statistics.transfers, "album"))
     return [(statistics.albums[count.key], count) for count in counts]
 
 
@@ -58,7 +58,7 @@ class StatsTest(TestCase):
     def test_compilation_is_one_album(self):
 
         tags = {f"/m/hits/{number}.mp3": FileTags(None, f"Artist {number}", "Hits") for number in range(4)}
-        albums = count_albums([row(path) for path in tags], tags, by_people=True)
+        albums = count_albums([row(path) for path in tags], tags)
 
         self.assertEqual([(album.title, album.artist, count.num_files) for album, count in albums], [("Hits", "", 4)])
 
@@ -79,7 +79,7 @@ class StatsTest(TestCase):
     def test_a_song_taken_many_times_is_one_song(self):
 
         tags = {"/m/1.mp3": FileTags(None, "A", "Hits"), "/m/2.mp3": FileTags(None, "B", "Hits")}
-        (album, _count), = count_albums([row("/m/1.mp3")] * 5 + [row("/m/2.mp3")], tags, by_people=True)
+        (album, _count), = count_albums([row("/m/1.mp3")] * 5 + [row("/m/2.mp3")], tags)
 
         self.assertEqual((album.artist, album.is_compilation), ("", True))
 
@@ -88,27 +88,26 @@ class StatsTest(TestCase):
         tags = {"/m/a/1.mp3": FileTags(None, "A", "Greatest Hits", "A"),
                 "/m/b/1.mp3": FileTags(None, "B", "Greatest Hits", "B")}
 
-        self.assertEqual(len(count_albums([row(path) for path in tags], tags, by_people=True)), 2)
+        self.assertEqual(len(count_albums([row(path) for path in tags], tags)), 2)
 
     def test_discs_of_an_album_are_together(self):
 
         tags = {"/m/a/cd1/1.mp3": FileTags(None, "A", "Live", "A"),
                 "/m/a/cd2/1.mp3": FileTags(None, "A", "Live", "A")}
 
-        self.assertEqual(len(count_albums([row(path) for path in tags], tags, by_people=False)), 1)
+        self.assertEqual(len(count_albums([row(path) for path in tags], tags)), 1)
 
     def test_folder_name_is_not_an_album(self):
 
         tags = {"/m/Playlists/1.mp3": FileTags(None, "A", None)}
-        self.assertEqual(count_albums([row("/m/Playlists/1.mp3")], tags, by_people=True), [])
+        self.assertEqual(count_albums([row("/m/Playlists/1.mp3")], tags), [])
 
-    def test_albums_by_people_or_by_files(self):
+    def test_albums_by_people(self):
 
         tags = {"/x/1.mp3": FileTags(None, "X", "X"), "/y/1.mp3": FileTags(None, "Y", "Y")}
         rows = [row("/x/1.mp3")] * 5 + [row("/y/1.mp3", "pol"), row("/y/1.mp3", "marta")]
 
-        self.assertEqual(count_albums(rows, tags, by_people=True)[0][0].title, "Y")
-        self.assertEqual(count_albums(rows, tags, by_people=False)[0][0].title, "X")
+        self.assertEqual(count_albums(rows, tags)[0][0].title, "Y")
 
     def test_covers_are_not_songs(self):
 
@@ -189,6 +188,18 @@ class SongsTest(TestCase):
         # Filtered down to one song, it still comes from someone who took them all
         only_anna = [transfer for transfer in transfers if transfer.username == "anna"][:1]
         self.assertEqual(statistics.select_loose_songs(only_anna, transfers), [])
+
+    def test_latest_albums(self):
+        """The last one first, and an album you only took some songs of is among the loose songs."""
+
+        old, new, loose = ([f"/m/{name}/{number}.mp3" for number in range(1, 7)] for name in ("old", "new", "loose"))
+        tags = {path: FileTags(None, "X", path.split("/")[2]) for path in old + new + loose}
+        statistics = Statistics(
+            [row(loose[0])] + [row(path) for path in new] + [row(path, day=date(2026, 12, 1)) for path in old], tags,
+            lambda _username: None)
+        counts = count_by(statistics.transfers, "album")
+        latest = statistics.sort_latest_albums(counts, statistics.transfers)
+        self.assertEqual([statistics.albums[count.key].title for count in latest], ["new", "old"])
 
     def test_song_title_comes_from_the_name_of_the_file(self):
 

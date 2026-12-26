@@ -7200,14 +7200,6 @@ msgstr "Open file"
 msgid "Result"
 msgstr "Result filters"
 
-#: pynicotine/gtkgui/sdprofile.py:1290
-msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1340
-msgid "Artists you download most"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1343
 msgid "Reading the tags of the files…"
 msgstr ""
@@ -16577,11 +16569,6 @@ msgid "Remove %s"
 msgstr "Remove %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "“%s” is hidden. You can bring it back in Customize."
-msgstr "“%s” is hidden. You can bring it back in Customize."
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Cards to show"
 msgstr "Cards to show"
 
@@ -16889,6 +16876,19 @@ msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr ""
 
 msgid "Only you"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in “…” › Customize."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded any whole album: only songs on their own."
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py

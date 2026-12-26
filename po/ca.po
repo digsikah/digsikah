@@ -7671,15 +7671,6 @@ msgstr "Fitxer"
 msgid "Result"
 msgstr "Resultat"
 
-#: pynicotine/gtkgui/sdprofile.py:1660
-msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-"Totes les targetes estan amagades. Tria quines vols veure a «Personalitza»."
-
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Artists you download most"
-msgstr "Artistes que més baixes"
-
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr "S'estan llegint les etiquetes dels fitxers…"
@@ -20670,11 +20661,6 @@ msgid "Remove %s"
 msgstr "Treu %s"
 
 #: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "“%s” is hidden. You can bring it back in Customize."
-msgstr "«%s» ja no es veu. Ho pots recuperar a Personalitza."
-
-#: pynicotine/gtkgui/sdstatspage.py
 msgid "Cards to show"
 msgstr "Targetes que es veuen"
 
@@ -20974,6 +20960,19 @@ msgstr "Els altres programes de Soulseek només ensenyen text"
 
 msgid "Only you"
 msgstr "Només tu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
+msgstr "Totes les targetes estan amagades. Tria quines vols veure a «···» › Personalitza."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in “…” › Customize."
+msgstr "«%s» ja no es veu. Ho pots recuperar a «···» › Personalitza."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded any whole album: only songs on their own."
+msgstr "No has baixat cap àlbum sencer: només cançons soltes."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest albums"

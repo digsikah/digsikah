@@ -75,6 +75,12 @@ class ProfileTest(TestCase):
         """Only the total and the denied requests, without a best day."""
         self.assertEqual(self.results["activity"], [2, 4])
 
+    def test_filters_are_chips(self):
+        self.assertEqual(self.results["chips"], [[1, True], [3, True], False, [{}, False]])
+
+    def test_each_direction_has_its_board(self):
+        self.assertEqual(self.results["boards"], [["found", []], ["music", []], ["found", ["formats"]]])
+
     def test_selector_slides_as_the_page_changes(self):
         self.assertEqual(self.results["selector"], [["down", True], ["down", False]])
 

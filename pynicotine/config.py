@@ -366,6 +366,8 @@ class Config:
                 # The cards of Statistics, in the order chosen by dragging them; empty, the original one
                 "stats_board_order": [],
                 "stats_board_hidden": [],
+                "stats_board_down_order": [],  # those of downloads, that are placed in another way
+                "stats_board_down_hidden": [],
                 # Artists already added to Likes automatically (normalized); only read when migrating
                 "likes_seeded": [],
                 "likes_auto": [],  # Likes that came automatically from your shares (they follow them)

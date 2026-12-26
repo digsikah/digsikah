@@ -884,7 +884,7 @@ class OwnProfileView:
 
     def _build_toolbar(self):
 
-        toolbar = Gtk.Box(spacing=8)
+        toolbar = Gtk.Box(spacing=8, margin_top=4)
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile

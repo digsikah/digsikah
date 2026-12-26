@@ -919,7 +919,7 @@ class StatisticsPage:
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=4)
         self.board = Board(self.GROUPS, self._on_board_changed, self._on_card_hidden)
         content.append(self.board)
-        self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
+        self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show in “…” › Customize."),
                                           css_classes=("sd-t2",), wrap=True)
         content.append(readable_text(self.all_hidden_label))
         self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
@@ -929,16 +929,8 @@ class StatisticsPage:
         self.content = content
 
         self._create_cards()
-        options = config.sections["souldigger"]
-        order = options["stats_board_order"]
-
-        if any(card_id not in self.CARDS for card_id in order):
-            # Of a board with other cards, that were placed in another way
-            order = []
-
-        self.board.set_state(order, options["stats_board_hidden"])
-        self._layouts = {"up": (order, options["stats_board_hidden"]), "down": ([], [])}
-        self._board_direction = "up"
+        self._board_direction = None
+        self._set_board_direction("up")
 
         self.scrolled = Gtk.ScrolledWindow(child=own_profile.clamp(
             AdaptiveWidth(content, 480, lambda _width: GLib.SOURCE_REMOVE)),
@@ -986,7 +978,8 @@ class StatisticsPage:
                 cards[card_id].on_size_changed = content.set_card_size
 
     def _create_map(self):
-        """The map and, beside it, its countries."""
+        """The map and, beside it, its countries. For downloads, only the countries: where you take it from matters less
+        than who from."""
 
         box = Gtk.Box()
         self.map = None
@@ -1019,17 +1012,28 @@ class StatisticsPage:
         self.lists["country"].set_size_request(list_width if has_map else -1, -1)
         self.lists["country"].set_card_size(list_width, height)
 
+    def _get_board_options(self):
+        """The names of what is kept of the board: its order and its hidden cards."""
+
+        return ("stats_board_order", "stats_board_hidden") if self._board_direction == "up" else (
+            "stats_board_down_order", "stats_board_down_hidden")
+
     def _set_board_direction(self, direction):
 
         if direction == self._board_direction:
             return
 
-        self._layouts[self._board_direction] = (list(self.board.order), sorted(self.board.hidden))
         self._board_direction = direction
-        is_up = direction == "up"
-        self.lists["username"].column_width = 400 if is_up else 320
-        self.board.set_layout(self.GROUPS if is_up else self.DOWN_GROUPS, self.CARDS if is_up else self.DOWN_CARDS,
-                              *self._layouts[direction])
+        groups, cards = (self.GROUPS, self.CARDS) if direction == "up" else (self.DOWN_GROUPS, self.DOWN_CARDS)
+        order, hidden = (config.sections["souldigger"][option] for option in self._get_board_options())
+
+        if any(card_id not in cards for card_id in order):
+            # Of a board with other cards, that were placed in another way
+            order = []
+
+        # Over three columns, three users side by side
+        self.lists["username"].column_width = RowList.COLUMN_WIDTH if direction == "up" else 320
+        self.board.set_layout(groups, cards, order, hidden)
 
     # Filters #
 
@@ -1198,13 +1202,14 @@ class StatisticsPage:
     def _on_board_changed(self):
 
         options = config.sections["souldigger"]
-        options["stats_board_order"] = [] if self.board.is_default else list(self.board.order)
-        options["stats_board_hidden"] = sorted(self.board.hidden)
+        order_option, hidden_option = self._get_board_options()
+        options[order_option] = [] if self.board.is_default else list(self.board.order)
+        options[hidden_option] = sorted(self.board.hidden)
         config.write_configuration()
         self._update_all_hidden()
 
     def _on_card_hidden(self, card):
-        show_note(_("“%s” is hidden. You can bring it back in Customize.") % card.title, "sd-eye-off-symbolic")
+        show_note(_("“%s” is hidden. You can bring it back in “…” › Customize.") % card.title, "sd-eye-off-symbolic")
         self.own_profile.stats_menu_button.grab_focus()
 
     def _update_all_hidden(self):
@@ -1509,19 +1514,13 @@ class StatisticsPage:
 
             self.shelf.set_items(items, self.filters.get("album"))
         else:
-            self.shelf.show_text(self._get_nothing_text(_("No file says in its tags what album it's from.")))
+            self.shelf.show_text(self._get_nothing_text(
+                _("No file says in its tags what album it's from.") if not self.counts["album"].keys() - {None}
+                else _("You haven't downloaded any whole album: only songs on their own.")))
 
     def _sort_albums(self, counts):
-        """What others take: by how many people. What you take: the last one first, without the ones of which you only
-        wanted some songs, that have their own list."""
-
-        if self._is_up:
-            return self.statistics.sort_albums(counts, by_people=True)
-
-        loose = set(self.statistics.select_loose_songs(self._transfers, self._transfers))
-        last = {transfer.album: index for index, transfer in enumerate(self._transfers) if transfer not in loose}
-        return sorted((count for count in counts if count.key is not None and count.key in last),
-                      key=lambda count: (-max(count.days), -last[count.key]))
+        return (self.statistics.sort_albums(counts) if self._is_up
+                else self.statistics.sort_latest_albums(counts, self._transfers))
 
     def _get_nothing_text(self, text=None):
         return text if text and not self.filters else _("Nothing with this filter.")
