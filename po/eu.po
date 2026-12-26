@@ -19790,6 +19790,20 @@ msgstr[0] "Abesti %(num)s hautatuta"
 msgstr[1] "%(num)s abesti hautatuta"
 
 #: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s folder selected"
+msgid_plural "%(num)s folders selected"
+msgstr[0] "Karpeta %(num)s hautatuta"
+msgstr[1] "%(num)s karpeta hautatuta"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file selected"
+msgid_plural "%(num)s files selected"
+msgstr[0] "Fitxategi %(num)s hautatuta"
+msgstr[1] "%(num)s fitxategi hautatuta"
+
+#: pynicotine/gtkgui/myshares.py
 msgid "All your folders"
 msgstr "Zure karpeta guztiak"
 

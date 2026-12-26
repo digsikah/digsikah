@@ -22740,6 +22740,20 @@ msgstr[0] "%(num)s Titel ausgewählt"
 msgstr[1] "%(num)s Titel ausgewählt"
 
 #: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s folder selected"
+msgid_plural "%(num)s folders selected"
+msgstr[0] "%(num)s Ordner ausgewählt"
+msgstr[1] "%(num)s Ordner ausgewählt"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file selected"
+msgid_plural "%(num)s files selected"
+msgstr[0] "%(num)s Datei ausgewählt"
+msgstr[1] "%(num)s Dateien ausgewählt"
+
+#: pynicotine/gtkgui/myshares.py
 msgid "All your folders"
 msgstr "Alle deine Ordner"
 

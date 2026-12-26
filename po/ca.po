@@ -21424,6 +21424,20 @@ msgstr[0] "%(num)s cançó seleccionada"
 msgstr[1] "%(num)s cançons seleccionades"
 
 #: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s folder selected"
+msgid_plural "%(num)s folders selected"
+msgstr[0] "%(num)s carpeta seleccionada"
+msgstr[1] "%(num)s carpetes seleccionades"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file selected"
+msgid_plural "%(num)s files selected"
+msgstr[0] "%(num)s fitxer seleccionat"
+msgstr[1] "%(num)s fitxers seleccionats"
+
+#: pynicotine/gtkgui/myshares.py
 msgid "All your folders"
 msgstr "Totes les teves carpetes"
 
