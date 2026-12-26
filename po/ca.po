@@ -4628,25 +4628,9 @@ msgstr "Mode fosc"
 msgid "You haven't downloaded anything yet"
 msgstr "Encara no has baixat res"
 
-#: pynicotine/gtkgui/sdchrome.py:1210
-msgid ""
-"Search for an artist or a record. What you download will show up here, "
-"grouped by album, and will move to your downloads folder when it's complete."
-msgstr ""
-"Cerca un artista o un àlbum. El que baixis apareixerà aquí, agrupat per "
-"àlbum, i es mourà a la carpeta de baixades quan estigui sencer."
-
 #: pynicotine/gtkgui/sdchrome.py:1213 pynicotine/gtkgui/sdchrome.py:1361
 msgid "Nobody has downloaded anything from you yet"
 msgstr "Encara no t'ha baixat res ningú"
-
-#: pynicotine/gtkgui/sdchrome.py:1214
-msgid ""
-"Your files are already visible on the network. When someone downloads "
-"something from you, you'll see who, what and when here."
-msgstr ""
-"Els teus fitxers ja són visibles a la xarxa. Quan algú et baixi alguna cosa, "
-"aquí veuràs qui, què i quan."
 
 #: pynicotine/gtkgui/sdchrome.py:1217
 msgid "No profile is open"
@@ -4664,12 +4648,9 @@ msgstr ""
 msgid "No private conversations"
 msgstr "No tens cap conversa privada"
 
-#: pynicotine/gtkgui/sdchrome.py:1221
-msgid ""
-"Start one from a search result, someone's profile or the people you follow."
-msgstr ""
-"Comença'n una des d'un resultat de cerca, del perfil d'algú o dels usuaris "
-"que segueixes."
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Start one from a user's profile."
+msgstr "Comença'n una des del perfil d'un usuari."
 
 #: pynicotine/gtkgui/sdchrome.py:1223 pynicotine/gtkgui/sdusers.py:742
 msgid "You don't follow anyone yet"
@@ -4696,35 +4677,23 @@ msgstr "Obre la carpeta"
 msgid "Make your first search"
 msgstr "Fes la primera cerca"
 
-#: pynicotine/gtkgui/sdchrome.py:1334
+#: pynicotine/gtkgui/sdchrome.py
 #, python-format
-msgid ""
-"Search for an artist or a record. What you download will show up here, "
-"grouped by album, and will move to your “%s” folder when it's complete."
-msgstr ""
-"Cerca un artista o un àlbum. El que baixis apareixerà aquí, agrupat per "
-"àlbum, i es mourà a la teva carpeta «%s» quan estigui sencer."
+msgid "What you download will go to your “%s” folder."
+msgstr "El que baixis anirà a la teva carpeta «%s»."
 
 #: pynicotine/gtkgui/sdchrome.py:1353
 msgid "You don't share anything yet"
 msgstr "Encara no comparteixes res"
 
-#: pynicotine/gtkgui/sdchrome.py:1356
-msgid ""
-"Share a folder so others can find your music. When someone downloads "
-"something from you, you'll see who, what and when here."
-msgstr ""
-"Comparteix una carpeta perquè els altres trobin la teva música. Quan algú et "
-"baixi alguna cosa, aquí veuràs qui, què i quan."
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Share a folder so others can find your music."
+msgstr "Comparteix una carpeta perquè els altres trobin la teva música."
 
-#: pynicotine/gtkgui/sdchrome.py:1364
+#: pynicotine/gtkgui/sdchrome.py
 #, python-format
-msgid ""
-"Your %s files are already visible on the network. When someone downloads "
-"something from you, you'll see who, what and when here."
-msgstr ""
-"Els teus %s fitxers ja són visibles a la xarxa. Quan algú et baixi alguna "
-"cosa, aquí veuràs qui, què i quan."
+msgid "Your %s files are already visible on the network."
+msgstr "Els teus %s fitxers ja es veuen a la xarxa."
 
 #: pynicotine/gtkgui/sdchrome.py:1405
 #, python-format
@@ -4903,24 +4872,17 @@ msgstr "Quan et connectis, aquí veuràs usuaris amb gustos com els teus."
 msgid "Tell us what you like"
 msgstr "Digues què t'agrada"
 
-#: pynicotine/gtkgui/sddiscover.py:646
-msgid ""
-"Add a few artists or genres above. Soulseek finds people who like the same."
-msgstr ""
-"Afegeix uns quants artistes o gèneres a dalt. Soulseek troba usuaris a qui "
-"agrada el mateix."
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Add a few artists or genres above."
+msgstr "Afegeix uns quants artistes o gèneres a dalt."
 
 #: pynicotine/gtkgui/sddiscover.py:648
 msgid "Nobody found yet"
 msgstr "Encara no hem trobat ningú"
 
-#: pynicotine/gtkgui/sddiscover.py:649
-msgid ""
-"Nobody shares your artists right now, and nobody has downloaded from you yet."
-" Add more artists, or try again later."
-msgstr ""
-"Ara mateix ningú no comparteix els teus artistes, i encara ningú no t'ha "
-"baixat res. Afegeix més artistes o torna-ho a provar més tard."
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Add more artists, or try again later."
+msgstr "Afegeix més artistes o torna-ho a provar més tard."
 
 #: pynicotine/gtkgui/sddiscover.py:652
 msgid "Looking for people…"
@@ -5043,13 +5005,9 @@ msgstr "En comú"
 msgid "You already have all their records."
 msgstr "Ja tens tots els seus àlbums."
 
-#: pynicotine/gtkgui/sddiscover.py:907
-msgid "Nothing in common"
-msgstr "Res en comú"
-
-#: pynicotine/gtkgui/sddiscover.py:908
-msgid "You don't have any of the same records."
-msgstr "No teniu cap àlbum en comú."
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No albums in common"
+msgstr "Cap àlbum en comú"
 
 #: pynicotine/gtkgui/sddiscover.py:929
 #, python-format
@@ -5096,13 +5054,9 @@ msgstr "%s carpetes"
 msgid "You don't have any groups yet"
 msgstr "Encara no tens cap grup"
 
-#: pynicotine/gtkgui/sdgroups.py:57
-msgid ""
-"A group opens your locked items to several people at once. Create one here, "
-"or when you lock something for a group."
-msgstr ""
-"Un grup obre el que tens amb candau a diversos usuaris alhora. Fes-ne un "
-"aquí, o quan posis un candau per a un grup."
+#: pynicotine/gtkgui/sdgroups.py
+msgid "A group opens your locked items to several users at once."
+msgstr "Un grup obre el que tens amb candau a diversos usuaris alhora."
 
 #: pynicotine/gtkgui/sdgroups.py:99
 #: pynicotine/gtkgui/ui/dialogs/download.ui:139
@@ -9760,13 +9714,9 @@ msgstr ""
 msgid "You haven't banned anyone"
 msgstr "No has vetat ningú"
 
-#: pynicotine/gtkgui/sdusers.py:749
-msgid ""
-"Someone you ban can't download from you or browse your folders. You can ban "
-"someone from their profile or from the right-click menu."
-msgstr ""
-"Qui vetes no et pot baixar res ni navegar per les teves carpetes. Pots vetar "
-"algú des del seu perfil o des del menú del clic dret."
+#: pynicotine/gtkgui/sdusers.py
+msgid "You can ban someone from their profile: they won't be able to download from you."
+msgstr "Pots vetar algú des del seu perfil: no et podrà baixar res."
 
 #: pynicotine/gtkgui/sdusers.py:781
 msgid "Downloads and messages"
@@ -10286,10 +10236,6 @@ msgstr "No pots cercar fitxers d'altres usuaris perquè no estàs connectat"
 #: pynicotine/gtkgui/search.py:2099
 msgid "Nothing matches the filters"
 msgstr "Cap resultat no passa els filtres"
-
-#: pynicotine/gtkgui/search.py:2100
-msgid "There are results, but the filters hide them all."
-msgstr "Hi ha resultats, però els filtres els amaguen tots."
 
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
@@ -17940,15 +17886,8 @@ msgid "Press Enter to open their profile."
 msgstr "Prem Retorn per obrir el seu perfil."
 
 #: souldigger
-msgid "It has no files or folders inside."
-msgstr "No té fitxers ni carpetes a dins."
-
-#: souldigger
-msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
-msgstr "Les cerques van als altres usuaris, i per això cal connexió. Aquesta sortirà quan et connectis."
-#, python-format
-msgid "%s isn't connected"
-msgstr "%s no està connectat"
+msgid "This search will go out when you connect."
+msgstr "Aquesta cerca sortirà quan et connectis."
 
 msgid "Try again when they're back: their dot turns green when they connect."
 msgstr "Torna-ho a provar quan torni: el seu punt es posa verd quan es connecta."
@@ -18882,10 +18821,9 @@ msgstr "Àlbums i cançons que vols"
 msgid "New"
 msgstr "Nou"
 
-msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
-msgstr ""
-"Prova altres paraules. O desa-ho com a desig: ho continuarem cercant i "
-"t'avisarem quan algú ho tingui."
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Try other words, or save the search and we'll tell you if it turns up."
+msgstr "Prova altres paraules, o desa la cerca i t'avisarem si surt."
 
 msgid "Only locked (%s user) · we keep searching"
 msgid_plural "Only locked (%s users) · we keep searching"
@@ -19555,8 +19493,8 @@ msgid "You haven't seen their folders yet"
 msgstr "Encara no has vist les seves carpetes"
 
 #: pynicotine/gtkgui/sdchatperson.py
-msgid "They're offline. You'll see them when they connect, and then we keep a copy for 30 days."
-msgstr "Està desconnectat. Les veuràs quan es connecti, i llavors en guardem una còpia 30 dies."
+msgid "They're offline. You'll see them when they connect."
+msgstr "Està desconnectat. Les veuràs quan es connecti."
 
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "They don't share any folder"
@@ -19565,10 +19503,6 @@ msgstr "No comparteix cap carpeta"
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
 msgstr "Potser no ho té configurat. Li pots dir pel xat: a Soulseek, compartir és el que fa que tot funcioni."
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "You haven't opened their list yet. Asking for it is a request to their connection."
-msgstr "Encara no has obert la seva llista. Demanar-la és una petició a la seva connexió."
 
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
@@ -19599,8 +19533,8 @@ msgid "No uploads in the list"
 msgstr "No hi ha cap pujada a la llista"
 
 #: pynicotine/gtkgui/sdchrome.py
-msgid "What people downloaded from you is still in History. When someone downloads something else, you'll see it here."
-msgstr "El que t'han baixat continua a l'Historial. Quan algú et baixi alguna cosa més, ho veuràs aquí."
+msgid "The ones already made are in History."
+msgstr "Les que ja s'han fet són a l'Historial."
 
 #: pynicotine/gtkgui/transfers.py
 msgid "Write to them"
@@ -19683,16 +19617,12 @@ msgid "Press Enter to create “%s”."
 msgstr "Prem Retorn per crear «%s»."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "You haven't been in any room yet."
-msgstr "Encara no has estat a cap sala."
+msgid "You haven't been in any room yet"
+msgstr "Encara no has estat a cap sala"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "The rooms you join show up here, with the day you were there."
-msgstr "Les sales on entris sortiran aquí, amb el dia que hi vas ser."
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "No room looks like what you share."
-msgstr "Cap sala s'assembla al que comparteixes."
+msgid "No room looks like what you share"
+msgstr "Cap sala s'assembla al que comparteixes"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "We look for rooms whose name is in the folders you share."
@@ -19727,16 +19657,16 @@ msgid "Downloaded from them"
 msgstr "Li has baixat"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day, while they're online, we check the list of each person you follow and show the folders they add here."
-msgstr "Un cop al dia, mentre estan connectats, mirem la llista de cada usuari que segueixes i aquí mostrem les carpetes que afegeixen."
+msgid "Once a day we check if the users you follow have added folders."
+msgstr "Un cop al dia mirem si els usuaris que segueixes han afegit carpetes."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Nothing new from %s"
 msgstr "Res de nou de %s"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day, while they're on Soulseek, we check their list and show the folders they add here."
-msgstr "Un cop al dia, mentre és a Soulseek, mirem la seva llista i aquí surten les carpetes que hi afegeix."
+msgid "Once a day we check if they've added folders."
+msgstr "Un cop al dia mirem si ha afegit carpetes."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "This week"
@@ -19749,10 +19679,6 @@ msgstr "Aquest mes"
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You haven't downloaded anything from them yet"
 msgstr "Encara no li has baixat res"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "When you download from them, you'll see it here."
-msgstr "Quan li baixis alguna cosa, la veuràs aquí."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You banned %s"
@@ -20551,8 +20477,8 @@ msgid "Other rooms"
 msgstr "Altres sales"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
-msgstr "Aquí surten els usuaris que segueixes i els que escrius. A Descobreix hi ha usuaris amb gustos com els teus i els que et baixen molt."
+msgid "In Discover you'll find users with tastes like yours."
+msgstr "A Descobreix trobaràs usuaris amb gustos com els teus."
 
 #: pynicotine/gtkgui/chatrooms.py
 #, python-format
@@ -20566,10 +20492,6 @@ msgstr "Que coneixes"
 #: pynicotine/gtkgui/privatechat.py
 msgid "You haven't written to each other yet"
 msgstr "Encara no us heu escrit"
-
-#: pynicotine/gtkgui/privatechat.py
-msgid "What you write to each other shows up here."
-msgstr "El que us escriviu sortirà aquí."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your users and your chats"
@@ -21428,8 +21350,10 @@ msgstr "Només alguns: el port %s és tancat. L'has d'obrir a mà al router"
 msgid "No downloads in the list"
 msgstr "No hi ha cap baixada a la llista"
 
-msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
-msgstr "El que has baixat continua a l'Historial. El que baixis ara apareixerà aquí, agrupat per àlbum, i es mourà a la teva carpeta «%s» quan estigui sencer."
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "What you've downloaded is in History and in your “%s” folder."
+msgstr "El que has baixat és a l'Historial i a la carpeta «%s»."
 
 #, python-format
 msgid "%(month)s %(day)s"
@@ -21603,10 +21527,6 @@ msgstr[1] "%(num)s elements"
 #: pynicotine/gtkgui/myshares.py
 msgid "Search your files"
 msgstr "Cerca als teus fitxers"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "None of your files or folders has that in its name."
-msgstr "Cap fitxer ni carpeta teva no té això al nom."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

@@ -315,8 +315,7 @@ class ChatPersonPane:
                              icon_name="sd-globe-symbolic")
         elif status in {None, UserStatus.OFFLINE}:
             state.show_empty(_("You haven't seen their folders yet"),
-                             _("They're offline. You'll see them when they connect, and then we keep a copy for "
-                               "30 days."), icon_name="sd-folder-symbolic")
+                             _("They're offline. You'll see them when they connect."), icon_name="sd-folder-symbolic")
 
         elif num_files_known and not num_files:
             state.show_empty(_("They don't share any folder"),
@@ -325,8 +324,7 @@ class ChatPersonPane:
         else:
             title = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                      if num_files else _("Their folders"))
-            state.show_empty(title, _("You haven't opened their list yet. Asking for it is a request to their "
-                                      "connection."), icon_name="sd-folder-symbolic",
+            state.show_empty(title, icon_name="sd-folder-symbolic",
                              button_label=_("Show their folders"), callback=self.on_show_folders, primary=True)
 
         self.folders_stack.set_visible_child_name("state")

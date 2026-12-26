@@ -51,8 +51,7 @@ class GroupsList:
         empty = StateView("sd-fl-people-team-symbolic")
         empty.show_empty(
             _("You don't have any groups yet"),
-            _("A group opens your locked items to several people at once. Create one here, or when you lock "
-              "something for a group."))
+            _("A group opens your locked items to several users at once."))
         empty = empty.widget
         self.list_box.set_placeholder(empty)
 

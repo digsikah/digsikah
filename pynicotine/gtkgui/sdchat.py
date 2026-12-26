@@ -1244,11 +1244,9 @@ class ChatSidebar:
                              _("Press Enter to create “%s”.") % self.search_entry.get_text().strip(),
                              icon_name="sd-search-symbolic")
         elif not num_visible and chip == "visited":
-            state.show_empty(_("You haven't been in any room yet."),
-                             _("The rooms you join show up here, with the day you were there."),
-                             icon_name="sd-history-symbolic")
+            state.show_empty(_("You haven't been in any room yet"), icon_name="sd-history-symbolic")
         elif not num_visible and chip == "similar":
-            state.show_empty(_("No room looks like what you share."),
+            state.show_empty(_("No room looks like what you share"),
                              _("We look for rooms whose name is in the folders you share."),
                              icon_name="sd-fl-chat-multiple-symbolic")
         else:
@@ -1502,7 +1500,7 @@ class ChatSidebar:
             text = _("Your conversation with them and their profile open here.")
         else:
             title = _("No private conversations")
-            text = _("Start one from a search result, someone's profile or the people you follow.")
+            text = _("Start one from a user's profile.")
 
         if title_label.get_text() != title:
             title_label.set_text(title)
@@ -1606,13 +1604,12 @@ class ChatSidebar:
 
         elif chip == "news":
             state.show_empty(_("Nothing new"),
-                             _("Once a day, while they're online, we check the list of each person you follow and "
-                               "show the folders they add here."), icon_name="sd-sparkle-symbolic")
+                             _("Once a day we check if the users you follow have added folders."),
+                             icon_name="sd-sparkle-symbolic")
         else:
             users_view = getattr(self.window, "sd_users", None)
             state.show_empty(_("You don't follow anyone yet") if chip == "following" else _("Nobody here yet"),
-                             _("The users you follow and the ones you write to show up here. Discover shows users with "
-                               "tastes like yours, and who downloads a lot from you."),
+                             _("In Discover you'll find users with tastes like yours."),
                              icon_name="sd-users-symbolic", button_label=_("Discover"),
                              callback=users_view.show_discover if users_view is not None else None, primary=True)
 

@@ -246,7 +246,7 @@ class PersonFolders(RecordRows):
         if not news:
             self.folders_state.show_empty(
                 elide_before_name(_("Nothing new from %s") % username, username),
-                _("Once a day, while they're on Soulseek, we check their list and show the folders they add here."),
+                _("Once a day we check if they've added folders."),
                 icon_name="sd-sparkle-symbolic")
             return
 
@@ -274,7 +274,6 @@ class PersonFolders(RecordRows):
 
         if not downloaded:
             self.folders_state.show_empty(_("You haven't downloaded anything from them yet"),
-                                          _("When you download from them, you'll see it here."),
                                           icon_name="sd-arrow-download-symbolic")
             return
 

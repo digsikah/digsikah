@@ -3681,13 +3681,11 @@ class Search:  # pylint: disable=too-many-public-methods
         if not has_rows:
             if self.num_results_found:
                 state.show_empty(_("Nothing matches the filters"),
-                                 _("There are results, but the filters hide them all."),
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
             elif self._goes_out_on_connect():
                 # The bar above says why; no ring turning for nothing. What it is, why and what to do
-                state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
-                                                              "connection. This one goes out when you connect."),
+                state.show_empty(_("You're not connected"), _("This search will go out when you connect."),
                                  icon_name="sd-globe-symbolic", button_label=_("Connect"),
                                  callback=lambda: self.window.application.lookup_action("connect").activate())
             elif self.mode == SearchMode.BUDDIES and not core.search.get_followed_users():
@@ -3712,8 +3710,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 # Nothing found is when a wish helps. We ask, never add it on our own: a typo would become a wish, and
                 # each wish makes the others be searched less often
                 state.show_empty(_("No results"),
-                                 _("Try other words. Or save it as a wish: we'll keep searching for it and let you "
-                                   "know when someone has it."),
+                                 _("Try other words, or save the search and we'll tell you if it turns up."),
                                  icon_name="sd-star-symbolic", button_label=_("Save as wish"),
                                  callback=self.on_add_wish, primary=True)
             else:

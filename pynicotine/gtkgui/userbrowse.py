@@ -1218,7 +1218,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # A folder without files or folders of its own: say so instead of an empty list
         empty_state = StateView("sd-folder-symbolic")
-        empty_state.show_empty(_("This folder is empty"), _("It has no files or folders inside."))
+        empty_state.show_empty(_("This folder is empty"))
         # It scrolls, like the state of the whole list below: hidden, it still sets the height of the box
         empty = Gtk.ScrolledWindow(child=empty_state.widget, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
