@@ -1175,6 +1175,10 @@ class MyShares:
         add_context_click(box, lambda pos_x, pos_y: self._popup_folder_row_menu(box, list_item, pos_x, pos_y))
         list_item.set_child(box)
 
+    @staticmethod
+    def _folder_name(folder_path):
+        return os.path.basename(folder_path.rstrip(os.sep)) or folder_path
+
     def _bind_folder_row(self, _factory, list_item):
 
         depth, folder_path, mode = self.folder_paths[list_item.get_position()]
@@ -1191,9 +1195,13 @@ class MyShares:
 
         box.set_margin_start(depth * 16)
 
-        # The short name ("BASS"), with the whole path under the pointer
-        name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
-        box.set_tooltip_text(folder_path)
+        # The short name ("BASS"). A tooltip would cover the next folder, so the path only shows where the name isn't
+        # enough: two shared folders called the same. A name that is cut shows whole on its own
+        name = self._folder_name(folder_path)
+        is_repeated = depth == 0 and sum(
+            other_depth == 0 and self._folder_name(other_path).lower() == name.lower()
+            for other_depth, other_path, _other_mode in self.folder_paths) > 1
+        box.set_tooltip_text(folder_path if is_repeated else None)
 
         label.set_text(name)
         num_files = self._get_num_root_files().get(folder_path, 0) if depth == 0 else 0
