@@ -9573,11 +9573,11 @@ msgstr "Lettura del brano…"
 
 #: pynicotine/gtkgui/sdspectrogramview.py:104
 msgid ""
-"A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 "
-"kHz, it's probably an MP3 saved as FLAC."
+"A real FLAC usually reaches 20–22 kHz.\n"
+"If the colors cut off near 16 kHz, it was probably an MP3."
 msgstr ""
-"Un FLAC vero di solito arriva a 20–22 kHz. Se i colori si interrompono di "
-"netto intorno ai 16 kHz, probabilmente è un MP3 salvato come FLAC."
+"Un FLAC vero di solito arriva a 20–22 kHz.\n"
+"Se i colori si fermano a 16 kHz, probabilmente era un MP3."
 
 #: pynicotine/gtkgui/sdspectrogramview.py:114
 #, python-format
@@ -19073,8 +19073,8 @@ msgstr "Componente aggiuntivo installato: %s"
 
 #: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "There's no published version of Digsikah %s with this add-on yet. You can install it from a file"
-msgstr "Non c'è ancora nessuna versione pubblicata di Digsikah %s con questo componente aggiuntivo. Puoi installarlo da un file"
+msgid "It isn't published yet. You can install it when Digsikah %s comes out"
+msgstr "Non è ancora pubblicato. Potrai installarlo quando uscirà Digsikah %s"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't download it. Check your connection and try again later."
@@ -19106,8 +19106,8 @@ msgid "Choose file…"
 msgstr "Scegli file…"
 
 #: Digsikah add-ons (D-367, D-399)
-msgid "Checks whether your FLACs come from an MP3. It takes up about 50 MB, from GitHub"
-msgstr "Controlla se i tuoi FLAC vengono da un MP3. Occupa circa 50 MB e si scarica da GitHub"
+msgid "Checks whether your FLACs come from an MP3. Downloads 50 MB and takes up 160 MB"
+msgstr "Controlla se i tuoi FLAC vengono da un MP3. Scarica 50 MB e occupa 160 MB"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"

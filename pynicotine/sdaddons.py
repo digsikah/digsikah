@@ -477,8 +477,8 @@ class Addons:
 
         except HTTPError as http_error:
             if http_error.code == 404:
-                error = _("There's no published version of Digsikah %s with this add-on yet. You can install it "
-                          "from a file") % pynicotine.__version__
+                error = _("It isn't published yet. You can install it when Digsikah %s comes out"
+                          ) % pynicotine.__version__
             else:
                 error = _("We couldn't download it. Check your connection and try again later.")
 

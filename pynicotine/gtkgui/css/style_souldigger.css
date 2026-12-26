@@ -603,6 +603,7 @@ popover.menu modelbutton.sd-mi-history { background-image: -gtk-icontheme("sd-hi
 popover.menu modelbutton.sd-mi-fl-history-dismiss { background-image: -gtk-icontheme("sd-fl-history-dismiss-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-sound-wave-circle { background-image: -gtk-icontheme("sd-fl-sound-wave-circle-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-archive { background-image: -gtk-icontheme("sd-fl-archive-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-book-question-mark { background-image: -gtk-icontheme("sd-fl-book-question-mark-symbolic"); }

@@ -30,6 +30,7 @@ SETTINGS_DROPDOWN_WIDTH = 80   # ComboBoxPopupThemeMinWidth
 CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
+DIALOG_PICTURE_WIDTH = 832     # Only the one with a picture to look at, the spectrogram: 800, and its margins
 DIALOG_TITLE_SIZE = 14         # As the title of a box; the rest of a dialog, as the text of the program behind it
 DIALOG_TEXT_SIZE = 12
 SENTENCE_END = (".", "!", "?", "…", ":")
@@ -245,9 +246,21 @@ def get_place_problems(widget, classes):
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
         problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))
 
-    if ("sd-content-dialog" in classes
-            and not DIALOG_WIDTHS[0] <= widget.get_width() / get_ui_scale() <= DIALOG_WIDTHS[1]):
-        problems.append(("dialog-width", f"{widget.get_width()} px: {widget.get_title()}"))
+    if "sd-content-dialog" in classes:
+        has_picture = any(child.has_css_class("sd-spectrogram") for child in walk(widget))
+        maximum = DIALOG_PICTURE_WIDTH if has_picture else DIALOG_WIDTHS[1]
+
+        if not DIALOG_WIDTHS[0] <= widget.get_width() / get_ui_scale() <= maximum:
+            problems.append(("dialog-width", f"{widget.get_width()} px: {widget.get_title()}"))
+
+    if isinstance(widget, Gtk.ScrolledWindow) and _is_inside(widget, "sd-content-dialog"):
+        # Dialog._sd_fit_body sets how tall it can be in this window: shorter than that, everything has to be in sight
+        room = widget.get_max_content_height() - widget.get_height()
+        adjustment = widget.get_vadjustment()
+        hidden = adjustment.get_upper() - adjustment.get_page_size()
+
+        if room > 0 and hidden > 0:
+            problems.append(("dialog-scroll", f"{hidden:g} px hidden, with room for {room} more"))
 
     if "dialog-action-area" in classes:
         buttons = [button for button in walk(widget) if isinstance(button, Gtk.Button)]

@@ -28,6 +28,10 @@ def main():
 
     results = {}
     shown_dialogs = []
+    dialog_heights = {}
+
+    def get_natural_height(dialog, width):
+        return dialog.widget.get_child().measure(Gtk.Orientation.VERTICAL, width)[1]
 
     def get_open_popovers(widget):
         child = widget.get_first_child()
@@ -48,6 +52,13 @@ def main():
 
                 for popover in get_open_popovers(window):
                     problems += audit(popover)
+
+        for dialog, (width, height) in dialog_heights.items():
+            # On Windows a dialog keeps the size it opened with: what is added later leaves the end of its text cut
+            last_height = get_natural_height(dialog, width)
+
+            if last_height > height:
+                problems.append(["dialog-grows", f"{height} px when it opened, {last_height} px now"])
 
         return problems
 
@@ -84,10 +95,19 @@ def main():
         def show_dialog(create):
             close_dialogs()
             dialog = create()
+            width = dialog.widget.get_default_size()[0]
             dialog.present()
             shown_dialogs.append(dialog)
 
+            if dialog.widget.has_css_class("sd-dialog-reading"):
+                # A long text that scrolls isn't measured until it's drawn
+                return
+
+            dialog_heights[dialog] = (width, get_natural_height(dialog, width))
+
         def close_dialogs():
+            dialog_heights.clear()
+
             while shown_dialogs:
                 shown_dialogs.pop().close()
 
@@ -168,6 +188,23 @@ def main():
             return WishDialog(window, artist="Someone", title="A very long name of a song (Original Mix)",
                               edit_query="someone a very long name")
 
+        def create_spectrogram():
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine import sdspectrogram
+            from pynicotine.gtkgui.sdspectrogramview import SpectrogramDialog
+
+            def compute(_file_path, width, height):
+                result = sdspectrogram.Spectrogram()  # as from the add-on, which isn't here
+                result.width, result.height, result.pixels = width, height, bytes(width * height * 3)
+                result.sample_rate, result.duration, result.bit_depth, result.format_name = 44100, 357.0, 16, "FLAC"
+                return result
+
+            sdspectrogram.compute = compute
+            return SpectrogramDialog(
+                application, "/m/04 - A very long name of a song, longer than its picture, with a whole orchestra, two "
+                "choirs and every one of the guests of that night (Someone's Extended Remix).flac")
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
@@ -190,6 +227,7 @@ def main():
                     ("entry-lines", lambda: show_entry(multiline=True)),
                     ("entry-list", lambda: show_entry(use_second_entry=True, droplist=["One", "Two"])),
                     ("download", create_download_dialog), ("properties", create_file_properties),
+                    ("spectrogram", create_spectrogram),
                     ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
                     ("license", lambda: LicenseTextDialog(application)),
                     ("third-party", lambda: ThirdPartyDialog(application)))
