@@ -1559,7 +1559,9 @@ class MyShares:
 
         if len(selected_paths) == 1:
             section = Gio.Menu()
-            section.append_item(self._menu_item(_("Public note…"), "myshares.note"))
+            has_note = database is not None and bool(database.get_public_note(selected_paths[0]))
+            section.append_item(self._menu_item(
+                _("Edit the public note…") if has_note else _("Add a public note…"), "myshares.note"))
             menu.append_section(None, section)
 
         if file_paths:
@@ -3197,6 +3199,15 @@ class MyShares:
         if key in self.details_entries:
             self._focus_details_entry(key)
 
+    def _focus_selected_row(self):
+        """When a field of the pane closes with the keyboard: without it, the focus went to the lock."""
+
+        selection = self.file_selection.get_selection()
+
+        if not selection.is_empty():
+            self.file_view.grab_focus()
+            self.file_view.scroll_to(selection.get_nth(0), None, Gtk.ListScrollFlags.FOCUS, None)
+
     def _add_details_entry(self, key, entry):
         """What's written in it stays while the pane refreshes; Esc closes it without saving."""
 
@@ -3210,6 +3221,7 @@ class MyShares:
                 return False
 
             self.details_writing.pop(key, None)
+            self._focus_selected_row()
             idle_add(lambda: self.refresh_details() and False)
             return True
 
@@ -3596,15 +3608,16 @@ class MyShares:
                 add_part(self._details_request_row(request, is_inside))
 
         if mode != PathMode.PUBLIC:
-            people = self._create_access_people(paths)
-            people.set_margin_start(16)
-            people.set_margin_end(8)
-            people.set_margin_top(8)
-            people.set_margin_bottom(8)
-            holder = Gtk.Box()
-            people.set_hexpand(True)
-            holder.append(people)
-            add_part(holder)
+            if self._selected_access(paths):  # with nobody, "Give access…" is enough
+                people = self._create_access_people(paths)
+                people.set_margin_start(16)
+                people.set_margin_end(8)
+                people.set_margin_top(8)
+                people.set_margin_bottom(8)
+                holder = Gtk.Box()
+                people.set_hexpand(True)
+                holder.append(people)
+                add_part(holder)
 
             if "access" in self.details_writing:
                 field_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
@@ -3713,34 +3726,40 @@ class MyShares:
         return header
 
     def _fill_details_note(self, path, cards):
-        """The note has a card of its own, as it has nothing to do with who can download it."""
+        """The note has a card of its own, as it has nothing to do with who can download it. Most things never have one,
+        so with no note there's no card: it's added from the right-click menu."""
 
         note = get_database().get_public_note(path)
-        hint = readable_text(_label(
-            _("Users of Digsikah will see it."), css_classes=("sd-t2", "sd-small"), wrap=True))
-        card = self._details_card()
-        cards.append(card)
 
         if "note" in self.details_writing:
             entry = Gtk.Entry(max_length=80)
             sdkeyboard.set_name(entry, _("Public note"))
             self._add_details_entry("note", entry)
-            entry.connect("activate", self.on_details_note_saved, path)
+            entry.connect("activate", self.on_details_note_entered, path)
             focus = Gtk.EventControllerFocus()
             focus.connect("leave", lambda *_args: self.on_details_note_saved(entry, path))
             entry.add_controller(focus)
             header = self._details_card_header(_("Public note"))
             header.append(entry)
-            header.append(hint)
+            header.append(readable_text(_label(
+                _("Users of Digsikah will see it."), css_classes=("sd-t2", "sd-small"), wrap=True)))
+            card = self._details_card()
             card.append(header)
+            cards.append(card)
             return
 
-        button = Gtk.Button(label=_("Edit") if note else _("Add"))
-        sdkeyboard.set_name(button, _("Edit the note") if note else _("Add a public note"))
+        if not note:
+            return
+
+        # The whole card is what you click to edit it
+        header = self._details_card_header(_("Public note"), Gtk.Image(icon_name="sd-edit-symbolic"))
+        header.append(readable_text(_label(note, wrap=True)))
+        button = Gtk.Button(child=header, css_classes=["sd-details-card-row", "sd-details-note"])
+        sdkeyboard.set_name(button, f"{_('Edit the note')}: {note}")
         button.connect("clicked", lambda *_args: self._write_in_details("note"))
-        header = self._details_card_header(_("Public note"), button)
-        header.append(readable_text(_label(note, wrap=True)) if note else hint)
-        card.append(header)
+        card = self._details_card()
+        card.append(button)
+        cards.append(card)
 
     def on_details_lock_changed(self, dropdown, _param, modes):
 
@@ -3751,6 +3770,10 @@ class MyShares:
 
         # After the drop-down has closed: changing the lock rebuilds the pane, the drop-down too
         idle_add(lambda: self._set_lock_mode(mode) and False)
+
+    def on_details_note_entered(self, entry, path):
+        self.on_details_note_saved(entry, path)
+        idle_add(self._focus_selected_row)  # the list has been filled again
 
     def on_details_note_saved(self, entry, path):
 

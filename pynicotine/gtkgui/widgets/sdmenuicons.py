@@ -105,7 +105,8 @@ MENU_ICONS = {
     "Open to everyone": "sd-lock-open-symbolic",
     "On request": "sd-lock-symbolic",
     "Hidden": "sd-eye-off-symbolic",
-    "Public note…": "sd-edit-symbolic",
+    "Add a public note…": "sd-edit-symbolic",
+    "Edit the public note…": "sd-edit-symbolic",
 
     # Who has access to what you locked
     "New group…": "sd-add-symbolic",
