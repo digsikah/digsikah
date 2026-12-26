@@ -13,10 +13,12 @@ from datetime import timedelta
 from operator import attrgetter
 from typing import NamedTuple
 
+from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdtastes import COMPILATION_WORD_PATTERN
 from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import is_artist_name
+from pynicotine.sdtitles import split_folder_title
 from pynicotine.shares import FileTypes
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_percent
@@ -145,7 +147,8 @@ def read_file_tags(file_path):
     genre = clean_genre(tag.genre)
     artist = next((value.strip() for value in (tag.artist, tag.albumartist)
                    if is_artist_name((value or "").strip())), None)
-    album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
+    album = (tag.album or "").strip()
+    album = LEADING_YEAR_PATTERN.sub("", album).strip() or album  # "1984" is all its title
 
     return FileTags(genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
 
@@ -292,9 +295,11 @@ class Statistics:
     MILESTONES = (10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000)
     MAX_LOOSE_SONGS = 3  # of an album: whoever takes more of them wants the album
 
-    def __init__(self, rows, tags, get_country):
+    def __init__(self, rows, tags, get_country, is_down=False):
         """rows: the whole history of the direction, newest first, not only of a period: a user is new the first time
-        ever. tags: {local path: FileTags}, what is known of them so far."""
+        ever. tags: {local path: FileTags}, what is known of them so far. is_down: your downloads. An
+        album whose files were gone before their tags were read is called as its folder, and a format whose bits are
+        mostly unknown isn't split by them: Soulseek often doesn't say them."""
 
         self.albums = {}         # key: Album
         self.main_genres = {}    # artist: the genre most of their files have
@@ -305,6 +310,8 @@ class Statistics:
         done = [row for row in rows if row["result"] == "done"]
         artists = get_spellings(self._get_tags(row, tags).artist for row in done)
         genres = get_spellings(self._get_tags(row, tags).genre for row in done)
+        folder_albums = self._get_folder_albums(done, tags) if is_down else {}
+        self.albums.update(folder_albums.values())
         countries = {}
         album_songs = {}
         artist_genres = {}
@@ -328,6 +335,9 @@ class Statistics:
                 # Once each: a song many people took doesn't make the album its artist's
                 album_songs.setdefault(album_key, {})[local_path] = file_tags
 
+            elif local_path and is_audio_file(local_path):
+                album_key, _album = folder_albums.get(self._get_source_folder(row), (None, None))
+
             artist = artists.get((file_tags.artist or "").casefold())
             self.transfers.append(Transfer(
                 username=username, country=countries[username], day=day,
@@ -343,6 +353,9 @@ class Statistics:
                 artist_genres.setdefault(artist, Counter())[self.transfers[-1].genre] += 1
                 self.artist_first_days[artist] = min(day, self.artist_first_days.get(artist, day))
 
+        if is_down:
+            self._join_unknown_bits()
+
         for artist, found_genres in artist_genres.items():
             del found_genres[None]
 
@@ -356,6 +369,48 @@ class Statistics:
                 title, *get_album_artist(list(songs.values())),
                 folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
                 file_path=next(iter(songs)), year=years[0][0] if years else None)
+
+    def _join_unknown_bits(self):
+
+        formats = Counter(transfer.format for transfer in self.transfers)
+
+        for extension in sorted(self.with_bits):
+            num_files = sum(count for (other, _bits), count in formats.items() if other == extension)
+
+            if formats[(extension, None)] * 2 > num_files:
+                self.with_bits.discard(extension)
+                self.transfers = [transfer._replace(format=(extension, None))
+                                  if transfer.format[0] == extension else transfer for transfer in self.transfers]
+
+    @staticmethod
+    def _get_source_folder(row):
+        return row["username"], row["virtual_path"].rpartition("\\")[0]
+
+    def _get_folder_albums(self, rows, tags):
+        """{(username, folder): (key, Album)} of the folders someone gave you whole, when nothing is known of any of
+        their songs. With some tag, a folder that isn't an album ("Hits") would look like one."""
+
+        folders = {}
+
+        for row in rows:
+            if row["local_path"] and is_audio_file(row["local_path"]):
+                folders.setdefault(self._get_source_folder(row), {})[row["local_path"]] = self._get_tags(row, tags)
+
+        albums = {}
+
+        for source, songs in folders.items():
+            if len(songs) <= self.MAX_LOOSE_SONGS or any(file_tags != NO_TAGS for file_tags in songs.values()):
+                continue
+
+            artist, title = split_folder_title(source[1])
+
+            if not is_confusing_folder_name(title):
+                albums[source] = (title.casefold(), "\\".join(source)), Album(
+                    title, artist, is_compilation=False,
+                    folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
+                    file_path=next(iter(songs)))
+
+        return albums
 
     @staticmethod
     def _get_tags(row, tags):
@@ -448,18 +503,23 @@ class Statistics:
         return sorted((count for count in counts if count.key is not None), key=lambda count: (
             -len(count.usernames), -count.num_bytes, self.albums[count.key].title))
 
-    def sort_latest_albums(self, counts, all_transfers):
-        """Of your downloads: the last one first, without those you only wanted some songs of, that are among the loose
-        songs. all_transfers: without filters."""
+    def get_latest(self, transfers, all_transfers):
+        """What you downloaded, the last one first: [(kind, key, newest transfer, how many files)]. A "song" is one you
+        took on its own, by its path, and an "album" is all that you took of it. all_transfers: without filters."""
 
-        loose = set(self.select_loose_songs(all_transfers, all_transfers))
-        places = {}
+        loose = {transfer.song for transfer in self.select_loose_songs(all_transfers, all_transfers)}
+        songs = {}
+        newest = {}
 
-        for place, transfer in enumerate(all_transfers):
-            if transfer.album is not None and transfer not in loose:
-                places.setdefault(transfer.album, place)
+        for transfer in transfers:
+            if transfer.song is None:
+                continue
 
-        return sorted((count for count in counts if count.key in places), key=lambda count: places[count.key])
+            key = ("song", transfer.song) if transfer.song in loose else ("album", transfer.album)
+            newest.setdefault(key, transfer)
+            songs.setdefault(key, set()).add(transfer.song)
+
+        return [(kind, key, transfer, len(songs[(kind, key)])) for (kind, key), transfer in newest.items()]
 
     @staticmethod
     def get_biggest_visit(transfers):

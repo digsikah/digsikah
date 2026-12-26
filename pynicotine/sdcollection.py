@@ -59,6 +59,11 @@ def album_folder_name(folder_path):
     return name
 
 
+# "Title (CD 2)" is the same album as "Title"
+DISC_IN_TITLE_PATTERN = re.compile(r"[\s,:([-]*\b(?:cd|dis[ck])\s*\d+\b[)\]]?", re.IGNORECASE)
+MIN_MIXED_ALBUM_SONGS = 4  # to be an album in a folder that has other songs too
+
+
 class CollectionAlbum(NamedTuple):
     """An album of your shares: its folder, or its folders if it has several discs."""
 
@@ -76,6 +81,41 @@ def get_album_folder(folder_path):
     return os.path.dirname(folder_path) if DISC_FOLDER_PATTERN.match(os.path.basename(folder_path)) else folder_path
 
 
+def _get_title_key(title):
+
+    title = (title or "").strip().casefold()
+    return re.sub(r"\W+", "", DISC_IN_TITLE_PATTERN.sub("", title)) or re.sub(r"\s+", "", title)
+
+
+def group_albums(titles):
+    """Which songs make an album and which are loose, the only way "My collection" counts them. titles: {path of a song:
+    the album its tags say, or None}. Returns ([(folder, [paths])], [loose paths]).
+
+    A folder is an album when it has two songs or more and all of them say the same one; its discs count together. The
+    artist doesn't matter, so a compilation is one album. In a folder with a bit of everything, an album is what four
+    songs or more agree on, and the rest are loose."""
+
+    folders = {}
+
+    for file_path, title in titles.items():
+        folder_path = get_album_folder(os.path.dirname(file_path))
+        folders.setdefault(folder_path, {}).setdefault(_get_title_key(title), []).append(file_path)
+
+    albums = []
+    loose = []
+
+    for folder_path, groups in folders.items():
+        min_songs = 2 if len(groups) == 1 else MIN_MIXED_ALBUM_SONGS
+
+        for title_key, file_paths in groups.items():
+            if title_key and len(file_paths) >= min_songs:
+                albums.append((folder_path, file_paths))
+            else:
+                loose += file_paths
+
+    return albums, loose
+
+
 def get_size_and_date(file_path):
     """The size of a file and when it got to this disk. On Windows that is its creation date: copying a file keeps the
     date it was modified, which can be years old."""
@@ -89,8 +129,9 @@ def get_size_and_date(file_path):
 
 
 def summarize_collection(file_paths, get_file_info=get_size_and_date):
-    """Files and their size, folders, albums (the latest first) and the formats of the music files, the most common
-    first. An album is as old as its first song here: one more song doesn't make it new."""
+    """Files and their size, folders, the folders with music as albums (the latest first) and the formats of the music
+    files, the most common first. An album is as old as its first song here: one more song doesn't make it new. How many
+    are really albums is said by their tags: group_albums."""
 
     folders = set()
     songs = {}

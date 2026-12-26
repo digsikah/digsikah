@@ -22167,9 +22167,6 @@ msgstr "Songs, die am meisten bei dir heruntergeladen werden"
 msgid "Nobody has taken a song on its own: only whole albums."
 msgstr "Niemand hat einen einzelnen Song geladen: nur ganze Alben."
 
-msgid "You haven't downloaded any song on its own: only whole albums."
-msgstr "Du hast keinen einzelnen Song heruntergeladen: nur ganze Alben."
-
 msgid "New artists"
 msgstr "Neue Künstler"
 
@@ -22277,6 +22274,43 @@ msgstr "Die anderen Soulseek-Programme zeigen nur Text"
 msgid "Only you"
 msgstr "Nur du"
 
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s loose song"
+msgid_plural "%(num)s loose songs"
+msgstr[0] "%(num)s einzelner Song"
+msgstr[1] "%(num)s einzelne Songs"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest downloads"
+msgstr "Letzte Downloads"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Open the song"
+msgstr "Song öffnen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No songs in this period."
+msgstr "Keine Songs in diesem Zeitraum."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgstr "Wenn du ein paar mehr heruntergeladen hast, erscheinen hier deine Künstler, deine Genres und andere Kuriositäten."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "and %(num)s more with 1 file"
+msgid_plural "and %(num)s more with 1 file"
+msgstr[0] "und %(num)s weiterer mit 1 Datei"
+msgstr[1] "und %(num)s weitere mit 1 Datei"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s with 1 file"
+msgid_plural "%(num)s with 1 file each"
+msgstr[0] "%(num)s mit 1 Datei"
+msgstr[1] "%(num)s mit je 1 Datei"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "All the cards are hidden. Choose which ones to show in “…” › Customize."
 msgstr "Alle Karten sind ausgeblendet. Wähle unter „···“ › Anpassen, welche du sehen willst."
@@ -22287,32 +22321,8 @@ msgid "“%s” is hidden. You can bring it back in “…” › Customize."
 msgstr "„%s“ ist ausgeblendet. Unter „···“ › Anpassen holst du es zurück."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't downloaded any whole album: only songs on their own."
-msgstr "Du hast kein ganzes Album heruntergeladen: nur Einzeltitel."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest albums"
-msgstr "Neueste Alben"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs on their own"
-msgstr "Neueste Einzeltitel"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Latest songs"
-msgstr "Neueste Titel"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Discoveries"
-msgstr "Entdeckungen"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your tastes"
 msgstr "Dein Geschmack"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Where you get it from"
-msgstr "Woher du es hast"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Period"

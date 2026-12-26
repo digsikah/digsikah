@@ -4,6 +4,7 @@
 """Your own profile, with the history and the statistics of uploads and downloads."""
 
 import os
+import sqlite3
 import threading
 import time
 
@@ -17,6 +18,7 @@ from gi.repository import Pango
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
+from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
 from pynicotine.sdtastes import guess_folder_artists
@@ -55,12 +57,17 @@ from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
 from pynicotine.sdpubliccollection import FOLDER_ARTISTS as _FOLDER_ARTISTS
 from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
+from pynicotine.sdpubliccollection import set_song_albums
 from pynicotine.sdprofiletext import split_collection_lines
+from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdstats import clean_genre
+from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
+from pynicotine.sdstats import is_audio_file
+from pynicotine.sdstats import update_file_tags
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
@@ -349,8 +356,7 @@ _COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": []}
 
 def collection_pending():
     """True while the sizes of your shared files are being read."""
-    thread = _COLLECTION["thread"]
-    return thread is not None and thread.is_alive()
+    return _COLLECTION["thread"] is not None
 
 
 def get_collection_album(folder_path, summary):
@@ -396,25 +402,63 @@ def get_collection_summary(on_read=None):
         return None
 
     paths = tuple(file_paths)
+    database = get_database()
 
     def read():
+        try:
+            read_collection()
+        finally:
+            # In the main thread, after what it found: meanwhile, nobody starts another one
+            call_from_thread(_COLLECTION.update, {"thread": None})
+
+    def read_collection():
         summary = summarize_collection(paths)
         # The titles of the albums you recommend, by their folder
         summary["titles"] = {}
         summary["latest"] = [(album, *read_album_title(album)) for album in summary["albums"][:MAX_LATEST_ALBUMS]]
-        call_from_thread(_collection_read, key, summary)
+        songs = [file_path for file_path in paths if file_path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
+
+        if database is None:
+            call_from_thread(_collection_read, key, summary)
+            return
+
+        try:
+            known = database.get_file_tags()
+
+            if any(file_path not in known for file_path in songs):
+                # The first time it takes a while: the rest shows meanwhile, without saying how many albums there are
+                call_from_thread(_collection_read, key, dict(summary), False)
+
+            found = update_file_tags(
+                database, {file_path: known[file_path][1] if file_path in known else None for file_path in songs})
+
+        except (sqlite3.Error, DatabaseError):
+            # Closed while quitting
+            return
+
+        titles = {file_path: found[file_path].album if file_path in found
+                  else known[file_path][0].album if file_path in known else None for file_path in songs}
+        albums, loose = group_albums(titles)
+        summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
+        call_from_thread(_collection_read, key, summary, True, titles)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
     thread.start()
     return None
 
 
-def _collection_read(key, summary):
+def _collection_read(key, summary, is_complete=True, titles=None):
 
     _COLLECTION["key"] = key
     _COLLECTION["summary"] = summary
-    callbacks = _COLLECTION["callbacks"]
-    _COLLECTION["callbacks"] = []
+    callbacks = list(_COLLECTION["callbacks"])
+
+    if titles is not None:
+        set_song_albums(titles)
+
+    if is_complete:
+        _COLLECTION["callbacks"].clear()
+        _COLLECTION["thread"] = None
 
     for callback in callbacks:
         callback()
@@ -482,12 +526,6 @@ def opens_icon():
 
 def _split_path(virtual_path):
     return [part for part in virtual_path.replace("/", "\\").split("\\") if part and not part.endswith(":")]
-
-
-def _folder_of(virtual_path):
-
-    parts = _split_path(virtual_path)
-    return "\\".join(parts[:-1]) if len(parts) > 1 else ""
 
 
 def _artist_and_album_from_path(virtual_path):
@@ -791,16 +829,37 @@ PAGE_TITLES = {
 class HistoryData:
     """The rows of History, and its numbers."""
 
-    def __init__(self, rows, direction):
+    def __init__(self, rows, direction, tags=None):
+        """tags: {local path: FileTags}, to know which downloads are albums."""
 
         self.rows = rows
         self.direction = direction
+        self.tags = tags or {}
         done = [row for row in rows if row["result"] in DONE_RESULTS]
         self.num_files = len(done)
         self.num_bytes = sum(row["size"] or 0 for row in done)
         self.num_people = len({row["username"] for row in rows})  # also who was denied: History lists them
         self.num_refused = sum(1 for row in rows if row["result"] in REFUSED_RESULTS)
-        self.num_albums = len({_folder_of(row["virtual_path"]) for row in done if _folder_of(row["virtual_path"])})
+        self.num_albums = self._count_albums(done) if direction == "down" else 0
+
+    def _count_albums(self, rows):
+        """As in "My collection", by the folder of who had them. Files without any tag, or gone before they were
+        read, count by the name of their folder."""
+
+        titles = {}
+
+        for row in rows:
+            virtual_path = row["virtual_path"]
+
+            if is_audio_file(virtual_path):
+                file_tags = self.tags.get(row["local_path"]) or NO_TAGS
+                folder_name = album_folder_name(virtual_path.rpartition("\\")[0].replace("\\", "/"))
+                is_known = file_tags != NO_TAGS or is_confusing_folder_name(folder_name)
+                titles["/".join((row["username"], *virtual_path.split("\\")))] = (
+                    file_tags.album if is_known else folder_name)
+
+        albums, _loose = group_albums(titles)
+        return len(albums)
 
 
 class OwnProfileView:
@@ -1277,7 +1336,8 @@ class OwnProfileView:
 
     def _load_data(self):
         self.data = HistoryData(
-            self.source.get_rows(self.direction, self.source.get_period(self.period)), self.direction)
+            self.source.get_rows(self.direction, self.source.get_period(self.period)), self.direction,
+            self.source.tags)
 
     def _on_statistics_changed(self):
         """More tags were read."""
@@ -1990,10 +2050,22 @@ class OwnProfileView:
         title_label = header.get_first_child()
         title_label.set_hexpand(False)
         title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-        num_albums = len(summary["albums"])
-        numbers = [ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)},
-                   ngettext("%(num)s file", "%(num)s files", summary["files"]) % {"num": humanize(summary["files"])},
-                   human_size(summary["bytes"])]
+        numbers = []
+
+        # Not there while the tags are read
+        if summary.get("num_albums"):
+            numbers.append(ngettext("%(num)s album", "%(num)s albums", summary["num_albums"]) % {
+                "num": humanize(summary["num_albums"])})
+
+        if summary.get("num_loose"):
+            numbers.append(ngettext("%(num)s loose song", "%(num)s loose songs", summary["num_loose"]) % {
+                "num": humanize(summary["num_loose"])})
+
+        if not numbers:
+            numbers.append(ngettext("%(num)s file", "%(num)s files", summary["files"]) % {
+                "num": humanize(summary["files"])})
+
+        numbers.append(human_size(summary["bytes"]))
         numbers_label = full_text_when_cut(new_label(" · ".join(numbers), css_classes=("sd-t2", "sd-small"),
                                                      hexpand=True))
         header.insert_child_after(numbers_label, title_label)
@@ -2509,7 +2581,8 @@ class OwnProfileView:
         data = self.data
 
         if self.history_filter.strip():
-            data = HistoryData([row for row in data.rows if self._matches_history_search(row)], self.direction)
+            data = HistoryData([row for row in data.rows if self._matches_history_search(row)], self.direction,
+                               self.data.tags)
 
         for label, value in zip(self._history_values, (
             humanize(data.num_files), human_size(data.num_bytes), humanize(data.num_people),

@@ -75,6 +75,18 @@ def arrange(shapes, card_ids, num_columns):
     if num_columns == 1 or not card_ids:
         return [[(card_id, 1)] for card_id in card_ids]
 
+    if num_columns == NUM_COLUMNS and len(card_ids) > num_columns:
+        # Only cards of one column are so many. The rows as alike as possible: three and two, not four and one
+        num_rows = -(-len(card_ids) // num_columns)
+        num_long, rows = len(card_ids) % num_rows, []
+
+        for index in range(num_rows):
+            start = index * (len(card_ids) // num_rows) + min(index, num_long)
+            row_ids = card_ids[start:start + len(card_ids) // num_rows + (index < num_long)]
+            rows.append(list(zip(row_ids, fill_spans([1] * len(row_ids), num_columns))))
+
+        return rows
+
     if num_columns == NUM_COLUMNS:
         spans = fill_spans([shapes[card_id].span for card_id in card_ids], num_columns)
         return [list(zip(card_ids, spans))]
@@ -228,6 +240,10 @@ class GroupTitle(Gtk.Box):
         self.detail_label.add_css_class("sd-t2")
         self.append(self.detail_label)
 
+    @property
+    def has_title(self):
+        return bool(self.title_label.get_label())
+
     def set_texts(self, title, detail=""):
         self.title_label.set_label(title)
         self.detail_label.set_label(detail)
@@ -249,6 +265,8 @@ class Board(Gtk.Widget):
         self.order = []
         self.hidden = set()
         self.default_order = ()
+        self.default_hidden = frozenset()
+        self.withheld = frozenset()  # not shown for now, whatever was chosen: there's too little to say in them
         self.groups = {}
         self._places = {}          # card id, or title of a group: where it is now (x, y)
         self._from_places = {}     # where it leaves from
@@ -299,19 +317,20 @@ class Board(Gtk.Widget):
     def set_state(self, order, hidden):
         """The saved order and hidden cards; what isn't known is ignored, and new cards go where they are by default."""
 
-        known = [card_id for card_id in order if card_id in self.cards]
+        known = [card_id for card_id in order if card_id in self.default_order]
 
         for index, card_id in enumerate(self.default_order):
             if card_id not in known:
                 known.insert(index, card_id)
 
-        self.hidden = {card_id for card_id in hidden if card_id in self.cards}
+        self.hidden = {card_id for card_id in hidden if card_id in self.default_order}
         self.order = self._sort_by_group(known)
         self._update_children()
         self.queue_resize()
 
-    def set_layout(self, group_ids, shapes, order, hidden):
-        """The same cards for another subject, at once: in other groups, {card id: CardShape} in their order."""
+    def set_layout(self, group_ids, shapes, order, hidden, default_hidden=()):
+        """The same cards for another subject, at once: in other groups, {card id: CardShape} in their order. The cards
+        that aren't in shapes aren't part of it."""
 
         self.cancel_drag()
 
@@ -328,6 +347,7 @@ class Board(Gtk.Widget):
             self.cards[card_id].shape = shape
 
         self.default_order = tuple(shapes)
+        self.default_hidden = frozenset(default_hidden)
         self._places = {}
         self._from_places = {}
         self.set_state(order, hidden)
@@ -343,11 +363,30 @@ class Board(Gtk.Widget):
 
     @property
     def visible_order(self):
-        return [card_id for card_id in self.order if card_id not in self.hidden]
+        return [card_id for card_id in self.order if card_id not in self.hidden and card_id not in self.withheld]
 
     @property
     def is_default(self):
+        """Whether the cards are in their original order."""
         return self.order == self._sort_by_group(self.default_order)
+
+    def set_withheld(self, card_ids):
+
+        card_ids = frozenset(card_ids)
+
+        if card_ids != self.withheld:
+            self.withheld = card_ids
+            self._update_children()
+            self.queue_resize()
+
+    def set_group_texts(self, texts):
+        """{group id: (title, detail)}. A group with no title is only its cards."""
+
+        for group_id, title in self.groups.items():
+            title.set_texts(*texts.get(group_id, ("", "")))
+
+        self._update_children()
+        self.queue_resize()
 
     def get_group_cards(self, group_id, card_ids=None):
         """The cards of a group that are shown, or of these ones."""
@@ -357,12 +396,14 @@ class Board(Gtk.Widget):
 
     def _update_children(self):
 
+        visible = set(self.visible_order)
+
         for card_id, card in self.cards.items():
-            card.set_visible(card_id not in self.hidden)
+            card.set_visible(card_id in visible)
 
         for group_id, title in self.groups.items():
             shown = self.get_group_cards(group_id)
-            title.set_visible(bool(shown))
+            title.set_visible(bool(shown) and title.has_title)
 
             for card_id in shown:
                 self.cards[card_id].set_can_move(len(shown) > 1 and self.cards[card_id].shape.has_header)
@@ -389,7 +430,7 @@ class Board(Gtk.Widget):
         self.queue_resize()
 
     def reset(self):
-        self._change(self._sort_by_group(self.default_order), set())
+        self._change(self._sort_by_group(self.default_order), set(self.default_hidden))
         self.on_changed()
 
     def set_card_shown(self, card_id, is_shown):
@@ -495,10 +536,11 @@ class Board(Gtk.Widget):
             if top:
                 top += round(GROUP_GAP * scale) - gap
 
-            title.measure(Gtk.Orientation.HORIZONTAL, -1)
-            title_height = title.measure(Gtk.Orientation.VERTICAL, width)[1]
-            rects["group", group_id] = (0, top, width, title_height)
-            top += title_height + round(TITLE_GAP * scale)
+            if title.has_title:
+                title.measure(Gtk.Orientation.HORIZONTAL, -1)
+                title_height = title.measure(Gtk.Orientation.VERTICAL, width)[1]
+                rects["group", group_id] = (0, top, width, title_height)
+                top += title_height + round(TITLE_GAP * scale)
 
             for row in arrange(self._shapes, card_ids, num_columns):
                 column = 0

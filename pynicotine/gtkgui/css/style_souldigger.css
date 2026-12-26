@@ -3761,6 +3761,7 @@ listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none
 listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
 .sd-stats-cover image { -gtk-icon-size: 32px; }
+.sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
 .sd-stats-album.sd-on > .sd-stats-cover { outline: 2px solid var(--sd-accent); outline-offset: 0; }

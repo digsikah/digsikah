@@ -6,6 +6,7 @@
 from unittest import TestCase
 
 from pynicotine.sdcollection import album_folder_name
+from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
 
@@ -70,3 +71,37 @@ class CollectionSummaryTest(TestCase):
 
         self.assertEqual(summary["bytes"], 0)
         self.assertEqual(summary["albums"][0].added_at, 0)
+
+
+class GroupAlbumsTest(TestCase):
+
+    @staticmethod
+    def count(titles):
+
+        albums, loose = group_albums(titles)
+        return [(folder_path, len(file_paths)) for folder_path, file_paths in albums], len(loose)
+
+    def test_an_album_is_what_the_tags_of_a_folder_agree_on(self):
+
+        self.assertEqual(self.count({
+            "/music/A/1.flac": "Zeitgeist", "/music/A/2.flac": "zeitgeist ",
+            "/music/Singles/1.mp3": "One", "/music/Singles/2.mp3": "Two",   # a folder of loose songs isn't an album
+            "/music/Single/1.mp3": "Only one song",
+            "/music/No tags/1.mp3": None, "/music/No tags/2.mp3": ""
+        }), ([("/music/A", 2)], 5))
+
+    def test_discs_count_together(self):
+
+        self.assertEqual(self.count({
+            "/music/B/CD1/1.flac": "Coco (CD 1)", "/music/B/CD2/1.flac": "Coco (CD 2)"
+        }), ([("/music/B", 2)], 0))
+
+    def test_albums_in_a_folder_with_everything(self):
+
+        titles = {f"/music/All/a{number}.mp3": "Dummy" for number in range(4)}
+        titles.update({f"/music/All/b{number}.mp3": "Portishead" for number in range(3)})
+        titles["/music/All/c.mp3"] = None
+        self.assertEqual(self.count(titles), ([("/music/All", 4)], 4))
+
+    def test_titles_without_letters(self):
+        self.assertEqual(self.count({"/music/C/1.mp3": "÷", "/music/C/2.mp3": "÷"}), ([("/music/C", 2)], 0))
