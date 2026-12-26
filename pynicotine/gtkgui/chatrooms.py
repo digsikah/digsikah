@@ -173,7 +173,7 @@ class ChatRooms(IconNotebook):
 
         return False
 
-    def sd_leave_subview(self):
+    def sd_leave_subview(self, stay=False):
         """Out of the profile or folders of someone in the room; in a narrow window, then to the list of rooms."""
 
         page = self.get_current_page()
@@ -183,7 +183,7 @@ class ChatRooms(IconNotebook):
                 room.sd_show_room_view(None)
                 return True
 
-        return self.window.sd_chrome.chat_sidebar.leave_subview()
+        return self.window.sd_chrome.chat_sidebar.leave_subview(stay)
 
     def on_remove_all_pages(self, *_args):
         core.chatrooms.remove_all_rooms()

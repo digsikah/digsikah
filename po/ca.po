@@ -17965,8 +17965,8 @@ msgstr "Les sales obertes ara surten quan estàs connectat. Ja pots triar una de
 msgid "The rooms open now show up when you're connected."
 msgstr "Les sales obertes ara surten quan estàs connectat."
 
-msgid "Back to where you were (also Esc and the mouse's back button)"
-msgstr "Torna on eres (també Esc i el botó enrere del ratolí)"
+msgid "Back to where you were (also the mouse's back button)"
+msgstr "Torna on eres (també el botó enrere del ratolí)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Torna endavant, després d'haver anat enrere (també el botó endavant del ratolí)"
@@ -18336,8 +18336,8 @@ msgstr "Qui et pot contactar"
 msgid "What Digsikah sends, who can contact you and what others see"
 msgstr "Què envia Digsikah, qui et pot contactar i què veuen els altres"
 
-msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
-msgstr "Aquí hi ha les seccions del programa. Cada pestanya recorda on la vas deixar. Per tornar on eres, prem Esc o Alt+←, o el botó enrere del ratolí."
+msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Alt+← or the back button of your mouse."
+msgstr "Aquí hi ha les seccions del programa. Cada pestanya recorda on la vas deixar. Per tornar on eres, prem Alt+← o el botó enrere del ratolí."
 
 msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
 msgstr ""
@@ -21602,3 +21602,6 @@ msgstr "No era aquest, continua cercant"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Show in Downloads"
 msgstr "Mostra-ho a Baixades"
+
+msgid "Close what you have open on top: a menu, Settings, this help…"
+msgstr "Tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"

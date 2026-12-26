@@ -48,7 +48,17 @@ EXPECTED = {
         ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
     "esc-writing": [
         ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
-        True, ["main", "private", "someone", "beside", 1], True, ["main", "search", "searches", 0]],
+        True, ["main", "private", "someone", "beside", 1], True, ["main", "private", "someone", "beside", 1]],
+    # Esc closes what is on top and stays in the section; back still goes where you were
+    "esc-downloads-uploads": [
+        ["main", "uploads", 0], ["main", "downloads", 1], ["main", "downloads", 1], ["main", "uploads", 0]],
+    "esc-someone-full-width": [
+        ["main", "search", "searches", 0], ["main", "private", "someone", "full", 1],
+        ["main", "private", "someone", "beside", 1], ["main", "private", "someone", "beside", 1],
+        ["main", "search", "searches", 0]],
+    "esc-shares-from-downloads": [
+        ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1],
+        ["main", "myshares", "files", 1], ["main", "myshares", "files", 1], ["main", "downloads", 0]],
     "bell-from-settings": [
         ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
         ["settings", "notifications", 1], ["main", "search", "searches", 0]],
@@ -80,7 +90,7 @@ EXPECTED = {
         ["main", "search", "searches", 0]],
     # What has a ← of its own closes with Esc and Alt+Left too
     "subview-shares": [
-        ["main", "myshares", ["files", ["person", "someone"]], 0],
+        ["main", "myshares", "files", 0],
         ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
         ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
         ["main", "myshares", "files", 0], ["main", "myshares", "files", 0], True, ["main", "myshares", "files", 0]],

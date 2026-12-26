@@ -173,13 +173,30 @@ def main():
                 (lambda: window.myshares.show_access(("person", "someone")), None),
                 (lambda: window.change_main_page(window.search_page), None),
                 (back, None)]),
-            # Esc goes back from a user's page, whose cursor is in the field of the message, unless you're writing
+            # Esc never takes you to another section or tab
+            ("esc-downloads-uploads", [
+                (lambda: by_tab(window.uploads_page), None),
+                (lambda: window.change_main_page(window.downloads_page), None),
+                (chrome.on_escape_close, None),
+                (back, None)]),
+            ("esc-someone-full-width", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: window.userbrowse.sd_open_person("someone", is_full=True), None),
+                (chrome.on_escape_close, None), (chrome.on_escape_close, None),
+                (back, None)]),
+            ("esc-shares-from-downloads", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (window.change_main_page(window.myshares.page),
+                          window.myshares.show_access(("person", "someone"))), None),
+                (chrome.on_escape_close, None), (chrome.on_escape_close, None),
+                (back, None)]),
+            # A user's page has its cursor in the field of the message: Esc stays there, writing or not
             ("esc-writing", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: users.show_user("someone"), None),
                 (lambda: (find_field(window.private_page).grab_focus(), write("Hello"),
-                          chrome.on_escape_back()), None),
-                (lambda: (write(""), chrome.on_escape_back()), None)]),
+                          chrome.on_escape_close()), None),
+                (lambda: (write(""), chrome.on_escape_close()), None)]),
             ("bell-from-settings", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: settings_section("notifications"), None),
@@ -231,11 +248,11 @@ def main():
             ("subview-shares", [
                 (lambda: by_tab(window.myshares_ui.page), None),
                 (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
-                (chrome.on_escape_back, None),
+                (chrome.on_escape_close, None),
                 (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
                 (chrome.on_back_shortcut, None),
                 (window.myshares.on_preview_clicked, None),
-                (chrome.on_escape_back, None),
+                (chrome.on_escape_close, None),
                 (lambda: results["subview-shares"].append(window.myshares.preview_as is None), None)]),
             # What had the focus went away and GTK left it in the divider between two panels
             ("subview-shares-divider", [
@@ -252,7 +269,7 @@ def main():
             ("subview-banned", [
                 (lambda: by_tab(window.private_page), None),
                 (users.on_show_banned, None),
-                (chrome.on_escape_back, None),
+                (chrome.on_escape_close, None),
                 (users.on_show_banned, None),
                 # Its own ← doesn't leave Banned users behind, for the one in the title bar to open it again
                 (lambda: users.banned_page.back_button.emit("clicked"), None)]),
@@ -266,8 +283,8 @@ def main():
             ("esc-history", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: users.show_own_profile("history"), None),
-                (lambda: (chrome.back_button.grab_focus(), chrome.on_escape_back()), None),
-                (chrome.on_escape_back, None)]),
+                (lambda: (chrome.back_button.grab_focus(), chrome.on_escape_close()), None),
+                (chrome.on_escape_close, None)]),
             ("rooms-focus", [
                 (lambda: by_tab(window.private_page), None),
                 (lambda: (window.chatrooms_entry.set_sensitive(True), window.change_main_page(window.chatrooms_page)),

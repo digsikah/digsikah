@@ -18795,8 +18795,8 @@ msgstr "I canali aperti ora compaiono quando sei connesso. Puoi già sceglierne 
 msgid "The rooms open now show up when you're connected."
 msgstr "I canali aperti ora compaiono quando sei connesso."
 
-msgid "Back to where you were (also Esc and the mouse's back button)"
-msgstr "Torna dov'eri (anche Esc e il pulsante Indietro del mouse)"
+msgid "Back to where you were (also the mouse's back button)"
+msgstr "Torna dov'eri (anche il pulsante Indietro del mouse)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Vai di nuovo avanti dopo essere tornato indietro (anche il pulsante Avanti del mouse)"
@@ -19156,8 +19156,8 @@ msgstr "Chi può contattarti"
 msgid "What Digsikah sends, who can contact you and what others see"
 msgstr "Cosa invia Digsikah, chi può contattarti e cosa vedono gli altri"
 
-msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
-msgstr "Ecco le sezioni del programma. Ogni scheda ricorda dove l'hai lasciata. Per tornare dov'eri, premi Esc o Alt+←, o il tasto Indietro del mouse."
+msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Alt+← or the back button of your mouse."
+msgstr "Ecco le sezioni del programma. Ogni scheda ricorda dove l'hai lasciata. Per tornare dov'eri, premi Alt+← o il tasto Indietro del mouse."
 
 msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
 msgstr "Cerca musica su tutta la rete. Se diversi utenti hanno lo stesso album, compare in una sola riga. Dentro ci sono anche i tuoi Desideri, accanto ai risultati."
@@ -22397,3 +22397,6 @@ msgstr "Non era questo, continua a cercare"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Show in Downloads"
 msgstr "Mostra nei download"
+
+msgid "Close what you have open on top: a menu, Settings, this help…"
+msgstr "Chiudi ciò che è aperto in primo piano: un menu, le Impostazioni, questa guida…"

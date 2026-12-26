@@ -18884,8 +18884,8 @@ msgstr ""
 msgid "The rooms open now show up when you're connected."
 msgstr "Les salons ouverts maintenant s'affichent quand vous êtes connecté."
 
-msgid "Back to where you were (also Esc and the mouse's back button)"
-msgstr "Revenir là où vous étiez (aussi Échap et le bouton Précédent de la souris)"
+msgid "Back to where you were (also the mouse's back button)"
+msgstr "Revenir là où vous étiez (aussi le bouton Précédent de la souris)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Avancer à nouveau après un retour (aussi le bouton Suivant de la souris)"
@@ -19245,8 +19245,8 @@ msgstr "Qui peut vous contacter"
 msgid "What Digsikah sends, who can contact you and what others see"
 msgstr "Ce qu'envoie Digsikah, qui peut vous contacter et ce que voient les autres"
 
-msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
-msgstr "Voici les sections du programme. Chaque onglet se souvient de là où vous l'avez laissé. Pour revenir là où vous étiez, appuyez sur Échap ou Alt+←, ou sur le bouton Précédent de votre souris."
+msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Alt+← or the back button of your mouse."
+msgstr "Voici les sections du programme. Chaque onglet se souvient de là où vous l'avez laissé. Pour revenir là où vous étiez, appuyez sur Alt+← ou sur le bouton Précédent de votre souris."
 
 msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
 msgstr "Cherchez de la musique sur tout le réseau. Si plusieurs utilisateurs ont le même album, il apparaît sur une seule ligne. Vos Souhaits sont aussi à l'intérieur, à côté des résultats."
@@ -22488,3 +22488,6 @@ msgstr "Ce n'est pas le bon, continuer à chercher"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Show in Downloads"
 msgstr "Afficher dans les téléchargements"
+
+msgid "Close what you have open on top: a menu, Settings, this help…"
+msgstr "Fermer ce qui est ouvert au premier plan : un menu, les Paramètres, cette aide…"
