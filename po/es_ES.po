@@ -5631,13 +5631,9 @@ msgid "Leave a word out: a hyphen in front of the word you don't want."
 msgstr ""
 "Dejar fuera una palabra: un guion delante de la palabra que no quieres."
 
-#: pynicotine/gtkgui/sdhelp.py:197
-msgid ""
-"Part of a word: put an asterisk in front and it also finds words that contain"
-" it, like “Stereolab”."
-msgstr ""
-"Parte de una palabra: con un asterisco delante, también encuentra las "
-"palabras que la contienen, como «Stereolab»."
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The end of a word: an asterisk in front also finds longer words that end like that, such as “Stereolab”. It needs at least one whole word beside it."
+msgstr "El final de una palabra: con un asterisco delante, también encuentra palabras más largas que acaban así, como «Stereolab». Hay que poner al lado, como mínimo, una palabra entera."
 
 #: pynicotine/gtkgui/sdhelp.py:199
 msgid "They can be combined"
@@ -7942,14 +7938,6 @@ msgstr "Búsquedas recientes"
 #: pynicotine/gtkgui/sdsearchhome.py:78
 msgid "Forget your search history"
 msgstr "Borrar el historial de búsquedas"
-
-#: pynicotine/gtkgui/sdsearchhome.py:108
-msgid ""
-"How to search: \"exact phrase\" for words together, -word to leave a word "
-"out, *ord for part of a word. More in Help (F1)"
-msgstr ""
-"Cómo buscar: «frase exacta» para palabras juntas, -palabra para dejar fuera"
-" una palabra, *labra para parte de una palabra. Más en la Ayuda (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
 msgid "Search again"
@@ -20087,16 +20075,8 @@ msgid "You can turn it on in Settings › Search."
 msgstr "Puedes activarlo en Configuración › Búsqueda."
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "You haven't searched for anything yet"
-msgstr "Aún no has buscado nada"
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above."
-msgstr "Escribe arriba un artista, un álbum o una canción."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
-msgstr "Escribe arriba un artista, un álbum o una canción. Haz clic en el campo para ver tus búsquedas recientes."
+msgid "Tips for better searches"
+msgstr "Trucos para buscar mejor"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

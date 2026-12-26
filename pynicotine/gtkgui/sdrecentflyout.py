@@ -313,9 +313,6 @@ class RecentSearchesFlyout:
         config.write_configuration()
         self._restore_typed_text()
 
-        if self.searches.sd_search_home is not None:
-            self.searches.sd_search_home.refresh()
-
         self._refresh_after_change()
 
     def on_clear(self, *_args):

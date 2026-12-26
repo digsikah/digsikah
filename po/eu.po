@@ -5641,13 +5641,9 @@ msgstr ""
 msgid "Leave a word out: a hyphen in front of the word you don't want."
 msgstr "Hitz bat kanpoan utzi: marratxo bat nahi ez duzun hitzaren aurrean."
 
-#: pynicotine/gtkgui/sdhelp.py:197
-msgid ""
-"Part of a word: put an asterisk in front and it also finds words that contain"
-" it, like “Stereolab”."
-msgstr ""
-"Hitz baten zati bat: jarri izartxo bat aurrean, eta hura duten hitzak ere "
-"aurkitzen ditu, «Stereolab» adibidez."
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The end of a word: an asterisk in front also finds longer words that end like that, such as “Stereolab”. It needs at least one whole word beside it."
+msgstr "Hitz baten amaiera: aurrean izartxo bat jarrita, horrela amaitzen diren hitz luzeagoak ere aurkitzen ditu, «Stereolab» adibidez. Ondoan, gutxienez, hitz oso bat behar du."
 
 #: pynicotine/gtkgui/sdhelp.py:199
 msgid "They can be combined"
@@ -7971,14 +7967,6 @@ msgstr "Azken bilaketak"
 #: pynicotine/gtkgui/sdsearchhome.py:78
 msgid "Forget your search history"
 msgstr "Ezabatu bilaketa-historia"
-
-#: pynicotine/gtkgui/sdsearchhome.py:108
-msgid ""
-"How to search: \"exact phrase\" for words together, -word to leave a word "
-"out, *ord for part of a word. More in Help (F1)"
-msgstr ""
-"Nola bilatu: «esaldi zehatza» hitzak elkarrekin bilatzeko, -hitza hitz bat "
-"kanpoan uzteko, *itza hitz zati baterako. Gehiago Laguntzan (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
 msgid "Search again"
@@ -18160,16 +18148,8 @@ msgid "You can turn it on in Settings › Search."
 msgstr "Ezarpenak › Bilaketa atalean aktiba dezakezu."
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "You haven't searched for anything yet"
-msgstr "Oraindik ez duzu ezer bilatu"
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above."
-msgstr "Idatzi goian artista bat, album bat edo abesti bat."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
-msgstr "Idatzi goian artista bat, album bat edo abesti bat. Egin klik eremuan azken bilaketak ikusteko."
+msgid "Tips for better searches"
+msgstr "Hobeto bilatzeko trikimailuak"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

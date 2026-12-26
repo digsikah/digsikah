@@ -1,14 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Search before searching: the empty screen with how to search, and the flyout of your wishes."""
+"""Search before searching: the empty screen, and the flyout of your wishes."""
 
 from gi.repository import GLib
 from gi.repository import Gtk
 
-from pynicotine.config import config
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -21,38 +19,19 @@ from pynicotine.gtkgui.sdcommon import new_label
 
 
 class SearchHome:
-    """The page of a new search: the empty screen of the rest of the program (icon, title and a sentence, as in
-    Downloads), with how to search. Your recent searches are under the field (sdrecentflyout.py)."""
+    """The page of a new search: the empty screen of the rest of the program. The field above already says what to type
+    and shows your recent searches (sdrecentflyout.py), so there's only a link to the tricks, explained in Help."""
 
     def __init__(self, searches):
 
-        self.searches = searches
-
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         self.state_view = StateView(icon_name="sd-search-symbolic")
-        tip = new_label(_("How to search: \"exact phrase\" for words together, -word to leave a word out, "
-                          "*ord for part of a word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True)
-        tip.set_justify(Gtk.Justification.CENTER)
-        tip.set_xalign(0.5)
-        tip.set_max_width_chars(60)
-        tip.set_margin_top(16)
-        self.state_view.widget.append(readable_text(tip, centred=True))
+        self.state_view.show_empty(
+            _("New Search"), button_label=_("Tips for better searches"),
+            callback=lambda: searches.window.application.show_help("search"), is_link=True)
 
         self.widget = Gtk.ScrolledWindow(child=self.state_view.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                          hexpand=True, vexpand=True, visible=True)
-        self.widget.connect("map", self.refresh)
-        self.refresh()
-
-    def refresh(self, *_args):
-
-        searches_config = config.sections["searches"]
-        is_first = (searches_config["enable_history"] and not searches_config["history"]
-                    and not self.searches.pages)
-
-        self.state_view.show_empty(
-            _("You haven't searched for anything yet") if is_first else _("New Search"),
-            _("Type an artist, an album or a song above. Click the field to see your recent searches.")
-            if self.searches.sd_recent_flyout.get_terms() else _("Type an artist, an album or a song above."))
 
 
 class WishesFlyout:

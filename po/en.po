@@ -5624,10 +5624,8 @@ msgstr ""
 msgid "Leave a word out: a hyphen in front of the word you don't want."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:150
-msgid ""
-"Part of a word: put an asterisk in front and it also finds words that "
-"contain it, like “Stereolab”."
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The end of a word: an asterisk in front also finds longer words that end like that, such as “Stereolab”. It needs at least one whole word beside it."
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:152
@@ -7393,12 +7391,6 @@ msgstr "Delete the search history"
 #| msgid "_Open Files"
 msgid "Open Wishes"
 msgstr "_Open files"
-
-#: pynicotine/gtkgui/sdsearchhome.py:108 pynicotine/gtkgui/search.py:440
-msgid ""
-"How to search: \"exact phrase\" for words together, -word to leave a word "
-"out, *ord for part of a word. More in Help (F1)"
-msgstr ""
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
 #, fuzzy
@@ -15864,15 +15856,7 @@ msgid "You can turn it on in Settings › Search."
 msgstr ""
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "You haven't searched for anything yet"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above."
-msgstr ""
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Type an artist, an album or a song above. Click the field to see your recent searches."
+msgid "Tips for better searches"
 msgstr ""
 
 #: pynicotine/gtkgui/sdrecentflyout.py
