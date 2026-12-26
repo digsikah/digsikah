@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah on Windows and clicks the "Away" switch with the real pointer, several times in a row, in the menus
-of the status bar, the avatar and the tray. Then Esc, and "Show your profile" in the menu of the avatar. Writes what it saw as JSON. Run by test_sd_away_clicks.py."""
+of the status bar, the avatar and the tray. Then Esc, and "Show your profile" in the menu of the avatar. Writes what it
+saw as JSON. Run by test_sd_away_clicks.py."""
 
 import json
 import os
