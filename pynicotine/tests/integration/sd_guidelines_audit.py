@@ -230,8 +230,7 @@ def get_button_problems(button):
         problems.append(("button-stretched", f"{text}: {get_size(button)[0]} px, its text needs {natural_width}"))
 
     if (not classes & SMALL_BUTTON_CLASSES and not places & SMALL_BUTTON_PLACES
-            and get_size(button)[1] not in BUTTON_HEIGHTS and "sd-title-view" not in classes):
-        # A list that is in the title of its box takes the whole header, as a tab does
+            and get_size(button)[1] not in BUTTON_HEIGHTS):
         problems.append(("button-height", f"{text}: {get_size(button)[1]} px {sorted(classes)}"))
 
     return problems

@@ -114,9 +114,10 @@ class ListCard:
         self.widget.append(self.scrolled)
 
     def _add_views(self, views, on_view):
-        """The names of the lists as the title of the box, the chosen one with the line of the sections at the top."""
+        """The names of the lists as the title of the box, the chosen one on grey."""
 
-        self.views_box = Gtk.Box(spacing=20, visible=True)
+        self.views_box = Gtk.Box(visible=True)
+        add_css_class(self.views_box, "sd-title-views")
         group = None
 
         for key, label in views:
