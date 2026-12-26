@@ -41,7 +41,7 @@ def main():
         win.widget.connect("notify::is-active", lambda x, *_: why.append("window active %s" % x.is_active()))
         win.user_status_button.connect("notify::visible", lambda x, *_: why.append("status button visible %s" % x.get_visible()))
         yield 1000
-        for name in ("bar", "avatar", "tray"):
+        for name in ("bar", "avatar"):
             for gap in (50, 120, 250, 450, 800):
                 core.users.set_away_mode(False); yield 200
                 if name == "bar":
@@ -66,6 +66,19 @@ def main():
                     seen += ("A" if core.users.login_status == UserStatus.AWAY else "o") if pop.get_visible() else "X"
                 yield 300
                 log(name, gap, seen, "open", pop.get_visible(), why[:5])
+                if name != "tray" and gap == 450:
+                    import subprocess
+                    why.clear(); note = subprocess.Popen(["notepad.exe"]); yield 2500
+                    log(name, "after opening another program: open", pop.get_visible(), why[:4])
+                    note.kill(); yield 800
+                elif name != "tray" and gap == 250:
+                    u.keybd_event(0x1B, 0, 0, 0); u.keybd_event(0x1B, 0, 2, 0); yield 600
+                    log(name, "after Esc: open", pop.get_visible())
+                elif name != "tray" and gap == 120:
+                    rr = w.RECT(); u.GetWindowRect(w.HWND(win.widget.get_surface().get_handle()), byref(rr))
+                    u.SetCursorPos((rr.left + rr.right) // 2, (rr.top + rr.bottom) // 2); yield 200
+                    u.mouse_event(2, 0, 0, 0, 0); yield 20; u.mouse_event(4, 0, 0, 0, 0); yield 600
+                    log(name, "after a click outside: open", pop.get_visible())
                 pop.set_visible(False) if name == "tray" else popdown(pop); yield 500
 
     from pynicotine import run

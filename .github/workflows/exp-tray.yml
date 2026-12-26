@@ -52,4 +52,4 @@ jobs:
       - name: Real menu
         run: |
           mkdir -p exp/d; printf "[server]\nlogin = 'traytest'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 900\nheight = 600\nlanguage = 'ca'\ntrayicon = True\n[souldigger]\nwhats_new_enabled = False\nwindow_size_set = True\n" > exp/d/config
-          timeout 150 python3 exp/clicks.py now --config=exp/d/config --user-data=exp/d 2>&1 | grep -v WARN | tail -60 || true
+          timeout 150 python3 exp/clicks.py fixed --config=exp/d/config --user-data=exp/d 2>&1 | grep -v WARN | tail -60 || true
