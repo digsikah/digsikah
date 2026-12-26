@@ -117,6 +117,7 @@ class SpaceScaleTest(TestCase):
                     pills[selector] = value.strip()
 
         for selector in ("list.sd-chat-list > row", "list.sd-social-nav > row", "list.sd-inbox-list > row",
+                         "list.sd-discover-people > row",
                          "list.sd-users-list > row", "list.sd-nav > row", "listview.sd-folder-tree > row",
                          "button.sd-tree-line", ".sd-wizard-step", "dropdown popover listview > row",
                          "columnview.sd-browse-tree > listview > row > cell:first-child"):

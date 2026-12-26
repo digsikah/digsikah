@@ -171,29 +171,42 @@ class ListCard:
         self.state.widget.set_visible(show)
 
 
-def two_line_row(icon_name, title, line, tags=()):
-    """A row of the template: a 32 px round icon (the place of a picture), the title over a grey line, and small
+PICTURE_GAP = 12  # from the picture of a row to its texts
+
+
+def picture_row_box(picture):
+    """The inside of every row with a 32 px picture and two lines: your users, the rooms, Discover, banned users. The
+    air around it is in the CSS, the same for all of them. Returns (box, box of the lines, first line)."""
+
+    box = Gtk.Box(spacing=PICTURE_GAP, visible=True)
+    picture.set_valign(Gtk.Align.CENTER)
+    box.append(picture)
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                    visible=True)
+    top = Gtk.Box(spacing=8, visible=True)
+    texts.append(top)
+    box.append(texts)
+    return box, texts, top
+
+
+def two_line_row(icon_name, title, line, tags=(), picture=None):
+    """A row of the template: a 32 px round icon (or a picture in its place), the title over a grey line, and small
     widgets (a "You're in" tag, a pin) after the title. Returns (row, title label, grey line label)."""
 
     row = Gtk.ListBoxRow(visible=True)
-    title_label, line_label = fill_two_line_row(row, icon_name, title, line, tags)
+    title_label, line_label = fill_two_line_row(row, icon_name, title, line, tags, picture)
     return row, title_label, line_label
 
 
-def fill_two_line_row(row, icon_name, title, line, tags=()):
+def fill_two_line_row(row, icon_name, title, line, tags=(), picture=None):
     """What's inside a two_line_row, for a long list whose rows are filled when they're about to be seen. Returns (title
     label, grey line label)."""
 
-    box = Gtk.Box(spacing=10, margin_top=8, margin_bottom=8, visible=True)
-    add_css_class(box, "sd-template-row")
+    if picture is None:
+        picture = Gtk.Image(icon_name=icon_name, visible=True)
+        add_css_class(picture, "sd-template-row-icon")
 
-    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER, visible=True)
-    add_css_class(icon, "sd-template-row-icon")
-    box.append(icon)
-
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
-                    visible=True)
-    top = Gtk.Box(spacing=6, visible=True)
+    box, texts, top = picture_row_box(picture)
     title_label = full_text_when_cut(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True))
     add_css_class(title_label, "sd-person-name")
     top.append(title_label)
@@ -201,13 +214,11 @@ def fill_two_line_row(row, icon_name, title, line, tags=()):
     for tag in tags:
         top.append(tag)
 
-    texts.append(top)
     # No grey line yet (Following, before their numbers come): the name stays centred on the picture instead of over an
     # empty line
     line_label = full_text_when_cut(Gtk.Label(label=line, xalign=0, ellipsize=3, visible=bool(line)))
     add_css_class(line_label, "sd-t2")
     texts.append(line_label)
-    box.append(texts)
     row.set_child(box)
     return title_label, line_label
 

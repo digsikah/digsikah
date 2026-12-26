@@ -66,7 +66,7 @@ def _create_two_line_skeleton():
     box.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
 
     for row_index in range(TWO_LINE_SKELETON_ROWS):
-        row = Gtk.Box(spacing=10, margin_start=16, margin_end=16, margin_top=13, margin_bottom=13)
+        row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=13, margin_bottom=13)
         add_css_class(row, f"sd-skeleton-d{row_index % 4}")
         circle = Gtk.Box(valign=Gtk.Align.CENTER)
         circle.set_size_request(32, 32)

@@ -58,13 +58,9 @@ class BannedPage:
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):
             tags.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
 
-        row, _title, _line = sdlistdetail.two_line_row("sd-users-symbolic", username, line, tags=tags)
-        box = row.get_child()
-        box.remove(box.get_first_child())
-        # The chat's avatar, with their status, in place of the round icon
-        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username)).widget
-        avatar.set_valign(Gtk.Align.CENTER)
-        box.prepend(avatar)
+        # The chat's avatar, with their status
+        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username))
+        row, _title, _line = sdlistdetail.two_line_row(None, username, line, tags=tags, picture=avatar.widget)
         row.sd_username = username
         add_person_menu(row, self.window.application, lambda username=username: username, tab_name="userlist")
         return row

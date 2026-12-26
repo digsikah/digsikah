@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
+from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -293,7 +294,9 @@ class ChatSidebar:
             # ··· (banned users, a saved list, recent names) is about your users, so it's in the header of their list
             self.more_button = more_button
             more_button.get_parent().remove(more_button)
-            self.users_card.header.append(more_button)
+            # Before New message, which ends where the field below it does, as New room in Rooms. After it, the ···
+            # (which has no edge) left the header short of that line; the row of the chips has no room for it
+            self.users_card.header.insert_child_after(more_button, self.new_message_button.get_prev_sibling())
             self._update_users_header()
 
         if page_id != "userbrowse":
@@ -1873,25 +1876,21 @@ class ChatSidebar:
 
         row = Gtk.ListBoxRow(visible=True)
         row.sd_key = (kind, name)
-        box = Gtk.Box(spacing=8, visible=True)
-        row.set_child(box)
 
         if kind == "requests":
             # "Message requests · 1 user you don't know": opens and closes the requests under it
-            icon = Gtk.Image(icon_name="sd-fl-mail-inbox-arrow-down-symbolic", valign=Gtk.Align.CENTER, visible=True)
+            icon = Gtk.Image(icon_name="sd-fl-mail-inbox-arrow-down-symbolic", visible=True)
             add_css_class(icon, "sd-template-row-icon")
-            box.append(icon)
-            row.sd_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True,
-                                   valign=Gtk.Align.CENTER, visible=True)
+            box, row.sd_texts, top = picture_row_box(icon)
+            row.set_child(box)
             name_label = Gtk.Label(label=_("Message requests"), xalign=0, ellipsize=3, visible=True)
             add_css_class(name_label, "sd-inbox-name")
-            row.sd_texts.append(name_label)
+            top.append(name_label)
             row.sd_preview_label = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=3, visible=True))
             add_css_class(row.sd_preview_label, "sd-inbox-preview")
             add_css_class(row.sd_preview_label, "sd-t2")
             add_css_class(row.sd_preview_label, "sd-small")
             row.sd_texts.append(row.sd_preview_label)
-            box.append(row.sd_texts)
             count_label = Gtk.Label(visible=True, valign=Gtk.Align.CENTER)
             add_css_class(count_label, "sd-badge")
             box.append(count_label)
@@ -1904,12 +1903,9 @@ class ChatSidebar:
         # As the conversations of Windows 11 chat apps: the name and the time of the last thing that happened, and
         # below it, the last message. Their picture with the status dot, as in Teams and WhatsApp
         avatar = PersonAvatar(name, size="small", status=UserStatus.OFFLINE)
-        box.set_spacing(2)  # with the 12 px of the style, the name starts where the other lists' names do
-        box.append(avatar.widget)
         dot = avatar.dot
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
-                        visible=True)
-        top = Gtk.Box(spacing=8, visible=True)
+        box, texts, top = picture_row_box(avatar.widget)
+        row.set_child(box)
         name_label = full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True))
         add_css_class(name_label, "sd-inbox-name")
         top.append(name_label)
@@ -1930,7 +1926,6 @@ class ChatSidebar:
             add_css_class(row.sd_time_label, css_class)
 
         top.append(row.sd_time_label)
-        texts.append(top)
 
         # At the end of a message, the folders they've added
         row.sd_line = Gtk.Box(spacing=8, visible=False)
@@ -1949,7 +1944,6 @@ class ChatSidebar:
                 add_css_class(label, css_class)
 
         texts.append(row.sd_line)
-        box.append(texts)
         row.sd_texts = texts
         self._set_row_compact(row, name)
         count_label = Gtk.Label(label="1", visible=False, valign=Gtk.Align.CENTER)

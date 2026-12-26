@@ -2979,9 +2979,9 @@ list.sd-recent-list > row:hover button.sd-recent-remove, list.sd-recent-list > r
 
 label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 /* Two lines (14 and 12) beside a 32 px picture, with 8 px above and below: Windows 11's two-line list item, as high as
-   the rows of Following, Discover and Rooms beside it */
-list.sd-inbox-list > row { min-height: 38px; padding: 8px 12px; }
-list.sd-inbox-list > row > box { border-spacing: 12px; }
+   the rows of Following, Discover and Rooms beside it. One rule for all of them; what's inside is picture_row_box
+   (sdlistdetail.py) */
+list.sd-inbox-list > row, list.sd-discover-people > row { min-height: 38px; padding: 8px 12px; }
 list.sd-inbox-list label.sd-inbox-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
 /* Same piece, same font: the two-line person rows with an avatar (Discover) like those of Messages */
 list.sd-discover-people label.sd-person-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
@@ -2989,9 +2989,6 @@ list.sd-discover-people label.sd-person-name { font-size: var(--sd-fs-body); col
    current conversation. The theme's own selection would be a block of accent with libadwaita and GTK's blue without it */
 list.sd-discover-people { background-color: transparent; }
 list.sd-discover-people > row { margin: 2px 4px; border-radius: 4px; }
-/* GTK's 2 px at the sides of a row put what's inside 6 px off the title's line (4 of the pill + 12 inside it = the 16
-   of the header, like the conversations on the left) */
-list.sd-discover-people > row { padding-left: 0; padding-right: 0; }
 list.sd-discover-people > row:hover { background-color: var(--sd-hover); }
 list.sd-discover-people > row:selected {
     background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
@@ -3147,8 +3144,8 @@ box.sd-wish-idea { min-height: 40px; padding: 4px 0; }  /* 48, like every row of
 .sd-search-side-wishes { padding: 16px; }
 .sd-empty-card.sd-empty-card-with-side { margin-right: 0; }
 
-/* The pin beside the time of a pinned conversation, small and grey like the time */
-list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
+/* The pin of a pinned conversation or room, small and grey like the time beside it */
+list.sd-inbox-list image.sd-pin-icon, list.sd-discover-people image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
 
 /* Edit profile: a page of cards in two groups, with three edges in every card (icons, texts and fields, right), lists
    edited row by row and a red line on what's missing */
@@ -3490,7 +3487,6 @@ box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the tit
 /* As tall as the bar of the box beside it, whose buttons are 32 px */
 .sd-tree-footer { min-height: 32px; padding-left: 16px; padding-right: 16px; }
 list.sd-template-rows { margin-top: 4px; }
-list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {
     min-width: 32px;
     min-height: 32px;

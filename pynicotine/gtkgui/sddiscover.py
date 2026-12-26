@@ -1850,14 +1850,16 @@ class DiscoverPage(RecordRows):
 
     def _create_person_row(self, username):
 
+        from pynicotine.gtkgui.sdlistdetail import picture_row_box  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
 
         row = Gtk.ListBoxRow()
         row.sd_username = username
         add_person_menu(row, self.window.application, lambda: username)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, margin_end=12, margin_top=8,
-                      margin_bottom=8)
-        top = Gtk.Box(spacing=6)
+        # The avatar of the chat, with their status when we know it
+        row.sd_avatar = PersonAvatar(username, size="small")
+        row_content, box, top = picture_row_box(row.sd_avatar.widget)
+        row.set_child(row_content)
         name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(name, "sd-person-name")
         top.append(name)
@@ -1865,20 +1867,12 @@ class DiscoverPage(RecordRows):
         row.sd_ban_icon = banned_mark(name)
         row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
         top.append(row.sd_logo)
-        box.append(top)
 
         # No coloured badge on the row: it could only say something for the people whose list you'd opened. The grey
         # line under the name says why each one is here, as the last message under a conversation
         row.sd_reason_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(row.sd_reason_label, "sd-t2")
         box.append(row.sd_reason_label)
-
-        # The avatar of the chat, with their status when we know it
-        row_content = Gtk.Box(spacing=10, margin_start=12)
-        row.sd_avatar = PersonAvatar(username, size="small")
-        row_content.append(row.sd_avatar.widget)
-        row_content.append(box)
-        row.set_child(row_content)
         return row
 
     def _update_person_row(self, row, matches):

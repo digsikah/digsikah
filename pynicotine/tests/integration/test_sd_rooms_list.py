@@ -124,3 +124,30 @@ class LongRoomsListTest(TestCase):
         shown = [name for name, row in self.get_rows().items() if row.sd_is_near]
         self.assertEqual(shown, ["Room 69"] + [f"Room {i}" for i in range(690, 700)])
         self.assertFalse(self.sidebar.rooms_left.get_visible())
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        "The chat module needs a display")
+class SameRowsTest(TestCase):
+    """A row of Rooms, one of your users, of Discover and of Banned users are the same piece."""
+
+    def test_same_place_for_the_name(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.sdlistdetail import PICTURE_GAP, picture_row_box, two_line_row
+        from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+
+        avatar = PersonAvatar("anna", size="small").widget
+        box, texts, top = picture_row_box(avatar)
+        row, title, line = two_line_row("sd-lock-symbolic", "indie", "12 users")
+        with_picture, _title, _line = two_line_row(None, "pol", "", picture=PersonAvatar("pol", size="small").widget)
+
+        for content in (box, row.get_child(), with_picture.get_child()):
+            self.assertEqual(content.get_spacing(), PICTURE_GAP)
+            self.assertEqual(content.get_margin_start(), 0)     # the air around it is in the CSS
+            self.assertEqual(content.get_margin_top(), 0)
+
+        self.assertIs(top.get_parent(), texts)
+        self.assertIs(title.get_parent().get_parent(), line.get_parent())
+        self.assertIsInstance(row.get_child().get_first_child(), Gtk.Image)
+        self.assertIsInstance(with_picture.get_child().get_first_child(), Gtk.Overlay)
