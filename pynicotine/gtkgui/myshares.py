@@ -23,6 +23,8 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
+from pynicotine.gtkgui.sddetails import DetailsCover
+from pynicotine.gtkgui.sddetails import SharedSongs
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -323,6 +325,7 @@ class MyShares:
         self.access_button_column = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.request_item_switches = {}
         self.requested_items = RequestedItems()
+        self.shared_songs = SharedSongs()
         self.reply_view = None
         self.give_button = None
         self.duration_button = None
@@ -648,6 +651,7 @@ class MyShares:
             None if successful else core.shares.last_scan_error or _("We couldn't read your shared folders."))
         self._show_scan_failed(not successful)
         self.requested_items.forget()
+        self.shared_songs.forget()
         self._search_index = self._num_root_files = None
 
         if self.window.current_page_id == self.page.id:
@@ -2774,7 +2778,15 @@ class MyShares:
     def show_access_panel(self):
         """From the right-click menu and from the "Who can download it" column."""
 
-        if self._is_details_shown() and self._get_selected_paths():
+        selected_paths = self._get_selected_paths()
+
+        if self._is_details_shown() and selected_paths:
+            if self._selected_lock_mode(selected_paths) == PathMode.PUBLIC and self.details_lock is not None:
+                # Open to everyone there's nobody to add: first, its lock
+                self.details_lock.grab_focus()
+                self.details_lock.get_first_child().emit("clicked")
+                return
+
             self._write_in_details("access")
             return
 
@@ -3087,24 +3099,13 @@ class MyShares:
 
         return bounds.origin.x, bounds.origin.y, bounds.size.width, bounds.size.height
 
-    def _details_section(self, title=None, control=None, has_control_line=False):
-        """A group of the pane. Its control, if it has one, is at the end of the line of the title, as in the cards of
-        Windows Settings: one column of names and one of controls. has_control_line keeps the height of the line when
-        the control goes away, so nothing moves."""
+    def _details_section(self, title=None):
+        """A group of the pane, with its title if it has one."""
 
         section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
         if title:
-            title_row = Gtk.Box(spacing=12, height_request=32 if control is not None or has_control_line else -1)
-            title_label = _label(title, css_classes=("sd-body-strong",))
-            title_label.set_hexpand(True)
-            title_row.append(title_label)
-
-            if control is not None:
-                control.set_valign(Gtk.Align.CENTER)
-                title_row.append(control)
-
-            section.append(title_row)
+            section.append(_label(title, css_classes=("sd-body-strong",)))
 
         self.details_content.append(section)
         return section
@@ -3231,33 +3232,6 @@ class MyShares:
     @staticmethod
     def _mode_text(mode):
         return _("Hidden") if mode == PathMode.INVISIBLE else _("On request")
-
-    def _details_locked_row(self, row, show_where=True):
-
-        button = Gtk.Button(css_classes=["flat", "sd-details-row"])
-        box = Gtk.Box(spacing=12)
-        icon = Gtk.Image(icon_name="sd-eye-off-symbolic" if row["mode"] == PathMode.INVISIBLE else "sd-lock-symbolic",
-                         valign=Gtk.Align.START)
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        text_box.append(_label(row["name"]))
-        parts = []
-
-        if show_where:
-            parts.append(row["where"].replace(os.sep, " › ").replace("/", " › "))
-
-        parts.append(self._mode_text(row["mode"]))
-
-        if not show_where and row["who"] and row["who"] != _("Everyone"):
-            # Inside a folder there's room for who has access; in the summary, where it is says more
-            parts.append(row["who"])
-
-        text_box.append(_label(" · ".join(parts), css_classes=("sd-t2",)))
-        box.append(icon)
-        box.append(text_box)
-        button.set_child(box)
-        button.set_tooltip_text(row["path"])
-        button.connect("clicked", lambda *_args, path=row["path"]: self.go_to_path(path))
-        return button
 
     def go_to_path(self, path):
         """Opens the folder where something is and selects it, as "Open file location" in Windows."""
@@ -3417,11 +3391,12 @@ class MyShares:
 
         return self._get_folder_sizes(os.path.dirname(path)).get(os.path.basename(path)) or 0
 
-    def _get_details_facts(self, folder_paths, file_paths):
-        """"5:12 · FLAC 16-bit · 44.1 kHz · 48.7 MB" for a song, all of them together for several, and what's inside for
-        a folder."""
+    def _get_details_facts(self, folder_paths, file_paths, song_paths):
+        """The lines beside the cover: ["5 folders · 52 songs", "MP3 320 kbps · 1.96 GB"] for a folder, ["5:12", "FLAC
+        16-bit · 44.1 kHz · 48.7 MB"] for a song, and all together for several things."""
 
-        parts = []
+        contents = []
+        quality = ""
         num_folders, num_files = len(folder_paths), len(file_paths)
 
         if num_folders == 1 and not num_files:
@@ -3439,11 +3414,15 @@ class MyShares:
 
         if folder_paths:
             if num_folders:
-                parts.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
+                contents.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
                     "num": humanize(num_folders)})
 
-            if num_files or not parts:
-                parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
+            if song_paths:
+                contents.append(ngettext("%s song", "%s songs", len(song_paths)) % humanize(len(song_paths)))
+                quality = self.shared_songs.get_quality(song_paths)
+
+            elif num_files or not contents:
+                contents.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
 
         elif num_files <= MAX_QUALITY_SONGS and core.shares is not None:
             # While your folders are scanned again, as after a change of lock, what was known of them
@@ -3456,20 +3435,18 @@ class MyShares:
 
                 if song_lengths and all(song_lengths):  # part of them would say less than there is
                     seconds = sum(song_lengths)
-                    parts.append(human_length(seconds) if num_files == 1 or seconds < 60
-                                 else _("%s min") % humanize(round(seconds / 60)))
+                    contents.append(human_length(seconds) if num_files == 1 or seconds < 60
+                                    else _("%s min") % humanize(round(seconds / 60)))
 
-                parts.append(format_album_quality(get_album_quality(files)))
+                quality = format_album_quality(get_album_quality(files))
 
         size = sum(self._get_item_size(path) for path in (*folder_paths, *file_paths))
+        lines = (" · ".join(contents), " · ".join(text for text in (quality, human_size(size) if size else "") if text))
 
-        if size:
-            parts.append(human_size(size))
-
-        return " · ".join(parts)
+        return [line for line in lines if line]
 
     def _fill_details_items(self, paths):
-        """What you selected: the same for one thing and for several."""
+        """What you selected: the same for one thing and for several. What it is, who can download it, and its note."""
 
         database = get_database()
         folder_paths = [path for path in paths if os.path.isdir(encode_path(path, prefix=False))]
@@ -3487,28 +3464,86 @@ class MyShares:
         self.details_icon.set_from_icon_name("sd-document-symbolic" if file_paths else "sd-folder-symbolic")
         self.details_title.set_text(title)
         self.details_count.set_text("")
-
-        facts = self._get_details_facts(folder_paths, file_paths)
-
-        section = self._details_section()
-
-        if facts:
-            section.append(_label(facts, css_classes=("sd-t2",), wrap=True))
-
-        if len(paths) == 1 and self._is_in_list():
-            # The lists of things from everywhere don't say where each one is; a folder has it in the path above
-            where = self._where(paths[0])
-
-            if where:
-                section.append(_label(where, css_classes=("sd-t2",)))
+        self._fill_details_identity(database, paths, folder_paths, file_paths)
 
         if database is None:
             return
 
-        # Lock: its three levels. With different ones it says so, and the one you choose is for all of them
-        modes = [PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE]
-        options = [_("Open to everyone"), _("On request"), _("Hidden")]
+        self._fill_details_who(database, paths, folder_paths)
+
+        if len(paths) == 1:
+            self._fill_details_note(paths[0])
+
+    def _fill_details_identity(self, database, paths, folder_paths, file_paths):
+        """The cover and, beside it, what there is and how many users downloaded it."""
+
+        song_paths = [path for path in file_paths if is_song(path)]
+
+        for folder_path in folder_paths:
+            song_paths += self.shared_songs.get(folder_path)
+
+        box = Gtk.Box(spacing=16)
+        box.append(DetailsCover(song_paths, self.details_icon.get_icon_name(), self.requested_items.covers))
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER, hexpand=True)
+
+        for index, text in enumerate(self._get_details_facts(folder_paths, file_paths, song_paths)):
+            lines.append(_label(text, css_classes=("sd-t2",) if index else ()))
+
+        if len(paths) == 1:
+            if self._is_in_list():
+                # The lists of things from everywhere don't say where each one is; a folder has it in the path above
+                where = self._where(paths[0])
+
+                if where:
+                    lines.append(_label(where, css_classes=("sd-t2",)))
+
+            num_people = database.count_people_who_downloaded(paths[0]) if database is not None else 0
+
+            if num_people:
+                lines.append(self._icon_and_label(
+                    "sd-fl-people-team-symbolic",
+                    ngettext("%(num)s user downloaded it", "%(num)s users downloaded it", num_people) % {
+                        "num": humanize(num_people)}, css_classes=("sd-t2",), ellipsize=True))
+
+        box.append(lines)
+        self._details_section().append(box)
+
+    @staticmethod
+    def _get_who_text(mode, has_locked_inside):
+
+        if mode is None:
+            return _("They have different locks. The one you choose is for all of them.")
+
+        if mode == PathMode.INVISIBLE:
+            return _("Only people with access can see it.")
+
+        if mode == PathMode.LOCKED:
+            return _("Everyone can see it, but they have to ask you for it.")
+
+        if has_locked_inside:
+            return _("Everyone can download it, except what has a lock inside.")
+
+        return _("Everyone can see it and download it.")
+
+    def _fill_details_who(self, database, paths, folder_paths):
+        """One card for the lock and who has access, as both answer who can download it. With it open to everyone
+        there's nobody to add."""
+
         mode = self._selected_lock_mode(paths)
+        inside = self._locked_rows_inside(database, paths[0]) if len(paths) == 1 and folder_paths else []
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, overflow=Gtk.Overflow.HIDDEN)
+        add_css_class(card, "sd-details-card")
+        self._details_section().append(card)
+
+        def add_part(widget):
+            if card.get_first_child() is not None:
+                add_css_class(widget, "sd-details-part")
+
+            card.append(widget)
+
+        # The three levels. With different ones it says so, and the one you choose is for all of them
+        modes = [PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE]
+        options = [_("Everyone"), _("On request"), _("Hidden")]
 
         if mode is None:
             modes.insert(0, None)
@@ -3516,46 +3551,124 @@ class MyShares:
 
         dropdown = create_dropdown(options, is_mixed=mode is None, tooltip_text=self.locks_help_text)
         dropdown.set_selected(modes.index(mode))
+        dropdown.set_valign(Gtk.Align.CENTER)
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
-        sdkeyboard.set_name(dropdown, _("Lock"))
-        self._details_section(_("Lock"), dropdown)
+        sdkeyboard.set_name(dropdown, _("Who can download it"))
         self.details_lock = dropdown
+
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16, margin_end=12,
+                         margin_top=12, margin_bottom=16)
+        title_row = Gtk.Box(spacing=12)
+        title = _label(_("Who can download it"), css_classes=("sd-body-strong",))
+        title.set_hexpand(True)
+        title_row.append(title)
+        title_row.append(dropdown)
+        header.append(title_row)
+        header.append(readable_text(_label(
+            self._get_who_text(mode, bool(inside)), css_classes=("sd-t2", "sd-small"), wrap=True)))
+        add_part(header)
 
         if self.details_card.get_mapped():
             self.locks_tip.show_when_mapped()
 
-        # Who has access
-        is_giving = "access" in self.details_writing
-        give_button = None
+        if len(paths) == 1:
+            for request, is_inside in self._get_requests_of(database, paths[0]):
+                add_part(self._details_request_row(request, is_inside))
 
-        if not is_giving:
-            give_button = Gtk.Button(label=_("Give access…"))
-            give_button.connect("clicked", lambda *_args: self._write_in_details("access"))
+        if mode != PathMode.PUBLIC:
+            people = self._create_access_people(paths)
+            people.set_margin_start(16)
+            people.set_margin_end(8)
+            people.set_margin_top(8)
+            people.set_margin_bottom(8)
+            holder = Gtk.Box()
+            people.set_hexpand(True)
+            holder.append(people)
+            add_part(holder)
 
-        section = self._details_section(_("Who has access"), give_button, has_control_line=True)
-        section.append(self._create_access_people(paths))
-
-        if is_giving:
-            field_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-            self._add_details_entry("access", self._add_access_field(field_box, paths))
-            section.append(field_box)
-
-        if len(paths) > 1:
-            return
-
-        self._fill_details_note(paths[0])
-        inside = self._locked_rows_inside(database, paths[0]) if folder_paths else []
+            if "access" in self.details_writing:
+                field_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
+                                    margin_top=12, margin_bottom=16, hexpand=True)
+                self._add_details_entry("access", self._add_access_field(field_box, paths))
+                holder = Gtk.Box()
+                holder.append(field_box)
+                add_part(holder)
+            else:
+                button = self._details_card_row("sd-add-symbolic", _("Give access…"))
+                button.connect("clicked", lambda *_args: self._write_in_details("access"))
+                add_part(button)
 
         if inside:
-            section = self._details_section(_("Inside, with a lock"))
-            list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            title = _label(
+                ngettext("%(num)s with a lock inside", "%(num)s with a lock inside", len(inside))
+                % {"num": humanize(len(inside))}, css_classes=("sd-t2", "sd-small"))
+            title.set_margin_start(16)
+            title.set_margin_top(12)
+            title.set_margin_bottom(4)
+            rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            rows.append(title)
 
-            for locked_row in inside[:DETAILS_MAX_LOCKED_ROWS]:
-                list_box.append(self._details_locked_row(locked_row, show_where=False))
+            for row in inside[:DETAILS_MAX_LOCKED_ROWS]:
+                button = self._details_card_row(
+                    "sd-eye-off-symbolic" if row["mode"] == PathMode.INVISIBLE else "sd-lock-symbolic", row["name"],
+                    opens=True)
+                button.set_tooltip_text(f"{row['path']}\n{self._mode_text(row['mode'])}")
+                button.connect("clicked", lambda *_args, path=row["path"]: self.go_to_path(path))
+                rows.append(button)
 
-            section.append(list_box)
+            add_part(rows)
+
+    @staticmethod
+    def _details_card_row(icon_name, text, opens=False):
+        """A row of the card that does something, from side to side, as in an expander of Windows Settings."""
+
+        button = Gtk.Button(css_classes=["sd-details-card-row"])
+        box = Gtk.Box(spacing=12)
+        box.append(Gtk.Image(icon_name=icon_name))
+        label = _label(text)
+        label.set_hexpand(True)
+        box.append(label)
+
+        if opens:
+            box.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+
+        button.set_child(box)
+        return button
+
+    def _get_requests_of(self, database, path):
+        """The requests waiting for an answer about this, or about something inside: [(request, is about what's
+        inside)]."""
+
+        key = database.normalize_path(path)
+        requests = []
+
+        for request in self.pending_requests:
+            keys = [database.normalize_path(item["path"]) for item in database.get_access_request_items(request["id"])]
+
+            if any(database.is_inside(key, item_key) for item_key in keys):
+                requests.append((request, False))
+            elif any(database.is_inside(item_key, key) for item_key in keys):
+                requests.append((request, True))
+
+        return requests
+
+    def _details_request_row(self, request, is_inside):
+
+        text = (_("%(user)s asks you for something inside") if is_inside else _("%(user)s asks you for it")) % {
+            "user": request["username"]}
+        button = Gtk.Button(css_classes=["sd-details-card-row", "sd-details-request"])
+        box = Gtk.Box(spacing=8)
+        box.append(self._avatar(request["username"]))
+        label = _label(text, css_classes=("sd-body-strong",))
+        label.set_hexpand(True)
+        box.append(label)
+        box.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+        button.set_child(box)
+        button.connect("clicked", lambda *_args: self._open_in_pane("request", request["id"]))
+        return button
 
     def _fill_details_note(self, path):
+        """The last and the quietest: a line to add it, or the note itself."""
 
         note = get_database().get_public_note(path)
 
@@ -3567,16 +3680,26 @@ class MyShares:
             focus = Gtk.EventControllerFocus()
             focus.connect("leave", lambda *_args: self.on_details_note_saved(entry, path))
             entry.add_controller(focus)
-            self._details_section(_("Public note"), has_control_line=True).append(entry)
+            self._details_section().append(entry)
             return
 
-        button = Gtk.Button(label=_("Edit the note") if note else _("Add a note"),
+        button = Gtk.Button(css_classes=["sd-details-note"], halign=Gtk.Align.START,
                             tooltip_text=_("Only people who use Digsikah can see it"))
-        button.connect("clicked", lambda *_args: self._write_in_details("note"))
-        section = self._details_section(_("Public note"), button)
+        box = Gtk.Box(spacing=12)
+        icon = Gtk.Image(icon_name="sd-edit-symbolic", css_classes=["sd-t2"])
+        box.append(icon)
 
         if note:
-            section.append(readable_text(_label(note, wrap=True)))
+            icon.set_valign(Gtk.Align.START)
+            icon.set_margin_top(2)
+            box.append(readable_text(_label(note, wrap=True)))
+            sdkeyboard.set_name(button, f"{_('Edit the note')}: {note}")
+        else:
+            box.append(_label(_("Add a public note"), css_classes=("sd-t2",)))
+
+        button.set_child(box)
+        button.connect("clicked", lambda *_args: self._write_in_details("note"))
+        self._details_section().append(button)
 
     def on_details_lock_changed(self, dropdown, _param, modes):
 

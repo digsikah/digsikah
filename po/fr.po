@@ -20201,10 +20201,6 @@ msgid "Add a public note…"
 msgstr "Ajouter une note publique…"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Inside, with a lock"
-msgstr "À l'intérieur, verrouillés"
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
@@ -20217,6 +20213,47 @@ msgid "%(num)s with a lock inside"
 msgid_plural "%(num)s with a lock inside"
 msgstr[0] "%(num)s verrouillé à l'intérieur"
 msgstr[1] "%(num)s verrouillés à l'intérieur"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They have different locks. The one you choose is for all of them."
+msgstr "Ils ont des verrous différents. Celui que vous choisissez vaut pour tous."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Only people with access can see it."
+msgstr "Seuls ceux qui y ont accès le voient."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can see it, but they have to ask you for it."
+msgstr "Tout le monde le voit, mais on doit vous le demander."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can download it, except what has a lock inside."
+msgstr "Tout le monde peut le télécharger, sauf ce qui est verrouillé à l'intérieur."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can see it and download it."
+msgstr "Tout le monde le voit et peut le télécharger."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(user)s asks you for something inside"
+msgstr "%(user)s vous demande un élément de ce dossier"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(user)s asks you for it"
+msgstr "%(user)s vous le demande"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note"
+msgstr "Ajouter une note publique"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s user downloaded it"
+msgid_plural "%(num)s users downloaded it"
+msgstr[0] "%(num)s utilisateur l'a téléchargé"
+msgstr[1] "%(num)s utilisateurs l'ont téléchargé"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

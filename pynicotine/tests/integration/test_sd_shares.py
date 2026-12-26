@@ -131,6 +131,9 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["same-lock"], "On request")
         self.assertEqual(self.results["note"], ["My own rip", []])
 
+    def test_open_to_everyone_has_nobody_to_add(self):
+        self.assertEqual(self.results["public"], ["Everyone", []])
+
     def test_request(self):
 
         self.assertEqual(self.results["request"], [["request", "request"], "Hello"])

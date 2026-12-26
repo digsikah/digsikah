@@ -331,6 +331,12 @@ def main():
             if grant["username"] == "friend":
                 database.revoke_grant(grant["id"])
 
+        # Open to everyone there's nobody to add, and "Who has access…" goes to the lock instead
+        shares._set_lock_mode(PathMode.PUBLIC)  # pylint: disable=protected-access
+        shares.show_access_panel()
+        results["public"] = [shares.details_lock.get_selected_item().get_string(), list(shares.details_entries)]
+        shares.details_lock.get_last_child().popdown()
+
         # A lock chosen in the pane is for all of them
         shares._set_lock_mode(PathMode.LOCKED)  # pylint: disable=protected-access
         results["same-lock"] = shares.details_lock.get_selected_item().get_string()

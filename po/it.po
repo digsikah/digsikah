@@ -20117,10 +20117,6 @@ msgid "Add a public note…"
 msgstr "Aggiungi una nota pubblica…"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Inside, with a lock"
-msgstr "All'interno, con lucchetto"
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
@@ -20133,6 +20129,47 @@ msgid "%(num)s with a lock inside"
 msgid_plural "%(num)s with a lock inside"
 msgstr[0] "%(num)s con lucchetto all'interno"
 msgstr[1] "%(num)s con lucchetto all'interno"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They have different locks. The one you choose is for all of them."
+msgstr "Hanno lucchetti diversi. Quello che scegli vale per tutti."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Only people with access can see it."
+msgstr "Lo vede solo chi ha accesso."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can see it, but they have to ask you for it."
+msgstr "Tutti lo vedono, ma devono chiedertelo."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can download it, except what has a lock inside."
+msgstr "Tutti possono scaricarlo, tranne ciò che ha un lucchetto all'interno."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can see it and download it."
+msgstr "Tutti lo vedono e possono scaricarlo."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(user)s asks you for something inside"
+msgstr "%(user)s ti chiede qualcosa all'interno"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(user)s asks you for it"
+msgstr "%(user)s te lo chiede"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note"
+msgstr "Aggiungi una nota pubblica"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s user downloaded it"
+msgid_plural "%(num)s users downloaded it"
+msgstr[0] "L'ha scaricato %(num)s utente"
+msgstr[1] "L'hanno scaricato %(num)s utenti"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

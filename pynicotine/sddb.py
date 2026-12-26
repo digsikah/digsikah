@@ -1202,6 +1202,16 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                    SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND local_path = ?)""",
                 (check_result, local_path))
 
+    def count_people_who_downloaded(self, path: str) -> int:
+        """How many users downloaded a file of yours, or something inside a folder."""
+
+        key = self.normalize_path(path)
+
+        return len({row["username"] for row in self._query(
+            "SELECT DISTINCT username, local_path FROM transfer_history "
+            "WHERE direction = 'up' AND result = 'done' AND local_path IS NOT NULL")
+            if self.is_inside(self.normalize_path(row["local_path"]), key)})
+
     def get_transfers(self, direction: str | None = None, username: str | None = None,
                       limit: int = 500) -> list[sqlite3.Row]:
 
