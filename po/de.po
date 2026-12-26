@@ -22261,10 +22261,6 @@ msgstr "Neue Künstler"
 msgid "Decades"
 msgstr "Jahrzehnte"
 
-#, python-format
-msgid "%(decade)ss"
-msgstr "%(decade)ser-Jahre"
-
 msgid "Most downloaded"
 msgstr "Top-Jahrzehnt"
 

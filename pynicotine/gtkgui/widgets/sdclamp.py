@@ -425,9 +425,9 @@ class FewLines(Gtk.Widget):
         widths = [child.measure(orientation, -1)[1] for child in self.children]
         return 0, sum(widths) + self.SPACING * max(0, len(widths) - 1), -1, -1
 
-    def do_size_allocate(self, width, _height, _baseline):
+    def _get_places(self, width):
+        """(child, line, position, width) of each piece, also of those in lines that don't show."""
 
-        line_height = self._get_line_height()
         position = line = 0
 
         for child in self.children:
@@ -437,13 +437,24 @@ class FewLines(Gtk.Widget):
                 position = 0
                 line += 1
 
+            yield child, line, position, child_width
+            position += child_width + self.SPACING
+
+    def get_num_shown(self, width, num_lines):
+        """How many pieces fit in that many lines."""
+        return sum(line < num_lines for _child, line, _position, _child_width in self._get_places(width))
+
+    def do_size_allocate(self, width, _height, _baseline):
+
+        line_height = self._get_line_height()
+
+        for child, line, position, child_width in self._get_places(width):
             has_room = line < self.num_lines
             child.set_child_visible(has_room)
 
             if has_room:
                 child.allocate(child_width, line_height, -1, Gsk.Transform().translate(
                     Graphene.Point().init(position, line * (line_height + self.SPACING))))
-                position += child_width + self.SPACING
 
     def do_dispose(self):
 

@@ -104,5 +104,9 @@ class ProfileTest(TestCase):
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
+    def test_likes_doesnt_repeat_the_artists_on_the_right(self):
+        """Is there a section, and does it have the like that isn't an artist of yours."""
+        self.assertEqual(self.results["likes"], [[True, True], [False, False], [True, False]])
+
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])

@@ -116,7 +116,8 @@ def _section(title=None, spacing=6):
 LONG_TEXT_LINES = 8
 MAX_LINE_ARTISTS = 8
 MAX_ARTIST_LINES = 5
-ARTIST_LINE_HEIGHT = 20 + 8
+MAX_LIKED_ARTIST_LINES = 3  # up to here, more lines so that an artist you like shows there
+ARTIST_LINE_HEIGHT = 24 + 8
 COVER_TEXTS_HEIGHT = 6 + 20 + 16 + 12  # under a cover, with the gap to the next row
 LONG_TEXT_CHARS = 320
 
@@ -844,6 +845,9 @@ class OwnProfileView:
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.profile_width = self.CONTENT_WIDTH
+        self.top_artists = []
+        self.shown_artists = set()
+        self.num_artist_lines = 1
         self.is_profile_stacked = False
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         profile_width = AdaptiveWidth(self.profile_box, 480, self.on_profile_width)
@@ -1269,26 +1273,24 @@ class OwnProfileView:
         """On the left who you are, as a sheet; on the right your music, and a line that leads to Statistics. Both
         columns end at the same height, and what the window has left over stays under them."""
 
+        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
+
         clear_box(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
+        recommended = get_recommended()
+        num_rows = 1
+        self.top_artists = [artist for artist, _count in get_own_top_artists(
+            MAX_ARTIST_LINES * MAX_LINE_ARTISTS, self._on_folder_artists_read)]
+        num_lines = self._get_num_liked_lines()
+        self.num_artist_lines = num_lines
+        self.shown_artists = self._get_shown_artists(num_lines)
         left = self._build_profile_card(username)
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        self._fill_music(right, recommended, num_rows, num_lines)
 
         if self.is_profile_stacked:
             self.profile_box.append(left)
-        else:
-            column = FixedColumn(left)
-            column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
-            self.profile_box.append(column)
-
-        from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
-
-        recommended = get_recommended()
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        self.profile_box.append(right)
-        num_rows = 1 if recommended else 2
-        self._fill_music(right, recommended, num_rows)
-
-        if self.is_profile_stacked:
+            self.profile_box.append(right)
             return
 
         # When the card on the left is taller, more covers and more artists, not a gap
@@ -1296,12 +1298,43 @@ class OwnProfileView:
                    - right.measure(Gtk.Orientation.VERTICAL, round(self._get_music_width() * get_ui_scale()))[1])
         row_height = (self._get_cover_size() + COVER_TEXTS_HEIGHT) * get_ui_scale()
         num_more = max(0, min(MAX_LATEST_ROWS - num_rows, int(missing / row_height)))
-        num_more_lines = max(0, min(MAX_ARTIST_LINES - 1, int(
+        num_more_lines = max(0, min(MAX_ARTIST_LINES - num_lines, int(
             (missing - num_more * row_height) / (ARTIST_LINE_HEIGHT * get_ui_scale()))))
 
         if num_more or num_more_lines:
             clear_box(right)
-            self._fill_music(right, recommended, num_rows + num_more, 1 + num_more_lines)
+            self._fill_music(right, recommended, num_rows + num_more, num_lines + num_more_lines)
+            self.num_artist_lines = num_lines + num_more_lines
+            shown_artists = self._get_shown_artists(self.num_artist_lines)
+
+            if self._get_other_likes(shown_artists) != self._get_other_likes(self.shown_artists):
+                self.shown_artists = shown_artists
+                left = self._build_profile_card(username)
+
+        column = FixedColumn(left)
+        column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
+        self.profile_box.append(column)
+        self.profile_box.append(right)
+
+    def _get_shown_artists(self, num_lines):
+        """The artists that fit in "The artists I have most", in lower case."""
+
+        artists = self.top_artists[:num_lines * MAX_LINE_ARTISTS]
+        width = round((self._get_music_width() - 2 - 2 * 16) * get_ui_scale())
+        lines = FewLines([create_chip(artist) for artist in artists])
+        return {artist.lower() for artist in artists[:lines.get_num_shown(width, num_lines)]}
+
+    def _get_num_liked_lines(self):
+        """The lines of artists that show as many of your likes as possible, which then aren't repeated in Likes."""
+
+        num_others = [len(self._get_other_likes(self._get_shown_artists(num_lines)))
+                        for num_lines in range(1, MAX_LIKED_ARTIST_LINES + 1)]
+        return 1 + num_others.index(min(num_others))
+
+    @staticmethod
+    def _get_other_likes(shown_artists):
+        """Your likes that aren't already among the artists you have most."""
+        return [like for like in config.sections["interests"]["likes"] if like.strip().lower() not in shown_artists]
 
     def _fill_music(self, box, recommended, num_rows, num_artist_lines=1):
 
@@ -1518,19 +1551,21 @@ class OwnProfileView:
 
         sections_box.append(section)
 
-        likes = config.sections["interests"]["likes"]
-
         from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
 
-        section = _section(spacing=8 if likes else 4)
-        section.append(section_header(_("Likes")))
+        # Only the ones that aren't among the artists on the right: by default they're the same
+        likes = self._get_other_likes(self.shown_artists)
 
-        if likes:
-            section.append(chips([get_like_name(key) for key in likes]))
-        else:
-            section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
+        if likes or not config.sections["interests"]["likes"]:
+            section = _section(spacing=8 if likes else 4)
+            section.append(section_header(_("Likes")))
 
-        sections_box.append(section)
+            if likes:
+                section.append(chips([get_like_name(key) for key in likes]))
+            else:
+                section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
+
+            sections_box.append(section)
 
         wishes = get_profile_wishes()
 
@@ -1640,6 +1675,11 @@ class OwnProfileView:
 
         for cover in self.latest_covers:
             cover.set_size(self._get_cover_size())
+
+        if (self.page_id == "profile" and self._get_other_likes(self._get_shown_artists(self.num_artist_lines))
+                != self._get_other_likes(self.shown_artists)):
+            # Other artists fit on the right, so others are repeated in Likes
+            self._fill_profile()
 
         return GLib.SOURCE_REMOVE
 
@@ -1848,7 +1888,7 @@ class OwnProfileView:
             content.append(self._build_covers(albums, num_rows))
             box.append(content)
 
-        artists = get_own_top_artists(None, self._on_folder_artists_read)
+        artists = self.top_artists[:num_artist_lines * MAX_LINE_ARTISTS]
 
         if artists or own_artists_pending():
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -1856,8 +1896,7 @@ class OwnProfileView:
             content.append(new_label(_("The artists I have most"), css_classes=("sd-t2", "sd-small")))
 
             if artists:
-                content.append(FewLines([create_chip(artist) for artist, _count in artists[
-                    :num_artist_lines * MAX_LINE_ARTISTS]], num_artist_lines))
+                content.append(FewLines([create_chip(artist) for artist in artists], num_artist_lines))
             else:
                 content.append(new_label(_("Reading the tags of your files…"), css_classes=("sd-t2", "sd-small")))
 

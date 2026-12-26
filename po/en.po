@@ -16817,10 +16817,6 @@ msgstr ""
 msgid "Decades"
 msgstr ""
 
-#, python-format
-msgid "%(decade)ss"
-msgstr ""
-
 msgid "Most downloaded"
 msgstr ""
 

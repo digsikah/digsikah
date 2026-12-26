@@ -83,14 +83,9 @@ def format_month(month):
     return format_month_year(month % 12, month // 12)
 
 
-def get_short_decade(decade):
-    """90, 2000: how it's said in most languages. Before 1900, whole. Not under the bars, where "90"
-    beside "2000" would look like another kind of number."""
-    return decade % 100 if 1900 < decade < 2000 else decade
-
-
 def format_decade(decade):
-    return _("%(decade)ss") % {"decade": get_short_decade(decade)}
+    """Its first and last year, "1990–1999": the same in every language."""
+    return f"{decade}–{decade + 9}"
 
 
 def format_hours(hours):

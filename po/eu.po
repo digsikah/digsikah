@@ -19311,10 +19311,6 @@ msgstr "Artista berriak"
 msgid "Decades"
 msgstr "Hamarkadak"
 
-#, python-format
-msgid "%(decade)ss"
-msgstr "Hamarkada: %(decade)s"
-
 msgid "Most downloaded"
 msgstr "Deskargatuena"
 

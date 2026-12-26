@@ -847,6 +847,8 @@ class FactStrip(Gtk.Box):
         clear_box(self)
         self.grid = TileGrid(max(1, len(tiles)), min_tile_width=self.MIN_TILE_WIDTH)
         self.grid.set_hexpand(True)
+        self.grid.set_vexpand(True)  # the lines between them reach the edges of the card
+        self.grid.set_row_homogeneous(True)
 
         for tile in tiles:
             self.grid.add_tile(tile)
@@ -1736,7 +1738,7 @@ class StatisticsPage:
                         if self._is_up else _("You haven't downloaded any song on its own: only whole albums."))
 
     def _fill_decades(self):
-        """By the year of the tags, the latest first, as the years go and not by their files."""
+        """By the year of the tags, the ones with more files first, as in the other lists."""
 
         selected = self.filters.get("decade")
         counts = self._count("decade")
@@ -1750,7 +1752,7 @@ class StatisticsPage:
                 format_percent(count.num_files, num_songs),
                 self._join_tooltip(f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
                                    is_selected=selected == count.key))
-            for count in sorted(known, key=lambda count: -count.key)
+            for count in known
         ]
         self._show_rows("decade", rows, note, nothing_text=_("No file says its year in its tags."))
 

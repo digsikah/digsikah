@@ -160,10 +160,39 @@ def main():
             results["statistics_link"].append(own.page_id)
             check_collection(own)
             own.show("profile")  # with a collection that everyone sees now
+            check_likes(own)
             check_reading(own, wait)
             check_full_width(wait)
             check_recommended()
             finish()
+
+        def check_likes(own):
+            """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
+
+            from pynicotine.gtkgui import sdprofile  # pylint: disable=import-outside-toplevel
+
+            results["likes"] = []
+            get_own_top_artists = sdprofile.get_own_top_artists
+            sdprofile.get_own_top_artists = lambda *_args: [("Portishead", 10), ("Burial", 5)]
+
+            for likes in (["portishead", "techno"], ["portishead"], []):
+                config.sections["interests"]["likes"] = likes
+                own.refresh()
+                texts = get_texts(own.profile_box)
+                results["likes"].append(["Likes" in texts, "Techno" in texts or "techno" in texts])
+
+            sdprofile.get_own_top_artists = get_own_top_artists
+
+        def get_texts(widget):
+
+            texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
+            child = widget.get_first_child()
+
+            while child is not None:
+                texts += get_texts(child)
+                child = child.get_next_sibling()
+
+            return texts
 
         def check_full_width(wait):
             """Someone else's profile at full width has who they are on the left, and beside the chat it hasn't."""
@@ -261,16 +290,6 @@ def main():
             results["privacy_link"].append(own.page_id)
             own.show("edit")
             form = own.edit_form
-
-            def get_texts(widget):
-                texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
-                child = widget.get_first_child()
-
-                while child is not None:
-                    texts += get_texts(child)
-                    child = child.get_next_sibling()
-
-                return texts
 
             def look():
                 own._update_preview()  # pylint: disable=protected-access
