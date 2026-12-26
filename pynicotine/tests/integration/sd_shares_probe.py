@@ -297,6 +297,7 @@ def main():
         cover_path = os.path.join(music_path, "cover.jpg")
         database.set_path_mode(cover_path, PathMode.INVISIBLE)
         shares.open_folder(music_path)
+
         def accents():
             return [button.has_css_class("suggested-action") for button in (
                 shares.add_folder_button, shares.lock_button)]

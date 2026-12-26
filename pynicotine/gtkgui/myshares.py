@@ -408,8 +408,8 @@ class MyShares:
         top_bar.append(preview_button)
         preview_button.set_valign(Gtk.Align.CENTER)
 
-        # Rescanning is automatic, and the status bar tells it while it goes on. Here it only says so when it failed, with
-        # the reason in the tooltip and "Try again"
+        # Rescanning is automatic, and the status bar tells it while it goes on. Here it only says so when it failed,
+        # with the reason in the tooltip and "Try again"
         self.scan_failed_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
         failed_dot = Gtk.Box(valign=Gtk.Align.CENTER)
         failed_dot.add_css_class("sd-status-dot")
