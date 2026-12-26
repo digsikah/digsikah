@@ -682,8 +682,8 @@ class MyShares:
         self.search_entry.connect("search-changed", self.on_search_changed)
         self.search_entry.connect("stop-search", lambda *_args: self.leave_search())  # Esc
         self.search_entry.connect("activate", lambda *_args: self.file_view.grab_focus())
-        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        sdkeyboard.set_name(self.search_entry, _("Search your shared folders"))
         Accelerator("<Primary>f", self.container, self.on_search_accelerator)
         return self.search_entry
 

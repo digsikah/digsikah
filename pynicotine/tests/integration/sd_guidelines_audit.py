@@ -363,6 +363,9 @@ def audit(root):
                 accents.append(get_button_text(widget) or str(widget.get_tooltip_text()))
 
         elif isinstance(widget, (Gtk.Entry, Gtk.SearchEntry)):
+            if tooltip and without_shortcut(tooltip) == (widget.get_placeholder_text() or "").rstrip(".").casefold():
+                problems.append(("tooltip-repeats", tooltip))
+
             if get_size(widget)[1] not in BUTTON_HEIGHTS:
                 problems.append(("entry-height", f"{widget.get_placeholder_text()}: {get_size(widget)[1]} px"))
 

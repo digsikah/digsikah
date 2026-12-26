@@ -26,6 +26,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
@@ -1134,9 +1135,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # The field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
         search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
-        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
-        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(self.search_entry.get_placeholder_text() or "",
-                                                                  "Ctrl+F"))
+        # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
+        sdkeyboard.set_name(self.search_entry, self.search_entry.get_placeholder_text() or "")
 
         if self.sd_layout:
             # Type to jump to a folder or a file, as in File Explorer
