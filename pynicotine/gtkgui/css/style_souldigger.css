@@ -206,7 +206,7 @@ headerbar { background-image: none; background-color: var(--headerbar-bg-color);
    test_sd_gtk_leftovers paints GTK's theme in magenta and fails if some shows */
 listview, list, row:selected, .view, textview > text, .view:selected, textview > text:selected, label:selected,
 flowbox > flowboxchild:selected, gridview > child:selected { color: var(--sd-t0); }
-row:selected, row.activatable:selected:hover { background-color: var(--sd-sel); }
+row:selected { background-color: var(--sd-sel); }
 label:selected, modelbutton.flat:selected, flowbox > flowboxchild:selected, gridview > child:selected { background-color: transparent; }
 listview, list, listview:backdrop, list:backdrop { background-color: transparent; }
 label:disabled, row:disabled, .view:disabled, textview > text:disabled, expander:disabled { color: var(--sd-td); }
@@ -214,6 +214,8 @@ label:disabled, row:disabled, .view:disabled, textview > text:disabled, expander
 button label:disabled, modelbutton label:disabled { color: inherit; }
 row.activatable:active, row.activatable:selected:active { box-shadow: none; }
 row.activatable:hover, row.activatable.has-open-popup { background-color: var(--sd-hover); }
+/* No stronger than this: what each list says of its selected row under the mouse has to win */
+row:selected:hover { background-color: var(--sd-sel); }
 expander, expander-widget > box > title:hover > expander, treeexpander expander { color: inherit; }
 expander-widget > box > title { min-height: 24px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: 4px; }
 expander-widget > box > title:hover { background-color: var(--sd-hover); }
