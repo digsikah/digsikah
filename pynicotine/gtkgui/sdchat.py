@@ -2482,8 +2482,8 @@ ROOM_GREETINGS = (
 
 # In a room, someone's Profile and Folders in the column on the right #
 
-WALL_STOP_WORDS = {
-    # Words that say nothing about what someone is looking for, in the languages of the rooms
+SHARE_STOP_WORDS = {
+    # Words in the names of rooms and folders that say nothing about their music
     "the", "and", "for", "with", "any", "anyone", "someone", "looking", "need", "needs", "have", "has", "please",
     "thanks", "thank", "help", "want", "wanted", "share", "shares", "sharing", "trade", "swap", "only", "all",
     "full", "from", "this", "that", "who", "got", "get", "here", "more", "some", "lots", "many", "also",
@@ -2500,35 +2500,7 @@ def _words(text):
     import re  # pylint: disable=import-outside-toplevel
 
     return {word for word in re.findall(r"[^\W_]+", text.lower())
-            if len(word) >= MIN_WORD_LENGTH and word not in WALL_STOP_WORDS}
-
-
-class _OwnFolderWords:
-    """The words of the names of your shared folders (the last two parts of each path), kept until your
-    shares change."""
-
-    num_folders = None
-    folders = []
-
-    @classmethod
-    def get(cls):
-
-        shares = core.shares
-        share_dbs = shares.share_dbs if shares is not None else {}
-        paths = []
-
-        for destination in ("public_streams", "buddy_streams", "trusted_streams"):
-            paths.extend(share_dbs.get(destination) or ())
-
-        if len(paths) != cls.num_folders:
-            cls.num_folders = len(paths)
-            cls.folders = []
-
-            for path in paths:
-                parts = [part for part in path.split("\\") if part][-2:]
-                cls.folders.append((path, _words(" ".join(parts))))
-
-        return cls.folders
+            if len(word) >= MIN_WORD_LENGTH and word not in SHARE_STOP_WORDS}
 
 
 # Words in room names that say nothing about their music
@@ -2606,19 +2578,6 @@ def rooms_like_your_shares(rooms, skip=()):
     return [(room_name, word, num_folders) for num_folders, room_name, word in found]
 
 
-def find_own_folders_for(text):
-    """Your shared folders that have what a message on the wall asks for: at least two of its words, or its only
-    word. Returns their paths."""
-
-    words = _words(text)
-
-    if not words:
-        return []
-
-    needed = min(2, len(words))
-    return [path for path, folder_words in _OwnFolderWords.get() if len(words & folder_words) >= needed]
-
-
 def _resource_row(child_before, title, subtitle, button_label=None, callback=None):
 
     row = Gtk.Box(spacing=10)
@@ -2662,10 +2621,9 @@ def _resource_icon(icon_name):
 
 
 class RoomResources:
-    """"Resources" of a room: what the wall asks for that you have, the folders shared in the room, and who
-    shares most. What makes a room useful on Soulseek is finding music and people, not only talking."""
+    """"Resources" of a room: the folders shared in the room, and who shares most. What makes a room useful on
+    Soulseek is finding music and people, not only talking."""
 
-    MAX_WALL = 3
     MAX_FOLDERS = 5
     MAX_SHARERS = 5
 
@@ -2748,29 +2706,6 @@ class RoomResources:
         if joined_room is None:
             return False
 
-        login_username = core.users.login_username
-        wall_rows = []
-
-        for username, message in joined_room.tickers.items():
-            if username == login_username or len(wall_rows) >= self.MAX_WALL:
-                continue
-
-            folders = find_own_folders_for(message)
-
-            if not folders:
-                continue
-
-            num_folders = len(folders)
-            wall_rows.append(_resource_row(
-                _resource_icon("sd-star-symbolic"), f"{username}: «{' '.join(message.split())}»",
-                ngettext("You have %s folder that matches", "You have %s folders that match", num_folders)
-                % humanize(num_folders),
-                _("Reply"), lambda _button, username=username: core.privatechat.show_user(username)))
-
-        if wall_rows:
-            content.append(_resource_group(
-                _("On the wall they're looking for things you have"), wall_rows))
-
         link_rows = []
 
         for moment, url in self._get_shared_links(joined_room):
@@ -2805,9 +2740,9 @@ class RoomResources:
         if sharer_rows:
             content.append(_resource_group(_("Who shares most"), sharer_rows))
 
-        if not (wall_rows or link_rows or sharer_rows):
-            hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, or asks on the wall for "
-                                     "something you have, you'll see it here."), xalign=0, wrap=True)
+        if not (link_rows or sharer_rows):
+            hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, you'll see it here."),
+                             xalign=0, wrap=True)
             add_css_class(hint, "sd-t2")
             content.append(readable_text(hint))
 
