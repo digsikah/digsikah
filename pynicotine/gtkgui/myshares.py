@@ -3504,10 +3504,15 @@ class MyShares:
             num_people = database.count_people_who_downloaded(paths[0]) if database is not None else 0
 
             if num_people:
-                lines.append(self._icon_and_label(
-                    "sd-fl-people-team-symbolic",
-                    ngettext("%(num)s user downloaded it", "%(num)s users downloaded it", num_people) % {
-                        "num": humanize(num_people)}, css_classes=("sd-t2",), ellipsize=True))
+                # Of a folder it's enough with one file, and "downloaded it" sounded like all of it
+                text = ngettext("%(num)s user downloaded something from it",
+                                "%(num)s users downloaded something from it", num_people) if folder_paths else ngettext(
+                                    "%(num)s user downloaded it", "%(num)s users downloaded it", num_people)
+                people_box = Gtk.Box(spacing=6)
+                people_box.append(Gtk.Image(
+                    icon_name="sd-fl-people-team-symbolic", valign=Gtk.Align.START, css_classes=["sd-t2"]))
+                people_box.append(_label(text % {"num": humanize(num_people)}, css_classes=("sd-t2",), wrap=True))
+                lines.append(people_box)
 
         box.append(lines)
         self._details_section().append(box)

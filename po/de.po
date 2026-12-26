@@ -20549,6 +20549,13 @@ msgstr[1] "Von %(num)s Benutzern geladen"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
+msgid "%(num)s user downloaded something from it"
+msgid_plural "%(num)s users downloaded something from it"
+msgstr[0] "%(num)s Benutzer hat etwas daraus geladen"
+msgstr[1] "%(num)s Benutzer haben etwas daraus geladen"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
 msgid "%(num)s item selected"
 msgid_plural "%(num)s items selected"
 msgstr[0] "%(num)s Element ausgewählt"
