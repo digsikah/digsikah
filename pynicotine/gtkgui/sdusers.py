@@ -350,11 +350,11 @@ class UsersView:
         """Following · N on your profile leads here."""
         self.show_users("following")
 
-    def show_users(self, chip="all"):
-        """Your users and their conversations, in Social's list."""
+    def show_users(self, view=None):
+        """Your users and their conversations, in Social's list. view: "chats" or "following"; None, the last one."""
 
         self.hide_own_profile()
-        self.window.sd_chrome.chat_sidebar.show_users(chip)
+        self.window.sd_chrome.chat_sidebar.show_users(view)
 
     def hide_own_profile(self):
 
