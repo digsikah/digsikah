@@ -1218,6 +1218,7 @@ class MyShares:
         box.set_tooltip_text(folder_path if is_repeated else None)
 
         label.set_text(name)
+        (label.add_css_class if depth == 0 else label.remove_css_class)("sd-tree-root")
         num_files = self._get_num_root_files().get(folder_path, 0) if depth == 0 else 0
         count_label.set_text(humanize(num_files))
         count_label.set_visible(num_files > 0)

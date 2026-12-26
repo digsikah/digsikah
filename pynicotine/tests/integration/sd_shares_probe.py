@@ -453,6 +453,16 @@ def main():
         results["added"].append(added())
         tree_names = [os.path.basename(path) for depth, path, _mode in shares.folder_paths if depth == 0]
         shares.open_folder(locked_path)
+        wait()
+        weights = set()
+        row = shares.folder_list.get_first_child()
+        while row is not None:
+            if row.get_mapped():
+                label = list(row.get_first_child())[2]
+                weights.add((label.get_text() in tree_names,
+                             int(label.get_pango_context().get_font_description().get_weight())))
+            row = row.get_next_sibling()
+        results["weights"] = sorted(weights)
         results["collapsed"] = [bool(shares.expanded_paths)]
         shares.on_collapse_all()
         results["collapsed"] += [sorted(shares.expanded_paths), shares.current_folder == music_path,

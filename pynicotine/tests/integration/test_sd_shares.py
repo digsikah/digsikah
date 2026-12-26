@@ -95,6 +95,9 @@ class SharesTest(TestCase):
             ["60. Folder", "Breaks", "Digsikah", "\u00c8tnica", "music", "Zouk"], "Breaks"])  # Digsikah: the downloads
         self.assertEqual(self.results["added"], [["Breaks", "Breaks", False, True]] * 2)
 
+    def test_shared_folders_stand_out_over_the_ones_inside(self):
+        self.assertEqual(self.results["weights"], [[False, 400], [True, 600]])
+
     def test_collapse_all(self):
         self.assertEqual(self.results["collapsed"], [True, [], True, True])
 

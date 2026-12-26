@@ -588,6 +588,7 @@ popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-bro
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("sd-chevron-down-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-up { background-image: -gtk-icontheme("sd-chevron-up-symbolic"); }
+popover.menu modelbutton.sd-mi-collapse-all { background-image: -gtk-icontheme("sd-collapse-all-symbolic"); }
 popover.menu modelbutton.sd-mi-clear { background-image: -gtk-icontheme("sd-clear-symbolic"); }
 popover.menu modelbutton.sd-mi-dismiss { background-image: -gtk-icontheme("sd-dismiss-symbolic"); }
 popover.menu modelbutton.sd-mi-document { background-image: -gtk-icontheme("sd-document-symbolic"); }
@@ -1860,6 +1861,9 @@ listview.sd-folder-tree > row:selected {
     background-repeat: no-repeat;
 }
 image.sd-tree-expander { color: var(--sd-t2); -gtk-icon-size: 12px; min-width: 16px; }
+/* The shared folders over the ones inside them, in your tree and in those of others */
+listview.sd-folder-tree label.sd-tree-root,
+columnview.sd-browse-tree treeexpander.sd-tree-root label { font-weight: 600; }
 image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 /* With the tree open beside it, its button needs no fill to say so */
 .sd-path-header button.sd-icon-button:checked:not(:hover) { background-color: transparent; color: var(--sd-t0); }
