@@ -701,8 +701,8 @@ columnview > listview > row > cell:first-child, columnview > header > button:fir
 /* Under the names of the columns, 4 px of air that leave with the first rows, and one line instead of two */
 columnview > header + listview { padding-top: 4px; }
 columnview > header + listview > row:first-child { border-top-color: transparent; }
-/* Figures on the right (Size) leave 12 px more before the next column, and so does their title */
-columnview label.sd-number-cell, columnview > header > button .sd-number-title { margin-right: 12px; }
+/* Figures aligned on the right (Size) leave 12 px more before the next column */
+columnview label.sd-number-cell { margin-right: 12px; }
 columnview > listview > row:hover    { background-color: var(--sd-hover); }
 columnview > listview > row:active   { background-color: var(--sd-press); }
 columnview > listview > row:disabled { color: var(--sd-td); }

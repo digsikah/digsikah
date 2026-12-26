@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.treeview import LIVE_TREE_VIEWS
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.i18n import elide_before_name
@@ -704,9 +705,6 @@ class ColumnTreeView:
         for column in self._view_columns.values():
             column.connect("notify::visible", self._on_columns_changed)
 
-        if any(column_data.get("column_type") == "number" for column_data in self._columns.values()):
-            self.widget.connect("map", self._on_map_align_number_titles)
-
     # Column widths, as in Windows: drag the line between two titles #
 
     RESIZE_GRIP_WIDTH = 6  # On each side of the line. GTK's own zone is 4 px each side, too thin to hit
@@ -940,17 +938,18 @@ class ColumnTreeView:
             min_width += round(8 * get_ui_scale())
 
         if (self._columns.get(column.get_id()) or {}).get("column_type") == "number":
-            # Size: never narrower than its longest figure ("999,9 MB"), with its padding and the room after it
+            # Size: never narrower than its longest figure ("1023 MB"), with its padding and the room after it
             min_width = max(min_width, self._get_figure_width(column.get_id()) + round(28 * get_ui_scale()))
 
         return min_width
 
     def _get_figure_width(self, column_id):
-        """The room of the longest figure of a column of numbers. Its figures and its title line up on the right within
-        this room, which starts where the column starts. If they went to the right edge of the column instead, the line
-        on its left would move alone, with no data following it."""
+        """The room of the longest figure of a column of numbers. Its figures line up on the right within this room,
+        which starts where the column and its title start. If they went to the right edge of the column instead, the
+        line on its left would move alone, with no data following it. The title isn't aligned on the right with them:
+        every title is at the same distance from its line."""
 
-        layout = self.widget.create_pango_layout(self._columns[column_id].get("figure_sample", "999,9 MB"))
+        layout = self.widget.create_pango_layout(self._columns[column_id].get("figure_sample", "1023 MB"))
 
         # Every digit as wide as the others, like the figures ("numeric" class)
         attributes = Pango.AttrList()
@@ -958,16 +957,7 @@ class ColumnTreeView:
         layout.set_attributes(attributes)
         figure_width, _figure_height = layout.get_pixel_size()
 
-        # The title can be longer than any figure ("Geschwindigkeit"), and its sort arrow goes before it
-        title = self._columns[column_id].get("title") or ""
-        title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
-
-        return max(figure_width, title_width + round(22 * get_ui_scale()))
-
-    @staticmethod
-    def _get_figure_margin():
-        """The room after a figure (margin-right in the CSS), which GTK counts in the size request."""
-        return round(12 * get_ui_scale())
+        return figure_width
 
     def _get_allocated_widths(self):
         """{column: width} of the visible columns, counting the margins of each title (the space up to the
@@ -1179,44 +1169,6 @@ class ColumnTreeView:
         if self._resize_column is None:
             self._set_header_cursor(controller.get_widget(), None)
 
-    def _on_map_align_number_titles(self, *_args):
-        idle_add(self._align_number_titles)
-
-    def _align_number_titles(self):
-        """The title of a column of numbers (Size) ends where its figures end, as in File Explorer, so the column reads
-        as one block. GTK has no API for it, so it goes on the title GTK makes; each column keeps its own title when
-        moved."""
-
-        header = self._get_header()
-        title = header.get_first_child() if header is not None else None
-
-        for column in self.widget.get_columns():
-            if title is None:
-                break
-
-            column_data = self._columns.get(column.get_id()) or {}
-
-            if column_data.get("column_type") == "number":
-                content = title.get_first_child()
-
-                if content is not None:
-                    add_css_class(content, "sd-number-title")
-                    content.set_halign(Gtk.Align.START)
-                    content.set_size_request(
-                        self._get_figure_width(column.get_id()) + self._get_figure_margin(), -1)
-                    label = content.get_first_child()
-                    indicator = label.get_next_sibling() if label is not None else None
-
-                    if isinstance(content, Gtk.Box) and isinstance(label, Gtk.Label) and indicator is not None:
-                        # The sort arrow goes before the title, so the title ends where the figures end
-                        content.reorder_child_after(label, indicator)
-                        indicator.set_hexpand(True)
-                        indicator.set_halign(Gtk.Align.END)
-
-            title = title.get_next_sibling()
-
-        return False
-
     def _on_map_add_header_infos(self, *_args):
         idle_add(self._add_header_infos)
 
@@ -1344,7 +1296,8 @@ class ColumnTreeView:
                 # Explorer leaves after Size
                 add_css_class(label, "sd-number-cell")
                 label.set_halign(Gtk.Align.START)
-                label.set_size_request(self._get_figure_width(column_id) + self._get_figure_margin(), -1)
+                # With the room after it (margin-right in the CSS), which GTK counts in the size request
+                set_size_request_unscaled(label, self._get_figure_width(column_id) + round(12 * get_ui_scale()), -1)
 
             cell.label = cell.widget = label
             label_holder = label
