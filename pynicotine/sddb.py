@@ -368,6 +368,8 @@ SCAN_LEVELS = {
 class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     """The data layer. Knows nothing about the network or the GUI."""
 
+    ROWS_AT_ONCE = 2000
+
     __slots__ = ("file_path", "case_insensitive_paths", "_connection", "_lock", "_transaction_depth")
 
     def __init__(self, file_path: str, case_insensitive_paths: bool | None = None):
@@ -1364,20 +1366,27 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         now = now or _now()
         is_first = self.get_followed_scan_time(username) is None
-        known = {row["folder_path"] for row in self._query(
-            "SELECT folder_path FROM followed_folders WHERE username = ?", (username,))}
+        known = {row["folder_path"]: row["num_files"] for row in self._query(
+            "SELECT folder_path, num_files FROM followed_folders WHERE username = ?", (username,))}
         new_paths = [] if is_first else [path for path in folders if path not in known]
 
+        gone = [(username, path) for path in known if path not in folders]
+        changed = [(username, path, num_files, now, int(not is_first and path not in known))
+                   for path, num_files in folders.items() if known.get(path) != num_files]
+
+        # Little by little: with 150000 folders, whoever else needs the database would wait for seconds
+        for sql, rows in (
+            ("DELETE FROM followed_folders WHERE username = ? AND folder_path = ?", gone),
+            ("""INSERT INTO followed_folders (username, folder_path, num_files, first_seen, is_new)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (username, folder_path) DO UPDATE SET num_files = excluded.num_files""", changed)
+        ):
+            for start in range(0, len(rows), self.ROWS_AT_ONCE):
+                with self.transaction() as connection:
+                    connection.executemany(sql, rows[start:start + self.ROWS_AT_ONCE])
+
+        # The last thing: if the program was closed before, the first list is still the starting point
         with self.transaction() as connection:
-            connection.executemany(
-                "DELETE FROM followed_folders WHERE username = ? AND folder_path = ?",
-                [(username, path) for path in known - set(folders)])
-            connection.executemany(
-                """INSERT INTO followed_folders (username, folder_path, num_files, first_seen, is_new)
-                   VALUES (?, ?, ?, ?, ?)
-                   ON CONFLICT (username, folder_path) DO UPDATE SET num_files = excluded.num_files""",
-                [(username, path, num_files, now, int(path in new_paths and not is_first))
-                 for path, num_files in folders.items()])
             connection.execute(
                 """INSERT INTO followed_scans (username, scanned_at) VALUES (?, ?)
                    ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at""", (username, now))

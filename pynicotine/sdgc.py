@@ -35,4 +35,8 @@ def pause_garbage_collection():
             _State.num_pauses -= 1
 
             if not _State.num_pauses and _State.was_enabled:
+                # What was read meanwhile is in use: straight to the oldest objects, which are looked at much less
+                # often. Otherwise all of it was looked at right now, and that's another second without an answer
+                gc.freeze()
+                gc.unfreeze()
                 gc.enable()

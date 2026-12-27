@@ -3366,6 +3366,23 @@ class SharedFileListResponse(PeerMessage):
     # Loaded from a file, and when a kept list was saved
     sd_from_disk: bool = field(default=False, repr=False)
     sd_saved_time: float | None = field(default=None, repr=False)
+    # What the files add up to, counted in the thread that reads the list
+    sd_num_files: int | None = field(default=None, repr=False)
+    sd_shared_size: int | None = field(default=None, repr=False)
+
+    def count_files(self) -> None:
+
+        num_files = shared_size = 0
+
+        for folders in (self.public_folders, self.private_folders):
+            for _folder_path, files in folders:
+                num_files += len(files)
+
+                for file_data in files:
+                    shared_size += file_data.size
+
+        self.sd_num_files = num_files
+        self.sd_shared_size = shared_size
 
     @staticmethod
     def merge_share_groups(share_groups) -> dict[str, bytes]:
@@ -3445,7 +3462,10 @@ class SharedFileListResponse(PeerMessage):
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
         with pause_garbage_collection():
-            return cls._unpack(parser)
+            msg = cls._unpack(parser)
+            msg.count_files()
+
+        return msg
 
     @classmethod
     def _unpack(cls, parser: MessageParser) -> Self:

@@ -15,6 +15,7 @@ import time
 import weakref
 
 from html import escape
+from itertools import islice
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -54,6 +55,7 @@ class Row(GObject.Object):
         self.values = values
         self.parent = parent
         self.children = None
+        self.load_children = None  # adds its children, the first time they're needed
         self.cells = set()
 
     def __hash__(self):
@@ -265,7 +267,8 @@ class _Cell:
             self.widget.set_sensitive(True if sensitive is None else bool(sensitive))
 
         children = row.children
-        is_group = view.has_tree and children is not None and children.get_n_items() > 0
+        is_group = view.has_tree and (row.load_children is not None
+                                      or (children is not None and children.get_n_items() > 0))
 
         if is_group and view.flatten_single_child_groups and children.get_n_items() == 1:
             # A folder with only one file is shown as that file, in one row
@@ -400,6 +403,9 @@ class ColumnTreeView:
         self.window = window
         self.multi_select = multi_select
         self.iterators = {}
+        self._waiting_rows = {}  # key: what add_rows() needs to make the row
+        self._waiting_timer_id = None
+        self._is_adding_waiting = False
         self._resize_column = None
         # [(column, start width, minimum width)] on each side of the line, the nearest to it first
         self._resize_left = []
@@ -560,6 +566,7 @@ class ColumnTreeView:
             self._removal_idle_id = None
 
         self._pending_removals.clear()
+        self._drop_waiting_rows()
         self._row_to_show = None
         self._stop_reveal()
 
@@ -1700,6 +1707,7 @@ class ColumnTreeView:
         2500 search results froze the program for more than a second."""
 
         self._drop_pending_removals()
+        self._drop_waiting_rows()
         self._stop_reveal()
         self._is_presorted = False
         self.iterators.clear()
@@ -1834,7 +1842,17 @@ class ColumnTreeView:
 
     @staticmethod
     def _create_child_model(row):
+        # GTK asks when the row comes into view or is opened
+        ColumnTreeView.load_children(row)
         return row.children
+
+    @staticmethod
+    def load_children(row):
+
+        load_children, row.load_children = row.load_children, None
+
+        if load_children is not None:
+            load_children(row)
 
     def _create_stores(self):
 
@@ -1910,7 +1928,7 @@ class ColumnTreeView:
         row = Row(list(values), parent=parent_iterator)
 
         if self.has_tree:
-            # Gtk.TreeListModel asks once if a row can have children, when it's added:
+            # Gtk.TreeListModel asks once if a row can have children, when it's first drawn or opened:
             # every row gets a list, and the expander only shows when it isn't empty
             row.children = Gio.ListStore(item_type=Row)
 
@@ -1937,6 +1955,82 @@ class ColumnTreeView:
             self.select_row(row)
 
         return row
+
+    ROWS_AT_ONCE = 1000
+    ROWS_PAUSE = 10
+
+    def add_rows(self, keys, create_values, parent_iterator=None, get_load_children=None):
+        """Many rows, already in the default order: the first ones now and the rest little by little, as a folder can
+        have 150000 inside. create_values: function(key). get_load_children: function(key) that returns the function(row)
+        that adds what's inside that row when it comes into view or is opened, or None if nothing is."""
+
+        keys = [key for key in keys if key not in self.iterators and key not in self._waiting_rows]
+
+        for key in keys:
+            self._waiting_rows[key] = (create_values, parent_iterator, get_load_children)
+
+        # Not behind the rows of another folder
+        self._add_waiting_rows(keys[:self.ROWS_AT_ONCE])
+        self._queue_waiting_rows()
+
+    def _queue_waiting_rows(self):
+        if self._waiting_rows and self._waiting_timer_id is None:
+            self._waiting_timer_id = GLib.timeout_add(self.ROWS_PAUSE, self._on_waiting_rows)
+
+    def _on_waiting_rows(self):
+
+        self._waiting_timer_id = None
+        self._is_adding_waiting = True
+
+        try:
+            self._add_waiting_rows(list(islice(self._waiting_rows, self.ROWS_AT_ONCE)))
+        finally:
+            self._is_adding_waiting = False
+
+        self._queue_waiting_rows()
+        return False
+
+    def _add_waiting_rows(self, keys):
+
+        rows_by_store = {}
+
+        for key in keys:
+            row, store = self._create_waiting_row(key)
+            rows_by_store.setdefault(store, []).append(row)
+
+        for store, rows in rows_by_store.items():
+            store.splice(store.get_n_items(), 0, rows)
+
+    def _create_waiting_row(self, key):
+
+        create_values, parent, get_load_children = self._waiting_rows.pop(key)
+        row = self.iterators[key] = Row(list(create_values(key)), parent=parent)
+        row.load_children = get_load_children(key) if get_load_children is not None else None
+
+        if row.load_children is not None:
+            row.children = Gio.ListStore(item_type=Row)
+
+        return row, self.root_store if parent is None else parent.children
+
+    def add_all_waiting_rows(self):
+        self._add_waiting_rows(list(self._waiting_rows))
+
+    def get_row(self, key):
+        """The row with this key, also if it was still waiting to be added, or None."""
+
+        if key in self._waiting_rows:
+            row, store = self._create_waiting_row(key)
+            store.append(row)
+
+        return self.iterators.get(key)
+
+    def _drop_waiting_rows(self):
+
+        self._waiting_rows.clear()
+
+        if self._waiting_timer_id is not None:
+            GLib.source_remove(self._waiting_timer_id)
+            self._waiting_timer_id = None
 
     def get_row_value(self, iterator, column_id):
         return iterator.values[self.column_index[column_id]]
@@ -2037,6 +2131,7 @@ class ColumnTreeView:
     def clear(self):
 
         self._drop_pending_removals()
+        self._drop_waiting_rows()
         self._stop_reveal()
         self.root_store.remove_all()
         self.iterators.clear()
@@ -2114,6 +2209,7 @@ class ColumnTreeView:
         self.selection.select_item(position, False)
 
     def select_all_rows(self):
+        self.add_all_waiting_rows()
         self._finish_reveal()
         self.selection.select_all()
 
@@ -2160,7 +2256,8 @@ class ColumnTreeView:
                 row = store.get_item(index)
                 tree_row = tree_rows(index)
 
-                if tree_row is None or row.children is None or row.children.get_n_items() <= 0:
+                if tree_row is None or row.children is None or (
+                        row.load_children is None and row.children.get_n_items() <= 0):
                     continue
 
                 if expanded and self.flatten_single_child_groups and row.children.get_n_items() == 1:
@@ -2169,7 +2266,10 @@ class ColumnTreeView:
                 if max_depth is None or depth < max_depth:
                     tree_row.set_expanded(expanded)
 
-                if tree_row.get_expanded() or not expanded:
+                if not (tree_row.get_expanded() if expanded else row.children.get_n_items()):
+                    continue
+
+                if max_depth is None or depth + 1 < max_depth:
                     visit(row.children, tree_row.get_child_row, depth + 1)
 
         visit(self.root_store, self.tree_model.get_child_row, 0)
@@ -2200,6 +2300,9 @@ class ColumnTreeView:
 
     def is_row_expandable(self, iterator):
         """Whether a row is a group that opens and closes."""
+
+        if iterator.load_children is not None:
+            return True
 
         if iterator.children is None or iterator.children.get_n_items() <= 0:
             return False
@@ -2249,6 +2352,10 @@ class ColumnTreeView:
     # Events #
 
     def on_items_changed(self, *_args):
+
+        if self._is_adding_waiting:
+            # More rows at the end: the list doesn't move, and you can
+            return
 
         if self._keep_top_timer_id is None and self._vadjustment.get_value() > 0:
             return
