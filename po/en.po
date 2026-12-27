@@ -8205,22 +8205,6 @@ msgstr ""
 msgid "What Digsikah sends"
 msgstr ""
 
-#: pynicotine/gtkgui/sdsettings.py:691
-msgid ""
-"We don't collect anything about you. No usage statistics, no ads. What "
-"leaves your computer is what Soulseek needs, or what you ask for. Soulseek "
-"is not encrypted: the server and other users can see your username, your IP "
-"address and what you share."
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:694
-msgid "How it works"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:694
-msgid "Explained in Help, along with what the server and others can see"
-msgstr ""
-
 #: pynicotine/gtkgui/sdsettings.py:695
 msgid "Read it"
 msgstr ""
@@ -17821,3 +17805,6 @@ msgid "Today's fun fact"
 msgid_plural "Today's fun facts"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Others can see your IP address and what you share. We collect nothing about you"
+msgstr ""

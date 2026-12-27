@@ -8659,26 +8659,6 @@ msgstr "Afegeix «Totes les sales públiques» a les teves sales. S'hi pot llegi
 msgid "What Digsikah sends"
 msgstr "Què envia Digsikah"
 
-#: pynicotine/gtkgui/sdsettings.py:857
-msgid ""
-"We don't collect anything about you. No usage statistics, no ads. What leaves"
-" your computer is what Soulseek needs, or what you ask for. Soulseek is not "
-"encrypted: the server and other users can see your username, your IP address "
-"and what you share."
-msgstr ""
-"No recollim res sobre tu. Ni estadístiques d'ús, ni anuncis. El que surt de "
-"l'ordinador és el que necessita Soulseek, o el que demanes tu. Soulseek no va"
-" xifrat: el servidor i els altres usuaris poden veure el teu nom d'usuari, la"
-" teva adreça IP i el que comparteixes."
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "How it works"
-msgstr "Com funciona"
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "Explained in Help, along with what the server and others can see"
-msgstr "Ho expliquem a l'Ajuda, amb el que veuen el servidor i els altres"
-
 #: pynicotine/gtkgui/sdsettings.py:861
 msgid "Read it"
 msgstr "Llegeix-ho"
@@ -9300,10 +9280,6 @@ msgid ""
 msgstr ""
 "Tornarem a posar els valors de fàbrica a «%s». Les teves dades (grups, "
 "permisos, desitjos i notes) no es toquen."
-
-#: pynicotine/gtkgui/sdsettings.py:2191
-msgid "Nothing to try right now. New features being tested will appear here, turned off"
-msgstr "Ara no hi ha res per provar. Les funcions noves en proves sortiran aquí, apagades"
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -20922,8 +20898,8 @@ msgstr "No s'ha pogut desar el fitxer. Prova una altra carpeta."
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah no pot escriure a «%s». Comprova que el disc estigui connectat. Ho tornarà a provar sol."
 
-msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
-msgstr "Baixades, peticions, desitjos i errors també van a la campana, durant 30 dies. Les baixades amb candau només surten allà"
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Baixades, peticions, desitjos i errors també van a la campana, durant 30 dies. Les baixades amb candau només surten allà."
 
 msgid "Gift sent to %s"
 msgstr "Regal enviat a %s"
@@ -22018,3 +21994,6 @@ msgid "Today's fun fact"
 msgid_plural "Today's fun facts"
 msgstr[0] "La curiositat d'avui"
 msgstr[1] "Les curiositats d'avui"
+
+msgid "Others can see your IP address and what you share. We collect nothing about you"
+msgstr "Els altres poden veure la teva IP i el que comparteixes. No recollim res sobre tu"

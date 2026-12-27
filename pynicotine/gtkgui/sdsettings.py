@@ -199,7 +199,7 @@ OPTION_ICONS = {
     'Send pasted text line by line': "sd-fl-clipboard-paste-symbolic",
     'Accept invitations to private rooms': "sd-fl-chat-add-symbolic",
     'Read all public rooms at once': "sd-fl-chat-multiple-symbolic",
-    'How it works': "sd-fl-shield-question-symbolic",
+    'Soulseek is not encrypted': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
     'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
@@ -735,7 +735,6 @@ class SouldiggerSettings:
             Row("button", _("What's new"), _("What changed in the latest versions"), button=_("Show"),
                 callback=self.on_whats_new),
             # New features to try, turned off, before they're part of Digsikah (in General, as in PowerToys)
-            group(_("Experimental features")),
             *self._get_experimental_rows(),
             ADVANCED,
             Row("switch", _("Tell me about beta versions too"),
@@ -1052,10 +1051,8 @@ class SouldiggerSettings:
 
         privacy = [
             group(_("What Digsikah sends")),
-            Row("note", _("We don't collect anything about you. No usage statistics, no ads. What leaves your "
-                          "computer is what Soulseek needs, or what you ask for. Soulseek is not encrypted: the "
-                          "server and other users can see your username, your IP address and what you share.")),
-            Row("button", _("How it works"), _("Explained in Help, along with what the server and others can see"),
+            Row("button", _("Soulseek is not encrypted"),
+                _("Others can see your IP address and what you share. We collect nothing about you"),
                 button=_("Read it"), callback=self.on_privacy_help, link="page"),
             # Who can reach you and what others see, together, as in Windows › Privacy
             group(_("Who can contact you")),
@@ -1104,6 +1101,8 @@ class SouldiggerSettings:
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything"))]),
             group(_("Tell me when…")),
+            Row("note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked "
+                          "files only show up there.")),
         ]
 
         for kind, title, subtitle, is_advanced in (
@@ -1134,10 +1133,6 @@ class SouldiggerSettings:
                 "switch", title, subtitle,
                 get=lambda kind=kind: _get_notification_kind(kind),
                 set=lambda value, kind=kind: _set_notification_kind(kind, value)))
-
-        notifications.append(Row(
-            "note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked "
-                      "files only show up there")))
 
         self.port_row = Row(
             "button", _("Can others connect to you?"), _("We check that your port is open"),
@@ -1227,6 +1222,7 @@ class SouldiggerSettings:
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "
                           "2001. Digsikah is an independent fork of Nicotine+, not related to the Nicotine+ "
                           "team or to Soulseek, and neither of them endorses it.")),
+            Row("note", "\n".join(get_copyright_lines())),
             group(_("License and source code")),
             # The GPL's "Appropriate Legal Notices" (sections 0 and 5d): copyright, no warranty, that it can be shared,
             # and the license itself, readable without Internet
@@ -1234,7 +1230,6 @@ class SouldiggerSettings:
                 _("Digsikah is a modified version of Nicotine+. You can use it, study it, change it and share it "
                   "under this license. It comes as is, without any warranty"), button=_("Read the license"),
                 callback=self.on_read_license),
-            Row("note", "\n".join(get_copyright_lines())),
             Row("button", _("Third-party licenses"),
                 _("Icons, flags, country data and libraries in Digsikah, each with its license"),
                 button=_("Show"), callback=self.on_third_party),
@@ -1353,6 +1348,16 @@ class SouldiggerSettings:
                 continue
 
             row.page_icon = None
+
+            if row.kind == "note":
+                # A card is something you can use or a value: a text alone goes under the title of its group, without
+                # a box, as the sentence of "Advanced options"
+                note = self._create_row(row)
+                parent.append(note)
+                row.found_widget = note
+                self.all_rows.append((section_id, row))
+                card = last_card = None
+                continue
 
             if row.sensitive is not None and last_card is not None:
                 self._append_dependent_row(parent, last_card, row, section_id)
@@ -1541,7 +1546,7 @@ class SouldiggerSettings:
             "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
             "search": (_("Your search history and how results are shown"), "search"),
             "chat": (_("Away status, messages and rooms"), "manners"),
-            "privacy": (_("What Digsikah sends, who can contact you and what others see"), "privacy"),
+            "privacy": (_("What Digsikah sends, who can contact you and what others see"), None),
             "notifications": (_("What Digsikah tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
             "tools": (_("Backups, logs, your data and add-ons"), None),
@@ -1585,11 +1590,7 @@ class SouldiggerSettings:
             label = Gtk.Label(label=row.title, xalign=0, wrap=True)
             add_css_class(label, "sd-t2")
             note = card_text(label)
-
-            # The same 16 px all round as the other cards
-            for set_margin in (note.set_margin_start, note.set_margin_end, note.set_margin_top, note.set_margin_bottom):
-                set_margin(16)
-
+            note.set_margin_bottom(12)
             return note
 
         # 24 px between the texts and the control, as a Windows 11 SettingsCard. 12 above and below, about what a title
@@ -2643,9 +2644,9 @@ class SouldiggerSettings:
         features = sdexperimental.get_features()
 
         if not features:
-            return [Row("note", _("Nothing to try right now. New features being tested will appear here, turned off"))]
+            return []
 
-        return [
+        return [group(_("Experimental features"))] + [
             Row("switch", title, description,
                 get=lambda feature_id=feature_id: sdexperimental.is_enabled(feature_id),
                 set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value))

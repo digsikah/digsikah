@@ -8705,28 +8705,6 @@ msgstr "«Gela publiko guztiak» gehitzen die zure gelei. Irakur daiteke, baina 
 msgid "What Digsikah sends"
 msgstr "Zer bidaltzen duen Digsikah-ek"
 
-#: pynicotine/gtkgui/sdsettings.py:857
-msgid ""
-"We don't collect anything about you. No usage statistics, no ads. What leaves"
-" your computer is what Soulseek needs, or what you ask for. Soulseek is not "
-"encrypted: the server and other users can see your username, your IP address "
-"and what you share."
-msgstr ""
-"Ez dugu zuri buruzko ezer biltzen. Ez erabilera-estatistikarik, ez "
-"iragarkirik. Zure ordenagailutik ateratzen dena Soulseek-ek behar duena da, "
-"edo zuk eskatzen duzuna. Soulseek ez dago zifratuta: zerbitzariak eta beste "
-"erabiltzaileek zure erabiltzaile-izena, zure IP helbidea eta partekatzen "
-"duzuna ikus ditzakete."
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "How it works"
-msgstr "Nola funtzionatzen duen"
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "Explained in Help, along with what the server and others can see"
-msgstr ""
-"Laguntzan azaltzen da, zerbitzariak eta besteek ikus dezaketenarekin batera"
-
 #: pynicotine/gtkgui/sdsettings.py:861
 msgid "Read it"
 msgstr "Irakurri"
@@ -9366,10 +9344,6 @@ msgid ""
 msgstr ""
 "«%s» ataleko balio lehenetsiak leheneratuko ditugu. Zure datuak (taldeak, "
 "baimenak, nahiak eta oharrak) ez dira ukituko."
-
-#: pynicotine/gtkgui/sdsettings.py:2191
-msgid "Nothing to try right now. New features being tested will appear here, turned off"
-msgstr "Oraingoz ez dago ezer probatzeko. Probetan dauden berritasunak hemen agertuko dira, itzalita"
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -19289,8 +19263,8 @@ msgstr "Ezin izan da fitxategia gorde. Saiatu beste karpeta batekin."
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah-k ezin du «%s» karpetan idatzi. Egiaztatu diskoa konektatuta dagoela. Bere kabuz saiatuko da berriro."
 
-msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
-msgstr "Deskargak, eskaerak, nahiak eta erroreak kanpaira ere joaten dira, 30 egunez. Giltzarrapodun deskargak han bakarrik agertzen dira"
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Deskargak, eskaerak, nahiak eta erroreak kanpaira ere joaten dira, 30 egunez. Giltzarrapodun deskargak han bakarrik agertzen dira."
 
 msgid "Gift sent to %s"
 msgstr "Oparia bidali da: %s"
@@ -20385,3 +20359,6 @@ msgid "Today's fun fact"
 msgid_plural "Today's fun facts"
 msgstr[0] "Gaurko bitxikeria"
 msgstr[1] "Gaurko bitxikeriak"
+
+msgid "Others can see your IP address and what you share. We collect nothing about you"
+msgstr "Besteek zure IPa eta partekatzen duzuna ikus ditzakete. Ez dugu zuri buruzko ezer biltzen"
