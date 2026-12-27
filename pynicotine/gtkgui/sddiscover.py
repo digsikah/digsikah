@@ -670,7 +670,7 @@ class PeopleRecords(RecordRows):
 
         from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher  # pylint: disable=import-outside-toplevel
 
-        self.folders_state = StateView("sd-search-symbolic")
+        self.folders_state = StateView("sd-search-symbolic", is_large=True)
         self.record_list = RecordList(self, self.folders_state)
         # The rows change to two lines when the card is narrow, and back when it's wide again
         parent.append(WidthWatcher(self.record_list.widget, FOLDER_ROWS_TWO_LINES_BELOW, self.record_list.set_narrow))

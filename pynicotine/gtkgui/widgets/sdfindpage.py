@@ -71,7 +71,7 @@ class FindPage:
         self.box.append(self.title)
         self.box.append(self.count)
 
-        self.state = StateView("sd-search-symbolic")
+        self.state = StateView("sd-search-symbolic", is_large=True)
         self.results = Gtk.ScrolledWindow(child=PageColumn(self.box, width), hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.widget = Gtk.Stack(hhomogeneous=False)
         self.widget.add_named(self.results, "results")

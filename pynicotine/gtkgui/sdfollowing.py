@@ -918,7 +918,7 @@ class FollowingPage(PeopleRecords):
         state = self.folders_state
 
         if has_records:
-            state = StateView("sd-folder-symbolic")
+            state = StateView("sd-folder-symbolic", is_large=True)
             entries.append(WidgetEntry("state", ("state", username, id(state)), lambda: state.widget))
 
         if library is None:

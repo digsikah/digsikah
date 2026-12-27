@@ -1306,7 +1306,7 @@ class Transfers:
     def _create_no_match_state(self):
         """Over the empty list, when nothing in it matches what you search."""
 
-        self.sd_no_match_state = StateView()
+        self.sd_no_match_state = StateView(is_large=True)
         self.sd_no_match_state.widget.set_visible(False)
         parent = self.tree_container.get_parent()
         parent.remove(self.tree_container)

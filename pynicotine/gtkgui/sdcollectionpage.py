@@ -774,7 +774,7 @@ class CollectionPage:
         elif has_music:
             self._fill_not_found(len(found[SONGS if self.kind == ALBUMS else ALBUMS]))
         else:
-            self.own_profile.fill_empty_collection(self.state_box)
+            self.own_profile.fill_empty_collection(self.state_box, is_large=True)
 
     def _show_state(self, is_shown):
         self.header.set_visible(not is_shown)
@@ -961,7 +961,7 @@ class CollectionPage:
             button = Gtk.Button(label=_("Show the loose songs") if is_albums else _("Show the albums"))
             button.connect("clicked", lambda *_args: self.kind_buttons[SONGS if is_albums else ALBUMS].set_active(True))
 
-        self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", title, text, button)
+        self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", title, text, button, is_large=True)
 
     def _fill_reading(self):
         """The first time, the tags of all the songs are read: the shape of the page, and how much is left."""

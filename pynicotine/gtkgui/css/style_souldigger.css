@@ -1821,6 +1821,12 @@ image.sd-empty-icon { color: var(--sd-t2); -gtk-icon-size: 36px; }
 label.sd-empty-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 label.sd-empty-text { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 button.sd-empty-button { min-height: 32px; padding: 0 16px; }
+/* In the main box of a page, one step up the type ramp: with 14 and 12 the message got lost in so much room. Lists at the
+   side, panes, flyouts and dialogs keep the sizes above */
+.sd-state-large image.sd-empty-icon { -gtk-icon-size: 48px; margin-bottom: 8px; }
+.sd-state-large label.sd-empty-title { font-size: var(--sd-fs-subtitle); }
+.sd-state-large label.sd-empty-text { font-size: var(--sd-fs-body); }
+.sd-state-large > button { margin-top: 4px; }  /* 16 from the text */
 label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin: 24px; }
 
 /* Social's list of users and of rooms, beside a conversation: the page already starts 12 px under the tabs */
