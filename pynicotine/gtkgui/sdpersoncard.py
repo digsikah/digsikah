@@ -19,13 +19,14 @@ HEADER_HEIGHT = 48  # px at 100 %
 LINE_MARGIN = 12
 
 
-def allocate_column_line(line, pos_x, height):
-    """The line between two columns starts under the line of their headers and ends before the edge of the card, so they
-    never cross."""
+def allocate_column_line(line, pos_x, height, is_whole=False):
+    """The line between two columns with a header starts under the line of both and ends before the edge of the card, so
+    they never cross. is_whole: the column on the left has no header, so the line goes from edge to edge and the one of
+    the header on the right starts from it, without a cross."""
 
     scale = get_ui_scale()
-    margin = round(LINE_MARGIN * scale)
-    pos_y = round(HEADER_HEIGHT * scale) + margin
+    margin = 0 if is_whole else round(LINE_MARGIN * scale)
+    pos_y = 0 if is_whole else round(HEADER_HEIGHT * scale) + margin
     line.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
     line.allocate(1, max(1, height - pos_y - margin), -1,
                   Gsk.Transform().translate(Graphene.Point().init(pos_x, pos_y)))
@@ -138,7 +139,7 @@ class PersonColumns(Gtk.Widget):
             self._allocate(self.person, 0, 0, person_width, height)
 
             if self.line.get_visible():
-                allocate_column_line(self.line, person_width, height)
+                allocate_column_line(self.line, person_width, height, is_whole=True)
 
             self._allocate(self.main, person_width + 1, 0, width - person_width - 1, height)
 
@@ -162,8 +163,9 @@ class PersonColumns(Gtk.Widget):
 
 class AlbumColumns(Gtk.Widget):
     """albums and the songs of the one you pick, side by side with a line between them. The songs take what they need
-    and the albums, that are many more, the rest. Narrower than BOTH_WIDTH only the albums show: the songs never set how
-    narrow the window can be."""
+    and the albums, that are many more, the rest. Narrower than BOTH_WIDTH they take turns: the albums and, once you open
+    one, its songs. The songs never set how narrow the window can be. on_change() runs, after the widget has its place,
+    when what shows changes."""
 
     __gtype_name__ = "DigsikahAlbumColumns"
 
@@ -171,13 +173,16 @@ class AlbumColumns(Gtk.Widget):
     SONGS_MAX_WIDTH = 560    # px at 100 %: a long title and its numbers
     SONGS_SHARE = 0.47
 
-    def __init__(self, albums, songs):
+    def __init__(self, albums, songs, on_change=None):
 
         super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN)
         self.albums = albums
         self.songs = songs
-        self.shows_songs = False
+        self.on_change = on_change
+        self.shows_both = False
+        self.shows_only_songs = False
         self.has_songs = True
+        self._is_open = False
         self.line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
 
         for child in (albums, self.line, songs):
@@ -191,6 +196,20 @@ class AlbumColumns(Gtk.Widget):
         if has_songs != self.has_songs:
             self.has_songs = has_songs
             self.queue_allocate()
+
+    def open_songs(self, is_open=True):
+        """Where both don't fit, the songs or the albums."""
+
+        is_open = is_open and not self.shows_both
+
+        if is_open != self._is_open:
+            self._is_open = is_open
+            self.queue_allocate()
+
+    def _on_change(self):
+
+        if self.on_change is not None:
+            self.on_change()
 
     def do_get_request_mode(self):
         return Gtk.SizeRequestMode.CONSTANT_SIZE
@@ -211,18 +230,31 @@ class AlbumColumns(Gtk.Widget):
         songs_width = max(min(round(width * self.SONGS_SHARE), round(self.SONGS_MAX_WIDTH * scale)),
                           self.songs.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
         albums_width = width - songs_width - 1
-        self.shows_songs = (self.has_songs and width >= round(self.BOTH_WIDTH * scale)
-                            and albums_width >= self.albums.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
+        shown = (self.shows_both, self.shows_only_songs)
+        self.shows_both = (self.has_songs and width >= round(self.BOTH_WIDTH * scale)
+                           and albums_width >= self.albums.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
 
-        for child in (self.line, self.songs):
-            child.set_child_visible(self.shows_songs)
+        if self.shows_both:
+            self._is_open = False
 
-        if not self.shows_songs:
-            self.albums.allocate(width, height, -1, None)
+        self.shows_only_songs = self.has_songs and self._is_open
+
+        if shown != (self.shows_both, self.shows_only_songs):
+            # What it holds can't change while it's being given its place
+            idle_add(self._on_change)
+
+        self.albums.set_child_visible(not self.shows_only_songs)
+        self.songs.set_child_visible(self.shows_both or self.shows_only_songs)
+        self.line.set_child_visible(self.shows_both)
+
+        if not self.shows_both:
+            child = self.songs if self.shows_only_songs else self.albums
+            child.measure(Gtk.Orientation.HORIZONTAL, -1)
+            child.allocate(width, height, -1, None)
             return
 
-        self.albums.allocate(albums_width, height, -1, None)
-
+        # Under the line too, so that the one of both headers isn't broken there
+        self.albums.allocate(albums_width + 1, height, -1, None)
         allocate_column_line(self.line, albums_width, height)
         self.songs.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
         self.songs.allocate(songs_width, height, -1,
@@ -234,7 +266,7 @@ class AlbumColumns(Gtk.Widget):
             if child is not None:
                 child.unparent()
 
-        self.albums = self.line = self.songs = None
+        self.albums = self.line = self.songs = self.on_change = None
 
 
 def corner_button(icon_name, tooltip, callback, is_start=False):

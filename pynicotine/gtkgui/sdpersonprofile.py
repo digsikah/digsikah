@@ -721,10 +721,12 @@ class PersonProfileView:
             message_button.connect("clicked", self.users_view.on_message, username)
             row.append(message_button)
 
-        folders_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")))
-        folders_button.connect("clicked", self.on_folders_clicked)
-        self._folders_button = folders_button
-        row.append(folders_button)
+        self._folders_button = None
+
+        if not getattr(pane, "sd_has_folders", False):
+            self._folders_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")))
+            self._folders_button.connect("clicked", self.on_folders_clicked)
+            row.append(self._folders_button)
 
         if getattr(pane, "sd_short", False):
             profile_button = Gtk.ToggleButton(
@@ -1154,7 +1156,8 @@ class PersonProfileView:
 
         username, self._left_from_folders = self._left_from_folders, None
 
-        if username is not None and username == self.username and self._folders_button.get_mapped():
+        if (username is not None and username == self.username and self._folders_button is not None
+                and self._folders_button.get_mapped()):
             self._folders_button.grab_focus()
 
     def on_folder_clicked(self, _button, folder_path):

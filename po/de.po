@@ -4984,16 +4984,6 @@ msgstr "Über „Gefällt mir“"
 msgid "Likes some of the same things as you"
 msgstr "Mag einiges, was du auch magst"
 
-#: pynicotine/gtkgui/sddiscover.py:844
-#, python-format
-msgid "You like %s"
-msgstr "Dir gefällt %s"
-
-#: pynicotine/gtkgui/sddiscover.py:847
-#, python-format
-msgid "By %s, an artist you also share"
-msgstr "Von %s, das du auch teilst"
-
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
 msgstr "Wähle links jemanden aus"
@@ -22981,10 +22971,6 @@ msgid "The rest"
 msgstr "Der Rest"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "See all their folders"
-msgstr "Alle Ordner ansehen"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "There's no music in their folders"
 msgstr "In den Ordnern ist keine Musik"
 
@@ -23079,10 +23065,6 @@ msgstr "Öffne ein Album in „Meine Sammlung“: Unter dem Cover siehst du weit
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
 msgstr "Oben Chat und Benutzer. In Chat findest du deine Unterhaltungen und die Räume. In Benutzer die, denen du folgst, mit den Neuheiten in ihren Ordnern. „Benutzer wie du“ findet andere mit deinem Geschmack."
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
-msgstr "Chat hat deine Unterhaltungen und die Räume und öffnet sich dort, wo du aufgehört hast. Benutzer hat die, denen du folgst, mit ihren neuen Alben zuerst. „Ordner“ öffnet jetzt nur die Ordner dieser Person, ohne etwas anderes drumherum, bei dem, den du gerade angesehen hast."
-
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s of your %(total)s music folders don't count for finding users like you or in your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
@@ -23167,3 +23149,62 @@ msgstr[1] "Es gibt %s in anderen Formaten."
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Show them all"
 msgstr "Alle anzeigen"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Search their albums"
+msgstr "Alben durchsuchen"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Search their folders"
+msgstr "Ordner durchsuchen"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You're looking at"
+msgstr "Du siehst dir an"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s song"
+msgid_plural "%(num)s of %(total)s songs"
+msgstr[0] "%(num)s von %(total)s Titel"
+msgstr[1] "%(num)s von %(total)s Titel"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s album"
+msgid_plural "%(num)s of %(total)s albums"
+msgstr[0] "%(num)s von %(total)s Album"
+msgstr[1] "%(num)s von %(total)s Alben"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You're downloading it"
+msgstr "Lädst du gerade herunter"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No album matches “%s”"
+msgstr "Kein Album passt zu „%s“"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for songs."
+msgstr "Unter „Ordner“ kannst du auch nach Titeln suchen."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Back to the albums"
+msgstr "Zurück zu den Alben"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Profile and folders"
+msgstr "Profil und Ordner"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Users: albums and folders in one place"
+msgstr "Benutzer: Alben und Ordner an einem Ort"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
+msgstr "Wen du öffnest, auch aus einem Download, siehst du unter Social › Benutzer, mit dem Album, das du gerade lädst, ganz oben. Wähle „Ordner“ über den Alben, um alles Geteilte zu sehen, ohne die Seite zu wechseln."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
+msgstr "Chat hat deine Unterhaltungen und die Räume und öffnet sich dort, wo du aufgehört hast. Benutzer hat die, denen du folgst, mit ihren neuen Alben zuerst."

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The user's card beside a private chat or a room: who they are, in a column as wide as every side pane. Their folders
-have a page of their own (sdfolderpage), one button away."""
+are in Users (sdfollowing), one button away."""
 
 from gi.repository import Gtk
 

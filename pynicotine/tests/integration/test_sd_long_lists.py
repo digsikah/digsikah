@@ -102,7 +102,7 @@ class LongListsTest(TestCase):
         comparison = self.page.comparisons["anna"]
         self.assertEqual([item["artist"] for item in comparison["common"]], ["Artist 0"])
 
-        songs = RecordSongs(None)
+        songs = RecordSongs(None, None)
 
         for item, is_owned in ((comparison["common"][0], True), (comparison["only"][0], False)):
             songs.show_record("anna", item, "Album")

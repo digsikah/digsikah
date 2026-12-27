@@ -20,6 +20,11 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        (8, [
+            (_("Users: albums and folders in one place"),
+             _("Whoever you open, also from a download, shows in Social › Users with the album you're getting first. "
+               "Choose “Folders” over their albums to see everything they share, without going to another page.")),
+        ]),
         (7, [
             (_("Discover, inside your music"),
              _("Open an album in “My collection”: under its cover you'll see others by the same artist that you don't "
@@ -29,8 +34,7 @@ def get_news():
         (6, [
             (_("Social: Chat and Users"),
              _("Chat has your conversations and the rooms, and opens where you left it. Users has the ones you "
-               "follow, with their new albums first. “Folders” now opens only the folders of that "
-               "person, with nothing else around, on the one you were looking at.")),
+               "follow, with their new albums first.")),
             (_("New messages stay in sight"),
              _("The number on Social also counts messages from people you don't know, and is still there after you "
                "close Digsikah and open it again.")),

@@ -57,6 +57,7 @@ class BrowsedUser:
     public_folders: dict[str, list[SharedFile]] = field(default_factory=dict)
     private_folders: dict[str, list[SharedFile]] = field(default_factory=dict)
     saving: bool = False
+    saved_time: float | None = None  # when we saw their list, if it's the copy on disk
 
     def clear(self) -> None:
 
@@ -180,6 +181,22 @@ class UserBrowse:
     def remove_all_users(self) -> None:
         for username in self.users.copy():
             self.remove_user(username)
+
+    def keep_list(self, username: str, public_folders, private_folders, saved_time: float | None = None) -> None:
+        """Their list, that another page already has, so it isn't asked for again: [(folder path, files)]. saved_time:
+        when we saw it, if it's the copy on disk."""
+
+        if username in self.users:
+            return
+
+        self.users[username] = browsed_user = BrowsedUser(username)
+        browsed_user.public_folders.update(public_folders)
+        browsed_user.private_folders.update(private_folders)
+        browsed_user.saved_time = saved_time
+        files = [file for folders in (public_folders, private_folders) for _path, files in folders for file in files]
+        browsed_user.num_folders = len(public_folders) + len(private_folders)
+        browsed_user.num_files = len(files)
+        browsed_user.shared_size = sum(file.size for file in files)
 
     def sd_show_saved(self, username: str) -> bool:
         """Their saved list, without asking them for it: the card beside a chat shows it as soon as it opens. False

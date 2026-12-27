@@ -28,7 +28,7 @@ MAX_SONGS = 500  # a folder can have thousands of loose songs, and each row is b
 class RecordSongs:
     """on_download(button, username, item, files) downloads files, or the whole record if files is None."""
 
-    def __init__(self, on_download):
+    def __init__(self, on_download, on_back):
 
         self._on_download = on_download
         self._shown = None
@@ -39,6 +39,17 @@ class RecordSongs:
         self.widget.set_size_request(MIN_WIDTH, -1)
         header, self.title = card_header(self.widget, _("Songs"))
         full_text_when_cut(self.title)
+
+        # Where the records and the songs take turns
+        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to the albums"),
+                                      valign=Gtk.Align.CENTER, visible=False)
+        self.back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the albums")])
+
+        for css_class in ("sd-back-arrow", "flat", "sd-icon-button", "sd-header-back"):
+            add_css_class(self.back_button, css_class)
+
+        self.back_button.connect("clicked", lambda *_args: on_back())
+        header.prepend(self.back_button)
 
         self.download_button = with_icon(Gtk.Button(label=_("Download record"), valign=Gtk.Align.CENTER),
                                          "sd-arrow-download-symbolic")
@@ -72,7 +83,7 @@ class RecordSongs:
         have another name ("Song (feat. Someone)")."""
 
         shown = (username, item["folder"], title, len(item["audio_files"]), item.get("no_songs"),
-                 item.get("is_owned")) \
+                 item.get("is_owned"), item.get("is_downloading"), item.get("num_downloaded")) \
             if item is not None else (has_records,)
 
         if shown == self._shown:
@@ -109,9 +120,11 @@ class RecordSongs:
         songs = sorted(item["audio_files"], key=lambda file_data: file_data.path.casefold())
         owned = [bool(item.get("is_owned")) or self._is_owned(file_data) for file_data in songs]
         is_all_owned = all(owned)
+        # On its way: nothing left to ask for
+        can_download = not is_all_owned and not item.get("is_downloading")
 
-        for button, is_shown in ((self.download_button, not item["locked"] and not is_all_owned),
-                                 (self.request_button, item["locked"] and not is_all_owned)):
+        for button, is_shown in ((self.download_button, not item["locked"] and can_download),
+                                 (self.request_button, item["locked"] and can_download)):
             button.set_visible(is_shown)
             button.set_sensitive(True)
 
@@ -121,7 +134,7 @@ class RecordSongs:
             ([_("You have it")] if is_all_owned and is_marked else []) + [self._get_facts(songs)]))
 
         for file_data, is_owned in zip(songs[:MAX_SONGS], owned):
-            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"], is_all_owned))
+            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"], is_all_owned, can_download))
 
         num_left = len(songs) - MAX_SONGS
 
@@ -153,7 +166,7 @@ class RecordSongs:
                 [(file_data.path, file_data.attributes) for file_data in songs])) if songs else "",
             human_size(sum(file_data.size for file_data in songs))) if text)
 
-    def _create_song_row(self, file_data, is_owned, is_locked, is_all_owned):
+    def _create_song_row(self, file_data, is_owned, is_locked, is_all_owned, can_download):
 
         row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
         row.append(Gtk.Image(icon_name="sd-music-note-symbolic"))
@@ -173,7 +186,7 @@ class RecordSongs:
             add_css_class(label, "sd-t2")
             row.append(label)
 
-        if is_all_owned:
+        if not can_download:
             return Gtk.ListBoxRow(child=row, activatable=False)
 
         # The same button as the rows of records: it shows with the pointer or the focus on the row

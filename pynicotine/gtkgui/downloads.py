@@ -567,10 +567,8 @@ class Downloads(Transfers):
         if not transfer:
             return
 
-        username = transfer.username
-        path = transfer.virtual_path
-
-        core.userbrowse.browse_user(username, path=path)
+        self.window.userbrowse.sd_open_person(
+            transfer.username, folder_path=transfer.virtual_path.rpartition("\\")[0])
 
     def on_clear_queued(self, *_args):
         self.clear_with_undo(statuses={TransferStatus.QUEUED})

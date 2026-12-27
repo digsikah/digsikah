@@ -83,9 +83,9 @@ class GesturesTest(TestCase):
     def test_same_order(self):
 
         self.assert_order("download Finished menu", [
-            "Open folder", "Show in their folders", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
+            "Open folder", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assert_order("search menu", [
-            "download_files", "Show in their folders", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
+            "download_files", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assertEqual(self.results["search menu"][-1], ["Properties", "<Alt>Return"])
 
     def test_menu_key(self):

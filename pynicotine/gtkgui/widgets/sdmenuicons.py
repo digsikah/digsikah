@@ -87,7 +87,7 @@ MENU_ICONS = {
     "_Copy Picture": "sd-fl-document-copy-symbolic",
 
     # A person (the same menu everywhere)
-    "Folders": "sd-browse-symbolic",
+    "Profile and folders": "sd-person-symbolic",
     "Message": "sd-chat-symbolic",
     "_Send Message": "sd-chat-symbolic",
     "Profile": "sd-person-symbolic",

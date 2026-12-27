@@ -5088,16 +5088,6 @@ msgstr ""
 msgid "Likes some of the same things as you"
 msgstr ""
 
-#: pynicotine/gtkgui/sddiscover.py:840
-#, python-format
-msgid "You like %s"
-msgstr ""
-
-#: pynicotine/gtkgui/sddiscover.py:843
-#, python-format
-msgid "By %s, an artist you also share"
-msgstr ""
-
 #: pynicotine/gtkgui/sddiscover.py:865
 msgid "Pick someone on the left"
 msgstr ""
@@ -17411,10 +17401,6 @@ msgid "The rest"
 msgstr "The rest"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "See all their folders"
-msgstr "See all their folders"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "There's no music in their folders"
 msgstr "There's no music in their folders"
 
@@ -17513,10 +17499,6 @@ msgstr "Open an album in “My collection”: under its cover you'll see others 
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
 msgstr "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
-msgstr "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
-
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "%(num)s of your %(total)s music folders don't count for finding users like you or in your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
@@ -17601,3 +17583,62 @@ msgstr[1] ""
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Show them all"
 msgstr ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Search their albums"
+msgstr "Search their albums"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Search their folders"
+msgstr "Search their folders"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You're looking at"
+msgstr "You're looking at"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s song"
+msgid_plural "%(num)s of %(total)s songs"
+msgstr[0] "%(num)s of %(total)s song"
+msgstr[1] "%(num)s of %(total)s songs"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s album"
+msgid_plural "%(num)s of %(total)s albums"
+msgstr[0] "%(num)s of %(total)s album"
+msgstr[1] "%(num)s of %(total)s albums"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You're downloading it"
+msgstr "You're downloading it"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No album matches “%s”"
+msgstr "No album matches “%s”"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for songs."
+msgstr "In Folders you can also search for songs."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Back to the albums"
+msgstr "Back to the albums"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Profile and folders"
+msgstr "Profile and folders"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Users: albums and folders in one place"
+msgstr "Users: albums and folders in one place"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
+msgstr "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
+msgstr "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."

@@ -615,9 +615,7 @@ class UserPopupMenu(PopupMenu):
         self.username = username
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
-        # In a room, Profile opens beside it, as a click does, instead of taking you to Users. Called with the username
-        self.sd_show_in_chat = None
-        # In a menu about something of theirs (a download, a result), Folders opens the one it's in
+        # In a menu about something of theirs (a download, a result), they open at the album it's in
         self.sd_folder_path = None
 
         if tab_name != "private_rooms":
@@ -667,18 +665,15 @@ class UserPopupMenu(PopupMenu):
         )
 
     def _setup_souldigger_user_menu(self):
-        """The same short menu for a person everywhere: Folders · Message · Profile · Follow · ─ · Ban... and, if you
-        have private rooms, Invite to Private Room ›. Without the item that leads where you already are. Send them a
+        """The same short menu for a person everywhere: Profile and folders · Message · Follow · ─ · Ban... and, if
+        you have private rooms, Invite to Private Room ›. Without the item that leads where you already are. Send them a
         folder, Gift privilege days and Copy name are in the ··· of their profile, to keep this one short."""
 
-        if self.tab_name != "userbrowse":
-            self.add_items(("#" + _("Folders"), self.on_browse_user))  # Like the tab it opens
+        if self.tab_name not in {"userbrowse", "userinfo", "userlist"}:
+            self.add_items(("#" + _("Profile and folders"), self.on_open_person))
 
         if self.tab_name != "privatechat":
             self.add_items(("#" + _("Message"), self.on_send_message))
-
-        if self.tab_name not in {"userinfo", "userlist"}:
-            self.add_items(("#" + _("Profile"), self.on_user_profile))
 
         self.add_items(("#" + _("Follow"), self.on_toggle_follow))
 
@@ -851,17 +846,14 @@ class UserPopupMenu(PopupMenu):
         core.users.request_ip_address(self.username, notify=True)
 
     def on_user_profile(self, *_args):
-
-        if self.sd_show_in_chat is not None:
-            self.sd_show_in_chat(self.username)
-            return
-
         core.userinfo.show_user(self.username)
 
-    def on_browse_user(self, *_args):
+    def on_open_person(self, *_args):
+        """Who they are with their albums and their folders, at the one the menu is about."""
+        self.application.window.userbrowse.sd_open_person(self.username, folder_path=self.sd_folder_path)
 
-        # The path ends with "\\": that folder, with no file chosen
-        core.userbrowse.browse_user(self.username, path=f"{self.sd_folder_path}\\" if self.sd_folder_path else None)
+    def on_browse_user(self, *_args):
+        core.userbrowse.browse_user(self.username)
 
     def on_send_folder_selected(self, selected, username):
 
