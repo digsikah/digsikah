@@ -98,8 +98,8 @@ class MessageEntry:
         self.set_spell_check_enabled(enable_spell_check)
 
     def _sd_arrange_composer(self, attach_callback):
-        """📎 and 🙂 inside the field, at its start, and ➤ to send after it: outside the field they looked as if they
-        floated. The bubbles of the conversation line up with the field's two edges."""
+        """Everything inside one bar as wide as the messages: 📎 at its start, under their pictures, the text where
+        theirs starts, and 🙂 and ➤ at the end."""
 
         self.attach_callback = attach_callback
         self.widget.props.primary_icon_name = None
@@ -122,6 +122,9 @@ class MessageEntry:
 
         add_css_class(send_button, "sd-composer-send")
 
+        attach_button.set_margin_start(6)
+        send_button.set_margin_end(6)
+
         # One box drawn as the field, with the buttons and the text inside (as the compose box of Teams)
         self.sd_field = field = Gtk.Box(hexpand=True, valign=Gtk.Align.CENTER)
         add_css_class(field, "sd-composer-field")
@@ -133,13 +136,21 @@ class MessageEntry:
 
         self.container.remove(entry_holder)
         field.append(attach_button)
-        field.append(emoji_button)
         entry_holder.set_hexpand(True)
+        # In a room there's no 📎: the text starts 12 px from the edge of the bar
+        entry_holder.set_margin_start(6 if attach_callback is not None else 12)
         field.append(entry_holder)
-
-        self.container.set_spacing(4)
+        field.append(emoji_button)
+        field.append(send_button)
         self.container.prepend(field)
-        self.container.append(send_button)
+
+        def on_text_changed(entry):
+            if entry.get_text().strip():
+                send_button.add_css_class("sd-composer-ready")
+            else:
+                send_button.remove_css_class("sd-composer-ready")
+
+        self.widget.connect("changed", on_text_changed)
 
         # "Replying to laia_m: ...  ✕" above the field. The row moves into a vertical box.
         row = Gtk.Box(spacing=4)

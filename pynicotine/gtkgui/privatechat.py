@@ -443,7 +443,7 @@ class PrivateChat:
         self.offline_message = False
 
         if SOULDIGGER_THEME_ENABLED:
-            # The conversation in bubbles, as in phone messaging apps
+            # The messages with the picture, name and time of each person (sdbubbles)
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
 
@@ -644,11 +644,9 @@ class PrivateChat:
     def _sd_add_person_pane(self):
         """The user's card on the right of the conversation, which takes the rest of the width."""
 
-        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
 
         self.sd_person_pane = ChatPersonPane(self.window, self.username, self.sd_head)
         # The card doesn't set the window's minimum width: it hides by itself when the conversation would be narrower
@@ -656,12 +654,6 @@ class PrivateChat:
         self.sd_person_holder = side_column(self.sd_person_pane.widget, CONVERSATION_MIN_WIDTH,
                                             on_change=self._sd_on_person_fits_changed, fixed_width=True)
         self.container.append(self.sd_person_holder)
-
-        # What you write, in a readable width in the middle of the box; the bubbles follow it (sdbubbles)
-        entry_box = self.message_entry_container.get_parent()
-        conversation = entry_box.get_parent()
-        conversation.remove(entry_box)
-        conversation.append(Clamp(entry_box, CONVERSATION_MAX_WIDTH))
 
         # The search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
         # than its half; it takes the width it's given

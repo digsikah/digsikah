@@ -618,14 +618,14 @@ class ChatRoom:
         )
 
         if SOULDIGGER_THEME_ENABLED and not is_global:
-            # A room is shown in bubbles too, with each person's picture and name (the feed of all public rooms keeps
+            # A room is shown as a private chat, with each person's picture and name (the feed of all public rooms keeps
             # its rows: there each line says its room)
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
 
             self.chat_view = BubbleChatView(
                 self.chat_view_container, message_entry=self.chatrooms.message_entry,
-                username_event=self.username_event, show_names=True
+                username_event=self.username_event
             )
             self.chat_search_bar = BubbleSearchBar(
                 self.chat_view, self.chat_search_bar,
@@ -726,7 +726,7 @@ class ChatRoom:
                 "files": {
                     "column_type": "number",
                     "title": _("Files"),
-                    "width": 80,
+                    "width": 96,
                     "sort_column": "files_data",
                     "expand_column": True,
                     "sensitive_column": "is_unignored_data",
@@ -1334,25 +1334,25 @@ class ChatRoom:
 
         # The people in the room don't set the window's minimum width: the column hides by itself when the conversation
         # would be narrower than CONVERSATION_MIN_WIDTH, and comes back when there's room
-        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdchatperson import PANE_MIN_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import PANE_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdlayout import split_in_half  # pylint: disable=import-outside-toplevel
 
         users_parent = self.users_container.get_parent()
         users_before = self.users_container.get_prev_sibling()
         users_parent.remove(self.users_container)
-        # The conversation and the people take half of the width each, as a private chat and its card
-        self.users_container.set_hexpand(True)
-        self.users_container.set_size_request(PANE_MIN_WIDTH, -1)
-        self.sd_users_holder = side_column(self.users_container, CONVERSATION_MIN_WIDTH, scroll_when_short=True)
+        # The people in a column as wide as every side pane, as the card beside a private chat; the conversation takes
+        # the rest
+        self.users_container.set_hexpand(False)
+        self.users_container.set_size_request(PANE_WIDTH, -1)
+        self.users_container.set_margin_end(12)
+        self.sd_users_holder = side_column(self.users_container, CONVERSATION_MIN_WIDTH, scroll_when_short=True,
+                                           fixed_width=True)
         users_parent.insert_child_after(self.sd_users_holder, users_before)
         chat_paned = self.chat_container.get_parent()
         chat_paned.set_end_child(None)
         users_parent.remove(chat_paned)
-        users_parent.prepend(split_in_half(self.chat_container, None if is_global else self.sd_users_holder,
-                                           CONVERSATION_MAX_WIDTH))
+        users_parent.prepend(self.chat_container)
         add_css_class(self.chat_container, "sd-chat-card")
         add_css_class(self.chat_container, "sd-chat-private")
         add_css_class(self.users_container, "sd-chat-card")
@@ -1387,7 +1387,6 @@ class ChatRoom:
             if username in core.buddies.users:
                 text = f"{text} · {_('You follow them')}"
 
-            # A small pill in the middle of the conversation
             self.chat_view.add_event(text)
 
     def _sd_add_room_hint(self, header):
@@ -1469,7 +1468,8 @@ class ChatRoom:
         for column in self.users_list_view.widget.get_columns():
             column_id = getattr(column, "id", None)
 
-            if column_id == "country":
+            if column_id == "country" or (column_id == "speed" and not self.is_global):
+                # The speed doesn't fit in a side pane, and is in the profile of each one
                 column.set_visible(False)
 
             elif column_id != "status" and column_id != "user":

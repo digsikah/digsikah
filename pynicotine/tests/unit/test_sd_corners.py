@@ -3,7 +3,7 @@
 
 """Corners, as in Windows 11 (Geometry): 4 px for everything inside a page or a dialog, 8 px only for what floats over
 it. A box rounder than the one beside it is noticed at once, so another radius needs a reason: a round piece, a thin
-bar, the capsule of a segmented control or the chat bubbles."""
+bar, the capsule of a segmented control."""
 
 import os
 import re
@@ -33,11 +33,6 @@ THIN = {
 # The capsule of a segmented control: its pieces have 4 px and are 2 px inside, so 6 px follow them
 SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selector-bar)"}
 
-# The chat bubbles: their own measures, set with the bubbles
-BUBBLES = {
-    ".sd-bubble", ".sd-bubble-first.sd-bubble-other", ".sd-bubble-first.sd-bubble-own", ".sd-bubble-transfer"
-}
-
 # Circles and pieces with round ends: the radius is half the height, or more
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
@@ -46,13 +41,13 @@ ROUND = {
     "button.sd-swatch", ".sd-group-chip", ".sd-group-chip button.sd-group-chip-remove", "label.sd-me-initial",
     ".sd-me-dot", ".sd-player button.sd-player-play", "button.sd-chat-arrow", ".sd-chat-arrow-count",
     ".sd-skeleton-bar.sd-skeleton-circle", "label.sd-subtab-count", "label.sd-me-header-initial",
-    "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot", ".sd-bubble-day",
+    "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot",
     ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small",
     ".sd-person-avatar.sd-person-avatar-large", ".sd-person-avatar-dot",
     "image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban",
     "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-profile-tag",
-    "label.sd-bubble-event", ".sd-profile-edit-picture", ".sd-profile-picture-frame", "label.sd-profile-initial",
+    ".sd-profile-edit-picture", ".sd-profile-picture-frame", "label.sd-profile-initial",
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
     "box.sd-chip.sd-stats-chip", "box.sd-chip.sd-stats-chip button.sd-chip-remove"
 }
@@ -81,8 +76,6 @@ class CornersTest(TestCase):
                     allowed = {0, 2, 3}
                 elif selector in SEGMENTED:
                     allowed = IN_PAGE | {6}
-                elif selector in BUBBLES:
-                    allowed = {2, 8}
                 elif selector in ROUND:
                     continue
                 else:
@@ -94,5 +87,5 @@ class CornersTest(TestCase):
         self.assertEqual(loose, [], "4 px inside a page or a dialog, 8 px only for what floats over it")
 
         # A rule that is gone or renamed doesn't leave its exception behind
-        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | BUBBLES | ROUND
+        exceptions = FLOATING_SURFACES | THIN | SEGMENTED | ROUND
         self.assertEqual(sorted(exceptions - selectors), [])
