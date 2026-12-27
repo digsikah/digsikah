@@ -20095,11 +20095,6 @@ msgstr "Aurkitu zure gustuko erabiltzaileak"
 msgid "You can start with users who have tastes like yours."
 msgstr "Zure antzeko gustuak dituzten erabiltzaileekin has zaitezke."
 
-#: pynicotine/gtkgui/sdmorealbums.py
-#, python-format
-msgid "Discover more by %s"
-msgstr "Aurkitu gehiago: %s"
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Others you have by %s"
@@ -20110,20 +20105,16 @@ msgid "Your tastes, and “Users like you”"
 msgstr "Zure gustuak eta «Zure moduko erabiltzaileak»"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Discover more by an artist"
-msgstr "Aurkitu artista baten gehiago"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "When you open an album in “My collection”, we search once for its artist, to show you under the cover albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
-msgstr "«Nire bilduma» atalean album bat irekitzean, haren artista behin bilatzen dugu, azalaren azpian ez dituzun albumak erakusteko. Zureak bezalako bilaketa bat da: beste erabiltzaile batzuek ikus dezakete. Egin klik album batean hura bilatzeko."
+msgid "When you open an artist in “My collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "«Nire bilduma» atalean artista bat irekitzean, behin bilatzen dugu, ez dituzun albumak erakusteko. Zureak bezalako bilaketa bat da: beste erabiltzaileek ikus dezakete. Egin klik album batean bilatzeko."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Aurkitu, zure musikaren barruan"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “My collection”: under its cover you'll see others by the same artist that you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Ireki album bat «Nire bilduma» atalean: azalaren azpian, ez dituzun artista beraren beste batzuk ikusiko dituzu. Egin klik batean hura bilatzeko. Aurkitu ez da jada orri bereizi bat, eta zure gustuko erabiltzaileak aurkitzeko «Zure moduko erabiltzaileak» duzu, Soziala › Erabiltzaileak atalean."
+msgid "Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Ireki album bat «Nire bilduma» atalean eta egin klik artistan: harenak dituzun guztiak ikusiko dituzu, eta ez dituzun albumak. Egin klik batean hura bilatzeko. Aurkitu ez da jada orri bereizi bat, eta zure gustuko erabiltzaileak aurkitzeko «Zure moduko erabiltzaileak» duzu, Soziala › Erabiltzaileak atalean."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
@@ -20207,3 +20198,46 @@ msgstr "%s · ireki Partekatutako karpetak"
 #, python-format
 msgid "feat. %s"
 msgstr "Gonbidatua: %s"
+
+#: pynicotine/gtkgui/sdmorealbums.py
+msgid "Albums you don't have"
+msgstr "Ez dituzun albumak"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Other songs"
+msgstr "Beste abestiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Go to artist"
+msgstr "Joan artistarengana"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Artist picture"
+msgstr "Artistaren argazkia"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Only you will see it."
+msgstr "Arrastatu argazkia kokatzeko, eta handitu edo txikitu. Zuk bakarrik ikusiko duzu."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Digsikah saves a small copy. Your file isn't changed."
+msgstr "Digsikahk kopia txiki bat gordetzen du. Zure fitxategia ez da aldatzen."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s"
+msgstr "Erakutsi guztiak (%s)"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s more song"
+msgid_plural "%(num)s more songs"
+msgstr[0] "beste abesti %(num)s"
+msgstr[1] "beste %(num)s abesti"
+
+#: pynicotine/gtkgui/sdmorealbums.py
+#, python-format
+msgid "%(num)s user has it"
+msgid_plural "%(num)s users have it"
+msgstr[0] "erabiltzaile %(num)s-ek du"
+msgstr[1] "%(num)s erabiltzailek dute"

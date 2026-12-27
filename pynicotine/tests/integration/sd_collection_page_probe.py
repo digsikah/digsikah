@@ -45,7 +45,9 @@ def main():
         profile = window.sd_users.own_profile
         page = profile.collection_page
         page.covers_name = "large"
-        summary = {"items": (create_albums(), [])}
+        loose_song = CollectionItem(("/none/loose.flac",), "/none", "Loose", "Someone feat. Other", False, 1960, "Jazz",
+                                    1, True, "someone feat. other", "loose")
+        summary = {"items": (create_albums(), [loose_song]), "artists": {"/none/loose.flac": "Someone feat. Other"}}
         profile.get_collection = lambda _on_read: summary
         window.sd_users.show_own_profile("profile")
         yield 800
@@ -246,6 +248,50 @@ def main():
         yield from move(lambda: page.show_album(page.rows[0][0]))
         yield 300
         yield from move(profile.go_back)
+        yield 300
+        page.show_album(page.rows[0][0])
+        yield 800
+
+        # The artist, and from there another album: Back goes the same way
+        def get_place():
+            return [profile.page_id, page.album.title if profile.page_id == "album" else page.artist,
+                    profile.get_back_text()]
+
+        artist_page = page.artist_page
+        first_album = album_page.album
+        results["artist"] = {"places": []}
+        yield from move(lambda: page.show_artist(first_album.artist))
+        results["artist"]["places"].append(get_place())
+        results["artist"]["num_albums"] = len(artist_page.album_cells)
+        results["artist"]["songs"] = [row.sd_file_path for row in artist_page.song_rows.values()]
+        results["artist"]["covers"] = [
+            (cell.cell.cover.get_width(), cell.cell.cover.get_height()) for cell in artist_page.album_cells[:4]]
+        yield 300
+        other_album = artist_page.albums[1]
+        yield from move(lambda: page.show_album(other_album))
+        results["artist"]["places"].append(get_place())
+        state = profile.get_place_state()
+
+        for _step in range(3):
+            yield 300
+            profile.go_back()
+            yield 600
+            results["artist"]["places"].append(get_place())
+
+        profile.show_place_state(state)
+        yield 300
+        results["artist"]["places"].append(get_place())
+        page.show_artist(first_album.artist)  # where you come from: it's going back
+        yield 300
+        results["artist"]["places"].append(get_place())
+
+        # Played from a song of the list, and from the button
+        played = []
+        artist_page.play_songs("/none/loose.flac")
+        artist_page.on_play_clicked()
+        yield 1500
+        results["artist"]["played"] = [(len(file_paths), first_path) for file_paths, first_path in played]
+        profile.show("collection")
         yield 300
         page.show_album(page.rows[0][0])
         yield 800

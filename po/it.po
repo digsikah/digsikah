@@ -22521,11 +22521,6 @@ msgstr "Trova utenti con i tuoi gusti"
 msgid "You can start with users who have tastes like yours."
 msgstr "Puoi iniziare da utenti con gusti come i tuoi."
 
-#: pynicotine/gtkgui/sdmorealbums.py
-#, python-format
-msgid "Discover more by %s"
-msgstr "Scopri altro di %s"
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
 msgid "Others you have by %s"
@@ -22536,20 +22531,16 @@ msgid "Your tastes, and “Users like you”"
 msgstr "I tuoi gusti e «Utenti come te»"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Discover more by an artist"
-msgstr "Scopri altro di un artista"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "When you open an album in “My collection”, we search once for its artist, to show you under the cover albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
-msgstr "Quando apri un album in «La mia collezione», cerchiamo una volta il suo artista per mostrarti, sotto la copertina, album che non hai. È una ricerca come le tue: altri utenti possono vederla. Fai clic su un album per cercarlo."
+msgid "When you open an artist in “My collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "Quando apri un artista in «La mia collezione», lo cerchiamo una volta, per mostrarti gli album che non hai. È una ricerca come le tue: gli altri utenti possono vederla. Fai clic su un album per cercarlo."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Scopri, dentro la tua musica"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “My collection”: under its cover you'll see others by the same artist that you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Apri un album in «La mia collezione»: sotto la copertina ne vedrai altri dello stesso artista che non hai. Fai clic su uno per cercarlo. Scopri non è più una pagina a sé, e per trovare utenti con i tuoi gusti c'è «Utenti come te», in Social › Utenti."
+msgid "Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Apri un album in «La mia collezione» e fai clic sull'artista: vedrai tutto ciò che hai di suo e gli album che non hai. Fai clic su uno per cercarlo. Scopri non è più una pagina a sé, e per trovare utenti con i tuoi gusti c'è «Utenti come te», in Social › Utenti."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
@@ -22633,3 +22624,46 @@ msgstr "%s · apri Cartelle condivise"
 #, python-format
 msgid "feat. %s"
 msgstr "con %s"
+
+#: pynicotine/gtkgui/sdmorealbums.py
+msgid "Albums you don't have"
+msgstr "Album che non hai"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Other songs"
+msgstr "Altri brani"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Go to artist"
+msgstr "Vai all'artista"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Artist picture"
+msgstr "Foto dell'artista"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Only you will see it."
+msgstr "Trascina la foto per posizionarla e ingrandiscila o riducila. La vedrai solo tu."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Digsikah saves a small copy. Your file isn't changed."
+msgstr "Digsikah ne salva una piccola copia. Il tuo file non cambia."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s"
+msgstr "Mostra tutti (%s)"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s more song"
+msgid_plural "%(num)s more songs"
+msgstr[0] "%(num)s altro brano"
+msgstr[1] "%(num)s altri brani"
+
+#: pynicotine/gtkgui/sdmorealbums.py
+#, python-format
+msgid "%(num)s user has it"
+msgid_plural "%(num)s users have it"
+msgstr[0] "ce l'ha %(num)s utente"
+msgstr[1] "ce l'hanno %(num)s utenti"

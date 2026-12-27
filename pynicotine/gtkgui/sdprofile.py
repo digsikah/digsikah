@@ -462,6 +462,7 @@ def get_collection_summary(on_read=None):
         albums, loose = group_albums(titles)
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
         summary["items"] = create_items(albums, loose, tags, dates)
+        summary["artists"] = {file_path: file_tags.artist for file_path, file_tags in tags.items() if file_tags.artist}
         album_items = sorted(summary["items"][0], key=lambda item: -item.added_at)
 
         if album_items:
@@ -853,7 +854,8 @@ PAGE_TITLES = {
     "stats": lambda: _("Statistics"),
     "edit": lambda: _("Edit profile"),
     "collection": lambda: _("My collection"),
-    "album": lambda: _("Album")
+    "album": lambda: _("Album"),
+    "artist": lambda: _("Artist")
 }
 
 
@@ -963,6 +965,7 @@ class OwnProfileView:
         self.collection_page = CollectionPage(self)
         self.stack.add_named(self.collection_page.widget, "collection")
         self.stack.add_named(self.collection_page.album_page.widget, "album")
+        self.stack.add_named(self.collection_page.artist_page.widget, "artist")
         self.toolbar.append(self.collection_page.manage_link)
         self.page_motion = PageMotion(self.stack)
         self._moving_album = None
@@ -1141,7 +1144,7 @@ class OwnProfileView:
 
     def _update_toolbar(self):
 
-        is_profile = self.page_id in {"profile", "edit", "album"}
+        is_profile = self.page_id in {"profile", "edit", "album", "artist"}
 
         self.selectors_box.set_visible(self.page_id in {"history", "stats"})
         self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
@@ -1239,11 +1242,11 @@ class OwnProfileView:
         self.page_motion.finish()
         shown_album, album = self.collection_page.album_page.album, self.collection_page.album
 
-        if page_id == "album" and self.page_id in {"profile", "collection", "album"}:
+        if page_id == "album" and self.page_id in {"profile", "collection", "album", "artist"}:
             if self.page_id == "album" and shown_album is album:
                 return None
 
-        elif self.page_id == "album" and page_id in {"profile", "collection"}:
+        elif self.page_id == "album" and page_id in {"profile", "collection", "artist"}:
             album = shown_album
         else:
             return None
@@ -1264,11 +1267,10 @@ class OwnProfileView:
         is_ready = (cover is not None and cover.get_width() > 0
                     and (self.page_id != "album" or self.collection_page.album_page.is_filled))
 
-        if not is_ready and num_tries:
+        if (not is_ready or not self.page_motion.go(cover, can_wait=num_tries > 0)) and num_tries:
             self.collection_page.call_when_painted(lambda: self._move_album_page(album, num_tries - 1))
-            return
-
-        self.page_motion.go(cover)
+        elif not is_ready:
+            self.page_motion.go(cover)
 
     def _find_album_cover(self, album):
 
@@ -1277,6 +1279,9 @@ class OwnProfileView:
 
         if self.page_id == "collection":
             return self.collection_page.find_cover(album)
+
+        if self.page_id == "artist":
+            return self.collection_page.artist_page.find_cover(album)
 
         return next((cover for cover in self.latest_covers if cover.key in album.folder_paths), None)
 
@@ -1323,8 +1328,13 @@ class OwnProfileView:
         if self.opened_from_person or self.page_id == "profile":
             return None
 
-        if self.page_id == "album" and not self.collection_page.is_album_from_profile:
-            return _("Back to %s") % _("My collection")
+        if self.page_id in {"album", "artist"}:
+            if self.collection_page.trail:
+                page_id, value = self.collection_page.trail[-1]
+                return _("Back to %s") % (value if page_id == "artist" else value.title)
+
+            if not self.collection_page.is_album_from_profile:
+                return _("Back to %s") % _("My collection")
 
         return _("Back to %s") % _("Statistics") if self.stats_return_filters is not None else _("Back to your profile")
 
@@ -1335,7 +1345,11 @@ class OwnProfileView:
         if state is None:
             return _("Your profile")
 
-        page_id, album = state[0], state[-2]
+        page_id, artist, album = state[0], state[-4], state[-2]
+
+        if page_id == "artist":
+            return artist
+
         return album.title if page_id == "album" and album is not None else PAGE_TITLES[page_id]()
 
     def _leave_page(self):
@@ -1347,8 +1361,15 @@ class OwnProfileView:
             self.show("stats", filters=self.stats_return_filters)
             return
 
-        self.show("collection" if self.page_id == "album" and not self.collection_page.is_album_from_profile
-                  else "profile")
+        if self.page_id in {"album", "artist"}:
+            if self.collection_page.go_back():
+                return
+
+            if not self.collection_page.is_album_from_profile:
+                self.show("collection")
+                return
+
+        self.show("profile")
 
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
@@ -1359,7 +1380,7 @@ class OwnProfileView:
             self.show("profile")
             return
 
-        if self.page_id == "album":
+        if self.page_id in {"album", "artist"}:
             self.show("profile")
             return
 
@@ -1369,13 +1390,15 @@ class OwnProfileView:
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
-                self.stats_return_filters, self.collection_page.album, self.collection_page.is_album_from_profile)
+                self.stats_return_filters, self.collection_page.artist, list(self.collection_page.trail),
+                self.collection_page.album, self.collection_page.is_album_from_profile)
 
     def show_place_state(self, state):
 
         (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.album,
-         self.collection_page.is_album_from_profile) = state
+         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.artist, trail,
+         self.collection_page.album, self.collection_page.is_album_from_profile) = state
+        self.collection_page.trail = list(trail)
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
 
@@ -1413,11 +1436,15 @@ class OwnProfileView:
         add_css_class(add_crumb(_("Your profile"), _("Back to your profile"), self._on_crumb),
                       "sd-own-profile-crumb-first")
 
-        if self.page_id == "album":
+        if self.page_id in {"album", "artist"}:
             add_crumb(_("My collection"), _("Back to %s") % _("My collection"), lambda *_args: self.show("collection"))
 
         is_album = self.page_id == "album" and self.collection_page.album is not None
         title = self.collection_page.album.title if is_album else PAGE_TITLES[self.page_id]()
+
+        if self.page_id == "artist":
+            title = self.collection_page.artist or title
+
         self.crumb_box.append(full_text_when_cut(new_label(title, css_classes=("sd-person-title",))))
 
     def refresh(self):
@@ -1438,6 +1465,8 @@ class OwnProfileView:
             self.collection_page.refresh()
         elif self.page_id == "album":
             self.collection_page.album_page.refresh()
+        elif self.page_id == "artist":
+            self.collection_page.artist_page.refresh()
         else:
             self._load_data()
 

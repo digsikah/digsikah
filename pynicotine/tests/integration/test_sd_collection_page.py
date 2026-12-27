@@ -89,15 +89,33 @@ class CollectionPageTest(TestCase):
         self.assertEqual(song["played"], [[[song["path"]], song["path"]]])
 
         self.assertEqual([motion["page"] for motion in results["album_motions"]],
-                         ["album", "collection", "album", "collection"])
-        self.assertEqual([motion["has_cover"] for motion in results["album_motions"]], [True, False, True, True])
+                         ["album", "collection", "album", "collection", "artist", "album"])
+        # The artist has 300 albums, and that one isn't in sight
+        self.assertEqual([motion["has_cover"] for motion in results["album_motions"]],
+                         [True, False, True, True, False, True])
 
         for motion in results["album_motions"]:
             self.assertTrue(motion["is_held"])
             self.assertTrue(motion["has_moved"])
             self.assertEqual((motion["opacity"], motion["cover_opacity"], motion["is_visible"]), (1, 1, False))
             # The page is made once, already with its songs
-            self.assertEqual(motion["fills"], [] if motion["page"] == "collection" else [1])
+            self.assertEqual(motion["fills"], [1] if motion["page"] == "album" else [])
+
+        artist = results["artist"]
+        first, other = artist["places"][-1][2].partition("Album")[1:], artist["places"][1][1]
+        first = "".join(first)
+        self.assertEqual(artist["places"], [
+            ["artist", "Someone", f"Back to {first}"], ["album", other, "Back to Someone"],
+            ["artist", "Someone", f"Back to {first}"], ["album", first, "Back to My collection"],
+            ["collection", "Someone", "Back to your profile"],
+            ["album", other, "Back to Someone"], ["artist", "Someone", f"Back to {first}"]])
+        self.assertEqual(artist["num_albums"], 300)
+        self.assertEqual(artist["songs"], ["/none/loose.flac"])
+        self.assertEqual(artist["played"], [[1, "/none/loose.flac"], [301, None]])
+
+        for width, height in artist["covers"]:
+            self.assertGreater(width, 100)
+            self.assertLessEqual(abs(width - height), 1)
 
         self.assertEqual(results["after_leaving"], [1, False, False])
         self.assertEqual(results["jump"], [True, 1, True])

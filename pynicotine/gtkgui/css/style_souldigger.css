@@ -3847,6 +3847,21 @@ list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; bord
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
 list.sd-album-songs > row.sd-playing label, list.sd-album-songs > row.sd-playing image { color: var(--sd-accent); }
+button.sd-album-song.sd-artist-missing { min-height: 44px; }
+/* With a cover and two lines, as the rows of people */
+list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
+list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
+/* Whose album it is, as a link: its letters at the edge of the other lines */
+button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
+button.sd-album-artist:hover { background-color: var(--sd-hover); }
+button.sd-album-artist:active { background-color: var(--sd-press); }
+button.sd-artist-picture { min-width: 64px; min-height: 64px; padding: 0; border: none; border-radius: 9999px; box-shadow: none;
+    background: var(--sd-tile-hover); color: var(--sd-t2); }
+button.sd-artist-picture image { -gtk-icon-size: 28px; }
+button.sd-artist-picture:hover { color: var(--sd-t0); }
+button.sd-artist-picture:active { background: var(--sd-press); }
+button.sd-artist-picture:hover .sd-profile-picture-frame { filter: brightness(1.12); }
+button.sd-artist-picture:active .sd-profile-picture-frame { filter: brightness(.9); }
 list.sd-album-songs image { transform: translateY(1px); }  /* level with the letters of Segoe UI */
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */

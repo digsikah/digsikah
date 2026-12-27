@@ -79,6 +79,15 @@ def main():
                 collection_page.show_album(collection_page.items["albums"][0])
                 return
 
+            if page_id == "artist":
+                from pynicotine.sdmissing import MissingAlbum
+
+                collection_page = window.sd_users.own_profile.collection_page
+                collection_page.show_artist("King Tubby")
+                collection_page.artist_page.more_albums._fill(  # pylint: disable=protected-access
+                    [MissingAlbum("Dub from the Roots", "1974", 3)])
+                return
+
             if page_id == "collection":
                 show_collection()
 
@@ -292,6 +301,7 @@ def main():
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
             ("collection", lambda: show_own_profile("collection")),
             ("album", lambda: show_own_profile("album")),
+            ("artist", lambda: show_own_profile("artist")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),

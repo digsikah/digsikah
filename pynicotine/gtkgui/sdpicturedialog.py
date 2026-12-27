@@ -55,9 +55,10 @@ class PictureFrame(Gtk.Widget):
     __gtype_name__ = "DigsikahPictureFrame"
     SIZE = 128
 
-    def __init__(self, child):
+    def __init__(self, child, size=SIZE):
 
         super().__init__(hexpand=False, halign=Gtk.Align.START, overflow=Gtk.Overflow.HIDDEN)
+        self.size = size
         self.child = child
         child.set_parent(self)
         self.add_css_class("sd-profile-picture-frame")
@@ -67,7 +68,7 @@ class PictureFrame(Gtk.Widget):
         # In px of the .ui scale, as the rest of the profile (install_px_scaling() doesn't reach a widget's measure)
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
-        size = round(self.SIZE * get_ui_scale())
+        size = round(self.size * get_ui_scale())
         return size, size, -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
@@ -286,19 +287,24 @@ class CropArea(Gtk.Widget):
 
 
 class PictureDialog(Dialog):
+    """store: where the picture is kept, sdprofilepicture or an ArtistPicture."""
 
-    def __init__(self, application, pixbuf, source_path, on_done):
+    def __init__(self, application, pixbuf, source_path, on_done, store=sdprofilepicture):
 
+        self.store = store
+        self.is_profile = store is sdprofilepicture
         self.source_path = None
         self.on_done = on_done
         self.updating_zoom = False
-        has_picture = bool(sdprofilepicture.get_source_path())
+        has_picture = bool(store.get_source_path())
 
         # Windows 11 ContentDialog, like the confirmation dialogs: title and text on the left, the buttons in the band
         # below
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        box.append(Gtk.Label(label=_("Drag the picture to place it, and zoom in or out. Others will see what's "
-                                     "inside the frame."), xalign=0, wrap=True, max_width_chars=60))
+        text = (_("Drag the picture to place it, and zoom in or out. Others will see what's inside the frame.")
+                if self.is_profile else
+                _("Drag the picture to place it, and zoom in or out. Only you will see it."))
+        box.append(Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=60))
 
         self.crop_area = CropArea(self.on_crop_changed)
         box.append(self.crop_area)
@@ -337,13 +343,14 @@ class PictureDialog(Dialog):
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
 
+        title = _("Profile picture") if self.is_profile else _("Artist picture")
+
         # The main button first, in the accent colour, and cancelling last, on the right
         super().__init__(
             application=application,
-            content_box=sd_content_dialog_box(
-                _("Profile picture"), box, (self.save_button, remove_button, cancel_button)),
+            content_box=sd_content_dialog_box(title, box, (self.save_button, remove_button, cancel_button)),
             default_button=self.save_button,
-            title=_("Profile picture"),
+            title=title,
             width=480,
             resizable=False
         )
@@ -364,7 +371,7 @@ class PictureDialog(Dialog):
     def show_picture(self, pixbuf, source_path):
 
         self.source_path = source_path
-        self.crop_area.set_pixbuf(pixbuf, sdprofilepicture.get_last_crop(source_path))
+        self.crop_area.set_pixbuf(pixbuf, self.store.get_last_crop(source_path))
         self.updating_zoom = True
         self.zoom_scale.set_value(self.crop_area.zoom)
         self.updating_zoom = False
@@ -375,8 +382,9 @@ class PictureDialog(Dialog):
         width, height = sdprofilepicture.output_size(crop_width, crop_height)
         self.size_label.set_label(
             _("Digsikah saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. "
-              "Your file isn't changed.") % {"width": width, "height": height})
-        self.small_label.set_visible(crop_width < sdprofilepicture.SMALL_WIDTH)
+              "Your file isn't changed.") % {"width": width, "height": height} if self.is_profile else
+            _("Digsikah saves a small copy. Your file isn't changed."))
+        self.small_label.set_visible(self.is_profile and crop_width < sdprofilepicture.SMALL_WIDTH)
 
         if not self.updating_zoom:
             self.updating_zoom = True
@@ -413,7 +421,7 @@ class PictureDialog(Dialog):
 
         if save_copy(pixbuf, crop_area.get_crop(), self.source_path, (
                 round(crop_area.zoom, 3), round(crop_area.center_x / pixbuf.get_width(), 4),
-                round(crop_area.center_y / pixbuf.get_height(), 4))):
+                round(crop_area.center_y / pixbuf.get_height(), 4)), self.store):
             self.close()
             self.on_done()
             return
@@ -426,13 +434,14 @@ class PictureDialog(Dialog):
 
     def on_remove(self, *_args):
 
-        sdprofilepicture.remove_picture()
+        self.store.remove_picture()
         self.close()
         self.on_done()
 
 
-def save_copy(pixbuf, crop, source_path, last_crop):
-    """The copy others get: the part inside the frame, at most 512 × 512. True if it was saved."""
+def save_copy(pixbuf, crop, source_path, last_crop, store=sdprofilepicture):
+    """The copy that is shown, to others too if it's the one of your profile: the part inside the frame, at most 512 ×
+    512. True if it was saved."""
 
     x, y, crop_width, crop_height = crop
     width, height = sdprofilepicture.output_size(crop_width, crop_height)
@@ -448,7 +457,7 @@ def save_copy(pixbuf, crop, source_path, last_crop):
 
     for file_type, keys, values in formats:
         extension = "jpg" if file_type == "jpeg" else "png"
-        saved_path = sdprofilepicture.get_saved_path(extension)
+        saved_path = store.get_saved_path(extension)
         temporary_path = None
 
         try:
@@ -471,7 +480,7 @@ def save_copy(pixbuf, crop, source_path, last_crop):
                     pass
             continue
 
-        sdprofilepicture.set_picture(saved_path, source_path, last_crop)
+        store.set_picture(saved_path, source_path, last_crop)
         return True
 
     return False
@@ -555,7 +564,7 @@ def show_cannot_open(application):
     ).present()
 
 
-def open_editor(application, source_path, on_done):
+def open_editor(application, source_path, on_done, store=sdprofilepicture):
 
     pixbuf = load_picture(source_path)
 
@@ -563,26 +572,31 @@ def open_editor(application, source_path, on_done):
         show_cannot_open(application)
         return
 
-    PictureDialog(application, pixbuf, source_path, on_done).present()
+    PictureDialog(application, pixbuf, source_path, on_done, store).present()
 
 
 def edit_profile_picture(application, on_done):
-    """"Change the picture…": the editor with your picture, or first choose one if you have none."""
 
     def on_edited(*args):
         _update_account_button(application)  # The round picture at the top right too
         on_done(*args)
 
-    source_path = sdprofilepicture.get_source_path()
+    edit_picture(application, on_edited)
+
+
+def edit_picture(application, on_done, store=sdprofilepicture):
+    """"Change the picture…": the editor with the picture there is, or first choose one if there is none."""
+
+    source_path = store.get_source_path()
 
     if source_path:
-        open_editor(application, source_path, on_edited)
+        open_editor(application, source_path, on_done, store)
         return
 
     from pynicotine.gtkgui.widgets.filechooser import ImageChooser  # pylint: disable=import-outside-toplevel
 
     def on_chosen(selected, _data):
         if selected:
-            open_editor(application, selected[0], on_edited)
+            open_editor(application, selected[0], on_done, store)
 
     ImageChooser(application=application, callback=on_chosen).present()

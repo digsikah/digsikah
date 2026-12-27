@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Under the cover of an album of yours, "Discover more by Pendulum": the albums by that artist that you don't have and
-others share. The artist is searched for once, in the background, when you stay on the album; a click on one of the
-albums is a search like any other. When there's nothing to show, the box isn't there."""
+"""On the page of an artist of yours, the albums by them that you don't have and others share. The artist is searched
+for once, in the background, when you stay on the page; a click on one of the albums is a search like any other. When
+there's nothing to show, the box isn't there."""
 
 import threading
 import time
@@ -18,18 +18,30 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.i18n import elide_before_name
 from pynicotine.sdmissing import get_name_key
 from pynicotine.sdmissing import get_search_text
 from pynicotine.sdmissing import get_title_key
 from pynicotine.sdmissing import pick_missing
 from pynicotine.search import SearchMode
+from pynicotine.utils import humanize
 
-START_WAIT_MS = 800       # you're looking at the album, not passing by
+START_WAIT_MS = 800       # you're looking at the page, not passing by
 LOOKS_AFTER = (5, 20)     # seconds: the first answers, and then almost all of them
 SEARCH_AGAIN_AFTER = 600  # nothing found: others will be connected later
 MAX_ANSWERS = 100         # people; with these, the albums most of them have are clear
-MAX_ALBUMS = 5
+MAX_ALBUMS = 6
+
+
+def create_two_lines(title, details):
+
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+
+    for text, css_classes in ((title, ()), (details, ("sd-t2", "sd-small"))):
+        label = full_text_when_cut(new_label(text, css_classes=css_classes, hexpand=True))
+        label.set_max_width_chars(1)
+        texts.append(label)
+
+    return texts
 
 
 class ArtistSearch:
@@ -140,8 +152,6 @@ class MoreAlbums:
             events.connect(event_name, callback)
 
     def show_artist(self, artist):
-        """artist: None in a compilation."""
-
         if artist != self.artist:
             self.artist = artist
             self._cancel_start()
@@ -225,20 +235,22 @@ class MoreAlbums:
 
     def _fill(self, albums):
 
-        box = self.own_profile.create_dash_box(elide_before_name(_("Discover more by %s") % self.artist, self.artist))
-        full_text_when_cut(box.get_first_child().get_first_child())
+        box = self.own_profile.create_dash_box(_("Albums you don't have"))
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(rows, "sd-album-songs")
         box.append(rows)
 
         for album in albums:
             row = Gtk.Box(spacing=12)
-            title = full_text_when_cut(new_label(album.title, hexpand=True))
-            title.set_max_width_chars(1)
-            row.append(title)
-            row.append(new_label(album.year, css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False))
+            icon = Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(icon, "sd-t2")
+            row.append(icon)
+            num_people = ngettext("%(num)s user has it", "%(num)s users have it", album.num_people) % {
+                "num": humanize(album.num_people)}
+            row.append(create_two_lines(album.title, " · ".join(part for part in (album.year, num_people) if part)))
             button = Gtk.Button(child=row)
             add_css_class(button, "sd-album-song")
+            add_css_class(button, "sd-artist-missing")
             set_name(button, _("Search for “%s”") % album.title)
             button.connect("clicked", self._on_album_clicked, album.title)
             rows.append(button)
