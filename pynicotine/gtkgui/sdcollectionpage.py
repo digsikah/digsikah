@@ -684,7 +684,7 @@ class CollectionPage:
 
         for kind, label in self.kind_counts.items():
             label.set_visible(has_music and not self.is_reading)
-            label.set_label(humanize(len(found[kind])))
+            label.set_label(humanize(len(found[kind])) if found[kind] or self.query else "")
             label.set_xalign(0)
             # While you search, what is beside it stays where it was
             label.set_width_chars(len(humanize(len(self.items[kind]))) if self.query else -1)

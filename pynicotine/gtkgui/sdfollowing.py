@@ -25,6 +25,7 @@ from pynicotine.gtkgui.sddiscover import artist_and_album
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlistdetail import ListCard
+from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.sdpersoncard import music_header
 from pynicotine.gtkgui.sdrecordsongs import RecordSongs
@@ -67,11 +68,11 @@ def get_news(database):
 
 
 def get_person_line(users_view, username, num_news=0):
-    """The line of someone you follow: their new folders or how much they share. Empty when we don't know it: the dot
+    """The line of someone you follow: their new albums or how much they share. Empty when we don't know it: the dot
     on their picture and the title over them already say that they're offline."""
 
     if num_news:
-        return ngettext("%(num)s new folder", "%(num)s new folders", num_news) % {"num": humanize(num_news)}
+        return ngettext("%(num)s new album", "%(num)s new albums", num_news) % {"num": humanize(num_news)}
 
     num_files = (users_view._get_num_files(username)  # pylint: disable=protected-access
                  or users_view.get_saved_num_files(username))
@@ -94,7 +95,7 @@ class FollowingPage(PeopleRecords):
         self.visitor = None              # someone you don't follow, opened from elsewhere: first in the list
         self._rows = {}                  # username: list row
         self._order = {}                 # username: their place in the list
-        self._groups = {}                # username: the title over their row
+        self._groups = {}                # username: (the title over their row, how many there are)
         self._filling = False
         self._drawn_folders = None       # what the rows of the folders say, to build them again only when it changes
         self._drawn_library = None       # the list they come from, kept so that its id() isn't given to another one
@@ -169,8 +170,8 @@ class FollowingPage(PeopleRecords):
             # Without a connection, everyone would be offline
             online = [username for username in shown if self._is_online(username)]
             offline = [username for username in shown if not self._is_online(username)]
-            self._groups.update(dict.fromkeys(online, _("Online · %s") % humanize(len(online))))
-            self._groups.update(dict.fromkeys(offline, _("Offline · %s") % humanize(len(offline))))
+            self._groups.update(dict.fromkeys(online, (_("Users online"), len(online))))
+            self._groups.update(dict.fromkeys(offline, (_("Users offline"), len(offline))))
 
         if self.visitor is not None and not query:
             shown.insert(0, self.visitor)
@@ -229,15 +230,13 @@ class FollowingPage(PeopleRecords):
 
     def _set_group_title(self, row, before):
 
-        title = self._groups.get(row.sd_username)
+        group = self._groups.get(row.sd_username)
 
-        if title is None or (before is not None and self._groups.get(before.sd_username) == title):
+        if group is None or (before is not None and self._groups.get(before.sd_username) == group):
             row.set_header(None)
             return
 
-        label = Gtk.Label(label=title, xalign=0)
-        add_css_class(label, "sd-chat-group")
-        row.set_header(label)
+        row.set_header(group_header(*group))
 
     def _create_person_row(self, username):
 

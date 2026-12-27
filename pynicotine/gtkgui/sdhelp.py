@@ -193,7 +193,7 @@ def get_topics():
                "quality or better, and you switch with one click. It never changes on its own.")),
             (_("Your users and your chats"),
              _("Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're "
-               "writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders "
+               "writing to beside them. The ones you follow are in Social › Users: who's online, who has new albums "
                "and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. "
                "“Folders” opens everything they share. The banned ones are in ··· › Banned users.")),
             (_("Chat rooms"),
@@ -514,7 +514,7 @@ def get_topics():
             (_("UPnP"), _("A system that lets the program open the router's port automatically.")),
             (_("Ban"), _("A restriction on a user: you don't see their messages, they can't download anything from "
                          "you, or both. It can have an end date.")),
-            (_("Follow"), _("Keeping a user in your list to find them easily and see their new folders (and, if you "
+            (_("Follow"), _("Keeping a user in your list to find them easily and see their new albums (and, if you "
                             "want, when they connect). It gives them access to nothing, and nobody knows who you "
                             "follow.")),
             (_("Group"), _("A list of users you give access to together. The people in your groups also go ahead "

@@ -1782,9 +1782,11 @@ button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-ac
 /* The empty page inside a card, 12 px from the edges like the lists */
 .sd-empty-card {
     margin: 0 12px 12px 12px;  /* the page already starts 12 px under the tabs, like the chat cards */
+    border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
     background-color: var(--sd-card);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    background-clip: padding-box;
+    box-shadow: var(--sd-card-shadow);
 }
 image.sd-empty-icon { color: var(--sd-t2); -gtk-icon-size: 36px; }
 label.sd-empty-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -1997,7 +1999,6 @@ entry.sd-show-search > image { -gtk-icon-size: 12px; }
 /* Without Nicotine+'s lines under the toolbars: the bars run on over the same background */
 .sd-main .border-bottom { border-bottom: none; box-shadow: none; }
 /* Wishes: the list and the chosen wish inside cards */
-.sd-wish-card { border-radius: 4px; background-color: var(--sd-card); box-shadow: inset 0 0 0 1px var(--sd-l1); }
 .sd-wish-note { border-top: 1px solid var(--sd-l1); }
 label.sd-wish-title { font-weight: 600; }
 label.sd-wish-detail-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -2214,7 +2215,6 @@ columnview.sd-profile-history-view > listview > row > cell.sd-group-row label.sd
 button.sd-profile-name-button { padding: 0 4px; min-height: 24px; font-weight: normal; }
 button.sd-profile-name-button label { color: var(--sd-t00); }
 button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }
-.sd-own-profile-selectors .sd-segmented > button { min-height: 28px; }  /* 32 in all, as the period beside it */
 /* The controls of a bar in a row are all 32 px, top and bottom edges aligned */
 .sd-main menubutton.popup > button, .sd-main button.sd-search-button { min-height: 32px; padding-top: 0; padding-bottom: 0; }
 /* Under the search and browse tabs, the window background and no line across, as in every other section; only the cards
@@ -2580,7 +2580,7 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
     box-shadow: none;
     background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
 }
-.sd-segmented:not(.sd-selector-bar) > button { border-radius: 4px; }
+.sd-segmented:not(.sd-selector-bar) > button { min-height: 28px; border-radius: 4px; }  /* 32 in all, as the controls beside it */
 .sd-segmented:not(.sd-selector-bar) > button:checked,
 .sd-segmented:not(.sd-selector-bar) > button:checked:hover {
     color: var(--sd-t00);
@@ -2996,7 +2996,6 @@ list.sd-recent-list > row:hover button.sd-recent-remove, list.sd-recent-list > r
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
 
-label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 /* Two lines (14 and 12) beside a 32 px picture, with 8 px above and below: Windows 11's two-line list item, as high as
    the rows of Following, Discover and Rooms beside it. One rule for all of them; what's inside is picture_row_box
    (sdlistdetail.py) */
@@ -3135,7 +3134,7 @@ list.sd-inbox-list image.sd-pin-icon, list.sd-discover-people image.sd-pin-icon 
 /* Edit profile: a page of cards in two groups, with three edges in every card (icons, texts and fields, right), lists
    edited row by row and a red line on what's missing */
 /* As Windows 11's Settings: the group title in Body Strong */
-.sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
+.sd-profile-edit-group { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 /* Its text in line with the one above, the padding outside */
 .sd-profile-edit-card button.sd-link.sd-dash-link { margin-left: -4px; }
 .sd-profile-edit-picture { border-radius: 9999px; }  /* Round, as in the profile */
@@ -3147,7 +3146,7 @@ button.sd-profile-edit-remove { min-width: 24px; min-height: 24px; padding: 0; }
 button.sd-profile-edit-remove image { -gtk-icon-size: 12px; }
 .sd-profile-edit-last + button.sd-profile-edit-remove { margin-right: 4px; }
 /* Both titles, the one of the cards and the one of the preview with its selector, equally tall */
-.sd-profile-edit-heading { min-height: 32px; margin-bottom: 4px; }
+.sd-profile-edit-heading { min-height: 32px; margin-bottom: 8px; }  /* the cards start as low as the boxes of the other pages */
 label.sd-profile-edit-error { color: var(--sd-red); }
 .sd-profile-save-bar { padding: 16px; }
 /* The parts of "My collection" */
@@ -3289,8 +3288,6 @@ button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
 .sd-dash-opens { color: var(--sd-t2); -gtk-icon-size: 12px; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 24px 16px; }
-button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* Accent text on the tint was 4.2:1; like a chosen segment */
-    box-shadow: inset 0 0 0 1px var(--sd-accent); }
 /* The same 4 px in the lists that pop up (dropdown menus, command palette, wish ideas): there too the row picked with
    the keyboard and the one under the mouse are two pills side by side (WinUI menu and combo items keep a margin around
    each pill as well) */
@@ -3422,8 +3419,7 @@ list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
-box.sd-social-section.sd-first { margin-top: 8px; }  /* 12 from the box: at the height of a 48 px header */
-box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
+box.sd-social-section > label:first-child { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
 /* "Archived" at the end of the list of users */
 button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }

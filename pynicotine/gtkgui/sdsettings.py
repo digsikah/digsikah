@@ -210,7 +210,7 @@ OPTION_ICONS = {
     'Someone downloads from you': "sd-fl-person-arrow-right-symbolic",
     'Wishes found': "sd-fl-star-emphasis-symbolic",
     'Private messages': "sd-fl-mail-symbolic",
-    'Check for new folders from people you follow': "sd-folder-add-symbolic",
+    'Check for new albums from people you follow': "sd-folder-add-symbolic",
     'Finished downloads': "sd-fl-album-symbolic",
     'New versions': "sd-fl-arrow-circle-up-symbolic",
     'Blocked leechers': "sd-fl-person-prohibited-symbolic",
@@ -1124,7 +1124,7 @@ class SouldiggerSettings:
             if is_advanced and ADVANCED not in notifications:
                 # What it finds shows up in Social, but the setting is about searching
                 notifications.append(Row(
-                    "switch", _("Check for new folders from people you follow"),
+                    "switch", _("Check for new albums from people you follow"),
                     _("Once a day, we check the lists of those who are online. What's new is in Social › "
                       "Users"), "souldigger", "follow_news"))
                 notifications.append(ADVANCED)

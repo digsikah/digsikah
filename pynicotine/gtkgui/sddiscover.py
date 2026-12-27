@@ -394,7 +394,6 @@ def add_person_card(page, parent, beside=None):
     narrow window all of who they are is then in the header."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
 
     card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
     add_css_class(card, "sd-card")
@@ -405,14 +404,10 @@ def add_person_card(page, parent, beside=None):
         child=card, width_request=PERSON_MIN_WIDTH, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
         vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False, hexpand=True, vexpand=True)
 
-    if beside is None:
-        page.person_column = detail_width(frame)
-    else:
-        # The page has its own margin on the right
-        page.person_column = frame
-        frame.set_margin_start(12)
-
-    parent.append(page.person_column)
+    # The page has its own margin on the right
+    page.person_column = frame
+    frame.set_margin_start(12)
+    parent.append(frame)
 
     head = PersonHead()
     card.append(head.widget)
@@ -442,6 +437,11 @@ def add_person_card(page, parent, beside=None):
         shows_music = not (is_short and page.person_block.sd_shows_profile)
         columns.show_person(has_person and (not is_short or beside is None or not shows_music))
         columns.show_main(shows_music)
+
+        if beside is not None:
+            # With nobody chosen, the empty box of every other page: no line and no title of songs
+            page.album_columns.set_has_songs(has_person)
+
         head.widget.set_visible(has_person and is_short)
         reference.set_visible(has_person and not is_short)
 
@@ -553,7 +553,7 @@ class RecordRows:
             # In a narrow card the format and the size go under the name, in grey, and the name has the whole row
             line = " · ".join(text for text in (line, quality_text, size_text) if text)
 
-        # The name column takes the room left in the row (the card stops at DETAIL_MAX_WIDTH), so the format, the size
+        # The name column takes the room left in the row, so the format, the size
         # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
         # is cut with an ellipsis (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
@@ -2536,6 +2536,7 @@ class DiscoverPage(PeopleRecords):
             # what you look for here
             label.set_text(_("Records you don't have") if view == "only" else _("You both have it"))
             count.set_text(humanize(len(records[view])))
+            count.set_visible(bool(records[view]))
 
         items = comparison[self.view]
         folders = {item["folder"] for item in items}

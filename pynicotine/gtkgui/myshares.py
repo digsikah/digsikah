@@ -3609,7 +3609,7 @@ class MyShares:
 
         if not requests:
             self.answers_content.append(readable_text(_label(
-                _("The requests you accept or deny will show up here."), css_classes=("sd-t2",), wrap=True)))
+                _("You haven't answered any request yet"), css_classes=("sd-t2",), wrap=True)))
             return
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)

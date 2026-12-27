@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import TitleViews
 from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
+from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
@@ -456,14 +457,6 @@ class ChatSidebar:
         if self._is_searching or not self._is_roomy:
             self._is_searching = False
             self.search_entry.set_text("")
-
-    @staticmethod
-    def _section_header(title):
-
-        header = Gtk.Box(spacing=8, visible=False)
-        add_css_class(header, "sd-social-section")
-        header.append(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True))
-        return header
 
     # The parts of the section and their views #
 
@@ -961,9 +954,7 @@ class ChatSidebar:
             return
 
         if row.get_header() is None or row.get_header().get_first_child().get_label() != title:
-            header = self._section_header(title)
-            header.set_visible(True)
-            row.set_header(header)
+            row.set_header(group_header(title))
 
     def _on_rooms_chip(self, _key):
 
@@ -1719,9 +1710,7 @@ class ChatSidebar:
             row.set_header(None)
 
         elif not self.is_compact:
-            header = Gtk.Label(label=title, xalign=0, visible=True)
-            add_css_class(header, "sd-chat-group")
-            row.set_header(header)
+            row.set_header(group_header(title))
 
         elif before is not None:
             header = Gtk.Separator(visible=True)

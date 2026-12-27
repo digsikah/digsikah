@@ -184,6 +184,9 @@ def main():
             choose("discover")
             window.sd_users.discover_page.record_songs.widget.set_visible(True)
             # As with someone's records in it
+            columns = window.sd_users.discover_page.album_columns
+            columns.set_has_songs(True)
+            columns.set_has_songs = lambda _has_songs: None
             window.sd_users.discover_page.person_column.set_size_request(440, -1)
 
         def make_narrower_elsewhere():

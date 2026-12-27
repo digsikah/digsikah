@@ -651,7 +651,7 @@ def describe_result(row):
         if row["locked"]:
             return _("Lock · with access"), "accent"
 
-        return _("Done"), "ok"
+        return _("Finished"), "ok"
 
     if result == "banned":
         return _("Banned"), "red"
@@ -1014,7 +1014,7 @@ class OwnProfileView:
         self.selectors_box.append(self.filter_box)
 
         self.toolbar = toolbar
-        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)  # as "My collection"
         self.toolbar_rows.append(toolbar)
         self.toolbar_rows.append(self.selectors_box)
         return self.toolbar_rows
@@ -1909,14 +1909,12 @@ class OwnProfileView:
             button = Gtk.Button(child=self._icon_and_label("sd-shared-folder-symbolic", _("See what you share")))
             button.connect("clicked", lambda *_args: self.show_shares())
             self.fill_empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
-                                _("When someone downloads a file of yours, you'll see here who they are, where they "
-                                  "are from and what they like."), button)
+                                "", button)
             return
 
         button = Gtk.Button(child=self._icon_and_label("sd-search-symbolic", _("Search for music")))
         button.connect("clicked", self.on_search_music)
-        self.fill_empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"),
-                            _("When you download music, you'll see here which artists and genres you go for most."),
+        self.fill_empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"), "",
                             button)
 
     def on_search_music(self, *_args):
@@ -1927,7 +1925,7 @@ class OwnProfileView:
         window.search_entry.grab_focus()
 
     def fill_empty_box(self, content, icon_name, title, text, button=None):
-        """An empty box says what will be there and, if something is needed, what to do."""
+        """An empty box says what is missing and, only if it can't be seen, why; the button is the way out."""
 
         state = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
                         valign=Gtk.Align.CENTER, vexpand=True)
@@ -2122,8 +2120,7 @@ class OwnProfileView:
         add_css_class(add_button, "sd-empty-button")
         add_button.connect("clicked", self.on_add_shared_folder)
         self.fill_empty_box(box, "sd-fl-library-symbolic", _("You don't share anything yet"),
-                            _("On Soulseek, those who share can download. Choose the folder of your music and you'll "
-                              "see here how many albums, artists and formats you have."), add_button)
+                            _("On Soulseek, those who share can download."), add_button)
 
     @staticmethod
     def get_collection(on_read):
@@ -2662,14 +2659,15 @@ class OwnProfileView:
             ngettext("%(num)s user", "%(num)s users", data.num_people) % {"num": humanize(data.num_people)}
         ]
 
-        if self.direction == "up":
+        if self.direction == "up" and data.num_refused:
             parts.append(ngettext("%(num)s denied", "%(num)s denied", data.num_refused) % {
                 "num": humanize(data.num_refused)})
-        else:
+
+        elif self.direction == "down" and data.num_albums:
             parts.append(ngettext("%(num)s album", "%(num)s albums", data.num_albums) % {
                 "num": humanize(data.num_albums)})
 
-        self.history_numbers.set_label(" · ".join(parts))
+        self.history_numbers.set_label(" · ".join(parts) if data.rows else "")
 
     def _build_history_list(self, data, is_up):
 
@@ -2693,7 +2691,7 @@ class OwnProfileView:
         # "Denied files" on Statistics opens here with only those; a toggle shows everything again
         refused_button = Gtk.ToggleButton(label=_("Only denied"), active=self.history_only_refused and is_up,
                                           valign=Gtk.Align.CENTER, visible=is_up)
-        add_css_class(refused_button, "sd-history-refused")
+        add_css_class(refused_button, "sd-chip")
         header.append(refused_button)
         header.append(search_entry)
         card.append(header)
@@ -2709,10 +2707,9 @@ class OwnProfileView:
         if data.rows:
             card.append(self.history_list)
         else:
-            # The empty state of every other box (icon, title, what will be here), not a grey line at the top
+            # The empty state of every other box, not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-            self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"),
-                                _("Downloads and uploads will show up here as they happen."))
+            self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"), "")
             card.append(empty)
 
         return card

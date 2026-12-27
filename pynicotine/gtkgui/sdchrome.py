@@ -1933,8 +1933,8 @@ class SouldiggerChrome:
                 "sd-users-symbolic", _("No profile is open"),
                 _("Open someone's profile from a search result, a conversation or the users you follow.")),
             "private": (
-                "sd-chat-symbolic", _("No private conversations"),
-                _("Start one from a user's profile.")),
+                # The list beside it already says that there's no conversation
+                "sd-chat-symbolic", _("Start a conversation from a user's profile"), ""),
             "userlist": (
                 "sd-users-symbolic", _("You don't follow anyone yet"),
                 _("You can follow someone from a conversation, from search results or from their profile.")),
