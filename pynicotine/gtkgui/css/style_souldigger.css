@@ -2531,17 +2531,19 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 /* On the pages that cover the sections: 12 px from the page, as between boxes. Your profile leaves 20 of its own */
 .sd-player.sd-player-under-page { margin-top: 12px; }
 .sd-player.sd-player-under-margin { margin-top: -8px; }
+/* An accent ring, not a filled circle: the three icons keep the same color, as in Windows' Media Player, and it doesn't
+   compete with the page's accent button */
 .sd-player button.sd-player-play {
     min-width: 32px;
     min-height: 32px;
     padding: 0;
     border-radius: 16px;
-    background-color: var(--sd-accent);
-    color: var(--sd-onA);
-    box-shadow: none;
+    background-color: transparent;
+    color: var(--sd-t0);
+    box-shadow: inset 0 0 0 2px var(--sd-accent);
 }
-.sd-player button.sd-player-play:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
-.sd-player button.sd-player-play:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
+.sd-player button.sd-player-play:hover { background-color: var(--sd-hover); }
+.sd-player button.sd-player-play:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 .sd-player button.sd-player-play image { -gtk-icon-size: 16px; }
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
 .sd-player-details { font-size: var(--sd-fs-list); color: var(--sd-t2); }
