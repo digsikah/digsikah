@@ -563,7 +563,8 @@ def main():
 
                 results["album-play"] = [get_text(get_buttons())]
                 with patch.object(sdplayer, "is_enabled", return_value=True), \
-                        patch.object(window.sd_player, "play_file", lambda path, queue: played.append((path, queue))):
+                        patch.object(window.sd_player, "play_file",
+                                     lambda path, queue, played=played: played.append((path, queue))):
                     button = get_buttons()
                     results["album-play"].append(get_text(button))
                     button.emit("clicked")
