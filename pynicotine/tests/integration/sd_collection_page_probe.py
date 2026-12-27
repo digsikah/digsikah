@@ -119,7 +119,7 @@ def main():
         results["num_out_of_sight"] = 0
 
         def get_marked():
-            return next(button.get_label() for button in page.place_buttons if button.has_css_class("sd-current"))
+            return next(button.title for button in page.place_buttons if button.has_css_class("sd-current"))
 
         for step in (120, -120):
             marked = []
@@ -174,6 +174,93 @@ def main():
         results["album_covers"] = [
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
+
+        # A click only chooses a song; twice, or Enter, it plays from there to the end of the album
+        played = []
+        page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
+        (song_path, row), = album_page.song_rows.items()
+        song_list = row.get_parent()
+        song_list.select_row(row)
+        results["song"] = {"path": song_path, "is_chosen": row.is_selected(), "selected_path": album_page.selected_path,
+                           "single_click": song_list.get_activate_on_single_click(), "played_by_click": len(played)}
+        row.grab_focus()
+        song_list.emit("activate-cursor-row")
+        results["song"]["played"] = played
+
+        # From one album to another and back to the covers, where that one isn't in sight and this one is. The
+        # cover goes from its place to the other
+        Gtk.Settings.get_default().props.gtk_enable_animations = True
+        motion = profile.page_motion
+        fill = album_page._fill  # pylint: disable=protected-access
+        fills = []
+        album_page._fill = lambda: fills.append(len(album_page.songs)) or fill()  # pylint: disable=protected-access
+        results["album_motions"] = []
+
+        def move(change):
+
+            fills.clear()
+            change()
+            is_held, has_moved, has_cover = motion.is_held, False, False
+
+            for _try in range(400):
+                has_moved = has_moved or motion.is_moving()
+                has_cover = has_cover or motion._new_cover is not None  # pylint: disable=protected-access
+
+                if not motion.is_held:
+                    break
+
+                yield 5
+
+            results["album_motions"].append({
+                "is_held": is_held, "has_moved": has_moved, "has_cover": has_cover, "fills": fills[:],
+                "opacity": profile.stack.get_opacity(), "is_visible": motion.get_visible(),
+                "cover_opacity": album_page.cover.get_opacity(), "page": profile.page_id})
+
+        yield 300
+        yield from move(lambda: page.show_album(album_page.other_cells[2].item))
+        yield 300
+        yield from move(profile.go_back)
+        yield 300
+        yield from move(lambda: page.show_album(page.rows[0][0]))
+        yield 300
+        yield from move(profile.go_back)
+        yield 300
+        page.show_album(page.rows[0][0])
+        yield 800
+
+        # Another click halfway, and another page: nothing stays hidden
+        page.show_album(album_page.other_cells[1].item)
+        yield 60
+        page.show_album(album_page.album)
+        profile.show("history")
+        yield 600
+        results["after_leaving"] = (profile.stack.get_opacity(), motion.get_visible(), motion.is_held)
+
+        # The list goes to another section as if it were a page, and its label to the other one
+        profile.show("collection")
+        page.grouping_buttons["years"].set_active(True)
+        yield 500
+        page.scrolled.get_vadjustment().set_value(0)
+        yield 500
+        page.jump_to(page.places[len(page.place_buttons) - 1])
+        has_moved = False
+
+        for _try in range(400):
+            has_moved = has_moved or page.jump_motion.is_moving()
+
+            if has_moved and not page.jump_motion.is_moving():
+                break
+
+            yield 5
+
+        yield 300
+        results["jump"] = (has_moved, page.scrolled.get_opacity(), get_marked() == page.place_buttons[-1].title)
+
+        Gtk.Settings.get_default().props.gtk_enable_animations = False
+        page.jump_to(page.places[0])
+        page.show_album(page.items["albums"][0])
+        results["moves_without_animations"] = (page.jump_motion.is_moving(), motion.is_held)
+        yield 300
 
     def init(self, *args, **kwargs):
 

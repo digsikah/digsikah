@@ -3830,13 +3830,17 @@ button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visib
 button.sd-dash-album.sd-playing image.sd-cover-play { opacity: 1; }
 button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: var(--sd-accent); }
 box.sd-album-songs { padding: 4px 0; }
-label.sd-album-disc { padding: 12px 16px 4px 16px; }
+label.sd-album-disc { padding: 12px 0 4px 0; }
 button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }
 button.sd-album-song:hover { background-color: var(--sd-hover); }
 button.sd-album-song:active { background-color: var(--sd-press); }
 button.sd-album-song:focus-visible { outline-offset: -2px; }
-button.sd-album-song.sd-playing label, button.sd-album-song.sd-playing image { color: var(--sd-accent); }
+/* As the tables: the pill 4 px in, and it all starts at 16, under the title of the box */
+list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
+list.sd-album-songs > row:selected { background-position: 4px center; }
+list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
+list.sd-album-songs > row.sd-playing label, list.sd-album-songs > row.sd-playing image { color: var(--sd-accent); }
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */
 .sd-chat-header button.toggle:checked, .sd-chat-header button.toggle:checked:hover { color: var(--sd-t00);

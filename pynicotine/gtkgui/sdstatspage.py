@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfade import fade_in
+from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
@@ -475,6 +476,13 @@ class Cover(Gtk.Widget):
                 self._set_texture(textures[int(self.is_backdrop)] if textures else None)
 
         loader.get(key, album, on_read)
+
+    def show_texture(self, key, texture):
+        """The cover of this album, that is already on the screen in another place."""
+
+        self.key = key
+        skip_fade(self.get_fade_key(key, self.is_backdrop))
+        self._set_texture(texture)
 
     def clear(self):
         self.key = None

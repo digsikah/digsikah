@@ -227,7 +227,7 @@ def main():
             wait(500)
 
             def get_place():
-                return [button.get_label() for button in page.place_buttons if button.has_css_class("sd-current")]
+                return [button.title for button in page.place_buttons if button.has_css_class("sd-current")]
 
             steps["places"] = get_place()
             page.place_buttons[2].emit("clicked")

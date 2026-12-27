@@ -75,3 +75,25 @@ class CollectionPageTest(TestCase):
         for width, height in results["album_covers"]:
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
+
+        song = results["song"]
+        self.assertTrue(song["is_chosen"])
+        self.assertEqual(song["selected_path"], song["path"])
+        self.assertFalse(song["single_click"])
+        self.assertEqual(song["played_by_click"], 0)
+        self.assertEqual(song["played"], [[[song["path"]], song["path"]]])
+
+        self.assertEqual([motion["page"] for motion in results["album_motions"]],
+                         ["album", "collection", "album", "collection"])
+        self.assertEqual([motion["has_cover"] for motion in results["album_motions"]], [True, False, True, True])
+
+        for motion in results["album_motions"]:
+            self.assertTrue(motion["is_held"])
+            self.assertTrue(motion["has_moved"])
+            self.assertEqual((motion["opacity"], motion["cover_opacity"], motion["is_visible"]), (1, 1, False))
+            # The page is made once, already with its songs
+            self.assertEqual(motion["fills"], [] if motion["page"] == "collection" else [1])
+
+        self.assertEqual(results["after_leaving"], [1, False, False])
+        self.assertEqual(results["jump"], [True, 1, True])
+        self.assertEqual(results["moves_without_animations"], [False, False])
