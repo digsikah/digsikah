@@ -580,8 +580,10 @@ class ProfileEditor:
 class WhoSeesFlyout:
     """Who sees each part of your profile, all in one place."""
 
-    PARTS = ("profile_city_visible", "profile_rules_visible", "profile_recommended_visible",
-             "profile_collection_visible", "profile_wishes_visible")
+    PARTS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
+             "profile_recommended_visible", "profile_collection_visible")
+    # So that it stays as wide with a longer option chosen, and when the boxes of the collection come
+    WIDTH = 304
 
     def __init__(self, on_changed):
 
@@ -589,40 +591,47 @@ class WhoSeesFlyout:
         self.dropdowns = {}
         self.checks = {}
         self._is_updating = False
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.widget.append(new_label(_("Who sees it"), css_classes=("sd-box-title",)))
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.widget.set_size_request(self.WIDTH, -1)
+
+        # What can't be chosen is said first: it's why it isn't in the list
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        header.append(new_label(_("Who sees it"), css_classes=("sd-box-title",)))
+        label = new_label(_("Picture, “About me” and “Likes”: always everyone."), css_classes=("sd-t2", "sd-small"),
+                          wrap=True)
+        label.set_max_width_chars(1)
+        label.set_hexpand(True)
+        header.append(label)
+        self.widget.append(header)
+
+        # Each drop-down beside its text, not across the box. "My collection" is the only one with more to choose, so
+        # it goes last: its boxes come and go without moving the others
+        grid = Gtk.Grid(column_spacing=16, row_spacing=8)
+
         titles = {
             "profile_city_visible": _("Where I live"), "profile_rules_visible": _("My rules"),
-            "profile_recommended_visible": _("Albums I recommend"), "profile_collection_visible": _("My collection"),
-            "profile_wishes_visible": _("Looking for")}
+            "profile_wishes_visible": _("Looking for"), "profile_recommended_visible": _("Albums I recommend"),
+            "profile_collection_visible": _("My collection")}
 
-        for key in self.PARTS:
-            row = Gtk.Box(spacing=24)
-            row.append(new_label(titles[key], hexpand=True))
-            dropdown = create_dropdown([_("Everyone"), _("People I follow"), _("Only me")])
-            dropdown.update_property([Gtk.AccessibleProperty.LABEL], [titles[key]])
+        for position, key in enumerate(self.PARTS):
+            title = titles[key]
+            dropdown = create_dropdown([_("Everyone"), _("People I follow"), _("Only me")], halign=Gtk.Align.START)
+            dropdown.update_property([Gtk.AccessibleProperty.LABEL], [title])
             dropdown.connect("notify::selected", self._on_selected, key)
             self.dropdowns[key] = dropdown
-            row.append(dropdown)
-            self.widget.append(row)
+            grid.attach(new_label(title, ellipsize=False), 0, position, 1, 1)
+            grid.attach(dropdown, 1, position, 1, 1)
 
-            if key == "profile_collection_visible":
-                self.widget.append(self._build_collection_parts())
-
-        separator = Gtk.Separator(margin_top=4, margin_bottom=4)
-        self.widget.append(separator)
-        label = new_label(
-            _("Everyone always sees your picture, “About me” and “Likes”: any Soulseek program shows them."),
-            css_classes=("sd-t2", "sd-small"), wrap=True)
-        label.set_width_chars(48)
-        label.set_max_width_chars(48)
-        self.widget.append(label)
+        self.widget.append(grid)
+        self.widget.append(self._build_collection_parts())
         self.update()
 
     def _build_collection_parts(self):
         """What the summary of your collection says, only there when somebody sees it."""
 
-        self.collection_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=16)
+        self.collection_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        checks = Gtk.Box(spacing=16)
+        add_css_class(checks, "sd-inline-checks")
 
         for key, title, tooltip in (
             ("profile_collection_size", _("Size and formats"),
@@ -632,9 +641,10 @@ class WhoSeesFlyout:
         ):
             check = Gtk.CheckButton(label=title, tooltip_text=tooltip, halign=Gtk.Align.START)
             check.connect("toggled", self._on_toggled, key)
-            self.collection_box.append(check)
+            checks.append(check)
             self.checks[key] = check
 
+        self.collection_box.append(checks)
         self.collection_box.append(new_label(_("Folders with a lock never count."), css_classes=("sd-t2", "sd-small")))
         return self.collection_box
 

@@ -3147,6 +3147,8 @@ button.sd-inline-add { padding: 0 8px; margin: 0 -8px; font-weight: normal; }
 button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
 /* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
+/* The first box, where the texts above and below it start */
+.sd-inline-checks { margin-left: -4px; }
 .sd-inline-city .sd-inline-field { margin: 0; }
 /* As tall as its line of text: nothing moves when it can be edited */
 .sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -4px 0; padding: 0 8px; }

@@ -5592,7 +5592,7 @@ msgstr "Suivre, donner l'accès et bannir"
 
 #: pynicotine/gtkgui/sdhelp.py:182
 msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “People I follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Ce sont trois choses différentes. Suivre sert à rester au courant et n'ouvre rien, sauf les parties de votre profil que vous montrez à « Utilisateurs que je suis ». Donner l'accès ouvre les verrous à un utilisateur ou à un groupe. Bannir fait que quelqu'un ne voit rien de vous. Personne ne sait qui vous suivez."
+msgstr "Ce sont trois choses différentes. Suivre sert à rester au courant et n'ouvre rien, sauf les parties de votre profil que vous montrez à « Ceux que je suis ». Donner l'accès ouvre les verrous à un utilisateur ou à un groupe. Bannir fait que quelqu'un ne voit rien de vous. Personne ne sait qui vous suivez."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -7603,7 +7603,7 @@ msgstr "Tiré de vos Souhaits"
 
 #: pynicotine/gtkgui/sdprofile.py:1141 pynicotine/gtkgui/sdsettings.py:688
 msgid "People I follow"
-msgstr "Utilisateurs que je suis"
+msgstr "Ceux que je suis"
 
 #: pynicotine/gtkgui/sdprofile.py:1141
 msgid "Only me"
@@ -22672,5 +22672,5 @@ msgid "Then everyone sees it"
 msgstr "Tout le monde le verra alors"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Everyone always sees your picture, “About me” and “Likes”: any Soulseek program shows them."
-msgstr "Tout le monde voit toujours votre photo, « À propos de moi » et « J'aime » : tous les programmes Soulseek les affichent."
+msgid "Picture, “About me” and “Likes”: always everyone."
+msgstr "Photo, « À propos de moi » et « J'aime » : toujours tout le monde."
