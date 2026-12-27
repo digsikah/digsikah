@@ -41,7 +41,7 @@ class RowColorsTest(TestCase):
 
         for name in COLORED_LISTS:
             selector = f"{name} > row:selected:hover"
-            self.assertIn("--sd-accent", rules[selector])
+            self.assertIn("--sd-row-chosen-hover", rules[selector])
 
             for other in general:
                 with self.subTest(selector=selector, other=other):
