@@ -262,7 +262,8 @@ class HistoryList(Gtk.Box):
             return
 
         label.set_label(virtual_path.rpartition("\\")[2] if item.is_child else self.get_file_text(virtual_path))
-        label.set_tooltip_text(virtual_path)
+        # The row of the album, just above, already says where its songs are
+        label.set_tooltip_text(None if item.is_child else virtual_path)
 
     @staticmethod
     def _get_num_files_text(item):

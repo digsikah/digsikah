@@ -1087,6 +1087,15 @@ class TreeView:
 
         return True
 
+    def _is_cell_cut(self, iterator, path, column):
+        """If the text of a cell doesn't fit in its column."""
+
+        column.cell_set_cell_data(self.model, iterator, False, False)
+        renderer = next(iter(column.get_cells()))
+        _minimum_width, natural_width = renderer.get_preferred_width(self.widget)
+
+        return natural_width > self.widget.get_cell_area(path, column).width
+
     def on_tooltip(self, _widget, pos_x, pos_y, _keyboard_mode, tooltip):
 
         bin_x, bin_y = self.widget.convert_widget_to_bin_window_coords(pos_x, pos_y)
@@ -1110,6 +1119,10 @@ class TreeView:
 
         if column.type == "icon":
             value = self.get_icon_label(column, value)
+
+        elif value == self.get_row_value(iterator, column.id) and not self._is_cell_cut(iterator, path, column):
+            # Nothing to add to what the row says
+            return False
 
         # Update tooltip position
         self.widget.set_tooltip_cell(tooltip, path, column)
