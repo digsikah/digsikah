@@ -870,9 +870,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         search_bar.set_margin_top(0)
         search_bar.set_margin_bottom(0)
 
-        for tab_page, tab_label in self.tab_labels.items():
-            tab_label.set_current(tab_page is page)
-
         if page in self.sd_recent_pages:
             self.sd_recent_pages.remove(page)
 
