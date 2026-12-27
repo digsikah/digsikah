@@ -340,12 +340,15 @@ def main():
         title_slides = []
 
         def click_titles():
-            """From Conversations to Rooms and back: whether the grey slides in the title of the page you get to."""
+            """From Conversations to Rooms and back: whether the grey of the title of the page you get to slides,
+            and the icon of its button moves."""
 
             for view, other in (("chats", "rooms"), ("rooms", "chats")):
                 sidebar.chat_views[view].buttons[other].emit("clicked")
+                button = sidebar.new_room_button if other == "rooms" else sidebar.new_message_button
                 title_slides.append([sidebar.get_view(), sidebar.chat_views[other].widget.is_sliding(),
-                                     sidebar.chat_views[other].buttons[other].get_active()])
+                                     sidebar.chat_views[other].buttons[other].get_active(),
+                                     button.get_child().is_moving()])
 
         def list_rooms():
             choose("rooms")
