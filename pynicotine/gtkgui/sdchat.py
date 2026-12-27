@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdmotion import when_still
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1398,7 +1399,7 @@ class ChatSidebar:
             self._refresh_timer_id = None
 
     def _refresh_timeout(self):
-        self.refresh()
+        when_still(self.refresh)
         return True
 
     def _current(self):

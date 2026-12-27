@@ -20,6 +20,7 @@ LONGEST_MOTION = 1.5    # its widget went off the screen halfway
 
 _running = set()
 _waiting_callbacks = []
+_waiting = {"timer_id": None}
 
 
 class Motion:
@@ -117,14 +118,34 @@ def when_still(callback):
         callback()
         return
 
-    _waiting_callbacks.append(callback)
+    if callback not in _waiting_callbacks:
+        _waiting_callbacks.append(callback)
 
-    if len(_waiting_callbacks) == 1:
+    if _waiting["timer_id"] is None:
         # A widget that goes off the screen gets no more frames, and its movement doesn't end
-        GLib.timeout_add(round(LONGEST_MOTION * 1000), _run_waiting_callbacks)
+        _waiting["timer_id"] = GLib.timeout_add(round(LONGEST_MOTION * 1000), _on_waited_too_long)
+
+
+def _on_waited_too_long():
+
+    _waiting["timer_id"] = None
+    _run_waiting_callbacks()
+    return GLib.SOURCE_REMOVE
 
 
 def _run_waiting_callbacks():
+
+    if _is_moving():
+        # Another movement started meanwhile: its end calls this again
+        if _waiting_callbacks and _waiting["timer_id"] is None:
+            _waiting["timer_id"] = GLib.timeout_add(round(LONGEST_MOTION * 1000), _on_waited_too_long)
+
+        return GLib.SOURCE_REMOVE
+
+    if _waiting["timer_id"] is not None:
+        # Left alone, it would run what waits for the next movement in the middle of it
+        GLib.source_remove(_waiting["timer_id"])
+        _waiting["timer_id"] = None
 
     callbacks = _waiting_callbacks[:]
     _waiting_callbacks.clear()

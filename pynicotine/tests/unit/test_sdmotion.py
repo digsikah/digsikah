@@ -99,7 +99,8 @@ class MotionTest(TestCase):
         self.motion.start()
 
         with patch.object(sdmotion, "idle_add", lambda callback: callback()), \
-                patch.object(sdmotion.GLib, "timeout_add", lambda *_args: 1):
+                patch.object(sdmotion.GLib, "timeout_add", lambda *_args: 1), \
+                patch.object(sdmotion.GLib, "source_remove"):
             sdmotion.when_still(lambda: calls.append("later"))
             self._frame(5)
             self.assertEqual(calls, [])
@@ -111,6 +112,35 @@ class MotionTest(TestCase):
         self.assertEqual(self.ends, 1)
         sdmotion.when_still(lambda: calls.append("now"))
         self.assertEqual(calls, ["later", "now"])
+
+    def test_nothing_runs_in_the_middle_of_the_next_one(self):
+        """You go there and back at once: the time limit of the first movement doesn't run what waits for the second."""
+
+        calls = []
+        self.motion.start()
+
+        with patch.object(sdmotion, "idle_add", lambda callback: callback()), \
+                patch.object(sdmotion.GLib, "timeout_add", side_effect=[1, 2]) as timeout_add, \
+                patch.object(sdmotion.GLib, "source_remove") as source_remove:
+            sdmotion.when_still(lambda: calls.append("first"))
+
+            for _number in range(30):
+                self._frame(16)
+
+            self.assertEqual(calls, ["first"])
+            source_remove.assert_called_once_with(1)
+
+            self.motion.start()
+            self._frame(16)
+            sdmotion.when_still(lambda: calls.append("second"))
+            timeout_add.side_effect = [3]
+            timeout_add.call_args.args[1]()
+            self.assertEqual(calls, ["first"])
+
+            for _number in range(30):
+                self._frame(16)
+
+        self.assertEqual(calls, ["first", "second"])
 
     def test_ends_off_the_screen(self):
         """Nothing keeps waiting for a movement that gets no more frames."""

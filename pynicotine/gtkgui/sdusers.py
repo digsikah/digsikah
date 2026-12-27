@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdmotion import when_still
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -555,12 +556,15 @@ class UsersView:
     def _refresh_now(self):
 
         self._refresh_timer_id = None
+        when_still(self._refresh_all)
+        return False
+
+    def _refresh_all(self):
+
         self.refresh_list()
 
         if self.person_profile.widget.get_mapped():
             self.person_profile.refresh()
-
-        return False
 
     def get_following(self):
 
