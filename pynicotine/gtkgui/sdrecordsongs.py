@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The songs of a record of Discover, in the box on the right: what's inside the folder before you download it, and
-each song on its own. The files come with the person's list, so nothing is asked for."""
+"""The songs of a record, beside the albums of someone you follow or a user like you: what's inside the folder before
+you download it, and each song on its own. The files come with the person's list, so nothing is asked for."""
 
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -21,7 +21,7 @@ from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
-MIN_WIDTH = 320  # px at 100 %; the box hides when it doesn't fit
+MIN_WIDTH = 320  # px at 100 %; they hide when they don't fit (AlbumColumns)
 MAX_SONGS = 500  # a folder can have thousands of loose songs, and each row is built at once
 
 
@@ -37,7 +37,6 @@ class RecordSongs:
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True)
         self.widget.set_size_request(MIN_WIDTH, -1)
-        add_css_class(self.widget, "sd-card")
         header, self.title = card_header(self.widget, _("Songs"))
         full_text_when_cut(self.title)
 
@@ -113,10 +112,13 @@ class RecordSongs:
             button.set_visible(is_shown)
             button.set_sensitive(True)
 
-        self.facts.set_text(self._get_facts(songs))
+        # With all of them yours it's said once, for the whole record
+        is_marked = config.sections["searches"]["sd_mark_owned"]
+        self.facts.set_text(" · ".join(
+            ([_("You have it")] if is_all_owned and is_marked else []) + [self._get_facts(songs)]))
 
         for file_data, is_owned in zip(songs[:MAX_SONGS], owned):
-            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"]))
+            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"], is_all_owned))
 
         num_left = len(songs) - MAX_SONGS
 
@@ -148,7 +150,7 @@ class RecordSongs:
                 [(file_data.path, file_data.attributes) for file_data in songs])) if songs else "",
             human_size(sum(file_data.size for file_data in songs))) if text)
 
-    def _create_song_row(self, file_data, is_owned, is_locked):
+    def _create_song_row(self, file_data, is_owned, is_locked, is_all_owned):
 
         row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
         row.append(Gtk.Image(icon_name="sd-music-note-symbolic"))
@@ -156,7 +158,7 @@ class RecordSongs:
         row.append(full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True,
                                                 ellipsize=Pango.EllipsizeMode.END)))
 
-        if is_owned and config.sections["searches"]["sd_mark_owned"]:
+        if is_owned and not is_all_owned and config.sections["searches"]["sd_mark_owned"]:
             tag = Gtk.Label(label=_("you have it"))
             add_css_class(tag, "sd-t2")
             row.append(tag)
@@ -167,6 +169,9 @@ class RecordSongs:
             label = Gtk.Label(label=text, xalign=1, width_chars=width)
             add_css_class(label, "sd-t2")
             row.append(label)
+
+        if is_all_owned:
+            return Gtk.ListBoxRow(child=row, activatable=False)
 
         # The same button as the rows of records: it shows with the pointer or the focus on the row
         text = _("Request access") if is_locked else _("Download")

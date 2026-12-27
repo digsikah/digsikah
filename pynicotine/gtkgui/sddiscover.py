@@ -82,6 +82,8 @@ FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 sque
 # Below this card width (px at 100 %) the format and the size go under the name, so the name keeps the row
 FOLDER_ROWS_TWO_LINES_BELOW = 720
 PERSON_MIN_WIDTH = 368  # px at 100 %: the card of the person, with only the icons of the buttons
+# Narrower than this (px at 100 %), who they are goes in the header, so the albums and the songs have all the height
+PERSON_COLUMN_FROM = 1320
 HEAD_ICONS_BELOW = 560  # px at 100 %: the buttons of the person keep only their icon
 SEEDED_LIKES = 10
 # Who downloads most from you, and who shares your artists (background searches, one at a time)
@@ -230,7 +232,8 @@ def remove_like(key):
 
 class PersonBlock:
     """What the profile view needs from the card it's shown in (as the card beside a chat, sdchatperson): its widget,
-    and sd_short for the head of the profile alone, in a narrow card."""
+    and sd_short for the head of the profile alone, in a narrow card. sd_only_header: then it's all in the header of
+    the card, with nothing under it."""
 
     first_moment = None
     has_message_button = True
@@ -240,6 +243,7 @@ class PersonBlock:
         self.widget = widget
         self.head = head
         self.sd_short = False
+        self.sd_only_header = False
         self._whole_username = None
         self._on_profile_toggled = on_profile_toggled
 
@@ -382,7 +386,8 @@ def add_person_card(page, parent, beside=None):
     what the page shows. page.person_column is what shows and
     hides in a narrow window (sdchatnarrow).
 
-    beside: a box that goes on the right of the card, each half of the width, as a conversation and the profile."""
+    beside: what goes after it in the same card, with a line between them, while there's room (AlbumColumns). In a
+    narrow window all of who they are is then in the header."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
@@ -399,21 +404,9 @@ def add_person_card(page, parent, beside=None):
     if beside is None:
         page.person_column = detail_width(frame)
     else:
-        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
-
-        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, margin_start=12,
-                       margin_end=12)
-        main.append(frame)
-        pair = Gtk.Box(hexpand=True, vexpand=True)
-        # The page has its own margin on the right, so what ends the row has none: beside, or the card alone
-        holder = sdlayout.side_column(beside, CONVERSATION_MIN_WIDTH,
-                                      on_change=lambda is_hidden: main.set_margin_end(0 if is_hidden else 12))
-        pair.append(sdlayout.split_in_half(main, holder, CONVERSATION_MAX_WIDTH, end_gap=0))
-        pair.append(holder)
-        page.person_column = pair
-        page.person_main = main
-        page.beside_holder = holder
+        # The page has its own margin on the right
+        page.person_column = frame
+        frame.set_margin_start(12)
 
     parent.append(page.person_column)
 
@@ -435,6 +428,7 @@ def add_person_card(page, parent, beside=None):
     def on_stacked(is_stacked):
 
         page.person_block.sd_short = is_stacked
+        page.person_block.sd_only_header = is_stacked and beside is not None
         on_profile_toggled()
 
     def update():
@@ -442,12 +436,18 @@ def add_person_card(page, parent, beside=None):
         has_person = page.selected_username is not None
         is_short = page.person_block.sd_short
         shows_music = not (is_short and page.person_block.sd_shows_profile)
-        columns.show_person(has_person)
+        columns.show_person(has_person and (not is_short or beside is None or not shows_music))
         columns.show_main(shows_music)
         head.widget.set_visible(has_person and is_short)
         reference.set_visible(has_person and not is_short)
 
-    columns = sdpersoncard.PersonColumns(profile_holder, content, is_whole=False, on_stacked=on_stacked)
+    if beside is None:
+        columns = sdpersoncard.PersonColumns(profile_holder, content, is_whole=False, on_stacked=on_stacked)
+    else:
+        page.album_columns = sdpersoncard.AlbumColumns(content, beside)
+        columns = sdpersoncard.PersonColumns(profile_holder, page.album_columns, is_whole=False, on_stacked=on_stacked,
+                                             stacked_width=PERSON_COLUMN_FROM)
+
     overlay, reference = sdpersoncard.with_header_reference(columns)
     card.append(overlay)
     page.show_person_card = update
@@ -595,6 +595,7 @@ class RecordRows:
         quality = sdlayout.full_text_when_cut(Gtk.Label(
             label=quality_text, xalign=0,
             width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
+        add_css_class(quality, "sd-t2")
         row.append(quality)
 
         size = Gtk.Label(label=size_text, xalign=1,
@@ -608,13 +609,13 @@ class RecordRows:
         if can_download is None:
             can_download = self.view != "common"
 
-        if not can_download:
+        if not can_download and getattr(self, "_two_line_rows", False):
             # You already have it: nothing to download
             return row
 
         # The same buttons as the record rows of Search: Download shows when the pointer or the focus is on the row,
         # "Request access" always (CSS: sd-discover-folders)
-        if item["locked"]:
+        if item["locked"] and can_download:
             button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
             with_icon(button, "sd-lock-symbolic")
             add_css_class(button, "sd-row-request")
@@ -626,7 +627,16 @@ class RecordRows:
             add_css_class(button, "sd-row-download")
 
         add_css_class(button, "sd-row-button")
-        button.connect("clicked", self.on_download_folder, username, item)
+
+        if can_download:
+            button.connect("clicked", self.on_download_folder, username, item)
+        else:
+            # It only keeps its place, so the format and the size stay in line with those of the other rows
+            button.set_opacity(0)
+            button.set_sensitive(False)
+            button.set_can_target(False)
+            button.set_focusable(False)
+
         row.append(button)
         return row
 
@@ -695,15 +705,12 @@ class PeopleRecords(RecordRows):
     def show_columns(self, shows_list, shows_detail):
         """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
 
-        if shows_list and not self.people_card.get_visible():
-            self.beside_holder.sd_hide_until_it_fits()
-
         self.people_card.set_visible(shows_list)
         self.people_card.set_hexpand(not shows_detail)
         self.person_column.set_visible(shows_detail)
         self.people_list.set_activate_on_single_click(not shows_detail)
         # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
-        self.person_main.set_margin_start(12 if shows_list else 0)
+        self.person_column.set_margin_start(12 if shows_list else 0)
 
     def _append_record(self, username, item, name=None, indent=0, line=None, can_download=None):
 
@@ -1291,7 +1298,7 @@ class DiscoverPage(PeopleRecords):
 
         # Right: the chosen person, with their albums in place of their folders. In a narrow window, only the short head
         # of their profile: here you came to pick music, and the whole card would leave room for 4 albums on a 1366×768
-        # screen. After it, the songs of the album you pick, as the profile beside a conversation
+        # screen. After it, the songs of the album you pick
         from pynicotine.gtkgui.sdrecordsongs import RecordSongs  # pylint: disable=import-outside-toplevel
         self.record_songs = RecordSongs(self.on_download_folder)
         right = add_person_card(self, body, beside=self.record_songs.widget)

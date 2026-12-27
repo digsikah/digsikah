@@ -7692,6 +7692,7 @@ msgid "Others see this text in your profile, in any Soulseek program."
 msgstr ""
 "Andere sehen diesen Text in deinem Profil, mit jedem Soulseek-Programm."
 
+#: pynicotine/gtkgui/sdfollowing.py
 #: pynicotine/gtkgui/sdprofile.py:1389
 msgid "Albums"
 msgstr "Alben"
@@ -10262,6 +10263,10 @@ msgstr "%(num)s neue Ergebnisse anzeigen"
 #: pynicotine/gtkgui/search.py:2561 pynicotine/gtkgui/userbrowse.py:2332
 msgid "you have it"
 msgstr "hast du schon"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You have it"
+msgstr "Hast du schon"
 
 #: pynicotine/gtkgui/search.py:2564
 msgid "↑ better quality"
@@ -22941,14 +22946,6 @@ msgstr "ein freier Slot"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "no free slots"
 msgstr "kein freier Slot"
-
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They also share"
-msgstr "Teilt auch"
-
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They also like"
-msgstr "Gefällt ihnen auch"
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format

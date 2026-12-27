@@ -12,9 +12,6 @@ from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 PANE_WIDTH = 360  # a side pane is 360 px everywhere
-# What Discover shows of someone is never wider than this beside its column: in longer lines the eye loses the start of
-# the next one
-CONVERSATION_MAX_WIDTH = 800
 # Beside the card, the conversation is never narrower than this; with less room the card hides by itself
 CONVERSATION_MIN_WIDTH = 440
 
@@ -54,7 +51,7 @@ class PersonViews:
             # Already here, built for them (back to Social from another section, a new message): the section appears
             # with it as it was, and it's brought up to date once, right after that first frame. Rebuilding it at once
             # cost about 18 ms, often twice, each time Social was shown
-            after_first_frame(self.profile_holder, self._refresh_profile_if_here, key=(self, "profile"))
+            after_first_frame(self.owner.widget, self._refresh_profile_if_here, key=(self, "profile"))
             return
 
         profile.sd_borrowed_by = self.owner
@@ -87,7 +84,7 @@ class PersonViews:
         profile = users_view.person_profile
 
         if (profile.username == self.username and getattr(profile, "sd_borrowed_by", None) is self.owner
-                and profile.widget.get_parent() is self.profile_holder and profile.widget.get_mapped()):
+                and profile.widget.get_parent() is self.profile_holder and profile.is_on_screen()):
             profile.refresh()
 
 

@@ -406,6 +406,7 @@ class PersonProfileView:
 
         pane = self.get_chat_pane()
         is_short = getattr(pane, "sd_short", False)
+        only_header = is_short and getattr(pane, "sd_only_header", False)
         self.more_button.set_visible(not is_short)
         shows_whole = not is_short or pane.sd_shows_profile
         self.scrolled.set_max_content_height(-1 if shows_whole else round(self.HEAD_MAX_HEIGHT * get_ui_scale()))
@@ -413,10 +414,15 @@ class PersonProfileView:
         if is_short:
             # In a narrow card their albums need the room: who, in the header of the card, then their numbers and the
             # artists they share most. Profile, beside their name, brings the rest in place of the albums
+            numbers = " · ".join(self._get_numbers(username)[0]) if only_header else None
             pane.head.show_person(
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
-                line=self._get_status_line(username, city), picture=self.get_picture(username),
+                line=self._get_status_line(username, city, extra=numbers), picture=self.get_picture(username),
                 buttons=self._build_buttons(username))
+
+            if only_header and not shows_whole:
+                # Nothing under it: their albums have all the height
+                return
 
         if not shows_whole:
             self._fill_card(
@@ -424,7 +430,7 @@ class PersonProfileView:
             return
 
         if is_short:
-            who = [self._build_numbers(username, is_centered=False)]
+            who = [] if only_header else [self._build_numbers(username, is_centered=False)]
         else:
             self.users_view.update_more_menu(username)
             self.users_view.more_menu.set_menu_button(self.more_button)
@@ -540,8 +546,8 @@ class PersonProfileView:
         return own_artists | {_normalize(like) for like in config.sections["interests"]["likes"]}
 
     def _build_artists(self, username):
-        """[what you have in common, what else]: the artists they share or, before you open their folders, the ones they
-        say they like. With nothing in common, only the ones they share most."""
+        """The artists you have in common, from what they share or, before you open their folders, from what they say they
+        like. With nothing in common, the ones they share most."""
 
         from pynicotine.gtkgui.sddiscover import _normalize, get_like_name  # pylint: disable=import-outside-toplevel
 
@@ -549,11 +555,11 @@ class PersonProfileView:
 
         if counts:
             artists = [artist for artist, _count in counts.most_common()]
-            title, more_title = _("Artists they share most"), _("They also share")
+            title = _("Artists they share most")
         else:
             # The server only knows them in lower case
             artists = [get_like_name(like) for like in self.interests.get(username, []) if like.strip()]
-            title, more_title = _("They like"), _("They also like")
+            title = _("They like")
 
         if not artists:
             return []
@@ -569,32 +575,11 @@ class PersonProfileView:
         else:
             common_title = _("In common")
 
-        common_names = set(common)
-        others = [artist for artist in artists if artist not in common_names][:MAX_ARTIST_CHIPS]
-        return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS]),
-                self._build_artist_links(more_title, others) if others else None]
+        return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS])]
 
     def _on_artists_counted(self, username):
         if username == self.username:
             self.refresh()
-
-    def _build_artist_links(self, title, artists):
-        """The rest of their artists, in a quiet line of text where each name is a link."""
-
-        section = _section(spacing=4)
-        section.append(section_header(title))
-        tooltip = GLib.markup_escape_text(_("Search their folders for this artist"))
-        label = Gtk.Label(use_markup=True, wrap=True, xalign=0, label=", ".join(
-            f'<a href="{index}" title="{tooltip}">{GLib.markup_escape_text(artist)}</a>'
-            for index, artist in enumerate(artists)))
-        add_css_class(label, "sd-artist-links")
-        label.connect("activate-link", self.on_artist_link, artists)
-        section.append(label)
-        return section
-
-    def on_artist_link(self, _label, index, artists):
-        self.on_artist_clicked(None, artists[int(index)])
-        return True
 
     def _build_chips(self, title, artists):
 
@@ -1150,6 +1135,12 @@ class PersonProfileView:
 
         pane = getattr(self, "sd_borrowed_by", None)
         return pane if pane is not None and self.widget.is_ancestor(pane.widget) else None
+
+    def is_on_screen(self):
+        """Also when all there is of them is the header of the card (sd_only_header)."""
+
+        pane = self.get_chat_pane()
+        return self.widget.get_mapped() or (getattr(pane, "sd_only_header", False) and pane.head.widget.get_mapped())
 
     def on_folders_clicked(self, button):
         """Their folders, at the record whose songs you're looking at, if there's one."""

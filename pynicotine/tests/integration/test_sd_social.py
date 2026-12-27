@@ -80,6 +80,8 @@ WIDE = {
     # Following: the list, who's in it and who is open. Someone you don't follow is the first one while they're open
     "following": ["following", ["someone", "friend", "other"], "someone"],
     "pick-in-following": ["following", ["friend", "other"], "friend"],
+    # A 1366 px window has no room for the column of who they are
+    "who-in-the-header": [True, False, "friend", True],
     # Coming back leaves the rows of their folders and doesn't look at them yet; a refresh leaves them too, and only
     # turns on the button you had clicked; with a new list, new rows
     "kept-folders": [True, False, True, True, 3, False],

@@ -7127,6 +7127,7 @@ msgstr ""
 msgid "When you download most"
 msgstr ""
 
+#: pynicotine/gtkgui/sdfollowing.py
 #: pynicotine/gtkgui/sdprofile.py:1021
 msgid "Albums"
 msgstr ""
@@ -9575,6 +9576,10 @@ msgstr "%(num)s unread message"
 
 #: pynicotine/gtkgui/search.py:2361 pynicotine/gtkgui/userbrowse.py:1996
 msgid "you have it"
+msgstr ""
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You have it"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2364
@@ -17364,14 +17369,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "no free slots"
-msgstr ""
-
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They also share"
-msgstr ""
-
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "They also like"
 msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py

@@ -18,6 +18,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 class PersonColumns(Gtk.Widget):
     """person and main side by side with a line between them or, narrower than STACKED_WIDTH, person over main.
 
+    stacked_width: another limit, in effective px, for a main that needs more room.
     is_whole: when stacked, person takes all the height it needs, because the page that holds this scrolls. Without it,
     main keeps its minimum height and person gets the rest.
     on_stacked(is_stacked) runs when it changes, after the widget has its place."""
@@ -27,12 +28,13 @@ class PersonColumns(Gtk.Widget):
     PERSON_WIDTH = 320    # as the card of your own profile
     STACKED_WIDTH = 700   # px at 100 %
 
-    def __init__(self, person, main, is_whole=True, on_stacked=None):
+    def __init__(self, person, main, is_whole=True, on_stacked=None, stacked_width=STACKED_WIDTH):
 
         super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN)
         self.person = person
         self.main = main
         self.is_whole = is_whole
+        self.stacked_width = stacked_width
         self.on_stacked = on_stacked
         self.is_stacked = None
         self.line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
@@ -61,7 +63,7 @@ class PersonColumns(Gtk.Widget):
 
     def _is_narrow(self, width):
 
-        return (width < round(self.STACKED_WIDTH * get_ui_scale())
+        return (width < round(self.stacked_width * get_ui_scale())
                 or width - self._get_person_width() - 1 < self._measure(self.main, True)[0])
 
     def do_get_request_mode(self):
@@ -137,6 +139,75 @@ class PersonColumns(Gtk.Widget):
                 child.unparent()
 
         self.person = self.line = self.main = None
+
+
+class AlbumColumns(Gtk.Widget):
+    """albums and the songs of the one you pick, side by side with a line between them. The songs take what they need
+    and the albums, that are many more, the rest. Narrower than BOTH_WIDTH only the albums show: the songs never set how
+    narrow the window can be."""
+
+    __gtype_name__ = "DigsikahAlbumColumns"
+
+    BOTH_WIDTH = 800         # px at 100 %
+    SONGS_MAX_WIDTH = 560    # px at 100 %: a long title and its numbers
+    SONGS_SHARE = 0.47
+
+    def __init__(self, albums, songs):
+
+        super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        self.albums = albums
+        self.songs = songs
+        self.shows_songs = False
+        self.line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+
+        for child in (albums, self.line, songs):
+            child.set_parent(self)
+
+        for child in (self.line, songs):
+            child.set_child_visible(False)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_measure(self, orientation, _for_size):
+
+        minimum, natural = self.albums.measure(orientation, -1)[:2]
+
+        if orientation == Gtk.Orientation.VERTICAL:
+            songs_minimum, songs_natural = self.songs.measure(orientation, -1)[:2]
+            return max(minimum, songs_minimum), max(natural, songs_natural), -1, -1
+
+        return minimum, natural, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        scale = get_ui_scale()
+        songs_width = max(min(round(width * self.SONGS_SHARE), round(self.SONGS_MAX_WIDTH * scale)),
+                          self.songs.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
+        albums_width = width - songs_width - 1
+        self.shows_songs = (width >= round(self.BOTH_WIDTH * scale)
+                            and albums_width >= self.albums.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
+
+        for child in (self.line, self.songs):
+            child.set_child_visible(self.shows_songs)
+
+        if not self.shows_songs:
+            self.albums.allocate(width, height, -1, None)
+            return
+
+        self.albums.allocate(albums_width, height, -1, None)
+
+        for child, pos_x, child_width in ((self.line, albums_width, 1), (self.songs, albums_width + 1, songs_width)):
+            child.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
+            child.allocate(child_width, height, -1, Gsk.Transform().translate(Graphene.Point().init(pos_x, 0)))
+
+    def do_dispose(self):
+
+        for child in (self.albums, self.line, self.songs):
+            if child is not None:
+                child.unparent()
+
+        self.albums = self.line = self.songs = None
 
 
 def corner_button(icon_name, tooltip, callback, is_start=False):

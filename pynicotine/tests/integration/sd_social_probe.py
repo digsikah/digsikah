@@ -157,6 +157,13 @@ def main():
             del page.libraries["friend"], page.comparisons["friend"]
             return kept
 
+        def see_who_in_the_header():
+            """With no room for who they are, it's all in the header of the card, that is kept up to date as well"""
+
+            page = window.sd_users.following_page
+            return [page.person_block.sd_only_header, page.person_views.profile_holder.get_mapped(),
+                    page.person_block.head.name_label.get_text(), window.sd_users.person_profile.is_on_screen()]
+
         def answer_automatic_message():
             search("")
             events.emit("message-user", MessageUser(
@@ -177,7 +184,7 @@ def main():
             choose("discover")
             window.sd_users.discover_page.record_songs.widget.set_visible(True)
             # As with someone's records in it
-            window.sd_users.discover_page.person_main.set_size_request(440, -1)
+            window.sd_users.discover_page.person_column.set_size_request(440, -1)
 
         def make_narrower_elsewhere():
             window.change_main_page(window.search_page)
@@ -301,6 +308,7 @@ def main():
 
         # What these steps leave, instead of what's on screen
         outcomes = {
+            "who-in-the-header": see_who_in_the_header,
             "kept-folders": go_through_kept_folders,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
@@ -385,6 +393,7 @@ def main():
             ("following", follow),
             ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
                 window.sd_users.following_page._rows["friend"])),
+            ("who-in-the-header", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
@@ -426,7 +435,7 @@ def main():
 
             if name in {"three-columns", "narrower-elsewhere", "discover-in-a-narrower-window"}:
                 # Whether the songs show, and whether the window is as narrow as it was made
-                results[name] = [window.sd_users.discover_page.beside_holder.get_visible(),
+                results[name] = [window.sd_users.discover_page.album_columns.shows_songs,
                                  window.widget.get_width() <= round(1024 * get_ui_scale())]
                 GLib.timeout_add(50, step)
                 return False

@@ -119,7 +119,11 @@ class FollowingPage(PeopleRecords):
 
         self.record_songs = RecordSongs(self.on_download_folder)
         right = add_person_card(self, self.container, beside=self.record_songs.widget)
-        self.albums_header, _title = music_header(_("Folders"))
+        self.albums_header, title = music_header(_("Albums"))
+        title.set_hexpand(False)
+        self.num_albums_label = Gtk.Label()
+        add_css_class(self.num_albums_label, "sd-t2")
+        self.albums_header.append(self.num_albums_label)
         right.append(self.albums_header)
         self._add_folder_list(right)
 
@@ -541,7 +545,8 @@ class FollowingPage(PeopleRecords):
             button = row.get_child().get_last_child() if hasattr(row, "sd_item") else None
 
             if isinstance(button, Gtk.Button):
-                button.set_sensitive(True)
+                # The one of a record you have only keeps its place
+                button.set_sensitive(button.get_can_target())
 
     def _fill_folder_rows(self):
 
@@ -552,11 +557,13 @@ class FollowingPage(PeopleRecords):
             # The list says why it's empty
             self._clear_folder_rows()
             self._drawn_folders = None
+            self.num_albums_label.set_text("")
             return False
 
         groups, facts = self._get_groups(username)
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
+        self.num_albums_label.set_text(humanize(len(records)) if records else "")
 
         if records and self._selected_folder not in folders:
             # The first one opens by itself, so its songs are already there. One you had folded stays folded

@@ -563,7 +563,7 @@ class UsersView:
 
         self.refresh_list()
 
-        if self.person_profile.widget.get_mapped():
+        if self.person_profile.is_on_screen():
             self.person_profile.refresh()
 
     def get_following(self):
