@@ -68,6 +68,26 @@ def format_artist(artist):
     return ", ".join(part.strip() for part in re.split(r";|/(?=\s)|(?<=\s)/", artist or "") if part.strip())
 
 
+def _get_names(artist):
+    """Each of the names in "Mak & Sak, Xana" or "A feat. B"."""
+
+    names = re.split(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", fold(artist or "")[0])
+    return {name for name in names if name}
+
+
+def get_other_artist(song, album):
+    """The artist of a song of an album when it says something new, or "": not the one of the album, nor a guest that is
+    already in the title. In a compilation, always."""
+
+    if album.is_compilation or not album.artist:
+        return song.artist or ""
+
+    title = fold(song.title)[0]
+    is_new = any(not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", title)
+                 for name in _get_names(song.artist) - _get_names(album.artist))
+    return song.artist if is_new else ""
+
+
 def _most_common(values):
 
     found = Counter(value for value in values if value).most_common(1)

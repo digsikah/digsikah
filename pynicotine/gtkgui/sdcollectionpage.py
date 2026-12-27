@@ -54,6 +54,7 @@ from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import get_other_artist
 from pynicotine.sddates import format_long_month_year
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
@@ -389,6 +390,7 @@ class CollectionPage:
         self.num_columns = 6
         self.cover_size = self.cell_width = COVER_SIZES["large"]
         self.album = None         # the one that is open
+        self.is_album_from_profile = False
         self.has_chosen_kind = False
         self.place_timer_id = 0
         self.has_scrolled = False
@@ -618,11 +620,8 @@ class CollectionPage:
 
         if found is not None:
             self._stop_waiting()
+            self._set_items(found)
             albums, songs = found
-
-            if self.items[ALBUMS] is not albums:
-                self.items = {ALBUMS: albums, SONGS: songs}
-                self._shown = None
 
             if not self.has_chosen_kind and not albums and songs:
                 self._set_active(self.kind_buttons[SONGS])
@@ -640,6 +639,14 @@ class CollectionPage:
             self.items = {ALBUMS: [], SONGS: []}
 
         self.fill()
+
+    def _set_items(self, found):
+
+        albums, songs = found
+
+        if self.items[ALBUMS] is not albums:
+            self.items = {ALBUMS: albums, SONGS: songs}
+            self._shown = None
 
     def _set_active(self, button):
         self._setting = True
@@ -1390,8 +1397,33 @@ class CollectionPage:
         sdopen.open_files(self.own_profile.users_view.window, [file_path], queue=file_paths, goes_on=False)
 
     def show_album(self, album):
+        """From the covers, or from your profile: that is where Back goes. From one album to another, it stays."""
+
+        if self.own_profile.page_id != "album":
+            self.is_album_from_profile = self.own_profile.page_id == "profile"
+
         self.album = album
         self.own_profile.show("album")
+
+    def show_folder(self, folder_path):
+        """The album in this folder. False if its songs aren't one, or if the tags are still being read."""
+
+        summary = self.own_profile.get_collection(None)
+        found = summary.get("items") if summary else None
+
+        if not found:
+            return False
+
+        self._set_items(found)
+        folder_path = os.path.normpath(folder_path)
+        albums = [item for item in self.items[ALBUMS]
+                  if folder_path in map(os.path.normpath, item.folder_paths)]
+
+        if len(albums) != 1:
+            return False
+
+        self.show_album(albums[0])
+        return True
 
     def find_album(self, key):
         return next((item for item in self.items[ALBUMS] if item.key == key), None)
@@ -1646,6 +1678,7 @@ class AlbumPage:
 
         link = self.own_profile.create_link(
             _("Show in Shared folders"), lambda: self.own_profile.show_shares(album.folder_path))
+        add_css_class(link, "sd-dash-link-start")
         link.set_halign(Gtk.Align.START)
         link.set_margin_top(12)
         texts.append(link)
@@ -1666,9 +1699,8 @@ class AlbumPage:
         discs = [list(songs) for _disc, songs in groupby(
             self.songs, key=lambda song: (song.disc, os.path.dirname(song.file_path)))]
 
-        # An artist in each row only when they aren't all the one of the album
-        artist = fold(self.album.artist)[0]
-        has_artists = any(song.artist and fold(song.artist)[0] != artist for song in self.songs)
+        artists = {song.file_path: get_other_artist(song, self.album) for song in self.songs}
+        has_artists = any(artists.values())
 
         for index, songs in enumerate(discs):
             if len(discs) > 1:
@@ -1677,11 +1709,11 @@ class AlbumPage:
                 song_list.append(disc_label)
 
             for song in songs:
-                song_list.append(self._build_song(song, artist, has_artists))
+                song_list.append(self._build_song(song, artists[song.file_path], has_artists))
 
         return box
 
-    def _build_song(self, song, album_artist, has_artists):
+    def _build_song(self, song, artist, has_artists):
 
         content = Gtk.Box(spacing=12)
         number = Gtk.Stack(hhomogeneous=True, width_request=20)
@@ -1693,8 +1725,7 @@ class AlbumPage:
 
         if has_artists and not self.is_stacked:
             # In a column, so that the names line up
-            is_same = fold(song.artist)[0] == album_artist
-            label = full_text_when_cut(new_label("" if is_same else song.artist, css_classes=("sd-t2", "sd-small")))
+            label = full_text_when_cut(new_label(artist, css_classes=("sd-t2", "sd-small")))
             label.set_size_request(ARTIST_COLUMN_WIDTH, -1)
             label.set_max_width_chars(1)
             content.append(label)
