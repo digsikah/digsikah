@@ -31,6 +31,12 @@ class CollectionHealthTest(TestCase):
         self.assertEqual(album_folder_name("/music/Radiohead - OK Computer/Disc 2"), "Radiohead - OK Computer")
         self.assertEqual(album_folder_name("/music/Cardiacs/Sing to God"), "Sing to God")
 
+        for name in ("12 Vinyl 01", "7'' Vinyl 02", "Vinyl 01", "Digital Media 01", "Hybrid SACD 02", "CD-R 01"):
+            self.assertEqual(album_folder_name(f"/music/Janet Jackson/Runaway/{name}"), "Runaway")
+
+        for name in ("12 Songs", "Vinyl", "Digital Media", "Cassette Tapes"):
+            self.assertEqual(album_folder_name(f"/music/Someone/{name}"), name)
+
 
 class CollectionSummaryTest(TestCase):
 

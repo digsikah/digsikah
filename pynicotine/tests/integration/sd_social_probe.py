@@ -113,19 +113,35 @@ def main():
 
         opened_folders = []
 
-        def get_folders_button():
-            return window.sd_users.person_profile._folders_button  # pylint: disable=protected-access
-
         def open_folders_of_a_record():
 
             page = window.sd_users.following_page
-            page.libraries["friend"] = {"public": [("Music\\Someone - Record", [])]}
+            page.libraries["friend"] = {
+                "public": [("Music\\Other", []), ("Music\\Someone - Record", [])], "private": []}
             page._selected_folder = "Music\\Someone - Record"  # pylint: disable=protected-access
             opened_folders.append(page.get_open_folder())
-            get_folders_button().emit("clicked")
-            opened_folders.append(sidebar.get_current_key()[1])
+            page.open_folders()
+            # Their list is the one there was, without asking for it again
+            opened_folders.append(window.userbrowse.pages["friend"].active_folder_path)
+            opened_folders.append(sorted(core.userbrowse.users["friend"].public_folders))
+            opened_folders.append(page.music_view)
             page.libraries["friend"] = {}
             opened_folders.append(page.get_open_folder())
+
+        def open_from_a_download():
+            """Someone you don't follow, from one of your downloads: the album is there before their list comes"""
+
+            for number in range(2):
+                core.downloads.enqueue_download("downloader", f"Music\\Someone - Record\\0{number} - Song.flac", size=5)
+
+            window.userbrowse.sd_open_person("downloader", folder_path="Music\\Someone - Record")
+
+        def get_opened_download():
+            page = window.sd_users.following_page
+            albums = [entry.item["album"] for entry in page.record_list.get_folders()]
+            opened = [page.selected_username, page.music_view, albums]
+            page.open_folders()
+            return [*opened, window.userbrowse.pages["downloader"].queued_path]
 
         def see_what_the_button_downloads():
             """With nothing chosen, one song, two, and a cover too; in a folder of folders, a locked one and the top."""
@@ -176,12 +192,11 @@ def main():
                     for number in range(num_folders)], [], lambda _username: page.refresh())
 
             def get_records():
-                return [row for row in page._get_rows()  # pylint: disable=protected-access
-                        if hasattr(row, "sd_item")]
+                return page.record_list.get_folders()
 
             share(2)
             rows = get_records()
-            button = rows[0].get_child().get_last_child()
+            button = page.record_list.get_row(rows[0].key).button
             button.set_sensitive(False)
             choose("chats")
             choose("users")
@@ -192,6 +207,48 @@ def main():
             kept += [len(get_records()), rows[0] in get_records()]
             del page.libraries["friend"], page.comparisons["friend"]
             return kept
+
+        def keep_only_lossless():
+            """The chip leaves the FLAC and what's mostly FLAC, says how many of all, and gives them back"""
+
+            page = window.sd_users.following_page
+
+            def get_shown():
+                return [entry.item["title"] for entry in page.record_list.get_folders()]
+
+            def share(records):
+                page._keep_list("friend", [  # pylint: disable=protected-access
+                    (f"Music\\Someone - {title}", [slskmessages.SharedFile(
+                        1, f"{number} - Song.{extension}", 5, extension, slskmessages.FileAttributes())
+                        for number, extension in enumerate(extensions)])
+                    for title, extensions in records], [], lambda _username: page.refresh())
+
+            share([("Flac", ["flac"]), ("Mp3", ["mp3"]), ("Mostly", ["flac", "flac", "mp3"])])
+            results = [get_shown(), page.num_albums_label.get_text()]
+            page.lossless_chip.set_active(True)
+            results += [get_shown(), page.num_albums_label.get_text(),
+                        config.sections["souldigger"]["albums_lossless_only"]]
+            share([("Mp3", ["mp3"])])
+            results += [get_shown(), page.lossless_chip.get_visible()]
+            page.lossless_chip.set_active(False)
+            results.append(get_shown())
+            del page.libraries["friend"], page.comparisons["friend"]
+            return results
+
+        def find_users_like_you():
+            """The row under the list opens them; with nobody followed, the big button takes its place"""
+
+            page = window.sd_users.following_page
+            results = [page.similar_row.get_mapped()]
+            page._update_empty([], [], "")  # pylint: disable=protected-access
+            results.append(page.similar_row.get_visible())
+            page.refresh_list()
+            results.append(page.similar_row.get_visible())
+            page.similar_row.get_first_child().emit("clicked")
+            results.append(window.sd_users.view_id)
+            window.sd_users.leave_subpage()
+            results.append(window.sd_users.view_id)
+            return results
 
         def see_who_in_the_header():
             """With no room for who they are, it's all in the header of the card, that is kept up to date as well"""
@@ -366,6 +423,8 @@ def main():
         # What these steps leave, instead of what's on screen
         outcomes = {
             "who-in-the-header": see_who_in_the_header,
+            "only-lossless": keep_only_lossless,
+            "users-like-you": find_users_like_you,
             "kept-folders": go_through_kept_folders,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
@@ -389,9 +448,11 @@ def main():
             "pick-in-following": get_following,
             "someone-new": get_following,
             "someone-you-follow": get_following,
+            "from-a-download": get_opened_download,
+            "back-to-who-you-follow": get_following,
             "folders-of-a-record": lambda: opened_folders,
             "download-button": see_what_the_button_downloads,
-            "back-from-folders": lambda: window.widget.get_focus() is get_folders_button(),
+            "back-from-folders": lambda: window.sd_users.following_page.music_view,
             "conversations": get_list,
             "search-in-both": lambda: sorted(get_list()[1]),
             "leave-the-search": lambda: [*get_list(), sidebar.search_entry.get_text()],
@@ -454,13 +515,17 @@ def main():
             ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
                 window.sd_users.following_page._rows["friend"])),
             ("who-in-the-header", lambda: None),
+            ("users-like-you", lambda: None),
+            ("only-lossless", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
-            # Folders opens at the record you're looking at, and back leaves the keyboard on its button
+            ("from-a-download", open_from_a_download),
+            ("back-to-who-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
+            # Folders opens at the record you're looking at, in the same place as the albums
             ("folders-of-a-record", open_folders_of_a_record),
             ("download-button", lambda: None),
-            ("back-from-folders", window.sd_chrome.go_back),
+            ("back-from-folders", lambda: window.sd_users.following_page.music_buttons["albums"].emit("clicked")),
             ("conversations", lambda: choose("chats")),
             ("search-in-both", lambda: search("e")),
             ("leave-the-search", lambda: search("")),
@@ -496,7 +561,7 @@ def main():
 
             if name in {"three-columns", "narrower-elsewhere", "discover-in-a-narrower-window"}:
                 # Whether the songs show, and whether the window is as narrow as it was made
-                results[name] = [window.sd_users.discover_page.album_columns.shows_songs,
+                results[name] = [window.sd_users.discover_page.album_columns.shows_both,
                                  window.widget.get_width() <= round(1024 * get_ui_scale())]
                 GLib.timeout_add(50, step)
                 return False

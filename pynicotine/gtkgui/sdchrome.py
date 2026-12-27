@@ -867,7 +867,7 @@ class SouldiggerChrome:
             return _("Rooms")
 
         if page_id == "userbrowse" and state is not None:
-            view_id, username = state
+            view_id, username, _music_view = state
 
             # Someone's folders or, in Following, whose profile
             titles = {"discover": _("Users like you"), "banned": _("Banned users")}

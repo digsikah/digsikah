@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The people you follow: the list with who has something new first and, beside it, the chosen one with their albums
-(the new ones, what you downloaded from them, the artists you also have and the rest) and the songs of the one you pick.
-The same layout as Discover."""
+(what you're downloading, the new ones, what you downloaded from them, the artists you also have and the rest) and the
+songs of the one you pick, or all their folders. The same layout as Discover."""
 
 import time
 from collections import Counter
@@ -17,17 +17,18 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import AUDIO_EXTENSIONS
-from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import PeopleRecords
 from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sddiscover import add_person_card
+from pynicotine.gtkgui.sddiscover import are_audio_files_lossless
 from pynicotine.gtkgui.sddiscover import artist_and_album
+from pynicotine.gtkgui.sddiscover import has_lossless_songs
 from pynicotine.gtkgui.sdlayout import after_first_frame
-from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.sdpersoncard import music_header
+from pynicotine.gtkgui.sdrecordlist import WidgetEntry
 from pynicotine.gtkgui.sdrecordsongs import RecordSongs
 from pynicotine.gtkgui.sdstatus import describe_empty_list
 from pynicotine.gtkgui.sdstatus import show_unreachable
@@ -35,6 +36,7 @@ from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -43,12 +45,16 @@ from pynicotine.sddates import format_time_ago
 from pynicotine.sdfind import fold
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsongs import is_song
 from pynicotine.slskmessages import UserStatus
+from pynicotine.transfers import TransferStatus
 from pynicotine.utils import humanize
 
 NEWS_DAYS = 30
 # The groups of someone's albums
-NEW, DOWNLOADED, KNOWN_ARTISTS, OTHERS = range(4)
+DOWNLOADING, NEW, DOWNLOADED, KNOWN_ARTISTS, OTHERS = range(5)
+MAX_NEWS = 1000
+SEARCH_WIDTH = 240  # px at 100 %
 
 
 def get_news(database):
@@ -61,7 +67,7 @@ def get_news(database):
 
     since = int(time.time()) - NEWS_DAYS * 24 * 60 * 60
 
-    for row in database.get_followed_news(since, limit=MAX_FOLDERS * 5):
+    for row in database.get_followed_news(since, limit=MAX_NEWS):
         news.setdefault(row["username"], []).append((row["folder_path"], row["num_files"], row["first_seen"]))
 
     return news
@@ -99,15 +105,20 @@ class FollowingPage(PeopleRecords):
         self._filling = False
         self._drawn_folders = None       # what the rows of the folders say, to build them again only when it changes
         self._drawn_library = None       # the list they come from, kept so that its id() isn't given to another one
+        self.query = ""                  # what you look for among their albums
+        self._find_texts = {}            # folder path: its text to look in, of the chosen one
+        self._wanted_folder = None       # the folder they were opened at, until their list says what it is
+        self._folders_place = None       # the album their folders were last opened at
+        self._downloading = None         # {folder path: (songs you have, songs in all)} on screen
+        self._list_dates = {}            # username: when their list was saved, if it's the copy we keep
 
         self.container = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.container, "sd-discover")
         self.list_card = ListCard(_("Following"), trailing=users_view.more_button)
-        self.similar_button = with_icon(Gtk.Button(
-            label=_("Users like you"), tooltip_text=_("Find users with your tastes"), valign=Gtk.Align.CENTER),
-            "sd-fl-people-search-symbolic")
-        self.similar_button.connect("clicked", lambda *_args: users_view.show_discover())
-        self.list_card.header.insert_child_after(self.similar_button, self.list_card.title)
+        # First your people and then where to find more
+        self.similar_row = self.list_card.add_footer(
+            "sd-fl-people-search-symbolic", _("Users like you"), _("Find users with your tastes"),
+            users_view.show_discover)
         self.people_card = self.list_card.widget
         self.people_list = self.list_card.list
         self.people_list.set_sort_func(lambda row, other_row: (
@@ -118,19 +129,211 @@ class FollowingPage(PeopleRecords):
         self.people_list.connect("row-activated", self.on_person_activated)
         self.container.append(self.people_card)
 
-        self.record_songs = RecordSongs(self.on_download_folder)
-        right = add_person_card(self, self.container, beside=self.record_songs.widget)
-        self.albums_header, title = music_header(_("Albums"))
-        title.set_hexpand(False)
-        self.num_albums_label = Gtk.Label()
+        self.record_songs = RecordSongs(self.on_download_folder, lambda: self.album_columns.open_songs(False))
+        right = add_person_card(self, self.container, beside=self.record_songs.widget, wrap=self._add_folders_view)
+        self.albums_header, title = music_header("")
+        title.set_visible(False)
+        self.num_albums_label = Gtk.Label(hexpand=True, xalign=1)
         add_css_class(self.num_albums_label, "sd-t2")
         self.albums_header.append(self.num_albums_label)
         right.append(self.albums_header)
+        self.search_row = Gtk.Box(spacing=8)
+        add_css_class(self.search_row, "sd-template-field")
+        self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search their albums"), width_request=SEARCH_WIDTH,
+                                            max_width_chars=1, width_chars=1)
+        set_name(self.search_entry, _("Search their albums"))
+        self.search_entry.connect("search-changed", self.on_search)
+        self.search_entry.connect("stop-search", lambda entry: entry.set_text(""))
+        self.search_row.append(self.search_entry)
+        self._add_lossless_chip(self.search_row)
+        right.append(self.search_row)
         self._add_folder_list(right)
+
+        for event_name in ("update-download", "abort-download", "clear-download"):
+            events.connect(event_name, self.on_download)
+
+        for event_name in ("abort-downloads", "clear-downloads"):
+            events.connect(event_name, self.on_downloads)
 
         events.connect("user-status", self.on_user_status)
         self.container.connect("map", self.on_map)
         self._show_person(None)
+
+    # Albums | Folders #
+
+    def _add_folders_view(self, albums):
+        """Their albums or all their folders, in the same place, with the selector over both: it stays where it is."""
+
+        self.music_stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False, hexpand=True, vexpand=True)
+        self.music_stack.add_named(albums, "albums")
+        self.folders_holder = Gtk.Box(hexpand=True, vexpand=True)
+        add_css_class(self.folders_holder, "sd-chat-person-folders")
+        self.music_stack.add_named(self.folders_holder, "folders")
+        self.music_selector, self.music_buttons = sdlayout.selector_bar(
+            (("albums", _("Albums")), ("folders", _("Folders"))), self.on_music_clicked)
+        self.music_selector.set_valign(Gtk.Align.START)
+        self.music_selector.set_halign(Gtk.Align.START)
+        self.music_selector.set_margin_start(16)
+        self.music_selector.set_margin_top(8)
+        self.music_buttons["albums"].set_active(True)
+        overlay = Gtk.Overlay(child=self.music_stack, hexpand=True, vexpand=True)
+        overlay.add_overlay(self.music_selector)
+        return overlay
+
+    @property
+    def music_view(self):
+        """"albums" or "folders"."""
+        return self.music_stack.get_visible_child_name()
+
+    def on_music_clicked(self, _button, music_view):
+
+        for name, button in self.music_buttons.items():
+            button.set_active(name == music_view)
+
+        if music_view != self.music_view:
+            self.music_selector.call_when_there(
+                self.open_folders if music_view == "folders" else lambda: self.show_music("albums"))
+
+    def show_music(self, music_view):
+
+        for name, button in self.music_buttons.items():
+            button.set_active(name == music_view)
+
+        self.music_stack.set_visible_child_name(music_view)
+        self._update_music_selector()
+
+    def _update_music_selector(self):
+        self.music_selector.set_visible(self.selected_username is not None and not (
+            self.music_view == "albums" and self.album_columns.shows_only_songs))
+
+    def on_album_columns_changed(self):
+
+        super().on_album_columns_changed()
+        self._update_music_selector()
+
+    def open_folders(self, path=None):
+        """All their folders, at the album whose songs you're looking at. If you come back to them, where you were."""
+
+        username = self.selected_username
+
+        if username is None:
+            return
+
+        library = self.libraries.get(username)
+        folder_path = self.get_open_folder()
+
+        if not library and self._selected_folder in (self._downloading or {}):
+            # Their list isn't here yet, but it's where you're downloading it from
+            folder_path = self._selected_folder
+
+        if path is None and folder_path not in {None, self._folders_place}:
+            self._folders_place = folder_path
+            path = folder_path + "\\"
+
+        if library:
+            # Not asked for again
+            core.userbrowse.keep_list(username, library["public"], library["private"], self._list_dates.get(username))
+
+        core.userbrowse.browse_user(username, path=path)
+
+    def show_folders(self, page):
+        """page: the UserBrowse with them."""
+
+        if self.folders_holder.get_first_child() is not page.sd_folders_widget:
+            self.take_folders_away()
+            self.folders_holder.append(page.sd_folders_widget)
+
+        self.show_music("folders")
+
+    def take_folders_away(self):
+
+        child = self.folders_holder.get_first_child()
+
+        if child is not None:
+            self.folders_holder.remove(child)
+
+    def forget_folders(self, page):
+        """Closed."""
+
+        if self.folders_holder.get_first_child() is page.sd_folders_widget:
+            self.show_music("albums")
+            self.take_folders_away()
+
+    def leave_songs(self):
+        """Back to the albums, where they take turns with the songs. False if there's nothing to leave."""
+
+        if self.music_view != "albums" or not self.album_columns.shows_only_songs or not self.container.get_mapped():
+            return False
+
+        self.album_columns.open_songs(False)
+        return True
+
+    # What you're downloading from them #
+
+    def _get_downloading(self, username):
+        """{folder path: ([(name, transfer)], the songs you already have, whether they're all paused)}."""
+
+        folders = {}
+
+        for transfer in core.downloads.transfers.values():
+            if transfer.username == username and transfer.status != TransferStatus.FILTERED:
+                folder_path, _separator, name = transfer.virtual_path.rpartition("\\")
+                folders.setdefault(folder_path, []).append((name, transfer))
+
+        downloading = {}
+
+        for folder_path, files in folders.items():
+            left = [transfer for _name, transfer in files if transfer.status != TransferStatus.FINISHED]
+
+            if left:
+                downloading[folder_path] = (
+                    files,
+                    sum(is_song(name) and transfer.status == TransferStatus.FINISHED for name, transfer in files),
+                    all(transfer.status == TransferStatus.PAUSED for transfer in left))
+
+        return downloading
+
+    def on_download(self, transfer, *_args):
+
+        if transfer.username != self.selected_username or not self.container.get_mapped():
+            return
+
+        folder_path = transfer.virtual_path.rpartition("\\")[0]
+
+        if transfer.status == TransferStatus.TRANSFERRING and folder_path in (self._downloading or {}):
+            # Only how much of it there is
+            return
+
+        self.on_downloads()
+
+    def on_downloads(self, *_args):
+
+        if self.container.get_mapped() and self.selected_username is not None:
+            self.users.queue_refresh()
+
+    def on_search(self, entry):
+
+        self.query = fold(entry.get_text().strip())[0]
+        self._fill_folders()
+        self.record_list.scroll_to_top()
+
+    def _filter_records(self, records):
+
+        records = super()._filter_records(records)
+
+        if not self.query:
+            return records
+
+        def matches(item):
+
+            text = self._find_texts.get(item["folder"])
+
+            if text is None:
+                text = self._find_texts[item["folder"]] = fold(f"{self._get_record_name(item)} {item['folder']}")[0]
+
+            return self.query in text
+
+        return [copies for copies in records if any(matches(item) for item in copies)]
 
     # The list of people #
 
@@ -175,6 +378,10 @@ class FollowingPage(PeopleRecords):
 
         if self.visitor is not None and not query:
             shown.insert(0, self.visitor)
+            self._groups[self.visitor] = (_("You're looking at"), None)
+
+            if not is_connected:
+                self._groups.update(dict.fromkeys(following, (_("Following"), len(following))))
 
         self._order = {username: index for index, username in enumerate(shown)}
         self._filling = True
@@ -211,8 +418,8 @@ class FollowingPage(PeopleRecords):
     def _update_empty(self, shown, following, query):
 
         self.list_card.show_state(not shown)
-        # With nobody in the list, that button is the big one under the text
-        self.similar_button.set_visible(bool(following))
+        # When you follow nobody, it's the big button under the text
+        self.similar_row.set_visible(bool(shown or following))
 
         if shown:
             return
@@ -300,14 +507,21 @@ class FollowingPage(PeopleRecords):
 
         core.privatechat.show_user(row.sd_username)
 
-    def show_person(self, username):
-        """Someone opened from anywhere, also if you don't follow them."""
+    def show_person(self, username, folder_path=None):
+        """Someone opened from anywhere, also if you don't follow them. folder_path: with this album of theirs or, if it
+        isn't one, with that folder."""
 
         if username is None:
             return
 
         self.visitor = None if username in self.users.get_following() else username
-        self._show_person(username)
+        self.show_music("albums")
+
+        if folder_path:
+            self.search_entry.set_text("")
+            self.query = ""
+
+        self._show_person(username, folder_path)
         self.refresh_list()
 
     def on_map(self, *_args):
@@ -358,16 +572,30 @@ class FollowingPage(PeopleRecords):
 
     # The chosen one #
 
-    def _show_person(self, username):
+    def _show_person(self, username, folder_path=None):
 
         if username != self.selected_username:
-            self._selected_folder = None
+            self._selected_folder = self._folders_place = None
             self._open_copies.clear()
+            self._find_texts.clear()
+            self.query = ""
+            self.search_entry.set_text("")
+            self.album_columns.open_songs(False)
+            self.show_music("albums")
+            self.take_folders_away()
+            self.record_list.scroll_to_top()
+
+        self._wanted_folder = folder_path
+
+        if folder_path:
+            self._selected_folder = folder_path
 
         self.selected_username = username
         has_person = username is not None
         self.show_person_card()
         self.albums_header.set_visible(has_person)
+        self.search_row.set_visible(has_person)
+        self._update_music_selector()
 
         if has_person:
             self.person_views.take_profile(username)
@@ -407,6 +635,7 @@ class FollowingPage(PeopleRecords):
             # Also one you asked for in their folders
             self.requested.add(msg.username)
 
+        self._list_dates[msg.username] = msg.sd_saved_time
         super().on_shared_file_list(msg)
 
     def _on_list_failed(self, username, is_offline):
@@ -421,6 +650,19 @@ class FollowingPage(PeopleRecords):
 
     # Their albums #
 
+    @classmethod
+    def _get_downloading_item(cls, folder_path, files, item):
+        """The album as they share it or, without their list, with what you asked for."""
+
+        songs = [name for name, _transfer in files if is_song(name)]
+
+        if item is None:
+            item = cls._item(folder_path, [
+                SimpleNamespace(path=name, size=transfer.size, attributes=transfer.file_attributes)
+                for name, transfer in files], len(files))
+
+        return {**item, "is_downloading": len(songs) >= len(item["audio_files"])}
+
     @staticmethod
     def _item(folder_path, files, num_files, quality=None, size=0, is_locked=False):
 
@@ -433,13 +675,18 @@ class FollowingPage(PeopleRecords):
 
         return {"folder": folder_path, "artist": artist, "album": album or folder_path.rpartition("\\")[2],
                 "locked": is_locked, "audio_files": audio_files, "files": files, "num_files": num_files,
-                "quality": quality or None, "reason": None, "copies_key": folder_path}
+                "quality": quality or None, "copies_key": folder_path,
+                "is_lossless": are_audio_files_lossless(audio_files)}
 
     @staticmethod
-    def _quality_text(folder):
+    def _get_downloaded_quality(folder):
+        """The text of its quality, or None, and whether it's lossless."""
 
-        quality = get_album_quality([(path, unpack_quality(text)) for path, text in folder["qualities"]])
-        return format_album_quality(quality) if quality.num_known else None
+        files = [(path, unpack_quality(text)) for path, text in folder["qualities"]]
+        quality = get_album_quality(files)
+        songs = [(path, getattr(attributes, "bitrate", None)) for path, attributes in files
+                 if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
+        return format_album_quality(quality) if quality.num_known else None, has_lossless_songs(songs)
 
     def _get_groups(self, username):
         """{group: [[the copies of a record], …]}, {folder path: (grey line, whether there's something to download)}."""
@@ -463,10 +710,21 @@ class FollowingPage(PeopleRecords):
         database = get_database()
         downloaded = database.get_downloaded_folders(username) if database is not None else []
         num_downloaded = {folder["folder"]: folder["num_files"] for folder in downloaded}
-        groups = {NEW: [], DOWNLOADED: [], KNOWN_ARTISTS: [], OTHERS: []}
+        groups = {DOWNLOADING: [], NEW: [], DOWNLOADED: [], KNOWN_ARTISTS: [], OTHERS: []}
+        self._downloading = self._get_downloading(username)
+
+        for folder_path, (transfers, num_done, is_paused) in self._downloading.items():
+            item = self._get_downloading_item(folder_path, transfers, items.pop(folder_path, None))
+            num_songs = sum(is_song(name) for name, _transfer in transfers)
+            line = " · ".join(text for text in (
+                ngettext("%(num)s of %(total)s song", "%(num)s of %(total)s songs", num_songs) % {
+                    "num": humanize(num_done), "total": humanize(num_songs)} if num_songs else "",
+                _("Paused") if is_paused else "") if text)
+            groups[DOWNLOADING].append([{**item, "num_downloaded": num_done}])
+            facts[folder_path] = (line, not item["is_downloading"])
 
         for folder_path, num_files, first_seen in self.users.get_news().get(username, ()):
-            if num_downloaded.get(folder_path, 0) >= num_files:
+            if folder_path in facts or num_downloaded.get(folder_path, 0) >= num_files:
                 # You already have it: with the ones you downloaded
                 continue
 
@@ -486,8 +744,12 @@ class FollowingPage(PeopleRecords):
             if folder_path in facts:
                 continue
 
-            item = items.pop(folder_path, None) or self._item(
-                folder_path, [], folder["num_files"], quality=self._quality_text(folder), size=folder["size"])
+            item = items.pop(folder_path, None)
+
+            if item is None:
+                quality, is_lossless = self._get_downloaded_quality(folder)
+                item = self._item(folder_path, [], folder["num_files"], quality=quality, size=folder["size"])
+                item["is_lossless"] = is_lossless
 
             if folder_path not in files:
                 item["no_songs"] = no_songs if comparison is None else (_("They no longer share this folder"),)
@@ -510,17 +772,12 @@ class FollowingPage(PeopleRecords):
         self._filling_folders = True
         has_records = self._fill_folder_rows()
         self._filling_folders = False
-        row = self.folder_list.get_selected_row()
+        entry = self.record_list.get_selected()
 
-        if row is None:
+        if entry is None:
             self.record_songs.show_record(None, has_records=has_records)
         else:
-            self.on_record_selected(self.folder_list, row)
-
-    def _clear_folder_rows(self):
-
-        while (row := self.folder_list.get_row_at_index(0)) is not None:
-            self.folder_list.remove(row)
+            self.on_record_selected(entry)
 
     def _get_folders_to_draw(self, username, groups, facts):
         """Everything the rows show or depend on. Building 200 rows takes long enough to stop what's moving, and
@@ -529,23 +786,14 @@ class FollowingPage(PeopleRecords):
         library = self.libraries.get(username, ())
 
         return (
-            username, self._two_line_rows, frozenset(self._collapsed_groups), frozenset(self._open_copies),
+            username, self.query, self.lossless_chip.get_active(),
+            frozenset(self._collapsed_groups), frozenset(self._open_copies),
             id(library), self._failed_offline.get(username, False),
             describe_empty_list(username) if library else None,
             [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
-                        item.get("num_files"), item.get("no_songs"), facts.get(item["folder"])) for item in copies]
+                        item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"), facts.get(item["folder"])) for item in copies]
                       for copies in records])
              for group, records in groups.items()])
-
-    def _enable_download_buttons(self):
-        """A click turns one off until the next refresh, as what you asked for may not have come."""
-
-        for row in self._get_rows():
-            button = row.get_child().get_last_child() if hasattr(row, "sd_item") else None
-
-            if isinstance(button, Gtk.Button):
-                # The one of a record you have only keeps its place
-                button.set_sensitive(button.get_can_target())
 
     def _fill_folder_rows(self):
 
@@ -554,17 +802,31 @@ class FollowingPage(PeopleRecords):
 
         if username is None:
             # The list says why it's empty
-            self._clear_folder_rows()
+            self.record_list.show([])
             self._drawn_folders = None
             self.num_albums_label.set_text("")
+            self._update_lossless_chip(False)
             return False
 
         groups, facts = self._get_groups(username)
+        num_records = sum(len(records) for records in groups.values())
+        groups = {group: self._filter_records(records) for group, records in groups.items()}
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
-        self.num_albums_label.set_text(humanize(len(records)) if records else "")
+        self._update_lossless_chip(bool(num_records))
 
-        if records and self._selected_folder not in folders:
+        if not num_records:
+            self.num_albums_label.set_text("")
+        elif len(records) == num_records:
+            self.num_albums_label.set_text(ngettext("%s record", "%s records", num_records) % humanize(num_records))
+        else:
+            self.num_albums_label.set_text(ngettext(
+                "%(num)s of %(total)s album", "%(num)s of %(total)s albums", num_records) % {
+                    "num": humanize(len(records)), "total": humanize(num_records)})
+
+        is_wanted_there = self._find_wanted_folder(username, folders)
+
+        if records and self._selected_folder not in folders and self._wanted_folder is None:
             # The first one opens by itself, so its songs are already there. One you had folded stays folded
             first = next((copies for group, copies_list in groups.items() for copies in copies_list
                           if group not in self._collapsed_groups), None)
@@ -578,36 +840,71 @@ class FollowingPage(PeopleRecords):
         to_draw = self._get_folders_to_draw(username, groups, facts)
 
         if to_draw == self._drawn_folders:
-            self._enable_download_buttons()
+            self.record_list.allow_asking()
             return bool(records)
 
-        self._clear_folder_rows()
         self._drawn_folders = to_draw
         self._drawn_library = self.libraries.get(username)
         names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
                  for copies in records for item in copies]
         self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
-        num_left = MAX_FOLDERS
+        entries = []
 
-        for group, title in ((NEW, _("New records")), (DOWNLOADED, _("Downloaded from them")),
-                             (KNOWN_ARTISTS, _("By artists you also have")), (OTHERS, _("The rest"))):
+        for group, title in ((DOWNLOADING, _("You're downloading it")), (NEW, _("New records")),
+                             (DOWNLOADED, _("Downloaded from them")), (KNOWN_ARTISTS, _("By artists you also have")),
+                             (OTHERS, _("The rest"))):
             if not groups[group]:
                 continue
 
-            self.folder_list.append(self._create_group_row(group, title, len(groups[group])))
+            self._add_group(entries, group, title, len(groups[group]))
 
             if group not in self._collapsed_groups:
-                self._append_records(username, groups[group], num_left, facts)
-                num_left = max(0, num_left - len(groups[group]))
+                self._add_records(entries, username, groups[group], facts)
 
-        self._add_list_state(username, bool(records))
+        if num_records and not records and self.query:
+            self.folders_state.show_empty(_("No album matches “%s”") % self.search_entry.get_text().strip(),
+                                          _("In Folders you can also search for songs."),
+                                          icon_name="sd-search-symbolic")
+        elif num_records and not records and self.libraries.get(username):
+            self._show_no_lossless(num_records)
+        else:
+            self._add_list_state(entries, username, bool(records))
 
-        if len(records) > MAX_FOLDERS:
-            self._append_more_row(username)
+        self.record_list.show(entries, self._selected_folder)
+        self.record_list.allow_asking()
+
+        if is_wanted_there:
+            self.record_list.scroll_to(self._selected_folder)
 
         return bool(records)
 
-    def _add_list_state(self, username, has_records):
+    def _find_wanted_folder(self, username, folders):
+        """The folder they were opened at: whether it's one of their albums. If their list is here and it isn't, it's
+        shown among all their folders."""
+
+        folder_path = self._wanted_folder
+
+        if folder_path is None:
+            return False
+
+        if folder_path in folders:
+            self._wanted_folder = None
+            return True
+
+        if username in self.libraries:
+            self._wanted_folder = None
+
+            if self.libraries[username]:
+                idle_add(self._open_wanted_folder, username, folder_path)
+
+        return False
+
+    def _open_wanted_folder(self, username, folder_path):
+
+        if username == self.selected_username and self.music_view == "albums":
+            self.open_folders(folder_path + "\\")
+
+    def _add_list_state(self, entries, username, has_records):
         """That their list is on its way or can't come, under what we know without it."""
 
         library = self.libraries.get(username, ())
@@ -621,7 +918,7 @@ class FollowingPage(PeopleRecords):
 
         if has_records:
             state = StateView("sd-folder-symbolic")
-            self.folder_list.append(Gtk.ListBoxRow(child=state.widget, activatable=False, selectable=False))
+            entries.append(WidgetEntry("state", ("state", username, id(state)), lambda: state.widget))
 
         if library is None:
             show_unreachable(state, username, self._failed_offline.get(username, False),
@@ -633,10 +930,3 @@ class FollowingPage(PeopleRecords):
         else:
             state.show_waiting(_("Asking for %s's list…") % username, _("A long list can take a minute."),
                                skeleton=not has_records)
-
-    def _append_more_row(self, username):
-
-        button = Gtk.Button(label=_("See all their folders"), halign=Gtk.Align.START, margin_start=12, margin_top=8,
-                            margin_bottom=8)
-        button.connect("clicked", lambda *_args: core.userbrowse.browse_user(username))
-        self.folder_list.append(Gtk.ListBoxRow(child=button, activatable=False, selectable=False, focusable=False))

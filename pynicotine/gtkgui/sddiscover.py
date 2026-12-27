@@ -35,6 +35,9 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.sdrecordlist import FolderEntry
+from pynicotine.gtkgui.sdrecordlist import RecordList
+from pynicotine.gtkgui.sdrecordlist import WidgetEntry
 from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
@@ -54,6 +57,7 @@ from pynicotine.sdsimilar import POINTS_PER_STEP
 from pynicotine.sdsimilar import SimilarPeople
 from pynicotine.sdsimilar import split_joint_artists
 from pynicotine.sdsongs import count_songs
+from pynicotine.sdowned import is_lossless
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import count_own_records
 from pynicotine.sdsources import get_record_key
@@ -71,15 +75,11 @@ from pynicotine.sdtastes import remember_searched
 from pynicotine.sdtastes import SEARCHED_ARTISTS
 from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import UserStatus
-from pynicotine.utils import human_size
-
 from pynicotine.utils import humanize
 
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
-MAX_FOLDERS = 200
+
 LEFT_WIDTH = 360  # px at 100 %: the box of people
-FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders
-FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
 # Below this card width (px at 100 %) the format and the size go under the name, so the name keeps the row
 FOLDER_ROWS_TWO_LINES_BELOW = 720
 PERSON_MIN_WIDTH = 368  # px at 100 %: the card of the person, with only the icons of the buttons
@@ -139,6 +139,21 @@ def artist_and_album(folder_path, artists=None):
         artist = parents[-1]
 
     return artist, album
+
+
+def has_lossless_songs(files):
+    """Whether half of the songs or more are lossless, as the format their quality says first. files: [(name, bitrate)],
+    or None if there are none."""
+
+    if not files:
+        return None
+
+    return 2 * sum(is_lossless(name, bitrate) for name, bitrate in files) >= len(files)
+
+
+def are_audio_files_lossless(audio_files):
+    return has_lossless_songs([(file_data.path, getattr(file_data.attributes, "bitrate", None))
+                               for file_data in audio_files])
 
 
 def _get_own_library():
@@ -250,6 +265,11 @@ class PersonBlock:
         self.sd_only_header = False
         self._whole_username = None
         self._on_profile_toggled = on_profile_toggled
+
+    @property
+    def sd_has_folders(self):
+        """Their folders are already in the card, beside who they are."""
+        return hasattr(self.page, "music_selector")
 
     @property
     def sd_shows_profile(self):
@@ -382,7 +402,7 @@ class PersonHead:
             self._update_button_texts(buttons)
 
 
-def add_person_card(page, parent, beside=None):
+def add_person_card(page, parent, beside=None, wrap=None):
     """The card of the chosen person on the right of Discover and Banned users: the one beside a chat (sdpersoncard),
     with what the page is about in place of their folders. In a narrow window, only who they are in its header and the
     short head of their profile, so there's room for the rest, and Profile changes one for the other. Sets
@@ -391,7 +411,8 @@ def add_person_card(page, parent, beside=None):
     hides in a narrow window (sdchatnarrow).
 
     beside: what goes after it in the same card, with a line between them, while there's room (AlbumColumns). In a
-    narrow window all of who they are is then in the header."""
+    narrow window all of who they are is then in the header. wrap(widget) returns what goes beside who they are, with
+    what the page shows in it."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
 
@@ -448,8 +469,9 @@ def add_person_card(page, parent, beside=None):
     if beside is None:
         columns = sdpersoncard.PersonColumns(profile_holder, content, is_whole=False, on_stacked=on_stacked)
     else:
-        page.album_columns = sdpersoncard.AlbumColumns(content, beside)
-        columns = sdpersoncard.PersonColumns(profile_holder, page.album_columns, is_whole=False, on_stacked=on_stacked,
+        page.album_columns = sdpersoncard.AlbumColumns(content, beside, on_change=page.on_album_columns_changed)
+        main = page.album_columns if wrap is None else wrap(page.album_columns)
+        columns = sdpersoncard.PersonColumns(profile_holder, main, is_whole=False, on_stacked=on_stacked,
                                              stacked_width=PERSON_COLUMN_FROM)
 
     overlay, reference = sdpersoncard.with_header_reference(columns)
@@ -460,10 +482,8 @@ def add_person_card(page, parent, beside=None):
 
 
 class RecordRows:
-    """The rows of someone's folders on the right of Discover and beside a conversation: group headers you can fold and
-    one row per folder. The page has view, _collapsed_groups, _repeated_names and _fill_folders()."""
-
-    _button_widths = None
+    """The rows of someone's records in Following and Users like you: group headers you can fold and one row per record.
+    The page has view, record_list, _collapsed_groups, _repeated_names and _fill_folders()."""
 
     def _create_group_row(self, order, title, count):
 
@@ -485,22 +505,12 @@ class RecordRows:
         # An int: "boolean or undefined" goes as a number to GTK (a bool gave a GLib warning)
         button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
         button.connect("clicked", self.on_group_clicked, order)
-        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
-        add_css_class(row, "sd-discover-group-row")
-        return row
+        return button
 
-    def _watch_folder_width(self, scrolled):
-        """The folder rows change to two lines when the card is narrow, and back when it's wide again."""
+    def _add_group(self, entries, order, title, count):
 
-        from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher  # pylint: disable=import-outside-toplevel
-        self._two_line_rows = False
-        return WidthWatcher(scrolled, FOLDER_ROWS_TWO_LINES_BELOW, self._on_folder_width)
-
-    def _on_folder_width(self, is_narrow):
-
-        if is_narrow != self._two_line_rows:
-            self._two_line_rows = is_narrow
-            self._fill_folders()
+        entries.append(WidgetEntry(("group", order), ("group", order, title, count, order in self._collapsed_groups),
+                                   lambda: self._create_group_row(order, title, count)))
 
     def on_group_clicked(self, _button, order):
 
@@ -510,6 +520,15 @@ class RecordRows:
             self._collapsed_groups.add(order)
 
         self._fill_folders()
+        self._focus_row(("group", order))
+
+    def _focus_row(self, key):
+        """The row was built again: the focus stays on it."""
+
+        widget = self.record_list.get_row(key)
+
+        if widget is not None:
+            widget.grab_focus()
 
     @staticmethod
     def _get_record_name(item):
@@ -523,134 +542,36 @@ class RecordRows:
 
         return album
 
-    def _create_folder_row(self, username, item, line=None, can_download=None):
-        """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
+    @staticmethod
+    def get_quality_text(item):
 
         from pynicotine.gtkgui.widgets.columnview import format_album_quality  # pylint: disable=import-outside-toplevel
-
-        # The icon on the line of the picture and the numbers above it, 16 px from the box
-        row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
-        icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
-                         valign=Gtk.Align.START, margin_top=2)
-        row.append(icon)
 
         # What you downloaded keeps only its quality text in the history; a new folder of someone whose list isn't here
         # only has its number of files
         if item.get("quality") is not None:
-            quality_text = item["quality"]
-        elif item["audio_files"]:
-            quality_text = format_album_quality(get_album_quality(
+            return item["quality"]
+
+        if item["audio_files"]:
+            return format_album_quality(get_album_quality(
                 [(file_data.path, file_data.attributes) for file_data in item["audio_files"]]))
-        else:
-            quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
-                item.get("num_files", 0))
 
-        total_size = sum(file_data.size for file_data in item["files"])
-        size_text = human_size(total_size) if total_size else ""
-        two_lines = getattr(self, "_two_line_rows", False)
+        return ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(item.get("num_files", 0))
 
-        if two_lines:
-            # In a narrow card the format and the size go under the name, in grey, and the name has the whole row
-            line = " · ".join(text for text in (line, quality_text, size_text) if text)
+    def _get_place(self, item, title):
+        """"Music › 2023", when another record of theirs has the same name."""
 
-        # The name column takes the room left in the row, so the format, the size
-        # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
-        # is cut with an ellipsis (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
-        album = self._get_record_name(item)
+        if _normalize(title) not in self._repeated_names:
+            return None
 
-        # "@@shareid\Music\Album": the id means nothing to people
-        shown_folder = item["folder"].partition("\\")[2] if item["folder"].startswith("@@") else item["folder"]
-        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
-                          tooltip_text=shown_folder)
-        add_css_class(title, "sd-folder-name")
-        texts.append(title)
+        return " › ".join([part for part in _split(item["folder"])[:-1] if not part.startswith("@@")][-2:]) or None
 
-        if _normalize(album) in self._repeated_names:
-            # Where it is, in grey: "Music › 2023", cut at the start if it's long, as File Explorer's paths
-            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
+    @staticmethod
+    def _mark_quality(label, is_lossless_record):
+        """Lossless in the colour of the text and the rest in grey, to tell them apart while you scroll."""
 
-            if parents:
-                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
-                                  ellipsize=Pango.EllipsizeMode.START)
-                add_css_class(place, "sd-t2")
-                texts.append(place)
-
-        if line:
-            line = line[0].upper() + line[1:]  # "2 h ago" starts it in some languages with a small letter
-            # When the folder came, or who added it and when (and the format and the size if narrow)
-            line_label = sdlayout.full_text_when_cut(Gtk.Label(label=line, xalign=0, max_width_chars=1,
-                                                               ellipsize=Pango.EllipsizeMode.END))
-            add_css_class(line_label, "sd-t2")
-            texts.append(line_label)
-
-        if item.get("reason"):
-            # The group header says why; the reason stays under the pointer
-            title.set_tooltip_text(f"{shown_folder}\n{item['reason']}")
-
-        # The same width in every row, but it can shrink in a narrow window (at 1366 px the
-        # window grew wider than the screen)
-        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
-        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
-        name_column.set_hexpand(True)
-        row.append(name_column)
-
-        if two_lines:
-            return self._add_download_button(row, username, item, can_download)
-
-        quality = sdlayout.full_text_when_cut(Gtk.Label(
-            label=quality_text, xalign=0,
-            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
-        add_css_class(quality, "sd-t2")
-        row.append(quality)
-
-        size = Gtk.Label(label=size_text, xalign=1,
-                         width_chars=10, max_width_chars=10)
-        add_css_class(size, "sd-t2")
-        row.append(size)
-        return self._add_download_button(row, username, item, can_download)
-
-    def _add_download_button(self, row, username, item, can_download):
-
-        if can_download is None:
-            can_download = self.view != "common"
-
-        if not can_download and getattr(self, "_two_line_rows", False):
-            # You already have it: nothing to download
-            return row
-
-        # The same buttons as the record rows of Search: Download shows when the pointer or the focus is on the row,
-        # "Request access" always (CSS: sd-discover-folders)
-        if item["locked"] and can_download:
-            button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
-            with_icon(button, "sd-lock-symbolic")
-            add_css_class(button, "sd-row-request")
-        else:
-            content = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
-            content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
-            content.append(Gtk.Label(label=_("Download")))
-            button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
-            add_css_class(button, "sd-row-download")
-
-        add_css_class(button, "sd-row-button")
-
-        # As wide as the widest of the list, so the format and the size are in line in rows with and without a lock
-        if self._button_widths is None:
-            self._button_widths = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
-
-        self._button_widths.add_widget(button)
-
-        if can_download:
-            button.connect("clicked", self.on_download_folder, username, item)
-        else:
-            # It only keeps its place, so the format and the size stay in line with those of the other rows
-            button.set_opacity(0)
-            button.set_sensitive(False)
-            button.set_can_target(False)
-            button.set_focusable(False)
-
-        row.append(button)
-        return row
+        if not is_lossless_record:
+            add_css_class(label, "sd-t2")
 
     @staticmethod
     def on_download_folder(button, username, item, files=None):
@@ -702,19 +623,61 @@ class PeopleRecords(RecordRows):
         events.connect("shared-file-list-failed", self.on_shared_file_list_failed)
         events.connect("shared-file-list-progress", self.on_shared_file_list_progress)
 
+    # Only the lossless ones #
+
+    def _add_lossless_chip(self, header):
+        """The chip of Search over the albums. It's one choice for Following and Users like you, and it stays."""
+
+        self.lossless_chip = Gtk.ToggleButton(
+            label=_("Lossless"), valign=Gtk.Align.CENTER, visible=False,
+            active=config.sections["souldigger"]["albums_lossless_only"])
+        add_css_class(self.lossless_chip, "sd-chip")
+        self.lossless_chip.connect("toggled", self.on_lossless_only)
+        header.append(self.lossless_chip)
+
+    def on_lossless_only(self, chip):
+
+        if chip.get_active() != config.sections["souldigger"]["albums_lossless_only"]:
+            config.sections["souldigger"]["albums_lossless_only"] = chip.get_active()
+            self._fill_folders()
+
+    def _update_lossless_chip(self, has_records):
+        """The other page may have changed it."""
+
+        self.lossless_chip.set_visible(has_records)
+        self.lossless_chip.set_active(config.sections["souldigger"]["albums_lossless_only"])
+
+    @staticmethod
+    def _filter_records(records):
+        """Only the lossless copies, with the chip on. The ones we don't know the format of stay."""
+
+        if not config.sections["souldigger"]["albums_lossless_only"]:
+            return records
+
+        lossless = ([item for item in copies if item.get("is_lossless") is not False] for copies in records)
+        return [copies for copies in lossless if copies]
+
+    def _show_no_lossless(self, num_hidden):
+
+        self.folders_state.show_empty(
+            _("No lossless records"),
+            ngettext("There's %s in another format.", "There are %s in other formats.", num_hidden)
+            % humanize(num_hidden),
+            icon_name="sd-music-note-symbolic", button_label=_("Show them all"),
+            callback=lambda *_args: self.lossless_chip.set_active(False))
+
     def _add_folder_list(self, parent):
 
-        self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
-        add_css_class(self.folder_list, "sd-discover-folders")
-        add_css_class(self.folder_list, "sd-discover-records")
-        self.folder_list.connect("row-selected", self.on_record_selected)
-        self.folder_list.connect("row-activated", self.on_record_activated)
+        from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher  # pylint: disable=import-outside-toplevel
+
         self.folders_state = StateView("sd-search-symbolic")
-        self.folder_list.set_placeholder(self.folders_state.widget)
-        # The rows don't set the card's minimum width: they take two lines when it's narrow
-        scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True,
-                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL, margin_top=8)
-        parent.append(self._watch_folder_width(scrolled))
+        self.record_list = RecordList(self, self.folders_state)
+        # The rows change to two lines when the card is narrow, and back when it's wide again
+        parent.append(WidthWatcher(self.record_list.widget, FOLDER_ROWS_TWO_LINES_BELOW, self.record_list.set_narrow))
+
+    def on_album_columns_changed(self):
+        """The songs are beside the records, in their place or hidden: ← goes with them when they're alone."""
+        self.record_songs.back_button.set_visible(self.album_columns.shows_only_songs)
 
     def show_columns(self, shows_list, shows_detail):
         """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
@@ -726,36 +689,19 @@ class PeopleRecords(RecordRows):
         # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
         self.person_column.set_margin_start(12 if shows_list else 0)
 
-    def _append_record(self, username, item, name=None, indent=0, line=None, can_download=None):
+    def on_record_selected(self, entry):
 
-        content = self._create_folder_row(username, item if name is None else {**item, "title": name, "artist": None},
-                                          line, can_download)
-        # 4 px of the row's pill and 12 inside it, the 16 of the header
-        content.set_margin_start(12 + indent)
-        content.set_margin_end(12)
-        row = Gtk.ListBoxRow(child=content)
-        row.sd_item = item
-        row.sd_title = name or self._get_record_name(item)
-        self.folder_list.append(row)
-
-        if item["folder"] == self._selected_folder:
-            self.folder_list.select_row(row)
-
-    def _get_rows(self):
-
-        index = 0
-
-        while (row := self.folder_list.get_row_at_index(index)) is not None:
-            yield row
-            index += 1
-
-    def on_record_selected(self, _list_box, row):
-
-        if self._filling_folders or row is None:
+        if self._filling_folders:
             return
 
-        self._selected_folder = row.sd_item["folder"]
-        self.record_songs.show_record(self.selected_username, row.sd_item, row.sd_title)
+        self._selected_folder = entry.item["folder"]
+        self.record_songs.show_record(self.selected_username, entry.item, entry.title)
+
+    def on_record_clicked(self, entry):
+        """With no room for the songs beside them, they take the place of the records."""
+
+        self.on_record_selected(entry)
+        self.album_columns.open_songs()
 
     def get_open_folder(self):
         """The folder of the record whose songs show, or None when it isn't among what they share now."""
@@ -766,13 +712,13 @@ class PeopleRecords(RecordRows):
 
         return self._selected_folder if is_shared else None
 
-    def on_record_activated(self, _list_box, row):
+    def on_record_activated(self, entry):
         """Enter or a double click: the folder among everything they share."""
 
-        item = getattr(row, "sd_item", None)
-
-        if item is not None:
-            core.userbrowse.browse_user(self.selected_username, path=item["folder"])
+        if self.album_columns.shows_both:
+            core.userbrowse.browse_user(self.selected_username, path=entry.item["folder"] + "\\")
+        else:
+            self.on_record_clicked(entry)
 
     def _compare(self, library, owned_titles):
         """library: {"public": [(folder path, files)], "private": the locked ones}. Its records you don't have, the ones
@@ -802,7 +748,8 @@ class PeopleRecords(RecordRows):
                     name, disc = album, ""
 
                 records.append(({"folder": folder_path, "files": files, "audio_files": audio_files, "album": album,
-                                 "locked": is_locked}, (name, disc, artist)))
+                                 "locked": is_locked, "is_lossless": are_audio_files_lossless(audio_files)},
+                                (name, disc, artist)))
 
         # People keep the same record more than once, each time with another name: its copies go together
         for (item, (_name, disc, _artist)), (artist, title, year, key) in zip(
@@ -813,6 +760,7 @@ class PeopleRecords(RecordRows):
 
             if disc:
                 item["title"] += f" · {disc}"
+                item["disc"] = disc
 
             artist_key = _normalize(artist) if artist else None
             own_name = own_artists.get(artist_key, artist)
@@ -829,14 +777,11 @@ class PeopleRecords(RecordRows):
                 continue
 
             if artist_key and artist_key in likes:
-                item["reason"] = _("You like %s") % artist
                 item["order"] = 0
             elif artist_key and artist_key in own_artists:
-                item["reason"] = _("By %s, an artist you also share") % own_name
                 item["order"] = 1
                 common_artists[artist_key] = own_name
             else:
-                item["reason"] = None
                 item["order"] = 2
 
             only.append(item)
@@ -1023,57 +968,62 @@ class PeopleRecords(RecordRows):
 
         return list(records.values())
 
-    def _append_records(self, username, records, maximum, facts=None):
+    def _add_records(self, entries, username, records, facts=None):
         """One row per record; the ones they have more than once unfold their copies. facts: {folder path: (grey line,
         whether there's something to download)}."""
 
         facts = facts or {}
 
-        shown = 0
+        def add_record(item, title, **kwargs):
+            line, can_download = facts.get(item["folder"], (None, None))
+            entries.append(FolderEntry(
+                username, item, title, place=self._get_place(item, title),
+                can_download=self.view != "common" if can_download is None else can_download,
+                **{"line": line, **kwargs}))
 
         for copies in records:
-            if shown >= maximum:
-                break
-
-            shown += 1
-
             if len(copies) == 1:
-                line, can_download = facts.get(copies[0]["folder"], (None, None))
-                self._append_record(username, copies[0], line=line, can_download=can_download)
+                add_record(copies[0], self._get_record_name(copies[0]))
                 continue
 
             key = copies[0]["copies_key"]
             is_open = key in self._open_copies
-            self.folder_list.append(self._create_copies_row(key, copies, is_open))
+            entries.append(self._create_copies_entry(key, copies, is_open))
 
             if is_open:
                 for item in copies:
                     # Here the name of the folder is what tells one from another
-                    self._append_record(username, item, name=item["album"], indent=28,
-                                        can_download=facts.get(item["folder"], (None, None))[1])
+                    add_record(item, item["album"], indent=28, line=None)
 
-    def _create_copies_row(self, key, copies, is_open):
+    def _create_copies_entry(self, key, copies, is_open):
+
+        # The shortest way they wrote it: "Asymmetry (2013)", not "Asymmetry (AU) (CD) (2013)"
+        name = min((self._get_record_name(item) for item in copies), key=len)
+        return WidgetEntry(("copies", key), ("copies", key, name, len(copies), is_open, copies[0].get("is_lossless")),
+                           lambda: self._create_copies_row(key, name, copies, is_open))
+
+    def _create_copies_row(self, key, name, copies, is_open):
 
         content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic" if is_open else "sd-chevron-right-symbolic"))
-        # The shortest way they wrote it: "Asymmetry (2013)", not "Asymmetry (AU) (CD) (2013)"
-        name = min((self._get_record_name(item) for item in copies), key=len)
         label = sdlayout.full_text_when_cut(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(label, "sd-folder-name")
         content.append(label)
         number = Gtk.Label(label=ngettext("%s version", "%s versions", len(copies)) % humanize(len(copies)), xalign=0)
         add_css_class(number, "sd-t2")
         content.append(number)
-        button = Gtk.Button(child=content, hexpand=True)
+        # The best one's, that is the first
+        quality = sdlayout.full_text_when_cut(Gtk.Label(
+            label=self.get_quality_text(copies[0]), xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        self._mark_quality(quality, copies[0].get("is_lossless"))
+        content.append(quality)
+        button = Gtk.Button(child=content, hexpand=True, margin_start=4, margin_end=4)
         add_css_class(button, "flat")
         add_css_class(button, "sd-discover-copies")
         button.update_property([Gtk.AccessibleProperty.LABEL], [f"{name}, {number.get_text()}"])
         button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
         button.connect("clicked", self.on_copies_clicked, key)
-        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False, focusable=False)
-        add_css_class(row, "sd-discover-copies-row")
-        row.sd_copies_key = key
-        return row
+        return button
 
     def on_copies_clicked(self, _button, key):
 
@@ -1083,15 +1033,7 @@ class PeopleRecords(RecordRows):
             self._open_copies.add(key)
 
         self._fill_folders()
-        self._focus_copies(key)
-
-    def _focus_copies(self, key):
-        """The row was built again: the focus stays on it."""
-
-        for row in self._get_rows():
-            if getattr(row, "sd_copies_key", None) == key:
-                row.get_child().grab_focus()
-                return
+        self._focus_row(("copies", key))
 
 
 class DiscoverPage(PeopleRecords):
@@ -1340,7 +1282,7 @@ class DiscoverPage(PeopleRecords):
         # of their profile: here you came to pick music, and the whole card would leave room for 4 albums on a 1366×768
         # screen. After it, the songs of the album you pick
         from pynicotine.gtkgui.sdrecordsongs import RecordSongs  # pylint: disable=import-outside-toplevel
-        self.record_songs = RecordSongs(self.on_download_folder)
+        self.record_songs = RecordSongs(self.on_download_folder, lambda: self.album_columns.open_songs(False))
         right = add_person_card(self, body, beside=self.record_songs.widget)
         self.albums_header, _title = sdpersoncard.music_header(_("Albums"))
         right.append(self.albums_header)
@@ -1366,6 +1308,7 @@ class DiscoverPage(PeopleRecords):
             self.view_buttons[view] = (button, label, count)
             group = group or button
 
+        self._add_lossless_chip(self.albums_header)
         self.albums_header.append(sdlayout.shrinkable(tabs))
 
         self._add_folder_list(right)
@@ -2487,20 +2430,27 @@ class DiscoverPage(PeopleRecords):
         self._filling_folders = True
         self._fill_folder_rows()
         self._filling_folders = False
-        row = self.folder_list.get_selected_row()
+        entry = self.record_list.get_selected()
 
-        if row is None:
+        if entry is None:
             comparison = self.comparisons.get(self.selected_username)
-            self.record_songs.show_record(None, has_records=bool(comparison and comparison[self.view]))
+            self.record_songs.show_record(None, has_records=bool(
+                comparison and self._filter_records(comparison["records"][self.view])))
         else:
-            self.on_record_selected(self.folder_list, row)
+            self.on_record_selected(entry)
 
     def _fill_folder_rows(self):
 
-        while (row := self.folder_list.get_row_at_index(0)) is not None:
-            self.folder_list.remove(row)
+        self.record_list.show(self._get_entries(), self._selected_folder)
+        self.record_list.allow_asking()
 
+    def _get_entries(self):  # pylint: disable=too-many-return-statements
+        """The rows of the list, with none the state that says why."""
+
+        entries = []
         username = self.selected_username
+        self._update_lossless_chip(bool(self.comparisons.get(username) and any(
+            self.comparisons[username]["records"].values())))
 
         # When the list on the left says why it's empty (looking for people, nobody found, not connected), this box says
         # nothing more, as in Rooms
@@ -2510,13 +2460,13 @@ class DiscoverPage(PeopleRecords):
             self.folders_state.show_empty(
                 _("Pick someone on the left"),
                 _("You'll see what they have that you don't, and what you have in common."), "sd-users-symbolic")
-            return
+            return entries
 
         if username not in self.libraries:
             # A list is coming, so the grey rows of Browse and Search, and the title says it once
             self.folders_state.show_waiting(
                 _("Asking for %s's list…") % username, _("A long list can take a minute."), skeleton=True)
-            return
+            return entries
 
         comparison = self.comparisons.get(username)
 
@@ -2526,11 +2476,11 @@ class DiscoverPage(PeopleRecords):
 
             show_unreachable(self.folders_state, username, self._failed_offline.get(username, False),
                              lambda: self._retry_person(username))
-            return
+            return entries
 
         self.view_tabs.set_visible(True)
 
-        records = comparison["records"]
+        records = {view: self._filter_records(copies) for view, copies in comparison["records"].items()}
 
         for view, (_button, label, count) in self.view_buttons.items():
             # "You both have it 29" counts records. "Records you don't have": their name is already on top, and it's
@@ -2539,7 +2489,7 @@ class DiscoverPage(PeopleRecords):
             count.set_text(humanize(len(records[view])))
             count.set_visible(bool(records[view]))
 
-        items = comparison[self.view]
+        items = [item for copies in records[self.view] for item in copies]
         folders = {item["folder"] for item in items}
 
         if records[self.view] and self._selected_folder not in folders:
@@ -2560,19 +2510,19 @@ class DiscoverPage(PeopleRecords):
         self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
 
         if not items:
-            if self.view == "only":
+            if comparison[self.view]:
+                self._show_no_lossless(len(comparison["records"][self.view]))
+            elif self.view == "only":
                 self.folders_state.show_empty(
                     _("Nothing new"), _("You already have all their records."), "sd-sparkle-symbolic")
             else:
                 self.folders_state.show_empty(_("No albums in common"), "", "sd-heart-symbolic")
 
         if self.view == "common":
-            self._append_records(username, records["common"], MAX_FOLDERS)
-            return
+            self._add_records(entries, username, records["common"])
+            return entries
 
         # Grouped by why we show them, with a header you can fold, instead of "Why:" on every row
-        shown = 0
-
         # The groups are records, so they say "by"
         for order, group_title in ((0, _("By artists you like")), (1, _("By artists you also have")),
                                    (2, _("By artists new to you"))):
@@ -2581,13 +2531,12 @@ class DiscoverPage(PeopleRecords):
             if not group:
                 continue
 
-            self.folder_list.append(self._create_group_row(order, group_title, len(group)))
+            self._add_group(entries, order, group_title, len(group))
 
-            if order in self._collapsed_groups:
-                continue
+            if order not in self._collapsed_groups:
+                self._add_records(entries, username, group)
 
-            self._append_records(username, group, MAX_FOLDERS - shown)
-            shown += len(group)
+        return entries
 
     def on_view_toggled(self, button, _pspec, view):
         if button.get_active():

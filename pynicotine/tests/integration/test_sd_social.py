@@ -36,9 +36,9 @@ WIDE = {
     "rooms": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "rooms-search": [["chat"], False, False, ROOMS, ["rooms", "jazz"]],
     "back-to-chat": [["chat"], True, False, CHAT, CHATS_FIELD],
-    # Someone's profile opens in Following, and their folders alone, without any list of people
+    # Someone's profile opens in Following, and their folders in the same place
     "person": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
-    "folders": [["users"], False, False, ["person", "other"], None],
+    "folders": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
     # The conversations with something new
     "message-while-hidden": 1,
     "message-read": 0,
@@ -86,17 +86,24 @@ WIDE = {
     "pick-in-following": ["following", ["friend", "other"], "friend"],
     # A 1366 px window has no room for the column of who they are
     "who-in-the-header": [True, False, "friend", True],
+    "users-like-you": [True, False, True, "discover", "following"],
+    "only-lossless": [["Flac", "Mostly", "Mp3"], "3 albums", ["Flac", "Mostly"], "2 of 3 albums", True, [], True, ["Mp3"]],
     # Coming back leaves the rows of their folders and doesn't look at them yet; a refresh leaves them too, and only
     # turns on the button you had clicked; with a new list, new rows
     "kept-folders": [True, False, True, True, 3, False],
     "someone-new": ["following", ["stranger", "friend", "other"], "stranger"],
     "someone-you-follow": ["following", ["friend", "other"], "friend"],
-    # The record open in Following, whose folders open, and none when it's not among what they share any more
-    "folders-of-a-record": ["Music\\Someone - Record", "friend", None],
+    # Before their list comes: who, their albums, and the folder that Folders will open
+    "from-a-download": ["downloader", "albums", ["Someone - Record"], "Music\\Someone - Record\\"],
+    "back-to-who-you-follow": ["following", ["friend", "other"], "friend"],
+    # The record open in Following, the folder that opens, their list and the half of the selector; and no record when
+    # it's not among what they share any more
+    "folders-of-a-record": ["Music\\Someone - Record", "Music\\Someone - Record",
+                            ["Music\\Other", "Music\\Someone - Record"], "folders", None],
     # The button over the files says what it downloads. At the top of the list there's none
     "download-button": ["Download the folder", "Download the song", "Download the 2 selected",
                         "Download the selection", "Download the folder", "Request access", None],
-    "back-from-folders": True,
+    "back-from-folders": "albums",
     # Only whom you've written with; a search finds whom you follow too, each one once
     "conversations": ["chats", ["someone", "other"], "someone"],
     "search-in-both": ["friend", "other", "someone"],
@@ -113,6 +120,7 @@ NARROW = {
     **WIDE,
     "start": [["chat"], False, True, CHAT, None],
     "person": [["users"], False, True, FOLLOWING, None],
+    "folders": [["users"], False, True, FOLLOWING, None],
     "discover-person": [False, True, True],
     "discover-list": [True, False, False],
     "banned-person": [False, True, True],

@@ -1601,20 +1601,25 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-download { 
 /* The record rows of Discover, the same as the record rows of Search */
 /* Without GTK's 2 px at the sides, the icons of the folders and the ⌄ of their groups go 16 px from the box;
    transparent, or without libadwaita (as in Windows) the list was a lighter box inside the card */
-list.sd-discover-folders { background-color: transparent; }
-list.sd-discover-folders > row { padding-left: 0; padding-right: 0; }
-list.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-download { opacity: 0; }
+.sd-discover-folders { background-color: transparent; }
+.sd-discover-folders > row { padding-left: 0; padding-right: 0; }
+.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-download { opacity: 0; }
 /* Discover: a record you can pick, with the pill of every list, and its songs */
-list.sd-discover-records > row { margin: 0 4px; border-radius: 4px; }
-list.sd-discover-records > row:hover { background-color: var(--sd-hover); }
-list.sd-discover-records > row:selected {
+.sd-discover-records > row { margin: 0 4px; border-radius: 4px; }
+.sd-discover-records > row:hover { background-color: var(--sd-hover); }
+.sd-discover-records > row:selected {
     background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
     color: inherit;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
-list.sd-discover-records > row.sd-discover-group-row { margin: 0; }
-list.sd-discover-records > row.sd-discover-group-row:hover { background-color: transparent; }
-list.sd-discover-records button.sd-discover-copies { min-height: 24px; padding: 4px 12px; border-radius: 4px; }
+listview.sd-discover-records > row:not(.activatable) { margin: 0; }
+listview.sd-discover-records > row:not(.activatable):hover { background-color: transparent; }
+.sd-discover-records button.sd-discover-copies { min-height: 24px; padding: 4px 12px; border-radius: 4px; }
+/* The same line between songs as in the page of a record. Not up to the edges, so it doesn't touch the one beside it */
+.sd-discover-records.sd-record-songs > row + row {
+    background-image: linear-gradient(var(--sd-l1), var(--sd-l1)); background-size: calc(100% - 24px) 1px;
+    background-position: center top; background-repeat: no-repeat;
+}
 button.sd-row-request { background-color: transparent; color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 button.sd-row-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent); }
 /* One Request access per folder; on its locked files, only on hover */
@@ -3437,6 +3442,11 @@ box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
 /* "Archived" at the end of the list of users */
 button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }
 button.sd-social-nav-button image { color: var(--sd-t2); }
+/* The row under a list: the line of the headers, and 4 px around the pill as in the list */
+box.sd-list-footer { padding: 4px 0; box-shadow: inset 0 1px var(--sd-l1); }
+box.sd-list-footer > button.sd-social-nav-button { font-weight: normal; }
+box.sd-list-footer image:first-child { min-width: 32px; }  /* as the pictures over it */
+box.sd-list-footer image:last-child { -gtk-icon-size: 12px; }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
 /* Social's first row (the views · field · New message) is as tall as the selector rows of the other sections, so
@@ -3460,7 +3470,14 @@ button.sd-person-album { padding: 4px 8px; margin: -4px -8px; min-height: 0; fon
 button.sd-icon-button.sd-header-back { margin-left: -8px; }
 /* Their folders go from edge to edge of the card, without boxes of their own */
 .sd-chat-person-folders .sd-card { border: none; border-radius: 0; box-shadow: none; background: none; }
-.sd-chat-person-folders .sd-myshares-paned > separator { min-width: 1px; background: var(--sd-l1); }
+/* Under the 48 px of the header and not down to the edge, as the line of allocate_column_line (sdpersoncard.py) */
+.sd-chat-person-folders .sd-myshares-paned > separator {
+    min-width: 1px;
+    background: linear-gradient(var(--sd-l1), var(--sd-l1)) 0 60px / 1px calc(100% - 72px) no-repeat,
+                linear-gradient(var(--sd-l1), var(--sd-l1)) 0 48px / 1px 1px no-repeat;  /* the one of both headers */
+}
+/* As high as the header beside it, for the line of both to be one, and its button where those of the card end */
+.sd-chat-person-folders .sd-breadcrumb-bar { min-height: 33px; padding-right: 16px; }
 entry.sd-note-entry { font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
@@ -3544,7 +3561,7 @@ listview.sd-rows > row:not(:selected), list.sd-rows > row:not(:selected),
 list.sd-wishes-list > row:not(:selected),
 list.sd-request-list > row:not(:selected),
 list.sd-discover-people > row:not(:selected),
-list.sd-discover-records > row:not(:selected),
+.sd-discover-records > row:not(:selected),
 listview.sd-folder-tree > row:not(:selected),
 columnview.sd-browse-tree > listview > row:not(:selected),
 list.sd-chat-list > row:not(.sd-current),
@@ -3557,7 +3574,7 @@ listview.sd-rows > row:selected, list.sd-rows > row:selected,
 list.sd-wishes-list > row:selected,
 list.sd-request-list > row:selected,
 list.sd-discover-people > row:selected,
-list.sd-discover-records > row:selected,
+.sd-discover-records > row:selected,
 listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-chat-list > row.sd-current,
@@ -3570,7 +3587,7 @@ listview.sd-rows > row:selected:active, list.sd-rows > row:selected:active,
 list.sd-wishes-list > row:selected:active,
 list.sd-request-list > row:selected:active,
 list.sd-discover-people > row:selected:active,
-list.sd-discover-records > row:selected:active,
+.sd-discover-records > row:selected:active,
 listview.sd-folder-tree > row:selected:active,
 columnview.sd-browse-tree > listview > row:selected:active,
 list.sd-chat-list > row.sd-current:active,

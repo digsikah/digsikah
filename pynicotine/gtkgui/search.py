@@ -1875,9 +1875,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.popup_menu.add_items(
                 ("#" + "download_files", self.on_download_files),
                 ("#" + "download_folders", self.on_download_folders),
-                ("#" + "download_files_to", self.on_download_files_to),
-                ("", None),
-                ("#" + _("Show in their folders"), self.on_browse_folder)  # The same words as in Transfers
+                ("#" + "download_files_to", self.on_download_files_to)
             )
             self.popup_menu.add_expand_item(self.tree_view)
             # The same order as in Transfers

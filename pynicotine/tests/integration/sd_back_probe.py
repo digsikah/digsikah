@@ -54,8 +54,8 @@ def main():
             tab = window.tabs.get(page.id)
 
             if page.id == "userbrowse":
-                username = tab.get_sd_current_username()
-                result += ["folders", username] if username is not None else list(tab.sd_get_place_state())
+                view_id, username, music_view = tab.sd_get_place_state()
+                result += ["folders" if music_view == "folders" else view_id, username]
 
             elif page.id == "private" and tab.sd_get_place_state() is not None:
                 result.append(tab.sd_get_place_state())
@@ -236,12 +236,12 @@ def main():
                 (back, None),
                 (lambda: users.show_user("someone"), None),
                 (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
-                (lambda: window.userbrowse.pages["someone"].sd_folder_page.on_profile(), None),
+                (lambda: users.show_user("someone"), None),
                 (lambda: core.privatechat.show_user("someone"), None),
                 (back, None), (back, None), (back, None), (back, None)]),
             ("search-folders-mouse-back", [
                 (lambda: by_tab(window.search_page), None),
-                (lambda: window.userbrowse.show_user("third"), None),
+                (lambda: core.userbrowse.browse_user("third"), None),
                 # No folder to go back to in their Folders: the mouse's back button goes to Search
                 (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
             # What has a ← of its own: Esc, Alt+Left and the mouse's back button do the same as it

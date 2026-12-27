@@ -436,11 +436,6 @@ class Transfers:
                 ("#" + _("Open folder"), self.on_open_file_manager),
             )
 
-        if is_downloads:
-            # As in Search: the album's folder where it comes from, in their Folders, next to "Open folder", which is
-            # yours; "Folders" in the person's menu opens all of theirs from the top
-            self.popup_menu.add_items(("#" + _("Show in their folders"), self.on_browse_folder))
-
         self.popup_menu.add_expand_item(self.tree_view)
         self.popup_menu.add_items(("", None))
 

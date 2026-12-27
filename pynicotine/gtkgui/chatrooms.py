@@ -752,12 +752,6 @@ class ChatRoom:
             callback=self.on_popup_menu_user, tab_name="chatrooms"
         )
 
-        if SOULDIGGER_THEME_ENABLED:
-            # Profile from the right-click menu opens in the room's right column, as a click on a member does; ← goes
-            # back to the room
-            for menu in (self.popup_menu_user_chat, self.popup_menu_user_list):
-                menu.sd_show_in_chat = self.sd_show_member
-
         self.popup_menu_activity_view = PopupMenu(self.window.application, self.activity_view.widget,
                                                   self.on_popup_menu_log)
         self.popup_menu_activity_view.add_items(

@@ -46,8 +46,9 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
     "someones-folders-search": [
-        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "folders", "someone", 1],
-        ["main", "search", "searches", 2], ["main", "userbrowse", "folders", "someone", 1]],
+        # Their folders are in the same place as their profile: nothing to go back to between the two
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "folders", "someone", 0],
+        ["main", "search", "searches", 1], ["main", "userbrowse", "folders", "someone", 0]],
     "shares-access-search": [
         ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
         ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
@@ -84,11 +85,12 @@ EXPECTED = {
         ["main", "userbrowse", "following", "other", 2], ["main", "userbrowse", "following", "other", 2],
         ["main", "search", "searches", 0]],
     "someones-buttons": [
+        # From their folders to who they are and back isn't a jump, and nothing is left to go back to at the end
         ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "folders", "someone", 1],
         ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "following", "someone", 1],
-        ["main", "userbrowse", "folders", "someone", 2], ["main", "userbrowse", "following", "someone", 3],
-        ["main", "private", "someone", 4], ["main", "userbrowse", "following", "someone", 3],
-        ["main", "userbrowse", "folders", "someone", 2], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "userbrowse", "folders", "someone", 1], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "private", "someone", 2], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "discover", None, 0],
         ["main", "userbrowse", "discover", None, 0]],
     "search-folders-mouse-back": [
         ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "third", 1],
@@ -105,10 +107,10 @@ EXPECTED = {
     "subview-shares-from-downloads": [
         ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
     "subview-banned": [
-        # Its ← and Esc go to the list you came from, and nothing is left behind
-        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "banned", None, 1],
-        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "banned", None, 1],
-        ["main", "userbrowse", "following", "someone", 0]],
+        # Its ← and Esc go to the list you came from, with the folders you left open, and nothing is left behind
+        ["main", "userbrowse", "folders", "third", 0], ["main", "userbrowse", "banned", None, 1],
+        ["main", "userbrowse", "folders", "third", 0], ["main", "userbrowse", "banned", None, 1],
+        ["main", "userbrowse", "folders", "third", 0]],
     "subview-banned-from-discover": [
         ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "banned", None, 1], "Users like you",
         ["main", "userbrowse", "banned", None, 1], ["main", "userbrowse", "discover", None, 0]],

@@ -331,20 +331,23 @@ class UsersView:
 
         self.window.userbrowse.sd_open_person(username, "profile", switch_page=switch_page)
 
-    def open_person(self, username):
-        """In Following, also someone you don't follow. Back returns to where you were."""
+    def leave_songs(self):
+        return self.view_id == "following" and self.following_page.leave_songs()
+
+    def open_person(self, username, folder_path=None):
+        """In Following, also someone you don't follow. folder_path: at this album. Back returns to where you were."""
 
         userbrowses = self.window.userbrowse
         chrome = self.window.sd_chrome
 
         if self.window.current_page_id == self.window.userbrowse_page.id and (
-                userbrowses.sd_get_place_state() != ("following", username)
+                userbrowses.sd_get_place_state()[:2] != ("following", username)
                 or userbrowses.get_current_page() is not userbrowses.sd_home_page):
             chrome.remember_current_place()
 
         self.hide_own_profile()
         self.set_view("following")
-        self.following_page.show_person(username)
+        self.following_page.show_person(username, folder_path)
         userbrowses.sd_show_home()
         chrome.chat_sidebar.refresh()
         chrome.chat_sidebar.narrow.show_detail()
