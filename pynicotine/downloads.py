@@ -106,7 +106,7 @@ class Downloads(Transfers):
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
-                 "_unverified_requests", "_folder_errors", "downloads_being_cleared")
+                 "_unverified_requests", "_folder_errors", "_save_soon_id", "downloads_being_cleared")
 
     # Nothing else of the album is on its way: a file your filters skip never arrives
     ALBUM_DONE_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
@@ -114,6 +114,7 @@ class Downloads(Transfers):
     MAX_UNVERIFIED_REQUESTS = 200
 
     QUEUE_FULL_RETRY_DELAY = 15 * 60
+    SAVE_SOON_DELAY = 15
     FOLDER_ERROR_WINDOW = 10 * 60  # The same problem with the disk is told once, however many files it stops
 
     def __init__(self):
@@ -132,6 +133,7 @@ class Downloads(Transfers):
         self._queue_full_retry_times = {}  # username: when we try again
         self._holding_limited_user = None
         self._queue_full_timer_id = None
+        self._save_soon_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
         self._folder_errors = {}  # whether the disk is full: when we told you
         self.downloads_being_cleared = frozenset()  # off the list on the screen, while "Undo" can bring them back
@@ -159,6 +161,25 @@ class Downloads(Transfers):
         super()._start()
         self.update_download_filters()
         self._find_missing_qualities()
+
+    def _append_transfer(self, transfer: Transfer) -> None:
+        super()._append_transfer(transfer)
+        self._save_transfers_soon()
+
+    def _save_transfers_soon(self) -> None:
+        """What you add, what starts and what finishes is written a few seconds later, not at the next regular save, so
+        that a power cut doesn't make you look for the same music again. Many changes in a row are one save."""
+
+        if self._save_soon_id is None and self._allow_saving_transfers:
+            self._save_soon_id = events.schedule(delay=self.SAVE_SOON_DELAY, callback=self._save_transfers)
+
+    def _save_transfers(self) -> None:
+
+        if self._save_soon_id is not None:
+            events.cancel_scheduled(self._save_soon_id)
+            self._save_soon_id = None
+
+        super()._save_transfers()
 
     def _quit(self) -> None:
 
@@ -437,19 +458,43 @@ class Downloads(Transfers):
 
     def _read_album_staging_info(self, staging_folder_path: str) -> dict:
 
-        info_file_path = encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO))
+        info = self._load_album_staging_info(self._get_album_staging_info_path(staging_folder_path))
+
+        if info is not None:
+            return info
+
+        # Earlier versions kept it among the files of the album, which have the names someone else gave them: from
+        # there, only what doesn't say where the files go
+        info = self._load_album_staging_info(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)) or {}
+        destination, files = info.get("destination"), info.get("files")
+
+        if (not isinstance(destination, str) or not isinstance(files, dict)
+                or self._get_album_staging_folder(destination) != staging_folder_path
+                or not all(isinstance(values, list) and len(values) == 3 for values in files.values())):
+            return {}
+
+        return {"destination": destination, "files": files}
+
+    def _get_album_staging_info_path(self, staging_folder_path: str) -> str:
+        """Beside the folder and not in it, where a file of the album could take its place."""
+        return staging_folder_path + ".json"
+
+    @staticmethod
+    def _load_album_staging_info(info_file_path: str) -> dict | None:
 
         try:
-            with open(info_file_path, encoding="utf-8") as file_handle:
-                return json.load(file_handle)
+            with open(encode_path(info_file_path), encoding="utf-8") as file_handle:
+                info = json.load(file_handle)
 
         except (OSError, ValueError):
-            return {}
+            return None
+
+        return info if isinstance(info, dict) else None
 
     def _write_album_staging_info(self, staging_folder_path: str, info: dict) -> None:
 
         # On the side first: with the disk full, the one that was there isn't lost
-        info_file_path = os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)
+        info_file_path = self._get_album_staging_info_path(staging_folder_path)
         new_info_file_path = encode_path(info_file_path + ".new")
 
         with open(new_info_file_path, "w", encoding="utf-8") as file_handle:
@@ -536,7 +581,7 @@ class Downloads(Transfers):
                 for entry in entries:
                     basename = entry.name.decode("utf-8", "replace") if isinstance(entry.name, bytes) else entry.name
 
-                    if basename.startswith(self.ALBUM_STAGING_INFO) or not entry.is_file():
+                    if not entry.is_file() or (basename == self.ALBUM_STAGING_INFO and basename not in files):
                         continue
 
                     final_basename = self.get_download_basename(
@@ -591,7 +636,11 @@ class Downloads(Transfers):
             return True
 
         try:
-            os.remove(encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)))
+            for info_file_path in (self._get_album_staging_info_path(staging_folder_path),
+                                   os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)):
+                if os.path.lexists(encode_path(info_file_path)):
+                    os.remove(encode_path(info_file_path))
+
             os.rmdir(encode_path(staging_folder_path))
 
         except OSError as error:
@@ -777,6 +826,13 @@ class Downloads(Transfers):
     def _update_transfer(self, transfer: Transfer, update_parent: bool = True) -> None:
         events.emit("update-download", transfer, update_parent)
 
+    def _filter_transfer(self, transfer: Transfer) -> None:
+
+        log.add_transfer("Filtering: %s", transfer.virtual_path)
+
+        if not self._auto_clear_transfer(transfer):
+            self._abort_transfer(transfer, status=TransferStatus.FILTERED)
+
     def _enqueue_transfer(self, transfer: Transfer, bypass_filter: bool = False) -> bool:
 
         username = transfer.username
@@ -801,11 +857,7 @@ class Downloads(Transfers):
 
         if (not bypass_filter and self._download_filter_regex is not None
                 and self._download_filter_regex.search(virtual_path) is not None):
-            log.add_transfer("Filtering: %s", virtual_path)
-
-            if not self._auto_clear_transfer(transfer):
-                self._abort_transfer(transfer, status=TransferStatus.FILTERED)
-
+            self._filter_transfer(transfer)
             return False
 
         _file_path, file_exists = self.get_complete_download_file_path(
@@ -1028,6 +1080,7 @@ class Downloads(Transfers):
         incomplete_file_path = transfer.file_handle.name if not already_exists else None
 
         super()._finish_transfer(transfer)
+        self._save_transfers_soon()
 
         if incomplete_file_path is not None and self._lacks_quality(transfer):
             # Before the file moves, so the history and the list get it with the rest. Only its header is read
@@ -1117,6 +1170,7 @@ class Downloads(Transfers):
 
         log.add_transfer("Clearing download %s from user %s", (virtual_path, username))
         super()._clear_transfer(transfer, denied_message=denied_message)
+        self._save_transfers_soon()
 
         events.emit("clear-download", transfer, update_parent)
 
@@ -1241,7 +1295,11 @@ class Downloads(Transfers):
         # Remove parent folders of the requested folder from path
         parent_folder_path = root_folder_path if root_folder_path else folder_path
         removed_parent_folders = parent_folder_path.rpartition("\\")[0]
-        target_folders = folder_path.replace(removed_parent_folders, "", 1).split("\\")
+        target_folders = [part for part in folder_path.replace(removed_parent_folders, "", 1).split("\\") if part]
+
+        if target_folders and clean_file(target_folders[0]).lower() == self.INCOMPLETE_FOLDER_NAME:
+            # The one where we keep what's on its way
+            target_folders[0] = "_" + self.INCOMPLETE_FOLDER_NAME
 
         # Check if a custom download location was specified
         if not download_folder_path:
@@ -1496,10 +1554,11 @@ class Downloads(Transfers):
         ))
 
     def enqueue_download(self, username: str, virtual_path: str, folder_path=None, size: int = 0, file_attributes=None,
-                         bypass_filter=False, paused=False, num_folder_songs=0) -> bool | None:
+                         bypass_filter=False, paused=False, num_folder_songs=0, from_folder=False) -> bool | None:
         """True: added to the list. False: it was already there. None: it didn't stay in the list (left out by the
         filters, or already on this computer, when those are cleared by themselves). num_folder_songs: the songs of its
-        folder, only when all of them are asked for."""
+        folder, only when all of them are asked for. from_folder: it comes along with others, so if it's a program it's
+        skipped, whatever the filters say."""
 
         transfer = self.transfers.get(username + virtual_path)
 
@@ -1533,7 +1592,10 @@ class Downloads(Transfers):
         )
         self._append_transfer(transfer)
 
-        if paused or self._enqueue_transfer(transfer, bypass_filter=bypass_filter):
+        if from_folder and not bypass_filter and sdsafety.is_skipped_in_folders(virtual_path):
+            self._filter_transfer(transfer)
+
+        elif paused or self._enqueue_transfer(transfer, bypass_filter=bypass_filter):
             self._update_transfer(transfer)
 
         return True if username + virtual_path in self.transfers else None
@@ -1545,6 +1607,11 @@ class Downloads(Transfers):
 
         if transfer in active_downloads or transfer.status == TransferStatus.FINISHED:
             # Don't retry active or finished downloads
+            return
+
+        if (not bypass_filter and transfer.status == TransferStatus.FILTERED
+                and sdsafety.is_skipped_in_folders(transfer.virtual_path)):
+            # A program that came with a folder stays out when the rest of the folder is retried
             return
 
         self._dequeue_transfer(transfer)
@@ -1926,6 +1993,7 @@ class Downloads(Transfers):
         if incomplete_file_path:
             download.last_byte_offset = offset
             download.start_time = time.monotonic() - download.time_elapsed
+            self._save_transfers_soon()
 
             core.statistics.append_stat_value(StatType.STARTED_DOWNLOADS, 1)
 

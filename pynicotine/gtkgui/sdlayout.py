@@ -8,6 +8,8 @@ rows, GAP px, and the same between the line under the tab bar and the first row,
 line and the box. The main notebook takes EDGE - PAGE_MARGIN at the sides and at the bottom: the pages keep their own
 12 px there, and the window already leaves GAP px under the tab bar. test_sd_layout measures it in every section."""
 
+import weakref
+
 EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
@@ -457,16 +459,14 @@ def full_text_when_cut(label):
 
 # One header line for blocks side by side #
 
-_HEADER_REFERENCES = []
+_HEADER_REFERENCES = weakref.WeakSet()  # Otherwise each page you close would stay in memory
 
 
 def add_header_reference(widget):
     """The header that sets the line of its screen (the conversation's header in Chat). Only the one that is
     shown counts, so there can be one per page."""
 
-    _HEADER_REFERENCES.append(widget)
-    widget.connect("destroy", lambda *_args: _HEADER_REFERENCES.remove(widget)
-                   if widget in _HEADER_REFERENCES else None)
+    _HEADER_REFERENCES.add(widget)
 
 
 def _ancestors(widget):
@@ -490,7 +490,7 @@ def _shown_reference(line):
     depths = {id(widget): len(line_ancestors) - index for index, widget in enumerate(line_ancestors)}
     best, best_key = None, None
 
-    for widget in _HEADER_REFERENCES:
+    for widget in tuple(_HEADER_REFERENCES):
         if not widget.get_mapped() or widget.get_root() is not root:
             continue
 

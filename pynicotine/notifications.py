@@ -8,7 +8,7 @@ from pynicotine.events import events
 
 
 # Where a click on a notification takes you. A target is "place:argument"
-NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url", "activity")
+NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url", "activity", "shares")
 
 
 def make_target(place: str, argument: str = "") -> str:

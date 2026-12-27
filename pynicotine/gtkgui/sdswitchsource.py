@@ -250,7 +250,7 @@ class SwitchSourceDialog(Dialog):
         for index, (virtual_path, size, attributes) in source["files"].items():
             old_transfer = self.transfers[index]
             core.downloads.enqueue_download(username, virtual_path, folder_path=old_transfer.folder_path,
-                                            size=size, file_attributes=attributes)
+                                            size=size, file_attributes=attributes, from_folder=len(source["files"]) > 1)
 
         core.downloads.clear_downloads(downloads=[self.transfers[index] for index in source["files"]])
         self.close()

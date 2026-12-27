@@ -166,7 +166,7 @@ class NicotineSourceTest(TestCase):
             transfers = {}
 
             @staticmethod
-            def enqueue_download(username, virtual_path, folder_path=None, size=0, paused=False):
+            def enqueue_download(username, virtual_path, folder_path=None, size=0, paused=False, from_folder=False):
                 queued.append((username, virtual_path, folder_path, size, paused))
 
         keys = {"account", "following", "bans", "shares", "wishes", "rooms", "downloads", "options"}

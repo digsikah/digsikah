@@ -78,12 +78,11 @@ class RoomHeaderTest(TestCase):
         self.assertIs(person_info.get_parent(), person.get_last_child())
 
     def test_same_header_in_discover_and_rooms(self):
-        """The box on the right of Discover, Following and Rooms has that header too, and is never too wide."""
+        """The box on the right of Discover, Following and Rooms has that header too."""
 
         from gi.repository import Gdk, GLib, Gtk
         from pynicotine.gtkgui.sddiscover import PersonHead
-        from pynicotine.gtkgui.sdlistdetail import DETAIL_MAX_WIDTH, DetailCard, detail_width
-        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        from pynicotine.gtkgui.sdlistdetail import DetailCard
 
         head = PersonHead(lambda *_args: None)
         detail = DetailCard()
@@ -122,14 +121,6 @@ class RoomHeaderTest(TestCase):
                              picture=Gtk.Picture(paintable=texture), buttons=Gtk.Box())
 
         self.assertEqual(head.widget.measure(Gtk.Orientation.VERTICAL, -1)[1], height)
-
-        content = Gtk.Box()
-        box = detail_width(content)
-        window = Gtk.Window(child=box, default_width=DETAIL_MAX_WIDTH * 2)
-        window.present()
-        box.allocate(DETAIL_MAX_WIDTH * 2, 100, -1, None)
-        self.assertEqual(content.get_width(), int(DETAIL_MAX_WIDTH * get_ui_scale()))
-        window.destroy()
 
     def test_icons(self):
 

@@ -8,6 +8,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import time
 import zlib
 
 from unittest import TestCase
@@ -16,6 +17,14 @@ from unittest.mock import patch
 from pynicotine import sdbrowsecache
 from pynicotine import sdsafety
 from pynicotine.config import config
+from pynicotine.portmapper import UPnP
+from pynicotine.sdcollection import GENERIC_COPY_PATTERN
+from pynicotine.sdprofiletext import split_collection_lines
+from pynicotine.sdtastes import LABEL_PATTERN
+from pynicotine.sdtitles import DISC_FOLDER_PATTERN
+from pynicotine.slskmessages import UploadDenied
+from pynicotine.slskmessages import MessageParser
+from pynicotine.slskmessages import pack_string
 from pynicotine.utils import clean_file
 from pynicotine.utils import open_uri
 from pynicotine.utils import safe_path_join
@@ -82,6 +91,15 @@ class ProgramTest(TestCase):
                      "archive.zip", "booklet.pdf"):
             self.assertFalse(sdsafety.is_program(path), path)
 
+    def test_skipped_in_folders(self):
+
+        for path in ("music\\Album\\setup.EXE", "music\\Album\\Album.lnk", "music\\Album\\more music.url"):
+            self.assertTrue(sdsafety.is_skipped_in_folders(path), path)
+
+        # Whole albums are shared as disk images
+        for path in ("music\\Album\\Album.iso", "music\\Album\\Album.img", "music\\Album\\01.flac"):
+            self.assertFalse(sdsafety.is_skipped_in_folders(path), path)
+
 
 class LinkTest(TestCase):
 
@@ -136,6 +154,55 @@ class PictureTest(TestCase):
         self.assertFalse(sdsafety.is_safe_picture(b"\x89PNG\r\n\x1a\n"))              # broken PNG
         self.assertFalse(sdsafety.is_safe_picture(b""))
         self.assertFalse(sdsafety.is_safe_picture(make_png(10, 10) + b"\x00" * sdsafety.MAX_PICTURE_BYTES))
+
+
+class CoverTest(TestCase):
+
+    def test_covers(self):
+
+        self.assertTrue(sdsafety.is_safe_cover(make_png(3000, 3000)))
+        self.assertTrue(sdsafety.is_safe_cover(make_jpeg(7000, 7000)))    # a scan
+        self.assertFalse(sdsafety.is_safe_cover(make_png(16000, 16000)))
+        self.assertFalse(sdsafety.is_safe_cover(make_jpeg(60000, 60000)))
+        self.assertFalse(sdsafety.is_safe_cover(b"<svg xmlns='http://www.w3.org/2000/svg'/>"))
+        self.assertFalse(sdsafety.is_safe_cover(b""))
+
+
+class LongTextTest(TestCase):
+
+    def test_possible_paths(self):
+
+        self.assertTrue(sdsafety.is_possible_path("music\\" + "\\".join(["x" * 255] * 10) + "\\01.flac"))
+        self.assertFalse(sdsafety.is_possible_path("music\\" + "x" * 1000 + "\\01.flac"))
+        self.assertFalse(sdsafety.is_possible_path("\\".join(["x" * 200] * 100)))
+
+    def test_long_names_are_looked_at_quickly(self):
+
+        start = time.monotonic()
+
+        for text in (" " * 20000 + "!", "-" * 20000 + "!", "cd" + " " * 20000 + "!"):
+            for pattern in (DISC_FOLDER_PATTERN, LABEL_PATTERN, GENERIC_COPY_PATTERN):
+                self.assertIsNone(pattern.match(text))
+
+        self.assertEqual(split_collection_lines(["Genres: " + "(1) " * 5000])[1], [])
+        self.assertLess(time.monotonic() - start, 1)
+
+    def test_reason_of_a_refused_download_is_cut(self):
+
+        message = pack_string("music\\01.flac") + pack_string("No " * 100000)
+        self.assertLessEqual(len(UploadDenied.unpack(MessageParser(memoryview(message))).reason), 301)
+
+    def test_cells_are_never_formulas(self):
+
+        self.assertEqual(sdsafety.get_cell_text('=HYPERLINK("http://x")'), '\'=HYPERLINK("http://x")')
+        self.assertEqual(sdsafety.get_cell_text("laia"), "laia")
+
+    def test_answers_of_a_router(self):
+
+        self.assertEqual(UPnP.get_plain_xml(b"<root/>"), "<root/>")
+
+        with self.assertRaises(ValueError):
+            UPnP.get_plain_xml(b"<!DOCTYPE a [<!ENTITY b 'c'>]><a>&b;</a>")
 
 
 class ProfileTest(TestCase):

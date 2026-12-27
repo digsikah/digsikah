@@ -158,6 +158,7 @@ class AlbumColumns(Gtk.Widget):
         self.albums = albums
         self.songs = songs
         self.shows_songs = False
+        self.has_songs = True
         self.line = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
 
         for child in (albums, self.line, songs):
@@ -165,6 +166,12 @@ class AlbumColumns(Gtk.Widget):
 
         for child in (self.line, songs):
             child.set_child_visible(False)
+
+    def set_has_songs(self, has_songs):
+
+        if has_songs != self.has_songs:
+            self.has_songs = has_songs
+            self.queue_allocate()
 
     def do_get_request_mode(self):
         return Gtk.SizeRequestMode.CONSTANT_SIZE
@@ -185,7 +192,7 @@ class AlbumColumns(Gtk.Widget):
         songs_width = max(min(round(width * self.SONGS_SHARE), round(self.SONGS_MAX_WIDTH * scale)),
                           self.songs.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
         albums_width = width - songs_width - 1
-        self.shows_songs = (width >= round(self.BOTH_WIDTH * scale)
+        self.shows_songs = (self.has_songs and width >= round(self.BOTH_WIDTH * scale)
                             and albums_width >= self.albums.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
 
         for child in (self.line, self.songs):

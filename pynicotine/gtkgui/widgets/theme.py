@@ -967,7 +967,7 @@ USER_STATUS_COLORS = {
 
 
 # Rounded boxes: what's inside must not paint over their corners
-SD_ROUNDED_CLASSES = {"sd-card", "sd-list-card", "sd-chat-card", "sd-empty-card", "sd-wish-card"}
+SD_ROUNDED_CLASSES = {"sd-card", "sd-list-card", "sd-chat-card", "sd-empty-card"}
 
 
 def add_css_class(widget, css_class):
