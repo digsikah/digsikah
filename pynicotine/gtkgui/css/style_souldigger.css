@@ -1936,11 +1936,16 @@ image.sd-cell-start-icon.sd-cell-flag { -gtk-icon-size: 20px; }  /* As the flags
 image.sd-cell-end-icon { color: var(--sd-accent); -gtk-icon-size: 12px; }
 image.sd-cell-end-icon.sd-cell-checked { color: var(--sd-t2); }
 .sd-browse-files columnview, .sd-browse-files columnview > listview { background: transparent; }
-/* The room of the arrow and of each level is the same 16 px, so a folder with nothing inside is in line with the rest */
-columnview.sd-browse-tree treeexpander { border-spacing: 4px; }
-columnview.sd-browse-tree treeexpander > expander { -gtk-icon-size: 12px; color: var(--sd-t2); }
-columnview.sd-browse-tree treeexpander > expander,
-columnview.sd-browse-tree treeexpander > indent { min-width: 16px; min-height: 16px; }
+/* The arrows, the levels (16 px) and the gaps of the tree of your own folders. A folder with nothing inside has one more
+   level in the place of its arrow, so its icon is in line with the rest */
+columnview.sd-browse-tree treeexpander { border-spacing: 6px; }
+columnview.sd-browse-tree treeexpander > expander { -gtk-icon-size: 12px; color: var(--sd-t2); -gtk-icon-source: -gtk-icontheme("sd-chevron-right-symbolic"); }
+columnview.sd-browse-tree treeexpander > expander:checked { -gtk-icon-source: -gtk-icontheme("sd-chevron-down-symbolic"); }
+columnview.sd-browse-tree treeexpander > indent { min-width: 10px; }
+columnview.sd-browse-tree treeexpander image.sd-cell-start-icon { margin-right: -2px; }  /* 6 to the name, not the 8 of the lists */
+/* The arrow is drawn as large as its box: 12, and 2 at each side */
+columnview.sd-browse-tree treeexpander > expander { min-width: 12px; min-height: 12px; margin: 0 2px; }
+columnview.sd-browse-tree treeexpander > indent:nth-last-child(2) { min-width: 16px; }
 
 /* Users */
 .sd-users-tabs button.sd-view-tab { min-height: 32px; padding: 0 6px; }

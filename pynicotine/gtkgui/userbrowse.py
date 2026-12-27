@@ -1130,7 +1130,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if not is_own_list:
             hide_owned_button = Gtk.ToggleButton(label=_("Hide what I have"), valign=Gtk.Align.CENTER)
-            add_css_class(hide_owned_button, "sd-wish-button")
+            add_css_class(hide_owned_button, "sd-chip")
             hide_owned_button.connect("toggled", self._on_sd_hide_owned_toggled)
             path_header.append(hide_owned_button)
             self.sd_hide_owned_button = hide_owned_button
