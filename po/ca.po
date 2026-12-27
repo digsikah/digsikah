@@ -21833,3 +21833,8 @@ msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · obre Carpetes compartides"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "amb %s"

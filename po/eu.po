@@ -20202,3 +20202,8 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "Gonbidatua: %s"

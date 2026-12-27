@@ -22628,3 +22628,8 @@ msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · apri Cartelle condivise"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "con %s"

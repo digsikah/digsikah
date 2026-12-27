@@ -17586,3 +17586,8 @@ msgstr "There was no backup, so your history and wishes start again. Your folder
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · open Shared folders"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "with %s"
