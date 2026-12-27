@@ -120,7 +120,7 @@ class ProfileTest(TestCase):
 
         steps = self.results["collection_page"]
         self.assertEqual(steps["places"], ["2000–2009", "1980–1989"])
-        self.assertEqual(steps["dividers"], ["2000–2009", "1990–1999", "1980–1989", "1970–1979"])
+        self.assertEqual(steps["dividers"], ["1990–1999", "1980–1989", "1970–1979"])
         self.assertFalse(steps["gaps"])
         self.assertEqual(steps["back"], ["album", "Back to My collection", "collection", True, "profile"])
         self.assertEqual(steps["found"], ["0", "1"])

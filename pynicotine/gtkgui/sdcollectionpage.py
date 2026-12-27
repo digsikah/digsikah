@@ -68,6 +68,7 @@ COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 GAP = 16
 MARGIN = 16
 TEXTS_HEIGHT = 6 + 20 + 16
+TITLE_HEIGHT = 48
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
 PLACE_WAIT_MS = 50
@@ -94,12 +95,10 @@ def _count_text(num_items, kind):
 
 
 class Divider(NamedTuple):
-    """Where a section starts, among its covers: as the dividers of a record shop's crates. A title over them left a gap
-    at the end of each section."""
+    """Where a section starts: its title in a line of its own, over its covers."""
 
     title: str
-    num_items: int
-    kind: str
+    count: str
 
 
 class Place(NamedTuple):
@@ -108,6 +107,7 @@ class Place(NamedTuple):
     title: str
     row: int
     column: int
+    count: str = ""
 
 
 class CollectionCell(Gtk.Button):
@@ -134,20 +134,6 @@ class CollectionCell(Gtk.Button):
                                    can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
         add_css_class(self.play_mark, "sd-cover-play")
         overlay.add_overlay(self.play_mark)
-
-        # The divider of a section takes the place of a cover
-        self.divider_title = new_label(css_classes=("sd-subtitle",), wrap=True)
-        self.divider_title.set_ellipsize(Pango.EllipsizeMode.END)
-        self.divider_title.set_lines(2)
-        self.divider_count = new_label(css_classes=("sd-t2", "sd-small"))
-        self.divider_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, can_target=False, visible=False,
-                                   margin_bottom=6)
-        add_css_class(self.divider_box, "sd-collection-divider")
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, vexpand=True, valign=Gtk.Align.END)
-        texts.append(self.divider_title)
-        texts.append(self.divider_count)
-        self.divider_box.append(texts)
-        overlay.add_overlay(self.divider_box)
 
         # The artist and the year in one line: a long name is cut, the year never is
         _title_label, artist_label, year_label = self.cell.labels
@@ -176,25 +162,9 @@ class CollectionCell(Gtk.Button):
         for widget in self.text_widgets:
             self.cell.snapshot_child(widget, snapshot)
 
-    def show_divider(self, divider):
-
-        self.item = None
-        self.cell.cover.clear()
-        self.play_mark.set_visible(False)
-        self.divider_title.set_label(divider.title)
-        self.divider_count.set_label(_count_text(divider.num_items, divider.kind))
-        self.divider_box.set_visible(True)
-        self.cell.cover.set_opacity(0)
-        set_css_class(self, "sd-playing", False)
-
-        for label in self.cell.labels:
-            label.set_label("")
-
     def show_item(self, item, last_line):
 
         self.item = item
-        self.divider_box.set_visible(False)
-        self.cell.cover.set_opacity(1)
         artist = get_artist_text(item)
         self.play_mark.set_visible(item.is_song)
         self.update_playing()
@@ -267,6 +237,7 @@ class CollectionRow(Gtk.Box):
         self.shape = None     # (columns, size of a cover)
         self.cells = []
         self.grid = None
+        self.title_box = self.title_label = self.title_count = None
         self.is_outdated = False
         self.is_queued = False
         self.connect("map", self._on_map)
@@ -277,7 +248,7 @@ class CollectionRow(Gtk.Box):
         self.index = index
         self.is_outdated = True
         margin_top = MARGIN if index == 0 else 0
-        self.set_size_request(-1, self.page.cover_size + TEXTS_HEIGHT + GAP + margin_top)
+        self.set_size_request(-1, self.page.get_row_height(index) + margin_top)
 
         if self.get_mapped():
             self._queue_update()
@@ -348,7 +319,47 @@ class CollectionRow(Gtk.Box):
             self.cells.append(cell)
             self.grid.attach(cell, column, 0, 1, 1)
 
+    def _show_title(self, divider):
+
+        if self.title_box is None:
+            self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, margin_top=8, margin_bottom=8,
+                                     vexpand=True)
+            self.title_label = new_label(css_classes=("sd-subtitle",))
+            self.title_label.set_valign(Gtk.Align.BASELINE)
+            self.title_count = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+            self.title_count.set_valign(Gtk.Align.BASELINE)
+            self.title_box.append(self.title_label)
+            self.title_box.append(self.title_count)
+            self.append(self.title_box)
+
+        self.title_label.set_label(divider.title)
+        self.title_count.set_label(divider.count)
+
+    def paint_title(self, snapshot, view):
+
+        success, point = self.compute_point(view, Graphene.Point())
+
+        if success and self.title_box is not None and self.title_box.get_visible():
+            snapshot.save()
+            snapshot.translate(point)
+            self.snapshot_child(self.title_box, snapshot)
+            snapshot.restore()
+
     def _show_covers(self, items):
+
+        is_title = isinstance(items[0], Divider)
+
+        if is_title:
+            self._show_title(items[0])
+
+        if self.title_box is not None:
+            self.title_box.set_visible(is_title)
+
+        if self.grid is not None:
+            self.grid.set_visible(not is_title)
+
+        if is_title:
+            return
 
         shape = (self.page.num_columns, self.page.cover_size)
 
@@ -359,16 +370,13 @@ class CollectionRow(Gtk.Box):
 
         for column, cell in enumerate(self.cells):
             has_item = column < len(items)
-            is_divider = has_item and isinstance(items[column], Divider)
             # Its place stays, so that the covers of a short row don't get larger
             cell.set_child_visible(has_item)
             cell.set_opacity(1 if has_item else 0)
-            cell.set_can_target(has_item and not is_divider)
-            cell.set_focusable(has_item and not is_divider)
+            cell.set_can_target(has_item)
+            cell.set_focusable(has_item)
 
-            if is_divider:
-                cell.show_divider(items[column])
-            elif has_item:
+            if has_item:
                 cell.show_item(items[column], self.page.get_last_line(items[column]))
             else:
                 cell.cell.cover.clear()
@@ -723,15 +731,20 @@ class CollectionPage:
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
 
             if title:
-                self.places.append(Place(title, *divmod(len(flow), self.num_columns)))
-                flow.append(Divider(title, len(section.items), self.kind))
+                # The header says it too: the first one has no title, and a jump leaves the title just out of sight
+                count = _count_text(len(section.items), self.kind)
+
+                if self.rows:
+                    self.rows.append([Divider(title, count)])
+
+                self.places.append(Place(title, len(self.rows), 0, count))
 
             if self.grouping == GENRES and section.name is None and not self.query:
                 self.small_genres = {item.genre for item in section.items}
 
             flow += section.items
-
-        self.rows = [flow[index:index + self.num_columns] for index in range(0, len(flow), self.num_columns)]
+            self.rows += [section.items[index:index + self.num_columns]
+                          for index in range(0, len(section.items), self.num_columns)]
 
         if self.grouping in {ARTISTS, RECENT} and not self.query:
             first_places = {}
@@ -756,7 +769,13 @@ class CollectionPage:
         took most of the time that the page needed to open."""
 
         height = self.scrolled.get_height() or self.own_profile.users_view.window.widget.get_height()
-        self._num_first_rows = height // (self.cover_size + TEXTS_HEIGHT + GAP) + 2
+        rows_height = num_rows = 0
+
+        while rows_height <= height and num_rows < len(self.rows):
+            rows_height += self.get_row_height(num_rows)
+            num_rows += 1
+
+        self._num_first_rows = num_rows + 1
         self._after_paint(self._fill_other_rows)
 
     def _after_paint(self, callback):
@@ -773,6 +792,10 @@ class CollectionPage:
 
         handler_id = clock.connect("after-paint", on_after_paint)
         self.view.queue_draw()
+
+    def get_row_height(self, index):
+        is_title = index < len(self.rows) and isinstance(self.rows[index][0], Divider)
+        return TITLE_HEIGHT if is_title else self.cover_size + TEXTS_HEIGHT + GAP
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
@@ -943,7 +966,7 @@ class CollectionPage:
         width = 0
 
         for place in self.places:
-            button = Gtk.Button(label=place.title, valign=Gtk.Align.CENTER)
+            button = Gtk.Button(label=place.title, valign=Gtk.Align.CENTER, tooltip_text=place.count or None)
             add_css_class(button, "flat")
             add_css_class(button, "sd-collection-place")
             button.connect("clicked", lambda _button, place=place: self.jump_to(place))
@@ -1150,6 +1173,10 @@ class CollectionPage:
         if row_step:
             index += row_step
 
+            if 0 <= index < len(self.rows) and isinstance(self.rows[index][0], Divider):
+                # Over the title of a section, there are always covers at both sides
+                index += row_step
+
             if not 0 <= index < len(self.rows):
                 return True
 
@@ -1157,17 +1184,6 @@ class CollectionPage:
                 column = 0 if column_step > 0 else len(self.rows[index]) - 1
 
         column = min(column, len(self.rows[index]) - 1)
-
-        if isinstance(self.rows[index][column], Divider):
-            # Over it, to the next cover the same way, which is always there: no section is empty
-            step = column_step or (1 if column + 1 < len(self.rows[index]) else -1)
-            position = index * self.num_columns + column + step
-
-            if position < 0:
-                return True
-
-            index, column = divmod(position, self.num_columns)
-
         self._focus_cell(index, column)
         return True
 
@@ -1295,14 +1311,15 @@ class CollectionPage:
         for row in self._get_rows():
             success, bounds = row.compute_bounds(self.scrolled)
 
-            if success and row.index < len(self.rows) and bounds.get_y() + bounds.get_height() / 2 > 0:
+            if (success and row.index < len(self.rows) and not isinstance(self.rows[row.index][0], Divider)
+                    and bounds.get_y() + bounds.get_height() / 2 > 0):
                 found.append((bounds.get_y(), row.index))
 
         if not found:
             return None, 0
 
         top, index = min(found)
-        return next(item for item in self.rows[index] if not isinstance(item, Divider)), max(0, top)
+        return self.rows[index][0], max(0, top)
 
     def _get_pieces(self):
         """For the motion: ({what it is: Piece}, their texts), of what is in sight."""
@@ -1317,15 +1334,20 @@ class CollectionPage:
             if not success or bounds.get_y() >= height or bounds.get_y() + bounds.get_height() <= 0:
                 continue
 
-            for item, cell in zip(self.rows[row.index] if row.index < len(self.rows) else (), row.cells):
+            items = self.rows[row.index] if row.index < len(self.rows) else ()
+
+            if items and isinstance(items[0], Divider):
+                row.paint_title(texts, self.scrolled)
+                continue
+
+            for item, cell in zip(items, row.cells):
                 success, point = cell.cell.compute_point(self.scrolled, Graphene.Point())
                 width = cell.cover_box.get_width()
 
                 if not success or not width:
                     continue
 
-                key = item.title if isinstance(item, Divider) else item.key
-                pieces[key] = Piece((point.x, point.y, width), width, cell.paint_cover)
+                pieces[item.key] = Piece((point.x, point.y, width), width, cell.paint_cover)
                 texts.save()
                 texts.translate(point)
                 cell.paint_texts(texts)

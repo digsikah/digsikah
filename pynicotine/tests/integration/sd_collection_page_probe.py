@@ -17,6 +17,7 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -95,6 +96,20 @@ def main():
         list(page.size_box)[0].set_active(True)
         results["held_without_animations"] = page.motion.is_held
         yield 300
+
+        # With the arrows, over the title of a section
+        page.fill()
+        yield 500
+        last_row = next(index for index, row in enumerate(page.rows) if not hasattr(row[0], "key")) - 1
+        results["focus"] = []
+        page._focus_cell(last_row, len(page.rows[last_row]) - 1)  # pylint: disable=protected-access
+        yield 300
+
+        for keyval in (Gdk.KEY_Right, Gdk.KEY_Left, Gdk.KEY_Down, Gdk.KEY_Up):
+            page.on_key_pressed(None, keyval, 0, Gdk.ModifierType(0))
+            yield 300
+            cell = window.widget.get_focus()
+            results["focus"].append(cell.get_ancestor(sdcollectionpage.CollectionRow).index - last_row)
 
         # What a cover says first is what they are sorted by
         results["texts"] = {}

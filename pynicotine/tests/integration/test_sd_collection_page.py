@@ -55,6 +55,8 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["opacity_after_leaving"], 1)
         self.assertFalse(results["held_without_animations"])
 
+        self.assertEqual(results["focus"], [2, 0, 2, 0])
+
         self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
         self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
         self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))

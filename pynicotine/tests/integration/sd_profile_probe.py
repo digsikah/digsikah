@@ -234,9 +234,11 @@ def main():
             wait(800)
             steps["places"] += get_place()
 
-            # A divider among the covers, and none of the rows but the last with a gap
+            # Each section after the first has its title in a line, and gaps only at the end of a section
             steps["dividers"] = [item.title for row in page.rows for item in row if not hasattr(item, "key")]
-            steps["gaps"] = any(len(row) < page.num_columns for row in page.rows[:-1])
+            steps["gaps"] = any(
+                len(row) < page.num_columns and hasattr(row[0], "key") and hasattr(next_row[0], "key")
+                for row, next_row in zip(page.rows, page.rows[1:]))
             scrolled = page.scrolled.get_vadjustment().get_value()
 
             page.show_album(page.find_album((False, "/m/7/1.flac")))
