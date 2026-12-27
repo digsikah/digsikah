@@ -3835,7 +3835,10 @@ button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-r
     font-weight: normal; }
 button.sd-album-song:hover { background-color: var(--sd-hover); }
 button.sd-album-song:active { background-color: var(--sd-press); }
+/* The songs, with the same line between rows as the tables */
+box.sd-song-lines > button.sd-album-song + button.sd-album-song { min-height: 31px; border-top: 1px solid var(--sd-l1); }
 button.sd-album-song:focus-visible { outline-offset: -2px; }
+button.sd-album-song image { transform: translateY(1px); }  /* level with the letters of Segoe UI */
 button.sd-album-song.sd-playing label, button.sd-album-song.sd-playing image { color: var(--sd-accent); }
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */

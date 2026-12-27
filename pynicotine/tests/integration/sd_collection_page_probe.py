@@ -175,6 +175,15 @@ def main():
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
 
+        # The song that is playing: the speaker comes after its title, and only while it sounds
+        (song_path, button), = album_page.song_buttons.items()
+        results["speaker"] = []
+
+        for playing in ((None, False), (song_path, True), (song_path, False)):
+            page.get_playing = lambda playing=playing: playing
+            album_page._update_playing()  # pylint: disable=protected-access
+            results["speaker"].append((button.sd_speaker.get_visible(), button.has_css_class("sd-playing")))
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

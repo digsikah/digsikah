@@ -75,3 +75,5 @@ class CollectionPageTest(TestCase):
         for width, height in results["album_covers"]:
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
+
+        self.assertEqual(results["speaker"], [[False, False], [True, True], [False, True]])

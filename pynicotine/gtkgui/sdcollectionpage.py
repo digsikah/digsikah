@@ -1754,10 +1754,14 @@ class AlbumPage:
         content.append(cover)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         content.append(texts)
-        texts.append(new_label(album.title, css_classes=("sd-subtitle",), wrap=True))
-        artist_label = new_label(get_artist_text(album), css_classes=("sd-body",), wrap=True)
-        artist_label.set_margin_top(4)
-        texts.append(artist_label)
+        # The album is already the title of the page: what stands out here is whose it is
+        artist = get_artist_text(album)
+        texts.append(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
+
+        if fold(album.title)[0] != fold(artist)[0]:
+            title_label = new_label(album.title, css_classes=("sd-body",), wrap=True)
+            title_label.set_margin_top(4)
+            texts.append(title_label)
 
         lines = [" · ".join(part for part in (str(album.year or ""), album.genre) if part)]
 
@@ -1786,10 +1790,10 @@ class AlbumPage:
         play_button.connect("clicked", self.on_play_clicked)
         buttons.append(play_button)
 
-        # The icon it has in the menus
-        show_button = Gtk.Button(icon_name="sd-fl-folder-arrow-right-symbolic",
+        # As in the profile of someone else
+        icon_and_label = self.own_profile._icon_and_label  # pylint: disable=protected-access
+        show_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")),
                                  tooltip_text=_("Show in Shared folders"))
-        add_css_class(show_button, "sd-icon-button")
         set_name(show_button, _("Show in Shared folders"))
         show_button.connect("clicked", lambda *_args: self.own_profile.show_shares(album.folder_path))
         buttons.append(show_button)
@@ -1827,6 +1831,7 @@ class AlbumPage:
         box = self.own_profile.create_dash_box(_count_text(num_songs, SONGS), (duration_label,))
         song_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(song_list, "sd-album-songs")
+        add_css_class(song_list, "sd-song-lines")
         box.append(song_list)
         self.song_buttons = {}
         self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # the artists line up before them
@@ -1850,12 +1855,16 @@ class AlbumPage:
     def _build_song(self, song, artist, has_artists):
 
         content = Gtk.Box(spacing=12)
-        number = Gtk.Stack(hhomogeneous=True, width_request=20)
-        number.add_named(new_label(str(song.number or ""), css_classes=("sd-t2", "sd-small"), xalign=1,
-                                   ellipsize=False), "number")
-        number.add_named(Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, halign=Gtk.Align.END), "playing")
+        number = new_label(str(song.number or ""), css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
+        number.set_size_request(20, -1)
         content.append(number)
-        content.append(full_text_when_cut(new_label(song.title, hexpand=True)))
+
+        # After the title, however long it is: a cut one leaves it its place
+        title = Gtk.Box(spacing=8, hexpand=True)
+        title.append(full_text_when_cut(new_label(song.title)))
+        speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)
+        title.append(speaker)
+        content.append(title)
 
         if has_artists and not self.is_stacked:
             # In a column, so that the names line up
@@ -1871,7 +1880,7 @@ class AlbumPage:
 
         button = Gtk.Button(child=content)
         add_css_class(button, "sd-album-song")
-        button.sd_number = number
+        button.sd_speaker = speaker
         set_name(button, _("Play “%s”") % song.title)
         button.connect("clicked", self.on_song_clicked, song.file_path)
         add_context_click(button, lambda pos_x, pos_y: self._popup_song_menu(button, song, pos_x, pos_y))
@@ -1903,7 +1912,7 @@ class AlbumPage:
 
         for file_path, button in self.song_buttons.items():
             is_open = file_path == playing_path
-            button.sd_number.set_visible_child_name("playing" if is_open else "number")
+            button.sd_speaker.set_visible(is_open and is_playing)
             set_css_class(button, "sd-playing", is_open)
 
         if self.play_label is not None:
