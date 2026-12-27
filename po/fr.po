@@ -22685,3 +22685,14 @@ msgstr "Sur Soulseek, qui partage peut télécharger."
 #: pynicotine/gtkgui/sdbrowsehome.py
 msgid "You haven't browsed anyone's folders yet"
 msgstr "Vous n'avez encore parcouru les dossiers de personne"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Download the song"
+msgid_plural "Download the %(num)s selected"
+msgstr[0] "Télécharger le morceau"
+msgstr[1] "Télécharger %(num)s morceaux"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Download the selection"
+msgstr "Télécharger la sélection"

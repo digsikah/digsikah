@@ -20165,3 +20165,14 @@ msgstr "Soulseeken, partekatzen duenak deskarga dezake."
 #: pynicotine/gtkgui/sdbrowsehome.py
 msgid "You haven't browsed anyone's folders yet"
 msgstr "Oraindik ez duzu inoren karpetarik arakatu"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Download the song"
+msgid_plural "Download the %(num)s selected"
+msgstr[0] "Deskargatu abestia"
+msgstr[1] "Deskargatu %(num)s abestiak"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Download the selection"
+msgstr "Deskargatu hautapena"

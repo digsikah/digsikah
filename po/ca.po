@@ -21796,3 +21796,14 @@ msgstr "A Soulseek, qui comparteix pot baixar."
 #: pynicotine/gtkgui/sdbrowsehome.py
 msgid "You haven't browsed anyone's folders yet"
 msgstr "Encara no has mirat les carpetes de ningú"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Download the song"
+msgid_plural "Download the %(num)s selected"
+msgstr[0] "Baixa la cançó"
+msgstr[1] "Baixa les %(num)s triades"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Download the selection"
+msgstr "Baixa la selecció"
