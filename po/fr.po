@@ -22716,7 +22716,7 @@ msgstr "%s · ouvrir Dossiers partagés"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "avec %s"
 
 #: pynicotine/gtkgui/sdmorealbums.py

@@ -22127,7 +22127,7 @@ msgstr "%s · abrir Carpetas compartidas"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "con %s"
 
 #: pynicotine/gtkgui/sdmorealbums.py

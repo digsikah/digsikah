@@ -20196,7 +20196,7 @@ msgstr "%s · ireki Partekatutako karpetak"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "Gonbidatua: %s"
 
 #: pynicotine/gtkgui/sdmorealbums.py

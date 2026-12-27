@@ -22622,7 +22622,7 @@ msgstr "%s · apri Cartelle condivise"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "con %s"
 
 #: pynicotine/gtkgui/sdmorealbums.py

@@ -17580,8 +17580,8 @@ msgstr "%s · open Shared folders"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
-msgstr "with %s"
+msgid "feat. %s"
+msgstr "feat. %s"
 
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
