@@ -305,12 +305,26 @@ class Dialog(Window):
         else:
             header_bar.set_show_close_button(visible)     # pylint: disable=no-member
 
+    def _is_under(self, dialog):
+        """If the other dialog was opened from this one, it can't be its parent too: with two dialogs on top of each
+        other, GTK looks for the one on top for ever and the program hangs."""
+
+        window = dialog.widget
+
+        while window is not None:
+            if window is self.widget:
+                return True
+
+            window = window.get_transient_for()
+
+        return False
+
     def present(self):
 
         self.parent = self.application.window
 
         for active_dialog in reversed(Window.active_dialogs):
-            if isinstance(active_dialog, Dialog) and active_dialog != self:
+            if isinstance(active_dialog, Dialog) and not self._is_under(active_dialog):
                 self.parent = active_dialog
                 break
 

@@ -106,7 +106,7 @@ class Downloads(Transfers):
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
-                 "_unverified_requests", "_folder_errors", "downloads_being_cleared")
+                 "_unverified_requests", "_folder_errors", "_save_soon_id", "downloads_being_cleared")
 
     # Nothing else of the album is on its way: a file your filters skip never arrives
     ALBUM_DONE_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
@@ -114,6 +114,7 @@ class Downloads(Transfers):
     MAX_UNVERIFIED_REQUESTS = 200
 
     QUEUE_FULL_RETRY_DELAY = 15 * 60
+    SAVE_SOON_DELAY = 15
     FOLDER_ERROR_WINDOW = 10 * 60  # The same problem with the disk is told once, however many files it stops
 
     def __init__(self):
@@ -132,6 +133,7 @@ class Downloads(Transfers):
         self._queue_full_retry_times = {}  # username: when we try again
         self._holding_limited_user = None
         self._queue_full_timer_id = None
+        self._save_soon_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
         self._folder_errors = {}  # whether the disk is full: when we told you
         self.downloads_being_cleared = frozenset()  # off the list on the screen, while "Undo" can bring them back
@@ -159,6 +161,25 @@ class Downloads(Transfers):
         super()._start()
         self.update_download_filters()
         self._find_missing_qualities()
+
+    def _append_transfer(self, transfer: Transfer) -> None:
+        super()._append_transfer(transfer)
+        self._save_transfers_soon()
+
+    def _save_transfers_soon(self) -> None:
+        """What you add, what starts and what finishes is written a few seconds later, not at the next regular save, so
+        that a power cut doesn't make you look for the same music again. Many changes in a row are one save."""
+
+        if self._save_soon_id is None and self._allow_saving_transfers:
+            self._save_soon_id = events.schedule(delay=self.SAVE_SOON_DELAY, callback=self._save_transfers)
+
+    def _save_transfers(self) -> None:
+
+        if self._save_soon_id is not None:
+            events.cancel_scheduled(self._save_soon_id)
+            self._save_soon_id = None
+
+        super()._save_transfers()
 
     def _quit(self) -> None:
 
@@ -1059,6 +1080,7 @@ class Downloads(Transfers):
         incomplete_file_path = transfer.file_handle.name if not already_exists else None
 
         super()._finish_transfer(transfer)
+        self._save_transfers_soon()
 
         if incomplete_file_path is not None and self._lacks_quality(transfer):
             # Before the file moves, so the history and the list get it with the rest. Only its header is read
@@ -1148,6 +1170,7 @@ class Downloads(Transfers):
 
         log.add_transfer("Clearing download %s from user %s", (virtual_path, username))
         super()._clear_transfer(transfer, denied_message=denied_message)
+        self._save_transfers_soon()
 
         events.emit("clear-download", transfer, update_parent)
 
@@ -1970,6 +1993,7 @@ class Downloads(Transfers):
         if incomplete_file_path:
             download.last_byte_offset = offset
             download.start_time = time.monotonic() - download.time_elapsed
+            self._save_transfers_soon()
 
             core.statistics.append_stat_value(StatType.STARTED_DOWNLOADS, 1)
 

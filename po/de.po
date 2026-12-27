@@ -23134,3 +23134,21 @@ msgstr "Übersprungen, weil es ein Programm ist"
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr "Programme und Verknüpfungen werden beim Herunterladen eines Ordners immer übersprungen, weil sie schädlich sein können. Wenn du der Datei vertraust, versuch es erneut, um sie trotzdem herunterzuladen."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Ein Teil deiner Daten war beschädigt"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Verlauf, Wünsche und gesperrte Ordner stammen aus der Sicherung vom %s. Prüfe, ob deine Ordner so sind, wie du sie willst."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner sind gesperrt, bis du entscheidest, wer sie herunterladen darf."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · Freigegebene Ordner öffnen"

@@ -56,6 +56,29 @@ class DownloadsTest(TestCase):
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH)
 
+    def test_new_downloads_are_saved_soon(self):
+        """What you add is written a few seconds later, once, so a power cut doesn't lose it."""
+
+        core.downloads._save_transfers()
+
+        with patch("pynicotine.downloads.events") as fake_events:
+            schedule = fake_events.schedule
+            schedule.return_value = 7
+            core.downloads.enqueue_download("newuser", "Hello\\Path\\File1.mp3")
+            core.downloads.enqueue_download("newuser", "Hello\\Path\\File2.mp3")
+
+        saves = [call for call in schedule.call_args_list
+                 if call.kwargs.get("callback") == core.downloads._save_transfers]
+        self.assertEqual(len(saves), 1)
+        saves[0].kwargs["callback"]()
+
+        with open(SAVED_TRANSFERS_FILE_PATH, encoding="utf-8") as handle:
+            saved = handle.read()
+
+        self.assertIn("File1.mp3", saved)
+        self.assertIn("File2.mp3", saved)
+        self.assertIsNone(core.downloads._save_soon_id)
+
     def test_load_downloads(self):
         """Test loading a downloads.json file."""
 

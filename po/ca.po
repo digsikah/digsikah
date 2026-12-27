@@ -21815,3 +21815,21 @@ msgstr "Saltat perquè és un programa"
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr "Els programes i les dreceres se salten sempre quan baixes una carpeta, perquè poden fer mal. Si te'n refies, torna a provar per baixar-lo igualment."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Una part de les teves dades s'ha malmès"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Hem recuperat l'historial, els desitjos i els candaus de la còpia del %s. Comprova que les teves carpetes estiguin com vols."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les teves carpetes tenen candau fins que decideixis qui les pot baixar."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · obre Carpetes compartides"

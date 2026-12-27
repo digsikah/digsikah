@@ -17568,3 +17568,21 @@ msgstr ""
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr ""
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Some of your data was damaged"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · open Shared folders"

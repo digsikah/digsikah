@@ -493,11 +493,11 @@ class ChatView(TextView):
         self.sd_quote_tag = self.textbuffer.create_tag(style=Pango.Style.ITALIC)
         self.sd_auto_tag = self.textbuffer.create_tag(style=Pango.Style.ITALIC, scale=0.86)
 
-        # Hovering or clicking text checks these on every tag (PC crash, AttributeError)
+        # Hovering or clicking text, and a new accent colour, check these on every tag (PC crash, AttributeError)
         for sd_tag in (self.sd_header_tag, self.sd_time_tag, self.sd_own_tag, self.sd_day_tag, self.sd_away_tag,
                        self.sd_mention_tag, self.sd_keyword_tag, self.sd_quote_tag, self.sd_auto_tag):
             sd_tag.primary_callback = sd_tag.secondary_callback = None
-            sd_tag.callback_arg = sd_tag.url = None
+            sd_tag.callback_arg = sd_tag.url = sd_tag.color_id = None
 
         # Who wrote last, when, and the last message (for the list of conversations)
         self.sd_group = None

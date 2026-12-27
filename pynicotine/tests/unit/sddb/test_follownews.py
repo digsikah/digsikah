@@ -49,6 +49,17 @@ class FollowNewsTest(TestCase):
             "vinil_bcn", {"A\\Album 1": 10, "A\\Album 2": 9}, now=3000), [])
         self.assertEqual(len(self.db.get_followed_news(since=0)), 1)
 
+    def test_thousands_of_new_folders(self):
+        """20000 new ones out of 150000 stopped the program for almost two minutes."""
+
+        folders = {f"A\\Album {number}": 10 for number in range(5000)}
+        self.db.record_followed_folders("vinil_bcn", folders, now=1000)
+        moved = {f"B\\Album {number}": 10 for number in range(5000)}
+
+        self.assertEqual(self.db.record_followed_folders("vinil_bcn", moved, now=2000), list(moved))
+        self.assertEqual(self.db.count_followed_news(since=0), {"vinil_bcn": 5000})
+        self.assertEqual(self.db.record_followed_folders("vinil_bcn", moved, now=3000), [])
+
     def test_gone_folders_and_unfollow_are_forgotten(self):
 
         self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)

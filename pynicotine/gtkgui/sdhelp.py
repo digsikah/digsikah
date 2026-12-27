@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_percent
 from pynicotine.utils import humanize
@@ -642,6 +643,7 @@ class HelpDialog:
 
         for page in list(self.pages.values()):
             self.stack.remove(page)
+            release_page(page)
 
         self.pages.clear()
         entries = []

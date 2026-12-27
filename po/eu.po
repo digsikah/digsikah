@@ -20184,3 +20184,21 @@ msgstr "Programa bat delako saltatua"
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr "Programak eta lasterbideak beti saltatzen dira karpeta bat deskargatzean, kaltegarriak izan daitezkeelako. Fidatzen bazara, saiatu berriro hala ere deskargatzeko."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Zure datuen zati bat hondatu da"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Historia, nahiak eta giltzarrapoak %s eguneko babeskopiatik berreskuratu ditugu. Egiaztatu zure karpetak nahi duzun bezala daudela."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure karpetak giltzarrapoarekin daude nork deskarga ditzakeen erabaki arte."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · ireki Partekatutako karpetak"

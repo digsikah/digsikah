@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdnote import show_partial_folder_note
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
@@ -3064,6 +3065,9 @@ class Search:  # pylint: disable=too-many-public-methods
             # The flyout is shared by the searches; it mustn't keep a closed search's filters
             popover.popdown()
             popover.set_child(None)
+
+        if getattr(self, "sd_filters_panel", None) is not None:
+            release_page(self.sd_filters_panel)
 
         if self.sd_hold_timer_id is not None:
             GLib.source_remove(self.sd_hold_timer_id)

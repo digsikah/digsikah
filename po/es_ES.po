@@ -22115,3 +22115,21 @@ msgstr "Omitido porque es un programa"
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr "Los programas y los accesos directos se omiten siempre al descargar una carpeta, porque pueden ser dañinos. Si te fías, reintenta para descargarlo igualmente."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Una parte de tus datos se ha dañado"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Hemos recuperado el historial, los deseos y los candados de la copia del %s. Comprueba que tus carpetas estén como quieres."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "No había ninguna copia: el historial y los deseos empiezan de nuevo. Tus carpetas tienen candado hasta que decidas quién puede descargarlas."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · abrir Carpetas compartidas"

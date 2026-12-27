@@ -8,11 +8,13 @@ person you follow, one at a time and spaced out, and compare it with the last on
 weren't there are their news, shown at the top of Users. A list you open yourself in Browse counts too. The first
 list of a person is only the starting point."""
 
+import threading
 import time
 
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.sddb import DatabaseError
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import UserStatus
 
@@ -24,6 +26,7 @@ class FollowNews:
     SCAN_EVERY = 24 * 60 * 60       # each person once a day
     ANSWER_TIMEOUT = 3 * 60         # a list that doesn't come is given up
     NEWS_DAYS = 30                  # the news shown are from the last 30 days
+    MANY_FOLDERS = 5000             # a longer list is compared in a thread
 
     def __init__(self):
 
@@ -148,6 +151,17 @@ class FollowNews:
         if (person is None or not person["following"]) and username not in (core.buddies.users if core.buddies else ()):
             return
 
+        if len(msg.public_folders) + len(msg.private_folders) < self.MANY_FOLDERS:
+            self._record_folders(db, username, msg, events.emit)
+            return
+
+        threading.Thread(
+            target=self._record_folders, args=(db, username, msg, events.emit_main_thread),
+            name="DigsikahFollowNews", daemon=True).start()
+
+    @staticmethod
+    def _record_folders(db, username, msg, emit):
+
         folders = {}
 
         for folder_list in (msg.public_folders, msg.private_folders):
@@ -158,7 +172,15 @@ class FollowNews:
                 if files:
                     folders[folder_path] = folders.get(folder_path, 0) + len(files)
 
-        new_paths = db.record_followed_folders(username, folders)
+        try:
+            new_paths = db.record_followed_folders(username, folders)
+
+        except DatabaseError:
+            if db.is_open:
+                raise
+
+            # The program was closed meanwhile
+            return
 
         if new_paths:
-            events.emit("souldigger-follow-news", username, new_paths)
+            emit("souldigger-follow-news", username, new_paths)

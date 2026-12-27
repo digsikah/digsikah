@@ -22610,3 +22610,21 @@ msgstr "Saltato perché è un programma"
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
 msgstr "I programmi e i collegamenti si saltano sempre quando scarichi una cartella, perché possono essere dannosi. Se ti fidi, riprova per scaricarlo comunque."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Una parte dei tuoi dati si è danneggiata"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Cronologia, desideri e lucchetti vengono dal backup del %s. Controlla che le tue cartelle siano come vuoi."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue cartelle hanno il lucchetto finché non decidi chi può scaricarle."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · apri Cartelle condivise"
