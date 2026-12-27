@@ -62,6 +62,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_css_class
 from pynicotine.sddates import format_days_ago
 from pynicotine.sddates import get_weekday_name
 from pynicotine.sdstats import count_by
@@ -71,14 +72,6 @@ from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_total
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
-
-
-def set_css_class(widget, css_class, is_set):
-
-    if is_set:
-        add_css_class(widget, css_class)
-    else:
-        remove_css_class(widget, css_class)
 
 
 def show_from_start(view, model, adjustment, num_items):
@@ -1805,14 +1798,14 @@ class StatisticsPage:
         reasons = count_refused(self.source.get_rows("up", self.period), self.filters, get_user_country)
 
         if reasons is None:
-            return Fact("sd-prohibited-symbolic", _("Denied requests"), "\u2013", _("It can't be filtered by this"))
+            return Fact("sd-prohibited-symbolic", _("Denied files"), "\u2013", _("It can't be filtered by this"))
 
         lines = get_refused_lines(reasons)
         num_refused = sum(reasons.values())
         # History knows who asked, but not from where
         can_open = bool(num_refused) and ("username" in self.filters or "country" not in self.filters)
         return Fact(
-            "sd-prohibited-symbolic", _("Denied requests"), humanize(num_refused), lines[0] if lines else "",
+            "sd-prohibited-symbolic", _("Denied files"), humanize(num_refused), lines[0] if lines else "",
             self.own_profile.show_denied if can_open else None, "\n".join(lines) if len(lines) > 1 else None)
 
     def _fill_facts(self):

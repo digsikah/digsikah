@@ -7412,19 +7412,9 @@ msgstr ""
 msgid "Your activity"
 msgstr "La tua attività"
 
-#: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files uploaded"
-msgstr "File caricati"
-
-#: pynicotine/gtkgui/sdprofile.py:956 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files downloaded"
-msgstr "File scaricati"
-
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
-msgid "Denied requests"
-msgstr "Richieste negate"
+msgid "Denied files"
+msgstr "File negati"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "In total"
@@ -7638,18 +7628,6 @@ msgstr ""
 msgid "Albums"
 msgstr "Album"
 
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data sent"
-msgstr "Dati inviati"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data received"
-msgstr "Dati ricevuti"
-
-#: pynicotine/gtkgui/sdprofile.py:1395
-msgid "Different people"
-msgstr "Utenti diversi"
-
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
 msgstr "Da chi scarichi di più"
@@ -7658,8 +7636,8 @@ msgstr "Da chi scarichi di più"
 #, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
-msgstr[0] "%(num)s negata"
-msgstr[1] "%(num)s negate"
+msgstr[0] "%(num)s negato"
+msgstr[1] "%(num)s negati"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
 msgid "In red, people who were denied a file because they don't share."
@@ -15445,6 +15423,20 @@ msgstr "Questa ricerca va solo agli utenti che segui."
 
 msgid "Search everyone"
 msgstr "Cerca tra tutti"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] "%(num)s di %(total)s file"
+msgstr[1] "%(num)s di %(total)s file"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
+msgstr[0] "%(num)s di %(total)s completato"
+msgstr[1] "%(num)s di %(total)s completati"
 
 #~ msgid "Chat History"
 #~ msgstr "Cronologia Chat"

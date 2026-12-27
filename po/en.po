@@ -7112,7 +7112,7 @@ msgid "Others see this text in your profile, in any Soulseek program."
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1021
-msgid "Denied requests"
+msgid "Denied files"
 msgstr ""
 
 #: pynicotine/gtkgui/sdstatspage.py
@@ -7131,30 +7131,6 @@ msgstr ""
 msgid "Albums"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1025 pynicotine/gtkgui/sdprofile.py:1324
-#, fuzzy
-#| msgid "File Downloaded"
-msgid "Files uploaded"
-msgstr "File downloaded"
-
-#: pynicotine/gtkgui/sdprofile.py:1025 pynicotine/gtkgui/sdprofile.py:1324
-#, fuzzy
-#| msgid "File Downloaded"
-msgid "Files downloaded"
-msgstr "File downloaded"
-
-#: pynicotine/gtkgui/sdprofile.py:1026 pynicotine/gtkgui/sdprofile.py:1325
-msgid "Data sent"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1026 pynicotine/gtkgui/sdprofile.py:1325
-msgid "Data received"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1027
-msgid "Different people"
-msgstr "Different users"
-
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid "Who downloads most from you"
 msgstr ""
@@ -7164,13 +7140,11 @@ msgid "Who you download most from"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1081
-#, fuzzy, python-format
-#| msgid "%(num)s Filter Enabled"
-#| msgid_plural "%(num)s Filters Enabled"
+#, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
-msgstr[0] "%(num)s filter enabled"
-msgstr[1] "%(num)s filters enabled"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/sdprofile.py:1090
 msgid "In red, people who were denied a file because they don't share."
@@ -14821,6 +14795,20 @@ msgstr ""
 #, python-format
 msgid "Add Music (%s file)"
 msgid_plural "Add Music (%s files)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
 msgstr[0] ""
 msgstr[1] ""
 

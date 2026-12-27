@@ -51,7 +51,7 @@ from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.sdtitles import DISC_FOLDER_PATTERN
 from pynicotine.sdtitles import join_album_title
-from pynicotine.sdtitles import split_disc_folder
+from pynicotine.sdtitles import split_album_folder
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
@@ -1984,18 +1984,7 @@ class Transfers:
 
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
-        parts, disc = split_disc_folder(folder_path)
-        album = parts[-1] if parts else folder_path
-        artist = None
-
-        if " - " in album and is_artist_name(album.partition(" - ")[0]):
-            # "Artist - Album" in the folder's own name
-            artist, _separator, album = album.partition(" - ")
-
-        elif len(parts) >= 2 and not parts[-2].startswith("@@") and is_artist_name(parts[-2]):
-            # The folder above, if it can be an artist: never "1. EURODANCE" or "V.A"
-            artist = parts[-2]
-
+        artist, album, disc = split_album_folder(folder_path)
         title = join_album_title(artist, album, disc)
 
         if single_file_path and not artist and not disc and is_artist_name(album):

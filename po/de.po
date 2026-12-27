@@ -7481,19 +7481,9 @@ msgstr ""
 msgid "Your activity"
 msgstr "Deine Aktivität"
 
-#: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files uploaded"
-msgstr "Hochgeladene Dateien"
-
-#: pynicotine/gtkgui/sdprofile.py:956 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files downloaded"
-msgstr "Heruntergeladene Dateien"
-
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
-msgid "Denied requests"
-msgstr "Abgelehnte Anfragen"
+msgid "Denied files"
+msgstr "Abgelehnte Dateien"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "In total"
@@ -7705,18 +7695,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofile.py:1389
 msgid "Albums"
 msgstr "Alben"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data sent"
-msgstr "Gesendete Daten"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data received"
-msgstr "Empfangene Daten"
-
-#: pynicotine/gtkgui/sdprofile.py:1395
-msgid "Different people"
-msgstr "Verschiedene Benutzer"
 
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
@@ -15581,6 +15559,20 @@ msgstr "Diese Suche geht nur an die Benutzer, denen du folgst."
 msgid "Search everyone"
 msgstr "Bei allen suchen"
 
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] "%(num)s von %(total)s Datei"
+msgstr[1] "%(num)s von %(total)s Dateien"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
+msgstr[0] "%(num)s von %(total)s fertig"
+msgstr[1] "%(num)s von %(total)s fertig"
+
 #~ msgid "Chat History"
 #~ msgstr "Chat-Verlauf"
 
@@ -20613,7 +20605,7 @@ msgstr "Nach Künstler, Album oder Song suchen"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
-msgstr "Nach Benutzer oder Datei suchen"
+msgstr "Benutzer oder Datei suchen"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"

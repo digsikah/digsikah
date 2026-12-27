@@ -2187,8 +2187,6 @@ list.sd-settings-sidebar > row image { -gtk-icon-size: 18px; }
 .sd-profile-card { padding: 16px; }
 label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
-.sd-profile-tile { padding: 16px; }  /* The 16 px of every card, also on top */
-label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 /* "Following · 2 people" lined up with the other values (the link's 2 px) and as bold */
 button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
@@ -2200,9 +2198,15 @@ levelbar.sd-profile-bar > trough > block { min-height: 4px; border: none; border
 levelbar.sd-profile-bar > trough > block.filled { background-color: var(--sd-accent); }
 levelbar.sd-profile-bar > trough > block.empty { background-color: transparent; }
 .sd-profile-history { padding: 0; }
-.sd-profile-history > scrolledwindow { border-radius: 0 0 4px 4px; }
+.sd-profile-history scrolledwindow { border-radius: 0 0 4px 4px; }
 columnview.sd-profile-history-view { background: transparent; }
 columnview.sd-profile-history-view > listview > row { min-height: 32px; }
+/* A file without an album starts where the names of the albums do, after the room of their arrow */
+columnview.sd-profile-history-view treeexpander { border-spacing: 4px; }
+columnview.sd-profile-history-view treeexpander > expander,
+columnview.sd-profile-history-view treeexpander > indent { min-width: 16px; min-height: 16px; }
+columnview.sd-profile-history-view label.sd-history-album { font-weight: 600; }
+columnview.sd-profile-history-view > listview > row > cell.sd-group-row label.sd-history-when { font-weight: normal; }
 button.sd-profile-name-button { padding: 0 4px; min-height: 24px; font-weight: normal; }
 button.sd-profile-name-button label { color: var(--sd-t00); }
 button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }

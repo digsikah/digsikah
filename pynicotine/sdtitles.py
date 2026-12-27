@@ -37,6 +37,24 @@ def join_album_title(artist, album, disc=None):
     return f"{title} · {disc}" if disc else title
 
 
+def split_album_folder(folder_path):
+    """(artist or None, album, disc or None), from the names of the folders."""
+
+    parts, disc = split_disc_folder(folder_path)
+    album = parts[-1] if parts else folder_path
+
+    if " - " in album and is_artist_name(album.partition(" - ")[0]):
+        # "Artist - Album" in the folder's own name
+        artist, _separator, album = album.partition(" - ")
+        return artist, album, disc
+
+    if len(parts) >= 2 and not parts[-2].startswith("@@") and is_artist_name(parts[-2]):
+        # The folder above, if it can be an artist: never "1. EURODANCE" or "V.A"
+        return parts[-2], album, disc
+
+    return None, album, disc
+
+
 def _is_same_artist(name, artist):
     """"Beatles" and "The Beatles", "AC_DC" and "AC/DC"."""
 
