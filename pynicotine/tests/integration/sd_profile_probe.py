@@ -256,6 +256,16 @@ def main():
             page.search_entry.set_text("")
             wait(700)
 
+            # From your profile, an album opens here too, and Back goes to your profile
+            own.show("profile")
+            own._open_album("/m/7")  # pylint: disable=protected-access
+            steps["from_profile"] = [own.page_id, own.get_back_text(), own.crumb_box.get_last_child().get_label(),
+                                     own.get_place_label(own.get_place_state())]
+            own.go_back()
+            steps["from_profile"].append(own.page_id)
+            steps["not_an_album"] = page.show_folder("/m")
+            own.show("collection")
+
             # What isn't shared any more goes
             own.get_collection = lambda *_args: None
             own.refresh()

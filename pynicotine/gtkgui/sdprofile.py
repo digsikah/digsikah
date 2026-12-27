@@ -31,6 +31,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdhistorylist import HistoryList
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
@@ -457,6 +458,13 @@ def get_collection_summary(on_read=None):
         albums, loose = group_albums(titles)
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
         summary["items"] = create_items(albums, loose, tags, dates)
+        album_items = sorted(summary["items"][0], key=lambda item: -item.added_at)
+
+        if album_items:
+            # Now that the tags are known, only albums: a folder with a few loose songs looked like one
+            summary["latest"] = [(item, item.title, "" if item.is_compilation else item.artist or None)
+                                 for item in album_items[:MAX_LATEST_ALBUMS]]
+
         call_from_thread(_collection_read, key, summary, True, titles)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
@@ -1251,7 +1259,7 @@ class OwnProfileView:
         if self.opened_from_person or self.page_id == "profile":
             return None
 
-        if self.page_id == "album":
+        if self.page_id == "album" and not self.collection_page.is_album_from_profile:
             return _("Back to %s") % _("My collection")
 
         return _("Back to %s") % _("Statistics") if self.stats_return_filters is not None else _("Back to your profile")
@@ -1259,7 +1267,12 @@ class OwnProfileView:
     @staticmethod
     def get_place_label(state):
         """The name of the page to come back to, for the back button of somewhere else."""
-        return PAGE_TITLES[state[0]]() if state is not None else _("Your profile")
+
+        if state is None:
+            return _("Your profile")
+
+        page_id, album = state[0], state[-2]
+        return album.title if page_id == "album" and album is not None else PAGE_TITLES[page_id]()
 
     def _leave_page(self):
         """To the dashboard, or to Statistics as you left it if "Edit profile" or History was opened from there."""
@@ -1270,7 +1283,8 @@ class OwnProfileView:
             self.show("stats", filters=self.stats_return_filters)
             return
 
-        self.show("collection" if self.page_id == "album" else "profile")
+        self.show("collection" if self.page_id == "album" and not self.collection_page.is_album_from_profile
+                  else "profile")
 
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
@@ -1291,12 +1305,13 @@ class OwnProfileView:
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
-                self.stats_return_filters, self.collection_page.album)
+                self.stats_return_filters, self.collection_page.album, self.collection_page.is_album_from_profile)
 
     def show_place_state(self, state):
 
         (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.album) = state
+         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.album,
+         self.collection_page.is_album_from_profile) = state
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
 
@@ -1337,7 +1352,9 @@ class OwnProfileView:
         if self.page_id == "album":
             add_crumb(_("My collection"), _("Back to %s") % _("My collection"), lambda *_args: self.show("collection"))
 
-        self.crumb_box.append(new_label(PAGE_TITLES[self.page_id](), css_classes=("sd-person-title",)))
+        is_album = self.page_id == "album" and self.collection_page.album is not None
+        title = self.collection_page.album.title if is_album else PAGE_TITLES[self.page_id]()
+        self.crumb_box.append(full_text_when_cut(new_label(title, css_classes=("sd-person-title",))))
 
     def refresh(self):
 
@@ -1525,6 +1542,11 @@ class OwnProfileView:
             box.append(self._build_recommend_card())
 
         box.append(self._build_glimpse())
+        after_first_frame(self.widget, self._prepare_collection, self._prepare_collection)
+
+    def _prepare_collection(self):
+        if self.page_id == "profile" and self.stack.get_mapped():
+            self.collection_page.prepare()
 
     # The card on the left #
 
@@ -2151,7 +2173,7 @@ class OwnProfileView:
         header.insert_child_after(mark, numbers_label)
 
     def _build_covers(self, albums, num_rows):
-        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in your shares."""
+        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "My collection"."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12, valign=Gtk.Align.START)
         albums = albums[:num_rows * LATEST_COLUMNS]
@@ -2181,10 +2203,16 @@ class OwnProfileView:
                                 tooltip_text="\n".join(part for part in (title, artist, added) if part))
             add_css_class(button, "flat")
             add_css_class(button, "sd-dash-album")
-            button.connect("clicked", lambda _button, path=folder_path: self.show_shares(path))
+            button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
             grid.attach(button, column, row, 1, 1)
 
         return grid
+
+    def _open_album(self, folder_path):
+        """A folder that isn't one album, such as some loose songs, only has a place in Shared folders."""
+
+        if not self.collection_page.show_folder(folder_path):
+            self.show_shares(folder_path)
 
     def _get_cover_size(self):
         """As wide as its column."""

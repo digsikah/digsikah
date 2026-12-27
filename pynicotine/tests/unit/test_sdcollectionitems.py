@@ -3,6 +3,7 @@
 
 """The albums and loose songs of "My collection", and how they are put together."""
 
+from types import SimpleNamespace
 from unittest import TestCase
 
 from pynicotine.sdcollectionitems import ARTISTS
@@ -13,6 +14,7 @@ from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import get_other_artist
 from pynicotine.sdstats import FileTags
 
 
@@ -37,6 +39,20 @@ def get_titles(sections):
 
 
 class CollectionItemsTest(TestCase):
+
+    def test_artist_of_a_song_only_when_it_says_something_new(self):
+
+        def get(artist, title, album_artist="Mak & Sak", is_compilation=False):
+            return get_other_artist(SimpleNamespace(artist=artist, title=title),
+                                    SimpleNamespace(artist=album_artist, is_compilation=is_compilation))
+
+        self.assertEqual(get("Mak & Sak", "Indecent (feat. Xana)"), "")
+        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré (feat. Xana)"), "")
+        self.assertEqual(get("mak & sak feat. XANA", "Lluitaré (feat. Xana)"), "")
+        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré"), "Mak & Sak, Xana")
+        self.assertEqual(get("Ana", "Lluitaré (feat. Xana)"), "Ana")
+        self.assertEqual(get(None, "Lluitaré"), "")
+        self.assertEqual(get("Moby", "Moby - Porcelain", "", is_compilation=True), "Moby")
 
     def test_album(self):
 
