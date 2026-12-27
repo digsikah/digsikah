@@ -13,6 +13,7 @@ import threading
 from collections import deque
 
 from pynicotine.logfacility import log
+from pynicotine.sdcom import ComCaller
 
 # Where each band is, in Hz: bass, mids, vocals, treble
 BANDS = (90, 500, 2500, 9000)
@@ -51,27 +52,19 @@ def get_headroom(gains):
     return get_level(-max(0, *gains))
 
 
-class _Windows:
+class _Windows(ComCaller):
     """What there is in the DLLs, and how it's called. It raises OSError where it's missing."""
 
     # pylint: disable=invalid-name
 
     def __init__(self):
 
-        import ctypes  # pylint: disable=import-outside-toplevel
-        from uuid import UUID  # pylint: disable=import-outside-toplevel
-
-        self.ctypes = ctypes
+        super().__init__()
+        ctypes, guid, Guid = self.ctypes, self.guid, self.Guid
         self.mfplat = ctypes.WinDLL("mfplat.dll")
         self.mfreadwrite = ctypes.WinDLL("mfreadwrite.dll")
         self.ole32 = ctypes.WinDLL("ole32.dll")
         self.xaudio2 = ctypes.WinDLL("xaudio2_9.dll")
-
-        class Guid(ctypes.Structure):
-            _fields_ = [("data", ctypes.c_ubyte * 16)]
-
-        def guid(text):
-            return Guid.from_buffer_copy(UUID(text).bytes_le)
 
         self.MAJOR_TYPE = guid("48eba18e-f8c9-4687-bf11-0a74c9f96a8f")
         self.SUBTYPE = guid("f7e34c9a-42e8-4714-b74b-cb29d72c35e5")
@@ -132,30 +125,6 @@ class _Windows:
         self.PropVariant, self.WaveFormat, self.Buffer, self.VoiceState = PropVariant, WaveFormat, Buffer, VoiceState
         self.Effect, self.Effects, self.Send, self.Sends = Effect, Effects, Send, Sends
         self.Gains = ctypes.c_float * (3 * len(BANDS))
-
-    def call(self, pointer, index, *args, result=None):
-        """The method of this index of a COM object or a voice. args: ctypes values, or references to them.
-        result: ctypes type of what it returns, an HRESULT otherwise (which raises OSError if it's an error)."""
-
-        ctypes = self.ctypes
-        types = [ctypes.c_void_p if type(arg).__name__ == "CArgObject" or arg is None else type(arg) for arg in args]
-        table = ctypes.cast(pointer, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
-        function = ctypes.WINFUNCTYPE(result or ctypes.c_long, ctypes.c_void_p, *types)(table[index])
-        value = function(pointer, *args)
-
-        if result is None:
-            self.check(value)
-
-        return value
-
-    @staticmethod
-    def check(value):
-        if value < 0:
-            raise OSError(f"error 0x{value & 0xFFFFFFFF:08X}")
-
-    def release(self, pointer):
-        if pointer:
-            self.call(pointer, 2, result=self.ctypes.c_ulong)
 
 
 class _Song(threading.Thread):

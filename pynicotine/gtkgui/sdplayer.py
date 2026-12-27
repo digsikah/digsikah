@@ -24,6 +24,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdaudio
 from pynicotine import sdequalizer
+from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
@@ -251,6 +252,7 @@ class CoverButton(Gtk.Button):
 class MiniPlayer:
 
     order = ()  # the songs as they are shuffled
+    media_keys = None
 
     def __init__(self, window, status_bar):
 
@@ -262,6 +264,8 @@ class MiniPlayer:
         self.info = None          # SongInfo of the one in the player
         self.is_failed = False
         self.covers = None
+        self._cover_data = None   # of the song, as PNG, for the controls of Windows
+        self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
         self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
@@ -470,6 +474,11 @@ class MiniPlayer:
         if backend is None or not file_path:
             return
 
+        self._start_media_keys()
+
+        if file_path != self.file_path:
+            self._cover_data = None
+
         self.file_path = file_path
         self.queue = tuple(queue)
         self.goes_on = bool(queue) and goes_on
@@ -535,6 +544,10 @@ class MiniPlayer:
             else:
                 cover.clear()
 
+            if self.media_keys is not None:
+                self._cover_data = textures[0].save_to_png_bytes().get_data() if textures else None
+                self._update_media_keys()
+
         self.covers.get(file_path, song, on_read)
 
     def is_in_collection(self):
@@ -549,7 +562,62 @@ class MiniPlayer:
         self.title_button.set_focusable(is_shared)
         self.title_button.set_tooltip_text(_("Show in your collection") if is_shared else None)
 
+    # Media keys #
+
+    def _start_media_keys(self):
+        """With the first song: until then, they are for the other programs."""
+
+        if self._are_keys_tried:
+            return
+
+        self._are_keys_tried = True
+
+        if sys.platform != "win32":
+            return
+
+        surface = self.window.get_surface()
+
+        # The key is told from a thread of Windows
+        self.media_keys = sdmediakeys.create_media_keys(
+            surface.get_handle() if surface is not None else None,
+            lambda button: GLib.idle_add(self.on_media_key, button))
+
+    def _update_media_keys(self):
+
+        if self.media_keys is None:
+            return
+
+        try:
+            if self.file_path is None:
+                self.media_keys.show_state(False)
+                return
+
+            self.media_keys.show_state(True, self.is_playing, self._get_file(1) is not None)
+            self.media_keys.show_song(self.info.title, self.info.artist, self._cover_data)
+
+        except OSError as error:
+            log.add_debug("Player: media keys: %s", error)
+
+    def on_media_key(self, button):
+
+        if self.file_path is None:
+            return GLib.SOURCE_REMOVE
+
+        if button == "next":
+            self.on_next()
+
+        elif button == "previous":
+            self.on_previous()
+
+        elif (button == "play") != self.is_playing:
+            self.toggle()
+
+        return GLib.SOURCE_REMOVE
+
     def _tell_file(self):
+
+        self._update_media_keys()
+
         for callback in self.file_callbacks:
             callback()
 
@@ -744,6 +812,10 @@ class MiniPlayer:
     def destroy(self):
 
         self.close()
+
+        if self.media_keys is not None:
+            self.media_keys.close()
+            self.media_keys = None
 
         if self.window_view is not None:
             self.window_view.destroy()

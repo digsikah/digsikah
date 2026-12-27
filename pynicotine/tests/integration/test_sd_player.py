@@ -184,3 +184,29 @@ class PlayerTest(TestCase):
                           for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)])
 
         self.assertEqual(*sizes)
+
+    def test_media_keys(self):
+        """Play and Pause ask for one thing: pressed twice, they don't undo it."""
+
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.toggle, player.on_next, player.on_previous = Mock(), Mock(), Mock()
+
+        player.file_path = None
+        player.on_media_key("play")
+        player.toggle.assert_not_called()
+
+        player.file_path = "1.flac"
+
+        for button, is_playing, num_toggles in (
+            ("play", True, 0), ("pause", True, 1), ("pause", False, 1), ("play", False, 2)
+        ):
+            player.is_playing = is_playing
+            player.on_media_key(button)
+            self.assertEqual(player.toggle.call_count, num_toggles)
+
+        player.on_media_key("next")
+        player.on_media_key("previous")
+        player.on_next.assert_called_once()
+        player.on_previous.assert_called_once()
