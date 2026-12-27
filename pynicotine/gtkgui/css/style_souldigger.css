@@ -646,6 +646,7 @@ popover.menu modelbutton.sd-mi-globe { background-image: -gtk-icontheme("sd-glob
 popover.menu modelbutton.sd-mi-users { background-image: -gtk-icontheme("sd-users-symbolic"); }
 popover.menu modelbutton.sd-mi-person { background-image: -gtk-icontheme("sd-person-symbolic"); }
 popover.menu modelbutton.sd-mi-prohibited { background-image: -gtk-icontheme("sd-prohibited-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-folder-prohibited { background-image: -gtk-icontheme("sd-fl-folder-prohibited-symbolic"); }
 popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-remove-symbolic"); }
 popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retry-symbolic"); }
 popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }

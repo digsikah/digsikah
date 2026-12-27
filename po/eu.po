@@ -3793,13 +3793,8 @@ msgstr "Karpeta hau partekatzeari utzi?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid ""
-"People won't see “%s” anymore. Nothing is deleted from your computer, and if "
-"you share it again, its locks and access permissions will still be there."
-msgstr ""
-"Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure "
-"ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek eta "
-"sarbide-baimenek bertan jarraituko dute."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
+msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek, sarbide-baimenek eta ohar publikoek bertan jarraituko dute."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -17371,10 +17366,6 @@ msgstr "Ezkutatu xehetasunen panela"
 #: pynicotine/gtkgui/myshares.py
 msgid "Locks"
 msgstr "Giltzarrapoak"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Back to the folder"
-msgstr "Itzuli karpetara"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Contents"

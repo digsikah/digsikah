@@ -45,7 +45,7 @@ MENU_ICONS = {
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
     "Open in File Manager": "sd-folder-open-symbolic",
-    "Stop sharing this folder…": "sd-remove-symbolic",
+    "Stop sharing this folder…": "sd-fl-folder-prohibited-symbolic",  # no trash can: nothing is deleted
 
     # A group of a list
     "Expand": "sd-chevron-down-symbolic",

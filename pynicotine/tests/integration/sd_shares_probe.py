@@ -574,7 +574,20 @@ def main():
                 results["album-song-click"] = [
                     shares.current_folder == album_path,
                     shares._get_selected_paths() == [song_paths[0]]]  # pylint: disable=protected-access
-                shares.open_folder(music_path)
+                # Its ← goes back to the album, and once more to where the album was selected, as Esc and Alt+Left do
+                def place():
+                    return [shares.details_title.get_text(), shares.details_back_button.get_visible(),
+                            os.path.basename(shares.current_folder),
+                            [os.path.basename(path)
+                             for path in shares._get_selected_paths()]]  # pylint: disable=protected-access
+
+                give_room()
+                results["album-song-back"] = [place()]
+                shares.details_back_button.emit("clicked")
+                results["album-song-back"].append(place())
+                results["album-song-back"] += [shares.sd_leave_subview(stay=True), place()]
+                shares.sd_leave_subview(stay=True)
+                results["album-song-back"] += [place(), shares.sd_leave_subview(stay=True)]
                 shares.file_selection.select_item(next(
                     index for index, row in enumerate(shares.file_rows) if row["path"] == album_path), True)
                 # With the small player on, its first button plays it whole
