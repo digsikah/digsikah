@@ -351,7 +351,7 @@ def has_loose_songs(folder_path):
     return False
 
 
-def _read_folder_cover(folder_paths, is_for_songs):
+def _read_folder_cover(folder_paths, is_for_songs, size):
     """The image of the first folder that has one."""
 
     for folder_path in folder_paths[:3]:
@@ -362,7 +362,7 @@ def _read_folder_cover(folder_paths, is_for_songs):
 
         try:
             with open(encode_path(file_path), "rb") as file_handle:
-                pixbuf = _load_image(file_handle.read(MAX_COVER_BYTES))
+                pixbuf = _load_image(file_handle.read(MAX_COVER_BYTES), size)
 
         except OSError:
             continue
@@ -373,7 +373,7 @@ def _read_folder_cover(folder_paths, is_for_songs):
     return None
 
 
-def _read_song_cover(file_path):
+def _read_song_cover(file_path, size):
     """The image inside a song."""
 
     from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
@@ -384,10 +384,10 @@ def _read_song_cover(file_path):
     except Exception:  # pylint: disable=broad-except
         return None
 
-    return _load_image(image.data) if image is not None and image.data else None
+    return _load_image(image.data, size) if image is not None and image.data else None
 
 
-def _read_cover(album):
+def _read_cover(album, size=COVER_SIZE):
     """The cover of a song, an album or a folder from your disk, never from the internet. As (sharp, blurred) images, or
     None. A song has its own inside, and the image of its folder only counts when everything there is of the same
     album: with none that is surely its own, better the icon than the cover of another one."""
@@ -395,10 +395,11 @@ def _read_cover(album):
     kind = getattr(album, "cover_kind", "folder")
 
     if kind == "song":
-        pixbuf = _read_song_cover(album.file_path) or _read_folder_cover(album.folder_paths, is_for_songs=True)
+        pixbuf = (_read_song_cover(album.file_path, size)
+                  or _read_folder_cover(album.folder_paths, is_for_songs=True, size=size))
     else:
-        pixbuf = (_read_folder_cover(album.folder_paths, is_for_songs=kind == "album")
-                  or _read_song_cover(album.file_path))
+        pixbuf = (_read_folder_cover(album.folder_paths, is_for_songs=kind == "album", size=size)
+                  or _read_song_cover(album.file_path, size))
 
     if pixbuf is None:
         return None
@@ -409,11 +410,11 @@ def _read_cover(album):
     return pixbuf, blurred
 
 
-def _load_image(data):
+def _load_image(data, size):
 
     try:
         loader = GdkPixbuf.PixbufLoader()
-        loader.connect("size-prepared", _on_size_prepared)
+        loader.connect("size-prepared", _on_size_prepared, size)
         loader.write(data)
         loader.close()
         return loader.get_pixbuf()
@@ -422,9 +423,9 @@ def _load_image(data):
         return None
 
 
-def _on_size_prepared(loader, width, height):
+def _on_size_prepared(loader, width, height, size):
 
-    scale = COVER_SIZE / max(1, min(width, height))
+    scale = size / max(1, min(width, height))
 
     if scale < 1:
         loader.set_size(max(1, round(width * scale)), max(1, round(height * scale)))
@@ -433,10 +434,12 @@ def _on_size_prepared(loader, width, height):
 class CoverLoader:
     """The covers of the albums, read one by one in a thread as they come into sight."""
 
-    def __init__(self, max_covers=None):
-        """max_covers: how many are remembered, where each song has one. The oldest are read again."""
+    def __init__(self, max_covers=None, size=COVER_SIZE):
+        """max_covers: how many are remembered, where each song has one. The oldest are read again. size: the pixels
+        of their shorter side, at most: a smaller image stays as it is."""
 
         self.max_covers = max_covers
+        self.size = size
         self._covers = {}    # album key: (texture, blurred texture) or None
         self._digests = {}   # album key: the same for the same image
         self._waiting = deque()
@@ -470,7 +473,7 @@ class CoverLoader:
 
         while self._waiting:
             key, album = self._waiting.popleft()
-            images = _read_cover(album)
+            images = _read_cover(album, self.size)
             call_from_thread(self._on_read, key, images, hash(images[0].get_pixels()) if images else None)
 
         call_from_thread(self._on_finished)

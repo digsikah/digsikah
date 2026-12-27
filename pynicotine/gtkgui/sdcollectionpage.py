@@ -28,6 +28,7 @@ from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdplayer import format_time
+from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import AlbumCell
 from pynicotine.gtkgui.sdstatspage import AlbumItem
@@ -81,6 +82,7 @@ MAX_COVERS = 150  # in memory: a few screens
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
 READING_NOTE_MS = 300
 ARTIST_COLUMN_WIDTH = 200
+ALBUM_COVER_SIZE = 256
 STACKED_COVER_SIZE = 196
 MORE_COLUMNS = 5
 NUMBER_PATTERN = re.compile(r"\d+")
@@ -1648,16 +1650,23 @@ class AlbumPage:
         self.widget = self.scrolled
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
         self.is_listening = False
+        self.sharp_covers = None
+        self.width = self.own_profile.CONTENT_WIDTH
+        self.other_cells = []
 
     def on_width(self, width):
 
-        is_stacked = width / get_ui_scale() < self.own_profile.STACKED_WIDTH
+        self.width = width / get_ui_scale()
+        is_stacked = self.width < self.own_profile.STACKED_WIDTH
 
         if is_stacked != self.is_stacked:
             self.is_stacked = is_stacked
 
             if self.own_profile.page_id == "album" and self.album is not None:
                 self._fill()
+
+        for cell in self.other_cells:
+            cell.cell.cover.set_size(self._get_other_size())
 
         return GLib.SOURCE_REMOVE
 
@@ -1713,6 +1722,7 @@ class AlbumPage:
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
         right.append(self._build_songs())
         others = self._get_others()
+        self.other_cells = []
 
         if others:
             right.append(self._build_others(others))
@@ -1738,9 +1748,9 @@ class AlbumPage:
                           margin_bottom=MARGIN)
         card.append(content)
 
-        cover = Cover(STACKED_COVER_SIZE if self.is_stacked else self.own_profile.PROFILE_CARD_WIDTH - 2 - 2 * MARGIN)
+        cover = Cover(STACKED_COVER_SIZE if self.is_stacked else ALBUM_COVER_SIZE)
         cover.set_valign(Gtk.Align.START)
-        cover.show_album(album.key, album, self.collection_page.covers)
+        self._show_cover(cover)
         content.append(cover)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         content.append(texts)
@@ -1758,8 +1768,7 @@ class AlbumPage:
                 # Each song at its own bitrate: only the formats
                 qualities = {format_quality(os.path.basename(song.file_path), None) for song in self.songs}
 
-            lines.append(", ".join(sorted(qualities)))
-            lines.append(human_size(sum(song.size for song in self.songs)))
+            lines.append(" · ".join((", ".join(sorted(qualities)), human_size(sum(song.size for song in self.songs)))))
 
         for index, line in enumerate(line for line in lines if line):
             label = new_label(line, css_classes=("sd-t2", "sd-small"), wrap=True)
@@ -1771,19 +1780,43 @@ class AlbumPage:
         self.play_label = Gtk.Label(label=_("Play"))
         play_content.append(self.play_icon)
         play_content.append(self.play_label)
-        play_button = Gtk.Button(child=play_content, halign=Gtk.Align.START, margin_top=16,
-                                 sensitive=bool(self.songs))
+        buttons = Gtk.Box(spacing=8, margin_top=16)
+        play_button = Gtk.Button(child=play_content, sensitive=bool(self.songs))
         add_css_class(play_button, "suggested-action")
         play_button.connect("clicked", self.on_play_clicked)
-        texts.append(play_button)
+        buttons.append(play_button)
 
-        link = self.own_profile.create_link(
-            _("Show in Shared folders"), lambda: self.own_profile.show_shares(album.folder_path))
-        add_css_class(link, "sd-dash-link-start")
-        link.set_halign(Gtk.Align.START)
-        link.set_margin_top(12)
-        texts.append(link)
+        # The icon it has in the menus
+        show_button = Gtk.Button(icon_name="sd-fl-folder-arrow-right-symbolic",
+                                 tooltip_text=_("Show in Shared folders"))
+        add_css_class(show_button, "sd-icon-button")
+        set_name(show_button, _("Show in Shared folders"))
+        show_button.connect("clicked", lambda *_args: self.own_profile.show_shares(album.folder_path))
+        buttons.append(show_button)
+        texts.append(buttons)
         return card
+
+    def _show_cover(self, cover):
+        """The one the collection has already read, at once and, where the screen needs more pixels than it has, a
+        sharper one in its place."""
+
+        album = self.album
+        cover.show_album(album.key, album, self.collection_page.covers)
+        size = round(ALBUM_COVER_SIZE * get_ui_scale()) * self.box.get_scale_factor()
+
+        if size <= READ_COVER_SIZE:
+            return
+
+        if self.sharp_covers is None or self.sharp_covers.size != size:
+            self.sharp_covers = CoverLoader(max_covers=10, size=size)
+
+        def on_read(textures):
+            if textures and cover.picture is not None and cover.key == album.key:
+                cover.picture.texture = textures[0]
+                cover.picture.queue_draw()
+
+        self.collection_page.covers.get(
+            album.key, album, lambda _textures: self.sharp_covers.get(album.key, album, on_read))
 
     def _build_songs(self):
 
@@ -1888,6 +1921,12 @@ class AlbumPage:
         others.sort(key=lambda item: (-(item.year or 0), item.title.casefold()))
         return others[:MORE_COLUMNS]
 
+    def _get_other_size(self):
+        """As high as they are wide: the covers share the width of their box."""
+
+        width = self.width if self.is_stacked else self.width - (ALBUM_COVER_SIZE + 2 * MARGIN) - 12
+        return (width - 2 * MARGIN - (MORE_COLUMNS - 1) * 12) / MORE_COLUMNS
+
     def _build_others(self, others):
 
         box = self.own_profile.create_dash_box(
@@ -1900,7 +1939,8 @@ class AlbumPage:
                 grid.attach(Gtk.Box(hexpand=True), column, 0, 1, 1)
                 continue
 
-            cell = CollectionCell(121, self.collection_page)
+            cell = CollectionCell(self._get_other_size(), self.collection_page)
+            self.other_cells.append(cell)
             cell.show_item(others[column], str(others[column].year or ""))
             grid.attach(cell, column, 0, 1, 1)
 

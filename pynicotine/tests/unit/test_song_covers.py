@@ -19,9 +19,9 @@ from gi.repository import GdkPixbuf  # noqa: E402  # pylint: disable=wrong-impor
 from pynicotine.gtkgui import sdstatsdata  # noqa: E402  # pylint: disable=wrong-import-position
 
 
-def create_image(color):
+def create_image(color, size=32):
 
-    pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 32, 32)
+    pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, size, size)
     pixbuf.fill(color << 8 | 0xff)
     return pixbuf.save_to_bufferv("png", [], [])[1]
 
@@ -98,3 +98,15 @@ class SongCoversTest(TestCase):
         self._add_image(self.BLUE)
         self.assertEqual([self._get_color("1.flac"), self._get_color("2.flac")], [self.RED, self.BLUE])
         self.assertEqual(self._get_color("1.flac", "album"), self.BLUE)
+
+    def test_as_large_as_asked_for_but_never_enlarged(self):
+
+        image_path = os.path.join(self.folder_path, "folder.png")
+        album = SimpleNamespace(folder_paths=(self.folder_path,), file_path="", cover_kind="folder")
+
+        for image_size, asked_size, expected_size in ((600, 320, 320), (600, 384, 384), (200, 384, 200)):
+            with open(image_path, "wb") as file_handle:
+                file_handle.write(create_image(self.RED, image_size))
+
+            image = sdstatsdata._read_cover(album, asked_size)[0]  # pylint: disable=protected-access
+            self.assertEqual((image.get_width(), image.get_height()), (expected_size, expected_size))
