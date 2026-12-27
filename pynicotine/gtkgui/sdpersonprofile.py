@@ -211,6 +211,7 @@ class PersonProfileView:
         self._note_entry = None
         self._note_button = None
         self._is_editing_note = False
+        self._open_about = None  # whose whole text you're reading: a new status or their numbers don't fold it
 
         # The column scrolls by itself beside their folders. Over them, it's as tall as it needs (PersonColumns)
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
@@ -232,6 +233,7 @@ class PersonProfileView:
 
         if username != self.username:
             self._is_editing_note = False
+            self._open_about = None
 
         self.username = username
 
@@ -870,7 +872,9 @@ class PersonProfileView:
 
         if description:
             card.append(section_header(_("Who they are")))
-            card.append(long_text(description, selectable=True))
+            card.append(long_text(
+                description, selectable=True, is_open=(self._open_about == username),
+                on_toggled=lambda is_open: self._on_about_toggled(username, is_open)))
         else:
             asked_at = self._asked_at.get(username)
             waiting = no_answer = False
@@ -911,6 +915,9 @@ class PersonProfileView:
             card.append(row)
 
         return card
+
+    def _on_about_toggled(self, username, is_open):
+        self._open_about = username if is_open else None
 
     def _build_rating(self, username, person, database):
         """The five stars."""

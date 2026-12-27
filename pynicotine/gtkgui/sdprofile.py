@@ -135,9 +135,11 @@ LONG_TEXT_LINES = 8
 LONG_TEXT_CHARS = 320
 
 
-def long_text(text, selectable=False):
+def long_text(text, selectable=False, is_open=False, on_toggled=None):
     """A text that can be long (About me): only its beginning in the narrow card, with "Show more". Cut by hand: a
-    label with a number of lines and an ellipsis asks for its whole width and would widen the card."""
+    label with a number of lines and an ellipsis asks for its whole width and would widen the card.
+
+    is_open, on_toggled(is_open): for who builds it again on each refresh, so that it doesn't fold while you read."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     label = new_label(text, wrap=True)
@@ -154,16 +156,24 @@ def long_text(text, selectable=False):
         short = short[:LONG_TEXT_CHARS].rsplit(" ", 1)[0]
 
     short = short.rstrip(" .,;:\n") + "…"
-    label.set_label(short)
-    button = Gtk.Button(label=_("Show more"), halign=Gtk.Align.START)
+    button = Gtk.Button(halign=Gtk.Align.START)
     add_css_class(button, "flat")
     add_css_class(button, "sd-link")
 
-    def on_clicked(*_args):
-        is_short = (label.get_label() == short)
-        label.set_label(text if is_short else short)
-        button.set_label(_("Show less") if is_short else _("Show more"))
+    def update():
+        label.set_label(text if is_open else short)
+        button.set_label(_("Show less") if is_open else _("Show more"))
 
+    def on_clicked(*_args):
+        # Not from the text of the label, which isn't the one it was given: some of its spaces don't break now
+        nonlocal is_open
+        is_open = not is_open
+        update()
+
+        if on_toggled is not None:
+            on_toggled(is_open)
+
+    update()
     button.connect("clicked", on_clicked)
     box.append(button)
     return box
@@ -910,6 +920,7 @@ class OwnProfileView:
         self.stories = None         # the fun facts under your collection
         self.collection_tag = None  # who sees it, while you edit your profile
         self.is_profile_stacked = False
+        self.is_about_open = False  # the whole About me, if it's long
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         profile_width = AdaptiveWidth(self.profile_box, 480, self.on_profile_width)
         self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(profile_width, self.CONTENT_WIDTH),
@@ -1731,7 +1742,7 @@ class OwnProfileView:
         section.append(section_header(_("About me")))
 
         if description:
-            section.append(long_text(description))
+            section.append(long_text(description, is_open=self.is_about_open, on_toggled=self.on_about_toggled))
         else:
             section.append(self.text_with_link(_("Say who you are and what you like."), _("Write it"),
                                                lambda: self.show_edit_part("about")))
@@ -1882,6 +1893,9 @@ class OwnProfileView:
         add_css_class(button, "sd-dash-link")
         button.connect("clicked", lambda *_args: callback())
         return button
+
+    def on_about_toggled(self, is_open):
+        self.is_about_open = is_open
 
     def _get_music_width(self):
         return self.profile_width - (0 if self.is_profile_stacked else self.PROFILE_CARD_WIDTH + 12)

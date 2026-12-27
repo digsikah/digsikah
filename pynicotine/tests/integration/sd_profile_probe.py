@@ -213,8 +213,13 @@ def main():
             check_collection_page(own, wait)
             own.show("profile")  # with a collection that everyone sees now
             check_likes(own)
+            description = "\n\n".join(["First paragraph of who I am, a text that I wrote in a few lines."] * 9)
+            save_settings(own, {"descr": repr(description)})
+            own.refresh()
+            own_long_text = check_long_text(own.profile_box, own.refresh, description)
             check_reading(own, wait)
             check_someone(wait)
+            results["long_text"]["own"] = own_long_text
             check_recommended()
             check_editing(own, wait)
             finish()
@@ -321,6 +326,40 @@ def main():
 
             return texts
 
+        def check_long_text(profile_box, refresh, description):
+            """"Show more" and "Show less", also once the card is built again. Of each step, the text of the button and
+            whether the description is whole, whatever the kind of its spaces."""
+
+            def find(widget_type, condition, widget=None):
+
+                child = (widget or profile_box).get_first_child()
+
+                while child is not None:
+                    if isinstance(child, widget_type) and condition(child):
+                        return child
+
+                    if (found := find(widget_type, condition, child)) is not None:
+                        return found
+
+                    child = child.get_next_sibling()
+
+                return None
+
+            def get_state():
+                button = find(Gtk.Button, lambda button: button.get_label() in {"Show more", "Show less"})
+                label = find(Gtk.Label, lambda label: label.get_label().startswith("First"))
+                return button, [button.get_label(), label.get_label().split() == description.split()]
+
+            states = [get_state()[1]]
+
+            for _number in range(2):
+                get_state()[0].emit("clicked")
+                states.append(get_state()[1])
+                refresh()
+                states.append(get_state()[1])
+
+            return states
+
         def check_someone(wait):
             """Someone else's profile beside their folders, in the same card. In a narrow card, "Profile" changes one
             for the other, and so does writing your note, which is in the profile."""
@@ -332,11 +371,22 @@ def main():
             page = users.following_page
             block = page.person_block
 
+            # Several paragraphs, with empty lines between them
+            description = "\n\n".join(f"{word} paragraph of who I am, a text that I wrote in a few lines." * 2
+                                      for word in ("First", "Second", "Third", "Fourth", "Fifth"))
+            users.descriptions["someone"] = description
+
             for is_short in (False, True):
                 block.sd_short = is_short
                 block.show_profile(False)
                 wait(300)
                 has_folders = page.albums_header.get_mapped()
+
+                if not is_short:
+                    profile = users.person_profile
+                    profile.refresh()
+                    results["long_text"] = {"someone": check_long_text(profile.page_box, profile.refresh, description)}
+
                 users.person_profile.on_edit_note()
                 wait(300)
                 note_entry = users.person_profile._note_entry
