@@ -685,7 +685,8 @@ class ActivityBell:
         for iterator in list(tree_view.iterators.values()):
             transfer = tree_view.get_row_value(iterator, "transfer_data")
 
-            if (getattr(transfer, "status", None) == TransferStatus.FINISHED
+            # The rows of a person and of an album have a status too, but no file
+            if (hasattr(transfer, "virtual_path") and transfer.status == TransferStatus.FINISHED
                     and os.path.dirname(core.downloads.get_current_download_file_path(transfer)) == folder_path):
                 tree_view.unselect_all_rows()
                 tree_view.select_row(iterator)

@@ -42,7 +42,8 @@ class MissingAlbumsTest(TestCase):
         """The songs of each disc alone wouldn't be enough."""
 
         self.assertEqual(list(find_albums([
-            *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD1", 3), *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD2", 3)
+            *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD1", 3),
+            *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD2", 3)
         ], "Pink Floyd").values()), [("The Wall", "1979")])
 
     def test_names(self):
@@ -65,11 +66,14 @@ class MissingAlbumsTest(TestCase):
     def test_what_most_people_have_first(self):
 
         answers = {
-            "a": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2008 - In Silico"),
+            "a": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"),
+                  *get_paths("Music\\Pendulum\\2008 - In Silico"),
                   *get_paths("Music\\Pendulum\\new stuff from john")],
-            "b": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2008 - In Silico"),
+            "b": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"),
+                  *get_paths("Music\\Pendulum\\2008 - In Silico"),
                   *get_paths("Music\\Pendulum\\2010 - Immersion")],
-            "c": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2010 - Immersion"),
+            "c": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"),
+                  *get_paths("Music\\Pendulum\\2010 - Immersion"),
                   *get_paths("Music\\Pendulum\\2008 - In Silico")]}
 
         self.assertEqual([album.title for album in pick_missing(answers, "Pendulum", [], 2)],

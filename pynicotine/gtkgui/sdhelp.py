@@ -132,8 +132,8 @@ def get_topics():
             (_("Your tastes, and “Users like you”"),
              _("When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can "
                "see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in "
-               "Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. "
-               "With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
+               "Social, also searches the other artists you share, a few each time, and those aren't added to your "
+               "“Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
                "either. You have them all in your profile, under Edit profile.")),
             (_("Discover more by an artist"),
              _("When you open an album in “My collection”, we search once for its artist, to show you under the cover "
@@ -163,8 +163,8 @@ def get_topics():
                "reading it.")),
             (_("What's saved, and how"),
              _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
-               "are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, "
-               "which of your artists each user shares. Your Soulseek password is saved "
+               "are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 "
+               "days, which of your artists each user shares. Your Soulseek password is saved "
                "without encryption in the settings file: keep your Windows account safe.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
         ])

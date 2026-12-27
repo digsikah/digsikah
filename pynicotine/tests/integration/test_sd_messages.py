@@ -148,7 +148,9 @@ class ChatStartTest(TestCase):
 
         database = Mock()
         database.get_transfers.return_value = [
-            {"direction": direction, "result": result, "virtual_path": path, "local_path": None} for direction, result, path in rows]
+            {"direction": direction, "result": result, "virtual_path": path, "local_path": None}
+            for direction, result, path in rows
+        ]
 
         with patch("pynicotine.gtkgui.sdcommon.get_database", return_value=database):
             start = ChatStart("someone")
