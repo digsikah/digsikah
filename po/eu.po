@@ -20433,3 +20433,6 @@ msgstr "Erreproduzitzailea, leiho batean"
 
 msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
 msgstr "Egin klik beheko barrako azalean handi ikusteko, ondoren datorrena, ausazko ordena eta ekualizadorea barne. Musikak jarraitzen du ixten duzunean. Aktibatu erreproduzitzailea hemen: Ezarpenak › Orokorra."
+
+msgid "You follow them. Click to stop."
+msgstr "Jarraitzen duzu. Egin klik jarraitzeari uzteko."

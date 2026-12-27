@@ -22369,3 +22369,6 @@ msgstr "El reproductor, en una ventana"
 
 msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
 msgstr "Haz clic en la carátula de la barra de abajo para verlo grande, con lo que viene a continuación, el orden aleatorio y un ecualizador. La música sigue cuando lo cierras. Activa el reproductor en Configuración › General."
+
+msgid "You follow them. Click to stop."
+msgstr "Lo sigues. Haz clic para dejar de seguirlo."

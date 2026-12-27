@@ -17887,3 +17887,6 @@ msgstr ""
 
 msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
 msgstr ""
+
+msgid "You follow them. Click to stop."
+msgstr ""

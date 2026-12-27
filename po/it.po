@@ -22863,3 +22863,6 @@ msgstr "Il lettore, in una finestra"
 
 msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
 msgstr "Fai clic sulla copertina nella barra in basso per vederlo in grande, con quello che viene dopo, la riproduzione casuale e un equalizzatore. La musica continua quando lo chiudi. Attiva il lettore in Impostazioni › Generale."
+
+msgid "You follow them. Click to stop."
+msgstr "Lo segui. Clicca per smettere di seguirlo."

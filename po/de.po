@@ -23386,3 +23386,6 @@ msgstr "Der Player, in einem Fenster"
 
 msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
 msgstr "Klicke auf das Cover in der Leiste unten, um ihn groß zu sehen, mit den nächsten Songs, Zufallswiedergabe und einem Equalizer. Die Musik läuft weiter, wenn du ihn schließt. Schalte den Player unter Einstellungen › Allgemein ein."
+
+msgid "You follow them. Click to stop."
+msgstr "Du folgst dieser Person. Klicken, um nicht mehr zu folgen."

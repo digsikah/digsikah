@@ -3533,6 +3533,9 @@ check.view { padding: 1px; margin: 0; -gtk-icon-size: 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 box.sd-card-header { min-height: 48px; }  /* sdlayout.card_header, the header of every box */
 .sd-access-list-header { margin: 0 12px 0 16px; min-height: 48px; }  /* In line with the titles of the rows below */
+/* Someone you follow: on, like the stars of your rating */
+.sd-follow-icon.sd-following { color: var(--sd-accent); }
+
 /* Icon only, square, beside buttons with text */
 button.sd-pane-icon-button, menubutton.sd-pane-icon-button > button { min-width: 32px; min-height: 32px; padding: 0; }
 .sd-access-row { min-height: 32px; }

@@ -186,38 +186,6 @@ def set_alert(username, notify):
         core.buddies.set_buddy_notify(username, notify)
 
 
-def toggle_follow(username):
-    """The "Follow" / "Following" button does the same everywhere: follow, or stop following."""
-
-    if is_following(username):
-        unfollow(username)
-    else:
-        follow(username)
-
-
-def show_follow_state(button, username):
-    """The button shows if you follow them, as on their profile: "Following" (click to stop) or "Follow".
-    The button's child is a box with an icon and a label."""
-
-    child = button.get_child()
-    icon = child.get_first_child() if child is not None else None
-    label = icon.get_next_sibling() if icon is not None else None
-
-    if icon is None or label is None:
-        return
-
-    if is_following(username):
-        # ✓, as the same button on their page and beside a chat (the person icon alone means Profile)
-        icon.set_from_icon_name("sd-checkmark-symbolic")
-        label.set_text(_("Following"))
-        button.set_tooltip_text(_("Click to stop following them"))
-    else:
-        icon.set_from_icon_name("sd-person-add-symbolic")
-        label.set_text(_("Follow"))
-        # Only its icon when there's no room for the name: the name goes to the tooltip
-        button.set_tooltip_text(None if label.get_visible() else label.get_text())
-
-
 class UsersView:
 
     SUGGESTIONS_MAXIMUM = 6  # people you downloaded from and don't follow, in Discover

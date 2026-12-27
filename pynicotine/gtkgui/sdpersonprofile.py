@@ -20,6 +20,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdfollowicon import FollowIcon
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -211,6 +212,7 @@ class PersonProfileView:
         self._note_entry = None
         self._note_button = None
         self._is_editing_note = False
+        self._shown_follow_state = None  # (username, if you follow them) in the button: when it changes, its icon moves
         self._open_about = None  # whose whole text you're reading: a new status or their numbers don't fold it
 
         # The column scrolls by itself beside their folders. Over them, it's as tall as it needs (PersonColumns)
@@ -738,35 +740,39 @@ class PersonProfileView:
 
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 
-        if has_message_button:
-            row.append(self._build_follow_icon(username, is_following(username)))
-        else:
-            row.append(self._build_follow_button(username, is_following(username)))
+        is_followed = is_following(username)
+        has_changed = self._shown_follow_state == (username, not is_followed)
+        self._shown_follow_state = (username, is_followed)
+        build_follow = self._build_follow_icon if has_message_button else self._build_follow_button
+        row.append(build_follow(username, is_followed, has_changed))
 
         if getattr(pane, "sd_short", False):
             row.append(self._build_more_button(username))
 
         return row
 
-    def _build_follow_icon(self, username, is_followed):
+    def _build_follow_icon(self, username, is_followed, has_changed):
 
-        text = _("Click to stop following them") if is_followed else _("Follow")
-        button = Gtk.Button(icon_name="sd-checkmark-symbolic" if is_followed else "sd-person-add-symbolic",
-                            tooltip_text=text)
+        # With no name beside the icon, the tooltip also says how it is now
+        text = _("You follow them. Click to stop.") if is_followed else _("Follow")
+        button = Gtk.Button(child=FollowIcon(is_followed, has_changed), tooltip_text=text)
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("Following") if is_followed else text])
         add_css_class(button, "sd-pane-icon-button")
         button.connect("clicked", self.on_unfollow if is_followed else self.on_follow, username)
         return button
 
-    def _build_follow_button(self, username, is_followed):
+    def _build_follow_button(self, username, is_followed, has_changed):
 
         # As wide as the longer of its two texts, so nothing beside it moves when you click
         follow_texts = Gtk.Stack(hhomogeneous=True)
 
-        for name, icon_name, text in (("follow", "sd-person-add-symbolic", _("Follow")),
-                                      ("following", "sd-checkmark-symbolic", _("Following"))):
-            follow_text = self.users_view._icon_and_label(icon_name, text)  # pylint: disable=protected-access
-            follow_text.set_halign(Gtk.Align.CENTER)
+        for name, icon, text in (
+            ("follow", FollowIcon(False, has_changed and not is_followed), _("Follow")),
+            ("following", FollowIcon(True, has_changed and is_followed), _("Following"))
+        ):
+            follow_text = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            follow_text.append(icon)
+            follow_text.append(Gtk.Label(label=text))
             follow_texts.add_named(follow_text, name)
 
         button = Gtk.Button(child=follow_texts)
