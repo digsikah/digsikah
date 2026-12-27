@@ -120,3 +120,11 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["after_leaving"], [1, False, False])
         self.assertEqual(results["jump"], [True, 1, True])
         self.assertEqual(results["moves_without_animations"], [False, False])
+
+        before, after = results["escape"]
+        self.assertGreater(before[-1], 0)
+        self.assertEqual(before, after)
+        self.assertEqual(results["escape_from_album"], ["collection", "album 1", True])
+        self.assertEqual(results["escape_from_collection"], "profile")
+        # Typed, it's cleared first; the name that History was opened with isn't
+        self.assertEqual(results["escape_from_history"], ["history", "profile", "profile"])

@@ -122,6 +122,11 @@ def main():
                 (lambda: settings_section("privacy"), None),
                 (lambda: application.sd_settings.on_show_my_profile(), None),
                 (back, None), (back, None)]),
+            ("settings-search-esc", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: settings_section("privacy"), None),
+                (lambda: application.sd_settings.search_entry.set_text("port"), None),
+                (esc_settings, None), (esc_settings, None)]),
             ("settings-privacy-help", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: settings_section("privacy"), None),

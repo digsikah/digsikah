@@ -364,6 +364,7 @@ class UsersView:
             return False
 
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
+        chrome.settings_escape_handlers["own-profile"] = self.on_own_profile_escape
         chrome.settings_back_texts["own-profile"] = self.own_profile.get_back_text
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,
@@ -394,6 +395,9 @@ class UsersView:
 
         if self.own_profile.page_id == "stats" and self.own_profile.stats_page.on_escape():
             # First, the card being dragged or the filters of Statistics
+            return True
+
+        if self.own_profile.clear_search():
             return True
 
         chrome = getattr(self.window, "sd_chrome", None)

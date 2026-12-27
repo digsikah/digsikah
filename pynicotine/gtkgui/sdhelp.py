@@ -476,7 +476,8 @@ def get_topics():
             ("Ctrl+1–4", _("Go to a tab at the top, in the order you see them")),
             ("Alt+←", _("Back to where you were (also the mouse's back button)")),
             ("Alt+→", _("Forward again, after going back (also the mouse's forward button)")),
-            ("Esc", _("Close what you have open on top: a menu, Settings, this help…")),
+            ("Esc", _("Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, "
+                      "this help…")),
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+T", _("New Search")),
             ("Ctrl+Shift+W", _("Wishes")),
@@ -596,6 +597,7 @@ class HelpDialog:
             chrome.register_overlay_place("help", _("Help"), self._get_place_state, self._show_place_state)
             self.found_query = None
             chrome.settings_back_handlers["help"] = self.go_back_to_results
+            chrome.settings_escape_handlers["help"] = self.on_escape
             chrome.settings_back_texts["help"] = lambda: _("Back") if self.found_query else None
             chrome.show_settings(self.widget, name="help")
 
@@ -622,6 +624,10 @@ class HelpDialog:
         """Nothing to do: the main window takes it away."""
 
     def on_escape(self, *_args):
+
+        if sdkeyboard.clear_text(self.search_entry):
+            # First the search, then the page
+            return True
 
         chrome = getattr(self.application.window, "sd_chrome", None)
 

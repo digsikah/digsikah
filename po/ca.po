@@ -21400,8 +21400,8 @@ msgstr "No era aquest, continua cercant"
 msgid "Show in Downloads"
 msgstr "Mostra-ho a Baixades"
 
-msgid "Close what you have open on top: a menu, Settings, this help…"
-msgstr "Tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"
+msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
+msgstr "Esborra el que has escrit a la cerca. Si no hi ha res, tanca el que tens obert a sobre: un menú, Configuració, aquesta ajuda…"
 
 #: pynicotine/sddates.py
 msgid "January %(year)s"

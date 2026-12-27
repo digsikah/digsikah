@@ -17137,7 +17137,7 @@ msgstr "Not this one, keep searching"
 msgid "Show in Downloads"
 msgstr "Show in Downloads"
 
-msgid "Close what you have open on top: a menu, Settings, this help…"
+msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py

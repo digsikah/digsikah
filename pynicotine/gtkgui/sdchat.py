@@ -38,6 +38,7 @@ from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import clear_on_escape
 from pynicotine.gtkgui.widgets.sdmotion import when_still
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -156,6 +157,7 @@ class ChatSidebar:
         self.search_entry.add_css_class("sd-panel-search")
         self.search_entry.connect("activate", self.on_search_activate)
         self.search_entry.connect("search-changed", self.on_search_changed)
+        clear_on_escape(self.search_entry)
 
         # Each list has the field on top of what it filters, below its title; there's one field, which goes to the list
         # on screen. Where you are goes on the left of the first row (on someone's page, with their Profile and Folders)

@@ -19769,8 +19769,8 @@ msgstr "Ez zen hau, jarraitu bilatzen"
 msgid "Show in Downloads"
 msgstr "Erakutsi deskargetan"
 
-msgid "Close what you have open on top: a menu, Settings, this help…"
-msgstr "Itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
+msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
+msgstr "Garbitu bilaketan idatzitakoa. Ezer ez badago, itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
 
 #: pynicotine/sddates.py
 msgid "January %(year)s"

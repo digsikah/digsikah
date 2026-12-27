@@ -426,6 +426,7 @@ class SouldiggerChrome:
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
+        self.settings_escape_handlers = {}  # and its own Esc, for when the focus is out of the page
         self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own "back"
         self.settings_back_texts = {}  # and what the back button says of it, None if back leaves the page
 
@@ -928,10 +929,8 @@ class SouldiggerChrome:
         if self._is_settings_visible():
             # Settings, Help and your profile answer Esc themselves when the focus is inside. It can be outside: opening
             # History from your profile leaves it in the title bar
-            if self.content_stack.get_visible_child_name() == "own-profile":
-                return self.window.sd_users.on_own_profile_escape()
-
-            return self.go_back()
+            handler = self.settings_escape_handlers.get(self.content_stack.get_visible_child_name())
+            return handler() if handler is not None else self.go_back()
 
         focus = self.window.widget.get_focus()
 
