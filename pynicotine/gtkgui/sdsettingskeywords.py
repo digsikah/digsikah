@@ -55,7 +55,7 @@ def get_option_keywords():
         _("Filtered words"): _("censor, block, swear, insults"),
         _("Hide junk in rooms"): _("spam, ASCII, flood"),
         _("Separate messages from strangers"): _("requests, spam, unknown, block"),
-        _("How it works"): _("privacy, data, encryption, IP address"),
+        _("Soulseek is not encrypted"): _("privacy, data, encryption, IP address"),
         _("About me, my rules and who sees them"): _("profile, description, bio"),
         _("Show my picture"): _("photo, avatar, profile"),
         _("People in my groups can send me folders"): _("receive, files, accept"),

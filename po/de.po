@@ -8749,26 +8749,6 @@ msgstr "Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu. Nur zum L
 msgid "What Digsikah sends"
 msgstr "Was Digsikah sendet"
 
-#: pynicotine/gtkgui/sdsettings.py:857
-msgid ""
-"We don't collect anything about you. No usage statistics, no ads. What leaves"
-" your computer is what Soulseek needs, or what you ask for. Soulseek is not "
-"encrypted: the server and other users can see your username, your IP address "
-"and what you share."
-msgstr ""
-"Wir sammeln nichts über dich. Keine Nutzungsstatistiken, keine Werbung. Was "
-"den Computer verlässt, ist das, was Soulseek braucht, oder das, worum du "
-"bittest. Soulseek ist nicht verschlüsselt: Der Server und andere Benutzer "
-"können deinen Benutzernamen, deine IP-Adresse und deine Freigaben sehen."
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "How it works"
-msgstr "So funktioniert es"
-
-#: pynicotine/gtkgui/sdsettings.py:860
-msgid "Explained in Help, along with what the server and others can see"
-msgstr "Wir erklären es in der Hilfe, mit dem, was der Server und andere sehen"
-
 #: pynicotine/gtkgui/sdsettings.py:861
 msgid "Read it"
 msgstr "Lesen"
@@ -9401,10 +9381,6 @@ msgid ""
 msgstr ""
 "Wir setzen „%s“ auf die Standardwerte zurück. Deine Daten (Gruppen, "
 "Berechtigungen, Wünsche und Notizen) bleiben unverändert."
-
-#: pynicotine/gtkgui/sdsettings.py:2191
-msgid "Nothing to try right now. New features being tested will appear here, turned off"
-msgstr "Gerade gibt es nichts zu testen. Neue Funktionen im Test erscheinen hier, ausgeschaltet"
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -22273,8 +22249,8 @@ msgstr "Die Datei konnte nicht gespeichert werden. Versuche einen anderen Ordner
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah kann nicht in „%s“ schreiben. Prüfe, ob die Festplatte angeschlossen ist. Es versucht es von selbst erneut."
 
-msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
-msgstr "Downloads, Anfragen, Wünsche und Fehler kommen auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort"
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Downloads, Anfragen, Wünsche und Fehler kommen auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort."
 
 msgid "Gift sent to %s"
 msgstr "Geschenk an %s gesendet"
@@ -23280,3 +23256,6 @@ msgstr "Freigegebene Ordner: jeder Ordner mit seinem Cover"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
 msgstr "Der Bereich rechts zeigt jetzt, was du gerade ansiehst: das Cover, den Inhalt und wer es herunterladen kann. Wer dich um Zugriff bittet, wer ihn hat und deine Gruppen stehen unter „Verschlossen“ über den Ordnern, mit einer Zahl, wenn jemand auf deine Antwort wartet. Das Feld oben sucht in allem, was du freigibst, auch in den Titeln."
+
+msgid "Others can see your IP address and what you share. We collect nothing about you"
+msgstr "Andere können deine IP und deine Freigaben sehen. Wir sammeln nichts über dich"
