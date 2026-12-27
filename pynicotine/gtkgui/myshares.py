@@ -3903,8 +3903,7 @@ class MyShares:
             num_first = len(items)  # a link for only one more would take its place
 
         artists = {item.artist for item in albums}
-        link = Gtk.Button(halign=Gtk.Align.START)
-        add_css_class(link, "sd-link")
+        link = Gtk.Button(halign=Gtk.Align.START, css_classes=["sd-link", "sd-details-more"])
 
         def show_until(num_shown):
 
@@ -4267,8 +4266,9 @@ class MyShares:
 
         if mode != PathMode.PUBLIC or inside:
             # "Everyone" says it all
-            header.append(readable_text(_label(
-                self._get_who_text(mode), css_classes=("sd-t2", "sd-small"), wrap=True)))
+            text = readable_text(_label(self._get_who_text(mode), css_classes=("sd-t2", "sd-small"), wrap=True))
+            text.set_margin_start(28)  # under the title, after its icon
+            header.append(text)
 
         add_part(header)
 
@@ -4672,16 +4672,23 @@ class MyShares:
 
     def _create_person_row(self, username, grants):
 
-        names = sorted({_real_name(grant["path"]) for grant in grants}, key=str.lower)
+        paths = {_real_name(grant["path"]): grant["path"] for grant in grants}
+        names = sorted(paths, key=str.lower)
         # The nearest end of access, when it ends (as the time of a request)
         expiry = None
 
         if any(grant["expires_at"] for grant in grants):
             expiry = _format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf")))
 
-        return self._create_access_row(
-            username, self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
-                                           css_classes=("dim-label",), ellipsize=True), when=expiry)
+        description = self._icon_and_label(
+            "sd-lock-symbolic", self._describe_things(names), css_classes=("dim-label",), ellipsize=True)
+
+        def on_read(item):
+            # Called the same as in the requests
+            description.get_last_child().set_text(self._describe_things([get_full_title(item)] + names[1:]))
+
+        self._read_requested_item({"path": paths[names[0]], "name": ""}, on_read)
+        return self._create_access_row(username, description, when=expiry)
 
     def _create_group_row(self, group):
 
@@ -4733,6 +4740,8 @@ class MyShares:
             link.get_child().set_ellipsize(Pango.EllipsizeMode.END)
             link.connect("clicked", lambda *_args: self.show_item(grant["path"]))
             text_box.append(link)
+            self._read_requested_item(
+                {"path": path, "name": ""}, lambda item: link.get_child().set_text(get_full_title(item)))
             where = self._where(path)
         else:
             # You stopped sharing it, and its access stays saved: there's no folder to show

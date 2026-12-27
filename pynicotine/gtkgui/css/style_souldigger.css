@@ -2257,7 +2257,7 @@ notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; ba
 /* Profiles: each rule with a line of accent colour before it */
 /* A ✓ before each rule, the icon on the first line of the text */
 box.sd-profile-rule-row > image { margin-top: 1px; }
-.sd-profile-section button.sd-link { margin-left: -2px; }
+.sd-profile-section button.sd-link, button.sd-link.sd-details-more { margin-left: -2px; }
 /* Nicotine+'s info bars (e.g. "you're offline" in Search): an inset band with rounded corners like the other banners,
    not a red strip from edge to edge */
 .sd-main infobar { margin: 0 12px 8px 12px; border-radius: 4px; }
