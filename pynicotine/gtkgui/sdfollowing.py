@@ -590,7 +590,7 @@ class FollowingPage(PeopleRecords):
         self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
         num_left = MAX_FOLDERS
 
-        for group, title in ((NEW, _("New ones")), (DOWNLOADED, _("Downloaded from them")),
+        for group, title in ((NEW, _("New records")), (DOWNLOADED, _("Downloaded from them")),
                              (KNOWN_ARTISTS, _("By artists you also have")), (OTHERS, _("The rest"))):
             if not groups[group]:
                 continue

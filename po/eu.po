@@ -20010,6 +20010,10 @@ msgstr[1] "Zure %(num)s artista partekatzen ditu: %(artists)s"
 msgid "All of them"
 msgstr "Denak"
 
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New records"
+msgstr "Berriak"
+
 #: pynicotine/gtkgui/userbrowse.py
 msgid "New ones"
 msgstr "Berriak"

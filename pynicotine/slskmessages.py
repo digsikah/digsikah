@@ -33,6 +33,7 @@ from typing import (
 )
 
 from pynicotine.sdsafety import MAX_REASON, is_possible_path, limit_text
+from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.utils import (
     UINT32_LIMIT,
     human_length
@@ -3447,6 +3448,11 @@ class SharedFileListResponse(PeerMessage):
 
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
+        with pause_garbage_collection():
+            return cls._unpack(parser)
+
+    @classmethod
+    def _unpack(cls, parser: MessageParser) -> Self:
         decompressor = zlib.decompressobj()
         max_uncompressed_size = max_expanded_size(len(parser.content), 2147483648)  # 2 GiB total
         parser.content = memoryview(decompressor.decompress(parser.content, max_uncompressed_size))

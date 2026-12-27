@@ -17382,6 +17382,10 @@ msgstr[1] "Shares %(num)s of your artists: %(artists)s"
 msgid "All of them"
 msgstr "All"
 
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New records"
+msgstr "New"
+
 #: pynicotine/gtkgui/userbrowse.py
 msgid "New ones"
 msgstr "New"

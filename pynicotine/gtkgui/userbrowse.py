@@ -755,9 +755,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         )
         self.user_popup_menu.add_items(
             ("", None),
-            ("#" + _("_Save Shares List to Disk"), self.on_save),
-            ("#" + _("Close All Tabs…"), self.on_close_all_tabs),
-            ("#" + _("_Close Tab"), self.on_close)
+            ("#" + _("_Save Shares List to Disk"), self.on_save)
         )
 
         self.folder_popup_menu = PopupMenu(self.window.application, self.folder_tree_view.widget,
@@ -3027,9 +3025,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         core.userbrowse.remove_user(self.username)
-
-    def on_close_all_tabs(self, *_args):
-        self.userbrowses.remove_all_pages()
 
     # Key Bindings (General) #
 

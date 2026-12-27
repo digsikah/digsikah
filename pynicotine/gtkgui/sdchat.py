@@ -1922,6 +1922,25 @@ class ChatSidebar:
         self._show_row_menu(row, 0, row.get_height() / 2)
         return True
 
+    def create_conversation_section(self, username):
+        """What a menu says about the conversation itself, not the person: pin to top and archive, as in WhatsApp."""
+
+        section = Gio.Menu()
+
+        if username in self._unanswered:
+            item = _menu_item(_("No reply needed"))
+            item.set_action_and_target_value("sdchat.no-reply", GLib.Variant("s", username))
+            section.append_item(item)
+
+        is_pinned = username in config.sections["souldigger"]["pinned_chats"]
+        item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
+        item.set_action_and_target_value("sdchat.toggle-pin", GLib.Variant("s", username))
+        section.append_item(item)
+        item = _menu_item(_("Archive conversation"))
+        item.set_action_and_target_value("sdchat.close-chat", GLib.Variant("s", username))
+        section.append_item(item)
+        return section
+
     def _show_row_menu(self, row, x, y):
 
         kind, name = row.sd_key
@@ -1945,22 +1964,7 @@ class ChatSidebar:
             menu.append_section(None, self.person_menu.model)
 
             if kind == "user" and name in self.window.privatechat.pages:
-                # Pin to top and Archive, as in WhatsApp
-                close_section = Gio.Menu()
-
-                if name in self._unanswered:
-                    item = _menu_item(_("No reply needed"))
-                    item.set_action_and_target_value("sdchat.no-reply", GLib.Variant("s", name))
-                    close_section.append_item(item)
-
-                is_pinned = name in config.sections["souldigger"]["pinned_chats"]
-                item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
-                item.set_action_and_target_value("sdchat.toggle-pin", GLib.Variant("s", name))
-                close_section.append_item(item)
-                item = _menu_item(_("Archive conversation"))
-                item.set_action_and_target_value("sdchat.close-chat", GLib.Variant("s", name))
-                close_section.append_item(item)
-                menu.append_section(None, close_section)
+                menu.append_section(None, self.create_conversation_section(name))
 
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
         popover.set_parent(row)
