@@ -2047,7 +2047,7 @@ class OwnProfileView:
     # Your music #
 
     def _create_summary_box(self, title, numbers, mark, control):
-        """Your collection and your statistics, with the same header: the title, how much there is and who sees it, one
+        """The boxes on the right, with the same header: the title, how much there is and who sees it, one
         after the other, and at the right the button of the whole page."""
 
         box = self.create_dash_box(title, () if control is None else (control,))
@@ -2076,20 +2076,14 @@ class OwnProfileView:
         is_editing = self.page_id == "edit"
         count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
 
-        if is_editing:
-            box = self.create_dash_box(
-                _("Albums I recommend"), (VisibilityTag(self, "profile_recommended_visible").widget,))
-            header = box.get_first_child()
-            title_label = header.get_first_child()
-            title_label.set_hexpand(False)
-            header.insert_child_after(
-                new_label(count, css_classes=("sd-t2", "sd-small"), hexpand=True, ellipsize=False), title_label)
-        else:
-            note = self.get_visibility_note(config.sections["souldigger"].get("profile_recommended_visible"))
-            box = self.create_dash_box(_("Albums I recommend"), (new_label(
-                " · ".join(part for part in (note, count) if part), css_classes=("sd-t2", "sd-small"),
-                ellipsize=False),))
+        mark = control = None
 
+        if is_editing:
+            control = VisibilityTag(self, "profile_recommended_visible").widget
+        elif note := self.get_visibility_note(config.sections["souldigger"].get("profile_recommended_visible")):
+            mark = create_seen_mark("sd-eye-symbolic", note)
+
+        box = self._create_summary_box(_("Albums I recommend"), count, mark, control)
         albums = []
 
         for folder_path, title in recommended:
