@@ -86,7 +86,8 @@ class SearchTabsTest(TestCase):
         self.assertIn("first search", repeated["row"]["shown"])
         self.assertTrue(repeated["close button"])
         self.assertEqual(repeated["count beside the close button"], "4")
-        self.assertEqual(self.results["other"], [False, True])
+        # The others also show both, with or without the pointer over them
+        self.assertEqual(self.results["other"], [True, True])
         self.assertTrue(repeated["filters here"])
         # The person who had answered counts once
         self.assertEqual(repeated["tab"], "first search  4")
