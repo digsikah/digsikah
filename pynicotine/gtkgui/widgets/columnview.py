@@ -405,7 +405,11 @@ class ColumnTreeView:
         self.iterators = {}
         self._waiting_rows = {}  # key: what add_rows() needs to make the row
         self._waiting_timer_id = None
-        self._is_adding_waiting = False
+        self._keeps_place = False
+        self._num_round_rows = 0  # rows added in this round of the main loop
+        self._round_idle_id = None
+        self._apart = None        # see _set_apart()
+        self._is_rebuilding = False
         self._resize_column = None
         # [(column, start width, minimum width)] on each side of the line, the nearest to it first
         self._resize_left = []
@@ -568,7 +572,12 @@ class ColumnTreeView:
         self._pending_removals.clear()
         self._drop_waiting_rows()
         self._row_to_show = None
+        self._apart = None
         self._stop_reveal()
+
+        if self._round_idle_id is not None:
+            GLib.source_remove(self._round_idle_id)
+            self._round_idle_id = None
 
         if self._resort_timer_id is not None:
             GLib.source_remove(self._resort_timer_id)
@@ -1631,8 +1640,8 @@ class ColumnTreeView:
         """What a row adds up to changed: sort again if the list goes by a column. Not needed while it's being built
         again, as end_rebuild() sorts it."""
 
-        if (self.widget.get_sorter().get_primary_sort_column() is not None
-                and self.sort_model.get_model() is self.tree_model):
+        if (not self._is_rebuilding and self._resort_timer_id is None
+                and self.widget.get_sorter().get_primary_sort_column() is not None):
             self._queue_resort()
 
     def _resort(self):
@@ -1708,8 +1717,10 @@ class ColumnTreeView:
 
         self._drop_pending_removals()
         self._drop_waiting_rows()
+        self._apart = None
         self._stop_reveal()
         self._is_presorted = False
+        self._is_rebuilding = True
         self.iterators.clear()
         self.hidden_rows.clear()
         self._create_stores()
@@ -1751,6 +1762,8 @@ class ColumnTreeView:
 
     def end_rebuild(self):
         """Show the new rows, all at once and from the first one."""
+
+        self._is_rebuilding = False
 
         if self.sort_model.get_model() is self.tree_model:
             return
@@ -1904,8 +1917,93 @@ class ColumnTreeView:
         found, position = parent.children.find(row)
         return parent_tree_row.get_child_row(position) if found else None
 
+    # Many changes at once #
+
+    # From these on, showing the list again costs less than showing each change: more rows in a longer list
+    MANY_CHANGES = 50
+    MANY_CHANGES_SHARE = 0.1
+
+    def _are_many_changes(self, num_changes):
+        return (num_changes > self.MANY_CHANGES
+                and num_changes > self.view_model.get_n_items() * self.MANY_CHANGES_SHARE)
+
+    def _count_added_row(self):
+        """Every row that's added to a list you see takes GTK more than a millisecond: downloading a folder of 5000
+        files stopped the program for 8 seconds."""
+
+        if self._is_rebuilding:
+            return
+
+        self._num_round_rows += 1
+
+        if self._round_idle_id is None:
+            self._round_idle_id = GLib.idle_add(self._end_round, priority=GLib.PRIORITY_HIGH)
+
+        if self._apart is None and self._are_many_changes(self._num_round_rows):
+            self._set_apart()
+
+    def _end_round(self):
+
+        self._round_idle_id = None
+        self._num_round_rows = 0
+        self._put_back()
+        return False
+
+    def _set_apart(self):
+        """The list you see lets go of the rows, so they can change without being sorted and drawn each time. What was
+        selected and where the list was are kept until _put_back()."""
+
+        if self._apart is not None or self.sort_model.get_model() is not self.tree_model:
+            return False
+
+        self._apart = {"selected": set(self.get_selected_rows()), "scroll_to": None,
+                       "place": self._vadjustment.get_value()}
+        self._keeps_place = self._apart["place"] > 0
+        self.sort_model.set_model(None)
+        return True
+
+    def _put_back(self):
+
+        if self._apart is None:
+            return
+
+        apart, self._apart = self._apart, None
+        self.sort_model.set_model(self.tree_model)
+        self._keeps_place = False
+        selected = apart["selected"]
+
+        if selected:
+            num_items = self.view_model.get_n_items()
+            positions = Gtk.Bitset.new_empty()
+
+            for position in range(num_items):
+                if self.view_model.get_item(position).get_item() in selected:
+                    positions.add(position)
+
+            if isinstance(self.selection, Gtk.MultiSelection):
+                self.selection.set_selection(positions, Gtk.Bitset.new_range(0, num_items))
+
+            elif not positions.is_empty():
+                self.selection.set_selected(positions.get_minimum())
+
+        if apart["scroll_to"] is not None:
+            self.select_row(apart["scroll_to"], expand_rows=False)
+
+        elif apart["place"] > 0:
+            # Once the list knows again how tall it is
+            GLib.idle_add(self._return_to_place, apart["place"])
+
+    def _return_to_place(self, place):
+
+        if self._vadjustment is not None and self._vadjustment.get_value() != place:
+            self._vadjustment.set_value(place)
+
+        return False
+
     def _get_row_position(self, row):
         """Position of a row in the sorted list, or None if it's not shown."""
+
+        self._put_back()
 
         if self._pending_removals:
             self._flush_removals()
@@ -1950,6 +2048,7 @@ class ColumnTreeView:
             self.root_store.append(row)
 
         self.iterators[key] = row
+        self._count_added_row()
 
         if select_row:
             self.select_row(row)
@@ -1980,12 +2079,12 @@ class ColumnTreeView:
     def _on_waiting_rows(self):
 
         self._waiting_timer_id = None
-        self._is_adding_waiting = True
+        self._keeps_place = True
 
         try:
             self._add_waiting_rows(list(islice(self._waiting_rows, self.ROWS_AT_ONCE)))
         finally:
-            self._is_adding_waiting = False
+            self._keeps_place = False
 
         self._queue_waiting_rows()
         return False
@@ -2098,6 +2197,10 @@ class ColumnTreeView:
             self._removal_idle_id = None
 
         pending_removals, self._pending_removals = self._pending_removals, {}
+        is_apart = self._are_many_changes(sum(len(rows) for _parent, rows in pending_removals.values()))
+
+        if is_apart:
+            is_apart = self._set_apart()
 
         for store, (parent, rows) in pending_removals.items():
             if len(rows) < self.BULK_REMOVAL:
@@ -2117,6 +2220,9 @@ class ColumnTreeView:
             if parent is not None and store.get_n_items() <= 0:
                 for cell in parent.cells:
                     cell.update()
+
+        if is_apart:
+            self._put_back()
 
         return False
 
@@ -2138,6 +2244,10 @@ class ColumnTreeView:
         self.hidden_rows.clear()
         self._row_to_show = None
 
+        if self._apart is not None:
+            self._apart.update(selected=set(), scroll_to=None, place=0)
+            self._put_back()
+
     # Selection #
 
     def get_selected_rows(self):
@@ -2145,6 +2255,7 @@ class ColumnTreeView:
         if self._pending_removals:
             self._flush_removals()
 
+        self._put_back()
         bitset = self.selection.get_selection()
         valid, iterator, position = Gtk.BitsetIter.init_first(bitset)
 
@@ -2157,6 +2268,10 @@ class ColumnTreeView:
             valid, position = iterator.next()
 
     def get_num_selected_rows(self):
+
+        if self._apart is not None:
+            return len(self._apart["selected"])
+
         return self.selection.get_selection().get_size()
 
     def get_focused_row(self):
@@ -2168,6 +2283,7 @@ class ColumnTreeView:
             self._flush_removals()
 
         if iterator is None:
+            self._put_back()
             position = 0 if self.view_model.get_n_items() else None
         else:
             if expand_rows:
@@ -2181,6 +2297,16 @@ class ColumnTreeView:
                 # From the outside in: a row can only be expanded once it's shown
                 for parent in reversed(parents):
                     self.expand_row(parent)
+
+            if self._apart is not None:
+                # When it's back
+                self._apart["selected"].add(iterator)
+
+                if should_scroll:
+                    self._apart["selected"] = {iterator}
+                    self._apart["scroll_to"] = iterator
+
+                return
 
             position = self._get_row_position(iterator)
 
@@ -2210,16 +2336,25 @@ class ColumnTreeView:
 
     def select_all_rows(self):
         self.add_all_waiting_rows()
+        self._put_back()
         self._finish_reveal()
         self.selection.select_all()
 
     def unselect_all_rows(self):
+
+        if self._apart is not None:
+            self._apart["selected"].clear()
+            return
+
         self.selection.unselect_all()
 
     def is_selection_empty(self):
         return self.get_num_selected_rows() <= 0
 
     def is_row_selected(self, iterator):
+
+        if self._apart is not None:
+            return iterator in self._apart["selected"]
 
         position = self._get_row_position(iterator)
         return position is not None and self.selection.is_selected(position)
@@ -2251,7 +2386,12 @@ class ColumnTreeView:
 
     def _set_all_expanded(self, expanded, max_depth=None):
 
+        num_changes = 0
+
         def visit(store, tree_rows, depth):
+
+            nonlocal num_changes
+
             for index in range(store.get_n_items()):
                 row = store.get_item(index)
                 tree_row = tree_rows(index)
@@ -2263,7 +2403,13 @@ class ColumnTreeView:
                 if expanded and self.flatten_single_child_groups and row.children.get_n_items() == 1:
                     continue
 
-                if max_depth is None or depth < max_depth:
+                if (max_depth is None or depth < max_depth) and tree_row.get_expanded() != expanded:
+                    num_changes += 1
+
+                    if num_changes == self.MANY_CHANGES:
+                        # Each group that opens was sorted into the list on its own: 4 seconds with 15000 results
+                        self._set_apart()
+
                     tree_row.set_expanded(expanded)
 
                 if not (tree_row.get_expanded() if expanded else row.children.get_n_items()):
@@ -2272,7 +2418,11 @@ class ColumnTreeView:
                 if max_depth is None or depth + 1 < max_depth:
                     visit(row.children, tree_row.get_child_row, depth + 1)
 
+        was_apart = self._apart is not None
         visit(self.root_store, self.tree_model.get_child_row, 0)
+
+        if not was_apart:
+            self._put_back()
 
     def expand_all_rows(self):
         self._set_all_expanded(True)
@@ -2353,8 +2503,8 @@ class ColumnTreeView:
 
     def on_items_changed(self, *_args):
 
-        if self._is_adding_waiting:
-            # More rows at the end: the list doesn't move, and you can
+        if self._keeps_place:
+            # More rows at the end, or the same ones again: the list doesn't move, and you can
             return
 
         if self._keep_top_timer_id is None and self._vadjustment.get_value() > 0:

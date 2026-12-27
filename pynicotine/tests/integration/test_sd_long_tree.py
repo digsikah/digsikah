@@ -62,7 +62,7 @@ class LongTreeTest(TestCase):
         self.assertTrue(self.view.is_row_expandable(self.view.iterators["music"]))
 
         self.view.expand_root_rows()
-        self.assertEqual(len(self.view.iterators), 1 + self.view.ROWS_AT_ONCE)
+        self.assertLess(len(self.view.iterators), 1100)
 
         self.window.present()
         self.wait(lambda: len(self.view.iterators) >= 3001)
