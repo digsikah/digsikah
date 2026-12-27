@@ -148,9 +148,9 @@ def get_topics():
              _("The Soulseek website (slsknet.org) checks if your port is open: in the setup assistant and when you "
                "click the button. UPnP only talks to your router.")),
             (_("Album covers"),
-             _("Only if you turn it on (Settings › Downloads): when an album without a cover finishes, we ask "
-               "MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those "
-               "names.")),
+             _("Only if you turn it on (Settings › Downloads) or click “Search for the cover”. We send the artist and "
+               "the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, "
+               "but not your username or your files. Embedding a cover in the songs sends nothing.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
                "becoming privileged gets your username in its address."))
@@ -409,7 +409,11 @@ def get_topics():
                     "them all the same way for you.")),
                  (_("Covers"),
                   _("They can go inside each file or as an image in the folder (often cover.jpg or folder.jpg). If "
-                    "you share them, a good resolution is best."))
+                    "you share them, a good resolution is best.")),
+                 (_("If an album has no cover"),
+                  _("Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on "
+                    "MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones "
+                    "and cars show it. The sound stays the same."))
              ]),
              (_("Programs to fix them"), [
                  (_("MusicBrainz Picard"),

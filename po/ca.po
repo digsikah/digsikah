@@ -5228,17 +5228,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:114
 msgid "Album covers"
-msgstr "Portades dels àlbums"
-
-#: pynicotine/gtkgui/sdhelp.py:115
-msgid ""
-"Only if you turn it on (Settings › Downloads): when an album without a cover "
-"finishes, we ask MusicBrainz for it with the artist and album names. "
-"MusicBrainz sees your IP address and those names."
-msgstr ""
-"Només si ho actives (Configuració › Baixades): quan acaba un àlbum sense "
-"portada, la demanem a MusicBrainz amb els noms de l'artista i de l'àlbum. "
-"MusicBrainz veu la teva adreça IP i aquests noms."
+msgstr "Caràtules dels àlbums"
 
 #: pynicotine/gtkgui/sdhelp.py:118
 msgid "Links"
@@ -5628,7 +5618,7 @@ msgid ""
 "Free and open."
 msgstr ""
 "Per arxivar i col·leccionar: és idèntic a l'original i ocupa la meitat que un"
-" WAV. Admet etiquetes i portades. Creat per Josh Coalson; versió 1.0 el 2001."
+" WAV. Admet etiquetes i caràtules. Creat per Josh Coalson; versió 1.0 el 2001."
 " Lliure i obert."
 
 #: pynicotine/gtkgui/sdhelp.py:224
@@ -5913,7 +5903,7 @@ msgstr "Digsikah"
 
 #: pynicotine/gtkgui/sdhelp.py:294
 msgid "Tags and covers"
-msgstr "Etiquetes i portades"
+msgstr "Etiquetes i caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py:295
 msgid ""
@@ -5921,7 +5911,7 @@ msgid ""
 " and, often, the cover."
 msgstr ""
 "Les etiquetes són dades desades dins del fitxer: artista, àlbum, any, número "
-"de pista, gènere i, sovint, la portada."
+"de pista, gènere i, sovint, la caràtula."
 
 #: pynicotine/gtkgui/sdhelp.py:298
 msgid "Why they matter"
@@ -5949,7 +5939,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:304
 msgid "Covers"
-msgstr "Portades"
+msgstr "Caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py:305
 msgid ""
@@ -6855,7 +6845,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py:35
 msgid "Tidy names and covers"
-msgstr "Noms endreçats i portades"
+msgstr "Noms endreçats i caràtules"
 
 #: pynicotine/gtkgui/sdnews.py:36
 msgid ""
@@ -6864,7 +6854,7 @@ msgid ""
 "Downloads."
 msgstr ""
 "Digsikah pot posar noms endreçats al que baixes, a partir de les etiquetes,"
-" i posar la portada a un àlbum si no en té. Totes dues coses estan "
+" i posar la caràtula a un àlbum si no en té. Totes dues coses estan "
 "desactivades: mira Configuració › Baixades."
 
 #: pynicotine/gtkgui/sdnews.py:38
@@ -8318,7 +8308,7 @@ msgstr "Salta els fitxers brossa quan baixis una carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:704
 msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
-msgstr "Fitxers ocults de Windows o del Mac, no portades. Programes i dreceres se salten sempre"
+msgstr "Fitxers ocults de Windows o del Mac, no caràtules. Programes i dreceres se salten sempre"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -8356,16 +8346,6 @@ msgstr "Si no té etiquetes, neteja el nom original"
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid "Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"
 msgstr "Treu [FLAC], [320], (www…), noms d'usuari, guions baixos i espais de més"
-
-#: pynicotine/gtkgui/sdsettings.py:725
-msgid "Add the cover of an album if it's missing"
-msgstr "Posa la portada a un àlbum si no en té"
-
-#: pynicotine/gtkgui/sdsettings.py:726
-msgid "Looks for it on MusicBrainz, by artist and album. It never replaces a picture already there"
-msgstr ""
-"La cerca a MusicBrainz, per artista i àlbum. Mai no substitueix una imatge "
-"que ja hi sigui"
 
 #: pynicotine/gtkgui/sdsettings.py:732
 msgid "Speed and order"
@@ -8487,7 +8467,7 @@ msgstr "Els fitxers petits passen sense esperar"
 
 #: pynicotine/gtkgui/sdsettings.py:785
 msgid "Those under 100 kB (covers, .cue, .log) don't queue"
-msgstr "Els de menys de 100 kB (portades, .cue, .log) no fan cua"
+msgstr "Els de menys de 100 kB (caràtules, .cue, .log) no fan cua"
 
 #: pynicotine/gtkgui/sdsettings.py:786
 msgid "Your groups have no queue limit"
@@ -13208,7 +13188,7 @@ msgstr "Aquest fitxer ha arribat trencat o tallat: %s"
 #: pynicotine/sdcovers.py:202
 #, python-format
 msgid "Added the cover of %(album)s from MusicBrainz"
-msgstr "S'ha posat la portada de %(album)s des de MusicBrainz"
+msgstr "S'ha posat la caràtula de %(album)s des de MusicBrainz"
 
 #: pynicotine/sddb.py:1535
 #, python-format
@@ -21997,3 +21977,160 @@ msgstr[1] "Les curiositats d'avui"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Els altres poden veure la teva IP i el que comparteixes. No recollim res sobre tu"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Look for missing album covers"
+msgstr "Cerca les caràtules que falten als àlbums"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "On MusicBrainz, by artist and album. Saved in the folder of the album"
+msgstr "A MusicBrainz, amb l'artista i l'àlbum. Es desa a la carpeta de l'àlbum"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Embed the cover in the songs"
+msgstr "Incrusta la caràtula a les cançons"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Phones and cars show it. Only in songs without one, and the sound doesn't change"
+msgstr "Així es veu al mòbil o al cotxe. Només a les que no en tenen, i el so no canvia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "artwork, picture, image, tags, metadata"
+msgstr "portada, foto, imatge, etiquetes, metadades"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Search for the cover"
+msgstr "Cerca la caràtula"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Searching MusicBrainz…"
+msgstr "S'està cercant a MusicBrainz…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "MusicBrainz doesn't have it"
+msgstr "MusicBrainz no la té"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't connect"
+msgstr "No s'ha pogut connectar"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Choose an image…"
+msgstr "Tria una imatge…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Is this the cover?"
+msgstr "És aquesta la caràtula?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Which of these is it?"
+msgstr "Quina d'aquestes és?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "from MusicBrainz"
+msgstr "de MusicBrainz"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed it in the song too"
+msgid_plural "Embed it in the %(num)s songs too"
+msgstr[0] "Incrusta-la també a la cançó"
+msgstr[1] "Incrusta-la també a les %(num)s cançons"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "It will show on your phone or in the car. The sound doesn't change"
+msgstr "Es veurà al mòbil o al cotxe. El so no canvia"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Add the cover"
+msgstr "Posa la caràtula"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed the cover in the songs?"
+msgstr "Vols incrustar la caràtula a les cançons?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed"
+msgstr "Incrusta-la"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "It goes inside %(num)s song."
+msgid_plural "It goes inside %(num)s songs."
+msgstr[0] "Va dins d'%(num)s cançó."
+msgstr[1] "Va dins de %(num)s cançons."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "The folder has music from other albums too, so it isn't saved there."
+msgstr "La carpeta també té música d'altres àlbums, i per això no es desa allà."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This image can't be opened"
+msgstr "Aquesta imatge no es pot obrir"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This album has no cover yet"
+msgstr "Aquest àlbum encara no té caràtula"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "All its songs have the cover inside already"
+msgstr "Totes les cançons ja porten la caràtula a dins"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't save the cover in the folder of the album"
+msgstr "No s'ha pogut desar la caràtula a la carpeta de l'àlbum"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Cover added"
+msgstr "Caràtula posada"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover added, and embedded in %(num)s song"
+msgid_plural "Cover added, and embedded in %(num)s songs"
+msgstr[0] "Caràtula posada, i incrustada a %(num)s cançó"
+msgstr[1] "Caràtula posada, i incrustada a %(num)s cançons"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s song"
+msgid_plural "Cover embedded in %(num)s songs"
+msgstr[0] "Caràtula incrustada a %(num)s cançó"
+msgstr[1] "Caràtula incrustada a %(num)s cançons"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. Those in use will get it when they're free"
+msgstr "Caràtula incrustada a %(num)s de %(total)s cançons. Les que s'estan fent servir la tindran quan quedin lliures"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Caràtula incrustada a %(num)s de %(total)s cançons. Les altres no es poden canviar"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Embed the cover…"
+msgstr "Incrusta la caràtula…"
+
+#: pynicotine/sdlegal.py
+msgid "Puts covers inside audio files"
+msgstr "Posa les caràtules dins dels fitxers d'àudio"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if you turn it on (Settings › Downloads) or click “Search for the cover”. We send the artist and the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, but not your username or your files. Embedding a cover in the songs sends nothing."
+msgstr "Només si ho actives (Configuració › Baixades) o cliques «Cerca la caràtula». Enviem l'artista i l'àlbum a MusicBrainz, i la imatge ve d'Internet Archive. Tots dos veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers. Incrustar una caràtula a les cançons no envia res."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If an album has no cover"
+msgstr "Si un àlbum no té caràtula"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones and cars show it. The sound stays the same."
+msgstr "Obre'l a «La teva col·lecció» i clica «Cerca la caràtula». Digsikah la cerca a MusicBrainz, et pregunta si és la bona i també la pot posar dins de les cançons, perquè es vegi al mòbil o al cotxe. El so no canvia."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Covers for the albums without one"
+msgstr "Caràtules per als àlbums que no en tenen"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
+msgstr "Obre un àlbum sense caràtula a «La teva col·lecció» i clica «Cerca la caràtula». Digsikah et pregunta si és la bona, i també la pot posar dins de les cançons: així es veu al mòbil o al cotxe."

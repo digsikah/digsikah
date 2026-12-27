@@ -16,6 +16,7 @@ from gi.repository import Gtk
 
 import pynicotine
 
+from pynicotine import sdembed
 from pynicotine import sdport
 from pynicotine.config import config
 from pynicotine.core import core
@@ -164,7 +165,8 @@ OPTION_ICONS = {
     'Check the files when they finish': "sd-fl-document-checkmark-symbolic",
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
     'If it has no tags, clean up the original name': "sd-fl-tag-symbolic",
-    "Add the cover of an album if it's missing": "sd-fl-image-symbolic",
+    'Look for missing album covers': "sd-fl-image-symbolic",
+    'Embed the cover in the songs': "sd-fl-image-multiple-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
     'My groups go first in the queue': "sd-fl-arrow-sort-symbolic",
     'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
@@ -914,10 +916,17 @@ class SouldiggerSettings:
                 "souldigger", "rename_clean_untagged", sensitive=_renaming,
                 apply=rename_patterns.preview.update),
             # Asks MusicBrainz, so it's off until you turn it on
-            Row("switch", _("Add the cover of an album if it's missing"),
-                _("Looks for it on MusicBrainz, by artist and album. It never replaces a picture already "
-                  "there"), "souldigger", "covers_enabled")
+            Row("switch", _("Look for missing album covers"),
+                _("On MusicBrainz, by artist and album. Saved in the folder of the album"),
+                "souldigger", "covers_enabled")
         ]
+
+        if sdembed.is_available():
+            # Sends nothing, but changes your files
+            downloads.append(
+                Row("switch", _("Embed the cover in the songs"),
+                    _("Phones and cars show it. Only in songs without one, and the sound doesn't change"),
+                    "souldigger", "covers_embed"))
 
         uploads = [
             # A page whose later cards have a group title starts with one too

@@ -24,6 +24,7 @@ pynicotine/tests/**/*.dbn
 pynicotine/tests/**/*.json
 pynicotine/tests/**/*.old
 pynicotine/tests/**/*.wav
+!pynicotine/tests/unit/sdembed/song.wav
 
 # Ignore venv files
 venv/*

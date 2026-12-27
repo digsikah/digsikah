@@ -1,0 +1,136 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The cover goes inside a song and its sound stays the same. The songs are 0.2 seconds of a tone, one of each
+format."""
+
+import os
+import shutil
+import tempfile
+
+from unittest import TestCase
+from unittest import skipUnless
+from unittest.mock import patch
+
+from pynicotine import sdembed
+from pynicotine.external.tinytag import TinyTag
+
+SONGS_PATH = os.path.dirname(os.path.abspath(__file__))
+EXTENSIONS = ("mp3", "flac", "m4a", "ogg", "opus", "wav", "aiff", "wma", "wv")
+JPEG = b"\xff\xd8\xff\xe0" + bytes(range(256)) * 400
+
+
+@skipUnless(sdembed.is_available(), "mutagen is needed")
+class EmbedTest(TestCase):
+
+    def setUp(self):
+        self.folder_path = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.folder_path)
+
+    def _copy_song(self, extension):
+        return shutil.copy(os.path.join(SONGS_PATH, f"song.{extension}"), self.folder_path)
+
+    def _read(self, file_path):
+        with open(file_path, "rb") as file_handle:
+            return file_handle.read()
+
+    def test_every_format(self):
+
+        for extension in EXTENSIONS:
+            with self.subTest(extension=extension):
+                file_path = self._copy_song(extension)
+                sound = sdembed.hash_sound(file_path)
+                # tinytag can't read a WavPack
+                tag = TinyTag.get(file_path) if extension != "wv" else None
+
+                self.assertFalse(sdembed.has_picture(file_path))
+                self.assertEqual(sdembed.embed_cover(file_path, JPEG, 600, 600), sdembed.DONE)
+                self.assertTrue(sdembed.has_picture(file_path))
+                self.assertIn(JPEG, self._read(file_path) if extension not in {"ogg", "opus"} else JPEG)
+                self.assertEqual(sdembed.hash_sound(file_path), sound)
+
+                if tag is None:
+                    continue
+
+                new_tag = TinyTag.get(file_path)
+                self.assertEqual((new_tag.title, new_tag.artist), (tag.title, tag.artist))
+                self.assertAlmostEqual(new_tag.duration, tag.duration, places=2)
+
+        self.assertEqual(len(os.listdir(self.folder_path)), len(EXTENSIONS))
+
+    def test_never_replaces_a_cover(self):
+
+        file_path = self._copy_song("flac")
+        sdembed.embed_cover(file_path, JPEG)
+        before = self._read(file_path)
+        self.assertEqual(sdembed.embed_cover(file_path, JPEG + b"other"), sdembed.HAS_COVER)
+        self.assertEqual(self._read(file_path), before)
+
+    def test_another_sound_is_another_hash(self):
+        """What the whole thing leans on: one changed byte of the sound is seen, in every format."""
+
+        for extension in EXTENSIONS:
+            with self.subTest(extension=extension):
+                file_path = self._copy_song(extension)
+                sound = sdembed.hash_sound(file_path)
+                data = bytearray(self._read(file_path))
+                # An MP4 ends with its index; the sound of the others is always near the end
+                position = data.index(b"mdat") + 100 if extension == "m4a" else len(data) - 200
+
+                if extension == "wv":
+                    position = data.index(b"wvpk") + 500
+
+                data[position] ^= 0xFF
+
+                with open(file_path, "wb") as file_handle:
+                    file_handle.write(data)
+
+                self.assertNotEqual(sdembed.hash_sound(file_path), sound)
+
+    def test_a_copy_that_sounds_different_is_thrown_away(self):
+
+        file_path = self._copy_song("mp3")
+        before = self._read(file_path)
+
+        with patch("pynicotine.sdembed.hash_sound", side_effect=[b"one", b"two"]):
+            self.assertEqual(sdembed.embed_cover(file_path, JPEG), sdembed.FAILED)
+
+        self.assertEqual(self._read(file_path), before)
+        self.assertEqual(os.listdir(self.folder_path), ["song.mp3"])
+
+    def test_a_song_in_use_waits(self):
+        """On Windows, a file that is open in another program can't be replaced."""
+
+        file_path = self._copy_song("flac")
+        before = self._read(file_path)
+        error = PermissionError(13, "In use")
+        error.winerror = 32
+
+        with patch("pynicotine.sdembed.os.replace", side_effect=error):
+            self.assertEqual(sdembed.embed_cover(file_path, JPEG), sdembed.BUSY)
+
+        self.assertEqual(self._read(file_path), before)
+        self.assertEqual(os.listdir(self.folder_path), ["song.flac"])
+
+    def test_a_song_changed_meanwhile_is_left(self):
+
+        file_path = self._copy_song("flac")
+
+        with patch("pynicotine.sdembed._get_stamp", side_effect=[(100, 1), (100, 2)]):
+            self.assertEqual(sdembed.embed_cover(file_path, JPEG), sdembed.BUSY)
+
+        self.assertFalse(sdembed.has_picture(file_path))
+
+    def test_what_is_not_a_song(self):
+
+        file_path = os.path.join(self.folder_path, "song.mp3")
+
+        with open(file_path, "wb") as file_handle:
+            file_handle.write(b"<html>not a song</html>")
+
+        self.assertIn(sdembed.embed_cover(file_path, JPEG), {sdembed.FAILED, sdembed.NOT_POSSIBLE})
+        self.assertEqual(self._read(file_path), b"<html>not a song</html>")
+        self.assertFalse(sdembed.can_embed("song.ape"))
+        self.assertEqual(sdembed.embed_cover("song.ape", JPEG), sdembed.NOT_POSSIBLE)

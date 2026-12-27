@@ -69,6 +69,7 @@ MENU_ICONS = {
     "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
     "Show it in its folder": "sd-fl-folder-arrow-right-symbolic",
     "Show in Shared folders": "sd-fl-folder-arrow-right-symbolic",
+    "Embed the cover…": "sd-fl-image-multiple-symbolic",
 
     # Remove
     "Remove from list": "sd-remove-symbolic",

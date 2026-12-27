@@ -20,6 +20,11 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        (9, [
+            (_("Covers for the albums without one"),
+             _("Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you "
+               "if it's the right one, and can put it inside the songs too: phones and cars show it.")),
+        ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
             (_("Shared folders: each folder with its cover"),

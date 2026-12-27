@@ -27,7 +27,7 @@ DEFAULT_PACKAGE_PATH = os.path.join(CURRENT_PATH, "build", "package", "Digsikah"
 LIBRARY_EXTENSIONS = (".dll", ".pyd", ".exe")
 # Inside the program although no file of theirs is a library of their own: Python's code is zipped, and
 # Digsikah.exe itself is cx_Freeze's starter
-ALWAYS_INCLUDED = ("python", "python-gobject", "python-cx-freeze")
+ALWAYS_INCLUDED = ("python", "python-gobject", "python-mutagen", "python-cx-freeze")
 SOURCES_URL = "https://repo.msys2.org/mingw/sources/"
 PACKAGE_URL = "https://packages.msys2.org/base/"
 SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # the same as in pynicotine/sdlegal.py

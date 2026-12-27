@@ -319,6 +319,16 @@ SCHEMA_MIGRATIONS = (
         modified_at INTEGER NOT NULL
     );
     """,
+
+    # Version 12: the size a song had before its cover was put inside. A download is recognized by its size, and without
+    # this it would be downloaded again. size is the one it has since: with another one it's another file.
+    """
+    CREATE TABLE original_sizes (
+        path          TEXT PRIMARY KEY,
+        size          INTEGER NOT NULL,
+        original_size INTEGER NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -780,6 +790,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         with self.transaction() as connection:
             for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
+                               ("original_sizes", "path"),
                                ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
@@ -787,7 +798,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
                     moved_path = new_path + row["path"][len(old_path):]
 
-                    if table in {"path_rules", "public_notes", "file_checks"}:
+                    if table in {"path_rules", "public_notes", "file_checks", "original_sizes"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
@@ -1283,6 +1294,21 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute(
                 "INSERT OR REPLACE INTO file_checks (path, result, size, modified_at) VALUES (?, ?, ?, ?)",
                 (self.normalize_path(path), result, size, modified_at))
+
+    def get_original_size(self, path: str, size: int) -> int:
+        """The size a file had when it was downloaded, if only its cover was added since. size: the one it has now."""
+
+        row = self._query_one("SELECT original_size FROM original_sizes WHERE path = ? AND size = ?",
+                              (self.normalize_path(path), size))
+        return row["original_size"] if row is not None else size
+
+    def set_original_size(self, path: str, old_size: int, size: int) -> None:
+
+        original_size = self.get_original_size(path, old_size)
+
+        with self.transaction() as connection:
+            connection.execute("INSERT OR REPLACE INTO original_sizes (path, size, original_size) VALUES (?, ?, ?)",
+                               (self.normalize_path(path), size, original_size))
 
     def count_people_who_downloaded(self, path: str) -> int:
         """How many users downloaded a file of yours, or something inside a folder."""

@@ -5280,16 +5280,6 @@ msgstr ""
 msgid "Album covers"
 msgstr "Album-Cover"
 
-#: pynicotine/gtkgui/sdhelp.py:115
-msgid ""
-"Only if you turn it on (Settings › Downloads): when an album without a cover "
-"finishes, we ask MusicBrainz for it with the artist and album names. "
-"MusicBrainz sees your IP address and those names."
-msgstr ""
-"Nur wenn du es einschaltest (Einstellungen › Downloads): Ist ein Album ohne "
-"Cover fertig, fragen wir MusicBrainz mit den Namen von Künstler und Album "
-"danach. MusicBrainz sieht deine IP-Adresse und diese Namen."
-
 #: pynicotine/gtkgui/sdhelp.py:118
 msgid "Links"
 msgstr "Links"
@@ -8446,14 +8436,6 @@ msgstr "Ohne Tags den Originalnamen aufräumen"
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid "Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"
 msgstr "Entfernt [FLAC], [320], (www…), Benutzernamen, Unterstriche und überzählige Leerzeichen"
-
-#: pynicotine/gtkgui/sdsettings.py:725
-msgid "Add the cover of an album if it's missing"
-msgstr "Cover eines Albums hinzufügen, wenn es fehlt"
-
-#: pynicotine/gtkgui/sdsettings.py:726
-msgid "Looks for it on MusicBrainz, by artist and album. It never replaces a picture already there"
-msgstr "Sucht es bei MusicBrainz, nach Künstler und Album. Ein vorhandenes Bild wird nie ersetzt"
 
 #: pynicotine/gtkgui/sdsettings.py:732
 msgid "Speed and order"
@@ -23315,3 +23297,160 @@ msgstr[1] "Fakten des Tages"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Andere können deine IP und deine Freigaben sehen. Wir sammeln nichts über dich"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Look for missing album covers"
+msgstr "Fehlende Album-Cover suchen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "On MusicBrainz, by artist and album. Saved in the folder of the album"
+msgstr "Bei MusicBrainz, nach Künstler und Album. Wird im Albumordner gespeichert"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Embed the cover in the songs"
+msgstr "Cover in die Songs einbetten"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Phones and cars show it. Only in songs without one, and the sound doesn't change"
+msgstr "Für Handy und Auto. Nur in Songs ohne Cover, und der Klang bleibt gleich"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "artwork, picture, image, tags, metadata"
+msgstr "Bild, Artwork, Foto, Tags, Metadaten"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Search for the cover"
+msgstr "Cover suchen"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Searching MusicBrainz…"
+msgstr "MusicBrainz wird durchsucht…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "MusicBrainz doesn't have it"
+msgstr "MusicBrainz hat es nicht"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't connect"
+msgstr "Verbindung nicht möglich"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Choose an image…"
+msgstr "Bild auswählen…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Is this the cover?"
+msgstr "Ist das das richtige Cover?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Which of these is it?"
+msgstr "Welches davon ist es?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "from MusicBrainz"
+msgstr "von MusicBrainz"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed it in the song too"
+msgid_plural "Embed it in the %(num)s songs too"
+msgstr[0] "Auch in den Song einbetten"
+msgstr[1] "Auch in die %(num)s Songs einbetten"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "It will show on your phone or in the car. The sound doesn't change"
+msgstr "So erscheint es auf dem Handy oder im Auto. Der Klang bleibt gleich"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Add the cover"
+msgstr "Cover hinzufügen"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed the cover in the songs?"
+msgstr "Cover in die Songs einbetten?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed"
+msgstr "Einbetten"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "It goes inside %(num)s song."
+msgid_plural "It goes inside %(num)s songs."
+msgstr[0] "Es kommt in %(num)s Song."
+msgstr[1] "Es kommt in %(num)s Songs."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "The folder has music from other albums too, so it isn't saved there."
+msgstr "Der Ordner enthält auch Musik anderer Alben, deshalb wird es dort nicht gespeichert."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This image can't be opened"
+msgstr "Dieses Bild kann nicht geöffnet werden"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This album has no cover yet"
+msgstr "Dieses Album hat noch kein Cover"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "All its songs have the cover inside already"
+msgstr "Alle Songs enthalten das Cover schon"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't save the cover in the folder of the album"
+msgstr "Das Cover konnte nicht im Albumordner gespeichert werden"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Cover added"
+msgstr "Cover hinzugefügt"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover added, and embedded in %(num)s song"
+msgid_plural "Cover added, and embedded in %(num)s songs"
+msgstr[0] "Cover hinzugefügt und in %(num)s Song eingebettet"
+msgstr[1] "Cover hinzugefügt und in %(num)s Songs eingebettet"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s song"
+msgid_plural "Cover embedded in %(num)s songs"
+msgstr[0] "Cover in %(num)s Song eingebettet"
+msgstr[1] "Cover in %(num)s Songs eingebettet"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. Those in use will get it when they're free"
+msgstr "Cover in %(num)s von %(total)s Songs eingebettet. Die gerade benutzten bekommen es, sobald sie frei sind"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Cover in %(num)s von %(total)s Songs eingebettet. Die anderen lassen sich nicht ändern"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Embed the cover…"
+msgstr "Cover einbetten…"
+
+#: pynicotine/sdlegal.py
+msgid "Puts covers inside audio files"
+msgstr "Bettet Cover in Audiodateien ein"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if you turn it on (Settings › Downloads) or click “Search for the cover”. We send the artist and the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, but not your username or your files. Embedding a cover in the songs sends nothing."
+msgstr "Nur wenn du es einschaltest (Einstellungen › Downloads) oder auf „Cover suchen“ klickst. Wir senden Künstler und Album an MusicBrainz, und das Bild kommt vom Internet Archive. Beide sehen deine IP-Adresse, aber weder deinen Benutzernamen noch deine Dateien. Ein Cover in die Songs einzubetten sendet nichts."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If an album has no cover"
+msgstr "Wenn ein Album kein Cover hat"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones and cars show it. The sound stays the same."
+msgstr "Öffne es in „Deine Sammlung“ und klicke auf „Cover suchen“. Digsikah sucht es bei MusicBrainz, fragt dich, ob es das richtige ist, und kann es auch in die Songs einbetten, damit es auf dem Handy und im Auto erscheint. Der Klang bleibt gleich."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Covers for the albums without one"
+msgstr "Cover für Alben ohne Cover"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
+msgstr "Öffne ein Album ohne Cover in „Deine Sammlung“ und klicke auf „Cover suchen“. Digsikah fragt dich, ob es das richtige ist, und kann es auch in die Songs einbetten: So erscheint es auf dem Handy und im Auto."

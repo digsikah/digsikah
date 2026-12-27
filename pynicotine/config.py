@@ -393,6 +393,7 @@ class Config:
                 "rename_file_pattern": "{track} - {title}",
                 "rename_clean_untagged": True,
                 "covers_enabled": False,
+                "covers_embed": False,
                 "collection_grouping": "years",  # "Your collection": "years", "genres", "artists" or "recent"
                 "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default

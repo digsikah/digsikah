@@ -47,6 +47,7 @@ jobs:
             mingw-w64-ucrt-x86_64-python-build
             mingw-w64-ucrt-x86_64-python-cx-freeze
             mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-python-mutagen
             mingw-w64-ucrt-x86_64-python-setuptools
             mingw-w64-ucrt-x86_64-python-wheel
             mingw-w64-ucrt-x86_64-webp-pixbuf-loader

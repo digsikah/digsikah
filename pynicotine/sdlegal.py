@@ -52,6 +52,9 @@ def get_third_party():
          "https://github.com/talkjs/country-flag-emoji-polyfill"),
         ("tinytag", _("Reads the tags of audio files"), "MIT",
          "© 2014–2026 Tom Wallroth, Mat (mathiascode) et al.", "https://github.com/tinytag/tinytag"),
+        # GPL 2 or later, so in Digsikah it goes under the same version 3 as the rest
+        ("mutagen", _("Puts covers inside audio files"), "GPL-3.0-or-later",
+         "© 2005–2026 Joe Wreschnig, Michael Urman, Christoph Reiter et al.", "https://github.com/quodlibet/mutagen"),
         # The borders are Natural Earth's (public domain); world-atlas is who gives them ready to use
         ("world-atlas", _("World map in Statistics"), "ISC", "© 2013–2019 Michael Bostock",
          "https://github.com/topojson/world-atlas"),

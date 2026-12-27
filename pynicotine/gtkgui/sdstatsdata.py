@@ -4,13 +4,12 @@
 """What Statistics and your profile show, ready to be painted: the history with the tags of its files, the covers of
 the albums, and how each thing is written."""
 
-import os
-import re
 import sqlite3
 import threading
 
 from collections import deque
 from datetime import date
+from weakref import WeakSet
 
 from gi.repository import Gdk
 from gi.repository import GdkPixbuf
@@ -19,13 +18,13 @@ from gi.repository import GLib
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
-from pynicotine.sdcovers import IMAGE_EXTENSIONS
+from pynicotine.sdcovers import find_cover_file
+from pynicotine.sdcovers import has_loose_songs
 from pynicotine.sddates import format_day_month
 from pynicotine.sddates import format_month_year
 from pynicotine.sddates import format_weekday_day_month
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdsafety import is_safe_cover
-from pynicotine.sdsongs import is_song
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import Period
 from pynicotine.sdstats import Statistics
@@ -287,69 +286,7 @@ class StatisticsSource:
 # Covers #
 
 COVER_SIZE = 320
-COVER_NAMES = ("cover", "folder", "front", "album")
 MAX_COVER_BYTES = 30 * 1024 * 1024
-MAX_COMPARED_SONGS = 30
-DISC_PATTERN = re.compile(r"[\s,:([-]*\b(?:cd|dis[ck])\s*\d+\b[)\]]?", re.IGNORECASE)
-
-
-def find_cover_file(folder_path):
-    """The image of a folder that is its cover: by its name, or else the largest one."""
-
-    images = []
-
-    try:
-        with os.scandir(encode_path(folder_path)) as entries:
-            for entry in entries:
-                name, extension = os.path.splitext(os.fsdecode(entry.name).lower())
-
-                if extension in IMAGE_EXTENSIONS and entry.is_file():
-                    rank = next((index for index, cover_name in enumerate(COVER_NAMES) if cover_name in name),
-                                len(COVER_NAMES))
-                    # Not entry.path: on Windows it already starts with \\?\, and it couldn't be opened
-                    file_path = os.path.join(folder_path, os.fsdecode(entry.name))
-                    images.append((rank, -entry.stat().st_size, file_path))
-
-    except OSError:
-        return None
-
-    return min(images)[2] if images else None
-
-
-def has_loose_songs(folder_path):
-    """True for a folder with songs of different albums, by their tags. Its image can't be the cover of all of them."""
-
-    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
-
-    try:
-        with os.scandir(encode_path(folder_path)) as entries:
-            names = sorted(name for name in (os.fsdecode(entry.name) for entry in entries) if is_song(name))
-
-    except OSError:
-        return False
-
-    known_title = None
-
-    for name in names[:MAX_COMPARED_SONGS]:
-        try:
-            title = TinyTag.get(encode_path(os.path.join(folder_path, name)), tags=True, duration=False,
-                                image=False).album
-
-        except Exception:  # pylint: disable=broad-except
-            continue
-
-        # The discs of an album share the cover
-        title = DISC_PATTERN.sub("", title or "").strip().casefold()
-
-        if not title:
-            continue
-
-        if known_title is not None and title != known_title:
-            return True
-
-        known_title = title
-
-    return False
 
 
 def _read_folder_cover(folder_paths, is_for_songs, size):
@@ -438,10 +375,13 @@ def _on_size_prepared(loader, width, height, size):
 class CoverLoader:
     """The covers of the albums, read one by one in a thread as they come into sight."""
 
+    loaders = WeakSet()  # all there are, so that a cover that is added shows everywhere
+
     def __init__(self, max_covers=None, size=COVER_SIZE):
         """max_covers: how many are remembered, where each song has one. The oldest are read again. size: the pixels
         of their shorter side, at most: a smaller image stays as it is."""
 
+        self.loaders.add(self)
         self.max_covers = max_covers
         self.size = size
         self._covers = {}    # album key: (texture, blurred texture) or None
@@ -468,6 +408,13 @@ class CoverLoader:
         if self._thread is None:
             self._thread = threading.Thread(target=self._read_waiting, name="DigsikahCovers", daemon=True)
             self._thread.start()
+
+    def forget_missing(self):
+        """The albums that had no cover are looked at again."""
+
+        for key in [key for key, textures in self._covers.items() if textures is None]:
+            del self._covers[key]
+            del self._digests[key]
 
     def is_same_cover(self, key, other_key):
         """Whether two known covers are the same image, as those of the songs of an album."""
@@ -503,3 +450,9 @@ class CoverLoader:
             # Asked for while the thread was ending
             self._thread = threading.Thread(target=self._read_waiting, name="DigsikahCovers", daemon=True)
             self._thread.start()
+
+
+def forget_missing_covers():
+
+    for loader in CoverLoader.loaders:
+        loader.forget_missing()

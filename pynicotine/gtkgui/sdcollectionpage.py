@@ -27,6 +27,7 @@ from pynicotine.gtkgui.sdartistpage import ArtistPage
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdcoverfinder import CoverFinder
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import format_time
@@ -1827,6 +1828,10 @@ class CollectionPage:
 
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"),
                                           item.file_path if item.is_song else item.folder_path, "sdcollection.show")
+
+        if not item.is_song and self.album_page.cover_finder.can_embed(item):
+            self.own_profile.append_menu_item(menu, _("Embed the cover…"), item.file_path, "sdcollection.embed-cover")
+
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
 
@@ -1837,6 +1842,7 @@ class CollectionPage:
         for name, callback, parameter_type in (
             ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
             ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s"),
+            ("embed-cover", self.on_embed_cover, "s"),
             ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s")
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
@@ -1863,6 +1869,13 @@ class CollectionPage:
         if album is not None:
             read_album_songs(album, lambda songs: self.play_album(
                 [song.file_path for song in songs], can_pause=False))
+
+    def on_embed_cover(self, _action, parameter):
+
+        album = self.find_album((False, parameter.get_string()))
+
+        if album is not None:
+            self.album_page.cover_finder.embed_own(album)
 
     def on_show(self, _action, parameter):
         self.own_profile.show_shares(parameter.get_string())
@@ -1958,6 +1971,8 @@ class AlbumPage:
         self.width = self.own_profile.CONTENT_WIDTH
         self.other_cells = []
         self.cover = None
+        self.cover_finder = CoverFinder(lambda: self.own_profile.users_view.window, self._get_shown_album,
+                                        self._on_cover_placed)
         self.is_filled = False       # with its songs, or tired of waiting for them
         self.selected_path = None
         self._read_songs = {}        # album key: [AlbumSong], of the last ones and those you can open from here
@@ -2040,6 +2055,14 @@ class AlbumPage:
 
         return next((cell.cell.cover for cell in self.other_cells if cell.item is album), None)
 
+    def _get_shown_album(self):
+        return self.album if self.own_profile.page_id == "album" and self.widget.get_mapped() else None
+
+    def _on_cover_placed(self, album):
+
+        if self.album is not None and self.album.key == album.key:
+            self._fill()
+
     def _listen(self):
         """To mark the song that is playing."""
 
@@ -2083,7 +2106,7 @@ class AlbumPage:
         self.cover = cover = Cover(STACKED_COVER_SIZE if self.is_stacked else ALBUM_COVER_SIZE)
         cover.set_valign(Gtk.Align.START)
         self._show_cover(cover)
-        content.append(cover)
+        content.append(self.cover_finder.wrap(cover, album, self.collection_page.covers))
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         content.append(texts)
         # The album is already the title of the page: what stands out here is whose it is
