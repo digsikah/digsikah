@@ -1813,18 +1813,18 @@ class Search:  # pylint: disable=too-many-public-methods
             from pynicotine.gtkgui.sddragresults import add_drag_source  # pylint: disable=import-outside-toplevel
             add_drag_source(self)
 
-            # "214 results · 38 users" on the right, instead of the counter on the left
+            # "214 results · 38 users" right after the filters, which change it, instead of the counter on the left
             self.results_button.get_parent().set_visible(False)
             self.expand_button.set_visible(False)
-            self.sd_summary_label = Gtk.Label(xalign=1)
+            self.sd_summary_label = Gtk.Label(xalign=0, margin_start=6)  # 12 with the spacing of the bar
             add_css_class(self.sd_summary_label, "sd-toolbar-summary")
-            # While results are still arriving, a progress ring beside the count, as in Browse's bar
+            # While results are still arriving, a progress ring after the count: when it goes, the count doesn't move
             self.sd_summary_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False,
                                                   tooltip_text=_("Results are still arriving"))
             add_css_class(self.sd_summary_spinner, "sd-inline-spinner")
-            summary_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
-            summary_box.append(self.sd_summary_spinner)
+            summary_box = Gtk.Box(spacing=8, hexpand=True)
             summary_box.append(self.sd_summary_label)
+            summary_box.append(self.sd_summary_spinner)
             self.add_wish_button.get_parent().insert_child_after(
                 summary_box, self.results_button.get_parent())
 
@@ -1839,9 +1839,10 @@ class Search:  # pylint: disable=too-many-public-methods
             summary_separator.set_visible(False)
             self.add_wish_button.get_parent().insert_child_after(summary_separator, summary_box)
 
-            # The same button as in Transfers to fold or open all the albums at once, right after the count. Its tooltip
+            # The same button as in Transfers to fold or open all the albums at once, at the right end. Its tooltip
             # says what it will do and shows above it
-            self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER)
+            self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER,
+                                             halign=Gtk.Align.END, hexpand=True)
             add_css_class(self.sd_fold_button, "flat")
             add_css_class(self.sd_fold_button, "sd-toolbar-button")
             add_css_class(self.sd_fold_button, "sd-fold-all")
