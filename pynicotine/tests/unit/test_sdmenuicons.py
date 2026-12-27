@@ -83,7 +83,11 @@ class MenuIconsTest(TestCase):
             # Edit a wish or a rule, and the public note of a file
             "sd-edit-symbolic",
             # Where something is, in a list from many folders: yours, and other people's
-            "sd-fl-folder-arrow-right-symbolic"
+            "sd-fl-folder-arrow-right-symbolic",
+            # Check the FLACs, for the first time or again
+            "sd-fl-checkmark-circle-symbolic",
+            # Stop what is going on: a download, and checking the FLACs
+            "sd-dismiss-symbolic"
         }
         counts = {}
 

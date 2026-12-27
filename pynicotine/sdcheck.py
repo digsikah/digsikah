@@ -10,10 +10,13 @@ Two checks, in a thread of their own so that the window never waits:
   it can't be read to the end.
 - Fake FLAC (MP3 or other lossy files saved as FLAC), with FLAC Detective
   (MIT), if it's installed. AUTHENTIC = checked; SUSPICIOUS or
-  FAKE_CERTAIN = suspect; anything else = not checked.
+  FAKE_CERTAIN = suspect; WARNING = unclear; anything else = not checked.
 
-Results: "ok", "suspect", "broken" or "not_checked". They go to the transfer history (check_result) and to the
-"souldigger-file-checked" event."""
+FLACs you already have can be checked too, from the menus of Downloads and Shared folders (check_files).
+
+Results: "ok", "suspect", "broken", "unclear" or "not_checked". They're kept for each file, with its size and date: a
+file that changed has to be checked again. Those of a download also go to the transfer history (check_result) and to
+the "souldigger-file-checked" event."""
 
 import os
 import queue
@@ -30,6 +33,7 @@ from pynicotine.utils import encode_path
 CHECK_OK = "ok"
 CHECK_SUSPECT = "suspect"
 CHECK_BROKEN = "broken"
+CHECK_UNCLEAR = "unclear"
 CHECK_NOT_CHECKED = "not_checked"
 
 # An MP3 counts as cut when less than this part of the bytes its header promises is there
@@ -133,12 +137,45 @@ def check_flac(file_path):
     verdict = result.get("verdict")
 
     if verdict == "AUTHENTIC":
-        return CHECK_OK
+        # Any point against it (the treble is cut, for example) is enough not to say that it's fine: FLACs made from
+        # a 128 kbps MP3 pass as authentic with 16 to 18 points, and those of a CD have none
+        return CHECK_UNCLEAR if result.get("score") else CHECK_OK
 
     if verdict in {"SUSPICIOUS", "FAKE_CERTAIN"}:
         return CHECK_SUSPECT
 
+    if verdict == "WARNING":
+        return CHECK_UNCLEAR
+
     return CHECK_NOT_CHECKED
+
+
+def is_flac(file_path):
+    return file_path.lower().endswith(".flac")
+
+
+def can_check_flacs():
+    """FLAC Detective is installed."""
+
+    import importlib.util  # pylint: disable=import-outside-toplevel
+
+    try:
+        return importlib.util.find_spec("flac_detective") is not None
+
+    except (ImportError, ValueError):
+        return False
+
+
+def _get_file_stamp(file_path):
+    """(size, date) of a file, or None if it isn't there."""
+
+    try:
+        file_stat = os.stat(encode_path(file_path))
+
+    except OSError:
+        return None
+
+    return file_stat.st_size, int(file_stat.st_mtime)
 
 
 def check_file(file_path):
@@ -159,15 +196,27 @@ def check_file(file_path):
     return CHECK_NOT_CHECKED
 
 
+class CheckBatch:
+    """The files that were chosen together in a menu."""
+
+    __slots__ = ("results", "num_files")
+
+    def __init__(self, num_files):
+        self.results = []
+        self.num_files = num_files
+
+
 class FileChecker:
-    __slots__ = ("results", "_queue", "_thread", "_has_loaded_results")
+    __slots__ = ("results", "_queue", "_thread", "_file_results", "_waiting", "_current_path")
 
     def __init__(self):
 
-        self.results = {}
+        self.results = {}           # {username + virtual path: result}, of the downloads
+        self._file_results = None   # {path: (result, size, date)}, of any file; None until they're read
+        self._waiting = {}          # {path: (batch, username + virtual path or None)}, chosen in a menu
+        self._current_path = None
         self._queue = queue.Queue()
         self._thread = None
-        self._has_loaded_results = False
 
         for event_name, callback in (
             ("quit", self._quit),
@@ -176,7 +225,58 @@ class FileChecker:
             events.connect(event_name, callback)
 
     def _quit(self):
+
+        self._waiting.clear()
         self._queue.put(None)
+
+    # Results #
+
+    @staticmethod
+    def _get_database():
+
+        souldigger = getattr(core, "souldigger", None)
+
+        if souldigger is None or souldigger.db is None or not souldigger.db.is_open:
+            return None
+
+        return souldigger.db
+
+    def _get_key(self, file_path):
+
+        database = self._get_database()
+        return database.normalize_path(file_path) if database is not None else file_path
+
+    def _load_results(self):
+        """What was checked before this session."""
+
+        if self._file_results is not None:
+            return
+
+        database = self._get_database()
+
+        if database is None:
+            return
+
+        self._file_results = {
+            path: (result, size, modified_at) for path, result, size, modified_at in database.get_file_checks()}
+
+        for username, virtual_path, local_path, size, result in database.get_check_results():
+            key = database.normalize_path(local_path) if local_path else None
+
+            if result == CHECK_NOT_CHECKED:
+                # The history has no word for "unclear"
+                if self._file_results.get(key, (None,))[0] == CHECK_UNCLEAR:
+                    result = CHECK_UNCLEAR
+
+            elif key is not None:
+                # Checked before the results were kept for each file: the date wasn't written down
+                self._file_results.setdefault(key, (result, size, None))
+
+            self.results.setdefault(username + virtual_path, result)
+
+    def forget_places(self):
+        """Files were moved: where each one is now is read again."""
+        self._file_results = None
 
     def get_result(self, username, virtual_path):
         """None while it hasn't been checked (or checking is off)."""
@@ -184,21 +284,69 @@ class FileChecker:
         self._load_results()
         return self.results.get(username + virtual_path)
 
-    def _load_results(self):
-        """What was checked before this session is in the transfer history."""
+    def get_file_result(self, file_path):
+        """The result of a file of this computer. None if it hasn't been checked, or if it changed since then."""
 
-        if self._has_loaded_results:
+        self._load_results()
+        result, size, modified_at = (self._file_results or {}).get(self._get_key(file_path), (None, None, None))
+
+        if result is None:
+            return None
+
+        stamp = _get_file_stamp(file_path)
+
+        if stamp is None or stamp[0] != size or modified_at not in {None, stamp[1]}:
+            return None
+
+        return result
+
+    # Checking what is chosen in a menu #
+
+    def check_files(self, files):
+        """files: [(path, username, virtual path)], without the last two (None) if it isn't a download of the list."""
+
+        files = [file for file in files if is_flac(file[0]) and self._get_key(file[0]) not in self._waiting]
+
+        if not files:
             return
 
-        souldigger = getattr(core, "souldigger", None)
+        batch = CheckBatch(len(files))
 
-        if souldigger is None or souldigger.db is None or not souldigger.db.is_open:
-            return
+        for file_path, username, virtual_path in files:
+            self._waiting[self._get_key(file_path)] = (batch, username + virtual_path if username else None)
+            self._queue.put((username, virtual_path, file_path, batch))
 
-        self._has_loaded_results = True
+        self._start_thread()
+        events.emit("souldigger-check-changed")
 
-        for username, virtual_path, result in souldigger.db.get_check_results():
-            self.results.setdefault(username + virtual_path, result)
+    def stop_checking(self, paths=(), downloads=()):
+        """Takes files out of what is still to check. downloads: username + virtual path."""
+
+        keys = {self._get_key(path) for path in paths}
+        stopped = [key for key, (_batch, download) in self._waiting.items() if key in keys or download in downloads]
+        batches = {id(self._waiting[key][0]): self._waiting[key][0] for key in stopped}
+
+        for key in stopped:
+            batch, _download = self._waiting.pop(key)
+            batch.num_files -= 1
+
+        for batch in batches.values():
+            self._finish_batch(batch)
+
+        if stopped:
+            events.emit("souldigger-check-changed")
+
+    def is_waiting(self, file_path):
+        return bool(self._waiting) and self._get_key(file_path) in self._waiting
+
+    def get_waiting_downloads(self):
+        return {download for _batch, download in self._waiting.values() if download is not None}
+
+    def get_current_download(self):
+        """The download being checked now (username + virtual path), or None."""
+        return self._waiting.get(self._current_path, (None, None))[1]
+
+    # The thread #
 
     def _download_finished(self, username, virtual_path, local_path, *_args):
 
@@ -209,7 +357,10 @@ class FileChecker:
         if not config.sections["transfers"]["sd_check_files"] or not local_path:
             return
 
-        self._queue.put((username, virtual_path, local_path))
+        self._queue.put((username, virtual_path, local_path, None))
+        self._start_thread()
+
+    def _start_thread(self):
 
         if self._thread is None or not self._thread.is_alive():
             self._thread = threading.Thread(target=self._run, name="FileChecker", daemon=True)
@@ -223,17 +374,62 @@ class FileChecker:
             if item is None:
                 return
 
-            username, virtual_path, local_path = item
+            username, virtual_path, local_path, batch = item
+
+            if batch is not None:
+                if self._waiting.get(self._get_key(local_path), (None,))[0] is not batch:
+                    # Stopped
+                    continue
+
+                events.invoke_main_thread(self._file_started, local_path)
+
+            stamp = _get_file_stamp(local_path)
             result = check_file(local_path)
-            events.invoke_main_thread(self._file_checked, username, virtual_path, local_path, result)
+            events.invoke_main_thread(self._file_checked, username, virtual_path, local_path, result, stamp, batch)
 
-    def _file_checked(self, username, virtual_path, local_path, result):
+    def _file_started(self, local_path):
 
-        self.results[username + virtual_path] = result
-        souldigger = getattr(core, "souldigger", None)
+        self._current_path = self._get_key(local_path)
+        events.emit("souldigger-check-changed")
 
-        if souldigger is not None and souldigger.db is not None and souldigger.db.is_open:
-            souldigger.db.set_check_result(local_path, result)
+    def _file_checked(self, username, virtual_path, local_path, result, stamp=None, batch=None):
+
+        self._load_results()
+        database = self._get_database()
+        key = self._get_key(local_path)
+        is_chosen = batch is not None
+
+        if is_chosen and self._waiting.get(key, (None,))[0] is not batch:
+            # Stopped while it was being checked
+            return
+
+        if stamp is not None and result != CHECK_NOT_CHECKED:
+            if self._file_results is not None:
+                self._file_results[key] = (result, *stamp)
+
+            if database is not None:
+                database.set_file_check(local_path, result, *stamp)
+
+        # The history has no word for "unclear"
+        history_result = CHECK_NOT_CHECKED if result == CHECK_UNCLEAR else result
+
+        if database is not None:
+            database.set_check_result(local_path, history_result)
+
+        if username:
+            self.results[username + virtual_path] = result
+
+        elif database is not None:
+            # Chosen in Shared folders, but it came from a download
+            for download_username, download_virtual_path in database.get_downloads_of_file(local_path):
+                self.results[download_username + download_virtual_path] = result
+
+        if is_chosen:
+            del self._waiting[key]
+            batch.results.append(result)
+            events.emit("souldigger-check-changed")
+            self._finish_batch(batch)
+            return
 
         if result == CHECK_SUSPECT:
             log.add_download(_("This FLAC may come from a lossy file: %s"), local_path)
@@ -242,3 +438,9 @@ class FileChecker:
             log.add_download(_("This file arrived broken or cut off: %s"), local_path)
 
         events.emit("souldigger-file-checked", username, virtual_path, result)
+
+    @staticmethod
+    def _finish_batch(batch):
+
+        if batch.num_files == len(batch.results) and batch.results:
+            events.emit("souldigger-check-finished", batch.results)

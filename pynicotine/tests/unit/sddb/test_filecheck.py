@@ -97,3 +97,83 @@ class FileCheckTest(TestCase):
 
         finally:
             database.close()
+
+    def test_files_chosen_in_a_menu(self):
+        """What the history doesn't know is kept for each file, and a file that changes has to be checked again."""
+
+        database = SouldiggerDatabase(os.path.join(self.folder_path, "souldigger.db"))
+        database.open()
+        own_path = self.write("own.flac", b"a" * 10)
+        downloaded_path = self.write("b.flac", b"b" * 10)
+        stopped_path = self.write("c.flac", b"c" * 10)
+        cover_path = self.write("cover.jpg", b"d")
+        emitted = []
+
+        def emit(event_name, *args):
+            emitted.append((event_name, *args))
+
+        fake_events = SimpleNamespace(connect=lambda *_args: None, emit=emit,
+                                      invoke_main_thread=lambda callback, *args: callback(*args))
+
+        def run(checker):
+            """What the thread does, one file after another."""
+            checker._queue.put(None)  # pylint: disable=protected-access
+            checker._run()            # pylint: disable=protected-access
+
+        try:
+            database.add_transfer("down", "pere", "music\\b.flac", "done", local_path=downloaded_path)
+
+            with (patch.object(core, "souldigger", SimpleNamespace(db=database), create=True),
+                  patch("pynicotine.sdcheck.events", fake_events),
+                  patch("pynicotine.sdcheck.check_file", lambda path: "unclear" if path == own_path else "suspect"),
+                  patch.object(FileChecker, "_start_thread")):
+                checker = FileChecker()
+                checker.check_files([(path, None, None)
+                                     for path in (own_path, downloaded_path, stopped_path, cover_path)])
+                self.assertFalse(checker.is_waiting(cover_path))
+                checker.stop_checking([stopped_path])
+                self.assertTrue(checker.is_waiting(own_path))
+                self.assertFalse(checker.is_waiting(stopped_path))
+                run(checker)
+
+                self.assertFalse(checker.is_waiting(own_path))
+                self.assertEqual(checker.get_file_result(own_path), "unclear")
+                self.assertIsNone(checker.get_file_result(stopped_path))
+                self.assertEqual(checker.get_result("pere", "music\\b.flac"), "suspect")
+                self.assertEqual(emitted[-1], ("souldigger-check-finished", ["unclear", "suspect"]))
+                # The bell is for what happens while you aren't looking
+                self.assertNotIn("souldigger-file-checked", [event[0] for event in emitted])
+
+                # The next session
+                checker = FileChecker()
+                self.assertEqual(checker.get_file_result(own_path), "unclear")
+                self.assertEqual(checker.get_result("pere", "music\\b.flac"), "suspect")
+
+                # Moved: the result goes with it
+                moved_path = os.path.join(self.folder_path, "moved.flac")
+                shutil.move(own_path, moved_path)
+                database.move_path(own_path, moved_path)
+                checker.forget_places()
+                self.assertEqual(checker.get_file_result(moved_path), "unclear")
+
+                self.write("moved.flac", b"another")
+                self.assertIsNone(checker.get_file_result(moved_path))
+
+        finally:
+            database.close()
+
+    def test_a_point_against_is_not_fine(self):
+        """FLAC Detective calls authentic a FLAC made from a 128 kbps MP3, with 16 points for its missing treble."""
+
+        for verdict, score, expected in (
+            ("AUTHENTIC", 0, "ok"),
+            ("AUTHENTIC", 16, "unclear"),
+            ("WARNING", 52, "unclear"),
+            ("SUSPICIOUS", 55, "suspect")
+        ):
+            result = {"verdict": verdict, "score": score}
+            module = SimpleNamespace(
+                FLACAnalyzer=lambda result=result: SimpleNamespace(analyze_file=lambda _path: result))
+
+            with patch.dict("sys.modules", {"flac_detective": module}):
+                self.assertEqual(check_file("song.flac"), expected)

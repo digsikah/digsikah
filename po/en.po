@@ -9932,6 +9932,56 @@ msgid_plural "%(num)s broken files"
 msgstr[0] ""
 msgstr[1] ""
 
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs again"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Stop checking"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checking…"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(finished)s of %(total)s checked"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer: it may come from an MP3, or be a real FLAC."
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s FLAC checked"
+msgid_plural "%(num)s FLACs checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "no sign of an MP3"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s without a clear answer"
+msgstr ""
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s couldn't be checked"
+msgstr ""
+
 #: pynicotine/gtkgui/transfers.py
 msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
 msgstr ""
@@ -14975,7 +15025,7 @@ msgstr "search, results, users, nationality"
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
 msgstr ""
 
-msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
+msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
 msgstr ""
 
 msgid "If another program is using the port"

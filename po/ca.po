@@ -10463,6 +10463,52 @@ msgid_plural "%(num)s broken files"
 msgstr[0] "%(num)s fitxer trencat"
 msgstr[1] "%(num)s fitxers trencats"
 
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs"
+msgstr "Comprova els FLAC"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs again"
+msgstr "Torna a comprovar els FLAC"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Stop checking"
+msgstr "Atura la comprovació"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(finished)s of %(total)s checked"
+msgstr "Comprovats %(finished)s de %(total)s"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer"
+msgstr "Comprovat, sense resposta clara"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer: it may come from an MP3, or be a real FLAC."
+msgstr "Comprovat, sense resposta clara: pot venir d'un MP3 o ser un FLAC de debò."
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s FLAC checked"
+msgid_plural "%(num)s FLACs checked"
+msgstr[0] "%(num)s FLAC comprovat"
+msgstr[1] "%(num)s FLAC comprovats"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "no sign of an MP3"
+msgstr "cap senyal d'MP3"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s without a clear answer"
+msgstr "%(num)s sense resposta clara"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s couldn't be checked"
+msgstr "%(num)s sense poder comprovar"
+
 #: pynicotine/gtkgui/transfers.py
 msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
 msgstr "Comprovat: no hi ha cap senyal que vingui d'un MP3. Si l'MP3 era bo (256 o 320 kbps), no sempre es nota."
@@ -18283,8 +18329,8 @@ msgstr "El mateix àlbum de diversos usuaris"
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
 msgstr "Surt en una sola fila, amb quants usuaris el tenen i qui te'l donarà abans. Obre la fila per triar un usuari. En baixar-lo, tria la còpia de més qualitat i, després, la que arriba abans. Si canvia l'edició o el nombre de pistes, queda a part. Ho pots apagar a Configuració › Cerca."
 
-msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
-msgstr "Amb el complement FLAC Detective (Configuració › Eines › Complements), fa aquesta comprovació tot sol quan acaba cada baixada, si «Comprova els fitxers quan s'acaben» està activat a Configuració › Baixades. Sense el complement, només comprova que cap fitxer no estigui tallat."
+msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
+msgstr "Amb el complement FLAC Detective (Configuració › Eines › Complements), fa aquesta comprovació tot sol quan acaba cada baixada, si «Comprova els fitxers quan s'acaben» està activat a Configuració › Baixades. Sense el complement, només comprova que cap fitxer no estigui tallat. També comprova els FLAC que ja tens: clic dret a sobre, a Baixades o a Carpetes compartides."
 
 msgid "If another program is using the port"
 msgstr "Si un altre programa fa servir el port"

@@ -36,8 +36,12 @@ FIELD_MENU_ICONS = {
 MENU_ICONS = {
     # Open
     "_Open File": "sd-open-external-symbolic",
+    "_Open Files": "sd-open-external-symbolic",
     "Play": "sd-resume-symbolic",  # ▷, as in the player
     "View spectrogram": "sd-fl-sound-wave-circle-symbolic",
+    "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
+    "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",
+    "Stop checking": "sd-dismiss-symbolic",
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
     "Open in File Manager": "sd-folder-open-symbolic",

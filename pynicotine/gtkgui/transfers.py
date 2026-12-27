@@ -25,6 +25,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui import sdflaccheck
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
@@ -35,6 +36,8 @@ from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -47,6 +50,7 @@ from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
+from pynicotine.sdcheck import is_flac
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.sdtitles import DISC_FOLDER_PATTERN
@@ -215,6 +219,7 @@ class Transfers:
         # Use dict instead of list for faster membership checks
         self.selected_users = {}
         self.selected_transfers = {}
+        self.sd_waiting_checks = set()  # downloads chosen in the menu whose FLAC is still to check
 
         list_view_class = get_list_view_class()
 
@@ -426,7 +431,8 @@ class Transfers:
                 # The small player: hidden while it's off in Settings
                 *((("=" + _("Play"), self._on_sd_play),) if type(self).__name__ == "Downloads" else ()),
                 # With the FLAC Detective add-on
-                *((("=" + _("View spectrogram"), self._on_sd_spectrogram),)
+                *((("=" + _("View spectrogram"), self._on_sd_spectrogram),
+                   ("=" + _("Check the FLACs"), self._on_sd_check_flacs))
                   if type(self).__name__ == "Downloads" else ()),
                 ("#" + _("Open folder"), self.on_open_file_manager),
             )
@@ -668,8 +674,12 @@ class Transfers:
         many of an album do."""
 
         if self._get_checked_icon(view, row)[0]:
-            return _("Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it "
-                     "doesn't always show.")
+            return sdflaccheck.get_ok_tooltip()
+
+        flac_results = [result for is_flac_file, result in self._get_check_results(view, row) if is_flac_file]
+
+        if len(flac_results) == 1 and flac_results[0] == "unclear":
+            return sdflaccheck.get_unclear_tooltip()
 
         transfer = view.get_row_value(row, "transfer_data")
 
@@ -752,7 +762,7 @@ class Transfers:
 
         problem, _num_files = self._get_check_problem(view, row)
 
-        if problem is not None:
+        if problem is not None and not self._get_checking_text(view, row):
             return ("dialog-warning-symbolic", "sd-warn") if problem == "suspect" else (
                 "sd-error-circle-symbolic", "sd-red")
 
@@ -1769,13 +1779,16 @@ class Transfers:
         text = escape_markup(view.get_row_value(row, "status") or "", quote=False)
         transfer = view.get_row_value(row, "transfer_data")
 
+        check_text = self._get_checking_text(view, row)
+
+        if check_text:
+            return escape_markup(check_text, quote=False)
+
         problem, num_files = self._get_check_problem(view, row)
 
         if problem is not None:
             if not isinstance(transfer, Transfer) and len(self.get_album_transfers(row)) > 1:
-                text = (ngettext("%(num)s suspicious FLAC", "%(num)s suspicious FLACs", num_files)
-                        if problem == "suspect" else
-                        ngettext("%(num)s broken file", "%(num)s broken files", num_files)) % {"num": num_files}
+                text = sdflaccheck.get_problem_text(problem, num_files)
             else:
                 text = _("Suspicious FLAC") if problem == "suspect" else _("Broken file")
 
@@ -1794,6 +1807,32 @@ class Transfers:
 
         return text
 
+    def _get_checking_text(self, view, row):
+        """While the FLACs chosen in the menu are checked: "5 of 12 checked" on the album, and "Checking…" on the song
+        it's at."""
+
+        if not self.sd_waiting_checks:
+            return ""
+
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if isinstance(transfer, Transfer):
+            is_current = core.filechecker.get_current_download() == transfer.username + transfer.virtual_path
+            return _("Checking…") if is_current else ""
+
+        flacs = [transfer_i.username + transfer_i.virtual_path for transfer_i in self.get_album_transfers(row)
+                 if transfer_i.status == TransferStatus.FINISHED and is_flac(transfer_i.virtual_path)]
+        num_waiting = sum(download in self.sd_waiting_checks for download in flacs)
+
+        if not num_waiting:
+            return ""
+
+        if len(flacs) == 1:
+            return _("Checking…")
+
+        return _("%(finished)s of %(total)s checked") % {
+            "finished": humanize(len(flacs) - num_waiting), "total": humanize(len(flacs))}
+
     def _get_check_results(self, view, row):
         """What the check said of a finished download, or of every FLAC and every problem of a finished album:
         [(is it a FLAC?, result)]."""
@@ -1806,7 +1845,7 @@ class Transfers:
 
         transfers = [transfer] if isinstance(transfer, Transfer) else self.get_album_transfers(row)
         return [
-            (transfer_i.virtual_path.lower().endswith(".flac"),
+            (is_flac(transfer_i.virtual_path),
              core.filechecker.get_result(transfer_i.username, transfer_i.virtual_path))
             for transfer_i in transfers if transfer_i.status == TransferStatus.FINISHED
         ]
@@ -1814,7 +1853,7 @@ class Transfers:
     def _get_check_problem(self, view, row):
         """("broken" or "suspect", how many files), the worst first, or (None, 0)."""
 
-        results = [result for _is_flac, result in self._get_check_results(view, row)]
+        results = [result for _is_flac_file, result in self._get_check_results(view, row)]
 
         for problem in ("broken", "suspect"):
             if problem in results:
@@ -1825,7 +1864,7 @@ class Transfers:
     def _get_checked_icon(self, view, row):
         """A ✓ beside the quality when the check found nothing wrong: on an album, in none of its FLACs."""
 
-        flac_results = [result for is_flac, result in self._get_check_results(view, row) if is_flac]
+        flac_results = [result for is_flac_file, result in self._get_check_results(view, row) if is_flac_file]
 
         if flac_results and all(result == "ok" for result in flac_results):
             return "sd-checkmark-symbolic", "sd-cell-checked", _("Checked")
@@ -2877,6 +2916,7 @@ class Transfers:
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_update_popup_sensitivity(menu)
+            self._sd_update_check_item(menu)
             menu.update_expand_item(self.tree_view)
             self._sd_update_enter_label(menu)
 
@@ -3169,6 +3209,52 @@ class Transfers:
     def _has_sd_playable_file(self):
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         return sdplayer.get_playable_download(self.selected_transfers) is not None
+
+    def _get_sd_flac_downloads(self):
+        """The chosen FLACs that have finished, and what the check said of each one."""
+
+        transfers = [transfer for transfer in self.selected_transfers
+                     if transfer.status == TransferStatus.FINISHED and is_flac(transfer.virtual_path)]
+        return transfers, [core.filechecker.get_result(transfer.username, transfer.virtual_path)
+                           for transfer in transfers]
+
+    def _sd_update_check_item(self, menu):
+
+        action = menu.actions.get(_("Check the FLACs"))
+
+        if action is None:
+            return
+
+        transfers, results = self._get_sd_flac_downloads()
+        is_waiting = any(transfer.username + transfer.virtual_path in self.sd_waiting_checks for transfer in transfers)
+        label = sdflaccheck.get_menu_label(results, is_waiting)
+        action.set_enabled(label is not None)
+
+        if label is not None:
+            menu.update_item_label(_("Check the FLACs"), label)
+
+    def _on_sd_check_flacs(self, *_args):
+
+        transfers, results = self._get_sd_flac_downloads()
+        downloads = {transfer.username + transfer.virtual_path for transfer in transfers}
+
+        if downloads & self.sd_waiting_checks:
+            core.filechecker.stop_checking(downloads=downloads)
+            return
+
+        files = []
+
+        for transfer in sdflaccheck.choose_files(transfers, results):
+            file_path, is_missing = self._get_real_path(transfer)
+
+            if file_path is not None and not is_missing:
+                files.append((file_path, transfer.username, transfer.virtual_path))
+
+        if not files:
+            show_note(_("File not found: moved, renamed or deleted"), INFO_ICON)
+            return
+
+        core.filechecker.check_files(files)
 
     def _get_sd_spectrogram_file(self):
         from pynicotine.gtkgui import sdspectrogramview  # pylint: disable=import-outside-toplevel

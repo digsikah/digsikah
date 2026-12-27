@@ -204,6 +204,8 @@ EVENT_NAMES = {
     "souldigger-download-finished",
     "souldigger-addon-changed",
     "souldigger-file-checked",
+    "souldigger-check-changed",
+    "souldigger-check-finished",
     "souldigger-wish-downloaded",
     "souldigger-new-version",
     "souldigger-note",

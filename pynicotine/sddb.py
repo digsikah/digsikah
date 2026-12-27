@@ -307,6 +307,17 @@ SCHEMA_MIGRATIONS = (
         modified_at  INTEGER NOT NULL
     );
     """,
+
+    # Version 11: whether each FLAC looks like a real one, also of the files that weren't downloaded here. With another
+    # size or date it's another file, and what was said of it no longer counts.
+    """
+    CREATE TABLE file_checks (
+        path        TEXT PRIMARY KEY,
+        result      TEXT NOT NULL CHECK (result IN ('ok', 'suspect', 'broken', 'unclear')),
+        size        INTEGER NOT NULL,
+        modified_at INTEGER NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -748,15 +759,15 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         num_changed = 0
 
         with self.transaction() as connection:
-            for table, key in (("path_rules", "path"), ("public_notes", "path"), ("grants", "id"),
-                               ("access_request_items", "rowid")):
+            for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
+                               ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
                         continue
 
                     moved_path = new_path + row["path"][len(old_path):]
 
-                    if table in {"path_rules", "public_notes"}:
+                    if table in {"path_rules", "public_notes", "file_checks"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
@@ -1210,13 +1221,32 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                    SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND local_path = ?)""",
                 (check_result, local_path))
 
-    def get_check_results(self) -> list[tuple[str, str, str]]:
-        """(username, virtual path, result) of the latest time each file finished downloading, if it was checked."""
+    def get_check_results(self) -> list[tuple[str, str, str | None, int | None, str]]:
+        """(username, virtual path, local path, size, result) of the latest time each file finished downloading, if it
+        was checked."""
 
-        return [(row["username"], row["virtual_path"], row["check_result"]) for row in self._query(
-            """SELECT username, virtual_path, check_result FROM transfer_history WHERE id IN (
+        return [tuple(row) for row in self._query(
+            """SELECT username, virtual_path, local_path, size, check_result FROM transfer_history WHERE id IN (
                SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND result = 'done'
                GROUP BY username, virtual_path) AND check_result IS NOT NULL""")]
+
+    def get_downloads_of_file(self, local_path: str) -> list[tuple[str, str]]:
+        """(username, virtual path) of the latest download that was saved there."""
+
+        return [tuple(row) for row in self._query(
+            "SELECT username, virtual_path FROM transfer_history WHERE direction = 'down' AND result = 'done' "
+            "AND local_path = ? ORDER BY id DESC LIMIT 1", (local_path,))]
+
+    def get_file_checks(self) -> list[tuple[str, str, int, int]]:
+        """(path, result, size, date) of every file that was checked."""
+        return [tuple(row) for row in self._query("SELECT path, result, size, modified_at FROM file_checks")]
+
+    def set_file_check(self, path: str, result: str, size: int, modified_at: int) -> None:
+
+        with self.transaction() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO file_checks (path, result, size, modified_at) VALUES (?, ?, ?, ?)",
+                (self.normalize_path(path), result, size, modified_at))
 
     def count_people_who_downloaded(self, path: str) -> int:
         """How many users downloaded a file of yours, or something inside a folder."""

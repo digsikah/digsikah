@@ -129,10 +129,12 @@ class SouldiggerChrome:
         self._arrange_empty_states()
 
         # The small player, above the status bar
+        from pynicotine.gtkgui import sdflaccheck
         from pynicotine.gtkgui import sdspectrogramview
         from pynicotine.gtkgui.sdplayer import MiniPlayer
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
+        sdflaccheck.install()
 
         # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
         from pynicotine.gtkgui.widgets.sdnote import Note

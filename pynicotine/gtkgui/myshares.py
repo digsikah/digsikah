@@ -19,6 +19,7 @@ from pynicotine import sdspectrogram
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdflaccheck
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
@@ -64,6 +65,7 @@ from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sdfind import strip_accents
 from pynicotine.sdquality import get_shared_file
+from pynicotine.sdcheck import is_flac
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import LOCK_LIMIT
@@ -310,6 +312,8 @@ class MyShares:
         self.is_showing_downloaders = False  # who downloaded what you selected, in the place of its details
         self.details_downloaders_button = None
         self.details_cover = None
+        self.details_check_line = None
+        self.name_cells = {}  # {box of a name on screen: path}, for the mark of a FLAC with a problem
         self.cover_seed = randrange(1000000)  # which covers a folder with many albums shows
         self.known_files = {}
         self._is_filling_details = False
@@ -391,6 +395,7 @@ class MyShares:
         # The right-click menu of the list: on the selected rows, as the bar below
         for action_name, callback in (("collapse-all", self.on_collapse_all),
                                       ("open-files", self.on_open_files_action),
+                                      ("check-flacs", self.on_check_flacs_action),
                                       ("lock", self.on_lock_with_permission),
                                       ("unlock", self.on_unlock),
                                       ("access-panel", lambda *_args: idle_add(self.show_access_panel)),
@@ -467,7 +472,9 @@ class MyShares:
             ("access-request-added", self._requests_changed),
             ("access-request-removed", self._requests_changed),
             ("shares-ready", self._shares_ready),
-            ("shares-scanning", self._shares_scanning)
+            ("shares-scanning", self._shares_scanning),
+            ("souldigger-check-changed", self._check_changed),
+            ("souldigger-file-checked", self._check_changed)
         ):
             events.connect(event_name, callback)
 
@@ -957,6 +964,7 @@ class MyShares:
             column_factory = Gtk.SignalListItemFactory()
             column_factory.connect("setup", self._setup_cell)
             column_factory.connect("bind", self._bind_file_cell, key)
+            column_factory.connect("unbind", self._unbind_file_cell)
             column = Gtk.ColumnViewColumn(title=title, factory=column_factory, expand=expand)
             self.file_view.append_column(column)
             self.file_columns[key] = column
@@ -1257,14 +1265,21 @@ class MyShares:
         inside.append(Gtk.Image(icon_name="sd-lock-symbolic"))
         inside.append(_label())
         box.append(inside)
+
+        # Last, since the others are taken in order
+        box.sd_check_image = Gtk.Image(visible=False)
+        box.append(box.sd_check_image)
         list_item.set_child(box)
         self.file_checks.add_cell(list_item)
+
+    def _unbind_file_cell(self, _factory, list_item):
+        self.name_cells.pop(list_item.get_child(), None)
 
     def _bind_file_cell(self, _factory, list_item, key):
 
         row = self.file_rows[list_item.get_position()]
         box = list_item.get_child()
-        icon, label, note_icon, chip, inside = list(box)
+        icon, label, note_icon, chip, inside, check_image = list(box)
         box.sd_is_who = key == "who" and self.preview_as is None
 
         if box.sd_is_who:
@@ -1279,6 +1294,7 @@ class MyShares:
         chip.set_visible(False)
         note_icon.set_visible(False)
         inside.set_visible(False)
+        check_image.set_visible(False)
         label.remove_css_class("sd-t2")
 
         if key == "name":
@@ -1293,6 +1309,12 @@ class MyShares:
                 label.remove_css_class("sd-folder-name")
             note_icon.set_visible(bool(row["note"]))
             note_icon.set_tooltip_text(row["note"])
+
+            if not row["is_folder"]:
+                self.name_cells[box] = row["path"]
+                self._update_check_mark(box, row["path"])
+            else:
+                self.name_cells.pop(box, None)
 
         elif key == "size":
             label.set_text("—" if row["size"] is None else human_size(row["size"]))
@@ -1599,6 +1621,12 @@ class MyShares:
             # With the FLAC Detective add-on
             section.append_item(self._menu_item(_("View spectrogram"), "app.sd-spectrogram", row["path"]))
 
+        flac_paths, results = self._get_selected_flacs()
+        label = sdflaccheck.get_menu_label(results, any(core.filechecker.is_waiting(path) for path in flac_paths))
+
+        if label is not None:
+            section.append_item(self._menu_item(label, "myshares.check-flacs"))
+
         if self._is_in_list() and len(selected_paths) == 1:
             section.append_item(self._menu_item(_("Show it in its folder"), "myshares.go-to-path", row["path"]))
 
@@ -1637,6 +1665,64 @@ class MyShares:
             menu.append_section(None, section)
 
         return menu
+
+    def _get_selected_flacs(self):
+        """The FLACs selected or inside the selected folders, and what the check said of each one."""
+
+        if core.filechecker is None:
+            return [], []
+
+        paths = {}
+
+        selected_paths = set(self._get_selected_paths())
+
+        for row in self.file_rows:
+            if row["path"] not in selected_paths:
+                continue
+
+            songs = self.shared_songs.get(row["path"]) if row["is_folder"] else (row["path"],)
+
+            for path in songs:
+                if is_flac(path):
+                    paths[path] = None
+
+        return list(paths), [core.filechecker.get_file_result(path) for path in paths]
+
+    def on_check_flacs_action(self, *_args):
+
+        paths, results = self._get_selected_flacs()
+        waiting_paths = {path for path in paths if core.filechecker.is_waiting(path)}
+
+        if waiting_paths:
+            core.filechecker.stop_checking(waiting_paths)
+            return
+
+        core.filechecker.check_files([(path, None, None) for path in sdflaccheck.choose_files(paths, results)])
+
+    def _check_changed(self, *_args):
+        """A FLAC starts to be checked, or there's a result: the mark beside its name and the line of the details."""
+
+        if self.details_check_line is not None:
+            self.details_check_line.update()
+
+        for box, path in tuple(self.name_cells.items()):
+            self._update_check_mark(box, path)
+
+    @staticmethod
+    def _update_check_mark(box, path):
+
+        problem = sdflaccheck.get_problem_icon(path)
+        image = box.sd_check_image
+        image.set_visible(problem is not None)
+
+        if problem is None:
+            return
+
+        icon_name, css_class, text = problem
+        image.set_from_icon_name(icon_name)
+        image.set_css_classes([css_class])
+        image.set_tooltip_text(text)
+        sdkeyboard.set_name(image, text)
 
     def on_open_files_action(self, *_args):
 
@@ -3637,6 +3723,9 @@ class MyShares:
         # A line that doesn't fit is cut between two facts, never inside one
         facts = " · ".join(self._get_details_facts(folder_paths, file_paths, song_paths))
         add_line(" · ".join(fact.replace(" ", "\u00a0") for fact in facts.split(" · ")), "sd-t2")
+
+        self.details_check_line = sdflaccheck.CheckLine(song_paths)
+        lines.append(self.details_check_line)
 
         if len(paths) > 1:
             return
