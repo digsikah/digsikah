@@ -15,6 +15,8 @@ import os
 import random
 import time
 
+from collections import Counter
+
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -50,6 +52,8 @@ from pynicotine.sdsimilar import SimilarPeople
 from pynicotine.sdsimilar import split_joint_artists
 from pynicotine.sdsongs import count_songs
 from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsources import count_own_records
+from pynicotine.sdsources import get_record_key
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import quality_rank
 from pynicotine.sdtastes import artist_from_folder_name
@@ -131,16 +135,18 @@ def artist_and_album(folder_path, artists=None):
 
 
 def _get_own_library():
-    """(artists, albums) you share, normalized, from the names of your folders."""
+    """(artists, records) you share, from the names of your folders: the artists normalized, and count_own_records."""
 
     artists = set()
-    albums = set()
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
 
     from pynicotine.gtkgui.sdprofile import get_share_roots  # pylint: disable=import-outside-toplevel
 
+    num_songs = Counter(os.path.dirname(file_path) for file_path in file_paths or ()
+                        if file_path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS)
     folder_paths = {os.path.dirname(file_path) for file_path in file_paths or ()}
     folder_artists = guess_folder_artists(folder_paths, get_share_roots()) if folder_paths else {}
+    folders = []
 
     for folder_path in folder_paths:
         artist, album = artist_and_album(folder_path, folder_artists)
@@ -148,16 +154,15 @@ def _get_own_library():
         if artist:
             artists.add(_normalize(artist))
 
-        if album:
-            albums.add(_normalize(album))
-            albums.add(_normalize(album.partition(" - ")[2] or album))
+        if album and num_songs[folder_path]:
+            folders.append((album, artist, num_songs[folder_path]))
 
     from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
 
     for artist, _count in get_own_top_artists(None):
         artists.add(_normalize(artist))
 
-    return artists, albums
+    return artists, count_own_records(folders)
 
 
 def _capitalize(name):
@@ -726,6 +731,15 @@ class PeopleRecords(RecordRows):
         self._selected_folder = row.sd_item["folder"]
         self.record_songs.show_record(self.selected_username, row.sd_item, row.sd_title)
 
+    def get_open_folder(self):
+        """The folder of the record whose songs show, or None when it isn't among what they share now."""
+
+        library = self.libraries.get(self.selected_username) or {}
+        is_shared = any(folder_path == self._selected_folder
+                        for folders in library.values() for folder_path, _files in folders)
+
+        return self._selected_folder if is_shared else None
+
     def on_record_activated(self, _list_box, row):
         """Enter or a double click: the folder among everything they share."""
 
@@ -741,7 +755,7 @@ class PeopleRecords(RecordRows):
         if self.own_library is None:
             self.own_library = _get_own_library()
 
-        own_artists, own_albums = self.own_library
+        own_artists, own_records = self.own_library
         likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
         folder_artists = guess_library_artists(
             folder_path for key in ("public", "private") for folder_path, _files in library.get(key, ()))
@@ -777,14 +791,12 @@ class PeopleRecords(RecordRows):
             if disc:
                 item["title"] += f" · {disc}"
 
-            album = item["album"]
             artist_key = _normalize(artist) if artist else None
-            album_key = _normalize(album)
-            album_name_key = _normalize(album.partition(" - ")[2] or album)
 
-            # "you have it" as in Search and Browse (title and length, also what you downloaded), not only a folder
-            # with the same name among your shares
-            if album_key in own_albums or album_name_key in own_albums or self._is_owned(item["audio_files"]):
+            # "you have it" as in Search and Browse (title and length, also what you downloaded), or the same record
+            # by the same artist among your shares, with as many songs. The name of the folder alone isn't enough
+            if (own_records.get(get_record_key(key), 0) >= len(item["audio_files"])
+                    or self._is_owned(item["audio_files"])):
                 common.append(item)
 
                 if artist:
@@ -1540,6 +1552,7 @@ class DiscoverPage(PeopleRecords):
         if self.selected_username is not None:
             # There's only one profile view: a chat or Social may have taken it while you were away
             self.person_views.take_profile(self.selected_username)
+            after_first_frame(self.container, self.window.sd_users.person_profile.return_focus)
 
         if self.selected_username is not None and self.people_list.get_selected_row() is None:
             self._show_person(None)

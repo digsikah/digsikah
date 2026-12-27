@@ -286,6 +286,34 @@ def group_copies(records):
     return results
 
 
+def get_record_key(copies_key):
+    """The record of a key of group_copies, whatever its year, or None when its name doesn't say which one it is: a
+    folder named only after its artist holds loose songs, and so does theirs with the same name."""
+
+    artist, title, _year, disc = copies_key or ("", "", "", "")
+    return (artist, title, disc) if artist and title and artist != title else None
+
+
+def count_own_records(folders):
+    """{key of the record (get_record_key): how many songs you have of it}. folders: [(album, artist or None, songs)],
+    with "The Wall · CD1" for a disc."""
+
+    from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
+
+    records = {}
+    names = []
+
+    for album, artist, _num_songs in folders:
+        name, _separator, disc = album.rpartition(" · ")
+        names.append((name, disc, artist) if name and DISC_FOLDER_PATTERN.match(disc) else (album, "", artist))
+
+    for (_album, _artist, num_songs), (_name, _title, _year, copies_key) in zip(folders, group_copies(names)):
+        if (record := get_record_key(copies_key)) is not None:
+            records[record] = max(records.get(record, 0), num_songs)
+
+    return records
+
+
 def album_group_key(folder_path, num_tracks):
     """What says that two folders of different users are the same album: (the album folder's name, cleaned: case,
     punctuation, spaces, the year and "VA" don't count; its number of tracks; the year, or "" if it doesn't say).

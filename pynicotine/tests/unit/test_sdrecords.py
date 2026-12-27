@@ -5,6 +5,8 @@
 
 from unittest import TestCase
 
+from pynicotine.sdsources import count_own_records
+from pynicotine.sdsources import get_record_key
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import split_record_name
 from pynicotine.sdtastes import guess_library_artists
@@ -69,3 +71,30 @@ class RecordIsNotAnArtistTest(TestCase):
             "@@a\\Music\\Karnivool\\Asymmetry (2013)\\CD 01", "@@a\\Music\\Karnivool\\Themata (2005)\\Bonus",
             "@@a\\Music\\CD 01\\Karnivool - Themata"])
         self.assertEqual(set(found.values()), {"Karnivool"})
+
+
+class OwnRecordsTest(TestCase):
+    """Whether a record of someone is one of yours, by its name."""
+
+    @staticmethod
+    def _count(name, artist, own_folders):
+        return count_own_records(own_folders).get(get_record_key(group_copies([(name, "", artist)])[0][3]), 0)
+
+    def test_same_record_written_another_way(self):
+
+        own_folders = [("[2024] 2 RUFF, Vol. 1", "Chase & Status", 10)]
+        self.assertEqual(self._count("chase & status - 2 ruff, vol. 1", "chase & status", own_folders), 10)
+
+    def test_folder_of_an_artist_is_not_a_record(self):
+
+        own_folders = [("2 Unlimited", "2 Unlimited", 3), ("1991", "1991", 2), ("1991", None, 2)]
+        self.assertEqual(self._count("2 Unlimited", "2 Unlimited", own_folders), 0)
+        self.assertEqual(self._count("1991", None, own_folders), 0)
+
+    def test_same_title_by_someone_else(self):
+        self.assertEqual(self._count("Greatest Hits", "Queen", [("Greatest Hits", "ABBA", 19)]), 0)
+
+    def test_discs_stay_apart(self):
+
+        own_folders = [("The Wall · CD1", "Pink Floyd", 13), ("The Wall · CD2", "Pink Floyd", 14)]
+        self.assertEqual(sorted(count_own_records(own_folders).values()), [13, 14])

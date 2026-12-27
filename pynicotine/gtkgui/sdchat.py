@@ -48,6 +48,7 @@ from pynicotine.sddates import format_day_heading
 from pynicotine.sdfind import fold
 from pynicotine.sdfind import strip_accents
 from pynicotine.sdreplies import get_unanswered
+from pynicotine.sdreplies import is_only_automatic
 from pynicotine.slskmessages import SERVER_USERNAME
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -1440,6 +1441,48 @@ class ChatSidebar:
 
         return None
 
+    def _is_only_automatic(self, username, page):
+        """Whether all there is with them is what the program sent by itself."""
+
+        return is_only_automatic(
+            [(entry[1] or 0, entry[2], entry[3]) for entry in getattr(page.chat_view, "entries", ())
+             if entry[0] == "message" and entry[2]],
+            core.users.login_username or config.sections["server"]["login"], AUTOMATIC_MESSAGE_PREFIX,
+            username in config.sections["souldigger"]["messaged_leechers"],
+            config.sections["souldigger"]["leecher_message"])
+
+    def _is_conversation(self, username, page):
+        """Whether it's in the list: whom you've talked to. An empty one or an automatic message without an answer only
+        shows while it's open, pinned, or with something of yours still to send. A search finds them all."""
+
+        window = self.window
+
+        if (self._current() == ("user", username) or page.container in window.privatechat.unread_pages
+                or username in config.sections["souldigger"]["pinned_chats"]
+                or window.privatechat.message_entry.unsent_messages.get(username)):
+            return True
+
+        return bool(self._get_last_message(page)[1]) and not self._is_only_automatic(username, page)
+
+    def get_latest_conversation(self):
+        """Whom you talked to last, without the ones with something new, or None: what Chat opens when the last one you
+        had open isn't a conversation."""
+
+        conversations = [
+            (self._get_last_message(page)[0], username)
+            for username, page in self.window.privatechat.pages.items()
+            if self._get_last_message(page)[1] and not self._is_only_automatic(username, page)
+            and not core.privatechat.is_chat_request(username) and not core.network_filter.is_user_banned(username)
+            and username not in config.sections["souldigger"]["unread_chats"]]
+
+        return max(conversations)[1] if conversations else None
+
+    def is_empty_conversation(self, username):
+        """There's nothing of yours or theirs in it."""
+
+        page = self.window.privatechat.pages.get(username)
+        return page is None or not self._get_last_message(page)[1] or self._is_only_automatic(username, page)
+
     def _get_people(self, filter_text):
         """[(kind, username, (line, moment, is unread), page)]: your conversations, the pinned ones first, then by their
         last message. A search finds whom you follow too, to write to them. self._groups has the title over them."""
@@ -1453,11 +1496,16 @@ class ChatSidebar:
             if core.privatechat.is_chat_request(username) or (filter_text and filter_text not in fold(username)[0]):
                 continue
 
+            if not filter_text and not self._is_conversation(username, page):
+                continue
+
             moment, message = self._get_last_message(page)
             is_unread = page.container in window.privatechat.unread_pages
             chats.append(("user", username, (message or _("No messages yet"), moment, is_unread), page))
 
-        chats.sort(key=lambda item: (item[1] not in pinned_chats, -(item[2][1] or 0), item[1].lower()))
+        # Someone you're about to write to for the first time goes on top, where you can see who's open
+        chats.sort(key=lambda item: (bool(item[2][1]), item[1] not in pinned_chats, -(item[2][1] or 0),
+                                     item[1].lower()))
         users_view = getattr(window, "sd_users", None)
 
         if not filter_text or users_view is None:
@@ -1479,7 +1527,7 @@ class ChatSidebar:
         view = self.get_view()
         current = self._current()
 
-        if view == "chats" and current is not None:
+        if view == "chats" and current is not None and not self.is_empty_conversation(current[1]):
             # Chat opens here the next time
             config.sections["souldigger"]["last_chat"] = current[1]
 

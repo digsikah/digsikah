@@ -42,12 +42,13 @@ WIDE = {
     # The conversations with something new
     "message-while-hidden": 1,
     "message-read": 0,
-    # Whose conversations show, which ones say you haven't answered, and the chips; until you say it needs no answer
-    "unanswered": [["other", "someone"], ["other"], True, "all"],
+    # Whose conversations show, which ones say you haven't answered, and the chips; until you say it needs no answer.
+    # You opened someone's and never wrote: it isn't a conversation, and it's gone once you leave it
+    "unanswered": [["other"], ["other"], True, "all"],
     "only-unanswered": [["other"], ["other"], True, "unanswered"],
-    "no-reply-needed": [["other", "someone"], [], False, "all"],
-    "needs-it-again": [["other", "someone"], ["other"], True, "all"],
-    "answered": [["other", "someone"], [], False, "all"],
+    "no-reply-needed": [["other"], [], False, "all"],
+    "needs-it-again": [["other"], ["other"], True, "all"],
+    "answered": [["other"], [], False, "all"],
     # Each part opens in the view where you left it
     "rooms-from-chat": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "users-part": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
@@ -81,10 +82,18 @@ WIDE = {
     "pick-in-following": ["following", ["friend", "other"], "friend"],
     "someone-new": ["following", ["stranger", "friend", "other"], "stranger"],
     "someone-you-follow": ["following", ["friend", "other"], "friend"],
+    # The record open in Following, whose folders open, and none when it's not among what they share any more
+    "folders-of-a-record": ["Music\\Someone - Record", "friend", None],
+    "back-from-folders": True,
     # Only whom you've written with; a search finds whom you follow too, each one once
     "conversations": ["chats", ["someone", "other"], "someone"],
     "search-in-both": ["friend", "other", "someone"],
     "leave-the-search": ["chats", ["someone", "other"], "someone", ""],
+    # Nobody has answered what the program sent by itself, with its prefix or as people who don't share get it: a
+    # search finds them, and an answer makes it a conversation
+    "automatic-messages": ["chats", ["someone", "other"], "someone"],
+    "find-automatic-messages": ["locked", "taker"],
+    "answer-to-an-automatic-message": ["chats", ["taker", "someone", "other"], "someone"],
     "hidden-people-offline": [[], []]
 }
 # In a narrow window the list and what's open take turns, and choosing a view opens its list
@@ -102,6 +111,7 @@ NARROW = {
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SocialTest(TestCase):
+    maxDiff = None
     """The parts of Social and their views: one always chosen, each with its list, and back to what you had open."""
 
     def tearDown(self):

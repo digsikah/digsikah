@@ -7,6 +7,7 @@ from unittest import TestCase
 
 from pynicotine.sdreplies import get_unanswered
 from pynicotine.sdreplies import is_closing
+from pynicotine.sdreplies import is_only_automatic
 
 
 class RepliesTest(TestCase):
@@ -44,3 +45,34 @@ class RepliesTest(TestCase):
 
     def test_nothing_written(self):
         self.assertIsNone(self._get())
+
+
+class OnlyAutomaticTest(TestCase):
+
+    @staticmethod
+    def _is_only(*messages, was_asked_to_share=True):
+        """messages: (moment, who, text), the oldest first"""
+        return is_only_automatic(messages, "me", "[Auto] ", was_asked_to_share)
+
+    def test_nobody_has_written(self):
+
+        self.assertTrue(self._is_only((0, "me", "Share something"), (1, "me", "Cheers!")))
+        self.assertTrue(self._is_only((0, "me", "[Auto] It's locked"), was_asked_to_share=False))
+        self.assertTrue(self._is_only((0, "me", "[Auto] It's locked"), (900, "me", "Share something")))
+
+    def test_known_by_its_text(self):
+        """They share now, so they aren't in the list of people asked to; and it went out twice, days apart"""
+
+        messages = [(0, "me", "Share at least 10 files (please)"), (90000, "me", "Share at least 25 files (please)")]
+        share_message = "Share at least %files% files (please)\n\nCheers!"
+
+        self.assertTrue(is_only_automatic(messages, "me", "[Auto] ", False, share_message))
+        self.assertFalse(is_only_automatic(
+            [*messages, (90060, "me", "are you there?")], "me", "[Auto] ", False, share_message))
+
+    def test_someone_has_written(self):
+
+        self.assertFalse(self._is_only((0, "me", "Share something"), (60, "them", "sorry")))
+        self.assertFalse(self._is_only((0, "me", "Share something"), (60, "me", "are you there?")))
+        self.assertFalse(self._is_only((0, "me", "hi"), was_asked_to_share=False))
+        self.assertFalse(self._is_only())

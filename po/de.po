@@ -19210,6 +19210,11 @@ msgid "Try again when they're back: their dot turns green when they connect."
 msgstr "Versuch es erneut, wenn der Benutzer zurück ist: Sein Punkt wird grün, sobald er sich verbindet."
 
 #, python-format
+msgid "%s isn't connected"
+msgstr "%s ist nicht verbunden"
+
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
 msgid "%s isn't answering"
 msgstr "%s antwortet nicht"
 

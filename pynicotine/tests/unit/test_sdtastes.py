@@ -9,6 +9,7 @@ from unittest import TestCase
 
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
+from pynicotine.sdtastes import is_artist_name
 from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
@@ -87,6 +88,16 @@ class FolderArtistTest(TestCase):
         # A folder with more records than an artist would have
         found = guess_library_artists([f"@@abc\\Music\\Spaanse Gitaristen\\Record {number}" for number in range(30)])
         self.assertEqual(set(found.values()), {None})
+
+    def test_labels_and_genres_are_not_artists(self):
+
+        for name in ("-- SALSA --", "-- CLASSICAL-ROMANTIC --", "== NEW ==", "Acid Techno", "Unsorted_Tracks", "TV"):
+            with self.subTest(name=name):
+                self.assertFalse(is_artist_name(name))
+
+        for name in ("_Yon Dj_", "Archive", "!!!", "september", "-M-", "TV on the Radio"):
+            with self.subTest(name=name):
+                self.assertTrue(is_artist_name(name))
 
     def test_genre_folder_holding_artists_is_not_an_artist(self):
         """Synthwave\\Kavinsky (loose songs) beside Synthwave\\Perturbator\\[2016] The Uncanny Valley: both are
