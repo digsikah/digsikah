@@ -1294,6 +1294,7 @@ class Transfers:
             placeholder_text=_("Search downloads"), width_chars=22, valign=Gtk.Align.CENTER)
         add_css_class(self.sd_search_entry, "sd-show-search")
         self.sd_search_entry.connect("search-changed", self.on_show_search_changed)
+        sdkeyboard.clear_on_escape(self.sd_search_entry)
 
         search_overlay = Gtk.Overlay(child=self.sd_search_entry, valign=Gtk.Align.CENTER, margin_end=8)
         # No tooltip: it would only say the placeholder again. Ctrl+F is in Help

@@ -22289,8 +22289,8 @@ msgstr "Ce n'est pas le bon, continuer à chercher"
 msgid "Show in Downloads"
 msgstr "Afficher dans les téléchargements"
 
-msgid "Close what you have open on top: a menu, Settings, this help…"
-msgstr "Fermer ce qui est ouvert au premier plan : un menu, les Paramètres, cette aide…"
+msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
+msgstr "Effacer ce que vous avez écrit dans la recherche. S'il n'y a rien, fermer ce qui est ouvert au premier plan : un menu, les Paramètres, cette aide…"
 
 #: pynicotine/sddates.py
 msgid "January %(year)s"

@@ -433,6 +433,7 @@ class CollectionPage:
         self.items = {ALBUMS: [], SONGS: []}
         self.kind = ALBUMS
         self.query = ""
+        self._before_search = None   # what the list showed, and where, before you wrote in the field
         self.rows = []
         self.places = []
         self.place_buttons = []
@@ -530,7 +531,6 @@ class CollectionPage:
         add_css_class(self.search_entry, "sd-panel-search")
         self.search_entry.set_size_request(200, -1)
         self.search_entry.connect("search-changed", self.on_search_changed)
-        self.search_entry.connect("stop-search", self.on_stop_search)
 
         self.choices_box = Gtk.Box(spacing=24, hexpand=True)
         self.choices_box.append(self.kind_box)
@@ -660,6 +660,7 @@ class CollectionPage:
         """Opened from your profile: from the top, without the search of the last time."""
 
         self.query = ""
+        self._before_search = None
         self._shown = None
         self._setting = True
         self.search_entry.set_text("")
@@ -1410,6 +1411,11 @@ class CollectionPage:
         self._is_resizing = True
         self.fill()
         self._is_resizing = False
+        self._put_in_place(first_item, top)
+
+    def _put_in_place(self, first_item, top):
+        """The row of this cover, this far from the top."""
+
         index = next((index for index, row in enumerate(self.rows) if first_item in row), 0)
 
         if index:
@@ -1514,17 +1520,35 @@ class CollectionPage:
 
     def on_search_changed(self, entry):
 
-        if not self._setting and entry.get_text() != self.query:
-            self.query = entry.get_text()
+        query = entry.get_text()
+
+        if self._setting or query == self.query:
+            return
+
+        if not self.query:
+            self._before_search = (self.kind, self.grouping, *self._get_first_in_sight())
+
+        self.query = query
+
+        if not query and self._before_search is not None:
+            self._return_from_search(*self._before_search)
+        else:
             self.fill()
 
-    def on_stop_search(self, entry):
-        """Esc: first the search, then the page."""
+    def _return_from_search(self, kind, grouping, first_item, top):
+        """Without the search, the list is as you left it: what it showed, its order and its place."""
 
-        if entry.get_text():
-            entry.set_text("")
-        else:
-            self.own_profile.users_view.on_own_profile_escape()
+        self._before_search = None
+        self.kind = kind
+        self._set_active(self.kind_buttons[kind])
+
+        if grouping != self.grouping:
+            self.grouping = config.sections["souldigger"]["collection_grouping"] = grouping
+            config.write_configuration()
+            self._set_active(self.grouping_buttons[grouping])
+
+        self.fill()
+        self._put_in_place(first_item, top)
 
     # Opening and playing #
 

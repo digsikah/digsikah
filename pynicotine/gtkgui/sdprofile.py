@@ -44,6 +44,7 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FewLines
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdkeyboard import clear_text
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
@@ -915,6 +916,7 @@ class OwnProfileView:
         self.covers = CoverLoader()
         self.latest_covers = []
         self.history_filter = ""
+        self.history_entry = None
         self.history_user = None  # who History was opened for: only them, until the text of its search is changed
         self.crumb_box = None
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
@@ -2747,8 +2749,8 @@ class OwnProfileView:
         header.append(self.history_numbers)
 
         # As wide as what it says, like the field of "My collection"
-        search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter,
-                                       max_width_chars=1)
+        self.history_entry = search_entry = Gtk.SearchEntry(
+            placeholder_text=_("Search for a user or a file"), text=self.history_filter, max_width_chars=1)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(200, -1)
 
@@ -2800,6 +2802,17 @@ class OwnProfileView:
     def on_history_refused_toggled(self, button):
         self.history_only_refused = button.get_active()
         self._update_history_list()
+
+    def clear_search(self):
+        """Esc: first what you searched for, then the page. The name that History was opened with isn't a search."""
+
+        if self.page_id == "collection":
+            return clear_text(self.collection_page.search_entry)
+
+        if self.page_id == "history" and self.history_entry.get_text() != (self.history_user or ""):
+            return clear_text(self.history_entry)
+
+        return False
 
     def on_history_filter_changed(self, entry):
 

@@ -377,3 +377,18 @@ def install():
 
     _state["installed"] = True
     GObject.add_emission_hook(Gtk.Widget, "realize", _on_realize)
+
+
+def clear_text(entry):
+    """True if there was something written in this field."""
+
+    if not entry.get_text():
+        return False
+
+    entry.set_text("")
+    return True
+
+
+def clear_on_escape(entry):
+    """Esc empties this search field, and what it filters comes back whole."""
+    entry.connect("stop-search", clear_text)

@@ -21,6 +21,9 @@ EXPECTED = {
         ["settings", "privacy", 1], ["main", "downloads", 0]],
     "search-tips-help": [
         ["main", "search", "searches", 0], ["help", "search", 1], ["main", "search", "searches", 0]],
+    "settings-search-esc": [
+        ["main", "downloads", 0], ["settings", "privacy", 1], ["settings", "privacy", 1], ["settings", "privacy", 1],
+        ["main", "downloads", 0]],
     "settings-privacy-help": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["help", "privacy", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0]],
