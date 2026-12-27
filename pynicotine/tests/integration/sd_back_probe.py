@@ -54,11 +54,11 @@ def main():
             tab = window.tabs.get(page.id)
 
             if page.id == "userbrowse":
-                result.append(tab.get_sd_current_username() or tab.sd_get_place_state()[0])
+                username = tab.get_sd_current_username()
+                result += ["folders", username] if username is not None else list(tab.sd_get_place_state())
 
             elif page.id == "private" and tab.sd_get_place_state() is not None:
-                username, is_full = tab.sd_get_place_state()
-                result += [username, "full" if is_full else "beside"]
+                result.append(tab.sd_get_place_state())
 
             elif page.id == "myshares":
                 result.append(tab.sd_get_place_state())  # "files", with what is open in its pane
@@ -110,6 +110,9 @@ def main():
         def settings_section(section_id):
             application.on_preferences()
             application.sd_settings.show_section(section_id)
+
+        # The conversation that Chat opens
+        core.privatechat.show_user("someone", switch_page=False)
 
         # Each scenario: (name, steps); a step is (action, where it must be after it). Where is checked in
         # the test, against what the probe writes here
@@ -172,9 +175,9 @@ def main():
                 (lambda: window.change_main_page(window.downloads_page), None),
                 (chrome.on_escape_close, None),
                 (back, None)]),
-            ("esc-someone-full-width", [
+            ("esc-someones-folders", [
                 (lambda: by_tab(window.search_page), None),
-                (lambda: window.userbrowse.sd_open_person("someone", is_full=True), None),
+                (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
                 (chrome.on_escape_close, None), (chrome.on_escape_close, None),
                 (back, None)]),
             ("esc-shares-from-downloads", [
@@ -221,17 +224,16 @@ def main():
                 # One you closed is skipped: back goes to the search
                 (lambda: core.privatechat.remove_user("kept"), None),
                 (back, None)]),
-            ("full-width", [
+            # Someone's buttons: their folders, their profile and the conversation
+            ("someones-buttons", [
                 (lambda: (by_tab(window.userbrowse_page), users.show_discover(), chrome.back_stack.clear()), None),
-                (lambda: window.userbrowse.sd_open_person("someone", is_full=True), None),
+                (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
                 (back, None),
                 (lambda: users.show_user("someone"), None),
-                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_open_full(), None),
-                (back, None),
-                # The button that makes it small again is a back too
-                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_open_full(), None),
-                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_leave_full(), None),
-                (back, None)]),
+                (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
+                (lambda: window.userbrowse.pages["someone"].sd_folder_page.on_profile(), None),
+                (lambda: core.privatechat.show_user("someone"), None),
+                (back, None), (back, None), (back, None), (back, None)]),
             ("search-folders-mouse-back", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: window.userbrowse.show_user("third"), None),
@@ -260,7 +262,7 @@ def main():
                           window.myshares.show_access(("person", "someone"))), None),
                 (chrome.on_back_shortcut, None)]),
             ("subview-banned", [
-                (lambda: by_tab(window.private_page), None),
+                (lambda: (by_tab(window.userbrowse_page), users.show_following(), chrome.back_stack.clear()), None),
                 (users.on_show_banned, None),
                 (chrome.on_escape_close, None),
                 (users.on_show_banned, None),
@@ -320,14 +322,11 @@ def main():
                 (lambda: users.show_own_profile("stats"), None),
                 (lambda: own.show_user("other"), None),
                 (back, None)]),
-            # The conversation stays hidden beside the card at full width
-            ("full-width-another-section", [
+            ("someones-folders-another-section", [
                 (lambda: by_tab(window.search_page), None),
-                (lambda: window.userbrowse.sd_open_person("other", is_full=True), None),
+                (lambda: window.userbrowse.sd_open_person("other", "folders"), None),
                 (lambda: window.change_main_page(window.uploads_page), None),
-                (back, None),
-                (lambda: results["full-width-another-section"].append(
-                    window.privatechat.pages["other"].sd_conversation_half.get_visible()), None)]),
+                (back, None)]),
             # The back button says where it leads, also when that is another page of your profile
             ("back-text", [
                 (lambda: by_tab(window.downloads_page), None),
@@ -349,8 +348,7 @@ def main():
         # The links of your profile, from wherever you opened it: the section under it isn't the one they lead to
         def social_list():
             sidebar = chrome.chat_sidebar
-            current_list = sidebar.users_card.current_view
-            return [sidebar.get_view(), current_list, chrome.active_group_id]
+            return [sidebar.get_view(), chrome.active_group_id]
 
         def genre():
             users.own_profile.on_stats_discover(None, GLib.Variant("s", "Dub"))

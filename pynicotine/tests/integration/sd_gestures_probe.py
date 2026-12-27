@@ -205,11 +205,13 @@ def main():
 
     def try_discover(window):
 
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
         window.sd_users.show_discover()
         yield
         page = window.sd_users.discover_page
         opened = []
-        window.userbrowse.sd_open_person = opened.append
+        type(core.privatechat).show_user = lambda _self, username: opened.append(username)
         window.sd_chrome.chat_sidebar.narrow.show_detail = lambda: opened.append("shown in place of the list")
         row = Gtk.ListBoxRow()
         row.sd_username = "someone"

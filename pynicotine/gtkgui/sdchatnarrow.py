@@ -5,7 +5,7 @@
 COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open, only it
 shows, and ← at the start of the first row goes back to the list; choosing one there shows it again.
 
-Rooms, Discover and Banned users do the same with their own list."""
+Rooms, Following, Discover and Banned users do the same with their own list."""
 
 from gi.repository import Gtk
 
@@ -14,8 +14,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
-# The pages with a list of people of their own (see show_columns in sddiscover and sdbanned)
-OWN_LIST_KEYS = {("nav", "discover"), ("nav", "banned")}
+# The pages with a list of people of their own (see show_columns in sddiscover)
+OWN_LIST_KEYS = {("nav", "following"), ("nav", "discover"), ("nav", "banned")}
 
 
 class ChatNarrow:
@@ -72,8 +72,8 @@ class ChatNarrow:
             changed = True
 
         if current != self.last_current:
-            # A conversation or a room chosen in the list (or opened from elsewhere): it shows. Discover and Banned
-            # users open with their list, to choose someone
+            # A conversation or a room chosen in the list (or opened from elsewhere): it shows. The lists of people open
+            # with their list, to choose someone
             self.last_current = current
             self.is_showing_list = current in OWN_LIST_KEYS
             changed = True
@@ -85,6 +85,8 @@ class ChatNarrow:
 
     def show_detail(self):
 
+        self.last_current = self.sidebar.get_current_key()
+
         if self.is_showing_list:
             self.is_showing_list = False
             self.apply()
@@ -94,7 +96,7 @@ class ChatNarrow:
         self.apply()
 
     def show_list(self):
-        """Users or Rooms, chosen in the first row: in a narrow window, the list to choose one."""
+        """A view chosen in the first row: in a narrow window, the list to choose one."""
 
         self.last_current = self.sidebar.get_current_key()
         self.on_back()
@@ -125,31 +127,19 @@ class ChatNarrow:
         sidebar.widget.set_hexpand(is_alone)
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
-        # The page shown (a conversation, someone's profile) hides while the list shows; Rooms does it by itself
-        for box_page_id in ("private", "userbrowse"):
-            rows_box = sidebar.get_rows_boxes().get(box_page_id)
+        # The conversation hides while the list shows; Rooms does it by itself
+        child = sidebar.get_rows_boxes()["private"].get_first_child()
 
-            if rows_box is None:
-                continue
+        while child is not None:
+            if child is not sidebar.widget:
+                child.set_visible(self.shows_detail("private") and not is_alone)
 
-            child = rows_box.get_first_child()
-
-            while child is not None:
-                if child is not sidebar.widget:
-                    is_shown = self.shows_detail(box_page_id) and not is_alone
-
-                    if box_page_id == "private":
-                        # "Pick someone" takes the place of the conversation
-                        is_shown = is_shown and (child is sidebar.pick_card) == sidebar.is_picking
-
-                    child.set_visible(is_shown)
-
-                child = child.get_next_sibling()
+            child = child.get_next_sibling()
 
         sidebar.update_directory()
         users_view = getattr(self.window, "sd_users", None)
 
-        for page in (getattr(users_view, "discover_page", None), getattr(users_view, "banned_page", None)):
+        for page in (getattr(users_view, name, None) for name in ("following_page", "discover_page", "banned_page")):
             if page is not None:
                 page.show_columns(shows_list=not self.is_collapsed or self.is_showing_list,
                                   shows_detail=not self.is_collapsed or not self.is_showing_list)

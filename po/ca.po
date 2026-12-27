@@ -4956,10 +4956,6 @@ msgstr "T'agrada %s"
 msgid "By %s, an artist you also share"
 msgstr "De %s, que tu també comparteixes"
 
-#: pynicotine/gtkgui/sdchat.py
-msgid "Your conversation with them and their profile open here."
-msgstr "Aquí s'obren la vostra conversa i el seu perfil."
-
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
 msgstr "Tria algú de l'esquerra"
@@ -7812,10 +7808,6 @@ msgstr "La biblioteca de %s"
 msgid "We're asking for their list…"
 msgstr "Li estem demanant la llista…"
 
-#: pynicotine/gtkgui/sdrequestlib.py:181
-msgid "You'll see their list when you're connected."
-msgstr "Veuràs la seva llista quan estiguis connectat."
-
 #: pynicotine/gtkgui/sdrequestlib.py:189
 #, python-format
 msgid "Locked (%s)"
@@ -9560,10 +9552,6 @@ msgstr "Regala-li dies de privilegi…"
 #: pynicotine/gtkgui/sdusers.py:336
 msgid "Discover"
 msgstr "Descobreix"
-
-#: pynicotine/gtkgui/sdusers.py:337
-msgid "Banned people"
-msgstr "Vetats"
 
 #: pynicotine/gtkgui/sdusers.py:352
 msgid "Banned users"
@@ -17768,10 +17756,6 @@ msgid "Add 3 artists or genres and we'll find users with similar tastes."
 msgstr "Afegeix 3 artistes o gèneres i et trobarem usuaris amb gustos semblants."
 
 #: souldigger
-msgid "They download music from you"
-msgstr "Et baixen música"
-
-#: souldigger
 msgid "Add some tastes to be able to look"
 msgstr "Afegeix algun gust per poder cercar"
 
@@ -17796,10 +17780,6 @@ msgstr "Missatge automàtic, perquè no comparteix prou: %s"
 #: souldigger
 msgid "More options"
 msgstr "Més opcions"
-
-#: souldigger
-msgid "Send them a message"
-msgstr "Envia-li un missatge"
 
 #: souldigger
 msgid "Press Enter to open their profile."
@@ -18707,10 +18687,6 @@ msgstr "Desa-ho com a desig: ho continuarem cercant"
 msgid "Alert me when they come online"
 msgstr "Avisa'm quan es connecti"
 
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "Stop alerting me when they come online"
-msgstr "Deixa d'avisar-me quan es connecti"
-
 # Digsikah D-688: a wish is a record you want
 msgid "Wish for this album"
 msgstr "Desitja aquest àlbum"
@@ -19280,16 +19256,8 @@ msgid "Pick one from the list below, or create your own with “New room”."
 msgstr "Tria'n una de la llista de sota, o crea la teva amb «Nova sala»."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Open at full width"
-msgstr "Obre a tot l'ample"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestanya següent: cerques, usuaris oberts, converses"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "A dalt, Usuaris, Sales i Descobreix. A Usuaris hi tens les teves converses i els que segueixes: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. A Descobreix trobaràs usuaris amb els teus gustos."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19306,14 +19274,6 @@ msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en u
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Carpetes compartides: una sola pantalla"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Social: the same, at the top"
-msgstr "Social: el mateix, a dalt"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Usuaris, Sales i Descobreix també són a dalt. A Usuaris hi ha les teves converses i, al costat, els que segueixes: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El botó de la cantonada d'aquesta caixa li dona tota l'amplada. El camp de cerca és a sobre de la llista on cerca."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19420,24 +19380,8 @@ msgid "This is the copy of their list from %s."
 msgstr "Aquesta és la còpia de la seva llista del %s."
 
 #: pynicotine/gtkgui/sdchatperson.py
-msgid "You haven't seen their folders yet"
-msgstr "Encara no has vist les seves carpetes"
-
-#: pynicotine/gtkgui/sdchatperson.py
 msgid "They're offline. You'll see them when they connect."
 msgstr "Està desconnectat. Les veuràs quan es connecti."
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "They don't share any folder"
-msgstr "No comparteix cap carpeta"
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
-msgstr "Potser no ho té configurat. Li pots dir pel xat: a Soulseek, compartir és el que fa que tot funcioni."
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "Show their folders"
-msgstr "Obre les seves carpetes"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "%s user you follow"
@@ -19572,32 +19516,8 @@ msgid "Suggested"
 msgstr "Suggerits"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "New folders"
-msgstr "Carpetes noves"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Li has baixat"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Nothing new from %s"
-msgstr "Res de nou de %s"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if they've added folders."
-msgstr "Un cop al dia mirem si ha afegit carpetes."
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "This week"
-msgstr "Aquesta setmana"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "This month"
-msgstr "Aquest mes"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "You haven't downloaded anything from them yet"
-msgstr "Encara no li has baixat res"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You banned %s"
@@ -20375,10 +20295,6 @@ msgid_plural "%(num)s users you don't know"
 msgstr[0] "%(num)s usuari que no coneixes"
 msgstr[1] "%(num)s usuaris que no coneixes"
 
-#: pynicotine/gtkgui/sdpersonfolders.py
-msgid "All folders"
-msgstr "Totes"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Torna als teus usuaris"
@@ -20408,10 +20324,6 @@ msgstr "Encara no us heu escrit"
 msgid "Your users and your chats"
 msgstr "Els teus usuaris i els teus xats"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "Són a Social › Usuaris. A Converses hi ha amb qui has parlat, amb els missatges més recents primer. A Seguint, els que segueixes: qui està connectat i qui té carpetes noves. Tria'n un per veure el xat i, al costat, el seu perfil i les seves carpetes: les noves, el que li has baixat o totes. Els vetats són a ··· › Usuaris vetats."
-
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
 msgstr "Més cerques obertes"
@@ -20427,10 +20339,6 @@ msgstr "La VPN et dona un número de port, i Digsikah ha de fer servir el mateix
 #: pynicotine/gtkgui/sdusers.py
 msgid "Access to locked files…"
 msgstr "Accés als fitxers amb candau…"
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Back to the chat"
-msgstr "Torna al xat"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
@@ -20515,14 +20423,6 @@ msgid "You now follow %s"
 msgstr "Ara segueixes %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "Artists searched:"
-msgstr "Artistes buscats:"
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Look for users by another artist or genre"
-msgstr "Cerca usuaris a partir d'un altre artista o gènere"
-
-#: pynicotine/gtkgui/sddiscover.py
 msgid "Add an artist or a genre"
 msgstr "Afegeix un artista o gènere"
 
@@ -20533,10 +20433,6 @@ msgstr "Cerca amb altres artistes teus"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Don't look for users by this artist"
 msgstr "No cerquis usuaris per aquest artista"
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Show all the artists"
-msgstr "Mostra tots els artistes"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Its turn comes soon: artists are searched one at a time"
@@ -21640,19 +21536,6 @@ msgstr "La teva nota"
 msgid "Add one"
 msgstr "Afegeix-ne una"
 
-#: pynicotine/gtkgui/sdpersonfolders.py
-msgid "Search their folders"
-msgstr "Cerca a les seves carpetes"
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "You'll see their music when they connect"
-msgstr "Veuràs la seva música quan es connecti"
-
-#: pynicotine/gtkgui/sdpersonfolders.py
-#, python-format
-msgid "Nothing matches “%s”"
-msgstr "Res no coincideix amb «%s»"
-
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "a free slot"
 msgstr "una plaça lliure"
@@ -21706,3 +21589,59 @@ msgid "Soulseek says they share %s file, but the list they sent you is empty."
 msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
 msgstr[0] "Soulseek diu que comparteix %s fitxer, però la llista que t'ha enviat és buida."
 msgstr[1] "Soulseek diu que comparteix %s fitxers, però la llista que t'ha enviat és buida."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds users with your tastes."
+msgstr "A dalt, Xat i Usuaris. A Xat hi tens les teves converses i les sales. A Usuaris, els que segueixes, amb les novetats de les seves carpetes, i Descobreix, que troba usuaris amb els teus gustos."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
+msgstr "Les teves converses són a Social › Xat, amb els missatges més recents primer i, al costat, el perfil de la persona a qui escrius. Els que segueixes són a Social › Usuaris: qui està connectat, qui té carpetes noves i, quan en tries un, els seus àlbums: els nous, el que li has baixat i la resta. «Carpetes» obre tot el que comparteix. Els vetats són a ··· › Usuaris vetats."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Chat and Users"
+msgstr "Social: Xat i Usuaris"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first, and Discover. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
+msgstr "Xat té les teves converses i les sales, i s'obre on el vas deixar. Usuaris té els que segueixes, amb els seus àlbums nous primer, i Descobreix. «Carpetes» ara obre només les carpetes d'aquella persona, sense res més al voltant, a la que estaves mirant."
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s artist searched"
+msgid_plural "%s artists searched"
+msgstr[0] "%s artista buscat"
+msgstr[1] "%s artistes buscats"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "The artists we use to look for users like you: remove some or add others"
+msgstr "Els artistes amb què busquem usuaris com tu: treu-ne o afegeix-ne"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "The rest"
+msgstr "La resta"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "See all their folders"
+msgstr "Mostra totes les seves carpetes"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "There's no music in their folders"
+msgstr "No hi ha música a les seves carpetes"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its songs aren't here yet"
+msgstr "Encara no tenim les cançons"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "They come with the list of %s."
+msgstr "Arriben amb la llista de %s."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "They no longer share this folder"
+msgstr "Ja no comparteix aquesta carpeta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "There are no songs in this folder"
+msgstr "No hi ha cançons en aquesta carpeta"

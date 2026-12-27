@@ -580,11 +580,18 @@ class UserBrowse:
         """They can't be reached: show the last list we saw, if it's recent."""
 
         browsed_user = self.users.get(username)
+
+        if (browsed_user is None or browsed_user.public_folders or browsed_user.private_folders
+                or not self.load_saved_list(username, is_offline)):
+            events.emit("shared-file-list-failed", username, is_offline)
+
+    def load_saved_list(self, username: str, is_offline: bool = False) -> bool:
+        """The last list we saw of someone, if it's recent. False if there's none."""
+
         saved_time = sdbrowsecache.get_saved_time(username)
 
-        if saved_time is None or browsed_user is None or browsed_user.public_folders or browsed_user.private_folders:
-            events.emit("shared-file-list-failed", username, is_offline)
-            return
+        if saved_time is None:
+            return False
 
         def finish_task(future: Future) -> None:
 
@@ -603,6 +610,7 @@ class UserBrowse:
         pool = self._create_task_pool(TaskType.PROCESS)
         future = pool.submit(self._run_task_parse_disk, username, sdbrowsecache.get_path(username))
         future.add_done_callback(finish_task)
+        return True
 
     def _save_to_cache(self, username: str, browsed_user: BrowsedUser) -> None:
 

@@ -324,27 +324,3 @@ def remember_searched(recent, picked, rounds=RECENT_ROUNDS, count=SEARCHED_ARTIS
     recent = [key for key in recent if key not in {like_key(name) for name in picked}]
     recent += [like_key(name) for name in picked]
     return recent[-(rounds * count):]
-
-
-def count_in_lines(widths, line_width, more_width, spacing=8, lines=2):
-    """How many chips fit in the first lines, one after the other, leaving room after them for the "+6" chip that shows
-    the rest. All of them when they fit without it."""
-
-    def fits(chips):
-
-        line = 1
-        used = 0
-
-        for width in chips:
-            if used and used + spacing + width > line_width:
-                line += 1
-                used = width
-            else:
-                used += width + (spacing if used else 0)
-
-        return line <= lines
-
-    if fits(widths):
-        return len(widths)
-
-    return next((number for number in range(len(widths) - 1, 0, -1) if fits([*widths[:number], more_width])), 1)

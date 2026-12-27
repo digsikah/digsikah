@@ -39,11 +39,6 @@ class ChatCompact:
 
         if current[0] == "user":
             page = self.window.privatechat.pages.get(current[1])
-
-            if page is None or (page.sd_is_person_full and not page.sd_is_full_for_width):
-                # The card has the place of the chat too: there's room for the whole list
-                return None
-
             return getattr(page, "sd_person_holder", None)
 
         page = self.window.chatrooms.pages.get(current[1])
@@ -65,7 +60,7 @@ class ChatCompact:
 
         # Only a conversation or a room has a column beside it that needs the room. On Discover, on a room you aren't in
         # or on someone's page, the whole list comes back; also while you look for someone in it
-        if (sidebar.narrow.is_collapsed or sidebar.is_searching() or sidebar.is_picking
+        if (sidebar.narrow.is_collapsed or sidebar.is_searching()
                 or page_id not in CONVERSATION_PAGE_IDS
                 or sidebar.get_active_page_id() != page_id
                 or current is None or current[0] == "nav" or self._get_card_holder() is None):

@@ -56,6 +56,23 @@ def describe_unreachable(username, is_offline=False):
             _("Their port may be closed, or they may have just left. Try again in a while."))
 
 
+def describe_empty_list(username):
+    """(title, text) of the list of someone that came with nothing in it."""
+
+    watched_user = core.users.watched.get(username)
+    num_files = (watched_user.stats.num_files or 0) if watched_user is not None else 0
+
+    if num_files:
+        # Their profile says how many, from the server: without this, it looked like something had failed
+        text = ngettext("Soulseek says they share %s file, but the list they sent you is empty.",
+                        "Soulseek says they share %s files, but the list they sent you is empty.",
+                        num_files) % humanize(num_files)
+    else:
+        text = _("Either they aren't sharing anything, or they share it only with some people.")
+
+    return _("Their list is empty"), text
+
+
 def show_unreachable(state, username, is_offline, retry_callback):
     """The screen (a StateView) of a list we couldn't get. Someone who's offline isn't an error: the grey folder, as
     beside a chat, not the warning sign."""

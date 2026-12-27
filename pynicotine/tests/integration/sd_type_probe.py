@@ -96,7 +96,7 @@ def main():
                  ("search", lambda: self.change_main_page(self.search_page)),
                  ("wishes", self.search.show_wishes),
                  ("users", lambda: self.change_main_page(self.userbrowse_page)),
-                 ("discover", lambda: self.sd_users.view_buttons["discover"].set_active(True)),
+                 ("discover", self.sd_users.show_discover),
                  ("myshares", lambda: self.change_main_page(self.myshares_ui.page)),
                  ("access", lambda: self.myshares.show_access(("person", "someone"))),
                  # The menus that float: they are drawn in a surface of their own

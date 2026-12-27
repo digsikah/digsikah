@@ -3,8 +3,8 @@
 
 """The people of Social: who you follow, who you banned, the profiles and the lists you browsed.
 
-The list on the left of Users (sdchat.ChatSidebar) shows them with their conversations; this page holds Discover, the
-banned users and the profile of someone, and keeps the relationship with each one (follow, bell, private note, ban).
+The pages of Users: Following (sdfollowing), Discover (sddiscover) and the banned users (sdbanned). It keeps the
+relationship with each one (follow, bell, private note, ban) and the only profile view.
 
 It takes the place of Nicotine+'s buddy list and profile pages. Those you follow are the Digsikah database's list, kept
 in step with Nicotine+'s buddy list, which still sends the connection alerts."""
@@ -32,7 +32,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
-from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+from pynicotine.gtkgui.sdlistdetail import TitleViews
 from pynicotine.sddates import format_date
 
 
@@ -225,6 +225,7 @@ class UsersView:
 
         self.window = window
         self.view_id = "following"
+        self.last_view_id = "following"  # Following or Discover, for the selector of the section
         self.discover_page = None
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
@@ -236,23 +237,22 @@ class UsersView:
         self.stats_received = set()  # Usernames whose numbers the server has sent: a 0 is then a real 0
         self.is_compact = False  # Window under 1008 px
 
-        # One bar on top and the list across the whole width; a click opens their whole profile. No top margin: the page
-        # already starts under the tabs, as in the other sections.
-        self.people_widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12,
-                                     margin_end=12, margin_bottom=12, margin_top=0, hexpand=True, vexpand=True)
+        # No top margin: the page already starts under the tabs, as in the other sections
+        self.people_widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=12, margin_end=12,
+                                     margin_bottom=12, hexpand=True, vexpand=True)
         add_css_class(self.people_widget, "sd-users-view")
         sdlayout.connect_compact(self.on_compact_changed)
 
-        self.people_widget.append(self._build_toolbar())
+        self.more_button = self._build_more_button()
 
-        # The people you write to and follow are in Social's own list (sdchat), with their conversation beside it. This
-        # page has the other two: Discover and Banned users
         from pynicotine.gtkgui.sdbanned import BannedPage  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdfollowing import FollowingPage  # pylint: disable=import-outside-toplevel
+        self.following_page = FollowingPage(self)
         self.banned_page = BannedPage(self)
         # Not homogeneous, so the page underneath (Discover, with someone's records and songs side by side) doesn't
         # set the minimum width of the other
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False)
-        self.view_stack.add_named(Gtk.Box(), "following")
+        self.view_stack.add_named(self.following_page.container, "following")
         self.view_stack.add_named(self.banned_page.container, "banned")
         self.people_widget.append(self.view_stack)
 
@@ -270,6 +270,8 @@ class UsersView:
 
         self.more_menu = PopupMenu(window.application)
         self.more_menu.add_items(
+            ("$" + _("Alert me when they come online"), self.on_toggle_alert),
+            ("", None),
             ("#" + _("Send them a folder…"), self.on_send_folder),
             ("#" + _("Copy username"), self.on_copy_username),
             ("#" + _("Gift privileges…"), self.on_gift_privileges),
@@ -314,7 +316,7 @@ class UsersView:
         after_first_frame(self.widget, self.refresh_list)
 
     def show_user(self, username, switch_page=True):
-        """Someone's profile, opened from anywhere: their conversation, with their profile beside it."""
+        """Someone's profile, opened from anywhere: in Following, with what's most interesting of their folders."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
 
@@ -329,6 +331,24 @@ class UsersView:
             return
 
         self.window.userbrowse.sd_open_person(username, "profile", switch_page=switch_page)
+
+    def open_person(self, username):
+        """In Following, also someone you don't follow. Back returns to where you were."""
+
+        userbrowses = self.window.userbrowse
+        chrome = self.window.sd_chrome
+
+        if self.window.current_page_id == self.window.userbrowse_page.id and (
+                userbrowses.sd_get_place_state() != ("following", username)
+                or userbrowses.get_current_page() is not userbrowses.sd_home_page):
+            chrome.remember_current_place()
+
+        self.hide_own_profile()
+        self.set_view("following")
+        self.following_page.show_person(username)
+        userbrowses.sd_show_home()
+        chrome.chat_sidebar.refresh()
+        chrome.chat_sidebar.narrow.show_detail()
 
     def show_own_profile(self, page_id=None, switch_page=True):
         """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
@@ -354,13 +374,19 @@ class UsersView:
 
     def show_following(self):
         """Following · N on your profile leads here."""
-        self.show_users("following")
+        self.show_users()
 
-    def show_users(self, view=None):
-        """Your users and their conversations, in Social's list. view: "chats" or "following"; None, the last one."""
+    def show_users(self):
+        self.window.sd_chrome.chat_sidebar.show_view("following")
 
-        self.hide_own_profile()
-        self.window.sd_chrome.chat_sidebar.show_users(view)
+    def create_title_views(self, current):
+        """Following · Discover, the title of the list of each one."""
+
+        return TitleViews((
+            ("following", "sd-users-symbolic", _("Following"), None),
+            ("discover", "sd-sparkle-symbolic", _("Discover"),
+             _("People with similar tastes"))
+        ), current, lambda key: self.window.sd_chrome.chat_sidebar.show_view(key))
 
     def hide_own_profile(self):
 
@@ -391,39 +417,11 @@ class UsersView:
 
         return True
 
-    # The bar on top #
+    def _build_more_button(self):
+        """What's rarely used about your users, in the header of the list of Following."""
 
-    def _build_toolbar(self):
-
-        toolbar = self.toolbar = Gtk.Box(spacing=8)
-
-        tabs = self.view_tabs = SelectorBar(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
-        add_css_class(tabs, "sd-users-tabs")
-        add_css_class(tabs, "sd-selector-bar")
-        self.view_buttons = {}
-        group_button = None
-
-        # Social's own selector is on screen, not this one. "following" is the place of your users, which are in
-        # Social's list; Banned users open from ···
-        for view_id, title in (
-            ("following", _("Following")),
-            ("discover", _("Discover")),
-            ("banned", _("Banned people"))
-        ):
-            button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id),
-                                      visible=(view_id != "banned"))
-            add_css_class(button, "sd-view-tab")
-            button.connect("toggled", self.on_view_toggled, view_id)
-            tabs.append(button)
-            self.view_buttons[view_id] = button
-            group_button = group_button or button
-
-        toolbar.append(tabs)
-
-        # One field for the whole section, Username above the tabs: it filters this list as you type, and Enter opens
-        # the person. Only what's rarely used goes in ···
-        more_button = self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                                        valign=Gtk.Align.CENTER)
+        more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
+        more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("More")])
         add_css_class(more_button, "sd-icon-button")
         self.home_menu = PopupMenu(self.window.application)
         self.home_menu.add_items(
@@ -434,31 +432,22 @@ class UsersView:
         )
         self.home_menu.update_model()
         self.home_menu.set_menu_button(more_button)
-        toolbar.append(more_button)
-
-        return toolbar
+        return more_button
 
     def on_open_saved_list(self, *_args):
         self.window.application.lookup_action("load-shares-from-disk").activate()
 
     def on_show_banned(self, *_args):
 
-        chrome = self.window.sd_chrome
         self.hide_own_profile()
-
-        if chrome.chat_sidebar.get_current_key() == ("nav", "discover"):
-            chrome.remember_current_place()  # the same page of Social, so nobody else sees the jump
-
-        self.window.userbrowse.sd_show_home()
-        self.view_buttons["banned"].set_active(True)
-        chrome.chat_sidebar.refresh()  # the selector on top: Banned users is in Users
+        self.show_view("banned")
 
     def leave_banned(self):
-        """← in Banned users, to your users. Banned users isn't a place to go back to then: the ← of the title bar would
+        """← in Banned users, to the list you came from. Banned users isn't a place to go back to then: the ← of the title bar would
         open it again."""
 
         chrome = self.window.sd_chrome
-        chrome.show_without_remembering(self.show_users)
+        chrome.show_without_remembering(lambda: self.show_view(self.last_view_id))
         chrome.forget_current_place()
 
     def on_forget_recent(self, *_args):
@@ -498,30 +487,37 @@ class UsersView:
 
         return suggestions
 
-    def on_view_toggled(self, button, view_id):
+    def show_view(self, view_id):
+        """"following", "discover" or "banned"."""
 
-        if not button.get_active():
-            return
+        userbrowses = self.window.userbrowse
+
+        if self.window.current_page_id == self.window.userbrowse_page.id and (
+                view_id != self.view_id or userbrowses.get_current_page() is not userbrowses.sd_home_page):
+            # The same page of the window, so nobody else sees the jump
+            self.window.sd_chrome.remember_current_place()
+
+        self.set_view(view_id)
+        userbrowses.sd_show_home()
+        self.window.sd_chrome.chat_sidebar.refresh()
+
+    def set_view(self, view_id):
 
         self.view_id = view_id
-        userbrowses = getattr(self.window, "userbrowse", None)
 
-        if userbrowses is not None:
-            userbrowses.sd_update_field_visibility()
+        if view_id != "banned":
+            self.last_view_id = view_id
 
         if view_id == "discover":
-            self._show_discover_view()
-            return
-
-        self.toolbar.set_visible(True)
-        self.view_stack.set_visible_child_name(view_id)
-
-        if view_id == "banned":
+            self._create_discover_page()
+        elif view_id == "banned":
             self.banned_page.refresh()
+
+        self.view_stack.set_visible_child_name(view_id)
 
     # Discover: users with tastes like yours and what they have #
 
-    def _show_discover_view(self):
+    def _create_discover_page(self):
 
         if self.discover_page is None:
             from pynicotine.gtkgui.sddiscover import DiscoverPage  # pylint: disable=import-outside-toplevel
@@ -538,20 +534,14 @@ class UsersView:
 
             self.view_stack.add_named(self.discover_page.container, "discover")
 
-        # The selector stays at the start of the section's first row (Users' own, userbrowse.py), as in every view
-        self.toolbar.set_visible(False)
-        self.view_stack.set_visible_child_name("discover")
+            sidebar = getattr(getattr(self.window, "sd_chrome", None), "chat_sidebar", None)
 
-        sidebar = getattr(getattr(self.window, "sd_chrome", None), "chat_sidebar", None)
-
-        if sidebar is not None:
-            # Created only now: in a narrow window, one column
-            sidebar.narrow.apply()
+            if sidebar is not None:
+                # Created only now: in a narrow window, one column
+                sidebar.narrow.apply()
 
     def show_discover(self):
-
-        self.window.userbrowse.sd_show_home()
-        self.view_buttons["discover"].set_active(True)
+        self.window.sd_chrome.chat_sidebar.show_view("discover")
 
     def get_query(self):
         """What you type in Username, on this tab, filters the list."""
@@ -564,11 +554,7 @@ class UsersView:
         # The field of Social, on top of the list
         chrome = getattr(self.window, "sd_chrome", None)
         sidebar = getattr(chrome, "chat_sidebar", None)
-
-        if sidebar is not None:
-            return sidebar.search_entry.get_text().strip()
-
-        return self.window.userbrowse_entry.get_text().strip()
+        return sidebar.search_entry.get_text().strip() if sidebar is not None else ""
 
     def on_query_changed(self, *_args):
 
@@ -587,13 +573,6 @@ class UsersView:
 
         if self.person_profile.widget.get_mapped():
             self.person_profile.refresh()
-
-        # The new folders beside an open conversation, the same number as in the list
-        for page in self.window.privatechat.pages.values():
-            pane = getattr(page, "sd_person_pane", None)
-
-            if pane is not None and pane.widget.get_mapped():
-                pane.refresh_folders()
 
         return False
 
@@ -621,12 +600,14 @@ class UsersView:
         if core.users.login_status != UserStatus.OFFLINE:
             self._watch_following()
 
-        from pynicotine.gtkgui.sdpersonfolders import get_news  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdfollowing import get_news  # pylint: disable=import-outside-toplevel
         self._news = get_news(get_database())
         self._saved_num_files.clear()
 
         if self.view_id == "banned":
             self.banned_page.refresh()
+        elif self.view_id == "following" and self.widget.get_mapped():
+            self.following_page.refresh()
 
     def get_news(self):
         """{username: [(folder path, files, first seen)]} of the people you follow."""
@@ -640,6 +621,16 @@ class UsersView:
         """None while the server hasn't said it."""
         return core.users.statuses.get(username, None if core.users.login_status != UserStatus.OFFLINE
                                        else UserStatus.OFFLINE)
+
+    def get_library(self, username):
+        """{"public": [(folder path, files)], "private": the locked ones}: their list, if Following or Discover asked for
+        it to show their records. None if not."""
+
+        for page in (self.following_page, self.discover_page):
+            if page is not None and page.libraries.get(username):
+                return page.libraries[username]
+
+        return None
 
     def _get_num_files(self, username):
 
@@ -738,8 +729,11 @@ class UsersView:
         return content
 
     def update_more_menu(self, username):
-        """The last item of the ··· of their profile is Ban or Remove ban."""
+        """The last item of the ··· of their profile is Ban or Remove ban, and the first one says whether you get an
+        alert."""
 
+        alert = self.more_menu.actions[_("Alert me when they come online")]
+        alert.set_state(GLib.Variant.new_boolean(is_alerting(username)))
         database = get_database()
         is_banned = database is not None and database.get_ban(username) is not None
         self.more_menu.update_item_label(_("Ban…"), _("Remove ban") if is_banned else _("Ban…"))
@@ -805,8 +799,10 @@ class UsersView:
     def on_message(self, _button, username):
         core.privatechat.show_user(username)
 
-    def on_bell_toggled(self, button, username):
-        set_alert(username, button.get_active())
+    def on_toggle_alert(self, action, state):
+
+        set_alert(self.selected_username, state.get_boolean())
+        action.set_state(state)
         self.queue_refresh()
 
     @staticmethod

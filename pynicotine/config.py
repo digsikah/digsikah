@@ -341,6 +341,7 @@ class Config:
                 "pinned_rooms": [],  # Shown above the list of rooms and joined at startup
                 "chat_auto_archive_days": 30,  # 0 = never
                 "chat_side": "chatrooms",
+                "last_chat": "",
                 "room_hint_seen": False,
                 "wish_rejected": {},  # Wish: [[user, path, size], …] of what it downloaded and wasn't it
                 "seen_tips": [],  # Teaching tips already closed

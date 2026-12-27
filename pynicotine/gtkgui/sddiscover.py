@@ -15,7 +15,6 @@ import os
 import random
 import time
 
-from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -37,9 +36,11 @@ from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsimilar import get_artist_pattern
@@ -52,7 +53,6 @@ from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import quality_rank
 from pynicotine.sdtastes import artist_from_folder_name
-from pynicotine.sdtastes import count_in_lines
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.sdtastes import is_artist_name
@@ -227,29 +227,34 @@ class PersonBlock:
     first_moment = None
     has_message_button = True
 
-    def __init__(self, page, widget, head):
+    def __init__(self, page, widget, head, on_profile_toggled):
         self.page = page
         self.widget = widget
         self.head = head
         self.sd_short = False
+        self._whole_username = None
+        self._on_profile_toggled = on_profile_toggled
 
-    def show_mode(self, _mode, path=None):
-        """A folder of theirs: beside their conversation."""
+    @property
+    def sd_shows_profile(self):
+        """In a narrow card, whether their whole profile takes the place of their folders. Only for the one you asked
+        for: with someone else, their folders come back."""
+        return self._whole_username is not None and self._whole_username == self.page.selected_username
 
-        if self.page.selected_username:
-            core.userbrowse.browse_user(self.page.selected_username, path=path)
+    def show_profile(self, is_shown):
+        self._whole_username = self.page.selected_username if is_shown else None
+        self._on_profile_toggled()
 
 
 class PersonHead:
     """The header of a conversation: picture, name and a grey line in 48 px, its line level with the box on the left.
-    In a narrow Discover it's also the one of the chosen person, with their buttons on the right and ⛶, which opens
-    them at full width, at the end."""
+    In a narrow Discover it's also the one of the chosen person, with their buttons on the right."""
 
-    def __init__(self, on_open_full, has_full_button=True):
+    def __init__(self, on_name_clicked=None):
 
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
 
-        self.widget, self.info_label = create_chat_header("", username="", on_name_clicked=on_open_full)
+        self.widget, self.info_label = create_chat_header("", username="", on_name_clicked=on_name_clicked)
         self.widget.set_visible(False)
         self.avatar = self.widget.sd_avatar
         self.name_label = self.widget.sd_name_label
@@ -267,13 +272,6 @@ class PersonHead:
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
         self.widget.append(self.buttons)
 
-        self.open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("Open at full width"), visible=has_full_button)
-        self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
-        add_css_class(self.open_button, "flat")
-        add_css_class(self.open_button, "sd-chat-person-open")
-        self.open_button.connect("clicked", on_open_full)
-        self.widget.append(self.open_button)
         self._is_narrow = False
         self.widget.add_tick_callback(self._on_tick)
 
@@ -371,7 +369,7 @@ class PersonHead:
 def add_person_card(page, parent, beside=None):
     """The card of the chosen person on the right of Discover and Banned users: the one beside a chat (sdpersoncard),
     with what the page is about in place of their folders. In a narrow window, only who they are in its header and the
-    short head of their profile, so there's room for the rest. Sets page.person_block, person_views and show_person_card
+    short head of their profile, so there's room for the rest, and Profile changes one for the other. Sets page.person_block, person_views and show_person_card
     (has_person). Returns the box beside who they are, for what the page shows. page.person_column is what shows and
     hides in a narrow window (sdchatnarrow).
 
@@ -410,35 +408,37 @@ def add_person_card(page, parent, beside=None):
 
     parent.append(page.person_column)
 
-    head = PersonHead(page.on_open_full)
+    head = PersonHead()
     card.append(head.widget)
-    page.person_block = PersonBlock(page, card, head)
+    page.person_block = PersonBlock(page, card, head, on_profile_toggled=lambda: on_profile_toggled())
     page.person_views = PersonViews(page.window, page.person_block)
     profile_holder = page.person_views.profile_holder
 
-    person = Gtk.Overlay(child=profile_holder)
-    full_button = sdpersoncard.corner_button("sd-full-screen-symbolic", _("Open at full width"), page.on_open_full)
-    person.add_overlay(full_button)
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
 
-    def on_stacked(is_stacked):
+    def on_profile_toggled():
 
-        page.person_block.sd_short = is_stacked
         update()
 
         if page.selected_username is not None:
             page.person_views.refresh_profile()
 
+    def on_stacked(is_stacked):
+
+        page.person_block.sd_short = is_stacked
+        on_profile_toggled()
+
     def update():
 
         has_person = page.selected_username is not None
         is_short = page.person_block.sd_short
+        shows_music = not (is_short and page.person_block.sd_shows_profile)
         columns.show_person(has_person)
-        full_button.set_visible(not is_short)
+        columns.show_main(shows_music)
         head.widget.set_visible(has_person and is_short)
         reference.set_visible(has_person and not is_short)
 
-    columns = sdpersoncard.PersonColumns(person, content, is_whole=False, on_stacked=on_stacked)
+    columns = sdpersoncard.PersonColumns(profile_holder, content, is_whole=False, on_stacked=on_stacked)
     overlay, reference = sdpersoncard.with_header_reference(columns)
     card.append(overlay)
     page.show_person_card = update
@@ -645,19 +645,363 @@ class RecordRows:
             show_download_note(results)
 
 
-class DiscoverPage(RecordRows):
+class PeopleRecords(RecordRows):
+    """What Following and Discover share: a list of people on the left (people_card, people_list) and, on the right, the
+    chosen one (add_person_card) with some of their records, and the songs of the one you pick (record_songs)."""
+
+    def __init__(self):
+
+        self.selected_username = None
+        self.own_library = None
+        self._collapsed_groups = set()  # the groups you folded
+        self._repeated_names = set()    # record names that show more than once in the list
+        self._selected_folder = None    # the record whose songs show on the right
+        self._filling_folders = False
+        self._open_copies = set()       # keys of the records with several copies you unfolded
+        self.libraries = {}             # username: {"public": [(folder, files)], "private": [...]}, None if it failed
+        self.requested = set()
+        self.comparisons = {}           # username: comparison
+        self._failed_offline = {}       # username: whether they were offline when their list failed
+        self._list_timers = {}          # username: timer that gives up waiting for their list
+        events.connect("shared-file-list-response", self.on_shared_file_list)
+        events.connect("shared-file-list-failed", self.on_shared_file_list_failed)
+
+    def _add_folder_list(self, parent):
+
+        self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        add_css_class(self.folder_list, "sd-discover-folders")
+        add_css_class(self.folder_list, "sd-discover-records")
+        self.folder_list.connect("row-selected", self.on_record_selected)
+        self.folder_list.connect("row-activated", self.on_record_activated)
+        self.folders_state = StateView("sd-search-symbolic")
+        self.folder_list.set_placeholder(self.folders_state.widget)
+        # The rows don't set the card's minimum width: they take two lines when it's narrow
+        scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True,
+                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL, margin_top=8)
+        parent.append(self._watch_folder_width(scrolled))
+
+    def show_columns(self, shows_list, shows_detail):
+        """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
+
+        if shows_list and not self.people_card.get_visible():
+            self.beside_holder.sd_hide_until_it_fits()
+
+        self.people_card.set_visible(shows_list)
+        self.people_card.set_hexpand(not shows_detail)
+        self.person_column.set_visible(shows_detail)
+        self.people_list.set_activate_on_single_click(not shows_detail)
+        # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
+        self.person_main.set_margin_start(12 if shows_list else 0)
+
+    def _append_record(self, username, item, name=None, indent=0, line=None, can_download=None):
+
+        content = self._create_folder_row(username, item if name is None else {**item, "title": name, "artist": None},
+                                          line, can_download)
+        # 4 px of the row's pill and 12 inside it, the 16 of the header
+        content.set_margin_start(12 + indent)
+        content.set_margin_end(12)
+        row = Gtk.ListBoxRow(child=content)
+        row.sd_item = item
+        row.sd_title = name or self._get_record_name(item)
+        self.folder_list.append(row)
+
+        if item["folder"] == self._selected_folder:
+            self.folder_list.select_row(row)
+
+    def _get_rows(self):
+
+        index = 0
+
+        while (row := self.folder_list.get_row_at_index(index)) is not None:
+            yield row
+            index += 1
+
+    def on_record_selected(self, _list_box, row):
+
+        if self._filling_folders or row is None:
+            return
+
+        self._selected_folder = row.sd_item["folder"]
+        self.record_songs.show_record(self.selected_username, row.sd_item, row.sd_title)
+
+    def on_record_activated(self, _list_box, row):
+        """Enter or a double click: the folder among everything they share."""
+
+        item = getattr(row, "sd_item", None)
+
+        if item is not None:
+            core.userbrowse.browse_user(self.selected_username, path=item["folder"])
+
+    def _compare(self, library):
+        """library: {"public": [(folder path, files)], "private": the locked ones}. Its records you don't have, the ones
+        you do, and the artists you share."""
+
+        if self.own_library is None:
+            self.own_library = _get_own_library()
+
+        own_artists, own_albums = self.own_library
+        likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
+        folder_artists = guess_library_artists(
+            folder_path for key in ("public", "private") for folder_path, _files in library.get(key, ()))
+        records = []
+        only = []
+        common = []
+        common_artists = {}
+
+        for is_locked, folders in ((False, library.get("public", ())), (True, library.get("private", ()))):
+            for folder_path, files in folders:
+                audio_files = [file_data for file_data in files
+                               if file_data.path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
+
+                if not audio_files:
+                    continue
+
+                artist, album = artist_and_album(folder_path, folder_artists)
+                name, _separator, disc = album.rpartition(" · ")
+
+                if not name or not DISC_FOLDER_PATTERN.match(disc):
+                    name, disc = album, ""
+
+                records.append(({"folder": folder_path, "files": files, "audio_files": audio_files, "album": album,
+                                 "locked": is_locked}, (name, disc, artist)))
+
+        # People keep the same record more than once, each time with another name: its copies go together
+        for (item, (_name, disc, _artist)), (artist, title, year, key) in zip(
+                records, group_copies([record for _item, record in records])):
+            item["artist"] = artist
+            item["title"] = f"{title} ({year})" if year else title
+            item["copies_key"] = key or item["folder"]
+
+            if disc:
+                item["title"] += f" · {disc}"
+
+            album = item["album"]
+            artist_key = _normalize(artist) if artist else None
+            album_key = _normalize(album)
+            album_name_key = _normalize(album.partition(" - ")[2] or album)
+
+            # "you have it" as in Search and Browse (title and length, also what you downloaded), not only a folder
+            # with the same name among your shares
+            if album_key in own_albums or album_name_key in own_albums or self._is_owned(item["audio_files"]):
+                common.append(item)
+
+                if artist:
+                    common_artists.setdefault(artist_key, artist)
+                continue
+
+            if artist_key and artist_key in likes:
+                item["reason"] = _("You like %s") % artist
+                item["order"] = 0
+            elif artist_key and artist_key in own_artists:
+                item["reason"] = _("By %s, an artist you also share") % artist
+                item["order"] = 1
+                common_artists.setdefault(artist_key, artist)
+            else:
+                item["reason"] = None
+                item["order"] = 2
+
+            only.append(item)
+
+        only.sort(key=lambda item: (item["order"], self._get_record_name(item).casefold()))
+        common.sort(key=lambda item: self._get_record_name(item).casefold())
+
+        return {"only": only, "common": common, "common_artists": list(common_artists.values())}
+
+    @staticmethod
+    def _is_owned(audio_files):
+        """Every song of the record is yours, as Browse says "you have it" on a folder."""
+
+        if core.ownedfiles is None:
+            return False
+
+        return all(core.ownedfiles.check(file_data.path.rpartition("\\")[2], file_data.size,
+                                         file_data.attributes) == OWNED for file_data in audio_files)
+
+    # Their list of folders #
+
+    LIST_TIMEOUT = 60  # seconds: "A long list can take a minute"
+
+    def _ask_for_list(self, username):
+
+        if username not in self.libraries and username not in self.requested:
+            self.requested.add(username)
+            core.userbrowse.request_user_shares(username)
+            self._start_list_timer(username)
+
+    def _start_list_timer(self, username):
+        """If their list hasn't come after a minute, say they can't be reached, with "Try again", instead of
+        "Asking for X's list…" for ever; if the list still comes later, it shows."""
+
+        self._stop_list_timer(username)
+        self._list_timers[username] = GLib.timeout_add_seconds(
+            self.LIST_TIMEOUT, self._on_list_timeout, username)
+
+    def _stop_list_timer(self, username):
+
+        timer_id = self._list_timers.pop(username, None)
+
+        if timer_id is not None:
+            GLib.source_remove(timer_id)
+
+    def _on_list_timeout(self, username):
+
+        self._list_timers.pop(username, None)
+
+        if username in self.requested and username not in self.libraries:
+            self.libraries[username] = None
+            self._failed_offline[username] = False
+
+            if username == self.selected_username:
+                self._fill_folders()
+
+        return False
+
+    def _retry_person(self, username):
+
+        self.libraries.pop(username, None)
+        self.comparisons.pop(username, None)
+        self.requested.discard(username)
+        self._show_person(username)
+
+    def on_shared_file_list(self, msg):
+
+        username = msg.username
+
+        if username not in self.requested:
+            return
+
+        self._stop_list_timer(username)
+        self._keep_list(username, msg.public_folders, getattr(msg, "private_folders", None) or [])
+        self._on_list_came(username)
+
+        if username == self.selected_username:
+            # Their artists on top come from this list
+            self.person_views.take_profile(username)
+            self._fill_folders()
+
+    def _keep_list(self, username, public_folders, private_folders):
+
+        self.libraries[username] = {"public": list(public_folders), "private": list(private_folders)}
+        self.comparisons[username] = self._compare(self.libraries[username])
+
+    def _on_list_came(self, username):
+        """What the page does with the list of someone besides showing it."""
+
+    def on_shared_file_list_failed(self, username, is_offline=False, **_kwargs):
+
+        if username not in self.requested:
+            return
+
+        self._stop_list_timer(username)
+        self.requested.discard(username)
+        self._on_list_failed(username, bool(is_offline))
+
+    def _on_list_failed(self, username, is_offline):
+
+        self.libraries[username] = None
+        self._failed_offline[username] = is_offline
+
+        if username == self.selected_username:
+            self._fill_folders()
+
+    # One row per record #
+
+    @staticmethod
+    def _get_records(items):
+        """[[the copies of a record, the best and most complete first]], in the order of the list."""
+
+        records = {}
+
+        for item in items:
+            records.setdefault((item.get("order"), item["copies_key"]), []).append(item)
+
+        for copies in records.values():
+            copies.sort(key=lambda item: (
+                quality_rank(item["audio_files"][0].path.rpartition(".")[2].lower(), item["audio_files"][0].attributes),
+                len(item["audio_files"]), sum(file_data.size for file_data in item["files"])), reverse=True)
+
+        return list(records.values())
+
+    def _append_records(self, username, records, maximum, facts=None):
+        """One row per record; the ones they have more than once unfold their copies. facts: {folder path: (grey line,
+        whether there's something to download)}."""
+
+        facts = facts or {}
+
+        shown = 0
+
+        for copies in records:
+            if shown >= maximum:
+                break
+
+            shown += 1
+
+            if len(copies) == 1:
+                line, can_download = facts.get(copies[0]["folder"], (None, None))
+                self._append_record(username, copies[0], line=line, can_download=can_download)
+                continue
+
+            key = copies[0]["copies_key"]
+            is_open = key in self._open_copies
+            self.folder_list.append(self._create_copies_row(key, copies, is_open))
+
+            if is_open:
+                for item in copies:
+                    # Here the name of the folder is what tells one from another
+                    self._append_record(username, item, name=item["album"], indent=28,
+                                        can_download=facts.get(item["folder"], (None, None))[1])
+
+    def _create_copies_row(self, key, copies, is_open):
+
+        content = Gtk.Box(spacing=12)
+        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic" if is_open else "sd-chevron-right-symbolic"))
+        # The shortest way they wrote it: "Asymmetry (2013)", not "Asymmetry (AU) (CD) (2013)"
+        name = min((self._get_record_name(item) for item in copies), key=len)
+        label = sdlayout.full_text_when_cut(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        add_css_class(label, "sd-folder-name")
+        content.append(label)
+        number = Gtk.Label(label=ngettext("%s version", "%s versions", len(copies)) % humanize(len(copies)), xalign=0)
+        add_css_class(number, "sd-t2")
+        content.append(number)
+        button = Gtk.Button(child=content, hexpand=True)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-discover-copies")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{name}, {number.get_text()}"])
+        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
+        button.connect("clicked", self.on_copies_clicked, key)
+        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False, focusable=False)
+        add_css_class(row, "sd-discover-copies-row")
+        row.sd_copies_key = key
+        return row
+
+    def on_copies_clicked(self, _button, key):
+
+        if key in self._open_copies:
+            self._open_copies.remove(key)
+        else:
+            self._open_copies.add(key)
+
+        self._fill_folders()
+        self._focus_copies(key)
+
+    def _focus_copies(self, key):
+        """The row was built again: the focus stays on it."""
+
+        for row in self._get_rows():
+            if getattr(row, "sd_copies_key", None) == key:
+                row.get_child().grab_focus()
+                return
+
+
+class DiscoverPage(PeopleRecords):
     """Your tastes on top, similar people on the left, what they have on the right."""
 
     def __init__(self, searches):
 
+        super().__init__()
         self.searches = searches
         self.window = searches.window
         self.similar_users = []          # [(username, rating)]
-        self.libraries = {}              # username: {"public": [(folder, files)], "private": [...]}
-        self.requested = set()
-        self._failed_offline = {}  # username: whether they were offline when their list failed
-        self.comparisons = {}            # username: comparison
-        self.selected_username = None
         # Whether you opened the one on the right yourself. If it opened by itself (the
         # first of the list), entering Discover opens the first of the list again: the list is sorted again
         # while you're away, and the one that opened by itself ended up far down (MadTiger972)
@@ -669,13 +1013,11 @@ class DiscoverPage(RecordRows):
         self._asked_statuses = set()
         self._status_timer_id = None
         self.view = "only"
-        self.own_library = None
         self._filling_people = False
         self._wait_timer_id = None
         self._item_counts = {}          # username: how many of your likes they share (from ItemSimilarUsers)
         self._item_likes = {}  # username: which of your likes, to say it
         self._is_new_round = False
-        self._collapsed_groups = set()  # the groups of "Only X has it" you folded
         self._nobody_found = False
         self.downloaders = {}  # username: files they downloaded from you
         self.sources = {}  # username: (folders, files, last time), those you downloaded from and don't follow
@@ -686,9 +1028,7 @@ class DiscoverPage(RecordRows):
         self._asked_people = set()      # people of earlier rounds we asked the server about in this one
         self._artists = []              # the artists of this round, by key, as the chips over the people
         self._artist_chips = {}         # like key: its chip
-        self._shows_all_artists = False
         self._lacks_own_artists = False  # the tags of your folders were still being read when the round started
-        self._is_adding = False         # the field to add an artist, under the chips
         self._round_started_at = None
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
@@ -697,11 +1037,6 @@ class DiscoverPage(RecordRows):
         self._merge_timer_id = None
         self._search_users = {}         # token: usernames that share the artist
         self._search_patterns = {}      # token: what tells the artist's name in a path
-        self._list_timers = {}          # username: timer that gives up waiting for their list
-        self._selected_folder = None    # the record whose songs show on the right
-        self._open_copies = set()       # keys of the records with several copies you unfolded
-        self._filling_folders = False
-        self._repeated_names = set()    # record names that show more than once in the list on the right
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -717,8 +1052,6 @@ class DiscoverPage(RecordRows):
             ("item-similar-users", self.on_item_similar_users),
             ("hidden-search-response", self.on_hidden_search_response),
             ("server-disconnect", self.on_server_disconnect),
-            ("shared-file-list-response", self.on_shared_file_list),
-            ("shared-file-list-failed", self.on_shared_file_list_failed),
             ("add-interest", self.on_likes_changed),
             ("remove-interest", self.on_likes_changed),
             ("server-login", self.on_server_login),
@@ -738,11 +1071,8 @@ class DiscoverPage(RecordRows):
 
     def _create_toolbar(self):
 
-        # The artists of this round go inside the box of people, over them, so the box starts at the same height as in
-        # every section and nothing floats over the box beside it
-        self.artists_label = Gtk.Label(label=_("Artists searched:"), xalign=0)
-        add_css_class(self.artists_label, "sd-t2")
-
+        # The artists of this round open from a button over the people, so the list starts right under it. Without
+        # tastes, the box itself asks for some, with the field in the open
         self.artists_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
                                     margin_end=16, margin_bottom=12)
         self.artists_area.append(self._create_call_to_action())
@@ -751,17 +1081,21 @@ class DiscoverPage(RecordRows):
         if hasattr(self.artists_box, "set_natural_line_length"):
             self.artists_box.set_natural_line_length(self._get_chips_width())
 
-        self.artists_area.append(self.artists_box)
+        self.artists_flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.artists_flyout.append(self.artists_box)
+        self.artists_label = Gtk.Label()
+        content = Gtk.Box(spacing=8)
+        content.append(self.artists_label)
+        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
+        popover = Gtk.Popover(child=self.artists_flyout, has_arrow=False, halign=Gtk.Align.START)
+        add_css_class(popover, "sd-artists-flyout")
+        set_flyout_gap(popover, FLYOUT_GAP)
+        self.artists_button = Gtk.MenuButton(child=content, popover=popover, valign=Gtk.Align.CENTER, tooltip_text=_(
+            "The artists we use to look for users like you: remove some or add others"))
 
-        self.more_button = Gtk.Button()
-        self.more_button.connect("clicked", self.on_show_all_artists)
-        self.add_button = with_icon(Gtk.Button(label=_("Add")), "sd-add-symbolic")
-        self.add_button.set_tooltip_text(_("Look for users by another artist or genre"))
-        self.add_button.connect("clicked", self.on_show_add)
-
-        for button in (self.more_button, self.add_button):
-            button.set_valign(Gtk.Align.CENTER)
-            add_css_class(button, "sd-chip")
+        for css_class in ("sd-country-picker", "sd-chevron-menu", "sd-chip"):
+            # The same chip as the countries beside it
+            add_css_class(self.artists_button, css_class)
 
         self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre"), hexpand=True,
                                    primary_icon_name="sd-heart-symbolic", valign=Gtk.Align.CENTER)
@@ -769,9 +1103,6 @@ class DiscoverPage(RecordRows):
         self.add_entry.set_width_chars(1)
         self.add_entry.set_max_width_chars(1)
         self.add_entry.connect("activate", self.on_add_like)
-        key_controller = Gtk.EventControllerKey()
-        key_controller.connect("key-pressed", self.on_add_key_pressed)
-        self.add_entry.add_controller(key_controller)
 
         confirm_button = with_icon(Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER), "sd-add-symbolic")
         # The main action in the accent colour, right after the field
@@ -781,7 +1112,6 @@ class DiscoverPage(RecordRows):
         self.add_row = Gtk.Box(spacing=8)
         self.add_row.append(self.add_entry)
         self.add_row.append(confirm_button)
-        self.artists_area.append(self.add_row)
 
         self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.refresh_button, "flat")
@@ -864,19 +1194,14 @@ class DiscoverPage(RecordRows):
         # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
         left = self.people_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
-        # The title says what the list really has; the long explanation is its tooltip. The 48 px header of every box
-        # has only the title and "Look again"; the artists they share go under its line, as the field under the rows of
-        # Shared folders
-        header, self.people_title = sdlayout.card_header(left, _("People with similar tastes"))
-        self.people_title.set_tooltip_text(
-            _("You don't need to follow anyone: click someone to see what they have. When you pick "
-              "someone, we ask for their list and compare it with yours, just like when you browse "
-              "their folders."))
-        sdlayout.full_text_when_cut(self.people_title)
-        self.refresh_button.set_valign(Gtk.Align.CENTER)
+        views = self.window.sd_users.create_title_views("discover")
+        header, title = sdlayout.card_header(left, None)
+        title.set_visible(False)
+        header.prepend(views.widget)
+        header.append(Gtk.Box(hexpand=True))
         header.append(self.refresh_button)
-        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
-        artists_row.append(self.artists_label)
+        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
+        artists_row.append(self.artists_button)
         artists_row.append(Gtk.Box(hexpand=True))
 
         # The same country picker as the filters of Search, as a chip: only the people of these countries
@@ -934,20 +1259,26 @@ class DiscoverPage(RecordRows):
 
         self.albums_header.append(sdlayout.shrinkable(tabs))
 
-        self.folder_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
-        add_css_class(self.folder_list, "sd-discover-folders")
-        add_css_class(self.folder_list, "sd-discover-records")
-        self.folder_list.connect("row-selected", self.on_record_selected)
-        self.folder_list.connect("row-activated", self.on_record_activated)
-        self.folders_empty = self._create_empty_state("sd-search-symbolic", "", "")
-        self.folder_list.set_placeholder(self.folders_empty)
-        # The rows don't set the card's minimum width: they take two lines when it's narrow
-        scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True,
-                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL, margin_top=8)
-        right.append(self._watch_folder_width(scrolled))
+        self._add_folder_list(right)
 
         self.view_buttons["only"][0].set_active(True)
         self._show_person(None)
+
+    def _on_list_came(self, username):
+
+        row = self._rows.get(username)
+
+        if row is not None:
+            # Only their line: opening someone doesn't move the list
+            self._update_person_row(row, self.similar_people.get_rarest_first().get(username))
+
+    def _on_list_failed(self, username, is_offline):
+
+        super()._on_list_failed(username, is_offline)
+
+        if username == self.selected_username and is_offline:
+            # Someone who opened by itself and has just left: the next one who's connected
+            self._open_first_connected()
 
     @staticmethod
     def _create_empty_state(icon_name, _title_text, _text):
@@ -975,7 +1306,7 @@ class DiscoverPage(RecordRows):
         return self._searched_names.get(key) or get_like_name(key)
 
     def _update_artists(self):
-        """The chips over the people: the artists this round looks for, in two lines; "+6" unfolds the rest there."""
+        """The artists this round looks for, behind the button over the people."""
 
         names = config.sections["souldigger"]["likes_names"]
 
@@ -1009,64 +1340,25 @@ class DiscoverPage(RecordRows):
         for chip in self._artist_chips.values():
             self.artists_box.append(chip)
 
-        if has_artists:
-            self._fold_artists()
-
         self._update_waiting_artists()
         self._update_call_to_action()
 
-        # Without tastes the box itself asks for some, with the field in the open
-        self.artists_label.set_visible(has_artists)
+        self.artists_label.set_label(ngettext("%s artist searched", "%s artists searched", len(self._artist_chips))
+                                     % humanize(len(self._artist_chips)))
+        self.artists_button.set_visible(has_likes)
         self.artists_box.set_visible(has_artists)
-        self.add_row.set_visible(self._is_adding or not has_likes)
-        self.artists_area.set_visible(has_artists or not has_likes)
+        self.artists_area.set_visible(not has_likes)
+        parent = self.artists_flyout if has_likes else self.artists_area
+
+        if self.add_row.get_parent() is not parent:
+            if self.add_row.get_parent() is not None:
+                self.add_row.get_parent().remove(self.add_row)
+
+            parent.append(self.add_row)
+
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
             _("Look with other artists of yours") if has_likes else _("Add some tastes to be able to look"))
-
-    def _fold_artists(self):
-
-        def get_width(widget):
-            return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-
-        def set_more_text(num_hidden):
-            self.more_button.set_label(f"+{humanize(num_hidden)}")
-
-        chips = list(self._artist_chips.values())
-        set_more_text(len(chips))
-        self.artists_box.append(self.more_button)
-        num_shown = count_in_lines([get_width(chip) for chip in chips], self._get_chips_width(),
-                                   get_width(self.more_button), spacing=round(8 * get_ui_scale()))
-        num_hidden = len(chips) - num_shown
-
-        if num_hidden and not self._shows_all_artists:
-            for chip in chips[num_shown:]:
-                self._remove_from_artists_box(chip)
-
-            set_more_text(num_hidden)
-            self.more_button.set_tooltip_text(_("Show all the artists"))
-            return
-
-        self._remove_from_artists_box(self.more_button)
-
-        if not self._is_adding:
-            self.artists_box.append(self.add_button)
-
-        if num_hidden:
-            self.more_button.set_label(_("Show less"))
-            self.more_button.set_tooltip_text(None)
-            self.artists_box.append(self.more_button)
-
-    def _remove_from_artists_box(self, widget):
-
-        parent = widget.get_parent()
-
-        if isinstance(parent, Gtk.FlowBoxChild):
-            # Without libadwaita, each chip is inside a child of the FlowBox
-            parent.set_child(None)
-            widget = parent
-
-        self.artists_box.remove(widget)
 
     def _update_waiting_artists(self):
         """They're searched one at a time: the ones whose turn hasn't come are dimmed."""
@@ -1085,38 +1377,6 @@ class DiscoverPage(RecordRows):
                 label.set_tooltip_text(None)
 
             label.set_has_tooltip(True)
-
-    def on_show_all_artists(self, *_args):
-
-        self._shows_all_artists = not self._shows_all_artists
-
-        if not self._shows_all_artists:
-            self._is_adding = False
-
-        self._update_artists()
-
-        if self.more_button.get_parent() is not None:
-            self.more_button.grab_focus()
-
-    def on_show_add(self, *_args):
-
-        self._is_adding = True
-        self._update_artists()
-        self.add_entry.grab_focus()
-
-    def on_add_key_pressed(self, _controller, keyval, *_args):
-
-        if keyval != Gdk.KEY_Escape or not self._is_adding:
-            return False
-
-        self._is_adding = False
-        self.add_entry.set_text("")
-        self._update_artists()
-
-        if self.add_button.get_parent() is not None:
-            self.add_button.grab_focus()
-
-        return True
 
     @staticmethod
     def add_like(name):
@@ -1145,7 +1405,6 @@ class DiscoverPage(RecordRows):
             return
 
         self.add_entry.set_text("")
-        self._is_adding = False
         self.add_artist(item)
 
     def add_artist(self, name):
@@ -1873,7 +2132,6 @@ class DiscoverPage(RecordRows):
             self.people_list.select_row(self._rows[self.selected_username])
 
         self._filling_people = False
-        self._update_people_title()
         self._update_people_empty()
         self._request_missing_stats()
         self._request_missing_statuses()
@@ -1904,16 +2162,6 @@ class DiscoverPage(RecordRows):
 
         self._order = {username: index for index, username in enumerate(people)}
         self.people_list.invalidate_sort()
-
-    def _update_people_title(self):
-
-        # Without tastes, the list only has who downloads from you: the title says so
-        only_downloaders = bool(self._rows) and all(
-            username in self.downloaders and not self.similar_people.matches.get(username)
-            and not (self.comparisons.get(username) or {}).get("common_artists")
-            and username not in self._item_counts for username in self._rows)
-        self.people_title.set_text(_("They download music from you") if only_downloaders
-                                   else _("People with similar tastes"))
 
     def _create_person_row(self, username):
 
@@ -2095,20 +2343,7 @@ class DiscoverPage(RecordRows):
             self.window.sd_chrome.chat_sidebar.narrow.show_detail()
             return
 
-        self.window.userbrowse.sd_open_person(row.sd_username)
-
-    def show_columns(self, shows_list, shows_detail):
-        """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
-
-        if shows_list and not self.people_card.get_visible():
-            self.beside_holder.sd_hide_until_it_fits()
-
-        self.people_card.set_visible(shows_list)
-        self.people_card.set_hexpand(not shows_detail)
-        self.person_column.set_visible(shows_detail)
-        self.people_list.set_activate_on_single_click(not shows_detail)
-        # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
-        self.person_main.set_margin_start(12 if shows_list else 0)
+        core.privatechat.show_user(row.sd_username)
 
     # Their library #
 
@@ -2134,192 +2369,8 @@ class DiscoverPage(RecordRows):
         # Their short profile on top, the same view as beside a chat (it asks for their profile, as there)
         self.person_views.take_profile(username)
 
-        if username not in self.libraries and username not in self.requested:
-            self.requested.add(username)
-            core.userbrowse.request_user_shares(username)
-            self._start_list_timer(username)
-
+        self._ask_for_list(username)
         self._fill_folders()
-
-    LIST_TIMEOUT = 60  # seconds: "A long list can take a minute"
-
-    def _start_list_timer(self, username):
-        """If their list hasn't come after a minute, say they can't be reached, with "Try again", instead of
-        "Asking for X's list…" for ever; if the list still comes later, it shows."""
-
-        self._stop_list_timer(username)
-        self._list_timers[username] = GLib.timeout_add_seconds(
-            self.LIST_TIMEOUT, self._on_list_timeout, username)
-
-    def _stop_list_timer(self, username):
-
-        timer_id = self._list_timers.pop(username, None)
-
-        if timer_id is not None:
-            GLib.source_remove(timer_id)
-
-    def _on_list_timeout(self, username):
-
-        self._list_timers.pop(username, None)
-
-        if username in self.requested and username not in self.libraries:
-            self.libraries[username] = None
-            self._failed_offline[username] = False
-
-            if username == self.selected_username:
-                self._fill_folders()
-
-        return False
-
-    def _retry_person(self, username):
-
-        self.libraries.pop(username, None)
-        self.comparisons.pop(username, None)
-        self.requested.discard(username)
-        self._show_person(username)
-
-    def on_shared_file_list(self, msg):
-
-        username = msg.username
-
-        if username not in self.requested:
-            return
-
-        self._stop_list_timer(username)
-
-        self.libraries[username] = {
-            "public": list(msg.public_folders),
-            "private": list(getattr(msg, "private_folders", []) or [])
-        }
-        self.comparisons[username] = self._compare(username)
-        row = self._rows.get(username)
-
-        if row is not None:
-            # Only their line: opening someone doesn't move the list
-            self._update_person_row(row, self.similar_people.get_rarest_first().get(username))
-            self._update_people_title()
-
-        if username == self.selected_username:
-            # Their artists on top come from this list
-            self.person_views.take_profile(username)
-            self._fill_folders()
-
-    def on_shared_file_list_failed(self, username, is_offline=False, **_kwargs):
-
-        if username not in self.requested:
-            return
-
-        self._stop_list_timer(username)
-        self.requested.discard(username)
-        self.libraries[username] = None
-        self._failed_offline[username] = bool(is_offline)
-
-        if username == self.selected_username:
-            self._fill_folders()
-
-            if is_offline:
-                # Someone who opened by itself and has just left: the next one who's connected
-                self._open_first_connected()
-
-    def _compare(self, username):
-
-        if self.own_library is None:
-            self.own_library = _get_own_library()
-
-        own_artists, own_albums = self.own_library
-        likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
-        library = self.libraries.get(username) or {}
-        folder_artists = guess_library_artists(
-            folder_path for key in ("public", "private") for folder_path, _files in library.get(key, ()))
-        records = []
-        only = []
-        common = []
-        common_artists = {}
-
-        for is_locked, folders in ((False, library.get("public", ())), (True, library.get("private", ()))):
-            for folder_path, files in folders:
-                audio_files = [file_data for file_data in files
-                               if file_data.path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
-
-                if not audio_files:
-                    continue
-
-                artist, album = artist_and_album(folder_path, folder_artists)
-                name, _separator, disc = album.rpartition(" · ")
-
-                if not name or not DISC_FOLDER_PATTERN.match(disc):
-                    name, disc = album, ""
-
-                records.append(({"folder": folder_path, "files": files, "audio_files": audio_files, "album": album,
-                                 "locked": is_locked}, (name, disc, artist)))
-
-        # People keep the same record more than once, each time with another name: its copies go together
-        for (item, (_name, disc, _artist)), (artist, title, year, key) in zip(
-                records, group_copies([record for _item, record in records])):
-            item["artist"] = artist
-            item["title"] = f"{title} ({year})" if year else title
-            item["copies_key"] = key or item["folder"]
-
-            if disc:
-                item["title"] += f" · {disc}"
-
-            album = item["album"]
-            artist_key = _normalize(artist) if artist else None
-            album_key = _normalize(album)
-            album_name_key = _normalize(album.partition(" - ")[2] or album)
-
-            # "you have it" as in Search and Browse (title and length, also what you downloaded), not only a folder
-            # with the same name among your shares
-            if album_key in own_albums or album_name_key in own_albums or self._is_owned(item["audio_files"]):
-                common.append(item)
-
-                if artist:
-                    common_artists.setdefault(artist_key, artist)
-                continue
-
-            if artist_key and artist_key in likes:
-                item["reason"] = _("You like %s") % artist
-                item["order"] = 0
-            elif artist_key and artist_key in own_artists:
-                item["reason"] = _("By %s, an artist you also share") % artist
-                item["order"] = 1
-                common_artists.setdefault(artist_key, artist)
-            else:
-                item["reason"] = None
-                item["order"] = 2
-
-            only.append(item)
-
-        only.sort(key=lambda item: (item["order"], self._get_record_name(item).casefold()))
-        common.sort(key=lambda item: self._get_record_name(item).casefold())
-
-        return {"only": only, "common": common, "common_artists": list(common_artists.values())}
-
-    @staticmethod
-    def _is_owned(audio_files):
-        """Every song of the record is yours, as Browse says "you have it" on a folder."""
-
-        if core.ownedfiles is None:
-            return False
-
-        return all(core.ownedfiles.check(file_data.path.rpartition("\\")[2], file_data.size,
-                                         file_data.attributes) == OWNED for file_data in audio_files)
-
-    @staticmethod
-    def _get_records(items):
-        """[[the copies of a record, the best and most complete first]], in the order of the list."""
-
-        records = {}
-
-        for item in items:
-            records.setdefault((item.get("order"), item["copies_key"]), []).append(item)
-
-        for copies in records.values():
-            copies.sort(key=lambda item: (
-                quality_rank(item["audio_files"][0].path.rpartition(".")[2].lower(), item["audio_files"][0].attributes),
-                len(item["audio_files"]), sum(file_data.size for file_data in item["files"])), reverse=True)
-
-        return list(records.values())
 
     def _fill_folders(self):
 
@@ -2334,109 +2385,6 @@ class DiscoverPage(RecordRows):
         else:
             self.on_record_selected(self.folder_list, row)
 
-    def _append_record(self, username, item, name=None, indent=0):
-
-        content = self._create_folder_row(username, item if name is None else {**item, "title": name, "artist": None})
-        # 4 px of the row's pill and 12 inside it, the 16 of the header
-        content.set_margin_start(12 + indent)
-        content.set_margin_end(12)
-        row = Gtk.ListBoxRow(child=content)
-        row.sd_item = item
-        row.sd_title = name or self._get_record_name(item)
-        self.folder_list.append(row)
-
-        if item["folder"] == self._selected_folder:
-            self.folder_list.select_row(row)
-
-    def _append_records(self, username, records, maximum):
-        """One row per record; the ones they have more than once unfold their copies."""
-
-        shown = 0
-
-        for copies in records:
-            if shown >= maximum:
-                break
-
-            shown += 1
-
-            if len(copies) == 1:
-                self._append_record(username, copies[0])
-                continue
-
-            key = copies[0]["copies_key"]
-            is_open = key in self._open_copies
-            self.folder_list.append(self._create_copies_row(key, copies, is_open))
-
-            if is_open:
-                for item in copies:
-                    # Here the name of the folder is what tells one from another
-                    self._append_record(username, item, name=item["album"], indent=28)
-
-    def _create_copies_row(self, key, copies, is_open):
-
-        content = Gtk.Box(spacing=12)
-        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic" if is_open else "sd-chevron-right-symbolic"))
-        # The shortest way they wrote it: "Asymmetry (2013)", not "Asymmetry (AU) (CD) (2013)"
-        name = min((self._get_record_name(item) for item in copies), key=len)
-        label = sdlayout.full_text_when_cut(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.END))
-        add_css_class(label, "sd-folder-name")
-        content.append(label)
-        number = Gtk.Label(label=ngettext("%s version", "%s versions", len(copies)) % humanize(len(copies)), xalign=0)
-        add_css_class(number, "sd-t2")
-        content.append(number)
-        button = Gtk.Button(child=content, hexpand=True)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-discover-copies")
-        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{name}, {number.get_text()}"])
-        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
-        button.connect("clicked", self.on_copies_clicked, key)
-        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False, focusable=False)
-        add_css_class(row, "sd-discover-copies-row")
-        row.sd_copies_key = key
-        return row
-
-    def on_copies_clicked(self, _button, key):
-
-        if key in self._open_copies:
-            self._open_copies.remove(key)
-        else:
-            self._open_copies.add(key)
-
-        self._fill_folders()
-        self._focus_copies(key)
-
-    def _focus_copies(self, key):
-        """The row was built again: the focus stays on it."""
-
-        for row in self._get_rows():
-            if getattr(row, "sd_copies_key", None) == key:
-                row.get_child().grab_focus()
-                return
-
-    def _get_rows(self):
-
-        index = 0
-
-        while (row := self.folder_list.get_row_at_index(index)) is not None:
-            yield row
-            index += 1
-
-    def on_record_selected(self, _list_box, row):
-
-        if self._filling_folders or row is None:
-            return
-
-        self._selected_folder = row.sd_item["folder"]
-        self.record_songs.show_record(self.selected_username, row.sd_item, row.sd_title)
-
-    def on_record_activated(self, _list_box, row):
-        """Enter or a double click: the folder among everything they share."""
-
-        item = getattr(row, "sd_item", None)
-
-        if item is not None:
-            core.userbrowse.browse_user(self.selected_username, path=item["folder"])
-
     def _fill_folder_rows(self):
 
         while (row := self.folder_list.get_row_at_index(0)) is not None:
@@ -2446,17 +2394,17 @@ class DiscoverPage(RecordRows):
 
         # When the list on the left says why it's empty (looking for people, nobody found, not connected), this box says
         # nothing more, as in Rooms
-        self.folders_empty.set_visible(username is not None or self.people_list.get_row_at_index(0) is not None)
+        self.folders_state.widget.set_visible(username is not None or self.people_list.get_row_at_index(0) is not None)
 
         if username is None:
-            self._set_empty(self.folders_empty, _("Pick someone on the left"),
+            self.folders_state.show_empty(_("Pick someone on the left"),
                             _("You'll see what they have that you don't, and what you have in common."),
                             "sd-users-symbolic")
             return
 
         if username not in self.libraries:
             # A list is coming, so the grey rows of Browse and Search, and the title says it once
-            self.folders_empty.sd_state.show_waiting(_("Asking for %s's list…") % username,
+            self.folders_state.show_waiting(_("Asking for %s's list…") % username,
                                                      _("A long list can take a minute."), skeleton=True)
             return
 
@@ -2466,7 +2414,7 @@ class DiscoverPage(RecordRows):
             # The same words as their Folders and "Why isn't it downloading?"
             from pynicotine.gtkgui.sdstatus import show_unreachable  # pylint: disable=import-outside-toplevel
 
-            show_unreachable(self.folders_empty.sd_state, username, self._failed_offline.get(username, False),
+            show_unreachable(self.folders_state, username, self._failed_offline.get(username, False),
                              lambda: self._retry_person(username))
             return
 
@@ -2502,10 +2450,10 @@ class DiscoverPage(RecordRows):
 
         if not items:
             if self.view == "only":
-                self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."),
+                self.folders_state.show_empty(_("Nothing new"), _("You already have all their records."),
                                 "sd-sparkle-symbolic")
             else:
-                self._set_empty(self.folders_empty, _("No albums in common"), "", "sd-heart-symbolic")
+                self.folders_state.show_empty(_("No albums in common"), "", "sd-heart-symbolic")
 
         if self.view == "common":
             self._append_records(username, records["common"], MAX_FOLDERS)
@@ -2537,11 +2485,3 @@ class DiscoverPage(RecordRows):
 
         self.view = view
         self._fill_folders()
-
-    # The chosen person #
-
-    def on_open_full(self, *_args):
-        """The person at full width, as beside a chat."""
-
-        if self.selected_username:
-            self.window.userbrowse.sd_open_person(self.selected_username, is_full=True)

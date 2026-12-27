@@ -5112,10 +5112,6 @@ msgstr ""
 msgid "By %s, an artist you also share"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py
-msgid "Your conversation with them and their profile open here."
-msgstr ""
-
 #: pynicotine/gtkgui/sddiscover.py:865
 msgid "Pick someone on the left"
 msgstr ""
@@ -7303,10 +7299,6 @@ msgstr ""
 msgid "We're asking for their list…"
 msgstr ""
 
-#: pynicotine/gtkgui/sdrequestlib.py:181
-msgid "You'll see their list when you're connected."
-msgstr ""
-
 #: pynicotine/gtkgui/sdrequestlib.py:189
 #, python-format
 msgid "Locked (%s)"
@@ -8962,10 +8954,6 @@ msgstr "_Gift privileges…"
 #: pynicotine/gtkgui/sdusers.py:310
 msgid "Suggestions"
 msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:311
-msgid "Banned people"
-msgstr "Banned users"
 
 #: pynicotine/gtkgui/sdusers.py:327 pynicotine/gtkgui/sdusers.py:547
 msgid "Search the people you follow"
@@ -15226,10 +15214,6 @@ msgstr ""
 msgid "Alert me when they come online"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpersonprofile.py
-msgid "Stop alerting me when they come online"
-msgstr ""
-
 #: pynicotine/gtkgui/sddiscover.py:888
 msgid "%s artist in common"
 msgid_plural "%s artists in common"
@@ -15428,16 +15412,8 @@ msgid "Pick one from the list below, or create your own with “New room”."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Open at full width"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Next tab: searches, people in Social, conversations"
 msgstr ""
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -15454,14 +15430,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Shared folders: one screen"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Social: the same, at the top"
-msgstr "Social: the same, at the top"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
-msgstr "Users, Rooms and Discover are at the top too. Users has your conversations and, beside them, the ones you follow: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -15568,24 +15536,8 @@ msgid "This is the copy of their list from %s."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchatperson.py
-msgid "You haven't seen their folders yet"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchatperson.py
 msgid "They're offline. You'll see them when they connect."
 msgstr ""
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "They don't share any folder"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
-msgstr ""
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "Show their folders"
-msgstr "Open their folders"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "%s user you follow"
@@ -15721,32 +15673,8 @@ msgid "Suggested"
 msgstr "Suggested"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "New folders"
-msgstr "New folders"
-
-#: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
 msgstr "Downloaded from them"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Nothing new from %s"
-msgstr "Nothing new from %s"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "Once a day we check if they've added folders."
-msgstr ""
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "This week"
-msgstr "This week"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "This month"
-msgstr "This month"
-
-#: pynicotine/gtkgui/sdfollowing.py
-msgid "You haven't downloaded anything from them yet"
-msgstr "You haven't downloaded anything from them yet"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You banned %s"
@@ -16258,10 +16186,6 @@ msgid_plural "%(num)s users you don't know"
 msgstr[0] "%(num)s user you don't know"
 msgstr[1] "%(num)s users you don't know"
 
-#: pynicotine/gtkgui/sdpersonfolders.py
-msgid "All folders"
-msgstr "All folders"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Back to your users"
 msgstr "Back to your users"
@@ -16291,10 +16215,6 @@ msgstr "You haven't written to each other yet"
 msgid "Your users and your chats"
 msgstr "Your users and your chats"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-msgstr "They're in Social › Users. Conversations has the ones you've written with, the latest messages first. Following has the ones you follow: who's online and who has new folders. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
-
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
 msgstr "More open searches"
@@ -16309,10 +16229,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "Access to locked files…"
-msgstr ""
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Back to the chat"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
@@ -16429,14 +16345,6 @@ msgid "You now follow %s"
 msgstr "You now follow %s"
 
 #: pynicotine/gtkgui/sddiscover.py
-msgid "Artists searched:"
-msgstr "Artists searched:"
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Look for users by another artist or genre"
-msgstr "Look for users by another artist or genre"
-
-#: pynicotine/gtkgui/sddiscover.py
 msgid "Add an artist or a genre"
 msgstr "Add an artist or a genre"
 
@@ -16447,10 +16355,6 @@ msgstr "Look with other artists of yours"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Don't look for users by this artist"
 msgstr "Don't look for users by this artist"
-
-#: pynicotine/gtkgui/sddiscover.py
-msgid "Show all the artists"
-msgstr "Show all the artists"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Its turn comes soon: artists are searched one at a time"
@@ -17382,19 +17286,6 @@ msgstr ""
 msgid "Add one"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpersonfolders.py
-msgid "Search their folders"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchatperson.py
-msgid "You'll see their music when they connect"
-msgstr ""
-
-#: pynicotine/gtkgui/sdpersonfolders.py
-#, python-format
-msgid "Nothing matches “%s”"
-msgstr ""
-
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "a free slot"
 msgstr ""
@@ -17448,3 +17339,59 @@ msgid "Soulseek says they share %s file, but the list they sent you is empty."
 msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
 msgstr[0] "Soulseek says they share %s file, but the list they sent you is empty."
 msgstr[1] "Soulseek says they share %s files, but the list they sent you is empty."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds users with your tastes."
+msgstr "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds users with your tastes."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
+msgstr "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Chat and Users"
+msgstr "Social: Chat and Users"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first, and Discover. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
+msgstr "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first, and Discover. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s artist searched"
+msgid_plural "%s artists searched"
+msgstr[0] "%s artist searched"
+msgstr[1] "%s artists searched"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "The artists we use to look for users like you: remove some or add others"
+msgstr "The artists we use to look for users like you: remove some or add others"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "The rest"
+msgstr "The rest"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "See all their folders"
+msgstr "See all their folders"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "There's no music in their folders"
+msgstr "There's no music in their folders"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its songs aren't here yet"
+msgstr "Its songs aren't here yet"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "They come with the list of %s."
+msgstr "They come with the list of %s."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "They no longer share this folder"
+msgstr "They no longer share this folder"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "There are no songs in this folder"
+msgstr "There are no songs in this folder"

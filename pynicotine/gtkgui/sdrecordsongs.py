@@ -67,9 +67,11 @@ class RecordSongs:
         self.show_record(None)
 
     def show_record(self, username, item=None, title=None, has_records=False):
-        """The songs of a record, or none: has_records says whether there's one to pick."""
+        """The songs of a record, or none: has_records says whether there's one to pick. item["no_songs"]: (title, text)
+        that say why we don't have them."""
 
-        shown = (username, item["folder"], title) if item is not None else (has_records,)
+        shown = (username, item["folder"], title, len(item["audio_files"]), item.get("no_songs")) \
+            if item is not None else (has_records,)
 
         if shown == self._shown:
             # The list beside it was built again (the window is narrower): these rows, and where you were, stay
@@ -92,6 +94,14 @@ class RecordSongs:
 
             if has_records:
                 self.state.show_empty(_("Pick a record"), _("You'll see its songs here before you download it."))
+            return
+
+        if not item["audio_files"]:
+            self.facts.set_visible(False)
+            self.download_button.set_visible(False)
+            self.request_button.set_visible(False)
+            self.state.widget.set_visible(True)
+            self.state.show_empty(*(item.get("no_songs") or (_("There are no songs in this folder"),)))
             return
 
         songs = sorted(item["audio_files"], key=lambda file_data: file_data.path.casefold())

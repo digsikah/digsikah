@@ -189,10 +189,10 @@ def get_topics():
                "words. With “Find another source” you see the other users who have the same album, with the same "
                "quality or better, and you switch with one click. It never changes on its own.")),
             (_("Your users and your chats"),
-             _("They're in Social › Users. Conversations has the ones you've written with, the latest messages "
-               "first. Following has the ones you follow: who's online and who has new folders. Pick one to see the "
-               "chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, "
-               "or all of them. The banned ones are in ··· › Banned users.")),
+             _("Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're "
+               "writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders "
+               "and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. "
+               "“Folders” opens everything they share. The banned ones are in ··· › Banned users.")),
             (_("Chat rooms"),
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "

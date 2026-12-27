@@ -41,9 +41,8 @@ class GuidedTour:
                "downloading?” tells you the reason, and “Find another source” looks for other users who have the "
                "same album.")),
             (self._people_tabs, None, _("Social"),
-             _("At the top, Users, Rooms and Discover. In Users you have your conversations and the ones you "
-               "follow: pick one to talk with them, with their profile and their new folders beside the chat. In "
-               "Discover you'll find users with your tastes.")),
+             _("At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you "
+               "follow, with what's new in their folders, and Discover, which finds users with your tastes.")),
             (self._myshares_tab, None, _("My shares"),
              _("The most important one: what you share, the locks for your gems and who has access to them. "
                "Access requests arrive here too.")),

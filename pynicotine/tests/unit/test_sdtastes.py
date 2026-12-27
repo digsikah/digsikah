@@ -7,7 +7,6 @@ by themselves."""
 import random
 from unittest import TestCase
 
-from pynicotine.sdtastes import count_in_lines
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.sdtastes import mix_by_artist
@@ -192,20 +191,6 @@ class SearchedArtistsTest(TestCase):
 
         picked = pick_searched_artists(["Netsky", "Dub FX"], ["netsky"], {}, [], random.Random(5), removed=["netsky"])
         self.assertEqual(picked, ["Dub FX"])
-
-
-class CountInLinesTest(TestCase):
-
-    def test_all_fit(self):
-        self.assertEqual(count_in_lines([100, 100, 100], 326, 40), 3)
-
-    def test_room_for_the_more_chip(self):
-        """Two lines of 326 px take six chips of 100, but not with "+4" after them."""
-        self.assertEqual(count_in_lines([100] * 6, 326, 40), 6)
-        self.assertEqual(count_in_lines([100] * 7, 326, 40), 5)
-
-    def test_very_long_names(self):
-        self.assertEqual(count_in_lines([320, 320, 320], 326, 40), 1)
 
 
 class MixByArtistTest(TestCase):

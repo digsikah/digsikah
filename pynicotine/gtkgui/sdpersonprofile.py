@@ -20,7 +20,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
-from pynicotine.gtkgui.sdpersoncard import music_header
+from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -48,8 +48,8 @@ from pynicotine.utils import humanize
 
 
 def get_browsed_folders(username, users_view=None):
-    """{folder path: [file names]} of their list, if you've browsed it, or if Discover already asked for it to
-    compare it with yours; None if not."""
+    """{folder path: [file names]} of their list, if you've browsed it, or if Following or Discover already asked
+    for it; None if not."""
 
     browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
     folders = {}
@@ -61,8 +61,7 @@ def get_browsed_folders(username, users_view=None):
 
         return folders
 
-    discover_page = getattr(users_view, "discover_page", None)
-    library = discover_page.libraries.get(username) if discover_page is not None else None
+    library = users_view.get_library(username) if users_view is not None else None
 
     if not library:
         return None
@@ -141,6 +140,7 @@ MAX_ARTIST_CHIPS = 12
 
 class PersonProfileView:
 
+    ALBUM_COLUMNS = 2
     HEAD_MAX_HEIGHT = 560  # the short head over their albums, in a narrow card
     ANSWER_TIMEOUT = 20  # seconds without their profile before we say they didn't answer
 
@@ -167,7 +167,10 @@ class PersonProfileView:
         add_css_class(self.page_box, "sd-profile-left")
         self.scrolled = Gtk.ScrolledWindow(child=self.page_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                            propagate_natural_height=True, vexpand=True)
-        self.widget.append(self.scrolled)
+        # What's rarely used, in the corner, out of the way of the buttons under the name
+        self.more_button = corner_button("sd-more-symbolic", _("More"), None)
+        self.widget.append(Gtk.Overlay(child=self.scrolled, vexpand=True))
+        self.widget.get_first_child().add_overlay(self.more_button)
 
     # Showing #
 
@@ -349,40 +352,41 @@ class PersonProfileView:
 
         pane = self.get_chat_pane()
         is_short = getattr(pane, "sd_short", False)
-        self.scrolled.set_max_content_height(round(self.HEAD_MAX_HEIGHT * get_ui_scale()) if is_short else -1)
+        self.more_button.set_visible(not is_short)
+        shows_whole = not is_short or pane.sd_shows_profile
+        self.scrolled.set_max_content_height(-1 if shows_whole else round(self.HEAD_MAX_HEIGHT * get_ui_scale()))
 
         if is_short:
-            # In a narrow Discover their albums need the room: who, in the header of the card, then their numbers and
-            # the artists they share most. The rest is in their whole profile, behind the full-width button
+            # In a narrow card their albums need the room: who, in the header of the card, then their numbers and the
+            # artists they share most. Profile, beside their name, brings the rest in place of the albums
             pane.head.show_person(
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
                 line=self._get_status_line(username, city), picture=self.get_picture(username),
                 buttons=self._build_buttons(username))
+
+        if not shows_whole:
             self._fill_card(
                 self.page_box, [self._build_numbers(username, is_centered=False), *self._build_artists(username)])
             return
 
-        buttons = self._build_buttons(username)
-        buttons.set_halign(Gtk.Align.CENTER)
+        if is_short:
+            who = [self._build_numbers(username, is_centered=False)]
+        else:
+            self.users_view.update_more_menu(username)
+            self.users_view.more_menu.set_menu_button(self.more_button)
+            buttons = self._build_buttons(username)
+            buttons.set_halign(Gtk.Align.CENTER)
+            who = [self._build_identity(username, self._get_status_line(username, city),
+                                        self.users_view._get_status(username),  # pylint: disable=protected-access
+                                        self.get_picture(username), self._build_numbers(username)), buttons]
+
+        folders = get_browsed_folders(username, self.users_view)
         self._fill_card(
-            self.page_box,
-            [self._build_identity(username, self._get_status_line(username, city),
-                                  self.users_view._get_status(username),  # pylint: disable=protected-access
-                                  self.get_picture(username), self._build_numbers(username)), buttons],
+            self.page_box, who,
+            [self._build_recommended(blocks.get("recommended"), folders), self._build_wish_matches(folders)],
             self._build_artists(username),
             [self._build_about(username, description), *self._build_texts(blocks)],
             [self._build_between(username, person, database), self.users_view.build_sent_requests(username)])
-
-        music_box = getattr(pane, "music_box", None)
-
-        if music_box is not None:
-            folders = get_browsed_folders(username, self.users_view)
-            clear_box(music_box)
-
-            for block in (self._build_recommended(blocks.get("recommended"), folders, pane.num_music_columns),
-                          self._build_wish_matches(folders, pane.num_music_columns)):
-                if block is not None:
-                    music_box.append(block)
 
     @staticmethod
     def _fill_card(box, *groups):
@@ -650,71 +654,89 @@ class PersonProfileView:
             page,
             [self._build_identity(username, self._get_status_line(
                 username, (blocks.get("city") or [""])[0], status=status), status, picture)],
+            [self._build_recommended(blocks.get("recommended"), None)],
             [self._build_about(username, description) if description else None, *self._build_texts(blocks),
              self._build_chips(_("They like"), [get_like_name(like) for like in likes[:MAX_ARTIST_CHIPS]])
              if likes else None])
         card.append(page)
-        recommended = self._build_recommended(blocks.get("recommended"), None, num_columns=2)
-
-        if recommended is not None:
-            card.append(Gtk.Separator())
-            card.append(recommended)
-
         return card
 
     def _build_buttons(self, username):
-        """Follow, the bell and ···. In Discover and Banned users, "Message" first: beside a chat you already talk,
-        and at full width the button in the corner goes back to it."""
+        """Message, Folders and Follow, always in the same order. Beside a conversation there's no "Message": you're
+        already writing to them. With the three, Follow keeps only its icon, so they fit in one row."""
 
         users_view = self.users_view
         icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
         row = Gtk.Box(spacing=8)
         pane = self.get_chat_pane()
 
-        if getattr(pane, "has_message_button", False):
+        has_message_button = getattr(pane, "has_message_button", False)
+
+        if has_message_button:
             message_button = Gtk.Button(child=icon_and_label("sd-chat-symbolic", _("Message")))
             message_button.connect("clicked", self.users_view.on_message, username)
             row.append(message_button)
 
-        from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
+        folders_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")))
+        folders_button.connect("clicked", self.on_folder_clicked, None)
+        row.append(folders_button)
+
+        if getattr(pane, "sd_short", False):
+            profile_button = Gtk.ToggleButton(
+                child=icon_and_label("sd-person-symbolic", _("Profile")), active=pane.sd_shows_profile)
+            profile_button.connect("toggled", lambda button: pane.show_profile(button.get_active()))
+            row.append(profile_button)
+
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
+
+        if has_message_button:
+            row.append(self._build_follow_icon(username, is_following(username)))
+        else:
+            row.append(self._build_follow_button(username, is_following(username)))
+
+        if getattr(pane, "sd_short", False):
+            row.append(self._build_more_button(username))
+
+        return row
+
+    def _build_follow_icon(self, username, is_followed):
+
+        text = _("Click to stop following them") if is_followed else _("Follow")
+        button = Gtk.Button(icon_name="sd-checkmark-symbolic" if is_followed else "sd-person-add-symbolic",
+                            tooltip_text=text)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Following") if is_followed else text])
+        add_css_class(button, "sd-pane-icon-button")
+        button.connect("clicked", self.on_unfollow if is_followed else self.on_follow, username)
+        return button
+
+    def _build_follow_button(self, username, is_followed):
 
         # As wide as the longer of its two texts, so nothing beside it moves when you click
         follow_texts = Gtk.Stack(hhomogeneous=True)
 
         for name, icon_name, text in (("follow", "sd-person-add-symbolic", _("Follow")),
                                       ("following", "sd-checkmark-symbolic", _("Following"))):
-            follow_text = icon_and_label(icon_name, text)
+            follow_text = self.users_view._icon_and_label(icon_name, text)  # pylint: disable=protected-access
             follow_text.set_halign(Gtk.Align.CENTER)
             follow_texts.add_named(follow_text, name)
 
-        follow_button = Gtk.Button(child=follow_texts)
+        button = Gtk.Button(child=follow_texts)
 
-        if is_following(username):
+        if is_followed:
             follow_texts.set_visible_child_name("following")
-            follow_button.set_tooltip_text(_("Click to stop following them"))
-            follow_button.connect("clicked", self.on_unfollow, username)
-        else:
-            follow_button.connect("clicked", self.on_follow, username)
+            button.set_tooltip_text(_("Click to stop following them"))
 
-        row.append(follow_button)
+        button.connect("clicked", self.on_unfollow if is_followed else self.on_follow, username)
+        return button
 
-        alerting = is_alerting(username)
-        bell_button = Gtk.ToggleButton(icon_name="sd-activity-symbolic", active=alerting,
-                                       tooltip_text=(_("Stop alerting me when they come online") if alerting
-                                                     else _("Alert me when they come online")))
-        bell_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Alert me when they come online")])
-        add_css_class(bell_button, "sd-pane-icon-button")
-        bell_button.connect("toggled", self.on_bell_toggled, username)
-        row.append(bell_button)
+    def _build_more_button(self, username):
 
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"))
         more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("More")])
         add_css_class(more_button, "sd-pane-icon-button")
-        users_view.update_more_menu(username)
-        users_view.more_menu.set_menu_button(more_button)
-        row.append(more_button)
-        return row
+        self.users_view.update_more_menu(username)
+        self.users_view.more_menu.set_menu_button(more_button)
+        return more_button
 
     def _build_between(self, username, person, database):
         """What each of you has downloaded from the other, that opens its history, and your stars and note."""
@@ -923,7 +945,12 @@ class PersonProfileView:
 
     def on_edit_note(self, *_args):
 
+        pane = self.get_chat_pane()
         self._is_editing_note = True
+
+        if getattr(pane, "sd_short", False) and not pane.sd_shows_profile:
+            pane.show_profile(True)
+
         self.refresh()
 
         if self._note_entry is not None:
@@ -942,7 +969,7 @@ class PersonProfileView:
     def on_show_history(self, _button, username, direction):
         self.users_view.own_profile.show_person_history(username, direction)
 
-    def _build_wish_matches(self, folders, num_columns):
+    def _build_wish_matches(self, folders):
         """What they have from your Wishes, once you've browsed their list. Nothing if not."""
 
         if not folders:
@@ -957,9 +984,9 @@ class PersonProfileView:
         return self._build_albums(_("Things you're looking for"), [
             (wish, ngettext("%(num)s folder", "%(num)s folders", len(folder_paths))
              % {"num": humanize(len(folder_paths))}, folder_paths[0], folder_paths[0])
-            for wish, folder_paths in find_wish_matches(wishes, folders)[:2 * num_columns]], num_columns)
+            for wish, folder_paths in find_wish_matches(wishes, folders)[:2 * self.ALBUM_COLUMNS]])
 
-    def _build_recommended(self, titles, folders, num_columns):
+    def _build_recommended(self, titles, folders):
         """The albums they recommend. With their list browsed, each one opens in Folders."""
 
         albums = []
@@ -970,17 +997,16 @@ class PersonProfileView:
             albums.append((album or title, artist if album else "",
                            folder_path or _("Open their Folders to find it"), folder_path))
 
-        return self._build_albums(_("Albums they recommend"), albums, num_columns)
+        return self._build_albums(_("Albums they recommend"), albums)
 
-    def _build_albums(self, title, albums, num_columns):
+    def _build_albums(self, title, albums):
         """albums: [(name, grey line, tooltip, folder that opens or None)]. Nothing if there aren't any."""
 
         if not albums:
             return None
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(box, "sd-person-albums")
-        box.append(music_header(title)[0])
+        box = _section(spacing=8)
+        box.append(section_header(title))
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12)
         box.append(grid)
 
@@ -992,11 +1018,11 @@ class PersonProfileView:
             add_css_class(button, "flat")
             add_css_class(button, "sd-person-album")
             button.connect("clicked", self.on_folder_clicked, folder_path)
-            grid.attach(button, index % num_columns, index // num_columns, 1, 1)
+            grid.attach(button, index % self.ALBUM_COLUMNS, index // self.ALBUM_COLUMNS, 1, 1)
 
-        # Few albums keep the columns, instead of stretching
-        for index in range(len(albums), num_columns):
-            grid.attach(Gtk.Box(hexpand=True), index, 0, 1, 1)
+        if len(albums) < self.ALBUM_COLUMNS:
+            # One alone keeps its column, instead of stretching
+            grid.attach(Gtk.Box(hexpand=True), 1, 0, 1, 1)
 
         return box
 
@@ -1056,12 +1082,6 @@ class PersonProfileView:
         unfollow(username)
         self.users_view.queue_refresh()
 
-    def on_bell_toggled(self, button, username):
-
-        from pynicotine.gtkgui.sdusers import set_alert  # pylint: disable=import-outside-toplevel
-        set_alert(username, button.get_active())
-        self.users_view.queue_refresh()
-
     def on_star_clicked(self, button, username, number):
         self.users_view.on_star_clicked(button, username, number)
 
@@ -1075,12 +1095,6 @@ class PersonProfileView:
 
         # The path ends with "\\": Folders opens that folder with no file chosen
         path = (folder_path + "\\") if folder_path else None
-        pane = self.get_chat_pane()
-
-        if pane is not None:
-            pane.show_mode("folders", path=path)
-            return
-
         core.userbrowse.browse_user(self.username, path=path)
 
     def on_artist_clicked(self, _button, artist):

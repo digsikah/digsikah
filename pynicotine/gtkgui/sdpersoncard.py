@@ -45,6 +45,12 @@ class PersonColumns(Gtk.Widget):
         self.person.set_visible(is_visible)
         self.line.set_visible(is_visible)
 
+    def show_main(self, is_visible):
+        """When stacked, person can have the whole card."""
+
+        self.main.set_visible(is_visible)
+        self.line.set_visible(is_visible and self.person.get_visible())
+
     def _get_person_width(self):
         return max(round(self.PERSON_WIDTH * get_ui_scale()), self._measure(self.person, True)[0])
 
@@ -134,27 +140,28 @@ class PersonColumns(Gtk.Widget):
 
 
 def corner_button(icon_name, tooltip, callback, is_start=False):
-    """A button in a top corner of the person's column, in the 48 px of the headers beside it: ⛶ or ←."""
+    """A button in a top corner of the person's column, in the 48 px of the headers beside it: ← or, as a menu button
+    (callback None), ···."""
 
-    button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip, valign=Gtk.Align.START,
-                        halign=Gtk.Align.START if is_start else Gtk.Align.END, margin_top=8, margin_start=8,
-                        margin_end=8)
+    button = Gtk.MenuButton() if callback is None else Gtk.Button()
+    button.set_icon_name(icon_name)
+    button.set_tooltip_text(tooltip)
+    button.set_valign(Gtk.Align.START)
+    button.set_halign(Gtk.Align.START if is_start else Gtk.Align.END)
+    button.set_margin_top(8)
+    button.set_margin_start(8)
+    button.set_margin_end(8)
     button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
-    add_css_class(button, "flat")
     add_css_class(button, "sd-icon-button")
 
     if is_start:
         add_css_class(button, "sd-back-arrow")  # the arrow narrows while pressed
 
-    button.connect("clicked", callback)
+    if callback is not None:
+        add_css_class(button, "flat")
+        button.connect("clicked", callback)
+
     return button
-
-
-def set_corner_button(button, icon_name, tooltip):
-
-    button.set_icon_name(icon_name)
-    button.set_tooltip_text(tooltip)
-    button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
 
 
 def with_header_reference(widget):

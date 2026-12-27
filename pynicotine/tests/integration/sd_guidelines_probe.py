@@ -284,7 +284,7 @@ def main():
             ("search-filters", show_search_filters),
             ("wishes", lambda: (window.search.sd_filters_button.set_active(False), window.search.show_wishes())),
             ("users", lambda: window.change_main_page(window.userbrowse_page)),
-            ("discover", lambda: window.sd_users.view_buttons["discover"].set_active(True)),
+            ("discover", window.sd_users.show_discover),
             ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
             ("room", show_room),
             ("profile", lambda: show_own_profile("profile")),

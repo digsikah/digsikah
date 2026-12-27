@@ -266,7 +266,7 @@ def main():
                  ("myshares", self.myshares_ui.page),
                  # The views with a list on the left and a box on the right, like the others
                  ("discover", self.userbrowse_page,
-                  lambda: self.sd_users.view_buttons["discover"].set_active(True)),
+                  self.sd_users.show_discover),
                  # With every notice that can show between the first row and the box
                  ("transfers-notices", self.downloads_page, lambda: [
                      banner.set_visible(True) for banner in (self.downloads.own_minimum_banner,
@@ -277,7 +277,7 @@ def main():
                  ("access", self.myshares_ui.page, lambda: self.myshares.show_access(("person", "someone"))),
                  ("myshares-locked", self.myshares_ui.page, lambda: self.myshares.set_locked_only(True)),
                  ("banned", self.userbrowse_page,
-                  lambda: self.sd_users.view_buttons["banned"].set_active(True))]
+                  self.sd_users.on_show_banned)]
         state = {"index": 0}
 
         def step():

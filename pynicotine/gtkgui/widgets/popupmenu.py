@@ -615,8 +615,7 @@ class UserPopupMenu(PopupMenu):
         self.username = username
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
-        # In the chat, Profile opens beside the conversation or the room, as a click does, instead of taking you to
-        # Users. Called with (username, "profile")
+        # In a room, Profile opens beside it, as a click does, instead of taking you to Users. Called with the username
         self.sd_show_in_chat = None
         # In a menu about something of theirs (a download, a result), Folders opens the one it's in
         self.sd_folder_path = None
@@ -843,7 +842,7 @@ class UserPopupMenu(PopupMenu):
     def on_user_profile(self, *_args):
 
         if self.sd_show_in_chat is not None:
-            self.sd_show_in_chat(self.username, "profile")
+            self.sd_show_in_chat(self.username)
             return
 
         core.userinfo.show_user(self.username)

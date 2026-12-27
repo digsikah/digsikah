@@ -3010,7 +3010,7 @@ list.sd-discover-people > row:selected {
     color: inherit;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
-list.sd-inbox-list > row.sd-has-news label.sd-inbox-preview { color: var(--sd-t0); }
+list.sd-discover-people > row.sd-has-news label.sd-person-line { color: var(--sd-t0); }
 list.sd-inbox-list separator.sd-chat-group-line { margin: 4px 12px; }
 list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
@@ -3480,10 +3480,7 @@ grid.sd-profile-facts box.sd-rating-stars { margin: -4px -4px -4px 0; }
 /* The rest of their artists step back behind the ones you have in common */
 label.sd-artist-links, label.sd-artist-links link { color: var(--sd-t2); text-decoration: none; }
 label.sd-artist-links link:hover { color: var(--sd-t00); text-decoration: underline; }
-/* The albums they recommend: the title without a line, and the name and the artist of each one */
-box.sd-person-albums { border-bottom: 1px solid var(--sd-l1); }
-box.sd-person-albums > box.sd-dash-header { box-shadow: none; }
-box.sd-person-albums > grid { padding: 0 16px 16px 16px; }
+/* The albums they recommend: the name and the artist of each one */
 button.sd-person-album { padding: 4px 8px; margin: -4px -8px; min-height: 0; font-weight: normal; color: var(--sd-t00); }
 /* ← on the line of the titles, 8 px inside its button */
 button.sd-icon-button.sd-header-back { margin-left: -8px; }
@@ -3712,6 +3709,7 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 box.sd-country-row { min-height: 32px; }
 popover.sd-wishes-flyout.sd-country-flyout > contents { padding: 0 0 4px 0; }
 popover.sd-wishes-flyout.sd-country-flyout list.sd-wish-ideas > row { padding: 0 8px; }
+popover.sd-artists-flyout > contents { padding: 16px; }
 popover.sd-country-flyout entry { padding: 0 8px; }
 popover.sd-country-flyout entry > image { -gtk-icon-size: 12px; }
 menubutton.sd-country-picker > button { padding: 0 8px; }

@@ -180,7 +180,7 @@ def main():
             own.show("profile")  # with a collection that everyone sees now
             check_likes(own)
             check_reading(own, wait)
-            check_full_width(wait)
+            check_someone(wait)
             check_recommended()
             finish()
 
@@ -270,25 +270,28 @@ def main():
 
             return texts
 
-        def check_full_width(wait):
-            """Someone else's profile has the same card beside the chat and at full width: who they are, and their
-            folders in the same card. Only at full width the folders have their tree and tools."""
+        def check_someone(wait):
+            """Someone else's profile beside their folders, in the same card. In a narrow card, "Profile" changes one
+            for the other, and so does writing your note, which is in the profile."""
 
-            from pynicotine.gtkgui.sdpersoncard import PersonColumns  # pylint: disable=import-outside-toplevel
-
-            results["full_width"] = []
+            results["someone"] = []
             users.hide_own_profile()
             self.userbrowse.sd_open_person("someone")
             wait(500)
+            page = users.following_page
+            block = page.person_block
 
-            for is_full in (True, False):
-                pane = users.person_profile.get_chat_pane()
-                pane.on_full_changed(is_full)
-                wait(500)
-                card = users.person_profile.widget.get_ancestor(PersonColumns)
-                results["full_width"].append([
-                    card is not None and card.get_mapped(), pane.folders.widget.get_ancestor(PersonColumns) is card,
-                    pane.is_full])
+            for is_short in (False, True):
+                block.sd_short = is_short
+                block.show_profile(False)
+                wait(300)
+                has_folders = page.albums_header.get_mapped()
+                users.person_profile.on_edit_note()
+                wait(300)
+                note_entry = users.person_profile._note_entry
+                results["someone"].append([
+                    has_folders, page.albums_header.get_mapped(), note_entry is not None and note_entry.get_mapped()])
+                users.person_profile._is_editing_note = False
 
         def check_recommended():
             """The folder of an album they recommend, however the version of Digsikah they use writes it."""

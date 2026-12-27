@@ -13,39 +13,42 @@ from unittest import TestCase
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_social_data")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
-CHAT, PERSON = ["user", "someone"], ["user", "other"]
-DISCOVER, ROOMS = ["nav", "discover"], ["nav", "rooms"]
+CHAT, OTHER_CHAT = ["user", "someone"], ["user", "other"]
+FOLLOWING, DISCOVER, ROOMS = ["nav", "following"], ["nav", "discover"], ["nav", "rooms"]
 
-USERS_FIELD, ROOMS_FIELD, BANNED_FIELD = ["users", ""], ["rooms", ""], ["banned", ""]
+CHATS_FIELD, FOLLOWING_FIELD, ROOMS_FIELD = ["users", ""], ["following", ""], ["rooms", ""]
 
-# (the view chosen in the first row, whether the list of users shows, the ← to it, what is open, the list with the
-# search field on top and its text). The field is empty again in each list, and Discover has none
+# (the part chosen in the first row, whether the list of conversations shows, the ← to it, what is open, the list with
+# the search field on top and its text). The field is empty again in each list, and Discover has none
 WIDE = {
-    "start": [["users"], True, False, CHAT, USERS_FIELD],
+    # Nobody written with before
+    "on-start": None,
+    "start": [["chat"], True, False, CHAT, CHATS_FIELD],
     # The menu key opens the menu of a conversation, which has no button of its own
     "row-menu": [True, 0],
-    "discover": [["discover"], False, False, DISCOVER, None],
-    "discover-again": [["discover"], False, False, DISCOVER, None],
+    "discover": [["users"], False, False, DISCOVER, None],
+    "discover-again": [["users"], False, False, DISCOVER, None],
     # The list of people, the chosen one and ←
     "discover-person": [True, True, False],
     "discover-list": [True, True, False],
-    "rooms": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
-    "rooms-search": [["rooms"], False, False, ROOMS, ["rooms", "jazz"]],
-    "back-to-chat": [["users"], True, False, CHAT, USERS_FIELD],
-    "person": [["users"], True, False, PERSON, USERS_FIELD],
-    # Whether the name in the header is a link to the card and ··· › Profile can be chosen: not with the card beside it
-    "name-link": [False, False],
-    # Whether the card has the whole width, and the conversations with something new
-    "name-clicked": [False, 0],
-    "card-at-full-width": [True, 0],
-    "message-while-hidden": [True, 1],
-    "chat-again": [False, 0],
-    "rooms-from-person": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
-    "back-to-person": [["users"], True, False, PERSON, USERS_FIELD],
-    "banned": [["users"], False, False, ["nav", "banned"], BANNED_FIELD],
+    "rooms": [["chat"], False, False, ROOMS, ROOMS_FIELD],
+    "rooms-search": [["chat"], False, False, ROOMS, ["rooms", "jazz"]],
+    "back-to-chat": [["chat"], True, False, CHAT, CHATS_FIELD],
+    # Someone's profile opens in Following, and their folders alone, without any list of people
+    "person": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
+    "folders": [["users"], False, False, ["person", "other"], None],
+    # The conversations with something new
+    "message-while-hidden": 1,
+    "message-read": 0,
+    # Each part opens in the view where you left it
+    "rooms-from-chat": [["chat"], False, False, ROOMS, ROOMS_FIELD],
+    "users-part": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
+    "chat-part": [["chat"], False, False, ROOMS, ROOMS_FIELD],
+    "chats-from-rooms": [["chat"], True, False, OTHER_CHAT, CHATS_FIELD],
+    "banned": [["users"], False, False, ["nav", "banned"], ["banned", ""]],
     "banned-person": [True, True, False],
     "banned-list": [True, True, False],
-    "back-from-banned": [["users"], True, False, PERSON, USERS_FIELD],
+    "back-from-banned": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
     # Whether the songs show beside the list and the person, and whether the window keeps the width it was given
     "three-columns": [True, False],
     "narrower-elsewhere": [True, True],
@@ -65,24 +68,22 @@ WIDE = {
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
     "ban": [True] * 6,
     "no-ban": [False] * 6,
-    # Conversations and Following: the list, who's in it, and whether nobody is open because who was isn't in it
-    "following": ["following", ["friend", "other"], True],
-    "pick-in-following": ["following", ["friend", "other"], False],
-    "conversations": ["chats", ["someone", "other"], False],
-    "someone-new": ["chats", ["stranger", "someone", "other"], False],
-    "someone-you-follow": ["following", ["friend", "other"], False],
-    # Each one once
+    # Following: the list, who's in it and who is open. Someone you don't follow is the first one while they're open
+    "following": ["following", ["someone", "friend", "other"], "someone"],
+    "pick-in-following": ["following", ["friend", "other"], "friend"],
+    "someone-new": ["following", ["stranger", "friend", "other"], "stranger"],
+    "someone-you-follow": ["following", ["friend", "other"], "friend"],
+    # Only whom you've written with; a search finds whom you follow too, each one once
+    "conversations": ["chats", ["someone", "other"], "someone"],
     "search-in-both": ["friend", "other", "someone"],
-    "leave-the-search": ["chats", ["someone", "other"], False, ""],
+    "leave-the-search": ["chats", ["someone", "other"], "someone", ""],
     "hidden-people-offline": [[], []]
 }
-# In a narrow window the list and what's open take turns, and Users opens the list
+# In a narrow window the list and what's open take turns, and choosing a view opens its list
 NARROW = {
     **WIDE,
-    "start": [["users"], False, True, CHAT, None],
-    "person": [["users"], False, True, PERSON, None],
-    "name-link": [True, True],
-    "name-clicked": [True, 0],
+    "start": [["chat"], False, True, CHAT, None],
+    "person": [["users"], False, True, FOLLOWING, None],
     "discover-person": [False, True, True],
     "discover-list": [True, False, False],
     "banned-person": [False, True, True],
@@ -93,12 +94,12 @@ NARROW = {
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SocialTest(TestCase):
-    """The views of Social: one always chosen, the list only in Users, and back to what you had open."""
+    """The parts of Social and their views: one always chosen, each with its list, and back to what you had open."""
 
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
-    def _get_results(self, width, height=720, scale="1"):
+    def _get_results(self, width, height=720, scale="1", more_config=""):
         """What each step shows, and the smallest window (width, height) that holds them all"""
 
         os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
@@ -107,7 +108,7 @@ class SocialTest(TestCase):
 
         with open(config_path, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'socialtest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              f"[ui]\nwidth = {width}\nheight = {height}\n[souldigger]\nwindow_size_set = True\n")
+                              f"[ui]\nwidth = {width}\nheight = {height}\n[souldigger]\nwindow_size_set = True\n{more_config}")
 
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_social_probe", output_path,
                         f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
@@ -134,6 +135,10 @@ class SocialTest(TestCase):
     def test_small_screen_at_125(self):
         """A 1366×768 screen at 125 %, without the taskbar"""
 
-        _results, minimum = self._get_results(1366, height=708, scale="1.25")
+        results, minimum = self._get_results(
+            1366, height=708, scale="1.25",
+            more_config="last_chat = middle\n[privatechat]\nusers = ['first', 'middle', 'last']\n")
         self.assertLessEqual(minimum[0], 1366)
         self.assertLessEqual(minimum[1], 708)
+        # Chat opens the last conversation you had open
+        self.assertEqual(results["on-start"], "middle")

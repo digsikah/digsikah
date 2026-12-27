@@ -54,7 +54,7 @@ class FolderPage:
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True,
                               margin_start=PAGE_MARGIN, margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
         add_css_class(self.widget, "sd-card")
-        self.head = PersonHead(self.on_profile, has_full_button=False)
+        self.head = PersonHead(self.on_profile)
         self.head.widget.set_visible(True)
         self.widget.append(self.head.widget)
 
@@ -109,7 +109,6 @@ class FolderPage:
 
     def on_map(self, *_args):
 
-        self.page.sd_return_folders()
         users_view = getattr(self.window, "sd_users", None)
 
         if (users_view is not None and not self.page.sd_is_own and self.username not in users_view.descriptions

@@ -30,33 +30,33 @@ EXPECTED = {
     "settings-esc": [
         ["main", "search", "searches", 0], ["settings", "privacy", 1], ["main", "search", "searches", 0]],
     "search-someones-profile": [
-        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "following", "someone", 1],
         ["main", "search", "searches", 0]],
     "chat-your-history": [
         # History › your profile first, then the chat
-        ["main", "private", "someone", "beside", 0], ["own-profile", "history", "", 1],
-        ["own-profile", "profile", "", 1], ["main", "private", "someone", "beside", 0]],
+        ["main", "private", "someone", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
+        ["main", "private", "someone", 0]],
     "someones-profile-history-between-you": [
-        ["main", "private", "someone", "beside", 0], ["main", "private", "someone", "beside", 0],
-        ["own-profile", "history", "someone", 1], ["main", "private", "someone", "beside", 0]],
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "following", "someone", 0],
+        ["own-profile", "history", "someone", 1], ["main", "userbrowse", "following", "someone", 0]],
     "your-profile-wishes": [
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
     "someones-folders-search": [
-        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "someone", 1],
-        ["main", "search", "searches", 2], ["main", "userbrowse", "someone", 1]],
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "folders", "someone", 1],
+        ["main", "search", "searches", 2], ["main", "userbrowse", "folders", "someone", 1]],
     "shares-access-search": [
         ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
         ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
     "esc-writing": [
-        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
-        True, ["main", "private", "someone", "beside", 1], True, ["main", "private", "someone", "beside", 1]],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "following", "someone", 1], True,
+        ["main", "userbrowse", "following", "someone", 1], True, ["main", "userbrowse", "following", "someone", 1]],
     # Esc closes what is on top and stays in the section; back still goes where you were
     "esc-downloads-uploads": [
         ["main", "uploads", 0], ["main", "downloads", 1], ["main", "downloads", 1], ["main", "uploads", 0]],
-    "esc-someone-full-width": [
-        ["main", "search", "searches", 0], ["main", "private", "someone", "full", 1],
-        ["main", "private", "someone", "beside", 1], ["main", "private", "someone", "beside", 1],
+    "esc-someones-folders": [
+        ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "someone", 1],
+        ["main", "userbrowse", "folders", "someone", 1], ["main", "userbrowse", "folders", "someone", 1],
         ["main", "search", "searches", 0]],
     "esc-shares-from-downloads": [
         ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1],
@@ -68,27 +68,27 @@ EXPECTED = {
         ["main", "chatrooms", 0], ["own-profile", "profile", "", 1], ["help", "privacy", 2],
         ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]],
     "discover-someone": [
-        # With nobody open, the profiles give their place to your users and chats
-        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "discover", 1],
-        ["main", "private", "someone", "beside", 2], ["main", "userbrowse", "discover", 1]],
+        # Someone's profile opens in Following
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "discover", None, 1],
+        ["main", "userbrowse", "following", "someone", 2], ["main", "userbrowse", "discover", None, 1]],
     "someone-someone-else": [
-        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "beside", 1],
-        ["main", "private", "someone", "beside", 1], ["main", "private", "other", "beside", 2],
-        # Someone you only looked at closed by itself, and opens again
-        ["main", "private", "someone", "beside", 1], ["main", "private", "other", "beside", 2],
-        ["main", "private", "someone", "beside", 1]],
+        ["main", "userbrowse", "discover", None, 0], ["main", "private", "someone", 1],
+        ["main", "userbrowse", "following", "someone", 2], ["main", "userbrowse", "following", "other", 3],
+        ["main", "userbrowse", "following", "someone", 2], ["main", "userbrowse", "following", "other", 3],
+        ["main", "userbrowse", "following", "someone", 2]],
     "conversation-closed": [
-        ["main", "search", "searches", 0], ["main", "private", "kept", "beside", 1],
-        ["main", "private", "other", "beside", 2], ["main", "private", "other", "beside", 2],
+        ["main", "search", "searches", 0], ["main", "private", "kept", 1],
+        ["main", "userbrowse", "following", "other", 2], ["main", "userbrowse", "following", "other", 2],
         ["main", "search", "searches", 0]],
-    "full-width": [
-        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "full", 1],
-        ["main", "userbrowse", "discover", 0], ["main", "private", "someone", "beside", 1],
-        ["main", "private", "someone", "full", 2], ["main", "private", "someone", "beside", 1],
-        ["main", "private", "someone", "full", 2], ["main", "private", "someone", "beside", 1],
-        ["main", "userbrowse", "discover", 0]],
+    "someones-buttons": [
+        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "folders", "someone", 1],
+        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "userbrowse", "folders", "someone", 2], ["main", "userbrowse", "following", "someone", 3],
+        ["main", "private", "someone", 4], ["main", "userbrowse", "following", "someone", 3],
+        ["main", "userbrowse", "folders", "someone", 2], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "userbrowse", "discover", None, 0]],
     "search-folders-mouse-back": [
-        ["main", "search", "searches", 0], ["main", "userbrowse", "third", 1],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "third", 1],
         ["main", "search", "searches", 0]],
     # What has a ← of its own closes with Esc and Alt+Left too
     "subview-shares": [
@@ -102,17 +102,18 @@ EXPECTED = {
     "subview-shares-from-downloads": [
         ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
     "subview-banned": [
-        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "banned", 1],
-        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "banned", 1],
-        ["main", "private", "someone", "beside", 0]],
+        # Its ← and Esc go to the list you came from, and nothing is left behind
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "banned", None, 1],
+        ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "banned", None, 1],
+        ["main", "userbrowse", "following", "someone", 0]],
     "subview-banned-from-discover": [
-        ["main", "userbrowse", "discover", 0], ["main", "userbrowse", "banned", 1], "Discover",
-        ["main", "userbrowse", "banned", 1], ["main", "userbrowse", "discover", 0]],
+        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "banned", None, 1], "Discover",
+        ["main", "userbrowse", "banned", None, 1], ["main", "userbrowse", "discover", None, 0]],
     "esc-history": [
         ["main", "downloads", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
         ["main", "downloads", 0]],
     "rooms-focus": [
-        ["main", "private", "someone", "beside", 0], ["main", "chatrooms", 1], True, ["main", "chatrooms", 1]],
+        ["main", "private", "someone", 0], ["main", "chatrooms", 1], True, ["main", "chatrooms", 1]],
     "forward": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0],
@@ -125,31 +126,25 @@ EXPECTED = {
         ["someone", True], ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
         ["own-profile", "history", "", 1], [None, False], ["own-profile", "history", "", 1]],
     "someones-history-path": [
-        ["main", "private", "someone", "beside", 0], ["own-profile", "history", "someone", 1],
+        ["main", "private", "someone", 0], ["own-profile", "history", "someone", 1],
         ["own-profile", "profile", "", 1], "profile", ["own-profile", "profile", "", 1],
-        ["main", "private", "someone", "beside", 0]],
+        ["main", "private", "someone", 0]],
     "statistics-someone-else": [
-        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
-        ["own-profile", "stats", "", 2], ["main", "private", "other", "beside", 3], ["own-profile", "stats", "", 2]],
-    "full-width-another-section": [
-        ["main", "search", "searches", 0], ["main", "private", "other", "full", 1], ["main", "uploads", 2],
-        ["main", "private", "other", "full", 1], False, ["main", "private", "other", "full", 1]],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "following", "someone", 1],
+        ["own-profile", "stats", "", 2], ["main", "userbrowse", "following", "other", 3],
+        ["own-profile", "stats", "", 2]],
+    "someones-folders-another-section": [
+        ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "other", 1], ["main", "uploads", 2],
+        ["main", "userbrowse", "folders", "other", 1]],
     "back-text": [
-        ["main", "downloads", 0],
-        ["own-profile", "stats", "", 1],
-        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
-        ["own-profile", "history", "", 1],
-        "Back to Statistics (Esc)", ["own-profile", "history", "", 1],
-        ["own-profile", "stats", "", 1],
-        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
-        ["main", "private", "someone", "beside", 2],
-        "Back to Statistics (Alt+Left)", ["main", "private", "someone", "beside", 2],
-        ["own-profile", "stats", "", 1],
-        "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
-        ["own-profile", "profile", "", 1],
-        "Back to Transfers (Esc)", ["own-profile", "profile", "", 1],
-        ["main", "downloads", 0],
-        None, ["main", "downloads", 0]],
+        ["main", "downloads", 0], ["own-profile", "stats", "", 1], "Back to your profile (Esc)",
+        ["own-profile", "stats", "", 1], ["own-profile", "history", "", 1], "Back to Statistics (Esc)",
+        ["own-profile", "history", "", 1], ["own-profile", "stats", "", 1], "Back to your profile (Esc)",
+        ["own-profile", "stats", "", 1], ["main", "userbrowse", "following", "someone", 2],
+        "Back to Statistics (Alt+Left)", ["main", "userbrowse", "following", "someone", 2],
+        ["own-profile", "stats", "", 1], "Back to your profile (Esc)", ["own-profile", "stats", "", 1],
+        ["own-profile", "profile", "", 1], "Back to Transfers (Esc)", ["own-profile", "profile", "", 1],
+        ["main", "downloads", 0], None, ["main", "downloads", 0]],
     "your-profile-folder-history": [
         ["main", "downloads", 0], ["own-profile", "profile", "", 1],
         ["main", "myshares", ["files", ["person", "someone"]], 2], [],
@@ -195,10 +190,11 @@ class BackTest(TestCase):
     def test_links_of_your_profile(self):
         """Each one goes to its section, whatever was under your profile, and back returns to your profile."""
 
-        page_ids = {"following": {"private"}, "users": {"private"}, "shares": {"myshares"}, "album": {"myshares"},
+        page_ids = {"following": {"userbrowse"}, "users": {"userbrowse"}, "shares": {"myshares"}, "album": {"myshares"},
                     "search": {"search"},
                     "genre": {"userbrowse"}, "wishes": {"search"}}
-        lists = {"following": ["users", "following", "social"], "genre": ["discover", "all", "social"]}
+        lists = {"following": ["following", "social"], "users": ["following", "social"],
+                 "genre": ["discover", "social"]}
         links = [name for name in self.results if name.startswith("link-")]
         self.assertEqual(len(links), 18)
 
@@ -212,11 +208,7 @@ class BackTest(TestCase):
                 self.assertEqual(results[-1][:2], ["own-profile", "profile"])
 
                 if link_name in lists:
-                    self.assertEqual(results[3][0], lists[link_name][0])
-                    self.assertEqual(results[3][2], lists[link_name][2])
-
-                if link_name == "following":
-                    self.assertEqual(results[3][1], "following")
+                    self.assertEqual(results[3], lists[link_name])
 
     def test_focus_after_the_command_palette(self):
         """Settings or your profile opened from the palette, and back: the focus isn't in the palette, already closed,

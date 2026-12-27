@@ -102,14 +102,78 @@ class ViewChips:
         self.widget.set_visible(self.is_allowed and visible > 1)
 
 
+class TitleViews:
+    """The names of the two lists of a section as the title of the box, the one you're in on grey. Each list is on its
+    own page and has its own copy of these, so a click on the other one, on_view(key), goes to its page.
+
+    views: [(key, icon name, label, tooltip or None)]; current: the key of this page. In a strip of pictures the names
+    don't fit: strip, over the pictures, has an icon for each."""
+
+    def __init__(self, views, current, on_view):
+
+        self.widget = Gtk.Box(visible=True)
+        add_css_class(self.widget, "sd-title-views")
+        self.strip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.START, visible=False)
+        add_css_class(self.strip, "sd-view-strip")
+        self.current = current
+        self.buttons = {}
+        self.dots = {}
+        self._counts = {}
+        self._strip_buttons = {}
+        self._on_view = on_view
+
+        for key, icon_name, label, tooltip in views:
+            content = Gtk.Box(spacing=6, visible=True)
+            content.append(Gtk.Label(label=label, visible=True))
+            count = self._counts[key] = Gtk.Label(valign=Gtk.Align.CENTER, visible=False)
+            add_css_class(count, "sd-badge")
+            content.append(count)
+            dot = self.dots[key] = Gtk.Box(valign=Gtk.Align.CENTER, visible=False)
+            add_css_class(dot, "sd-dot")
+            add_css_class(dot, "sd-new")
+            content.append(dot)
+            button = Gtk.ToggleButton(child=content, active=key == current, visible=True, tooltip_text=tooltip)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-title-view")
+            self.buttons[key] = button
+            self.widget.append(button)
+
+            icon_button = Gtk.ToggleButton(icon_name=icon_name, active=key == current, tooltip_text=label, visible=True)
+            icon_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+            add_css_class(icon_button, "flat")
+            add_css_class(icon_button, "sd-icon-button")
+            self._strip_buttons[key] = icon_button
+            self.strip.append(icon_button)
+
+            for view_button in (button, icon_button):
+                view_button.connect("clicked", self._on_clicked, key)
+
+    def _on_clicked(self, _button, key):
+
+        for buttons in (self.buttons, self._strip_buttons):
+            for button_key, button in buttons.items():
+                button.set_active(button_key == self.current)
+
+        self._on_view(key)
+
+    def set_count(self, key, count):
+        """What waits for you in that view."""
+
+        self._counts[key].set_text(humanize(count))
+        self._counts[key].set_visible(bool(count))
+
+    def set_compact(self, is_compact):
+        self.widget.set_visible(not is_compact)
+        self.strip.set_visible(is_compact)
+
+
 class ListCard:
     """The left box: title, an optional button on the right of the header, view chips and the list.
 
     chips: [(key, label, tooltip or None)]; on_chip(key) runs when another one is chosen.
-    views: [(key, label)], in place of the title: two lists that share the box. on_view(key) runs on every click, also
-    on the chosen one."""
+    views: a TitleViews in place of the title, when the section has two lists."""
 
-    def __init__(self, title, trailing=None, chips=None, on_chip=None, views=None, on_view=None):
+    def __init__(self, title, trailing=None, chips=None, on_chip=None, views=None):
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=False, vexpand=True, visible=True)
         add_css_class(self.widget, "sd-card")
@@ -121,13 +185,10 @@ class ListCard:
         self.header, self.title = card_header(self.widget, title)
         add_css_class(self.header, "sd-template-header")
 
-        self.views = {}
-        self.view_counts = {}
-        self.current_view = None
-        self.views_box = None
+        self.views = views
 
-        if views:
-            self._add_views(views, on_view)
+        if views is not None:
+            self.header.prepend(views.widget)
 
         if trailing is not None:
             trailing.set_valign(Gtk.Align.CENTER)
@@ -136,6 +197,10 @@ class ListCard:
         # Under the header's line, the field that filters the list (see set_field)
         self.field_box = Gtk.Box(visible=False)
         add_css_class(self.field_box, "sd-template-field")
+
+        if views is not None:
+            self.widget.append(views.strip)
+
         self.widget.append(self.field_box)
 
         self.view_chips = None
@@ -156,55 +221,6 @@ class ListCard:
         self.scrolled = Gtk.ScrolledWindow(child=self.body, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
                                            visible=True)
         self.widget.append(self.scrolled)
-
-    def _add_views(self, views, on_view):
-        """The names of the lists as the title of the box, the chosen one on grey."""
-
-        self.views_box = Gtk.Box(visible=True)
-        add_css_class(self.views_box, "sd-title-views")
-        group = None
-
-        for key, label in views:
-            content = Gtk.Box(spacing=6, visible=True)
-            content.append(Gtk.Label(label=label, visible=True))
-            count = Gtk.Label(valign=Gtk.Align.CENTER, visible=False)
-            add_css_class(count, "sd-badge")
-            content.append(count)
-            button = Gtk.ToggleButton(child=content, group=group, active=group is None, visible=True)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-title-view")
-            button.connect("clicked", lambda _button, key=key: self._on_view_clicked(key, on_view))
-            self.views_box.append(button)
-            self.views[key] = button
-            self.view_counts[key] = count
-
-            if group is None:
-                group = button
-                self.current_view = key
-
-        self.header.prepend(self.views_box)
-        # What's left of the header, so its buttons stay on the right
-        self.title.set_text("")
-
-    def _on_view_clicked(self, key, on_view):
-
-        self.set_view(key)
-
-        if on_view is not None:
-            on_view(key)
-
-    def set_view(self, key):
-        """The view shown, without running on_view."""
-
-        self.current_view = key
-        self.views[key].set_active(True)
-
-    def set_view_count(self, key, count):
-        """What waits for you in that view."""
-
-        label = self.view_counts[key]
-        label.set_text(humanize(count))
-        label.set_visible(bool(count))
 
     def set_field(self, entry):
         """The field that filters the list, on top of it; None takes it away."""
@@ -238,6 +254,10 @@ class ListCard:
         """The list as a strip of pictures: the title, its button and the chips go."""
 
         self.title.set_visible(not is_compact)
+
+        if self.views is not None:
+            self.views.set_compact(is_compact)
+
         self.set_chips_allowed(not is_compact)
 
     def show_state(self, show):

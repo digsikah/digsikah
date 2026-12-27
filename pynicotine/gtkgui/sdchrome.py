@@ -586,7 +586,7 @@ class SouldiggerChrome:
         """A jump inside the same section (Discover › someone, someone › someone else): the section
         doesn't change, so on_main_page_switched() doesn't see it, and whoever jumps reports it."""
 
-        if self._is_settings_visible() or self._left_overlay:
+        if self._is_settings_visible() or self._left_overlay or self._replacing_page:
             # From a page of yours to someone: whoever was open under it isn't a place you were
             return
 
@@ -729,11 +729,7 @@ class SouldiggerChrome:
         if (secondary_page is not None and isinstance(tab, IconNotebook)
                 and tab.page_num(secondary_page) < 0):
             # The tab was closed (a search, a conversation): skip it, as the docstring says
-            reopen = getattr(tab, "sd_reopen_place", None)
-            secondary_page = reopen(state) if reopen is not None else None
-
-            if secondary_page is None:
-                return False
+            return False
 
         if self._is_settings_visible():
             self.content_stack.set_visible_child_name("main")
@@ -843,7 +839,7 @@ class SouldiggerChrome:
             return dict(zip(page_ids, sub_labels)).get(page_id, group_label)
 
         if page_id == "private":
-            return state[0] if state is not None else _("Users")
+            return state or _("Chat")
 
         if page_id == "chatrooms":
             return _("Rooms")
@@ -851,11 +847,8 @@ class SouldiggerChrome:
         if page_id == "userbrowse" and state is not None:
             view_id, username = state
 
-            if username is not None:
-                return username
-
-            if view_id == "discover":
-                return _("Discover")
+            # Someone's folders or, in Following, whose profile
+            return username or {"discover": _("Discover"), "banned": _("Banned users")}.get(view_id, _("Following"))
 
         return group_label
 

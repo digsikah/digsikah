@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Social: its views in the first row, the list of each one (your users with their chats, or the rooms) and the
-conversation beside it.
+"""Social: its two parts in the first row, Chat and Users, and the lists of Chat (your conversations and the rooms) with
+the conversation beside them. The lists of Users (who you follow and Discover) are in sdfollowing and sddiscover.
 
-The room and conversation pages are Nicotine+'s own, with their tabs hidden. The same list widget is moved between
-the Private Messages and Chat Rooms pages, so both look like one screen."""
+The room and conversation pages are Nicotine+'s own, with their tabs hidden."""
 
 import time
 
@@ -30,6 +29,7 @@ from pynicotine.gtkgui.sdlayout import selector_bar
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import ListCard
+from pynicotine.gtkgui.sdlistdetail import TitleViews
 from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -79,9 +79,10 @@ def _menu_item(label):
 
 class ChatSidebar:
 
-    # Social: the list of your users is on the left of their conversations ("private") and of the profiles you opened
-    # ("userbrowse"); the rooms ("chatrooms") have a list of their own, the same piece
+    # The pages of Social: Chat has the conversations and the rooms; Users ("userbrowse"), who you follow, Discover, the
+    # banned users and someone's folders
     PAGE_IDS = ("private", "chatrooms", "userbrowse")
+    CHAT_VIEWS = ("chats", "rooms")
     INBOX_WIDTH = 360  # a side list is 360 px everywhere (Discover, Locks)
     EXPLORE_WIDTH = 280
     # The narrowest window (effective px) where every page of Social fits beside a 360 px list (the widest, someone's
@@ -113,15 +114,11 @@ class ChatSidebar:
         self._found = []
         self._text_search_timer_id = None
         self._auto_archive_checked = 0
-        self.more_button = None  # ··· of Users, in the header of the list
         self.is_compact = False  # the list as a strip of pictures, so the user's card fits beside it
         self.active_page_id = "private"
         self.rooms_directory_shown = False  # a room you aren't in is chosen, with what we know about it
         self._groups = {}  # username: the title over their row
-        self._visited = None  # someone you're just looking at, and how many lines their conversation had
-        self._shown_user = None  # whose conversation was on screen the last time the list was drawn
-        self.is_picking = False  # nobody chosen: whom you follow on the left, and "Pick someone" on the right
-        self._closed_visits = set()  # the ones that closed by themselves when you moved on: Back opens them again
+        self.last_chat_view = "rooms" if config.sections["souldigger"]["chat_side"] == "chatrooms" else "chats"
 
         # Leave a room or close a conversation from its row (right click or ✕), like Windows 11 tabs
         actions = Gio.SimpleActionGroup()
@@ -139,15 +136,14 @@ class ChatSidebar:
 
         # The views of the section start the first row, as in Transfers and Shared folders
         self.view_selector, self.view_buttons = selector_bar((
-            ("users", _("Users")),
-            ("rooms", _("Rooms")),
-            ("discover", _("Discover"))
-        ), self.on_view_clicked)
+            ("chat", _("Chat")),
+            ("users", _("Users"))
+        ), self.on_section_clicked)
         # Someone wrote your name in a room: a dot, as in the tab of Social
         self.mention_dot = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
         add_css_class(self.mention_dot, "sd-dot")
         add_css_class(self.mention_dot, "sd-new")
-        self.view_buttons["rooms"].get_child().append(self.mention_dot)
+        self.view_buttons["chat"].get_child().append(self.mention_dot)
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -211,7 +207,7 @@ class ChatSidebar:
             self._switcher_rows[page_id] = switcher_row
 
             if page_id == "private":
-                self._build_pick_card(row_box)
+                row_box.prepend(self.widget)
 
             for signal_name in ("page-added", "page-removed", "switch-page"):
                 tab.widget.connect(signal_name, self.on_pages_changed)
@@ -230,7 +226,6 @@ class ChatSidebar:
         self.first_row_holder.connect("map", self.on_map)
         events.connect("room-list", self.on_room_list)
         events.connect("server-login", self.on_server_login)
-        events.connect("private-chat-show-user", self.on_chat_shown)
         events.connect("server-disconnect", self.on_server_disconnect)
 
         # The mark of a banned user comes and goes at once
@@ -241,23 +236,12 @@ class ChatSidebar:
     # Placement #
 
     def set_active_page(self, page_id):
-        """Moves the list into the page that is shown, and hides that page's own toolbar content."""
+        """Moves the first row into the page that is shown, and hides that page's own toolbar content."""
 
         if page_id not in self.PAGE_IDS:
             return
 
-        if page_id != "private":
-            self.is_picking = False
-
         self.active_page_id = page_id
-        page = self._rows_boxes[page_id]
-        parent = self.widget.get_parent()
-
-        if parent is not page:
-            if parent is not None:
-                parent.remove(self.widget)
-
-            page.prepend(self.widget)
 
         # The whole toolbar goes: an empty one still took 12 px and pushed the right card below the left one. The
         # section's field goes in the first row of the page instead
@@ -285,59 +269,44 @@ class ChatSidebar:
         self._place_field()
 
         # Social opens where you were last
-        config.sections["souldigger"]["chat_side"] = "chatrooms" if page_id == "chatrooms" else "private"
+        config.sections["souldigger"]["chat_side"] = page_id
+
+        if page_id != "userbrowse":
+            self.last_chat_view = "rooms" if page_id == "chatrooms" else "chats"
+
         self.refresh()
         self.narrow.apply()
 
     def _show_page_bar(self, page_id):
-        """On a user's page (their Profile and Folders), their selector and bar after the section's."""
+        """On someone's folders, their bar after the section's selector."""
 
         bar = self.page_bar
 
         while (child := bar.get_first_child()) is not None:
             bar.remove(child)
 
-        users_view = getattr(self.window, "sd_users", None)
-        more_button = getattr(users_view, "more_button", None)
+        holder = self.window.userbrowse.sd_tab_bar_holder
 
-        if more_button is not None and self.more_button is None:
-            # ··· (banned users, a saved list, recent names) is about your users, so it's in the header of their list
-            self.more_button = more_button
-            more_button.get_parent().remove(more_button)
-            # Before New message, which ends where the field below it does, as New room in Rooms. After it, the ···
-            # (which has no edge) left the header short of that line; the row of the chips has no room for it
-            self.users_card.header.insert_child_after(more_button, self.new_message_button.get_prev_sibling())
-            self._update_users_header()
-
-        if page_id != "userbrowse":
+        if page_id != "userbrowse" or holder is None:
             return
 
-        userbrowses = self.window.userbrowse
+        if holder.get_parent() is not None:
+            holder.get_parent().remove(holder)
 
-        if users_view is not None:
-            # Discover is in the section's selector
-            users_view.view_tabs.set_visible(False)
+        bar.append(holder)
+        holder.set_hexpand(True)
+        holder.set_halign(Gtk.Align.END)
 
-        for holder in (userbrowses.sd_selector_holder, userbrowses.sd_after_field_holder,
-                       userbrowses.sd_tab_bar_holder):
-            if holder is None:
-                continue
+    def _create_chat_views(self, current):
 
-            if holder.get_parent() is not None:
-                holder.get_parent().remove(holder)
+        return TitleViews((
+            ("chats", "sd-chat-symbolic", _("Conversations"), None),
+            ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms"), None)
+        ), current, self.show_view)
 
-            bar.append(holder)
-
-        if userbrowses.sd_tab_bar_holder is not None:
-            userbrowses.sd_tab_bar_holder.set_hexpand(True)
-            userbrowses.sd_tab_bar_holder.set_halign(Gtk.Align.END)
-
-    # The list of your users #
-
+    # The list of your conversations #
     def _build_users_card(self):
-        """Two lists in one box: Conversations, whom you've written with, and Following, whom you follow. Someone can be
-        in both, each with what you look for there. The archived conversations take their place, with ← to come
-        back."""
+        """Whom you've written with. The archived conversations take their place, with ← to come back."""
 
         # Only its icon: the two views are the title, and its name doesn't fit beside them
         new_message = self.new_message_button = Gtk.Button(
@@ -347,21 +316,19 @@ class ChatSidebar:
         add_css_class(new_message, "sd-icon-button")
         new_message.connect("clicked", self.on_new_message)
         self.users_card = card = ListCard(
-            None, trailing=new_message, on_view=self.on_users_view,
-            views=[("chats", _("Conversations")), ("following", _("Following"))])
+            None, trailing=new_message, views=self._create_chat_views("chats"))
         self.widget = card.widget
         add_css_class(self.widget, "sd-social-users")
 
         self.archived_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", visible=False,
-                                               valign=Gtk.Align.CENTER, tooltip_text=_("Back to your users"))
-        self.archived_back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
+                                               valign=Gtk.Align.CENTER, tooltip_text=_("Back to the list"))
+        self.archived_back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the list")])
         add_css_class(self.archived_back_button, "sd-back-arrow")  # the arrow narrows while pressed
         add_css_class(self.archived_back_button, "flat")
         add_css_class(self.archived_back_button, "sd-icon-button")
         self.archived_back_button.connect("clicked", self.on_archived_clicked)
         card.header.prepend(self.archived_back_button)
         self._add_search_button(card)
-        self._add_view_strip(card)
 
         body = card.body
         body.remove(card.list)
@@ -401,21 +368,6 @@ class ChatSidebar:
         self.archived_button.connect("clicked", self.on_archived_clicked)
         body.append(self.archived_button)
 
-    @staticmethod
-    def _header_button(title, callback):
-        """+ and its name, in the header of a list: New message, New room."""
-
-        button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
-        content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
-        content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        button.sd_label = Gtk.Label(label=title, visible=True)
-        content.append(button.sd_label)
-        button.set_child(content)
-        button.update_property([Gtk.AccessibleProperty.LABEL], [title])
-        add_css_class(button, "sd-chat-new-room")
-        button.connect("clicked", callback)
-        return button
-
     def _add_search_button(self, card):
         """In a strip of pictures the field is a magnifier, as in Windows' NavigationView: it opens the list with the
         field ready."""
@@ -428,65 +380,13 @@ class ChatSidebar:
         button.connect("clicked", self.open_search)
         card.header.append(button)
 
-    def _add_view_strip(self, card):
-        """In a strip of pictures the names of the two views don't fit: an icon for each, over the pictures."""
-
-        self.view_strip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.START,
-                                  visible=False)
-        add_css_class(self.view_strip, "sd-view-strip")
-        self.view_strip_buttons = {}
-        group = None
-
-        for key, icon_name, label in (("chats", "sd-chat-symbolic", _("Conversations")),
-                                      ("following", "sd-users-symbolic", _("Following"))):
-            button = Gtk.ToggleButton(icon_name=icon_name, group=group, active=group is None, tooltip_text=label,
-                                      visible=True)
-            button.update_property([Gtk.AccessibleProperty.LABEL], [label])
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-icon-button")
-            button.connect("clicked", lambda _button, key=key: self.choose_view(key))
-            self.view_strip.append(button)
-            self.view_strip_buttons[key] = button
-            group = group or button
-
-        card.widget.insert_child_after(self.view_strip, card.field_box.get_prev_sibling())
-
-    def _build_pick_card(self, row_box):
-        """In the place of the conversation, when you come to see whom you follow and the last one you had open isn't
-        one of them."""
-
-        self.pick_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False)
-        add_css_class(self.pick_card, "sd-empty-card")
-        state = StateView()
-        state.show_empty(_("Pick someone on the left"), _("Your conversation with them and their profile open here."),
-                         icon_name="sd-chat-symbolic")
-        state.widget.set_visible(True)
-        self.pick_card.append(state.widget)
-        row_box.append(self.pick_card)
-
-    def _set_picking(self, is_picking):
-
-        if is_picking == self.is_picking:
-            return
-
-        self.is_picking = is_picking
-        self.narrow.apply()
-        self.refresh()
-
     def _update_users_header(self):
 
         card = self.users_card
         has_views = not self.is_compact and not self._archive_view
         self.new_message_button.set_visible(has_views)
-        card.views_box.set_visible(has_views)
-        # What you search for is looked up in both
-        (add_css_class if self._filter_text else remove_css_class)(card.views_box, "sd-searching")
+        card.views.widget.set_visible(has_views)
         card.title.set_text(_("Archived") if self._archive_view else "")
-        self.view_strip.set_visible(self.is_compact)
-        self.view_strip_buttons[card.current_view].set_active(True)
-
-        if self.more_button is not None:
-            self.more_button.set_visible(not self.is_compact)
 
     # The field on top of the list #
 
@@ -494,12 +394,16 @@ class ChatSidebar:
         """The field goes to the list on screen, empty when it comes from another. Discover has nothing to look in."""
 
         users_view = getattr(self.window, "sd_users", None)
+        view = self.get_view()
         card, placeholder = self.users_card, _("Search for a user or a message")
 
-        if self.get_view() == "rooms":
+        if view == "rooms":
             card, placeholder = self.rooms_card, _("Search for a room")
 
-        elif users_view is not None and self._current() == ("nav", "banned"):
+        elif users_view is not None and view == "following":
+            card, placeholder = users_view.following_page.list_card, _("Search for a user")
+
+        elif users_view is not None and view == "banned":
             card, placeholder = users_view.banned_page.list_card, _("Search for a user")
 
         if card is not self._field_card:
@@ -552,88 +456,56 @@ class ChatSidebar:
         header.append(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True))
         return header
 
-    # The views of the section #
+    # The parts of the section and their views #
 
     def get_view(self):
-        """What the first row has chosen: a conversation and someone's page are in "users"."""
+        """What's on screen: "chats", "rooms", "following", "discover", "banned" or, with someone's, "folders"."""
 
-        current = self._current()
+        kind, name = self._current() or ("nav", self.last_chat_view)
 
-        if current is not None and (current[0] == "room" or current == ("nav", "rooms")):
-            return "rooms"
+        if kind == "nav":
+            return name
 
-        return "discover" if current == ("nav", "discover") else "users"
+        return {"room": "rooms", "person": "folders"}.get(kind, "chats")
 
     def has_own_list(self):
-        """Discover, Rooms and Banned users have a list of their own in the place of your users, and someone's folders
-        have the whole window."""
-
-        current = self._current()
-        return self.get_view() != "users" or current == ("nav", "banned") or (current or ("",))[0] == "person"
+        """Every view has a list of its own, and someone's folders have the whole window: only Conversations shows
+        the one of this widget."""
+        return self.get_view() != "chats"
 
     def _mark_view(self):
 
-        view_id = self.get_view()
+        section_id = "chat" if self.get_view() in self.CHAT_VIEWS else "users"
 
         for button_id, button in self.view_buttons.items():
-            button.set_active(button_id == view_id)
+            button.set_active(button_id == section_id)
 
-    def on_view_clicked(self, _button, view_id):
+    def on_section_clicked(self, _button, section_id):
+        """Each part opens in the view where you left it. A click on the one you're in goes to its list from someone's
+        folders or from the banned users."""
+
+        users_view = self.window.sd_users
+        self.show_view(self.last_chat_view if section_id == "chat" else users_view.last_view_id)
+
+    def show_view(self, view):
+        """In a narrow window, its list, to choose someone."""
 
         window = self.window
-        users_view = getattr(window, "sd_users", None)
 
-        if view_id == "users":
-            self.show_users()
+        if view == "chats":
+            window.change_main_page(window.private_page)
 
-        elif view_id == "rooms":
+        elif view == "rooms":
             # The room you were in, or the one you had chosen in the list
             window.change_main_page(window.chatrooms_page)
-            self.narrow.show_list()
 
-        elif users_view is not None:
-            users_view.hide_own_profile()
-            window.userbrowse.sd_show_home()
-            users_view.view_buttons[view_id].set_active(True)
-
-        self.refresh()  # also a click on the chosen one, which doesn't turn it off
-        self.narrow.apply()
-
-    def show_users(self, view=None):
-        """Back to the conversation or person you had open. In a narrow window, to the list to choose one. view: the
-        list to show; None, the one there was."""
-
-        window = self.window
-
-        if view is not None:
-            self._archive_view = False
-            self.users_card.set_view(view)
-            self.search_entry.set_text("")  # what was being searched would hide them
-
-        # None: another section is under your profile, and nothing of Social is shown
-        if (self.has_own_list() or self._current() in {None, ("nav", "following")}):
-            window.change_main_page(window.private_page)
-            # Neither Discover nor Banned users is what's behind them any more
-            window.sd_users.view_buttons["following"].set_active(True)
-
-        if view is not None:
-            # You asked for this list: it stays, although the conversation behind it is with someone who isn't in it
-            kind, name = self._current() or (None, None)
-            self._shown_user = name if kind == "user" else None
-
-            if view == "following":
-                following = window.sd_users.get_following()
-                self._set_picking(kind == "user" and bool(following) and name not in following)
+        else:
+            window.sd_users.hide_own_profile()
+            window.sd_users.show_view(view)
 
         self.narrow.show_list()
-        self.refresh()
-
-    def _leave_empty_home(self):
-        """The first page of the profiles has Discover and Banned users. When it comes up with neither (you closed the
-        last profile), your conversations show instead."""
-
-        if self._current() == ("nav", "following") and self.active_page_id == "userbrowse":
-            self.window.sd_chrome.replace_main_page(self.window.private_page)
+        self.refresh()  # also a click on the chosen one, which doesn't turn it off
+        self.narrow.apply()
 
     def on_archived_clicked(self, *_args):
 
@@ -657,68 +529,6 @@ class ChatSidebar:
             return True
 
         return False
-
-    def _show_user(self, username, is_visit=False):
-        """Someone in the list: their conversation, with their profile beside it. Looking at someone you haven't
-        written to doesn't leave an empty conversation behind: it goes when you move on to someone else. is_visit: you
-        opened their profile from somewhere else, so old messages of yours don't bring the conversation back either."""
-
-        pages = self.window.privatechat.pages
-        previous, previous_num_entries = self._visited or (None, 0)
-        is_new = username not in pages
-
-        if is_new:
-            # Before the list is drawn with them, so that it doesn't take them for a conversation
-            self._visited = (username, 0)
-
-        core.privatechat.show_user(username)
-        self._closed_visits.discard(username)
-
-        if is_new:
-            self._visited = (username, len(pages[username].chat_view.entries) if is_visit else 0)
-        elif previous != username:
-            self._visited = None
-
-        if previous is None or previous == username:
-            return
-
-        page = pages.get(previous)
-
-        if (page is not None and len(page.chat_view.entries) <= previous_num_entries
-                and not self.window.privatechat.message_entry.unsent_messages.get(previous)):
-            core.privatechat.remove_user(previous)
-            self._closed_visits.add(previous)
-
-    def open_person(self, username, mode="profile", is_full=False):
-        """Someone opened from anywhere: their conversation with their card beside it. is_full gives the card the whole
-        width."""
-
-        self._set_picking(False)
-        window = self.window
-        chrome = window.sd_chrome
-        page = window.privatechat.pages.get(username)
-        is_shown = page is not None and page.sd_is_current()
-
-        if is_shown and is_full and page.sd_is_person_full:
-            return
-
-        if window.current_page_id == window.private_page.id and (not is_shown or is_full):
-            chrome.remember_current_place()
-
-        if not is_shown:
-            self._show_user(username, is_visit=True)
-
-        window.privatechat.pages[username].sd_show_person(mode, is_full=is_full, remember=False)
-        self.narrow.show_detail()
-
-    def reopen_visit(self, username):
-        """Back to someone you only looked at. False if you closed their conversation yourself."""
-
-        if username not in self._closed_visits:
-            return False
-
-        self._show_user(username, is_visit=True)
-        return True
 
     # A strip of pictures on a small screen #
 
@@ -751,7 +561,6 @@ class ChatSidebar:
         if is_roomy != self._is_roomy:
             self._is_roomy = is_roomy
             self._update_list_width()
-            self._update_users_header()
             self.narrow.apply()
 
         return True
@@ -1444,7 +1253,7 @@ class ChatSidebar:
 
         card.show_state(True)
 
-        if self.get_view() == "rooms" and self._current()[0] == "nav":
+        if self._current() == ("nav", "rooms"):
             self._show_room_detail(None)
 
     def on_directory_row_activated(self, _list_box, row):
@@ -1482,15 +1291,20 @@ class ChatSidebar:
     # The rooms, on the left, and the one you haven't joined, on the right #
 
     def _build_rooms_card(self):
-        """The same layout as Discover. On the left, a 360 px box with Rooms, New room, the chips All, Been there and
+        """The same layout as Discover. On the left, a 360 px box with its title, New room, the chips All, Been there and
         Similar, and the list of rooms, the ones you're in on top; on the right, the conversation of the room you're
         in, or what we know about the chosen one. When the window has no room for that, one click joins."""
 
         from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
 
-        new_room = self.new_room_button = self._header_button(_("New room"), self.on_new_room)
+        new_room = self.new_room_button = Gtk.Button(
+            icon_name="sd-add-symbolic", tooltip_text=_("New room"), valign=Gtk.Align.CENTER, visible=True)
+        new_room.update_property([Gtk.AccessibleProperty.LABEL], [_("New room")])
+        add_css_class(new_room, "flat")
+        add_css_class(new_room, "sd-icon-button")
+        new_room.connect("clicked", self.on_new_room)
         self.rooms_card = card = ListCard(
-            _("Rooms"), trailing=new_room, on_chip=self._on_rooms_chip,
+            None, trailing=new_room, views=self._create_chat_views("rooms"), on_chip=self._on_rooms_chip,
             chips=[("all", _("All rooms"), None),
                    ("visited", _("Been there"), _("Rooms you pinned, are in or have been in")),
                    ("similar", _("Similar"), _("Like what you share"))])
@@ -1562,7 +1376,6 @@ class ChatSidebar:
 
     def _refresh_idle(self):
         self.refresh()
-        self._leave_empty_home()
         return False
 
     def on_map(self, *_args):
@@ -1620,168 +1433,61 @@ class ChatSidebar:
 
         return None
 
-    def on_users_view(self, _key):
-        """A click on Conversations or Following, also while you search: it leaves the search."""
-
-        self._archive_view = False
-        self.search_entry.set_text("")
-        self._filter_text = ""
-        self.users_card.scrolled.get_vadjustment().set_value(0)
-
-        if self.users_card.current_view == "chats":
-            self._set_picking(False)
-
-        self.refresh()
-
-    def choose_view(self, view):
-
-        self.users_card.set_view(view)
-        self.on_users_view(view)
-
-    def on_chat_shown(self, _username, switch_page=True, _remembered=False):
-
-        if switch_page:
-            self._set_picking(False)
-
-    def _follow_shown_user(self, current):
-        """Someone opened from elsewhere (a search result, a notification) is in the list on screen: if they're only in
-        the other one, the list changes. Choosing a view doesn't move the conversation, nor the other way round."""
-
-        if current is None or current[0] != "user" or current[1] == self._shown_user:
-            return
-
-        self._shown_user = username = current[1]
-        page = self.window.privatechat.pages.get(username)
-        users_view = getattr(self.window, "sd_users", None)
-        view = self.users_card.current_view
-
-        if users_view is None:
-            return
-
-        is_followed = username in users_view.get_following()
-        in_chats = not is_followed or self._is_conversation(username, page)
-
-        if (view == "following" and not is_followed) or (view == "chats" and not in_chats):
-            self.users_card.set_view("chats" if view == "following" else "following")
-
-    def _is_conversation(self, username, page):
-        """Not with someone you're only looking at, from Following or from anywhere else."""
-
-        return (self._get_last_message(page)[1] is not None
-                or (page is not None and (self._visited is None or self._visited[0] != username)))
-
     def _get_people(self, filter_text):
-        """The rows of the view: [(kind, username, (line, moment, has new folders, is unread), page)], and how many
-        people there are in both. Conversations: the pinned ones first, then by their last message; someone you only
-        look at and don't follow is on top until you move on. Following: the ones online first, then the ones who added
-        folders. A search looks in both, and finds each one once. self._groups has the title over each of them."""
-
-        users_view = getattr(self.window, "sd_users", None)
-        following = users_view.get_following() if users_view is not None else []
-        chats = self._get_chat_rows(set(following))
-        followed = self._get_followed_rows(following)
-        num_people = len({item[1] for item in chats + followed})
-        self._groups = {}
-
-        if filter_text:
-            chats = [item for item in chats if filter_text in fold(item[1])[0]]
-            found = {item[1] for item in chats}
-            followed = [item for item in followed if item[1] not in found and filter_text in fold(item[1])[0]]
-            self._groups.update(dict.fromkeys(found, _("Conversations")))
-            self._groups.update((item[1], _("Following")) for item in followed)
-            return chats + followed, num_people
-
-        if self.users_card.current_view == "chats":
-            return chats, num_people
-
-        if core.users.login_status != UserStatus.OFFLINE:
-            # Without a connection, everyone would be offline
-            online = [item[1] for item in followed if self._is_online(item[1])]
-            offline = [item[1] for item in followed if not self._is_online(item[1])]
-            self._groups.update(dict.fromkeys(online, _("Online · %s") % humanize(len(online))))
-            self._groups.update(dict.fromkeys(offline, _("Offline · %s") % humanize(len(offline))))
-
-        return followed, num_people
-
-    @staticmethod
-    def _is_online(username):
-
-        return (core.users.login_status != UserStatus.OFFLINE
-                and core.users.statuses.get(username) in {UserStatus.ONLINE, UserStatus.AWAY})
-
-    def _get_chat_rows(self, following):
+        """[(kind, username, (line, moment, is unread), page)]: your conversations, the pinned ones first, then by their
+        last message. A search finds whom you follow too, to write to them. self._groups has the title over them."""
 
         window = self.window
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
-        visited = self._visited[0] if self._visited is not None else None
         chats = []
+        self._groups = {}
 
         for username, page in window.privatechat.pages.items():
-            if core.privatechat.is_chat_request(username):
-                continue
-
-            if username in following and not self._is_conversation(username, page):
-                # In Following
+            if core.privatechat.is_chat_request(username) or (filter_text and filter_text not in fold(username)[0]):
                 continue
 
             moment, message = self._get_last_message(page)
             is_unread = page.container in window.privatechat.unread_pages
-            chats.append(("user", username, (message or _("No messages yet"), moment, False, is_unread), page))
+            chats.append(("user", username, (message or _("No messages yet"), moment, is_unread), page))
 
-        chats.sort(key=lambda item: (item[1] != visited or bool(item[2][1]), item[1] not in pinned_chats,
-                                     -(item[2][1] or 0), item[1].lower()))
-        return chats
+        chats.sort(key=lambda item: (item[1] not in pinned_chats, -(item[2][1] or 0), item[1].lower()))
+        users_view = getattr(window, "sd_users", None)
 
-    def _get_followed_rows(self, following):
+        if not filter_text or users_view is None:
+            return chats
 
-        from pynicotine.gtkgui.sdpersonfolders import get_person_line  # pylint: disable=import-outside-toplevel
-
-        users_view = getattr(self.window, "sd_users", None)
-        news = users_view.get_news() if users_view is not None else {}
-        rows = []
-
-        for username in following:
-            folders = news.get(username, ())
-            rows.append(("user", username, (get_person_line(users_view, username, len(folders)),
-                                            folders[0][2] if folders else 0, bool(folders), False), None))
-
-        rows.sort(key=lambda item: (not self._is_online(item[1]), -item[2][1], item[1].lower()))
-        return rows
-
-    def _update_empty_conversation(self, num_people):
-        """What the box on the right says with no conversation open: pick someone, when there's someone to pick."""
-
-        chrome = getattr(self.window, "sd_chrome", None)
-        title_label = chrome.empty_title_labels.get("private") if chrome is not None else None
-        text_label = chrome.empty_text_labels.get("private") if chrome is not None else None
-
-        if title_label is None or text_label is None:
-            return
-
-        if num_people:
-            title = _("Pick someone on the left")
-            text = _("Your conversation with them and their profile open here.")
-        else:
-            title = _("No private conversations")
-            text = _("Start one from a user's profile.")
-
-        if title_label.get_text() != title:
-            title_label.set_text(title)
-            text_label.set_text(text)
+        followed = [("user", username, (users_view.following_page.get_line(username), 0, False), None)
+                    for username in users_view.get_following()
+                    if username not in window.privatechat.pages and filter_text in fold(username)[0]]
+        self._groups.update((item[1], _("Conversations")) for item in chats)
+        self._groups.update((item[1], _("Following")) for item in followed)
+        return chats + followed
 
     def refresh(self):
 
         window = self.window
-        current = self._current()
         self._place_field()
-        self._follow_shown_user(current)
+        self._mark_view()
+        self._update_counts()
+        view = self.get_view()
+        current = self._current()
 
-        if self.is_picking:
-            current = None
+        if view == "chats" and current is not None:
+            # Chat opens here the next time
+            config.sections["souldigger"]["last_chat"] = current[1]
+
+        if view == "rooms":
+            # Not while the strip of pictures is open to search: they'd come and go, and the list with them
+            self.rooms_card.set_chips_allowed(not self.is_compact and not self._is_searching)
+            self._update_joined_rows()
+
+        elif view == "following":
+            window.sd_users.following_page.refresh_list()
+
+        if view != "chats":
+            return
 
         filter_text = self._filter_text
-        has_mention = any(window.chatrooms.unread_pages.values())
-
         open_names = set(window.privatechat.pages)
         self._auto_archive()
         requests = [("user", username,
@@ -1789,14 +1495,10 @@ class ChatSidebar:
                     for username, page in window.privatechat.pages.items()
                     if core.privatechat.is_chat_request(username)
                     and (not filter_text or filter_text in fold(username)[0])]
-        requests = [(kind, name, (line, moment, 0, is_unread), page)
+        requests = [(kind, name, (line, moment, is_unread), page)
                     for kind, name, (moment, line, is_unread), page in requests]
-        num_unread_users = sum(1 for page in window.privatechat.pages.values()
-                               if page.container in window.privatechat.unread_pages)
         archived = self._get_archived(open_names)
-        users, num_people = self._get_people(filter_text)
-        self._update_empty_conversation(num_people)
-        shows_chats = bool(filter_text) or self.users_card.current_view == "chats"
+        users = self._get_people(filter_text)
 
         if self._archive_view and not archived and not filter_text:
             self._archive_view = False
@@ -1809,7 +1511,7 @@ class ChatSidebar:
                      if not filter_text or filter_text in fold(name)[0]]
 
         else:
-            if requests and shows_chats:
+            if requests:
                 # A row on top opens and closes them
                 rows = [("requests", "", len(requests), None)]
                 users[0:0] = rows + (requests if self._requests_expanded or filter_text else [])
@@ -1817,8 +1519,9 @@ class ChatSidebar:
             if filter_text:
                 # Looking for someone: the archived ones with that name show too, under their own title, and the
                 # messages that contain it, in every conversation (archived ones too)
+                found = {item[:2] for item in users}
                 users += [("archived", name, value, None) for name, value in archived
-                          if filter_text in fold(name)[0] and ("user", name) not in {item[:2] for item in users}]
+                          if filter_text in fold(name)[0] and ("user", name) not in found]
 
                 if self._found_text == filter_text:
                     users += [("found", name, value, None) for name, value in self._found]
@@ -1827,25 +1530,28 @@ class ChatSidebar:
         self._show_archived_header = not archive_view
         self._fill(self.private_list, ("requests", "user", "archived", "found"), users, current)
         self.private_list.invalidate_headers()
-
-        card = self.users_card
         self.archived_back_button.set_visible(archive_view)
         self._update_users_header()
-        # Not while the strip of pictures is open to search: they'd come and go, and the list with them
-        self.rooms_card.set_chips_allowed(not self.is_compact and not self._is_searching)
-
-        card.set_view_count("chats", num_unread_users)
         self.archived_count.set_text(humanize(len(archived)))
-        self.archived_button.set_visible(bool(archived) and shows_chats and not archive_view and not filter_text)
+        self.archived_button.set_visible(bool(archived) and not archive_view and not filter_text)
         self._update_profile_row()
         self._update_users_state(bool(users))
 
-        badge = self.view_buttons["users"].sd_count
-        badge.set_text(humanize(num_unread_users))
-        badge.set_visible(bool(num_unread_users))
+    def _update_counts(self):
+        """The conversations with something new, and whether someone wrote your name in a room, in every place that
+        says it."""
+
+        window = self.window
+        num_unread = len(window.privatechat.unread_pages)
+        has_mention = any(window.chatrooms.unread_pages.values())
+        badge = self.view_buttons["chat"].sd_count
+        badge.set_text(humanize(num_unread))
+        badge.set_visible(bool(num_unread))
         self.mention_dot.set_visible(has_mention)
-        self._update_joined_rows()
-        self._mark_view()
+
+        for card in (self.users_card, self.rooms_card):
+            card.views.set_count("chats", num_unread)
+            card.views.dots["rooms"].set_visible(has_mention)
 
     def _update_users_state(self, has_rows):
 
@@ -1861,15 +1567,8 @@ class ChatSidebar:
         if self._filter_text:
             state.show_empty(_("Nobody matches “%s”") % self.search_entry.get_text().strip(),
                              _("Press Enter to open their profile."), icon_name="sd-search-symbolic")
-
-        elif card.current_view == "chats":
-            state.show_empty(_("You haven't talked to anyone yet"), icon_name="sd-chat-symbolic")
         else:
-            users_view = getattr(self.window, "sd_users", None)
-            state.show_empty(_("You don't follow anyone yet"),
-                             _("In Discover you'll find users with tastes like yours."),
-                             icon_name="sd-users-symbolic", button_label=_("Discover"),
-                             callback=users_view.show_discover if users_view is not None else None, primary=True)
+            state.show_empty(_("You haven't talked to anyone yet"), icon_name="sd-chat-symbolic")
 
     @staticmethod
     def _get_last_message(page):
@@ -1912,8 +1611,7 @@ class ChatSidebar:
         return ChatSidebar._get_preview(line)
 
     def _private_list_header(self, row, before):
-        """Titles over the ones online and offline in Following, and over each kind of thing a search finds. In a strip
-        of pictures, a line between the groups."""
+        """Titles over each kind of thing a search finds. In a strip of pictures, a line between the groups."""
 
         title = self._get_group(row)
 
@@ -1986,13 +1684,13 @@ class ChatSidebar:
 
         if kind == "archived":
             moment, message = value
-            line, has_news, is_unread = self._get_log_preview(message), False, False
+            line, is_unread = self._get_log_preview(message), False
 
         elif kind == "found":
             moment, username, message = value
-            line, has_news, is_unread = self._get_preview(message, username), False, False
+            line, is_unread = self._get_preview(message, username), False
         else:
-            line, moment, has_news, is_unread = value
+            line, moment, is_unread = value
 
         from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
@@ -2014,8 +1712,6 @@ class ChatSidebar:
         row.sd_preview_label.set_text(line or "")
         row.sd_preview_label.set_visible(bool(line))
         row.sd_time_label.set_text(_conversation_time(moment) if moment else "")
-        (add_css_class if has_news and not says_ban else remove_css_class)(row, "sd-has-news")
-        # What's pinned is the conversation, so in Following it says nothing
         row.sd_pin_icon.set_visible(kind == "user" and page is not None
                                     and name in config.sections["souldigger"]["pinned_chats"])
 
@@ -2105,11 +1801,6 @@ class ChatSidebar:
             Accelerator(accelerator, row, self.on_row_menu_accelerator, row)
         return row, count_label
 
-    def _show_person_in_chat(self, username, mode):
-        """Right click › Profile on a conversation opens it, with that in the card beside it."""
-
-        self.open_person(username, mode)
-
     def on_row_right_click(self, gesture, _num_press, x, y, row):
 
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
@@ -2135,7 +1826,6 @@ class ChatSidebar:
             if self.person_menu is None:
                 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu  # pylint: disable=import-outside-toplevel
                 self.person_menu = UserPopupMenu(self.window.application, tab_name="privatechat")
-                self.person_menu.sd_show_in_chat = self._show_person_in_chat
 
             self.person_menu.update_model()
             self.person_menu.set_user(name)
@@ -2294,7 +1984,7 @@ class ChatSidebar:
             # Opening one brings it back to your conversations
             self._archive_view = False
 
-        self._show_user(name)
+        core.privatechat.show_user(name)
         self._end_search()
         # In a narrow window the chosen one shows instead of the list (also the one already open)
         self.narrow.show_detail()
@@ -2313,10 +2003,10 @@ class ChatSidebar:
         users_view = getattr(self.window, "sd_users", None)
 
         if users_view is not None and self.active_page_id == "userbrowse":
-            # In Banned users, what you write filters them too
+            # In Following and in Banned users, what you write filters them too
             users_view.on_query_changed()
 
-        if len(self._filter_text) >= 3:
+        elif len(self._filter_text) >= 3 and self.get_view() == "chats":
             # Inside the messages too, once you stop typing for a moment
             self._text_search_timer_id = GLib.timeout_add(350, self._search_messages)
 
@@ -2392,9 +2082,8 @@ class ChatSidebar:
             self._activate_room(text)
             return
 
-        # The field finds, "New message" writes. Return does the same wherever you are: the conversation with that user
-        # if you have one, otherwise their profile under Open (no empty conversation just to look at someone)
-        if text in self.window.privatechat.pages:
+        # The field finds, "New message" writes: the conversation with that user if you have one, otherwise their profile
+        if text in self.window.privatechat.pages and self.get_view() == "chats":
             core.privatechat.show_user(text)
         else:
             self.window.userbrowse.sd_open_person(text)
@@ -2880,7 +2569,7 @@ class RoomResources:
 
 class RoomMemberView:
     """Someone in the room, in the column on the right: the same card as beside a private chat, with ← to go back to the
-    room's users. You can look at what they share and download it while you follow the room."""
+    room's users."""
 
     def __init__(self, room_page):
 
@@ -2890,7 +2579,7 @@ class RoomMemberView:
         self.pane = None
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, visible=False)
 
-    def show(self, username, mode="profile", path=None):
+    def show(self, username):
 
         from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
 
@@ -2903,9 +2592,6 @@ class RoomMemberView:
             self.widget.append(self.pane.widget)
 
         self.room_page.sd_show_room_view("member")
-
-        if mode == "folders":
-            self.pane.show_mode(mode, path)
 
     def on_back(self, *_args):
         self.room_page.sd_show_room_view(None)

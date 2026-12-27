@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah and goes through the views of Social (Users, Discover, Rooms), writing, as JSON,
+"""Starts Digsikah and goes through the parts of Social (Chat and Users) and their views, writing, as JSON,
 what each one shows. Run by test_sd_social.py; also useful by hand: python3 sd_social_probe.py out.json [args]."""
 
 import json
@@ -39,7 +39,12 @@ def main():
         sidebar = window.sd_chrome.chat_sidebar
 
         def choose(view_id):
-            sidebar.view_buttons[view_id].emit("clicked")
+            """One of the parts of the first row, or a view in the title of its list"""
+
+            if view_id in sidebar.view_buttons:
+                sidebar.view_buttons[view_id].emit("clicked")
+            else:
+                sidebar.show_view(view_id)
 
         def search(text):
             sidebar.search_entry.set_text(text)
@@ -49,6 +54,7 @@ def main():
 
             entry = sidebar.search_entry
             cards = {"users": sidebar.users_card, "rooms": sidebar.rooms_card,
+                     "following": window.sd_users.following_page.list_card,
                      "banned": window.sd_users.banned_page.list_card}
 
             for name, card in cards.items():
@@ -111,8 +117,7 @@ def main():
 
         def show_someone():
             """Their profile, asked for while you weren't connected"""
-            choose("users")
-            core.privatechat.show_user("someone")
+            window.sd_users.show_user("someone")
 
         def go_offline():
             """The server says they're offline, with 0 files, while you're in the note without having typed"""
@@ -174,13 +179,25 @@ def main():
             search("")
             core.buddies.add_buddy("friend")
             core.buddies.add_buddy("other")
-            core.privatechat.show_user("someone")
-            sidebar.show_users("following")
+            window.sd_users.show_following()
+
+        def get_following():
+            """Who's in the list, in order, and who is open"""
+
+            page = window.sd_users.following_page
+            row, usernames = page.people_list.get_row_at_index(0), []
+
+            while row is not None:
+                usernames.append(row.sd_username)
+                row = page.people_list.get_row_at_index(row.get_index() + 1)
+
+            return [sidebar.get_view(), usernames, page.selected_username]
 
         def get_list():
-            """The list chosen, who's in it, and whether the box beside it asks you to pick someone"""
-            return [sidebar.users_card.current_view,
-                    [row.sd_key[1] for row in get_rows() if row.sd_key[0] == "user"], sidebar.is_picking]
+            """The view, whom you've written with, and the conversation open"""
+            current = sidebar.get_current_key()
+            return [sidebar.get_view(), [row.sd_key[1] for row in get_rows() if row.sd_key[0] == "user"],
+                    current[1] if current is not None else None]
 
         def get_rows():
             row = sidebar.private_list.get_row_at_index(0)
@@ -191,30 +208,10 @@ def main():
 
                 row = sidebar.private_list.get_row_at_index(row.get_index() + 1)
 
-        def get_name_link():
-            """With the card hidden or beside the chat: whether the name in the header is a link, and ··· › Profile"""
-
-            page = window.privatechat.pages["other"]
-            menu = page.popup_menu_user_tab
-            menu.update_model()
-            menu.toggle_user_items()
-
-            return [page.sd_head.widget.sd_name_button.get_visible(), menu.actions["Profile"].get_enabled()]
-
-        def click_name():
-            """From the chat, also in a window where the card took its place"""
-
-            page = window.privatechat.pages["other"]
-            page.sd_set_person_full(False)
-
-            if page.sd_head.widget.sd_name_button.get_visible():
-                page.sd_head.widget.sd_name_button.emit("clicked")
-
         # What these steps leave, instead of what's on screen
         outcomes = {
             "show-someone": lambda: None,
             "list-rooms": lambda: None,
-            "name-link": get_name_link,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
             "offline-in-the-note": get_offline_profile,
             "reply": lambda: sidebar._get_last_message(window.privatechat.pages["someone"])[1],
@@ -225,11 +222,11 @@ def main():
             "hidden-people": get_room_people,
             "ban": get_ban_marks,
             "no-ban": get_ban_marks,
-            "following": get_list,
-            "pick-in-following": get_list,
+            "following": get_following,
+            "pick-in-following": get_following,
+            "someone-new": get_following,
+            "someone-you-follow": get_following,
             "conversations": get_list,
-            "someone-new": get_list,
-            "someone-you-follow": get_list,
             "search-in-both": lambda: sorted(get_list()[1]),
             "leave-the-search": lambda: [*get_list(), sidebar.search_entry.get_text()],
             "hidden-people-offline": get_room_people
@@ -247,16 +244,17 @@ def main():
             ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             ("rooms", lambda: choose("rooms")),
             ("rooms-search", lambda: search("jazz")),
-            ("back-to-chat", lambda: choose("users")),
+            ("back-to-chat", lambda: choose("chats")),
             ("person", lambda: window.userbrowse.sd_open_person("other")),
-            ("name-link", lambda: None),
-            ("name-clicked", click_name),
-            ("card-at-full-width", lambda: window.userbrowse.sd_open_person("other", is_full=True)),
-            # The chat is hidden: a message is new until you go back to it
+            ("folders", lambda: window.userbrowse.sd_open_person("other", "folders")),
+            # The conversation isn't on screen: a message is new until you go to it
             ("message-while-hidden", receive_message),
-            ("chat-again", lambda: window.privatechat.pages["other"].sd_person_pane.on_leave_full()),
-            ("rooms-from-person", lambda: choose("rooms")),
-            ("back-to-person", lambda: choose("users")),
+            ("message-read", lambda: core.privatechat.show_user("other")),
+            # Each part opens in the view where you left it
+            ("rooms-from-chat", lambda: choose("rooms")),
+            ("users-part", lambda: choose("users")),
+            ("chat-part", lambda: choose("chat")),
+            ("chats-from-rooms", lambda: choose("chats")),
             ("banned", window.sd_users.on_show_banned),
             ("banned-person", sidebar.narrow.show_detail),
             ("banned-list", lambda: sidebar.narrow.back_button.emit("clicked")),
@@ -269,22 +267,22 @@ def main():
             ("show-someone", show_someone),
             ("log-in", log_in),
             ("offline-in-the-note", go_offline),
-            ("reply", reply),
+            ("reply", lambda: (core.privatechat.show_user("someone"), reply())),
             ("find-without-accents", lambda: search("MUSICA")),
             ("list-rooms", list_rooms),
             ("return-part-of-a-name", lambda: press_return("fus")),
             ("return-another-case", lambda: press_return("jazz")),
             ("hidden-people", fill_room),
-            ("ban", lambda: change_ban(True)),
+            ("ban", lambda: (choose("chats"), change_ban(True))),
             ("no-ban", lambda: change_ban(False)),
             ("following", follow),
-            ("pick-in-following", lambda: sidebar.private_list.emit(
-                "row-activated", sidebar._rows["user", "friend"][0])),
-            ("conversations", lambda: sidebar.users_card.views["chats"].emit("clicked")),
+            ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
+                window.sd_users.following_page._rows["friend"])),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
+            ("conversations", lambda: choose("chats")),
             ("search-in-both", lambda: search("e")),
-            ("leave-the-search", lambda: sidebar.users_card.views["chats"].emit("clicked")),
+            ("leave-the-search", lambda: search("")),
             ("hidden-people-offline", lambda: events.emit("server-disconnect", slskmessages.ServerDisconnect()))
         ]
 
@@ -323,9 +321,8 @@ def main():
             for index, orientation in enumerate((Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)):
                 minimum[index] = max(minimum[index], window.widget.measure(orientation, -1)[0])
 
-            if name in {"name-clicked", "card-at-full-width", "message-while-hidden", "chat-again"}:
-                results[name] = [window.privatechat.pages["other"].sd_is_person_full,
-                                 len(window.privatechat.unread_pages)]
+            if name in {"message-while-hidden", "message-read"}:
+                results[name] = len(window.privatechat.unread_pages)
 
             GLib.timeout_add(50, step)
             return False
@@ -343,7 +340,11 @@ def main():
             GLib.timeout_add(500, record, name)
             return False
 
-        GLib.timeout_add(2500, step)
+        def begin():
+            results["on-start"] = window.privatechat.sd_get_place_state()
+            return step()
+
+        GLib.timeout_add(2500, begin)
 
     mainwindow.MainWindow.__init__ = init
 

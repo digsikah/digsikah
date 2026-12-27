@@ -178,8 +178,3 @@ class BannedPage:
         self.ban_state.show_empty(_("You banned %s") % username, self.users.get_ban_text(username),
                                   icon_name="sd-prohibited-symbolic", button_label=_("Remove ban"),
                                   callback=lambda: self.users.on_remove_ban(None, username))
-
-    def on_open_full(self, *_args):
-
-        if self.selected_username:
-            self.window.userbrowse.sd_open_person(self.selected_username, is_full=True)

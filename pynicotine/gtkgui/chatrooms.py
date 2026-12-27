@@ -756,10 +756,10 @@ class ChatRoom:
         )
 
         if SOULDIGGER_THEME_ENABLED:
-            # Profile and Folders from the right-click menu open in the room's right column, as a click on a member
-            # does; ← goes back to the room
+            # Profile from the right-click menu opens in the room's right column, as a click on a member does; ← goes
+            # back to the room
             for menu in (self.popup_menu_user_chat, self.popup_menu_user_list):
-                menu.sd_show_in_chat = lambda username, mode: self.sd_show_member(username, mode)
+                menu.sd_show_in_chat = self.sd_show_member
 
         self.popup_menu_activity_view = PopupMenu(self.window.application, self.activity_view.widget,
                                                   self.on_popup_menu_log)
@@ -1565,16 +1565,13 @@ class ChatRoom:
         self.sd_resources.widget.set_visible(not is_member and chosen == "resources")
         self.sd_member_view.widget.set_visible(is_member)
 
-    def sd_show_member(self, username, mode="profile", path=None):
+    def sd_show_member(self, username):
 
         if self.sd_member_view is None:
-            if mode == "folders":
-                core.userbrowse.browse_user(username, path=path)
-            else:
-                core.userinfo.show_user(username)
+            core.userinfo.show_user(username)
             return
 
-        self.sd_member_view.show(username, mode, path)
+        self.sd_member_view.show(username)
 
     def on_sd_link(self, url):
 

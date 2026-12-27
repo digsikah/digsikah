@@ -116,7 +116,7 @@ class GesturesTest(TestCase):
         self.assertEqual(self.results["joined room"], self.results["conversation room"])
 
     def test_double_click_opens_someone(self):
-        """In a narrow window one click shows them; beside the list, a double click opens them."""
+        """In a narrow window one click shows them; beside the list, a double click writes to them."""
 
         self.assertEqual(self.results["discover"], [
             [False, ["someone"]], [True, ["shown in place of the list"]]])
