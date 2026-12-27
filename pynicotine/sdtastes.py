@@ -42,7 +42,7 @@ NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
 # "[2020] VA", "(2018) V.A.", "2016 - Various": a year or a number in front doesn't make it an artist
 LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
 # "-- SALSA --", "== NEW ==": a label that sorts first, not a name
-LABEL_PATTERN = re.compile(r"^\s*[-=*~#+_]{2,}.*[-=*~#+_]{2,}\s*$")
+LABEL_PATTERN = re.compile(r"^\s*[-=*~#+_]{2}.*[-=*~#+_]{2}\s*+$")
 COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
                                       re.IGNORECASE)
 # "MP3 Muziek", "My FLACs": where someone keeps their files

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import errno
+import json
 import os
 import shutil
 import threading
@@ -440,6 +441,27 @@ class DownloadsTest(TestCase):
         self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3", "03.mp3"])
         self.assertEqual(qualities, {"01.mp3": "16/44100", "02.mp3": "24/44100", "03.mp3": "16/44100"})
         self.assertFalse(os.path.isdir(staging))
+
+    def test_album_with_a_planted_info_file(self):
+        """A file of the album called like our own notes about it can't choose where the album goes."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "Planted Album")
+        elsewhere = os.path.join(DATA_FOLDER_PATH, "Elsewhere")
+        info_name = core.downloads.ALBUM_STAGING_INFO
+        planted = json.dumps({
+            "destination": elsewhere, "final_destination": elsewhere, "moved": {"x": "y"}, "files": {}}).encode()
+        core.downloads.transfers.clear()
+
+        for basename in (info_name, "01.mp3", "02.mp3"):
+            core.downloads.enqueue_download("albumuser", f"music\\Album\\{basename}", folder_path=destination, size=1)
+
+        first, second, third = core.downloads.transfers.values()
+        self._finish_with_file(first, planted)
+        self._finish_with_file(second)
+        self._finish_with_file(third)
+
+        self.assertFalse(os.path.exists(elsewhere))
+        self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3", info_name])
 
     def test_album_with_a_skipped_file(self):
         """A file that your filters skip never arrives: the album doesn't wait for it."""

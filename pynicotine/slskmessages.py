@@ -32,6 +32,7 @@ from typing import (
     cast
 )
 
+from pynicotine.sdsafety import MAX_REASON, is_possible_path, limit_text
 from pynicotine.utils import (
     UINT32_LIMIT,
     human_length
@@ -696,6 +697,9 @@ class MessageParser:
             )
             for _ in range(num_files)
         ]
+
+        # Digsikah: see sdsafety
+        files = [file for file in files if is_possible_path(file.path)]
 
         if len(files) > 1:
             files.sort(key=attrgetter("path"))
@@ -3458,6 +3462,8 @@ class SharedFileListResponse(PeerMessage):
             )
             for _ in range(parser.unpack_uint32())
         ]
+        msg.public_folders = [folder for folder in msg.public_folders if is_possible_path(folder[0])]
+
         if len(msg.public_folders) > 1:
             msg.public_folders.sort(key=itemgetter(0))
 
@@ -3474,6 +3480,8 @@ class SharedFileListResponse(PeerMessage):
             )
             for _ in range(parser.unpack_uint32())
         ]
+        msg.private_folders = [folder for folder in msg.private_folders if is_possible_path(folder[0])]
+
         if len(msg.private_folders) > 1:
             msg.private_folders.sort(key=itemgetter(0))
 
@@ -3773,6 +3781,7 @@ class FolderContentsResponse(PeerMessage):
             (parser.unpack_string(), parser.unpack_files())
             for _ in range(parser.unpack_uint32())
         ]
+        msg.folders = [folder for folder in msg.folders if is_possible_path(folder[0])]
         return msg
 
 
@@ -4019,7 +4028,7 @@ class UploadDenied(PeerMessage):
     def unpack(cls, parser: MessageParser) -> Self:
         msg = cls(
             file_path=parser.unpack_string(),
-            reason=parser.unpack_string()
+            reason=limit_text(parser.unpack_string(), MAX_REASON)
         )
         return msg
 

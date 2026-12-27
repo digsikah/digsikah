@@ -8,6 +8,7 @@ go together, and a line across the box says the day. Only the feed of all public
 It answers to what PrivateChat asks of a ChatView, so the rest of the private chat doesn't change. The classes keep the
 name of the bubbles they drew before."""
 
+import re
 import time
 import urllib.parse
 
@@ -596,36 +597,28 @@ class BubbleChatView:
                     f'<a href="{GLib.markup_escape_text(url)}">{GLib.markup_escape_text(shown)}</a>')
                 continue
 
-            escaped = GLib.markup_escape_text(part)
-
-            for keyword in keywords:
-                escaped = BubbleChatView._mark_keyword(escaped, GLib.markup_escape_text(keyword))
-
-            markup.append(escaped)
+            markup.append(BubbleChatView._mark_keywords(part, keywords))
 
         return "".join(markup)
 
     @staticmethod
-    def _mark_keyword(escaped, keyword):
+    def _mark_keywords(text, keywords):
 
-        lower = escaped.lower()
+        words = [re.escape(keyword) for keyword in sorted(keywords, key=len, reverse=True) if keyword]
+
+        if not words:
+            return GLib.markup_escape_text(text)
+
+        # Looked for in the text and not in its markup, where "amp" is also in "&amp;"
         result = []
         position = 0
-        start = lower.find(keyword.lower())
 
-        while start > -1:
-            end = start + len(keyword)
-            is_word = ((start == 0 or not lower[start - 1].isalnum())
-                       and (end == len(lower) or not lower[end].isalnum()))
+        for match in re.finditer(rf"(?<![^\W_])(?:{'|'.join(words)})(?![^\W_])", text, re.IGNORECASE):
+            result.append(GLib.markup_escape_text(text[position:match.start()]))
+            result.append(f'<span weight="600">{GLib.markup_escape_text(match.group())}</span>')
+            position = match.end()
 
-            if is_word:
-                result.append(escaped[position:start])
-                result.append(f'<span weight="600">{escaped[start:end]}</span>')
-                position = end
-
-            start = lower.find(keyword.lower(), end)
-
-        result.append(escaped[position:])
+        result.append(GLib.markup_escape_text(text[position:]))
         return "".join(result)
 
     # Events #

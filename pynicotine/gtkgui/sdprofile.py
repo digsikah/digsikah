@@ -61,6 +61,7 @@ from pynicotine.sdpubliccollection import FOLDER_ARTISTS as _FOLDER_ARTISTS
 from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
 from pynicotine.sdpubliccollection import set_song_albums
 from pynicotine.sdprofiletext import split_collection_lines
+from pynicotine.sdsafety import get_cell_text
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdstats import clean_genre
@@ -2885,7 +2886,7 @@ class OwnProfileView:
                     finished_at = row["finished_at"]
                     writer.writerow((
                         time.strftime("%Y-%m-%d %H:%M", time.localtime(finished_at)) if finished_at else "",
-                        row["username"], row["virtual_path"], row["size"] or 0,
+                        get_cell_text(row["username"]), get_cell_text(row["virtual_path"]), row["size"] or 0,
                         get_quality_text(row), row["result"]))
 
         except OSError as error:

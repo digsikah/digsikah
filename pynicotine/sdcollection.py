@@ -24,7 +24,7 @@ GENERIC_FOLDER_NAMES = frozenset((
     "downloads", "descargas", "baixades", "folder", "carpeta", "new", "copy", "track", "tracks"
 ))
 # "New folder (2)", "Nova carpeta - còpia", "01", "2019-05-12", "___": no words at all, or a copy of a generic name
-GENERIC_COPY_PATTERN = re.compile(r"^(.*?)\s*(?:\(\d+\)|[-–]?\s*(?:copy|còpia|copia|kopie|copie)(?:\s*\(\d+\))?)$",
+GENERIC_COPY_PATTERN = re.compile(r"^(|.*?\S)\s*+(?:\(\d+\)|[-–]?\s*+(?:copy|còpia|copia|kopie|copie)(?:\s*+\(\d+\))?)$",
                                   re.IGNORECASE)
 NO_WORDS_PATTERN = re.compile(r"^[\W\d_]*$")
 # "CD1", "CD 01", "Disc 2", "Disk 1 - Live": the name that counts is the album folder above
