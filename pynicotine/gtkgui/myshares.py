@@ -28,7 +28,6 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sdcollectionpage import format_duration
 from pynicotine.gtkgui.sdcollectionpage import get_artist_text
-from pynicotine.gtkgui.sddetails import AmbientCard
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import FolderAlbums
 from pynicotine.gtkgui.sddetails import FolderContents
@@ -304,7 +303,10 @@ class MyShares:
 
         self.current_folder = None
         self.back_history = []  # folders you came from, for back and Alt+Left
+        self.pane_origins = []  # where you clicked something in the pane that opened its folder, for the ← of the pane
+        self.shown_path = None  # selected from somewhere else (an album of Statistics…): back goes there, not to its folder
         self._going_back = False
+        self._is_opening_from_pane = False
         # The tree starts folded, or as you left it (Settings › Shared Folders)
         if config.sections["souldigger"]["myshares_tree"] == "remember":
             self.expanded_paths = set(config.sections["souldigger"]["myshares_expanded"])
@@ -1685,17 +1687,12 @@ class MyShares:
             return
 
         row = next((row for row in self.file_rows if row["path"] in selected_paths), None)
-        menu_button.set_menu_model(self._create_file_menu(row) if row is not None else None)
+        menu_button.set_menu_model(self._create_file_menu(row, is_of_pane=True) if row is not None else None)
 
     def _create_open_folder_menu(self, folder_path):
-        """The one of the folder you're in, with nothing selected."""
+        """The one of the folder you're in, with nothing selected. "Open in File Manager" is a button of the pane."""
 
-        if folder_path in self.root_paths:
-            menu = self._create_folder_menu(folder_path)
-        else:
-            menu = Gio.Menu()
-            menu.append_item(self._menu_item(_("Open in File Manager"), "myshares.open-folder", folder_path))
-
+        menu = Gio.Menu()
         database = get_database()
 
         if database is not None:
@@ -1705,10 +1702,17 @@ class MyShares:
                 "myshares.details-note"))
             menu.append_section(None, section)
 
+        if folder_path in self.root_paths:
+            section = Gio.Menu()
+            section.append_item(self._menu_item(
+                _("Stop sharing this folder…"), "myshares.stop-sharing", folder_path))
+            menu.append_section(None, section)
+
         return menu
 
-    def _create_file_menu(self, row):
-        """The menu of the selected rows. The row: the one under the pointer."""
+    def _create_file_menu(self, row, is_of_pane=False):
+        """The menu of the selected rows. The row: the one under the pointer. is_of_pane: without what the pane has as
+        a button."""
 
         database = get_database()
 
@@ -1748,9 +1752,11 @@ class MyShares:
         if self._is_in_list() and len(selected_paths) == 1:
             section.append_item(self._menu_item(_("Show it in its folder"), "myshares.go-to-path", row["path"]))
 
-        section.append_item(self._menu_item(
-            _("Open in File Manager"), "myshares.open-folder" if row["is_folder"] else "myshares.show-file",
-            row["path"]))
+        if not is_of_pane or len(selected_paths) > 1:
+            section.append_item(self._menu_item(
+                _("Open in File Manager"), "myshares.open-folder" if row["is_folder"] else "myshares.show-file",
+                row["path"]))
+
         menu.append_section(None, section)
 
         section = Gio.Menu()
@@ -1919,7 +1925,7 @@ class MyShares:
             application=self.window.application,
             title=_("Stop Sharing This Folder?"),
             message=_("People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it "
-                      "again, its locks and access permissions will still be there.") % folder_path,
+                      "again, its locks, access permissions and public notes will still be there.") % folder_path,
             buttons=[("cancel", _("_Cancel")), ("ok", _("Stop sharing"))],
             callback=on_response
         ).present()
@@ -1977,6 +1983,9 @@ class MyShares:
 
         if self.current_folder and folder_path != self.current_folder:
             self._set_pane_alone(False)
+
+            if not self._going_back and not self._is_opening_from_pane:
+                self.pane_origins.clear()
 
             if not self._going_back:
                 self.back_history.append(self.current_folder)
@@ -2045,6 +2054,9 @@ class MyShares:
         if self.current_folder and folder_path != self.current_folder and not self._going_back:
             self.back_history.append(self.current_folder)
 
+            if not self._is_opening_from_pane:
+                self.pane_origins.clear()
+
         self.current_folder = folder_path
         self.refresh_files()
 
@@ -2093,7 +2105,100 @@ class MyShares:
             self._set_pane_alone(False)
             return True
 
-        return False
+        if self.details_holder.sd_hidden_by_width or (
+                has_place_behind and self.shown_path is not None and self._get_selected_paths() == [self.shown_path]):
+            return False
+
+        return self._leave_details()
+
+    def _get_way_back(self):
+        """Where the ← of the pane goes: "selection" to the folder or the list, when it's about something you selected;
+        "origin" to where you clicked an album or a song in the pane, when that opened its folder; or None."""
+
+        if self.preview_as is not None or self.search_query or self.health_view is not None:
+            return None  # with nothing selected they have nothing of their own to show
+
+        if self._get_selected_paths():
+            return "selection"
+
+        if not self.locked_only and self.pane_origins and self.pane_origins[-1]["opened"] == self.current_folder:
+            return "origin"
+
+        return None
+
+    def _leave_details(self):
+        """False with nowhere to go."""
+
+        way_back = self._get_way_back()
+
+        if way_back == "selection":
+            self.file_view.grab_focus()  # the ← goes away
+            self.file_selection.unselect_all()
+
+        elif way_back == "origin":
+            self._go_to_pane_origin()
+
+        return way_back is not None
+
+    def _go_to_pane_origin(self):
+
+        origin = self.pane_origins.pop()
+
+        if not os.path.isdir(origin["folder"]):
+            self.on_back()
+            return
+
+        self._going_back = True
+
+        try:
+            self.open_folder(origin["folder"])
+
+            if origin["is_locked_only"]:
+                self.set_locked_only(True)
+        finally:
+            self._going_back = False
+
+        if self.back_history and self.back_history[-1] == origin["folder"]:
+            self.back_history.pop()
+
+        self.file_view.grab_focus()
+
+        for index, row in enumerate(self.file_rows):
+            if row["path"] in origin["paths"]:
+                self.file_selection.select_item(index, False)
+                self.file_view.scroll_to(index, None, Gtk.ListScrollFlags.FOCUS, None)
+
+    def _open_from_pane(self, path, is_folder=False):
+        """A click on an album or a song of the pane. If that opens another folder, its ← comes back here."""
+
+        origin = None
+
+        if not self.search_query and self.health_view is None:
+            origin = {"folder": self.current_folder, "is_locked_only": self.locked_only,
+                      "paths": self._get_selected_paths(), "opened": path if is_folder else os.path.dirname(path)}
+
+            if origin["folder"] and (origin["is_locked_only"] or origin["opened"] != origin["folder"]):
+                self.pane_origins.append(origin)
+
+        self._is_opening_from_pane = True
+
+        try:
+            if is_folder:
+                self.open_folder(path)
+            else:
+                self.go_to_path(path)
+        finally:
+            self._is_opening_from_pane = False
+
+        if self.pane_origins and self.pane_origins[-1] is origin and self.current_folder != origin["opened"]:
+            self.pane_origins.pop()  # it isn't there any more
+
+    def on_details_back(self, *_args):
+
+        if self.is_pane_alone:
+            self._set_pane_alone(False)
+        else:
+            self._leave_details()
 
     def sd_local_back(self):
         """The folder you came from."""
@@ -3348,7 +3453,7 @@ class MyShares:
 
         self.groups_list = GroupsList(self.window, changed_callback=self._groups_changed, real_name_func=_real_name,
                                       created_callback=self.show_groups)
-        card = AmbientCard(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-details-pane")
 
@@ -3359,9 +3464,8 @@ class MyShares:
         self.details_count = _label(css_classes=("sd-t2",), ellipsize=False)
         self.details_count.set_valign(Gtk.Align.CENTER)
         self.details_count.set_hexpand(True)
-        # With no room beside the folder, the way back to it
-        self.details_back_button = self._back_button(
-            _("Back to the folder"), lambda *_args: self._set_pane_alone(False))
+        # Out of what you selected or opened here and, with no room beside the folder, the way back to it
+        self.details_back_button = self._back_button(_("Back"), self.on_details_back)
         header.append(self.details_back_button)
         header.append(self.details_title)
         header.append(self.details_count)
@@ -3498,10 +3602,9 @@ class MyShares:
         self.details_pane.set_visible_child_name("details")
         self.access_menu_button.set_visible(self.locked_only and not has_selection)
         self.details_menu_button.set_visible(bool(paths))
-        self.details_back_button.set_visible(self.is_pane_alone)
+        self.details_back_button.set_visible(self.is_pane_alone or self._get_way_back() is not None)
 
         if not paths:
-            self.details_card.set_colour(None)
             self.details_lock = self.details_cover = self.details_check_line = None
             self.locks_tip.close()
 
@@ -3940,7 +4043,7 @@ class MyShares:
         facts = ((str(item.year or ""), num_songs) if is_same_artist
                  else (get_artist_text(item) if item.is_compilation else item.artist, str(item.year or "")))
         row = create_album_row(item, " · ".join(filter(None, facts)) or num_songs, self.requested_items.covers)
-        row.connect("clicked", lambda *_args: self.open_folder(item.folder_path))
+        row.connect("clicked", lambda *_args: self._open_from_pane(item.folder_path, is_folder=True))
         return row
 
     def _create_inside_song(self, path, number):
@@ -3948,7 +4051,7 @@ class MyShares:
         file = get_shared_file(core.shares.share_dbs, path) if core.shares is not None else None
         length = file[1].length if file else None
         row = create_song_row(path, number, human_length(length) if length else "", self.song_tags)
-        row.connect("clicked", lambda *_args: self.go_to_path(path))
+        row.connect("clicked", lambda *_args: self._open_from_pane(path))
         return row
 
     def _get_details_album(self, paths, folder_paths):
@@ -3976,18 +4079,9 @@ class MyShares:
         section.set_spacing(16)
         top = Gtk.Box(spacing=16)
         section.append(top)
-        # The colour of the cover is only for what has a cover of its own: of four together it would be anyone's
-        has_colour = album is not None or (len(paths) == 1 and bool(song_paths) and not folder_paths)
-
-        def on_cover(cover, texture):
-            if self.details_cover in {None, cover}:
-                self.details_card.set_colour(texture if has_colour else None)
-
-        self.details_cover = None
-        cover = DetailsCover(song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths,
-                             seed=self.cover_seed, on_cover=on_cover)
-        self.details_cover = cover
-        top.append(cover)
+        self.details_cover = DetailsCover(
+            song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed)
+        top.append(self.details_cover)
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         top.append(lines)
 
@@ -4064,7 +4158,7 @@ class MyShares:
                     album.file_paths[0], queue=album.file_paths))
             elif path != self._get_open_folder():
                 open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
-                open_button.connect("clicked", lambda *_args: self.open_folder(path))
+                open_button.connect("clicked", lambda *_args: self._open_from_pane(path, is_folder=True))
 
             show_button = (
                 Gtk.Button(label=_("Open in File Manager")) if open_button is not None
@@ -4324,7 +4418,7 @@ class MyShares:
                     "sd-eye-off-symbolic" if row["mode"] == PathMode.INVISIBLE else "sd-lock-symbolic", row["name"],
                     opens=True)
                 button.set_tooltip_text(f"{row['path']}\n{self._mode_text(row['mode'])}")
-                button.connect("clicked", lambda *_args, path=row["path"]: self.go_to_path(path))
+                button.connect("clicked", lambda *_args, path=row["path"]: self._open_from_pane(path))
                 rows.append(button)
 
             add_part(rows)
@@ -5029,6 +5123,7 @@ class MyShares:
             self.refresh()
 
         real_path = self._real_path(path)
+        self.shown_path = real_path
         self.show_files_view()
         parent_path = os.path.dirname(real_path)
 

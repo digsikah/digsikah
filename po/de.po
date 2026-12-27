@@ -3816,13 +3816,8 @@ msgstr "Diesen Ordner nicht mehr freigeben?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid ""
-"People won't see “%s” anymore. Nothing is deleted from your computer, and if "
-"you share it again, its locks and access permissions will still be there."
-msgstr ""
-"Andere Benutzer sehen „%s“ nicht mehr. Nichts wird von deinem Computer "
-"gelöscht, und wenn du ihn wieder freigibst, sind Schlösser und Zugriffe noch "
-"da."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
+msgstr "Andere Benutzer sehen „%s“ nicht mehr. Nichts wird von deinem Computer gelöscht, und wenn du ihn wieder freigibst, sind Schlösser, Zugriffe und öffentliche Notizen noch da."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -20326,10 +20321,6 @@ msgstr "Detailbereich ausblenden"
 #: pynicotine/gtkgui/myshares.py
 msgid "Locks"
 msgstr "Schlösser"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Back to the folder"
-msgstr "Zurück zum Ordner"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Contents"

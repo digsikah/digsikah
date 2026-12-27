@@ -3870,9 +3870,7 @@ msgstr "Edit shared folder"
 
 #: pynicotine/gtkgui/myshares.py:983
 #, python-format
-msgid ""
-"People won't see “%s” anymore. Nothing is deleted from your computer, and if "
-"you share it again, its locks and access permissions will still be there."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:985 pynicotine/gtkgui/sdwizard.py:366
@@ -15207,10 +15205,6 @@ msgstr "Hide the details pane"
 #: pynicotine/gtkgui/myshares.py
 msgid "Locks"
 msgstr "Locks"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Back to the folder"
-msgstr "Back to the folder"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Contents"

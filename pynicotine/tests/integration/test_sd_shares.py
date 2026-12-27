@@ -112,6 +112,10 @@ class SharesTest(TestCase):
         self.assertEqual(album, ["Album", "Tribe", "Chase & Status", "2017 · Drum & Bass"])
         self.assertEqual(self.results["album-songs"], ["Tribe", "3 songs", "30 min · 3 B"])
         self.assertEqual(self.results["album-song-click"], [True, True])
+        folder_name = self.results["album-song-back"][4][2]
+        self.assertEqual(self.results["album-song-back"], [
+            ["Song", True, "[2017] Tribe", ["0.mp3"]], ["Album", True, "[2017] Tribe", []], True,
+            ["Album", True, folder_name, ["[2017] Tribe"]], ["Folder", False, folder_name, []], False])
         self.assertEqual(mixed[:2], ["Folder", "[2017] Tribe"])
         self.assertEqual(self.results["album-play"], ["Open", "Play", True])
 

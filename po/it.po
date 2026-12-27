@@ -3786,12 +3786,8 @@ msgstr "Smettere di condividere questa cartella?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid ""
-"People won't see “%s” anymore. Nothing is deleted from your computer, and if "
-"you share it again, its locks and access permissions will still be there."
-msgstr ""
-"Gli utenti non vedranno più «%s». Non viene eliminato nulla dal computer e, "
-"se la condividi di nuovo, lucchetti e accessi saranno ancora lì."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
+msgstr "Gli utenti non vedranno più «%s». Non viene eliminato nulla dal computer e, se la condividi di nuovo, lucchetti, accessi e note pubbliche saranno ancora lì."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -19799,10 +19795,6 @@ msgstr "Nascondi il riquadro dei dettagli"
 #: pynicotine/gtkgui/myshares.py
 msgid "Locks"
 msgstr "Lucchetti"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Back to the folder"
-msgstr "Torna alla cartella"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Contents"
