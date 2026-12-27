@@ -67,9 +67,11 @@ class RecordSongs:
 
     def show_record(self, username, item=None, title=None, has_records=False):
         """The songs of a record, or none: has_records says whether there's one to pick. item["no_songs"]: (title, text)
-        that say why we don't have them."""
+        that say why we don't have them. item["is_owned"]: you have the record, so all of its songs, although some files
+        have another name ("Song (feat. Someone)")."""
 
-        shown = (username, item["folder"], title, len(item["audio_files"]), item.get("no_songs")) \
+        shown = (username, item["folder"], title, len(item["audio_files"]), item.get("no_songs"),
+                 item.get("is_owned")) \
             if item is not None else (has_records,)
 
         if shown == self._shown:
@@ -104,7 +106,7 @@ class RecordSongs:
             return
 
         songs = sorted(item["audio_files"], key=lambda file_data: file_data.path.casefold())
-        owned = [self._is_owned(file_data) for file_data in songs]
+        owned = [bool(item.get("is_owned")) or self._is_owned(file_data) for file_data in songs]
         is_all_owned = all(owned)
 
         for button, is_shown in ((self.download_button, not item["locked"] and not is_all_owned),

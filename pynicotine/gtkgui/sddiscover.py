@@ -820,6 +820,7 @@ class PeopleRecords(RecordRows):
             # by the same artist among your shares, with as many songs. The name of the folder alone isn't enough
             if (own_records.get(get_record_key(key), 0) >= len(item["audio_files"])
                     or self._is_owned(item["audio_files"], owned_titles)):
+                item["is_owned"] = True
                 common.append(item)
 
                 if artist:
