@@ -8456,8 +8456,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Saltatu zabor-fitxategiak karpeta bat deskargatzean"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Windows/Mac-en lasterbideak eta fitxategi ezkutuak. Azalak, .cue eta .log bai, jaisten dira"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Windows/Mac-en ezkutuko fitxategiak, ez azalak. Programak eta lasterbideak beti saltatzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -20187,3 +20187,11 @@ msgstr "Txatak gordetzen dira desaktibatzen ez baduzu (Ezarpenak › Tresnak). E
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseekeko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. «Zure moduko erabiltzaileak» atalak, Sozialan, partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Programa bat delako saltatua"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Programak eta lasterbideak beti saltatzen dira karpeta bat deskargatzean, kaltegarriak izan daitezkeelako. Fidatzen bazara, saiatu berriro hala ere deskargatzeko."

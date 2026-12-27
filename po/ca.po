@@ -8404,8 +8404,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Salta els fitxers brossa quan baixis una carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Dreceres i fitxers ocults de Windows o del Mac. Portades, .cue i .log sí que es baixen"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Fitxers ocults de Windows o del Mac, no portades. Programes i dreceres se salten sempre"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -21818,3 +21818,11 @@ msgstr "Els xats es desen si no ho apagues (Configuració › Eines). Les últim
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Quan et connectes, els 10 artistes que més comparteixes passen a ser els teus «M'agrada» de Soulseek, que tothom pot veure, i canvien quan canvien les teves carpetes. Els que hi afegeixes tu s'hi queden. «Usuaris com tu», a Social, també cerca els altres artistes que comparteixes, uns quants cada vegada, i aquests no s'afegeixen als «M'agrada». Amb la ✕ d'un artista, deixa de cercar usuaris a partir d'ell i també deixa de ser un «M'agrada». Els tens tots al teu perfil, a «Edita el perfil»."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Saltat perquè és un programa"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Els programes i les dreceres se salten sempre quan baixes una carpeta, perquè poden fer mal. Si te'n refies, torna a provar per baixar-lo igualment."

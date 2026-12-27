@@ -610,12 +610,14 @@ class Download(Dialog):
                 num_folder_songs[username + folder_path] = self._get_num_folder_songs(username, folder_path)
 
         files.sort(key=itemgetter(1))
+        num_listed_files = len(self.tree_view.iterators) - len(self.parent_iterators)
 
         results = [
             core.downloads.enqueue_download(
                 username, file_path, folder_path=destination_folder_path, size=size,
                 file_attributes=file_attributes, paused=paused,
-                num_folder_songs=num_folder_songs[username + file_path.rpartition("\\")[0]])
+                num_folder_songs=num_folder_songs[username + file_path.rpartition("\\")[0]],
+                from_folder=(len(files) > 1 or num_listed_files == 1))
             for username, file_path, destination_folder_path, size, file_attributes in files
         ]
 

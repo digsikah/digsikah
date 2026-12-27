@@ -91,6 +91,15 @@ class ProgramTest(TestCase):
                      "archive.zip", "booklet.pdf"):
             self.assertFalse(sdsafety.is_program(path), path)
 
+    def test_skipped_in_folders(self):
+
+        for path in ("music\\Album\\setup.EXE", "music\\Album\\Album.lnk", "music\\Album\\more music.url"):
+            self.assertTrue(sdsafety.is_skipped_in_folders(path), path)
+
+        # Whole albums are shared as disk images
+        for path in ("music\\Album\\Album.iso", "music\\Album\\Album.img", "music\\Album\\01.flac"):
+            self.assertFalse(sdsafety.is_skipped_in_folders(path), path)
+
 
 class LinkTest(TestCase):
 

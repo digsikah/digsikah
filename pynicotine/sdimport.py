@@ -685,7 +685,7 @@ def add_pending_downloads(downloads, rows) -> int:
         size = row[4] if len(row) > 4 and isinstance(row[4], int) else 0
         paused = len(row) > 3 and row[3] in {TransferStatus.PAUSED, "Aborted"}
         downloads.enqueue_download(username, virtual_path, folder_path=folder_path or None, size=size,
-                                   paused=paused)
+                                   paused=paused, from_folder=True)
         count += 1
 
     return count

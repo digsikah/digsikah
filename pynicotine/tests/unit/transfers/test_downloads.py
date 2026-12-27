@@ -158,6 +158,55 @@ class DownloadsTest(TestCase):
 
         self.assertEqual(transfer.folder_path, config.data_folder_path)
 
+    def test_programs_in_a_folder(self):
+        """A folder never brings programs, whatever the filters say. One picked on its own is downloaded, and so is a
+        skipped one that you retry alone."""
+
+        config.sections["transfers"]["enablefilters"] = False
+        core.downloads.update_download_filters()
+        downloads = core.downloads
+        statuses = {}
+
+        for basename, paused in (("01.flac", False), ("setup.exe", False), ("Album.lnk", True), ("Album.iso", False)):
+            downloads.enqueue_download(
+                "newuser", f"music\\Album\\{basename}", folder_path="", size=100, paused=paused, from_folder=True)
+            statuses[basename] = downloads.transfers[f"newusermusic\\Album\\{basename}"].status
+
+        self.assertEqual(statuses["setup.exe"], TransferStatus.FILTERED)
+        self.assertEqual(statuses["Album.lnk"], TransferStatus.FILTERED)
+        self.assertNotEqual(statuses["01.flac"], TransferStatus.FILTERED)
+        self.assertNotEqual(statuses["Album.iso"], TransferStatus.FILTERED)
+
+        program = downloads.transfers["newusermusic\\Album\\setup.exe"]
+        song = downloads.transfers["newusermusic\\Album\\01.flac"]
+
+        # Along with the rest, it stays out
+        downloads.retry_downloads({song: None, program: None})
+        self.assertEqual(program.status, TransferStatus.FILTERED)
+
+        downloads.retry_downloads({program: None})
+        self.assertNotEqual(program.status, TransferStatus.FILTERED)
+
+        # Later, when it's retried by itself, it isn't left out again
+        downloads.retry_download(program)
+        self.assertNotEqual(program.status, TransferStatus.FILTERED)
+
+        downloads.enqueue_download("newuser", "music\\Tools\\setup.exe", folder_path="", size=100)
+        alone = downloads.transfers["newusermusic\\Tools\\setup.exe"]
+        self.assertNotEqual(alone.status, TransferStatus.FILTERED)
+
+    def test_programs_in_a_browsed_folder(self):
+
+        browsed_user = core.userbrowse.users["newuser"] = BrowsedUser("newuser")
+        browsed_user.public_folders["music\\Album"] = [
+            SharedFile(1, path, 100, None, FileAttributes()) for path in ("01.flac", "setup.exe")]
+        core.userbrowse.download_folder("newuser", "music\\Album")
+
+        self.assertEqual(
+            core.downloads.transfers["newusermusic\\Album\\setup.exe"].status, TransferStatus.FILTERED)
+        self.assertNotEqual(
+            core.downloads.transfers["newusermusic\\Album\\01.flac"].status, TransferStatus.FILTERED)
+
     def test_reason_of_a_file_already_started(self):
         """Their program stops a file that had started: the reason it sends stays, before or after the connection
         closes, and it never touches what is finished or paused."""

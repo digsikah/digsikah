@@ -667,7 +667,8 @@ class RecordRows:
 
             results.append(core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
-                size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs))
+                size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs,
+                from_folder=True))
 
         button.set_sensitive(False)
 

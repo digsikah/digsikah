@@ -805,6 +805,13 @@ class Downloads(Transfers):
     def _update_transfer(self, transfer: Transfer, update_parent: bool = True) -> None:
         events.emit("update-download", transfer, update_parent)
 
+    def _filter_transfer(self, transfer: Transfer) -> None:
+
+        log.add_transfer("Filtering: %s", transfer.virtual_path)
+
+        if not self._auto_clear_transfer(transfer):
+            self._abort_transfer(transfer, status=TransferStatus.FILTERED)
+
     def _enqueue_transfer(self, transfer: Transfer, bypass_filter: bool = False) -> bool:
 
         username = transfer.username
@@ -829,11 +836,7 @@ class Downloads(Transfers):
 
         if (not bypass_filter and self._download_filter_regex is not None
                 and self._download_filter_regex.search(virtual_path) is not None):
-            log.add_transfer("Filtering: %s", virtual_path)
-
-            if not self._auto_clear_transfer(transfer):
-                self._abort_transfer(transfer, status=TransferStatus.FILTERED)
-
+            self._filter_transfer(transfer)
             return False
 
         _file_path, file_exists = self.get_complete_download_file_path(
@@ -1528,10 +1531,11 @@ class Downloads(Transfers):
         ))
 
     def enqueue_download(self, username: str, virtual_path: str, folder_path=None, size: int = 0, file_attributes=None,
-                         bypass_filter=False, paused=False, num_folder_songs=0) -> bool | None:
+                         bypass_filter=False, paused=False, num_folder_songs=0, from_folder=False) -> bool | None:
         """True: added to the list. False: it was already there. None: it didn't stay in the list (left out by the
         filters, or already on this computer, when those are cleared by themselves). num_folder_songs: the songs of its
-        folder, only when all of them are asked for."""
+        folder, only when all of them are asked for. from_folder: it comes along with others, so if it's a program it's
+        skipped, whatever the filters say."""
 
         transfer = self.transfers.get(username + virtual_path)
 
@@ -1565,7 +1569,10 @@ class Downloads(Transfers):
         )
         self._append_transfer(transfer)
 
-        if paused or self._enqueue_transfer(transfer, bypass_filter=bypass_filter):
+        if from_folder and not bypass_filter and sdsafety.is_skipped_in_folders(virtual_path):
+            self._filter_transfer(transfer)
+
+        elif paused or self._enqueue_transfer(transfer, bypass_filter=bypass_filter):
             self._update_transfer(transfer)
 
         return True if username + virtual_path in self.transfers else None
@@ -1577,6 +1584,11 @@ class Downloads(Transfers):
 
         if transfer in active_downloads or transfer.status == TransferStatus.FINISHED:
             # Don't retry active or finished downloads
+            return
+
+        if (not bypass_filter and transfer.status == TransferStatus.FILTERED
+                and sdsafety.is_skipped_in_folders(transfer.virtual_path)):
+            # A program that came with a folder stays out when the rest of the folder is retried
             return
 
         self._dequeue_transfer(transfer)

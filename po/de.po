@@ -8493,8 +8493,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Beim Herunterladen eines Ordners Müll-Dateien überspringen"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Verknüpfungen und versteckte Dateien von Windows/Mac. Cover, .cue und .log kommen mit"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Versteckte Dateien, keine Cover. Programme und Verknüpfungen werden immer übersprungen"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -23135,3 +23135,11 @@ msgstr "Chats werden gespeichert, wenn du es nicht ausschaltest (Einstellungen �
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Beim Verbinden werden die 10 Künstler, die du am meisten teilst, zu deinen Soulseek-„Gefällt mir“, die alle sehen können. Sie ändern sich mit deinen Ordnern. Selbst hinzugefügte bleiben. „Benutzer wie du“ in Social sucht auch die anderen Künstler, die du teilst, jedes Mal ein paar, und die kommen nicht zu deinen „Gefällt mir“ dazu. Mit dem ✕ eines Künstlers wird nicht mehr über ihn nach Benutzern gesucht, und er ist auch kein „Gefällt mir“ mehr. Du findest sie alle in deinem Profil unter „Profil bearbeiten“."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Übersprungen, weil es ein Programm ist"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Programme und Verknüpfungen werden beim Herunterladen eines Ordners immer übersprungen, weil sie schädlich sein können. Wenn du der Datei vertraust, versuch es erneut, um sie trotzdem herunterzuladen."

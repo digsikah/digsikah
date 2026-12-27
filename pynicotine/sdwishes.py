@@ -800,7 +800,8 @@ class Wishes:
 
         for virtual_path, size, attributes in source.files:
             core.downloads.enqueue_download(
-                source.username, virtual_path, folder_path=destination, size=size, file_attributes=attributes)
+                source.username, virtual_path, folder_path=destination, size=size, file_attributes=attributes,
+                from_folder=True)
 
         db.set_wish_source(query, source.username, source.folder_path)
 

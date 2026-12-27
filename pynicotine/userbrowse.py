@@ -268,12 +268,14 @@ class UserBrowse:
                     return
 
     def download_file(
-        self, username: str, folder_path: str, file_data, download_folder_path: str | None = None
+        self, username: str, folder_path: str, file_data, download_folder_path: str | None = None,
+        from_folder: bool = False
     ) -> bool | None:
 
         return core.downloads.enqueue_download(
             username, virtual_path="\\".join([folder_path, file_data.path]),
-            folder_path=download_folder_path, size=file_data.size, file_attributes=file_data.attributes
+            folder_path=download_folder_path, size=file_data.size, file_attributes=file_data.attributes,
+            from_folder=from_folder
         )
 
     def download_folder(
@@ -323,7 +325,7 @@ class UserBrowse:
                 results.append(core.downloads.enqueue_download(
                     username, virtual_path="\\".join([folder_path, file_data.path]),
                     folder_path=destination_folder_path, size=file_data.size,
-                    file_attributes=file_data.attributes, num_folder_songs=num_songs
+                    file_attributes=file_data.attributes, num_folder_songs=num_songs, from_folder=True
                 ))
 
         return results

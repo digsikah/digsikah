@@ -13,7 +13,7 @@ What is added here:
   "song[U+202E]3pm.exe" can't look like "songexe.mp3"; the names Windows reserves for devices
   (CON, NUL, COM1...) get a "_" in front (utils.clean_file).
 - Programs: is_program() tells the files that Windows would run when they're opened (.exe, .scr, .bat,
-  .lnk...). Digsikah doesn't open them itself: it shows them in their folder.
+  .lnk...). Digsikah doesn't open them itself: it shows them in their folder. Downloading a folder skips them.
 - The mark of the web: on Windows every download is marked as coming from the internet, as browsers do, so
   that Windows warns (SmartScreen) before it runs a program from Soulseek, and Office opens documents in
   Protected View.
@@ -49,6 +49,9 @@ PROGRAM_EXTENSIONS = frozenset({
     "scr", "sct", "search-ms", "settingcontent-ms", "shb", "shs", "sys", "url", "vb", "vbe", "vbs", "vhd",
     "vhdx", "vxd", "website", "ws", "wsc", "wsf", "wsh", "xll", "xnk"
 })
+
+# Whole albums are shared as disk images too, so these don't count when a folder is downloaded
+DISK_IMAGE_EXTENSIONS = frozenset({"img", "iso"})
 
 # Links that are opened when clicked. The rest (file://, ms-…://, search-ms:…) are not
 SAFE_LINK_SCHEMES = frozenset({"http", "https", "mailto", "slsk"})
@@ -86,6 +89,12 @@ def get_extension(file_path):
 
 def is_program(file_path):
     return get_extension(file_path) in PROGRAM_EXTENSIONS
+
+
+def is_skipped_in_folders(file_path):
+    """A program or a shortcut has no place among the files of an album: it's only downloaded when it's picked on its
+    own."""
+    return is_program(file_path) and get_extension(file_path) not in DISK_IMAGE_EXTENSIONS
 
 
 def is_safe_link(uri):
