@@ -37,7 +37,9 @@ def main():
     def run_steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sddetails import SharedSongs  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
         shares = window.myshares
         database = core.souldigger.db
@@ -499,10 +501,50 @@ def main():
             row = row.get_next_sibling()
         results["weights"] = sorted(weights)
         results["collapsed"] = [bool(shares.expanded_paths)]
-        shares.on_collapse_all()
+        results["collapse-button"] = [shares.collapse_button.get_visible()]
+        shares.collapse_button.emit("clicked")
+        results["collapse-button"].append(shares.collapse_button.get_visible())
         results["collapsed"] += [sorted(shares.expanded_paths), shares.current_folder == music_path,
                                  all(depth == 0 for depth, _path, _mode in shares.folder_paths)]
         results["tree-order"] = [tree_names[:3], tree_names[59:], shared[-1][0]]
+
+        # A folder that is an album says which one and whose, not only the name of the folder; with other songs, not
+        def album_texts():
+            texts = []
+
+            def visit(widget):
+                if isinstance(widget, Gtk.Label):
+                    texts.append(widget.get_text().replace("\u00a0", " "))
+                child = widget.get_first_child()
+                while child is not None:
+                    visit(child)
+                    child = child.get_next_sibling()
+
+            visit(shares.details_content)
+            return [shares.details_title.get_text()] + texts[:3]
+
+        album_path = os.path.join(music_path, "[2017] Tribe")
+        os.makedirs(album_path)
+        song_paths = [os.path.join(album_path, f"{number}.mp3") for number in range(3)]
+        for path in song_paths:
+            with open(path, "wb"):
+                pass
+        core.shares.share_dbs["public_files"] = {
+            path: [os.path.basename(path), 1, None, 600] for path in song_paths}
+        shares.shared_songs = SharedSongs()
+        results["album"] = []
+
+        for titles in (("Tribe", "Tribe", "Tribe"), ("Tribe", "Tribe", "Timeless")):
+            database.set_file_tags({path: (FileTags("Drum & Bass", "Chase & Status", title, None, 2017),
+                                           int(os.stat(path).st_mtime)) for path, title in zip(song_paths, titles)})
+            shares.folder_albums.forget()
+            shares.open_folder(music_path)
+            shares.file_selection.unselect_all()
+            shares.file_selection.select_item(next(
+                index for index, row in enumerate(shares.file_rows) if row["path"] == album_path), True)
+            wait()
+            shares.refresh_details()
+            results["album"].append(album_texts())
 
     def init(self, *args, **kwargs):
 

@@ -11,6 +11,7 @@ from pynicotine.sdcollectionitems import GENRES
 from pynicotine.sdcollectionitems import RECENT
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
@@ -53,6 +54,30 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(get("Ana", "Lluitaré (feat. Xana)"), "Ana")
         self.assertEqual(get(None, "Lluitaré"), "")
         self.assertEqual(get("Moby", "Moby - Porcelain", "", is_compilation=True), "Moby")
+
+    def test_folder_is_an_album_only_when_everything_in_it_is(self):
+
+        def get(folder_path, *songs):
+            tags = {path: FileTags("Drum & Bass", artist, title, None, 2017) for path, artist, title in songs}
+            album = create_folder_album(folder_path, sorted(tags), tags)
+            return album and (album.title, album.artist, album.is_compilation, album.year, len(album.file_paths))
+
+        tribe = [(f"/m/[2017] Tribe/{number}.flac", "Chase & Status", "Tribe") for number in range(3)]
+        self.assertEqual(get("/m/[2017] Tribe", *tribe), ("Tribe", "Chase & Status", False, 2017, 3))
+        self.assertEqual(get("/m/[2017] Tribe/", *tribe), ("Tribe", "Chase & Status", False, 2017, 3))
+        self.assertIsNone(get("/m", *tribe))  # the folder it's in
+        self.assertIsNone(get("/m/[2017] Tribe", *tribe, ("/m/[2017] Tribe/x.flac", "Goldie", "Timeless")))
+        self.assertIsNone(get("/m/[2017] Tribe", *tribe, ("/m/[2017] Tribe/x.flac", "Goldie", None)))
+        self.assertIsNone(get("/m/a", ("/m/a/1.flac", "A", None), ("/m/a/2.flac", "A", None)))
+        self.assertIsNone(create_folder_album("/m/a", ["/m/a/1.flac", "/m/a/2.flac"], {}))
+
+        discs = [(f"/m/New Forms/CD{disc}/{number}.flac", "Roni Size", f"New Forms (Disc {disc})")
+                 for disc in (1, 2) for number in range(2)]
+        self.assertEqual(get("/m/New Forms", *discs), ("New Forms", "Roni Size", False, 2017, 4))
+        self.assertIsNone(get("/m/New Forms/CD1", *discs[:2]))  # both would be called the same
+
+        several = [(f"/m/VA/{number}.flac", artist, "Classics") for number, artist in enumerate("ABC")]
+        self.assertEqual(get("/m/VA", *several), ("Classics", "", True, 2017, 3))
 
     def test_album(self):
 

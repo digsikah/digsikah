@@ -12,6 +12,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from pynicotine.sdcollection import DISC_IN_TITLE_PATTERN
+from pynicotine.sdcollection import group_albums
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import get_album_artist
@@ -144,6 +145,18 @@ def create_items(albums, loose, tags, dates):
             (file_path,), os.path.dirname(file_path), title, file_tags.artist, False, [file_tags], dates, genres, True))
 
     return album_items, song_items
+
+
+def create_folder_album(folder_path, file_paths, tags):
+    """The album a folder is, when everything inside it is that album, in one folder or in one for each disc. None for a
+    bit of everything, a folder of albums, one of the discs, or songs whose tags don't say it. As create_items."""
+
+    albums, loose = group_albums({path: (tags.get(path) or NO_TAGS).album for path in file_paths})
+
+    if loose or len(albums) != 1 or albums[0][0] != folder_path.rstrip("\\/"):
+        return None
+
+    return create_items(albums, loose, tags, {})[0][0]
 
 
 def find_items(items, text):

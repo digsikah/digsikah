@@ -1169,6 +1169,22 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             FileTags(row["genre"], row["artist"], row["album"], row["album_artist"], row["year"]), row["modified_at"])
             for row in self._query("SELECT * FROM file_tags")}
 
+    def get_tags_of_files(self, local_paths) -> dict[str, tuple]:
+        """The same as get_file_tags, only of these files. One whose tags were never read isn't there."""
+
+        from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
+
+        found = {}
+
+        for local_path in local_paths:
+            row = self._query_one("SELECT * FROM file_tags WHERE local_path = ?", (local_path,))
+
+            if row is not None:
+                found[local_path] = (FileTags(row["genre"], row["artist"], row["album"], row["album_artist"],
+                                              row["year"]), row["modified_at"])
+
+        return found
+
     def get_tags_modified_at(self, local_path: str) -> int | None:
 
         row = self._query_one("SELECT modified_at FROM file_tags WHERE local_path = ?", (local_path,))

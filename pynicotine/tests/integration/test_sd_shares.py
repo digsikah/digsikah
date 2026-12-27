@@ -100,6 +100,13 @@ class SharesTest(TestCase):
 
     def test_collapse_all(self):
         self.assertEqual(self.results["collapsed"], [True, [], True, True])
+        self.assertEqual(self.results["collapse-button"], [True, False])  # only with something to fold
+
+    def test_folder_of_an_album_says_which_one(self):
+
+        album, mixed = self.results["album"]
+        self.assertEqual(album, ["Album", "Tribe", "Chase & Status", "2017 · Drum & Bass · 3 songs · 30 min"])
+        self.assertEqual(mixed[:2], ["Folder", "[2017] Tribe"])
 
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
