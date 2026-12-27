@@ -11,6 +11,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
@@ -257,13 +258,10 @@ class HistoryList(Gtk.Box):
 
         if item.is_group:
             label.set_label(get_group_title(virtual_path, self.is_up))
-            label.set_tooltip_text(virtual_path.rpartition("\\")[0])
             list_item.sd_num_files.set_label(self._get_num_files_text(item))
             return
 
         label.set_label(virtual_path.rpartition("\\")[2] if item.is_child else self.get_file_text(virtual_path))
-        # The row of the album, just above, already says where its songs are
-        label.set_tooltip_text(None if item.is_child else virtual_path)
 
     @staticmethod
     def _get_num_files_text(item):
@@ -332,6 +330,42 @@ class HistoryList(Gtk.Box):
 
         return tree_row
 
+    def _create_row_menu(self, tree_row):
+        """What is about the row itself. The path shows nowhere else in History, so it can be copied."""
+
+        history_item = tree_row.get_item()
+        path = history_item.rows[0]["virtual_path"]
+        copy_text = _("Copy _File Path")
+
+        if history_item.is_group:
+            path = path.rpartition("\\")[0]
+            copy_text = _("Copy _Folder Path")
+
+        group = Gio.SimpleActionGroup()
+        menu = Gio.Menu()
+
+        def add_item(name, text, callback, accelerator=None):
+
+            action = Gio.SimpleAction(name=name)
+            action.connect("activate", lambda *_args: callback())
+            group.add_action(action)
+
+            item = Gio.MenuItem.new(text, f"sdhistory.{name}")
+            item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
+
+            if accelerator:
+                item.set_attribute_value("accel", GLib.Variant("s", accelerator))
+
+            menu.append_item(item)
+
+        if tree_row.is_expandable():
+            text, accelerator = (_("Collapse"), "Left") if tree_row.get_expanded() else (_("Expand"), "Right")
+            add_item("toggle", text, lambda: self._toggle(tree_row), accelerator)
+
+        add_item("copy-path", copy_text, lambda: clipboard.copy_text(path))
+        self.insert_action_group("sdhistory", group)
+        return menu
+
     def _popup_menu(self, cell, label, pos_x, pos_y):
 
         tree_row = label.sd_tree_row
@@ -339,21 +373,6 @@ class HistoryList(Gtk.Box):
         if tree_row is None:
             return False
 
-        first_section = None
-
-        if tree_row.is_expandable():
-            action = Gio.SimpleAction(name="toggle")
-            action.connect("activate", lambda *_args: self._toggle(tree_row))
-            group = Gio.SimpleActionGroup()
-            group.add_action(action)
-            self.insert_action_group("sdhistory", group)
-
-            text, accelerator = (_("Collapse"), "Left") if tree_row.get_expanded() else (_("Expand"), "Right")
-            item = Gio.MenuItem.new(text, "sdhistory.toggle")
-            item.set_attribute_value("accel", GLib.Variant("s", accelerator))
-            item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
-            first_section = Gio.Menu()
-            first_section.append_item(item)
-
-        popup_person_menu(self.application, cell, label.sd_username, pos_x, pos_y, first_section=first_section)
+        popup_person_menu(self.application, cell, label.sd_username, pos_x, pos_y,
+                          first_section=self._create_row_menu(tree_row))
         return True

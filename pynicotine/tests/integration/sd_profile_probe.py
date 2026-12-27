@@ -11,6 +11,8 @@ import sys
 import time
 import traceback
 
+from unittest.mock import patch
+
 
 def main():
 
@@ -114,6 +116,18 @@ def main():
                 albums = results["history_albums"] = {"folded": get_albums()}
                 history.on_activate(history.view, 0)
                 albums["opened"] = history.tree_model.get_n_items()
+                albums["paths"] = []
+
+                for position in range(2):
+                    menu = history._create_row_menu(history.tree_model.get_item(position))
+                    last_position = menu.get_n_items() - 1
+                    label = menu.get_item_attribute_value(last_position, "label", None).get_string()
+
+                    with patch("pynicotine.gtkgui.widgets.clipboard.copy_text") as copy_text:
+                        history.activate_action("sdhistory.copy-path", None)
+
+                    albums["paths"].append([label, *copy_text.call_args.args])
+
                 albums["result"] = history._describe(history.store.get_item(0))[0]
                 own.on_history_filter_changed(Gtk.Entry(text="2.flac"))
                 albums["searched"] = get_albums()
