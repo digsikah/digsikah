@@ -299,7 +299,7 @@ def main():
             player.file_path, player.queue, player.goes_on = None, (), False
 
         def check_likes(own):
-            """Likes leaves out the artists that "The artists you have most" already shows, and goes when it has none."""
+            """Likes leaves out the artists that "The artists you have most" already shows, and goes when empty."""
 
             from pynicotine.gtkgui import sdprofile  # pylint: disable=import-outside-toplevel
 
