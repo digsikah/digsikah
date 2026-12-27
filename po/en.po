@@ -15474,8 +15474,8 @@ msgstr ""
 msgid "Shared folders: one screen"
 msgstr "Shared folders: one screen"
 
-#: pynicotine/gtkgui/search.py
-msgid "Search for an artist, an album or a song"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "An artist, an album or a song"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
@@ -15773,10 +15773,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "You can turn it on in Settings › Search."
-msgstr ""
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Tips for better searches"
 msgstr ""
 
 #: pynicotine/gtkgui/sdrecentflyout.py
