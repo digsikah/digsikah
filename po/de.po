@@ -22979,3 +22979,7 @@ msgstr "Teilt auch"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Gefällt ihnen auch"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Sortieren nach"

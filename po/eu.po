@@ -20025,3 +20025,7 @@ msgstr "Hau ere partekatzen du"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Hau ere gustuko du"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Ordenatu honen arabera"

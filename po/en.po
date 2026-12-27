@@ -17406,3 +17406,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr ""

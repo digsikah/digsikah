@@ -21661,3 +21661,7 @@ msgstr "També comparteix"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "També li agrada"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Ordena per"

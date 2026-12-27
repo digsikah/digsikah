@@ -22549,3 +22549,7 @@ msgstr "Partage aussi"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "They also like"
 msgstr "Aime aussi"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Trier par"
