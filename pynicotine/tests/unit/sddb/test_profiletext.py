@@ -13,7 +13,9 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdprofiletext import build_profile_text
+from pynicotine.sdprofiletext import merge_sections
 from pynicotine.sdprofiletext import split_rules
+from pynicotine.utils import unescape
 
 
 class ProfileTextTest(TestCase):
@@ -256,3 +258,25 @@ class ProfileTextTest(TestCase):
 
         self.assertEqual(rest, about.strip())
         self.assertEqual(blocks["rules"], ["Regla amb \\ i 'cometes'", "🎵"])
+
+    def test_more_about_me_joins_about_me(self):
+        """Only what everyone could already read, once and without losing a line."""
+
+        options, userinfo = config.sections["souldigger"], config.sections["userinfo"]
+        sections = [["Labels", "Warp"], ["", "House lover"]]
+
+        for visibility in ("following", "nobody"):
+            with self.subTest(visibility=visibility):
+                userinfo["descr"] = repr("Hi")
+                options["profile_sections"] = [list(section) for section in sections]
+                options["profile_sections_visible"] = visibility
+                self.assertFalse(merge_sections())
+                self.assertEqual(unescape(userinfo["descr"]), "Hi")
+                self.assertEqual(options["profile_sections"], sections)
+                self.assertNotIn("Warp", build_profile_text("stranger"))
+
+        options["profile_sections_visible"] = "everyone"
+        self.assertTrue(merge_sections())
+        self.assertFalse(merge_sections())
+        self.assertEqual(unescape(userinfo["descr"]), "Hi\nLabels: Warp\nHouse lover")
+        self.assertEqual(options["profile_sections"], [])

@@ -7510,52 +7510,12 @@ msgid "Where I live"
 msgstr "Wo ich wohne"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Everyone sees it, always round."
-msgstr "Alle sehen es, immer rund."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "It's shown under your name."
-msgstr "Steht unter deinem Namen."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "It can be read in any Soulseek program."
-msgstr "In jedem Soulseek-Programm lesbar."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Favorite labels, gear, what you play…"
-msgstr "Lieblingslabels, Equipment, was du spielst…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Others read them before downloading from you."
-msgstr "Andere lesen sie, bevor sie bei dir herunterladen."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Up to five of your shared folders."
-msgstr "Bis zu fünf deiner freigegebenen Ordner."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The music you share, not your Statistics."
-msgstr "Die Musik, die du teilst, nicht deine Statistik."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The 10 artists you share most, and any you add."
-msgstr "Deine 10 meistgeteilten Künstler und die, die du hinzufügst."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Folders with a lock never count."
 msgstr "Verschlossene Ordner zählen nie mit."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "You have unsaved changes"
-msgstr "Du hast nicht gespeicherte Änderungen"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "This is how the people you follow see it."
 msgstr "So sehen es die Benutzer, denen du folgst."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Each line needs a title and a text."
-msgstr "Jede Zeile braucht einen Titel und einen Text."
 
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid ""
@@ -19925,10 +19885,6 @@ msgid "Player: it can't start on this computer: %s"
 msgstr "Player: Er kann auf diesem Computer nicht starten: %s"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Add a line"
-msgstr "Zeile hinzufügen"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add a rule"
 msgstr "Regel hinzufügen"
 
@@ -19941,56 +19897,20 @@ msgid "Change the picture…"
 msgstr "Bild ändern…"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Every Soulseek program shows it, so it can't be hidden"
-msgstr "Jedes Soulseek-Programm zeigt es an, daher kann es nicht verborgen werden"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Ask before taking a whole discography"
 msgstr "Zum Beispiel: Frag, bevor du eine ganze Diskografie lädst"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Picture"
-msgstr "Bild"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
 msgstr "Das Bild, das andere neben deinem Text sehen. Es wird auf 3:2 zugeschnitten, wie in deinem Profil."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Who you are"
-msgstr "Wer du bist"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Who you are, what you share, what you like…"
-msgstr "Wer du bist, was du teilst, was dir gefällt…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "You have no Wishes yet."
 msgstr "Du hast noch keine Wünsche."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Your music"
-msgstr "Deine Musik"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Your open Wishes, the newest first."
-msgstr "Deine offenen Wünsche, die neuesten zuerst."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Zum Beispiel: Barcelona"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Save the changes to your profile?"
-msgstr "Änderungen an deinem Profil speichern?"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "If you don't save them, they're lost."
-msgstr "Wenn du sie nicht speicherst, gehen sie verloren."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "_Don't save"
-msgstr "_Nicht speichern"
 
 #: souldigger fold all
 msgid "Collapse all"
@@ -21832,10 +21752,6 @@ msgstr "Beim Verbinden werden die 10 Künstler, die du am meisten teilst, zu dei
 msgid "Artists and genres you like."
 msgstr "Künstler und Genres, die du magst."
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Always everyone"
-msgstr "Immer alle"
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nobody has downloaded anything from you in the last 7 days"
 msgstr "In den letzten 7 Tagen hat niemand bei dir heruntergeladen"
@@ -23152,3 +23068,39 @@ msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · Freigegebene Ordner öffnen"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "How others see you"
+msgstr "So sehen dich andere"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Where you live"
+msgstr "Wo du wohnst"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Say who you are and what you like"
+msgstr "Sag, wer du bist und was du magst"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Saved when you leave it. Esc undoes it."
+msgstr "Wird beim Verlassen gespeichert. Esc verwirft es."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Move to About me"
+msgstr "Zu „Über mich“"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Then everyone sees it"
+msgstr "Dann sehen es alle"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Everyone always sees your picture, “About me” and “Likes”: any Soulseek program shows them."
+msgstr "Dein Bild, „Über mich“ und „Gefällt mir“ sehen immer alle: Jedes Soulseek-Programm zeigt sie an."

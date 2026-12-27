@@ -57,6 +57,32 @@ def get_sections():
             if title.strip() or text.strip()]
 
 
+def join_sections(about, sections):
+    """"About me" with the lines of "More about me" after it, as it's kept in the settings."""
+
+    lines = "\n".join(f"{title}: {text}" if title and text else (title or text) for title, text in sections)
+    # Lines with a title are read back as two columns when they're a paragraph of their own
+    separator = "\n\n" if all(title and text for title, text in sections) else "\n"
+    return repr(separator.join(part for part in (about, lines) if part))
+
+
+def merge_sections():
+    """"More about me" was apart from "About me": its lines go after it, once. Everyone reads "About me", so what only
+    some could see isn't moved here. Returns whether something moved."""
+
+    options = config.sections["souldigger"]
+    sections = get_sections()
+
+    if not sections or options["profile_sections_visible"] != "everyone":
+        return False
+
+    about = unescape(config.sections["userinfo"]["descr"] or "").strip()
+    config.sections["userinfo"]["descr"] = join_sections(about, sections)
+    options["profile_sections"] = []
+    config.write_configuration()
+    return True
+
+
 def get_city():
     """Where you live, as you wrote it. Empty by default."""
     return " ".join(str(config.sections["souldigger"]["profile_city"] or "").split())
@@ -172,7 +198,7 @@ def is_inside_shares(folder_path):
 
 def add_recommended(selected, folders=None):
     """Adds the folder chosen in the folder chooser to Albums I recommend. selected is the list the chooser gives.
-    folders is the list to add it to: the one in the settings, or the one Edit profile keeps until you save.
+    folders is the list to add it to: the one in the settings by default.
     Returns "added", "not_shared", "already" (already there or the list is full) or "nothing"."""
 
     if isinstance(selected, (str, bytes, os.PathLike)):
