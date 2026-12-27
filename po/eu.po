@@ -20009,3 +20009,27 @@ msgstr "Jada ez du karpeta hau partekatzen"
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "There are no songs in this folder"
 msgstr "Ez dago abestirik karpeta honetan"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unanswered"
+msgstr "Erantzun gabe"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You've read them but haven't written back"
+msgstr "Irakurri dituzu, baina ez duzu erantzun"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't written back"
+msgstr "Ez duzu erantzun"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No reply needed"
+msgstr "Ez da erantzun behar"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "New messages stay in sight"
+msgstr "Mezu berriak bistan geratzen dira"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
+msgstr "Social ataleko zenbakiak ezagutzen ez duzun jendearen mezuak ere zenbatzen ditu, eta hor jarraitzen du Digsikah itxi eta berriro irekitzean."

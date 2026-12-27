@@ -147,7 +147,9 @@ class PrivateChat:
 
     def remove_user(self, username: str, is_permanent: bool = True) -> None:
 
-        self.accept_chat(username)
+        if is_permanent:
+            # Closing the program isn't answering them: the next time it's still a request
+            self.accept_chat(username)
 
         if is_permanent and username in config.sections["privatechat"]["users"]:
             config.sections["privatechat"]["users"].remove(username)

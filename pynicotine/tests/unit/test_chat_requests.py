@@ -43,6 +43,15 @@ class ChatRequestsTest(TestCase):
         self._receive("stranger", "hi")
         self.assertTrue(core.privatechat.is_chat_request("stranger"))
 
+    def test_closing_the_program_answers_nobody(self):
+        self._receive("stranger", "hi")
+        core.privatechat.remove_user("stranger", is_permanent=False)
+        self.assertIn("stranger", config.sections["souldigger"]["chat_requests"])
+
+        self._receive("stranger", "hi")
+        core.privatechat.remove_user("stranger")
+        self.assertNotIn("stranger", config.sections["souldigger"]["chat_requests"])
+
     def test_the_server_is_no_stranger(self):
         self._receive("server", "Maintenance at 12:00")
         self.assertIn("server", core.privatechat.users)

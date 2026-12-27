@@ -349,6 +349,8 @@ class Config:
                 "room_spam_filter": True,
                 "split_lines": True,
                 "chat_requests": [],
+                "unread_chats": {},  # username: how many messages you haven't seen, for the next time the program opens
+                "no_reply_chats": {},  # username: when they wrote what you said needs no answer
                 "room_joins": "followed",
                 "myshares_tree": "folded",
                 "collection_health_hidden": "",  # The counts when the card was closed with its close button

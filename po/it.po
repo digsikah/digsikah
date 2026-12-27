@@ -22440,3 +22440,27 @@ msgstr "Non condivide più questa cartella"
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "There are no songs in this folder"
 msgstr "Non ci sono brani in questa cartella"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unanswered"
+msgstr "Senza risposta"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You've read them but haven't written back"
+msgstr "Le hai lette, ma non hai risposto"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't written back"
+msgstr "Non hai risposto"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No reply needed"
+msgstr "Non serve rispondere"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "New messages stay in sight"
+msgstr "I nuovi messaggi restano in vista"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
+msgstr "Il numero su Social conta anche i messaggi di persone che non conosci, ed è ancora lì quando chiudi Digsikah e lo riapri."

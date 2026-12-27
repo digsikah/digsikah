@@ -48,6 +48,9 @@ from pynicotine.sddates import format_when
 from pynicotine.sddates import format_day_heading
 from pynicotine.sdfind import fold
 from pynicotine.sdfind import strip_accents
+from pynicotine.sdreplies import get_unanswered
+from pynicotine.slskmessages import MessageType
+from pynicotine.slskmessages import SERVER_USERNAME
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.utils import split_reply
@@ -108,6 +111,8 @@ class ChatSidebar:
         self._room_list_timer_id = None
         self._filter_text = ""
         self._requests_expanded = False
+        self._unread_requests = set()
+        self._unanswered = {}            # username: when they wrote what you haven't answered
         self._request_names = set()
         self._archive_view = False      # the archived conversations in place of your users
         self._found_text = None  # what the search found inside the conversations, for this text
@@ -125,6 +130,7 @@ class ChatSidebar:
         for action_name, callback in (("leave-room", self.on_leave_room_action),
                                       ("close-chat", self.on_close_chat_action),
                                       ("toggle-pin", self.on_toggle_pin_action),
+                                      ("no-reply", self.on_no_reply_action),
                                       ("toggle-room-pin", self.on_toggle_room_pin_action),
                                       ("toggle-mute", self.on_toggle_mute_action),
                                       ("search-room", self.on_search_room_action)):
@@ -316,7 +322,10 @@ class ChatSidebar:
         add_css_class(new_message, "sd-icon-button")
         new_message.connect("clicked", self.on_new_message)
         self.users_card = card = ListCard(
-            None, trailing=new_message, views=self._create_chat_views("chats"))
+            None, trailing=new_message, views=self._create_chat_views("chats"),
+            chips=[("all", _("All conversations"), None),
+                   ("unanswered", _("Unanswered"), _("You've read them but haven't written back"))],
+            on_chip=lambda _key: self.refresh())
         self.widget = card.widget
         add_css_class(self.widget, "sd-social-users")
 
@@ -1497,8 +1506,24 @@ class ChatSidebar:
                     and (not filter_text or filter_text in fold(username)[0])]
         requests = [(kind, name, (line, moment, is_unread), page)
                     for kind, name, (moment, line, is_unread), page in requests]
+        unread_requests = {name for _kind, name, value, _page in requests if value[2]}
+
+        if unread_requests - self._unread_requests:
+            # Someone new wrote: the row opens, so you see who without looking for it
+            self._requests_expanded = True
+
+        self._unread_requests = unread_requests
         archived = self._get_archived(open_names)
         users = self._get_people(filter_text)
+        self._unanswered = self._get_unanswered()
+        chips = self.users_card.view_chips
+        chips.set_count("all", len(requests) + len(users))
+        chips.set_count("unanswered", len(self._unanswered))
+        self.users_card.set_chips_allowed(not self.is_compact and not self._archive_view and not filter_text)
+
+        if chips.current == "unanswered" and not self._unanswered:
+            chips.chips["all"].set_active(True)  # refreshes the list
+            return
 
         if self._archive_view and not archived and not filter_text:
             self._archive_view = False
@@ -1510,10 +1535,13 @@ class ChatSidebar:
             users = [("archived", name, value, None) for name, value in archived
                      if not filter_text or filter_text in fold(name)[0]]
 
+        elif chips.current == "unanswered" and not filter_text and not self.is_compact:
+            users = [item for item in requests + users if item[1] in self._unanswered]
+
         else:
             if requests:
                 # A row on top opens and closes them
-                rows = [("requests", "", len(requests), None)]
+                rows = [("requests", "", (len(requests), len(unread_requests)), None)]
                 users[0:0] = rows + (requests if self._requests_expanded or filter_text else [])
 
             if filter_text:
@@ -1569,6 +1597,32 @@ class ChatSidebar:
                              _("Press Enter to open their profile."), icon_name="sd-search-symbolic")
         else:
             state.show_empty(_("You haven't talked to anyone yet"), icon_name="sd-chat-symbolic")
+
+    UNANSWERED_DAYS = 30  # older than that, it's not waiting any more
+
+    def _get_unanswered(self):
+        """{username: when they wrote what you haven't answered}, in your open conversations. Unread ones aren't here:
+        they have their number."""
+
+        own_username = core.users.login_username or config.sections["server"]["login"]
+        no_reply_chats = config.sections["souldigger"]["no_reply_chats"]
+        oldest = time.time() - self.UNANSWERED_DAYS * 86400
+        unanswered = {}
+
+        for username, page in self.window.privatechat.pages.items():
+            if (username == SERVER_USERNAME or page.container in self.window.privatechat.unread_pages
+                    or core.network_filter.is_user_banned(username)):
+                continue
+
+            moment = get_unanswered(
+                ((entry[1] or 0, entry[2], entry[3]) for entry in reversed(getattr(page.chat_view, "entries", ()))
+                 if entry[0] == "message" and entry[2] and entry[4] != MessageType.LOCAL),
+                own_username, AUTOMATIC_MESSAGE_PREFIX)
+
+            if moment is not None and moment > oldest and int(moment) > no_reply_chats.get(username, 0):
+                unanswered[username] = moment
+
+        return unanswered
 
     @staticmethod
     def _get_last_message(page):
@@ -1675,9 +1729,12 @@ class ChatSidebar:
     def _update_row(self, row, count_label, kind, name, value, page):
 
         if kind == "requests":
-            count_label.set_text(humanize(value))
+            num_requests, num_unread = value
+            count_label.set_text(humanize(num_unread))
+            count_label.set_visible(bool(num_unread))
+            (add_css_class if num_unread else remove_css_class)(row, "sd-unread")
             row.sd_preview_label.set_text(ngettext("%(num)s user you don't know", "%(num)s users you don't know",
-                                                   value) % {"num": humanize(value)})
+                                                   num_requests) % {"num": humanize(num_requests)})
             row.sd_chevron.set_from_icon_name("sd-chevron-down-symbolic" if self._requests_expanded
                                               else "sd-chevron-right-symbolic")
             return
@@ -1719,6 +1776,8 @@ class ChatSidebar:
             count_label.set_text(humanize(self.window.privatechat.unread_counts.get(page.container, 1)))
 
         count_label.set_visible(is_unread)
+        row.sd_reply_icon.set_visible(kind == "user" and not is_unread and not says_ban and not self.is_compact
+                                      and name in self._unanswered)
         (add_css_class if is_unread else remove_css_class)(row, "sd-unread")
         (add_css_class if kind == "user" and name in self._request_names else remove_css_class)(row, "sd-request")
         # No dot while the server hasn't said it
@@ -1753,7 +1812,6 @@ class ChatSidebar:
             box.append(count_label)
             row.sd_chevron = Gtk.Image(visible=True, valign=Gtk.Align.CENTER)
             box.append(row.sd_chevron)
-            add_css_class(row, "sd-unread")
             self._set_row_compact(row, _("Message requests"))
             return row, count_label
 
@@ -1789,6 +1847,12 @@ class ChatSidebar:
         texts.append(row.sd_preview_label)
         row.sd_texts = texts
         self._set_row_compact(row, name)
+        # Read but not answered: quieter than the number, as nothing new has come
+        row.sd_reply_icon = Gtk.Image(icon_name="sd-arrow-reply-symbolic", visible=False, valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("You haven't written back"))
+        row.sd_reply_icon.update_property([Gtk.AccessibleProperty.LABEL], [_("You haven't written back")])
+        add_css_class(row.sd_reply_icon, "sd-t2")
+        box.append(row.sd_reply_icon)
         count_label = Gtk.Label(label="1", visible=False, valign=Gtk.Align.CENTER)
         add_css_class(count_label, "sd-badge")
         box.append(count_label)
@@ -1837,6 +1901,12 @@ class ChatSidebar:
             if kind == "user" and name in self.window.privatechat.pages:
                 # Pin to top and Archive, as in WhatsApp
                 close_section = Gio.Menu()
+
+                if name in self._unanswered:
+                    item = _menu_item(_("No reply needed"))
+                    item.set_action_and_target_value("sdchat.no-reply", GLib.Variant("s", name))
+                    close_section.append_item(item)
+
                 is_pinned = name in config.sections["souldigger"]["pinned_chats"]
                 item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
                 item.set_action_and_target_value("sdchat.toggle-pin", GLib.Variant("s", name))
@@ -1874,6 +1944,16 @@ class ChatSidebar:
             pinned_chats.remove(username)
 
         core.privatechat.remove_user(username)
+
+    def on_no_reply_action(self, _action, parameter):
+        """Until they write again."""
+
+        username = parameter.get_string()
+
+        if username in self._unanswered:
+            config.sections["souldigger"]["no_reply_chats"][username] = int(self._unanswered[username])
+            config.write_configuration()
+            self.refresh()
 
     def on_toggle_pin_action(self, _action, parameter):
         """Pinned conversations stay on top, sorted by last message (the order you pinned them in isn't kept)."""

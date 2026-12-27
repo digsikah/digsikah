@@ -69,6 +69,7 @@ class PrivateChats(IconNotebook):
         )
         self.command_help = None
         self.highlighted_users = {}
+        self._closing_username = None
 
         for event_name, callback in (
             ("clear-private-messages", self.clear_messages),
@@ -105,8 +106,28 @@ class PrivateChats(IconNotebook):
             # Chat opens the conversation you had open, not the first of the list
             self.set_current_page(last_page.container)
 
+        self._restore_unread()
+
         for username in self.window.application.chat_history.list_view.iterators:
             self.username_combobox.append(username)
+
+    def _restore_unread(self):
+        """What you hadn't seen when the program was closed is still new, if its text was saved."""
+
+        unread_chats = config.sections["souldigger"]["unread_chats"]
+
+        for username, count in list(unread_chats.items()):
+            page = self.pages.get(username)
+
+            if page is None or not (config.sections["logging"]["privatechat"]
+                                    or username in config.sections["logging"]["private_chats"]):
+                del unread_chats[username]
+                continue
+
+            self.request_tab_changed(page.container)
+
+            if page.container in self.unread_pages:
+                self.unread_counts[page.container] = unread_chats[username] = count
 
     def quit(self):
         self.freeze()
@@ -178,15 +199,41 @@ class PrivateChats(IconNotebook):
         """What arrives with the window in the tray or behind another one isn't being read: it's new."""
         return super().is_page_on_screen(page) and self.window.is_active()
 
+    def _get_username(self, page):
+        return next((username for username, tab in self.pages.items() if tab.container == page), None)
+
+    def _append_unread_page(self, page, is_important=False):
+
+        has_tab_changed = super()._append_unread_page(page, is_important)
+        config.sections["souldigger"]["unread_chats"][self._get_username(page)] = self.unread_counts[page]
+        idle_add(self._sd_update_counts)
+        return has_tab_changed
+
     def _remove_unread_page(self, page):
         """The tray icon and the window title forget a message together with the badge of its conversation."""
 
         super()._remove_unread_page(page)
+        username = self._get_username(page)
 
-        for username, tab in self.pages.items():
-            if tab.container == page:
-                self.unhighlight_user(username)
-                break
+        if username is None:
+            return
+
+        self.unhighlight_user(username)
+
+        if username != self._closing_username:
+            config.sections["souldigger"]["unread_chats"].pop(username, None)
+            idle_add(self._sd_update_counts)
+
+    def _sd_update_counts(self):
+        """The numbers in the list and up top follow at once."""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None and self.widget is not None:
+            chrome.update_counts()
+            chrome.chat_sidebar.refresh()
+
+        return False
 
     # Back, and where you were #
 
@@ -272,7 +319,11 @@ class PrivateChats(IconNotebook):
                 self.command_help.set_menu_button(None)
 
         page.clear()
+
+        # Closed with the program, not by you: what you haven't seen is still new the next time
+        self._closing_username = username if username in config.sections["privatechat"]["users"] else None
         self.remove_page(page.container, page_args=(username,))
+        self._closing_username = None
         del self.pages[username]
         page.destroy()
 
@@ -765,7 +816,8 @@ class PrivateChat:
     def _show_notification(self, text, mention_type, mention_keyword):
 
         if core.privatechat.is_chat_request(self.username):
-            # Message requests wait quietly in their own row, with no count, flashing or notifications
+            # Message requests wait in their own row, with their count but no flashing or notifications
+            self.chats.request_tab_changed(self.container)
             return
 
         is_buddy = (self.username in core.buddies.users)

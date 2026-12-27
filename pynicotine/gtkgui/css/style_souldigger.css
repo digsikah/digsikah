@@ -634,6 +634,7 @@ popover.menu modelbutton.sd-mi-prohibited { background-image: -gtk-icontheme("sd
 popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-remove-symbolic"); }
 popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retry-symbolic"); }
 popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }
+popover.menu modelbutton.sd-mi-checkmark { background-image: -gtk-icontheme("sd-checkmark-symbolic"); }
 popover.menu modelbutton.sd-mi-send { background-image: -gtk-icontheme("sd-send-symbolic"); }
 popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 

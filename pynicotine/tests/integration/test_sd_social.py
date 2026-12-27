@@ -23,6 +23,8 @@ CHATS_FIELD, FOLLOWING_FIELD, ROOMS_FIELD = ["users", ""], ["following", ""], ["
 WIDE = {
     # Nobody written with before
     "on-start": None,
+    "unread-on-start": {},
+    "requests-on-start": [],
     "start": [["chat"], True, False, CHAT, CHATS_FIELD],
     # The menu key opens the menu of a conversation, which has no button of its own
     "row-menu": [True, 0],
@@ -40,6 +42,10 @@ WIDE = {
     # The conversations with something new
     "message-while-hidden": 1,
     "message-read": 0,
+    # Whose conversations show, which ones say you haven't answered, and the chips; until you say it needs no answer
+    "unanswered": [["other", "someone"], ["other"], True, "all"],
+    "only-unanswered": [["other"], ["other"], True, "unanswered"],
+    "no-reply-needed": [["other", "someone"], [], False, "all"],
     # Each part opens in the view where you left it
     "rooms-from-chat": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "users-part": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
@@ -137,8 +143,12 @@ class SocialTest(TestCase):
 
         results, minimum = self._get_results(
             1366, height=708, scale="1.25",
-            more_config="last_chat = middle\n[privatechat]\nusers = ['first', 'middle', 'last']\n")
+            more_config="last_chat = middle\nunread_chats = {'last': 2}\nchat_requests = ['last']\n"
+                        "[privatechat]\nusers = ['first', 'middle', 'last']\n")
         self.assertLessEqual(minimum[0], 1366)
         self.assertLessEqual(minimum[1], 708)
         # Chat opens the last conversation you had open
         self.assertEqual(results["on-start"], "middle")
+        # And what you hadn't seen when you closed the program is still new, and a request still a request
+        self.assertEqual(results["unread-on-start"], {"last": 2})
+        self.assertEqual(results["requests-on-start"], ["last"])

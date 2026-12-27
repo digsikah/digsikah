@@ -131,6 +131,7 @@ MENU_ICONS = {
     "Clear Activity View": "sd-clear-symbolic",
     "Clear Log View": "sd-clear-symbolic",
     "Pin to top": "sd-fl-pin-symbolic",
+    "No reply needed": "sd-checkmark-symbolic",
     "Unpin": "sd-fl-pin-symbolic",
     "Archive conversation": "sd-fl-archive-symbolic",
 

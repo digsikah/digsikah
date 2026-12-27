@@ -199,6 +199,14 @@ def main():
             return [sidebar.get_view(), [row.sd_key[1] for row in get_rows() if row.sd_key[0] == "user"],
                     current[1] if current is not None else None]
 
+        def get_unanswered():
+            """Whose rows show, and which of them have the mark; the chips to choose only those"""
+
+            chips = sidebar.users_card.view_chips
+            rows = [row for row in get_rows() if row.sd_key[0] == "user"]
+            return [[row.sd_key[1] for row in rows], [row.sd_key[1] for row in rows if row.sd_reply_icon.get_visible()],
+                    chips.widget.get_visible(), chips.current]
+
         def get_rows():
             row = sidebar.private_list.get_row_at_index(0)
 
@@ -210,6 +218,9 @@ def main():
 
         # What these steps leave, instead of what's on screen
         outcomes = {
+            "unanswered": get_unanswered,
+            "only-unanswered": get_unanswered,
+            "no-reply-needed": get_unanswered,
             "show-someone": lambda: None,
             "list-rooms": lambda: None,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
@@ -250,6 +261,9 @@ def main():
             # The conversation isn't on screen: a message is new until you go to it
             ("message-while-hidden", receive_message),
             ("message-read", lambda: core.privatechat.show_user("other")),
+            ("unanswered", lambda: None),
+            ("only-unanswered", lambda: sidebar.users_card.view_chips.chips["unanswered"].set_active(True)),
+            ("no-reply-needed", lambda: sidebar.on_no_reply_action(None, GLib.Variant("s", "other"))),
             # Each part opens in the view where you left it
             ("rooms-from-chat", lambda: choose("rooms")),
             ("users-part", lambda: choose("users")),
@@ -341,7 +355,12 @@ def main():
             return False
 
         def begin():
-            results["on-start"] = window.privatechat.sd_get_place_state()
+            chats = window.privatechat
+            results["on-start"] = chats.sd_get_place_state()
+            results["unread-on-start"] = {
+                name: chats.unread_counts[page.container] for name, page in chats.pages.items()
+                if page.container in chats.unread_pages}
+            results["requests-on-start"] = [name for name in chats.pages if core.privatechat.is_chat_request(name)]
             return step()
 
         GLib.timeout_add(2500, begin)

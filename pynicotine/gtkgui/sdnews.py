@@ -25,6 +25,9 @@ def get_news():
              _("Chat has your conversations and the rooms, and opens where you left it. Users has the ones you "
                "follow, with their new albums first, and Discover. “Folders” now opens only the folders of that "
                "person, with nothing else around, on the one you were looking at.")),
+            (_("New messages stay in sight"),
+             _("The number on Social also counts messages from people you don't know, and is still there after you "
+               "close Digsikah and open it again.")),
         ]),
         # Replaces number 4 (Requests, Users and Groups under the folders), which only test versions had
         (5, [
