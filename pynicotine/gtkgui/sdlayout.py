@@ -128,20 +128,19 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
             # With the whole width it shows more, and needs more, than it will beside the main content
             column_min = holder.sd_min_beside
         else:
+            margins = column.get_margin_start() + column.get_margin_end()
             min_width_func = getattr(column, "sd_min_width_func", None)
 
             if holder.sd_is_alone and min_width_func is not None:
                 # Opened at full width before it was ever beside the main content: its header is another one there
-                column_min = column.get_size_request()[0]
+                column_min = column.get_size_request()[0] + margins
             else:
-                column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+                column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]  # its margins are in it
 
             if min_width_func is not None:
                 # A column whose content sits in a frame that asks for nothing (so it keeps its width between tabs) has
                 # to say what it needs, so that it hides instead of being cut on the right
-                column_min = max(column_min, min_width_func())
-
-            column_min += column.get_margin_start() + column.get_margin_end()
+                column_min = max(column_min, min_width_func() + margins)
 
             if not holder.sd_is_alone:
                 holder.sd_min_beside = column_min

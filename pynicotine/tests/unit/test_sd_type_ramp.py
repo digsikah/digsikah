@@ -23,7 +23,7 @@ GLYPHS = {
     ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
 
-# The chat bubbles use the ramp too
+# The conversations use the ramp too
 PENDING = set()
 
 

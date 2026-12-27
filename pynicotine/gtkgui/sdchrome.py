@@ -32,6 +32,9 @@ from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdownpicture import refresh_own_pictures
+from pynicotine.gtkgui.widgets.sdownpicture import round_picture
+from pynicotine.gtkgui.widgets.sdownpicture import show_own_picture
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -1330,7 +1333,7 @@ class SouldiggerChrome:
         add_css_class(self.me_header_initial, "sd-me-header-initial")
         initial_overlay.set_child(self.me_header_initial)
         # Your picture, cut round from the same square copy as your profile, over the initial
-        self.me_header_picture = self._round_picture(40)
+        self.me_header_picture = round_picture(40)
         initial_overlay.add_overlay(self.me_header_picture)
         self.me_header_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_header_dot, "sd-me-dot")
@@ -1359,7 +1362,7 @@ class SouldiggerChrome:
         self.me_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)
-        self.me_picture = self._round_picture(22)
+        self.me_picture = round_picture(22)
 
         for frame in (self.me_picture, self.me_header_picture):
             # A screen with another scale (or 100 % → 125 %) needs the picture shrunk again to its new pixels
@@ -1462,54 +1465,12 @@ class SouldiggerChrome:
         remove_css_class(self.me_button, "sd-me-open")
         remove_css_class(self.me_header_avatar, "sd-shown")
 
-    @staticmethod
-    def _round_picture(size):
-
-        frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
-                        visible=False, can_target=False)
-        frame.set_size_request(size, size)
-        add_css_class(frame, "sd-me-picture")
-        picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.COVER, hexpand=True, vexpand=True)
-        frame.append(picture)
-        frame.sd_picture = picture
-        return frame
-
     def _update_me_pictures(self):
 
-        picture_path = config.sections["userinfo"]["pic"]
-        picture_path = os.path.expandvars(picture_path) if picture_path else ""
-        has_picture = bool(picture_path) and os.path.isfile(picture_path)
-
         for frame in (self.me_picture, self.me_header_picture):
-            texture = self._small_picture_texture(picture_path, frame) if has_picture else None
-            frame.sd_picture.set_paintable(texture)
-            frame.set_visible(texture is not None)
+            show_own_picture(frame)
 
-    @staticmethod
-    def _small_picture_texture(picture_path, frame):
-        """The 512 px copy, shrunk once with the best filter (HYPER averages every pixel) to the exact pixels the
-        circle takes on screen (its size × the screen's scale). Left to GTK, 512 → 22 px would be redrawn at every
-        frame with a plain linear filter, which skips pixels: grainy, with jagged edges."""
-
-        from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
-        from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
-
-        width, _height = frame.get_size_request()
-        pixels = max(1, width * max(1, frame.get_scale_factor()))
-
-        try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file(picture_path)
-            pixbuf = pixbuf.apply_embedded_orientation() or pixbuf
-            side = min(pixbuf.get_width(), pixbuf.get_height())
-            pixbuf = pixbuf.new_subpixbuf((pixbuf.get_width() - side) // 2, (pixbuf.get_height() - side) // 2,
-                                          side, side)
-            if side > pixels:
-                pixbuf = pixbuf.scale_simple(pixels, pixels, GdkPixbuf.InterpType.HYPER)
-
-            return Gdk.Texture.new_for_pixbuf(pixbuf)
-
-        except GLib.Error:
-            return None
+        refresh_own_pictures()
 
     def update_me_button(self, *_args):
 

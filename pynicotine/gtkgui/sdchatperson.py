@@ -12,9 +12,8 @@ from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 PANE_WIDTH = 360  # a side pane is 360 px everywhere
-PANE_MIN_WIDTH = 300
-# The conversation of a room is never wider than this beside its people, and what you write in a private one neither: in
-# longer lines the eye loses the start of the next one
+# What Discover shows of someone is never wider than this beside its column: in longer lines the eye loses the start of
+# the next one
 CONVERSATION_MAX_WIDTH = 800
 # Beside the card, the conversation is never narrower than this; with less room the card hides by itself
 CONVERSATION_MIN_WIDTH = 440

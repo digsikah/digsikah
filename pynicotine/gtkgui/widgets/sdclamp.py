@@ -84,6 +84,72 @@ class Clamp(Gtk.Widget):
             self.child = None
 
 
+class WholeRow(Gtk.Widget):
+    """A row that only shows the children that fit whole, from the first one. For shortcuts to something that is also
+    elsewhere (the chips of a list that has them all): one cut in half looks like a mistake."""
+
+    __gtype_name__ = "DigsikahWholeRow"
+
+    def __init__(self, spacing=8, **kwargs):
+        super().__init__(**kwargs)
+        self.spacing = spacing
+
+    def append(self, child):
+        child.set_parent(self)
+
+    def remove(self, child):
+        child.unparent()
+
+    def _get_children(self):
+
+        child = self.get_first_child()
+
+        while child is not None:
+            if child.get_visible():
+                yield child
+
+            child = child.get_next_sibling()
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_measure(self, orientation, _for_size):
+
+        sizes = [child.measure(orientation, -1)[1] for child in self._get_children()]
+
+        if not sizes:
+            return 0, 0, -1, -1
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            from pynicotine.gtkgui.widgets.theme import get_ui_scale
+            return 0, sum(sizes) + round(self.spacing * get_ui_scale()) * (len(sizes) - 1), -1, -1
+
+        return max(sizes), max(sizes), -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        spacing = round(self.spacing * get_ui_scale())
+        position = 0
+        fits = True
+
+        for child in self._get_children():
+            child_width = child.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+            fits = fits and position + child_width <= width
+            child.set_child_visible(fits)
+
+            if fits:
+                point = Graphene.Point()
+                point.x = position
+                point.y = 0
+                child.allocate(child_width, height, -1, Gsk.Transform().translate(point))
+                position += child_width + spacing
+
+    def do_dispose(self):
+        while (child := self.get_first_child()) is not None:
+            child.unparent()
+
+
 def readable_text(label, letters=60, centred=False):
     """The label of a text in sentences, in lines of 60 letters at most, the limit of the Windows typography guidelines:
     in longer ones the eye loses the start of the next line. (With the label's own max-width-chars, which counts wide

@@ -3,7 +3,7 @@
 
 """Scale of spaces: margins and paddings use the values of the scale, so the same job gets the same space everywhere
 (the 16 px inside every card, the 12 px between blocks). A value off the scale needs a reason: the inside of a
-control drawn as WinUI draws it, or the chat bubbles."""
+control drawn as WinUI draws it."""
 
 import os
 import re
@@ -25,7 +25,7 @@ CONTROLS = {
     "label.sd-cell-tag", "label.sd-subtab-count", ".sd-segmented",
     ".sd-selector-bar > button.sd-view-tab, .sd-selector-bar > button.sd-view-tab:hover",
     ".sd-users-tabs button.sd-view-tab", ".sd-tab-sep", ".sd-tabsep", ".sd-toolbar-actions separator.sd-bar-sep",
-    "separator.sd-tabrow-separator", ".sd-chat-arrow-count", ".sd-composer-field button.sd-composer-button",
+    "separator.sd-tabrow-separator", ".sd-chat-arrow-count",
     "dropdown > button", "menubutton.sd-field-button.sd-time-picker > button",
     "menubutton.sd-lock-button > button",
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
@@ -35,12 +35,6 @@ CONTROLS = {
     # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
     "popover.menu modelbutton.sd-mi-dot > box"
-}
-
-# The chat bubbles: their own measures, set with the bubbles
-BUBBLES = {
-    ".sd-bubble", ".sd-bubble-away", ".sd-bubble-day", ".sd-bubble-quote", ".sd-bubble-time",
-    ".sd-bubble-transfer", "label.sd-bubble-event"
 }
 
 # Still off the scale; take them out of here when they are put right (no new ones)
@@ -59,7 +53,7 @@ class SpaceScaleTest(TestCase):
         for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
             selector = " ".join(match.group(1).split())
 
-            if selector in CONTROLS | BUBBLES | PENDING:
+            if selector in CONTROLS | PENDING:
                 continue
 
             for prop, value in re.findall(r"((?:padding|margin)[a-z-]*)\s*:\s*([^;]+)", match.group(2)):

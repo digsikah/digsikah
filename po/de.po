@@ -21701,6 +21701,19 @@ msgstr "Benutzer, die du kennst (%s)"
 msgid "You know"
 msgstr "Bekannte"
 
+#: pynicotine/gtkgui/sdchatstart.py
+#, python-format
+msgid "This is the beginning of your conversation with %s"
+msgstr "Hier beginnt deine Unterhaltung mit %s"
+
+#: pynicotine/gtkgui/sdchatstart.py
+msgid "The last thing you downloaded from them"
+msgstr "Zuletzt von dieser Person heruntergeladen"
+
+#: pynicotine/gtkgui/sdchatstart.py
+msgid "The last thing they downloaded from you"
+msgstr "Zuletzt von dir heruntergeladen"
+
 #: pynicotine/gtkgui/privatechat.py
 msgid "You haven't written to each other yet"
 msgstr "Ihr habt euch noch nicht geschrieben"
