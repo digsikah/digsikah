@@ -11,7 +11,6 @@ from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
@@ -524,7 +523,9 @@ class HelpDialog:
     """F1, inside the main window like Settings: ← in the title bar or Esc go back. Suggest a change and Report an
     error at the foot of every page; the guided tour inside the first page."""
 
-    CONTENT_WIDTH = 1000  # The same column as Settings
+    # The text fills the column, up to the end of the lines between the points. At the 60 letters of a text to read it
+    # took less than half of the column of Settings and looked squeezed to the left
+    CONTENT_WIDTH = 640
 
     def __init__(self, application):
 
@@ -663,7 +664,7 @@ class HelpDialog:
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:
-                page.append(readable_text(_label(intro)))
+                page.append(_label(intro))
 
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top
@@ -683,10 +684,10 @@ class HelpDialog:
                         item = Gtk.Box(spacing=12)
                         add_css_class(item, "sd-help-item")
                         item.append(_keycaps(item_title))
-                        item.append(readable_text(_label(item_text)))
+                        item.append(_label(item_text, hexpand=True))
                     else:
-                        item.append(readable_text(_label(item_title, "sd-wizard-field-title")))
-                        item.append(readable_text(_label(item_text)))
+                        item.append(_label(item_title, "sd-wizard-field-title"))
+                        item.append(_label(item_text))
 
                     page.append(item)
                     # In Keyboard shortcuts the title is the keys: the text says what they do
@@ -731,8 +732,8 @@ class HelpDialog:
         box = Gtk.Box(spacing=12, margin_top=8)
         add_css_class(box, "sd-wizard-note")
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        text_box.append(readable_text(_label(title, "sd-wizard-field-title")))
-        text_box.append(readable_text(_label(text)))
+        text_box.append(_label(title, "sd-wizard-field-title"))
+        text_box.append(_label(text))
         button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
         button.connect("clicked", callback)
         box.append(text_box)
