@@ -96,6 +96,15 @@ def main():
         results["held_without_animations"] = page.motion.is_held
         yield 300
 
+        # What a cover says first is what they are sorted by
+        results["texts"] = {}
+
+        for grouping in ("genres", "artists"):
+            page.grouping_buttons[grouping].set_active(True)
+            yield 500
+            row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
+            results["texts"][grouping] = [label.get_label() for label in row.cells[0].cell.labels]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

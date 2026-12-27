@@ -202,37 +202,40 @@ class CollectionCell(Gtk.Button):
         # A genre can be cut; a year can't
         self.cell.labels[2].set_ellipsize(
             Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)
-        self.cell.show_item(AlbumItem(item.key, item, item.title, artist, f" · {last_line}" if last_line else "", None),
+
+        # By artist, the name that is looked for comes first
+        first, second = (artist, item.title) if self.page.grouping == ARTISTS else (item.title, artist)
+        self.cell.show_item(AlbumItem(item.key, item, first, second, f" · {last_line}" if last_line else "", None),
                             self.page.covers, False, False)
         set_name(self, (_("Play “%s”") % item.title if item.is_song else item.title) + f", {artist}")
-        self._fit_artist(artist)
+        self._fit_second_line(second)
 
-    def _fit_artist(self, artist):
+    def _fit_second_line(self, text):
         """A label that is cut takes all the width there is, and leaves a gap before the year: the text is cut here, and
         the year follows it."""
 
-        _title_label, artist_label, last_label = self.cell.labels
+        _first_label, label, last_label = self.cell.labels
         available = int(self.page.cell_width * get_ui_scale())
         available -= min(last_label.create_pango_layout(last_label.get_label()).get_pixel_size()[0], available // 2)
-        layout = artist_label.create_pango_layout(artist)
-        artist_label.set_tooltip_text(None)
+        layout = label.create_pango_layout(text)
+        label.set_tooltip_text(None)
 
         if layout.get_pixel_size()[0] <= available:
             return
 
-        shortest, longest = 0, len(artist)
+        shortest, longest = 0, len(text)
 
         while shortest < longest:
             length = (shortest + longest + 1) // 2
-            layout.set_text(artist[:length].rstrip() + "…", -1)
+            layout.set_text(text[:length].rstrip() + "…", -1)
 
             if layout.get_pixel_size()[0] <= available:
                 shortest = length
             else:
                 longest = length - 1
 
-        artist_label.set_label(artist[:shortest].rstrip() + "…")
-        artist_label.set_tooltip_text(artist)
+        label.set_label(text[:shortest].rstrip() + "…")
+        label.set_tooltip_text(text)
 
     def update_playing(self):
         """What sounds, in the accent color, and over a song, its button to pause it."""
