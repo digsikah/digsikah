@@ -30,12 +30,13 @@ MAX_QUALITY_SONGS = 500
 MAX_COVERS = 100
 
 
-class RequestedItems:
-    """Reads in a thread what each request asks for, and remembers it until your folders are scanned again."""
+class BackgroundReader:
+    """Reads files in a thread, and remembers what it read until your folders are scanned again."""
 
-    def __init__(self):
+    def __init__(self, read):
+        """read(path, *args) runs in the thread."""
 
-        self.covers = CoverLoader(MAX_COVERS)
+        self._read = read
         self._items = {}
         self._callbacks = {}
         self._waiting = deque()
@@ -43,9 +44,8 @@ class RequestedItems:
 
     def forget(self):
         self._items.clear()
-        self.covers = CoverLoader(MAX_COVERS)
 
-    def get(self, path, virtual_path, name, callback):
+    def get(self, path, *args, callback):
         """callback(item), at once if it's known."""
 
         if path in self._items:
@@ -58,7 +58,7 @@ class RequestedItems:
         if len(callbacks) > 1:
             return
 
-        self._waiting.append((path, virtual_path, name))
+        self._waiting.append((path, args))
         self._start()
 
     def _start(self):
@@ -70,8 +70,8 @@ class RequestedItems:
     def _read_waiting(self):
 
         while self._waiting:
-            path, virtual_path, name = self._waiting.popleft()
-            idle_add(self._on_read, path, read_requested_item(path, virtual_path, name))
+            path, args = self._waiting.popleft()
+            idle_add(self._on_read, path, self._read(path, *args))
 
         idle_add(self._on_finished)
 
@@ -93,6 +93,18 @@ class RequestedItems:
             self._start()
 
         return GLib.SOURCE_REMOVE
+
+
+class RequestedItems(BackgroundReader):
+    """What each request asks for, and its covers."""
+
+    def __init__(self):
+        super().__init__(read_requested_item)
+        self.covers = CoverLoader(MAX_COVERS)
+
+    def forget(self):
+        super().forget()
+        self.covers = CoverLoader(MAX_COVERS)
 
 
 def get_artist_text(item, with_year=True):

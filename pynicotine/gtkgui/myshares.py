@@ -28,7 +28,9 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import SharedSongs
+from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_title
+from pynicotine.gtkgui.sdrequestcard import BackgroundReader
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
@@ -88,6 +90,7 @@ DETAILS_PANE_WIDTH = 360  # as the side pane of Social and the people of a room
 ACCESS_MAX_ROWS = 5  # of each list of the pane; the rest, with "Show N more"
 DETAILS_MAX_LOCKED_ROWS = 50
 DETAILS_MAX_DOWNLOADERS = 200  # the latest ones
+DETAILS_MAX_DOWNLOADED = 3  # files of each one, until you ask for the rest
 
 DURATION_LABELS = {
     GrantDuration.ONCE: _("Once"),
@@ -311,6 +314,7 @@ class MyShares:
         self.details_paths = []
         self.is_showing_downloaders = False  # who downloaded what you selected, in the place of its details
         self.details_downloaders_button = None
+        self.open_downloaders = set()  # the users with all their files shown
         self.details_cover = None
         self.details_check_line = None
         self.name_cells = {}  # {box of a name on screen: path}, for the mark of a FLAC with a problem
@@ -340,6 +344,7 @@ class MyShares:
         self.access_button_column = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.request_item_switches = {}
         self.requested_items = RequestedItems()
+        self.song_titles = BackgroundReader(read_full_title)
         self.shared_songs = SharedSongs()
         self.reply_view = None
         self.give_button = None
@@ -673,6 +678,7 @@ class MyShares:
             None if successful else core.shares.last_scan_error or _("We couldn't read your shared folders."))
         self._show_scan_failed(not successful)
         self.requested_items.forget()
+        self.song_titles.forget()
         self.shared_songs.forget()
         self._search_index = self._num_root_files = None
 
@@ -3315,6 +3321,7 @@ class MyShares:
             self.details_paths = selected_paths
             self.details_writing.clear()
             self.is_showing_downloaders = False
+            self.open_downloaders.clear()
 
         focused = next((key for key, entry in self.details_entries.items()
                         if entry.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN), None)
@@ -3796,7 +3803,7 @@ class MyShares:
             button.grab_focus()
 
     def _fill_downloaders(self, path):
-        """Who downloaded what you selected and when, the latest first."""
+        """Who downloaded what you selected and when, the latest first. Of a folder, which files too."""
 
         is_folder = os.path.isdir(encode_path(path, prefix=False))
         _clear(self.downloaders_header)
@@ -3812,14 +3819,12 @@ class MyShares:
         add_css_class(list_box, "sd-pane-list")
         list_box.connect("row-activated", lambda _list_box, row: core.userinfo.show_user(row.sd_username))
 
-        for username, last_at, file_paths in people[:DETAILS_MAX_DOWNLOADERS]:
+        for username, last_at, files in people[:DETAILS_MAX_DOWNLOADERS]:
             when = format_time_ago(last_at)
 
             if is_folder:
-                num_files = len(file_paths)
-                text = (ngettext("%s song", "%s songs", num_files) if all(map(is_song, file_paths))
-                        else ngettext("%s file", "%s files", num_files)) % humanize(num_files)
-                row = self._create_access_row(username, _label(text, css_classes=("dim-label",)), when=when)
+                row = self._create_access_row(username, self._create_downloaded_list(username, files), when=when,
+                                              is_tall=True)
             else:
                 row = self._create_access_row(username, _label(when, css_classes=("dim-label",)))
 
@@ -3827,6 +3832,78 @@ class MyShares:
             list_box.append(row)
 
         self.downloaders_content.append(list_box)
+
+    @staticmethod
+    def _sort_downloaded(files):
+        """The songs before the covers and the like, the latest album first and each album in its order."""
+
+        folders = {}
+
+        for path, last_at in files.items():
+            folder_path = os.path.dirname(path)
+            folders[folder_path] = max(folders.get(folder_path, 0), last_at)
+
+        return sorted(files, key=lambda path: (
+            not is_song(path), -folders[os.path.dirname(path)], os.path.dirname(path).lower(), path.lower()))
+
+    def _create_downloaded_list(self, username, files):
+        """The files someone downloaded from a folder, one per line: the first ones, and a button for the rest."""
+
+        paths = self._sort_downloaded(files)
+        # A button to show only one more would take the same room as that one
+        num_first = DETAILS_MAX_DOWNLOADED if len(paths) > DETAILS_MAX_DOWNLOADED + 1 else len(paths)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box.append(lines)
+
+        def add_lines(new_paths):
+            for path in new_paths:
+                lines.append(self._create_downloaded_line(path))
+
+        add_lines(paths[:num_first])
+
+        if num_first == len(paths):
+            return box
+
+        rest = paths[num_first:]
+        text = (ngettext("And %s more song", "And %s more songs", len(rest)) if all(map(is_song, rest))
+                else ngettext("And %s more file", "And %s more files", len(rest))) % humanize(len(rest))
+        button = Gtk.Button(label=text, halign=Gtk.Align.START)
+
+        for css_class in ("flat", "sd-link", "sd-downloaded-more"):
+            add_css_class(button, css_class)
+
+        def show_rest(is_shown):
+
+            if is_shown:
+                self.open_downloaders.add(username)
+                add_lines(rest)
+            else:
+                self.open_downloaders.discard(username)
+
+                for _path in rest:
+                    lines.remove(lines.get_last_child())
+
+            button.set_label(_("Show less") if is_shown else text)
+
+        button.connect("clicked", lambda *_args: show_rest(username not in self.open_downloaders))
+        box.append(button)
+
+        if username in self.open_downloaders:
+            show_rest(True)
+
+        return box
+
+    def _create_downloaded_line(self, path):
+        """"Pulp — Common People", or the name of the file until its tags are read."""
+
+        name = _real_name(path)
+        label = _label(os.path.splitext(name)[0] if is_song(path) else name, css_classes=("dim-label",))
+
+        if is_song(path):
+            self.song_titles.get(path, callback=label.set_label)
+
+        return label
 
     @staticmethod
     def _get_who_text(mode):
@@ -4246,8 +4323,9 @@ class MyShares:
 
         self.refresh_details()
 
-    def _create_access_row(self, username, description, when=None, uses_digsikah=False):
-        """A user in a list of the pane: picture, name, one line under it and, at the end of the first one, when."""
+    def _create_access_row(self, username, description, when=None, uses_digsikah=False, is_tall=False):
+        """A user in a list of the pane: picture, name, one line under it and, at the end of the first one, when.
+        is_tall: with several lines under the name, the picture stays at the top."""
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         top = Gtk.Box(spacing=6)
@@ -4265,7 +4343,7 @@ class MyShares:
         text_box.append(description)
 
         row_box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4, margin_start=8, margin_end=8)
-        row_box.append(self._avatar(username))
+        row_box.append(self._avatar(username, valign=Gtk.Align.START if is_tall else Gtk.Align.CENTER))
         row_box.append(text_box)
         # The person's menu, the same everywhere
         add_person_menu(row_box, self.window.application, lambda: username)
@@ -4833,7 +4911,8 @@ class MyShares:
     def _read_requested_item(self, item, callback):
 
         path = self._real_path(item["path"])
-        self.requested_items.get(path, self._get_virtual_path(path), item["name"] or _real_name(item["path"]), callback)
+        self.requested_items.get(path, self._get_virtual_path(path), item["name"] or _real_name(item["path"]),
+                                 callback=callback)
 
     def _create_requested_row(self, item, is_only):
         """What it is, to be opened with a click, and its facts under it or, with several things, its switch."""

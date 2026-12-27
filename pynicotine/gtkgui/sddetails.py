@@ -46,6 +46,13 @@ def read_title(file_path):
     return (title or os.path.basename(file_path)).strip(), (artist or "").strip()
 
 
+def read_full_title(file_path):
+    """"Pulp — Common People", or only the title when its tags don't say whose it is."""
+
+    title, artist = read_title(file_path)
+    return f"{artist} — {title}" if artist and artist.casefold() not in title.casefold() else title
+
+
 class SharedSongs:
     """The songs inside each folder, from the last scan, remembered until the next one."""
 

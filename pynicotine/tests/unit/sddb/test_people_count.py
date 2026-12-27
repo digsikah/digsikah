@@ -38,4 +38,6 @@ class PeopleWhoDownloadedTest(TestCase):
         self.assertEqual(
             [(username, len(paths)) for username, _last_at, paths in database.get_people_who_downloaded(folder_path)],
             [("anna", 2), ("pol", 1)])
+        self.assertEqual(database.get_people_who_downloaded(folder_path)[1][2],
+                         {os.path.join(folder_path, "Album", "2.mp3"): 100})
         database.close()

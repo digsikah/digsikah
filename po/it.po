@@ -21239,6 +21239,13 @@ msgid_plural "And %s more songs"
 msgstr[0] "E un altro brano (%s)"
 msgstr[1] "E altri %s brani"
 
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "And %s more file"
+msgid_plural "And %s more files"
+msgstr[0] "E un altro file (%s)"
+msgstr[1] "E altri %s file"
+
 #: pynicotine/gtkgui/widgets/sdnote.py
 #, python-format
 msgid "%s file added to Downloads"

@@ -313,6 +313,16 @@ def main():
             if row["path"] in folder_paths:
                 shares.file_selection.select_item(index, False)
 
+        def find_button(widget, css_class):
+            if isinstance(widget, Gtk.Button) and widget.has_css_class(css_class):
+                return widget
+            child = widget.get_first_child()
+            while child is not None:
+                if (button := find_button(child, css_class)) is not None:
+                    return button
+                child = child.get_next_sibling()
+            return None
+
         def get_labels(widget):
             labels = [widget.get_text().replace("\u00a0", " ")] if isinstance(widget, Gtk.Label) else []
             child = widget.get_first_child()
@@ -413,6 +423,31 @@ def main():
         shares.file_selection.select_item(0 if song_index else 1, True)
         results["downloaders"].append(pane())
         shares.file_selection.unselect_all()
+
+        # Of a folder, which songs each one downloaded: the first ones and, if you ask, the rest
+        folder_path = os.path.join(music_path, "Downloaded")
+        os.mkdir(folder_path)
+
+        for number in range(1, 7):
+            database.add_transfer(
+                "up", "friend", "x", "done", local_path=os.path.join(folder_path, f"0{number} - Song {number}.mp3"))
+
+        shares.open_folder(music_path)
+        folder_index = next(index for index, row in enumerate(shares.file_rows) if row["path"] == folder_path)
+        shares.file_selection.select_item(folder_index, True)
+        shares.details_downloaders_button.emit("clicked")
+
+        def get_downloaded():
+            return [label for label in get_labels(shares.downloaders_content)
+                    if "Song" in label or "more" in label or "less" in label]
+
+        results["downloaded"] = [get_downloaded()]
+        more_button = find_button(shares.downloaders_content, "sd-downloaded-more")
+        more_button.emit("clicked")
+        shares.refresh_details()  # what you opened stays open when the pane is filled again
+        results["downloaded"].append(get_downloaded())
+        shares.file_selection.unselect_all()
+        os.rmdir(folder_path)
         os.remove(song_path)
         shares.open_folder(music_path)
 

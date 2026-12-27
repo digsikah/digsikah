@@ -2014,6 +2014,7 @@ list.sd-request-list { background-color: transparent; }
    rows of the pane */
 list.sd-request-list.sd-pane-list { margin: 0 -12px; }
 list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1); }
+list.sd-request-list button.sd-downloaded-more { margin-left: -2px; }  /* Its text in line with the songs */
 /* Requests waiting for your answer: cards with a hint of the accent, over the plain lists of the same pane */
 list.sd-request-list.sd-pane-cards > row { border: 1px solid color-mix(in srgb, var(--sd-accent) 45%, transparent); border-radius: 4px; background-color: var(--sd-tint); }
 list.sd-request-list.sd-pane-cards > row:not(:last-child) { margin-bottom: 8px; }
