@@ -347,11 +347,6 @@ class UserInfo:
         self.user_popup_menu = UserPopupMenu(
             self.window.application, callback=self.on_tab_popup, username=username, tab_name="userinfo"
         )
-        self.user_popup_menu.add_items(
-            ("", None),
-            ("#" + _("Close All Tabs…"), self.on_close_all_tabs),
-            ("#" + _("_Close Tab"), self.on_close)
-        )
 
         def get_interest_items(list_view, column_id):
             return (
@@ -940,6 +935,3 @@ class UserInfo:
 
     def on_close(self, *_args):
         core.userinfo.remove_user(self.username)
-
-    def on_close_all_tabs(self, *_args):
-        self.userinfos.remove_all_pages()

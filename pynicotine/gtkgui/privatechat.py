@@ -7,6 +7,7 @@
 # SPDX-FileCopyrightText: 2003-2004 Hyriand <hyriand@thegraveyard.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gi.repository import Gio
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -508,13 +509,6 @@ class PrivateChat:
             tab_name="privatechat"
         )
 
-        for menu in (self.popup_menu_user_chat, self.popup_menu_user_tab):
-            menu.add_items(
-                ("", None),
-                ("#" + _("Close All Tabs…"), self.on_close_all_tabs),
-                ("#" + _("_Close Tab"), self.on_close)
-            )
-
         if SOULDIGGER_THEME_ENABLED:
             self._sd_add_header_actions(header)
             self._sd_add_person_pane()
@@ -778,7 +772,12 @@ class PrivateChat:
         self.popup_menu_user_tab.update_model()
         self.popup_menu_user_tab.toggle_user_items()
 
-        popover = Gtk.PopoverMenu(menu_model=self.popup_menu_user_tab.model, has_arrow=False,
+        # The same as with a right click on the conversation in the list
+        menu = Gio.Menu()
+        menu.append_section(None, self.popup_menu_user_tab.model)
+        menu.append_section(None, self.window.sd_chrome.chat_sidebar.create_conversation_section(self.username))
+
+        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False,
                                   halign=Gtk.Align.END)
         popover.set_parent(button)
         popover.connect("closed", lambda popover: idle_add(popover.unparent))
@@ -956,9 +955,6 @@ class PrivateChat:
 
     def on_close(self, *_args):
         core.privatechat.remove_user(self.username)
-
-    def on_close_all_tabs(self, *_args):
-        self.chats.remove_all_pages()
 
     def update_room_user_completions(self):
         self.update_completions(core.privatechat.completions.copy())

@@ -3257,14 +3257,14 @@ class MyShares:
         )
         self.access_menu.update_model()
         self.access_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                                 valign=Gtk.Align.CENTER)
+                                                 valign=Gtk.Align.CENTER, has_frame=False)
         add_css_class(self.access_menu_button, "sd-pane-icon-button")
         sdkeyboard.set_name(self.access_menu_button, _("More"))
         self.access_menu.set_menu_button(self.access_menu_button)
         header.append(self.access_menu_button)
 
         self.details_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                                  valign=Gtk.Align.CENTER, visible=False)
+                                                  valign=Gtk.Align.CENTER, visible=False, has_frame=False)
         add_css_class(self.details_menu_button, "sd-pane-icon-button")
         sdkeyboard.set_name(self.details_menu_button, _("More"))
         self.details_menu_button.set_create_popup_func(self._update_details_menu)

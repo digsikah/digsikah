@@ -454,6 +454,7 @@ class ColumnTreeView:
                 self._default_sort_descending = (default_sort_type == "descending")
 
         self._pending_removals = {}
+        self._row_to_show = None
         self._removal_idle_id = None
         self.root_store = self.tree_model = None
         self._create_stores()
@@ -559,6 +560,7 @@ class ColumnTreeView:
             self._removal_idle_id = None
 
         self._pending_removals.clear()
+        self._row_to_show = None
         self._stop_reveal()
 
         if self._resort_timer_id is not None:
@@ -2039,6 +2041,7 @@ class ColumnTreeView:
         self.root_store.remove_all()
         self.iterators.clear()
         self.hidden_rows.clear()
+        self._row_to_show = None
 
     # Selection #
 
@@ -2095,6 +2098,16 @@ class ColumnTreeView:
             if not self.selection.is_selected(position):
                 # A list that isn't on screen (the tree of someone's folders beside a chat) doesn't scroll nor select
                 self.selection.select_item(position, True)
+
+            if self._keep_top_timer_id is not None or not self.widget.get_mapped():
+                # Its rows have only just come, or it isn't on screen: it would go back to its top
+                self._row_to_show = self.view_model.get_item(position).get_item()
+
+                if self._keep_top_timer_id is not None:
+                    GLib.source_remove(self._keep_top_timer_id)
+                    self._keep_top_timer_id = None
+
+                self._queue_scroll_top()
 
             return
 
@@ -2259,11 +2272,23 @@ class ColumnTreeView:
 
         self._scroll_top_idle_id = None
 
-        if self._vadjustment.get_value() > 0 or not self.view_model.get_n_items():
+        if not self.view_model.get_n_items():
+            return False
+
+        position = 0
+
+        if self._row_to_show is not None:
+            position = self._get_row_position(self._row_to_show) or 0
+
+            if self.widget.get_mapped() and self.widget.get_height():
+                # Shown: from now on it's you who moves the list
+                self._row_to_show = None
+
+        if self._vadjustment.get_value() > 0 and not position:
             return False
 
         # scroll_to() lays the rows out again from the first one; setting the value alone doesn't
-        self.widget.scroll_to(0, None, Gtk.ListScrollFlags.NONE, None)
+        self.widget.scroll_to(position, None, Gtk.ListScrollFlags.NONE, None)
         self.widget.queue_resize()
         return False
 

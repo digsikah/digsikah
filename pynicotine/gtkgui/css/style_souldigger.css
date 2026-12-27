@@ -1936,7 +1936,11 @@ image.sd-cell-start-icon.sd-cell-flag { -gtk-icon-size: 20px; }  /* As the flags
 image.sd-cell-end-icon { color: var(--sd-accent); -gtk-icon-size: 12px; }
 image.sd-cell-end-icon.sd-cell-checked { color: var(--sd-t2); }
 .sd-browse-files columnview, .sd-browse-files columnview > listview { background: transparent; }
-columnview.sd-browse-tree expander { -gtk-icon-size: 12px; color: var(--sd-t2); min-width: 16px; }
+/* The room of the arrow and of each level is the same 16 px, so a folder with nothing inside is in line with the rest */
+columnview.sd-browse-tree treeexpander { border-spacing: 4px; }
+columnview.sd-browse-tree treeexpander > expander { -gtk-icon-size: 12px; color: var(--sd-t2); }
+columnview.sd-browse-tree treeexpander > expander,
+columnview.sd-browse-tree treeexpander > indent { min-width: 16px; min-height: 16px; }
 
 /* Users */
 .sd-users-tabs button.sd-view-tab { min-height: 32px; padding: 0 6px; }

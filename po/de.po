@@ -22958,6 +22958,10 @@ msgstr[1] "Teilt %(num)s deiner Künstler: %(artists)s"
 msgid "All of them"
 msgstr "Alle"
 
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New records"
+msgstr "Neu"
+
 #: pynicotine/gtkgui/userbrowse.py
 msgid "New ones"
 msgstr "Neue"

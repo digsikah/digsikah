@@ -35,7 +35,7 @@ class LongListsTest(TestCase):
 
         for patcher in (
             patch.object(sddiscover, "MANY_FOLDERS", 3),
-            patch.object(sddiscover, "_get_own_library", return_value=(set(), {})),
+            patch.object(sddiscover, "_get_own_library", return_value=({}, {})),
             patch.object(sddiscover, "call_from_thread", call_from_thread),
             patch.dict(sddiscover.config.sections, {"interests": {"likes": []}})
         ):
@@ -90,6 +90,25 @@ class LongListsTest(TestCase):
 
         self.assertEqual(self.shown, [])
         self.assertNotIn("anna", self.page.libraries)
+
+    def test_the_oldest_lists_go_when_there_are_too_many(self):
+        """Except the one you're looking at; the artists you both have stay on the row of who they were of."""
+
+        library = {"public": [("Music", [None] * 4)], "private": []}
+        self.page.selected_username = "bea"
+
+        with patch.object(self.sddiscover, "MAX_KEPT_FILES", 10):
+            for username in ("bea", "carla", "dani", "emma"):
+                self.page.libraries[username] = library
+                self.page.comparisons[username] = {}
+                self.page.common_artists[username] = ["Nina Simone"]
+                self.page.requested.add(username)
+
+            self.page._forget_old_lists("emma")  # pylint: disable=protected-access
+
+        self.assertEqual(list(self.page.libraries), ["bea", "dani", "emma"])
+        self.assertNotIn("carla", self.page.requested)  # so it's asked for again
+        self.assertIn("carla", self.page.common_artists)
 
     def test_the_minute_starts_again_while_it_comes(self):
 
