@@ -28,6 +28,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdbars import SmoothBars
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_text_scale
@@ -878,7 +879,7 @@ class ColumnTreeView:
 
         if not self._is_fit_queued:
             self._is_fit_queued = True
-            idle_add(self._fit_columns)
+            after_layout(self.widget, self._fit_columns)
 
     def _fit_columns(self):
         """Widths given in a wide window pushed the last columns out of a narrower one: there, every column gives some

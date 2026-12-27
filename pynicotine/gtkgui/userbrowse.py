@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
@@ -60,6 +61,7 @@ from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.logfacility import log
 from pynicotine.sdgc import pause_garbage_collection
@@ -1231,6 +1233,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # In a narrow box the two buttons keep only their icon, as a CommandBar
         self.sd_compact_breadcrumb = False
         right_card.add_tick_callback(self._on_sd_files_card_tick)
+        on_new_width(right_card, lambda: self._on_sd_files_card_tick(right_card, None))
         # With no room for the tree, the selector is over the path
         self.sd_selector_place = self._create_selector_place()
         self.sd_selector_place.set_visible(False)
@@ -1283,7 +1286,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # screen, also once the list was there, and the field to write to them ended up off it
         state_card.append(Gtk.ScrolledWindow(child=self.sd_state.widget, vexpand=True,
                                              hscrollbar_policy=Gtk.PolicyType.NEVER))
-        self.sd_page_stack = Gtk.Stack(vexpand=True)
+        self.sd_page_stack = PageStack(vexpand=True)
         self.sd_page_stack.add_named(paned, "list")
         self.sd_page_stack.add_named(state_card, "state")
         content_box.append(self.sd_page_stack)

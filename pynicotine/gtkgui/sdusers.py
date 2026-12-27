@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -250,7 +251,7 @@ class UsersView:
         self.banned_page = BannedPage(self)
         # Not homogeneous, so the page underneath (Discover, with someone's records and songs side by side) doesn't
         # set the minimum width of the other
-        self.view_stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False)
+        self.view_stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False)
         self.view_stack.add_named(self.following_page.container, "following")
         self.view_stack.add_named(self.banned_page.container, "banned")
         self.people_widget.append(self.view_stack)

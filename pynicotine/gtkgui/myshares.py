@@ -50,6 +50,7 @@ from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_file_in_folder
@@ -1235,7 +1236,7 @@ class MyShares:
 
         self.path_holder = sdlayout.shrinkable(path_row)
         self.path_holder.get_hadjustment().connect(
-            "notify::page-size", lambda *_args: idle_add(self._fit_crumbs))
+            "notify::page-size", lambda *_args: after_layout(self.path_holder, self._fit_crumbs))
 
         # As the details button of File Explorer; it mirrors the tree's button
         details_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)

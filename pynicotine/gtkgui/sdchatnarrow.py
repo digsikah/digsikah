@@ -10,6 +10,7 @@ Rooms, Following, Discover and Banned users do the same with their own list."""
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -40,6 +41,7 @@ class ChatNarrow:
         self.back_button.connect("clicked", self.on_back)
 
         self.window.widget.add_tick_callback(self.on_tick)
+        on_new_width(self.window.widget, self.on_tick)
 
     def place_back_button(self, switcher_row):
         """Before the selector of the section, in the first row of the page that is shown."""

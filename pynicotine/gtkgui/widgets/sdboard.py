@@ -18,7 +18,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
-from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdoverscroll import notice_wheel
 from pynicotine.gtkgui.widgets.sdslide import bezier
@@ -616,7 +616,7 @@ class Board(Gtk.Widget):
 
             if card.size != (card_width, card_height):
                 # Not now: a card that hides a column can't do it in the middle of getting its place
-                idle_add(card.set_size, card_width, card_height)
+                after_layout(card, card.set_size, card_width, card_height)
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 

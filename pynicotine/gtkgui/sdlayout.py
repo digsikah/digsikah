@@ -70,6 +70,7 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     and sd_hidden_by_width still says whether the column would fit beside the main content."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdidle import on_new_width  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
 
@@ -190,6 +191,7 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
 
         if parent is not None:
             parent.add_tick_callback(on_tick)
+            on_new_width(parent, lambda: waiting["frames"] or on_tick(parent, None))
             parent.connect("map", on_map)
             parent.connect("unmap", on_unmap)
 
@@ -213,6 +215,7 @@ def wrap_when_squeezed(widget, callback, slack=32):
     window shrink further; callback(False) when there are again slack px more than the width it had then. As a
     Windows 11 SettingsCard, which wraps only when it must."""
 
+    from pynicotine.gtkgui.widgets.sdidle import on_new_width  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
     state = {"wrapped": False, "unwrap_at": 0}
@@ -240,6 +243,7 @@ def wrap_when_squeezed(widget, callback, slack=32):
         return True
 
     widget.add_tick_callback(on_tick)
+    on_new_width(widget, lambda: on_tick(widget, None))
 
 
 def cap_field(widget):

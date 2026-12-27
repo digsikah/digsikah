@@ -10,7 +10,7 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import add_header_reference
-from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -122,7 +122,7 @@ class PersonColumns(Gtk.Widget):
 
             if self.on_stacked is not None:
                 # What it holds can't change while it's being given its place
-                idle_add(self._on_stacked)
+                after_layout(self, self._on_stacked)
 
         if not self.person.get_visible():
             self._allocate(self.main, 0, 0, width, height)
@@ -241,7 +241,7 @@ class AlbumColumns(Gtk.Widget):
 
         if shown != (self.shows_both, self.shows_only_songs):
             # What it holds can't change while it's being given its place
-            idle_add(self._on_change)
+            after_layout(self, self._on_change)
 
         self.albums.set_child_visible(not self.shows_only_songs)
         self.songs.set_child_visible(self.shows_both or self.shows_only_songs)
