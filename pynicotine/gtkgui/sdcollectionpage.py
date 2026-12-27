@@ -1258,7 +1258,7 @@ class CollectionPage:
     def jump_to(self, place):
 
         self._go_to_row(self._get_top_row(place), place)
-        self.places_box.set_pace(is_ready=True)
+        self.places_box.set_pace()
         self._show_place(place)
 
     def _go_to_row(self, index, place=None):
@@ -1347,7 +1347,7 @@ class CollectionPage:
         place = self._get_place_in_sight()
 
         if place is not None and place != self.shown_place:
-            self.places_box.set_pace(SCROLLED_PLACE_TIME, is_ready=True)
+            self.places_box.set_pace(SCROLLED_PLACE_TIME)
             self._show_place(place)
 
     def _stop_jump(self):

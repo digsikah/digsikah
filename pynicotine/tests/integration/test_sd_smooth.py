@@ -3,6 +3,7 @@
 
 from unittest import TestCase
 from unittest import skipIf
+from unittest.mock import Mock
 from unittest.mock import patch
 
 import gi
@@ -204,3 +205,25 @@ class CallWhenThereTest(WindowTest):
         self.settings.props.gtk_enable_animations = False
         self.buttons[1].set_active(True)
         self.assertEqual(self.calls, [("Dark", False)])
+
+    def _press(self, x, y):
+
+        gesture = Mock()
+        self.selector._on_pressed(gesture, 1, x, y)  # pylint: disable=protected-access
+        return gesture.set_state.called
+
+    def test_it_answers_the_press(self):
+        """Without waiting for the button to go up, and also between two pieces or at the edge."""
+
+        width, height = self.selector.get_width(), self.selector.get_height()
+
+        for x, y, chosen in ((width - 1, height - 1, 2), (0, 0, 0), (width / 2, -3, 1)):
+            self.assertTrue(self._press(x, y))
+            self.assertEqual([button.get_active() for button in self.buttons],
+                             [number == chosen for number in range(3)])
+
+    def test_a_piece_that_is_off(self):
+
+        self.buttons[2].set_sensitive(False)
+        self.assertFalse(self._press(self.selector.get_width() - 1, 5))
+        self.assertTrue(self.buttons[0].get_active())

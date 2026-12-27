@@ -192,9 +192,20 @@ class FollowingPage(PeopleRecords):
         for name, button in self.music_buttons.items():
             button.set_active(name == music_view)
 
-        if music_view != self.music_view:
-            self.music_selector.call_when_there(
-                self.open_folders if music_view == "folders" else lambda: self.show_music("albums"))
+        if music_view == self.music_view:
+            return
+
+        if music_view == "albums":
+            self.show_music("albums")
+            return
+
+        page = self.window.userbrowse.pages.get(self.selected_username)
+
+        if page is not None and self.folders_holder.get_first_child() is page.sd_folders_widget:
+            # Already built: they show in the same frame as the piece sets off
+            self.open_folders()
+        else:
+            self.music_selector.call_when_there(self.open_folders)
 
     def show_music(self, music_view):
 

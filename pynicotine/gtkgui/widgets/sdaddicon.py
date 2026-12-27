@@ -44,7 +44,7 @@ class AddIcon(Gtk.Box):
         """It was already as it is, but you come from the page of the other one."""
 
         if self.get_mapped() and animations_enabled():
-            self._motion.start()
+            self._motion.start(is_ready=True)
             self.queue_draw()
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ

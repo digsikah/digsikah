@@ -3,12 +3,16 @@
 
 """The bar of a selector ("Users | Rooms | Discover", "Light | Dark | System"): its chosen piece slides to the one you
 pick. The look of the piece is still the CSS one of the chosen button; while it slides, the bar paints it on its way,
-under the texts, and the buttons involved only paint their content. With the animations of Windows off, it jumps."""
+under the texts, and the buttons involved only paint their content. With the animations of Windows off, it jumps.
+
+It answers as you press, not as you let go, like the tabs of a browser, and the piece is on its way in the first frame
+after that: waiting for either made it feel slow."""
 
 from time import monotonic
 
 from gi.repository import GLib
 from gi.repository import GObject
+from gi.repository import Gdk
 from gi.repository import Graphene
 from gi.repository import Gtk
 
@@ -17,7 +21,7 @@ from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 
-DURATION = 0.333                  # seconds, the longest of Windows' point to point movements
+DURATION = 0.25                   # seconds, the usual one of Windows' controls
 EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
 ARRIVED = 2                        # px: with this left, nobody sees it isn't there yet
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
@@ -37,9 +41,12 @@ class SelectorBar(Gtk.Box):
         self.piece_rect = None      # where it is now, or None when it isn't sliding
         self._unmapped_at = 0
         self._arrival_callback = None
-        self._is_ready = False      # it leaves without waiting for the page to be there
         self._motion = Motion(self, DURATION, self._on_step, self._forget)
         self.connect("unmap", self._on_unmap)
+
+        press = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        press.connect("pressed", self._on_pressed)
+        self.add_controller(press)
 
     def append(self, child):  # pylint: disable=arguments-differ
 
@@ -64,11 +71,10 @@ class SelectorBar(Gtk.Box):
         self._chosen = None
         self._finish()
 
-    def set_pace(self, duration=DURATION, is_ready=False):
-        """For the next slides. is_ready: what changes with it isn't a whole page, and it leaves at once."""
+    def set_pace(self, duration=DURATION):
+        """For the next slides."""
 
         self._motion.duration = duration
-        self._is_ready = is_ready
 
     def is_sliding(self):
         return self._motion.is_running()
@@ -111,6 +117,31 @@ class SelectorBar(Gtk.Box):
             yield button
             button = button.get_next_sibling()
 
+    def _get_button_at(self, x, y):
+        """The piece there, or the nearest one: between two of them, or at the edge, it's no miss."""
+
+        def get_distance(button):
+
+            left, top, width, height = widget_rect(button, self)
+            return max(left - x, x - left - width, 0) + max(top - y, y - top - height, 0)
+
+        return min((button for button in self._get_buttons() if button.get_visible()), key=get_distance, default=None)
+
+    def _on_pressed(self, gesture, _num_press, x, y):
+
+        button = self._get_button_at(x, y)
+
+        if not isinstance(button, Gtk.ToggleButton) or not button.is_sensitive():
+            return
+
+        # Letting go does nothing more
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+        if button.get_focus_on_click():
+            button.grab_focus()
+
+        button.emit("clicked")
+
     def _on_unmap(self, *_args):
         self._unmapped_at = monotonic()
 
@@ -144,7 +175,7 @@ class SelectorBar(Gtk.Box):
 
         self._from_button = from_button
         self._from_rect = self.piece_rect = from_rect
-        self._motion.start(self._is_ready)
+        self._motion.start(is_ready=True)
         self.queue_draw()
 
     def _finish(self):
