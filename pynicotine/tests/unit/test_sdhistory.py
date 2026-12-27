@@ -19,7 +19,8 @@ class HistoryGroupsTest(TestCase):
 
     def test_an_album_is_one_group(self):
 
-        self.assert_groups([create_row("anna", f"Music\\Dummy\\{number}.flac", 500 - number) for number in range(9)], [9])
+        rows = [create_row("anna", f"Music\\Dummy\\{number}.flac", 500 - number) for number in range(9)]
+        self.assert_groups(rows, [9])
 
     def test_other_users_in_between(self):
         """Several uploads run at once."""
