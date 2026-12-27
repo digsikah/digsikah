@@ -1592,7 +1592,7 @@ class AlbumPage:
         self.scrolled = Gtk.ScrolledWindow(child=Clamp(self.adaptive, self.own_profile.CONTENT_WIDTH),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.widget = self.scrolled
-        self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_titles)
+        self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
         self.is_listening = False
 
     def on_width(self, width):
@@ -1634,10 +1634,11 @@ class AlbumPage:
         self.more_albums.show_artist(None if self.album.is_compilation or not self.album.sort_name
                                      else self.album.artist)
 
-    def _get_own_titles(self, artist):
+    def _get_own_albums(self, artist):
 
         artist = fold(artist)[0]
-        return [item.title for item in self.collection_page.items[ALBUMS] if fold(item.artist or "")[0] == artist]
+        return [(item.title, item.file_paths) for item in self.collection_page.items[ALBUMS]
+                if fold(item.artist or "")[0] == artist]
 
     def _listen(self):
         """To mark the song that is playing."""

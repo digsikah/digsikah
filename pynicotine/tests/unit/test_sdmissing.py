@@ -60,7 +60,7 @@ class MissingAlbumsTest(TestCase):
                               *get_paths("Music\\Pendulum\\2008 - In Silico")] for username in ("a", "b")}
 
         self.assertEqual(
-            [tuple(album) for album in pick_missing(answers, "Pendulum", ["Hold Your Colour"], 5)],
+            [tuple(album) for album in pick_missing(answers, "Pendulum", [("Hold Your Colour", [])], 5)],
             [("In Silico", "2008", 2)])
 
     def test_what_most_people_have_first(self):
@@ -84,3 +84,25 @@ class MissingAlbumsTest(TestCase):
         # Nothing that two people have: what there is
         self.assertEqual([album.title for album in pick_missing(
             {"d": get_paths("Music\\Pendulum\\2010 - Immersion")}, "Pendulum", [], 5)], ["Immersion"])
+
+    def test_the_same_record_with_another_name(self):
+        """What came out with the real network for Caravan Palace: an album you have, under its other name, and a record
+        with and without "EP"."""
+
+        songs = ["Lone Digger", "Comics", "Mighty", "Aftermath", "Wonderland"]
+
+        def get_album(folder, names, prefix=""):
+            return [f"Music\\Caravan Palace\\{folder}\\{number:02d} - {prefix}{name}.flac"
+                    for number, name in enumerate(names, 1)]
+
+        answers = {
+            username: [
+                *get_album("2015 - Robot Face", songs, prefix="Caravan Palace - "),
+                *get_album("2015 - Live in Paris", songs),
+                *get_album(clash, ["Clash", "Rock It", "Maniac", "Panic"])
+            ] for username, clash in (("a", "2011 - Clash"), ("b", "2011 - Clash EP"), ("c", "Clash EP 320kbps"))}
+        own_albums = [("<|°_°|>", [f"/music/Caravan Palace/2015/{number}. {name}.flac"
+                                   for number, name in enumerate(songs, 1)])]
+
+        self.assertEqual([tuple(album) for album in pick_missing(answers, "Caravan Palace", own_albums, 5)],
+                         [("Live in Paris", "2015", 3), ("Clash", "2011", 3)])

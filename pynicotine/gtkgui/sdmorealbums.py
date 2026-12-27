@@ -35,10 +35,10 @@ MAX_ALBUMS = 5
 class ArtistSearch:
     """One search for an artist. callback() each time there may be more albums."""
 
-    def __init__(self, artist, own_titles, callback):
+    def __init__(self, artist, own_albums, callback):
 
         self.artist = artist
-        self.own_titles = own_titles
+        self.own_albums = own_albums
         self.callback = callback
         self.albums = []
         self.answers = {}
@@ -87,7 +87,7 @@ class ArtistSearch:
         answers = {username: list(file_paths) for username, file_paths in self.answers.items()}
 
         def look(number):
-            albums = pick_missing(answers, self.artist, self.own_titles, MAX_ALBUMS)
+            albums = pick_missing(answers, self.artist, self.own_albums, MAX_ALBUMS)
             call_from_thread(self._on_albums, number, albums)
 
         threading.Thread(target=look, args=(self.num_looks,), name="DigsikahMoreAlbums", daemon=True).start()
@@ -112,12 +112,13 @@ class ArtistSearch:
 
 
 class MoreAlbums:
-    """page: the widget of the page it's in; get_own_titles(artist): the titles of the albums you have by them."""
+    """page: the widget of the page it's in; get_own_albums(artist): [(title, file paths)] of the albums you have by
+    them."""
 
-    def __init__(self, own_profile, page, get_own_titles):
+    def __init__(self, own_profile, page, get_own_albums):
 
         self.own_profile = own_profile
-        self.get_own_titles = get_own_titles
+        self.get_own_albums = get_own_albums
         self.artist = None
         self._searches = {}  # artist key: ArtistSearch, until you close the program
         self._shown = None
@@ -174,7 +175,7 @@ class MoreAlbums:
         key = get_name_key(artist)
 
         if key:
-            search = ArtistSearch(artist, self.get_own_titles(artist), self._update)
+            search = ArtistSearch(artist, self.get_own_albums(artist), self._update)
 
             if not search.is_finished():
                 self._searches[key] = search
@@ -205,7 +206,7 @@ class MoreAlbums:
 
         if albums:
             # Without the ones you've got since then
-            own_keys = {get_title_key(title) for title in self.get_own_titles(self.artist)}
+            own_keys = {get_title_key(title) for title, _file_paths in self.get_own_albums(self.artist)}
             albums = [album for album in albums if get_title_key(album.title) not in own_keys]
 
         if albums == (self._shown or []):

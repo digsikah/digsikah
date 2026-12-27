@@ -15,16 +15,21 @@ from pynicotine.sdsources import AUDIO_EXTENSIONS
 from pynicotine.sdsources import get_plain_title
 from pynicotine.sdsources import get_record_key
 from pynicotine.sdsources import group_copies
+from pynicotine.sdsources import split_path
+from pynicotine.sdsources import title_words
 from pynicotine.sdtastes import guess_library_artists
 
 MIN_SONGS = 4             # with fewer it's a single
 MAX_FOLDER_SONGS = 60     # with more, everything they have by the artist in one folder
+SAME_SONGS = 0.8          # with this part of its songs in one of your albums, it's that album under another name
 
 _NOT_WORD = re.compile(r"[\W_]+")
 _BRACKETS = re.compile(r"[(\[{]([^)\]}]*)[)\]}]")
 # In brackets, what makes it another record and not another edition of the same one
 _OTHER_RECORD = re.compile(r"\b(?:remix\w*|rmx|live|directo|acoustic|unplugged|instrumental\w*|dub|vol|volume|part|pt|"
                            r"demos?|sessions?|mixtape)\b")
+# At the end of a name and not in brackets, what doesn't make it another record: "Clash EP", "Between The Lines 320kbps"
+_COPY_WORDS = re.compile(r"\s(?:ep|lp|cds?|flac|mp3|web|vinyl|320|v0|\d{3} ?kbps)$")
 # Folders that people make inside the one of an artist
 _NOT_ALBUMS = {
     "album", "albums", "compilations", "discografia", "discography", "ep", "eps", "eps singles", "live", "misc",
@@ -61,7 +66,30 @@ def get_title_key(title):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
     title = get_plain_title(title)
-    return get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
+    key = get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
+
+    while (shorter := _COPY_WORDS.sub("", key)) != key:
+        key = shorter
+
+    return key
+
+
+def _get_song_keys(file_paths, artist):
+    """The songs by their name, without the number and the artist that some people write in the file."""
+
+    artist_words = title_words(artist)
+    songs = {frozenset(title_words(split_path(file_path)[1])) for file_path in file_paths}
+    return {frozenset(words - artist_words) or words for words in songs if words}
+
+
+def _is_own_album(title, songs, own_songs):
+    """One of yours, called something else: "Robot Face" is "<|°_°|>". A live record has the same songs and is another
+    one, so there only the name counts."""
+
+    if not songs or _OTHER_RECORD.search(title.casefold()):
+        return False
+
+    return any(len(songs & album_songs) >= SAME_SONGS * len(songs) for album_songs in own_songs)
 
 
 def _split_name(folder_path):
@@ -75,16 +103,19 @@ def _split_name(folder_path):
     return (parts[-1] if parts else ""), ""
 
 
-def find_albums(file_paths, artist):
-    """{title key: (title, year)} of the albums by that artist among the files someone has answered with."""
+def find_albums(file_paths, artist, own_songs=()):
+    """{title key: (title, year)} of the albums by that artist among the files someone has answered with, without the
+    ones that have the songs of one of yours. own_songs: the songs (_get_song_keys) of each of your albums."""
 
     folders = {}
+    paths = {}
 
     for file_path in file_paths:
         folder_path, _separator, name = file_path.rpartition("\\")
 
         if _is_audio(name):
             folders[folder_path] = folders.get(folder_path, 0) + 1
+            paths.setdefault(folder_path, []).append(file_path)
 
     artists = guess_library_artists(folders)
     artist_key = get_name_key(artist)
@@ -94,6 +125,7 @@ def find_albums(file_paths, artist):
 
     names = {}
     num_songs = Counter()  # an album in several discs has a folder for each
+    songs = {}
 
     for (folder_path, (_name, disc, _artist)), (_found_artist, title, year, key) in zip(
             records, group_copies([record for _folder_path, record in records])):
@@ -108,20 +140,26 @@ def find_albums(file_paths, artist):
         num_songs[title_key, album_path] += folders[folder_path]
         names.setdefault((title_key, album_path), (title, year))
 
-    return {title_key: names[title_key, album_path] for (title_key, album_path), number in num_songs.items()
-            if number >= MIN_SONGS}
+        if own_songs:
+            songs.setdefault((title_key, album_path), []).extend(paths[folder_path])
+
+    return {
+        title_key: names[title_key, album_path] for (title_key, album_path), number in num_songs.items()
+        if number >= MIN_SONGS and not _is_own_album(
+            names[title_key, album_path][0], _get_song_keys(songs.get((title_key, album_path), ()), artist), own_songs)}
 
 
-def pick_missing(answers, artist, own_titles, max_albums):
+def pick_missing(answers, artist, own_albums, max_albums):
     """[MissingAlbum], the latest first: the ones most people have, without those you have. answers: {username: file
-    paths}. What only one person has is often a badly named folder, so it's only for when there is nothing else. It can
-    take a while with many answers, so it's for a thread."""
+    paths}; own_albums: [(title, file paths)]. What only one person has is often a badly named folder, so it's only
+    for when there is nothing else. It can take a while with many answers, so it's for a thread."""
 
-    own_keys = {get_title_key(title) for title in own_titles}
+    own_keys = {get_title_key(title) for title, _file_paths in own_albums}
+    own_songs = [_get_song_keys(file_paths, artist) for _title, file_paths in own_albums]
     found = {}
 
     for file_paths in answers.values():
-        for title_key, names in find_albums(file_paths, artist).items():
+        for title_key, names in find_albums(file_paths, artist, own_songs).items():
             if title_key not in own_keys:
                 found.setdefault(title_key, []).append(names)
 
