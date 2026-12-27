@@ -18,7 +18,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: 
 
 HELP_TEXT_WIDTH = 640      # The pages of Help have a width of their own, wider than 60 letters
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
-STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum")
+STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum", "sd-chat-notice")
 LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
 SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"

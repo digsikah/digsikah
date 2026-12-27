@@ -108,3 +108,27 @@ class MessagesTest(TestCase):
         self.assertIs(self.view.found_bubble, first)
         self.view.find("canco")
         self.assertIs(self.view.found_bubble, last)
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        "The chips need a display")
+class WholeRowTest(TestCase):
+
+    def test_only_what_fits_whole(self):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.sdclamp import WholeRow
+
+        row = WholeRow(spacing=0)
+        boxes = [Gtk.Box(width_request=100, height_request=20) for _number in range(3)]
+
+        for box in boxes:
+            row.append(box)
+
+        self.assertEqual(row.measure(Gtk.Orientation.HORIZONTAL, -1)[:2], (0, 300))
+
+        for width, shown in ((300, [True, True, True]), (299, [True, True, False]), (99, [False, False, False])):
+            row.allocate(width, 20, -1, None)
+            self.assertEqual([box.get_child_visible() for box in boxes], shown)

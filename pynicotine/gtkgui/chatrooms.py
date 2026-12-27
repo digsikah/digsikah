@@ -22,7 +22,6 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
-from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.popovers.commandhelp import CommandHelp
 from pynicotine.gtkgui.popovers.roomwall import RoomWall
 from pynicotine.gtkgui.widgets import ui
@@ -32,7 +31,7 @@ from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdclamp import WholeRow
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
@@ -1394,10 +1393,11 @@ class ChatRoom:
         hint = Gtk.Box(spacing=12, visible=True)
         add_css_class(hint, "sd-chat-notice")
         hint.append(sdlayout.first_line_icon("sd-info-symbolic"))
-        hint.append(readable_text(Gtk.Label(
+        # As wide as the strip, like every other one
+        hint.append(Gtk.Label(
             label=_("While you're in this room you'll get all its messages, even if you're looking at something "
                     "else. When you leave it, you'll stop getting them."),
-            xalign=0, wrap=True, hexpand=True, visible=True)))
+            xalign=0, wrap=True, hexpand=True, visible=True))
         ok_button = Gtk.Button(label=_("Got it"), valign=Gtk.Align.CENTER, visible=True)
         ok_button.connect("clicked", self.on_sd_room_hint_ok)
         hint.append(ok_button)
@@ -1600,8 +1600,8 @@ class ChatRoom:
 
         # The people you know and the countries with the most people, one click away (the same filter as the list). They
         # go before the list: after it they would move from under the pointer, as it's as wide as what it says
-        self.sd_filter_chips = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
-        box.append(shrinkable(self.sd_filter_chips))
+        self.sd_filter_chips = WholeRow(valign=Gtk.Align.CENTER, visible=False)
+        box.append(self.sd_filter_chips)
         box.append(self.sd_filter_dropdown)
         self.sd_filter_chip_keys = []
         self.sd_filter_queued = False

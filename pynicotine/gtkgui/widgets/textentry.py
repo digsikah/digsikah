@@ -137,10 +137,16 @@ class MessageEntry:
         self.container.remove(entry_holder)
         field.append(attach_button)
         entry_holder.set_hexpand(True)
-        # In a room there's no 📎: the text starts 12 px from the edge of the bar
-        entry_holder.set_margin_start(6 if attach_callback is not None else 12)
+        entry_holder.set_margin_start(6)
         field.append(entry_holder)
-        field.append(emoji_button)
+
+        if attach_callback is not None:
+            field.append(emoji_button)
+        else:
+            # In a room there's no 📎: 🙂 takes its place, so that the text starts where the messages do there too
+            emoji_button.set_margin_start(6)
+            field.prepend(emoji_button)
+
         field.append(send_button)
         self.container.prepend(field)
 
