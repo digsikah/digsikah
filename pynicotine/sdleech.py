@@ -121,6 +121,11 @@ class LeechRules:
             core.userbrowse.request_user_shares(username)
             return
 
+        if state == "okay" and num_files < self._last_num_files.get(username, 0):
+            # Already accepted in this session. The server's number and the list they show you can disagree, and opening
+            # their folders or profile must not deny them nor send them the message
+            return
+
         self._last_num_files[username] = num_files
         self._check_heavy_downloader(username, num_files)
 

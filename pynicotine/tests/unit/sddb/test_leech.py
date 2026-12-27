@@ -127,6 +127,29 @@ class LeechRulesTest(TestCase):
         self.assertEqual(len(self.uploads.cleared), 1)
         self.assertNotIn("leecher", config.sections["souldigger"]["messaged_leechers"])
 
+    def test_opening_their_folders_does_not_deny_them(self):
+        """The server says they share enough, but the list they show you is empty."""
+
+        self.queue("sharer")
+        core.leechrules.user_stats("sharer", 65)
+        core.leechrules.user_stats("sharer", 0, source="peer")
+
+        self.assertFalse(core.leechrules.is_denied("sharer"))
+        self.assertEqual(self.uploads.cleared, [])
+        self.assertEqual(self.messages, [])
+
+    def test_opening_their_profile_does_not_deny_them(self):
+        """The server says 0, their real list has enough, and the server says 0 again."""
+
+        self.queue("sharer")
+        core.leechrules.user_stats("sharer", 0)
+        core.leechrules.user_stats("sharer", 500, source="peer")
+        core.leechrules.user_stats("sharer", 0)
+
+        self.assertFalse(core.leechrules.is_denied("sharer"))
+        self.assertEqual(self.uploads.cleared, [])
+        self.assertEqual(self.messages, [])
+
     def test_zero_is_like_soulseek(self):
 
         config.sections["souldigger"]["min_shared_files"] = 0
