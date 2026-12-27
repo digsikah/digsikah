@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import first_line_icon
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
@@ -74,7 +75,7 @@ RING_MS = 600
 
 
 class ActivityBell:
-    """A bell with a dot when there's something new, and the list of the last 30 days."""
+    """A bell with a dot when something came since you last opened it, and the list of the last 30 days."""
 
     # The same icon as the kind's switch in Settings › Notifications, one Fluent family. Uploads denied are a person
     # prohibited, not the ⊘ that marks a banned person in Social
@@ -190,23 +191,29 @@ class ActivityBell:
     def update(self):
 
         self.update_timer_id = None
-        num_unseen = core.activity.count_unseen() if core.activity is not None else 0
+        is_open = self.popover.get_visible()
+
+        if is_open and core.activity is not None:
+            # In front of you, also what comes while the list is open
+            core.activity.mark_noticed()
+
+        num_new = core.activity.count_new() if core.activity is not None else 0
 
         is_dnd = is_do_not_disturb()
-        tooltip = (ngettext("Activity: %s new", "Activity: %s new", num_unseen) % humanize(num_unseen)
-                   if num_unseen else _("Activity"))
+        tooltip = (ngettext("Activity: %s new", "Activity: %s new", num_new) % humanize(num_new)
+                   if num_new else _("Activity"))
 
         if is_dnd:
             tooltip += " · " + _("Do not disturb")
 
-        self.dot.set_visible(num_unseen > 0)
+        self.dot.set_visible(num_new > 0)
         self.bell_image.set_from_icon_name("sd-alert-off-symbolic" if is_dnd else "sd-activity-symbolic")
         self.button.set_tooltip_text(tooltip)
 
         if self.dnd_button.get_active() != is_dnd:
             self.dnd_button.set_active(is_dnd)
 
-        if self.popover.get_visible():
+        if is_open:
             self.populate()
 
         return False
@@ -231,7 +238,7 @@ class ActivityBell:
     def on_popover_visible(self, *_args):
 
         if self.popover.get_visible():
-            self.populate()
+            self.update()
 
     def on_mark_all_read(self, *_args):
         core.activity.mark_all_seen()
@@ -423,7 +430,7 @@ class ActivityBell:
     MAX_SONGS_TOOLTIP = 20
 
     def _create_songs_label(self, item):
-        """"Wanted: Teardrop, Angel and 3 more" under a notice of uploads denied; all of them on hover.
+        """"Wanted: Teardrop, Angel and 3 more" under a notice of uploads denied; on hover, what can't be read there.
         Not on the summary line of a group, which is about people."""
 
         if item["kind"] != "leech" or item.get("is_group"):
@@ -445,6 +452,9 @@ class ActivityBell:
         add_css_class(label, "sd-t2")
         add_css_class(label, "sd-small")
 
+        if len(songs) <= self.MAX_SONGS_SHOWN:
+            return full_text_when_cut(label)
+
         tooltip = "\n".join(songs[:self.MAX_SONGS_TOOLTIP])
 
         if len(songs) > self.MAX_SONGS_TOOLTIP:
@@ -455,7 +465,7 @@ class ActivityBell:
 
     def on_item_clicked(self, _button, action, item_ids, unseen_dot):
 
-        # What you open is read; the bell's dot goes out when nothing is left
+        # What you open is read
         if core.activity is not None:
             unseen_dot.remove_css_class("sd-unseen-dot")
             add_css_class(unseen_dot, "sd-seen-dot")
