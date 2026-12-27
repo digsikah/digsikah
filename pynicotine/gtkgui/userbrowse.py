@@ -1245,7 +1245,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             right_card.append(self.info_bar_container)
 
         # A folder without files or folders of its own: say so instead of an empty list
-        empty_state = StateView("sd-folder-symbolic")
+        empty_state = StateView("sd-folder-symbolic", is_large=True)
         empty_state.show_empty(_("This folder is empty"))
         # It scrolls, like the state of the whole list below: hidden, it still sets the height of the box
         empty = Gtk.ScrolledWindow(child=empty_state.widget, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -1275,7 +1275,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         paned.set_end_child(right_card)
         paned.set_shrink_end_child(False)
         # While their list comes, or if it doesn't, the common state screen instead of an empty paned
-        self.sd_state = StateView("sd-folder-symbolic")
+        self.sd_state = StateView("sd-folder-symbolic", is_large=True)
         state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         add_css_class(state_card, "sd-card")
 

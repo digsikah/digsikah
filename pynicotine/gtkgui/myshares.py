@@ -4506,7 +4506,7 @@ class MyShares:
         """As the other empty pages: icon, title, a short explanation and maybe a button."""
 
         # The common StateView. A button of our own keeps its accent colour (the page's main action)
-        state = StateView(icon_name)
+        state = StateView(icon_name, is_large=True)
         state.show_empty(title_text, text)
 
         if button is not None:
@@ -4514,7 +4514,8 @@ class MyShares:
             button.set_margin_top(4)
             state.widget.append(button)
 
-        return state.widget
+        # It scrolls: hidden, it still sets the height of the box, and the window got taller than a 1366×768 screen
+        return Gtk.ScrolledWindow(child=state.widget, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
     @staticmethod
     def _round_icon(icon_name, valign=Gtk.Align.CENTER):

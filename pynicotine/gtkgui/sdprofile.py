@@ -1933,20 +1933,21 @@ class OwnProfileView:
                   else _("You haven't downloaded anything in the last year"))
             button = Gtk.Button(label=_("Show everything"))
             button.connect("clicked", lambda *_args: show_all_time())
-            self.fill_empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button)
+            self.fill_empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button,
+                                is_large=True)
             return
 
         if is_up:
             button = Gtk.Button(child=self._icon_and_label("sd-shared-folder-symbolic", _("See what you share")))
             button.connect("clicked", lambda *_args: self.show_shares())
             self.fill_empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
-                                "", button)
+                                "", button, is_large=True)
             return
 
         button = Gtk.Button(child=self._icon_and_label("sd-search-symbolic", _("Search for music")))
         button.connect("clicked", self.on_search_music)
         self.fill_empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"), "",
-                            button)
+                            button, is_large=True)
 
     def on_search_music(self, *_args):
 
@@ -1955,12 +1956,17 @@ class OwnProfileView:
         window.change_main_page(window.search_page)
         window.search_entry.grab_focus()
 
-    def fill_empty_box(self, content, icon_name, title, text, button=None):
-        """An empty box says what is missing and, only if it can't be seen, why; the button is the way out."""
+    def fill_empty_box(self, content, icon_name, title, text, button=None, is_large=False):
+        """An empty box says what is missing and, only if it can't be seen, why; the button is the way out. Large in
+        the main box of a page, as in StateView."""
 
         state = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
                         valign=Gtk.Align.CENTER, vexpand=True)
         add_css_class(state, "sd-dash-empty")
+
+        if is_large:
+            add_css_class(state, "sd-state-large")
+
         icon = Gtk.Image(icon_name=icon_name, halign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-empty-icon")
         state.append(icon)
@@ -2158,12 +2164,12 @@ class OwnProfileView:
         box.append(formats_row)
         return box
 
-    def fill_empty_collection(self, box):
+    def fill_empty_collection(self, box, is_large=False):
         """Nothing shared yet, on your profile and in "Your collection"."""
 
         if core.shares is not None and core.shares.file_path_index:
             self.fill_empty_box(box, "sd-fl-library-symbolic", _("No music files"),
-                                _("There are no songs in the folders you share."))
+                                _("There are no songs in the folders you share."), is_large=is_large)
             return
 
         add_button = Gtk.Button(label=_("Add a folder…"))
@@ -2175,7 +2181,7 @@ class OwnProfileView:
         add_css_class(add_button, "sd-empty-button")
         add_button.connect("clicked", self.on_add_shared_folder)
         self.fill_empty_box(box, "sd-fl-library-symbolic", _("You don't share anything yet"),
-                            _("On Soulseek, those who share can download."), add_button)
+                            _("On Soulseek, those who share can download."), add_button, is_large=is_large)
 
     @staticmethod
     def get_collection(on_read):
@@ -2620,7 +2626,7 @@ class OwnProfileView:
         else:
             # The empty state of every other box, not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-            self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"), "")
+            self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"), "", is_large=True)
             card.append(empty)
 
         return card

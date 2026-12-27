@@ -47,7 +47,7 @@ class BannedPage:
         self.container.append(self.list_card.widget)
 
         content = add_person_card(self, self.container)
-        self.ban_state = StateView("sd-prohibited-symbolic")
+        self.ban_state = StateView("sd-prohibited-symbolic", is_large=True)
         content.append(self.ban_state.widget)
         self.container.connect("map", self.on_map)
 

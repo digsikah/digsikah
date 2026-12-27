@@ -48,7 +48,7 @@ class GroupsList:
         # Like the other empty pages of Access (People, Answers), with its icon and in the middle (the common
         # StateView), not a bare title at the top
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
-        empty = StateView("sd-fl-people-team-symbolic")
+        empty = StateView("sd-fl-people-team-symbolic", is_large=True)
         empty.show_empty(
             _("You don't have any groups yet"),
             _("A group opens your locked items to several users at once."))

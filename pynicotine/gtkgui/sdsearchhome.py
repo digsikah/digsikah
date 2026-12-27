@@ -26,7 +26,7 @@ class SearchHome:
     def __init__(self, searches):
 
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
-        self.state_view = StateView(icon_name="sd-search-symbolic")
+        self.state_view = StateView(icon_name="sd-search-symbolic", is_large=True)
         self.state_view.show_empty(_("New Search"), _("An artist, an album or a song"))
 
         self.widget = Gtk.ScrolledWindow(child=self.state_view.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,

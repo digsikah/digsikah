@@ -1920,11 +1920,11 @@ class SouldiggerChrome:
     empty_text_labels = {}
     empty_title_labels = {}
     empty_buttons = {}
-    downloads_folder_link = None
+    uploads_history_button = None
 
     def _arrange_empty_states(self):
-        """Nicotine+'s empty pages (128 px grey icon and a big title) become ours: 44 px icon in --t3, 14 px title
-        and a short explanation."""
+        """Nicotine+'s empty pages (128 px grey icon and a big title) become ours: the large size of
+        StateView (sdstate), with a short explanation."""
 
         empty_states = {
             "downloads": (
@@ -1964,6 +1964,7 @@ class SouldiggerChrome:
             outer_box = image.get_parent()
             outer_box.set_spacing(8)
             add_css_class(outer_box, "sd-empty-state")
+            add_css_class(outer_box, "sd-state-large")
             text_box = image.get_next_sibling()
 
             if text_box is None:
@@ -1992,25 +1993,22 @@ class SouldiggerChrome:
 
             if isinstance(card, Gtk.Box):
                 add_css_class(card, "sd-empty-card")
-
-            if page_id == "downloads":
-                # The folder by its name, and a link that opens it; the whole path goes to the tooltip
-                self.downloads_folder_link = link = Gtk.Button(label=_("Open the folder"), halign=Gtk.Align.CENTER)
-                add_css_class(link, "flat")
-                add_css_class(link, "sd-link")
-                link.connect("clicked", lambda *_args: open_folder_path(
-                    core.downloads.get_default_download_folder(), create_folder=True))
-                text_box.append(link)
+                # It scrolls: otherwise it sets the height of the window, which got taller than a 1366×768 screen
+                previous = outer_box.get_prev_sibling()
+                card.remove(outer_box)
+                card.insert_child_after(
+                    Gtk.ScrolledWindow(child=outer_box, hexpand=True, vexpand=True,
+                                       hscrollbar_policy=Gtk.PolicyType.NEVER), previous)
 
             if page_id == "uploads":
-                # With uploads in the history, the list is empty because you cleared it: a link to History, where they
-                # still are (as "Open the folder" in Downloads)
-                self.uploads_history_link = link = Gtk.Button(label=_("Open History"), halign=Gtk.Align.CENTER,
-                                                              visible=False)
-                add_css_class(link, "flat")
-                add_css_class(link, "sd-link")
-                link.connect("clicked", self._on_open_upload_history)
-                text_box.append(link)
+                # With uploads in the history, the list is empty because you cleared it: a button to go to
+                # History, where they still are. In Downloads there's none for the folder: the icon at the top right,
+                # always in sight, opens that same one
+                self.uploads_history_button = button = Gtk.Button(
+                    label=_("Open History"), halign=Gtk.Align.CENTER, margin_top=8, visible=False)
+                add_css_class(button, "sd-empty-button")
+                button.connect("clicked", self._on_open_upload_history)
+                text_box.append(button)
 
             buttons = self._get_empty_state_buttons(page_id)
 
@@ -2069,11 +2067,6 @@ class SouldiggerChrome:
             text_label.set_text(
                 _("What you download will go to your “%s” folder.") % folder_name)
 
-            if self.downloads_folder_link is not None:
-                # Before the first download there's nothing to see in it
-                self.downloads_folder_link.set_visible(bool(num_downloaded))
-                self.downloads_folder_link.set_tooltip_text(folder_path)
-
             title_label = self.empty_title_labels.get("downloads")
             button = self.empty_buttons.get("downloads")
 
@@ -2108,10 +2101,9 @@ class SouldiggerChrome:
                 return
 
             num_uploaded = self._count_finished("up")
-            history_link = getattr(self, "uploads_history_link", None)
 
-            if history_link is not None:
-                history_link.set_visible(bool(num_uploaded))
+            if self.uploads_history_button is not None:
+                self.uploads_history_button.set_visible(bool(num_uploaded))
 
             if num_uploaded:
                 # "Nobody has downloaded anything from you yet" wouldn't be true after clearing the list

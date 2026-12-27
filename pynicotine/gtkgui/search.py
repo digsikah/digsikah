@@ -3811,7 +3811,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def _create_state_view(self):
 
-        self.sd_state = StateView("sd-search-symbolic")
+        self.sd_state = StateView("sd-search-symbolic", is_large=True)
         self.sd_state.widget.set_visible(False)
         self.tree_container.get_parent().append(self.sd_state.widget)
         self._start_quiet_timer()

@@ -7,7 +7,10 @@ Empty: icon, title, text and, if the main action isn't in sight, a button.
 Waiting: Windows' progress ring (an indeterminate ProgressRing) in place of the icon, a title ending in "..." and
 what is being waited for. When what is coming is a list (Browse, Search results), grey rows that pulse in its
 place, like the Shimmer of Dev Home, with the title and text under them.
-Error: a warning icon, what happened, what may be the cause, and Try again when trying again can help."""
+Error: a warning icon, what happened, what may be the cause, and Try again when trying again can help.
+
+Two sizes, by the box and not by the window, so the same screen is always the same: the main box of a page is large
+(title of 20, text of 14); a list at the side, a pane, a flyout or a dialog, with little width, keeps 14 and 12."""
 
 from gi.repository import Gtk
 
@@ -90,12 +93,16 @@ def _create_two_line_skeleton():
 
 class StateView:
 
-    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False):
+    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False, is_large=False):
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
                               halign=Gtk.Align.CENTER, hexpand=True, vexpand=True, margin_top=32, margin_bottom=32,
                               margin_start=24, margin_end=24)
         add_css_class(self.widget, "sd-state")
+
+        if is_large:
+            add_css_class(self.widget, "sd-state-large")
+
         self.icon_name = icon_name
         self.icon = Gtk.Image(icon_name=icon_name)
         add_css_class(self.icon, "sd-empty-icon")

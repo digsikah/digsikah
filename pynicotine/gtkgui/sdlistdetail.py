@@ -370,7 +370,7 @@ class DetailCard:
         full_text_when_cut(self.line)
         self.widget.append(self.header)
 
-        self.state = StateView(icon_name)
+        self.state = StateView(icon_name, is_large=True)
         self.state.widget.set_visible(True)
         self.widget.append(self.state.widget)
 
