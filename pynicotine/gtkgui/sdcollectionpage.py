@@ -2111,9 +2111,6 @@ class AlbumPage:
         if credits_text and not (artist and has_artists):
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-            for label in title:
-                label.set_valign(Gtk.Align.BASELINE_CENTER)
-
         speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)
         title.append(speaker)
         content.append(title)
