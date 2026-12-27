@@ -3501,7 +3501,7 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
 .sd-details-card { border-top: 1px solid var(--sd-l1); }
 .sd-details-card .sd-details-part { border-top: 1px solid var(--sd-l1); }
 .sd-main button.sd-details-card-row, .sd-main button.sd-details-song, .sd-main button.sd-details-album { padding: 0 8px; margin: 0 -8px; min-height: 40px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
-.sd-main button.sd-details-card-row.sd-details-alone { min-height: 48px; }
+.sd-main button.sd-details-card-row.sd-details-alone, .sd-main button.sd-details-card-row.sd-details-note { margin-top: 4px; margin-bottom: 4px; }
 .sd-main button.sd-details-song { min-height: 32px; }
 .sd-main button.sd-details-song > box { border-bottom: 1px solid var(--sd-l1); }
 .sd-main button.sd-details-song:last-child > box { border-bottom-color: transparent; }
