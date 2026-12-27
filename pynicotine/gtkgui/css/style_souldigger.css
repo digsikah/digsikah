@@ -3256,7 +3256,7 @@ menubutton.sd-visibility-tag > button label { color: var(--sd-t2); font-size: va
 menubutton.sd-visibility-tag > button image { color: var(--sd-t2); }
 menubutton.sd-visibility-tag > button image.sd-visibility-arrow { -gtk-icon-size: 10px; }
 /* A round button over a picture, that covers what's under it */
-button.sd-inline-badge { min-width: 32px; min-height: 32px; padding: 0; border-radius: 9999px; background-color: var(--sd-win); }
+button.sd-inline-badge { min-width: 32px; min-height: 32px; padding: 0; border-radius: 9999px; background-color: var(--sd-fly); }
 button.sd-inline-badge:hover { background-image: linear-gradient(var(--sd-ctl-hover), var(--sd-ctl-hover)); }
 button.sd-inline-badge.sd-inline-badge-small { min-width: 24px; min-height: 24px; }
 button.sd-inline-badge.sd-inline-badge-small image { -gtk-icon-size: 12px; }

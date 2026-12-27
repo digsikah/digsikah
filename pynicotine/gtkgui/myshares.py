@@ -304,7 +304,8 @@ class MyShares:
         self.current_folder = None
         self.back_history = []  # folders you came from, for back and Alt+Left
         self.pane_origins = []  # where you clicked something in the pane that opened its folder, for the ← of the pane
-        self.shown_path = None  # selected from somewhere else (an album of Statistics…): back goes there, not to its folder
+        # Selected from somewhere else (an album of Statistics…): back goes there, not to its folder
+        self.shown_path = None
         self._going_back = False
         self._is_opening_from_pane = False
         # The tree starts folded, or as you left it (Settings › Shared Folders)

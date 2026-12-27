@@ -1101,8 +1101,8 @@ class SouldiggerSettings:
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything"))]),
             group(_("Tell me when…")),
-            Row("note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked "
-                          "files only show up there.")),
+            Row("note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of "
+                          "locked files only show up there.")),
         ]
 
         for kind, title, subtitle, is_advanced in (

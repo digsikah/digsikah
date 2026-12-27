@@ -575,6 +575,7 @@ def main():
                     shares.current_folder == album_path,
                     shares._get_selected_paths() == [song_paths[0]]]  # pylint: disable=protected-access
                 # Its ← goes back to the album, and once more to where the album was selected, as Esc and Alt+Left do
+
                 def place():
                     return [shares.details_title.get_text(), shares.details_back_button.get_visible(),
                             os.path.basename(shares.current_folder),

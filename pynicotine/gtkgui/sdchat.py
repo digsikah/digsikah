@@ -413,8 +413,8 @@ class ChatSidebar:
         for widget in (self.private_list, self.profile_list):
             body.prepend(widget)
 
-        # "Archived", a row at the end of the list, under a line. Its icon and its text are in line with the pictures and
-        # the names of the rows
+        # "Archived", a row at the end of the list, under a line. Its icon and its text are in line with the pictures
+        # and the names of the rows
         self.archived_line = Gtk.Separator(visible=False)
         add_css_class(self.archived_line, "sd-archived-line")
         body.append(self.archived_line)
@@ -1553,8 +1553,8 @@ class ChatSidebar:
             chats.append(("user", username, (message or _("No messages yet"), moment, is_unread), page))
 
         # Someone you're about to write to for the first time goes on top, where you can see who's open
-        chats.sort(key=lambda item: (bool(item[2][1]) or item[1] in pinned_chats, item[1] not in pinned_chats, -(item[2][1] or 0),
-                                     item[1].lower()))
+        chats.sort(key=lambda item: (bool(item[2][1]) or item[1] in pinned_chats, item[1] not in pinned_chats,
+                                     -(item[2][1] or 0), item[1].lower()))
         users_view = getattr(window, "sd_users", None)
 
         if not filter_text:
@@ -2360,9 +2360,9 @@ def get_room_icon_name(room_name, is_private=False):
 
 
 class RoomPicture:
-    """A room in the lists and headers: its initial on a colour that is always the same for the same name, as people have,
-    but on a square, so a room isn't taken for a person. A private room keeps its lock and the feed of all public rooms
-    its globe."""
+    """A room in the lists and headers: its initial on a colour that is always the same for the same name, as people
+    have, but on a square, so a room isn't taken for a person. A private room keeps its lock and the feed of all public
+    rooms its globe."""
 
     def __init__(self, room_name="", is_private=False):
 
