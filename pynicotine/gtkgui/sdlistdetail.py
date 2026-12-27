@@ -10,6 +10,7 @@ from gi.repository import Pango
 
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
@@ -108,16 +109,17 @@ class ViewChips:
 
 class TitleViews:
     """The names of the two lists of a section as the title of the box, the one you're in on grey. Each list is on its
-    own page and has its own copy of these, so a click on the other one, on_view(key), goes to its page.
+    own page and has its own copy of these, so a click on the other one, on_view(key), goes to its page, where the grey
+    slides from the one you left (slide_from).
 
     views: [(key, icon name, label, tooltip or None)]; current: the key of this page. In a strip of pictures the names
     don't fit: strip, over the pictures, has an icon for each."""
 
     def __init__(self, views, current, on_view):
 
-        self.widget = Gtk.Box(visible=True)
+        self.widget = SelectorBar(visible=True)
         add_css_class(self.widget, "sd-title-views")
-        self.strip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.START, visible=False)
+        self.strip = SelectorBar(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.START, visible=False)
         add_css_class(self.strip, "sd-view-strip")
         self.current = current
         self.buttons = {}
@@ -159,6 +161,13 @@ class TitleViews:
                 button.set_active(button_key == self.current)
 
         self._on_view(key)
+
+    def slide_from(self, key):
+        """The one you're in was already on grey here, but you come from the page of this other one."""
+
+        for bar, buttons in ((self.widget, self.buttons), (self.strip, self._strip_buttons)):
+            if bar.get_visible():
+                bar.slide_from(buttons[key])
 
     def set_count(self, key, count):
         """What waits for you in that view."""
