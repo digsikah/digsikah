@@ -9,6 +9,7 @@ import time
 from collections import Counter
 from types import SimpleNamespace
 
+from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -35,11 +36,13 @@ from pynicotine.gtkgui.sdstatus import show_unreachable
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_time_ago
@@ -56,6 +59,8 @@ NEWS_DAYS = 30
 DOWNLOADING, NEW, DOWNLOADED, KNOWN_ARTISTS, OTHERS = range(5)
 MAX_NEWS = 1000
 SEARCH_WIDTH = 240  # px at 100 %
+SEARCH_MIN_WIDTH = 200  # in a row narrower than this one
+SEARCH_ROW_WIDTH = 520
 
 
 def get_news(database):
@@ -135,19 +140,22 @@ class FollowingPage(PeopleRecords):
         right = add_person_card(self, self.container, beside=self.record_songs.widget, wrap=self._add_folders_view)
         self.albums_header, title = music_header("")
         title.set_visible(False)
-        self.num_albums_label = Gtk.Label(hexpand=True, xalign=1)
-        add_css_class(self.num_albums_label, "sd-t2")
-        self.albums_header.append(self.num_albums_label)
         right.append(self.albums_header)
-        self.search_row = Gtk.Box(spacing=8)
+        tools = Gtk.Box(spacing=8)
+        self.search_row = AdaptiveWidth(tools, SEARCH_MIN_WIDTH, self.on_search_row_width)
         add_css_class(self.search_row, "sd-template-field")
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search their albums"), width_request=SEARCH_WIDTH,
                                             max_width_chars=1, width_chars=1)
         set_name(self.search_entry, _("Search their albums"))
         self.search_entry.connect("search-changed", self.on_search)
         self.search_entry.connect("stop-search", lambda entry: entry.set_text(""))
-        self.search_row.append(self.search_entry)
-        self._add_lossless_chip(self.search_row)
+        tools.append(self.search_entry)
+        self._add_lossless_chip(tools)
+        # How many are left, right after what leaves them out
+        self._num_albums_texts = ("",)
+        self.num_albums_label = Gtk.Label(margin_start=4, xalign=0)
+        add_css_class(self.num_albums_label, "sd-t2")
+        tools.append(self.num_albums_label)
         right.append(self.search_row)
         self._add_folder_list(right)
 
@@ -160,6 +168,42 @@ class FollowingPage(PeopleRecords):
         events.connect("user-status", self.on_user_status)
         self.container.connect("map", self.on_map)
         self._show_person(None)
+
+    def on_search_row_width(self, width):
+
+        is_narrow = width < round(SEARCH_ROW_WIDTH * get_ui_scale())
+        self.search_entry.set_size_request(SEARCH_MIN_WIDTH if is_narrow else SEARCH_WIDTH, -1)
+        self._fit_num_albums()
+        return GLib.SOURCE_REMOVE
+
+    def _show_num_albums(self, num_shown, num_records):
+
+        if not num_records:
+            self._num_albums_texts = ("",)
+        elif num_shown == num_records:
+            self._num_albums_texts = (
+                ngettext("%s record", "%s records", num_records) % humanize(num_records), humanize(num_records))
+        else:
+            numbers = {"num": humanize(num_shown), "total": humanize(num_records)}
+            self._num_albums_texts = (
+                ngettext("%(num)s of %(total)s album", "%(num)s of %(total)s albums", num_records) % numbers,
+                _("%(num)s of %(total)s") % numbers)
+
+        self._fit_num_albums()
+
+    def _fit_num_albums(self):
+        """The longest text that fits whole beside the field and the chip."""
+
+        label = self.num_albums_label
+
+        for text in self._num_albums_texts:
+            label.set_text(text)
+
+            if not self.search_row.width or (
+                    label.get_parent().measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= self.search_row.width):
+                return
+
+        label.set_text("")
 
     # Albums | Folders #
 
@@ -844,7 +888,7 @@ class FollowingPage(PeopleRecords):
             # The list says why it's empty
             self.record_list.show([])
             self._drawn_folders = None
-            self.num_albums_label.set_text("")
+            self._show_num_albums(0, 0)
             self._update_lossless_chip(False)
             return False
 
@@ -861,15 +905,7 @@ class FollowingPage(PeopleRecords):
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
         self._update_lossless_chip(bool(num_records))
-
-        if not num_records:
-            self.num_albums_label.set_text("")
-        elif len(records) == num_records:
-            self.num_albums_label.set_text(ngettext("%s record", "%s records", num_records) % humanize(num_records))
-        else:
-            self.num_albums_label.set_text(ngettext(
-                "%(num)s of %(total)s album", "%(num)s of %(total)s albums", num_records) % {
-                    "num": humanize(len(records)), "total": humanize(num_records)})
+        self._show_num_albums(len(records), num_records)
 
         is_wanted_there = self._find_wanted_folder(username, folders)
 

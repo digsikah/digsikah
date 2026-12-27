@@ -250,6 +250,18 @@ def main():
             page.lossless_chip.set_active(True)
             results += [get_shown(), page.num_albums_label.get_text(),
                         config.sections["souldigger"]["albums_lossless_only"]]
+
+            # Beside the chip, and whole: with less room, without "albums"; with none, nothing
+            results.append(page.num_albums_label.get_prev_sibling() is page.lossless_chip)
+            tools, width = page.num_albums_label.get_parent(), page.search_row.width
+
+            for text in ("2 of 3", ""):
+                page.num_albums_label.set_text(text)
+                page.search_row.width = tools.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+                page._fit_num_albums()  # pylint: disable=protected-access
+                results.append(page.num_albums_label.get_text())
+
+            page.search_row.width = width
             share([("Mp3", ["mp3"])])
             results += [get_shown(), page.lossless_chip.get_visible()]
             page.lossless_chip.set_active(False)
