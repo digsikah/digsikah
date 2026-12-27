@@ -56,19 +56,16 @@ class TypeRenderedTest(TestCase):
         self.assertGreater(len(self.results), 10)
 
     def test_lines_to_read_have_60_letters_at_most(self):
-        """The limit of the Windows typography guidelines, in the pages with texts to read. The descriptions of
-        Settings have a width in pixels instead (test_sd_settings_align)."""
+        """The limit of the Windows typography guidelines, in the texts to read of Settings. Its descriptions
+        (test_sd_settings_align) and the pages of Help (test_sd_guidelines) have a width in pixels instead."""
 
-        self.assertFalse(any(text["card_text"] for text in self.results["help"]))
+        for text in self.results["settings"]:
+            if text["card_text"]:
+                continue
 
-        for page in ("settings", "help"):
-            for text in self.results[page]:
-                if text["card_text"]:
-                    continue
-
-                for line in text["lines"]:
-                    with self.subTest(page=page, line=line):
-                        self.assertLessEqual(len(line.strip()), 60)
+            for line in text["lines"]:
+                with self.subTest(line=line):
+                    self.assertLessEqual(len(line.strip()), 60)
 
     def test_no_word_is_left_alone(self):
         """Neither at the end of a line, when it opens a sentence, nor in the last line."""

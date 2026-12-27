@@ -16,6 +16,7 @@ from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-posi
 from pynicotine.gtkgui.widgets.sdclamp import FieldWidth  # noqa: E402  pylint: disable=wrong-import-position
 from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
 
+HELP_TEXT_WIDTH = 640      # The pages of Help have a width of their own, wider than 60 letters
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
 STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum")
 LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
@@ -141,7 +142,11 @@ def get_line_problems(label):
     is_card_text = label.has_css_class("sd-card-text")
     # A strip across the window is an InfoBar: its message takes the width there is
     is_strip_text = any(_is_inside(label, css_class) for css_class in STRIP_CLASSES)
+    is_help_text = _is_inside(label, "sd-help-page")
     problems = []
+
+    if is_help_text and label.get_width() > HELP_TEXT_WIDTH:
+        problems.append(("help-text-width", f"{label.get_width()} px: {label.get_text()}"))
 
     if is_card_text and label.get_width() > CARD_TEXT_WIDTH:
         problems.append(("card-text-width", f"{label.get_width()} px: {label.get_text()}"))
@@ -151,7 +156,7 @@ def get_line_problems(label):
         problems.append(("card-text-lines", label.get_text()))
 
     for index, (line, is_wrapped) in enumerate(lines):
-        if len(line) > LINE_LENGTH and " " in line and not is_card_text and not is_strip_text:
+        if len(line) > LINE_LENGTH and " " in line and not is_card_text and not is_help_text and not is_strip_text:
             problems.append(("line-length", f"{len(line)}: {line}"))
 
         words = line.split()
