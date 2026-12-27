@@ -49,6 +49,7 @@ from pynicotine.gtkgui.widgets.sdgridmotion import Piece
 from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -190,6 +191,13 @@ class CollectionCell(Gtk.Button):
                                    can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
         add_css_class(self.play_mark, "sd-cover-play")
         overlay.add_overlay(self.play_mark)
+        # What is playing is found by them, however fast the page goes by; the button comes back under the pointer
+        self.bars = PlayingBars(hexpand=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        self.playing_mark = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END, can_target=False, visible=False)
+        add_css_class(self.playing_mark, "sd-cover-playing")
+        self.playing_mark.append(self.bars)
+        overlay.add_overlay(self.playing_mark)
+        add_css_class(overlay, "sd-cover-box")
 
         # The artist and the year in one line: a long name is cut, the year never is
         _title_label, artist_label, year_label = self.cell.labels
@@ -223,6 +231,7 @@ class CollectionCell(Gtk.Button):
         self.item = item
         artist = get_artist_text(item)
         self.play_mark.set_visible(item.is_song)
+        set_css_class(self, "sd-plays", item.is_song)
         self.update_playing()
         self.cell.cover.set_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
         # A genre can be cut; a year can't
@@ -273,6 +282,8 @@ class CollectionCell(Gtk.Button):
         file_path, is_playing = self.page.get_playing()
         is_open = file_path in self.item.file_paths
         set_css_class(self, "sd-playing", is_open)
+        self.playing_mark.set_visible(is_open)
+        self.bars.set_playing(is_open and is_playing)
         self.play_mark.set_from_icon_name(
             "sd-pause-filled-symbolic" if is_open and is_playing else "sd-play-filled-symbolic")
 
@@ -502,6 +513,7 @@ class CollectionPage:
         self.is_reading = False   # the tags, for the first time
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
         self._setting = False
+        self._awaited_path = None    # what to go to, once the tags are read
         self._note_timer = None
         self._is_resizing = False
         self._num_resizes = 0
@@ -773,8 +785,16 @@ class CollectionPage:
         self._setting = False
 
     def _on_read(self):
-        if self.own_profile.page_id == "collection":
-            self.own_profile.refresh()
+
+        file_path, self._awaited_path = self._awaited_path, None
+
+        if self.own_profile.page_id != "collection":
+            return
+
+        self.own_profile.refresh()
+
+        if file_path:
+            self.show_file(file_path)
 
     def has_music(self):
         return bool(self.items[ALBUMS] or self.items[SONGS])
@@ -1237,7 +1257,12 @@ class CollectionPage:
 
     def jump_to(self, place):
 
-        index = self._get_top_row(place)
+        self._go_to_row(self._get_top_row(place), place)
+        self.places_box.set_pace()
+        self._show_place(place)
+
+    def _go_to_row(self, index, place=None):
+
         distance = self._get_distance(index)
         is_moving = animations_enabled() and self.list_box.get_mapped() and abs(distance) >= 1
         self.motion.finish()
@@ -1249,8 +1274,6 @@ class CollectionPage:
 
         self.jumped_place = place
         self.jump(index)
-        self.places_box.set_pace()
-        self._show_place(place)
 
         if is_moving:
             self._num_jumps += 1
@@ -1787,6 +1810,51 @@ class CollectionPage:
         self.show_album(albums[0])
         return True
 
+    def show_file(self, file_path):
+        """Goes to a song: in its album, or among the loose ones. False if it isn't known yet, or not at all."""
+
+        if not self.load_items():
+            self._awaited_path = file_path
+            self.own_profile.show("collection")
+            return False
+
+        album = next((item for item in self.items[ALBUMS] if file_path in item.file_paths), None)
+
+        if album is not None:
+            self.album_page.awaited_path = file_path
+
+            if self.own_profile.page_id == "album" and self.album is album:
+                self.album_page.show_awaited_song()
+            else:
+                self.show_album(album)
+
+            return True
+
+        self.trail.clear()
+        song = next((item for item in self.items[SONGS] if item.file_path == file_path), None)
+
+        if song is not None and (self.query or self.kind != SONGS):
+            # Among all of them: a search could leave it out
+            self.reset()
+            self.kind = SONGS
+            self.has_chosen_kind = True
+            self._setting = True
+            self._set_active(self.kind_buttons[SONGS])
+            self._setting = False
+
+        if self.own_profile.page_id != "collection":
+            self.own_profile.show("collection")
+        else:
+            self.fill()
+
+        index = next((index for index, row in enumerate(self.rows) if song in row), None)
+
+        if index is None:
+            return False
+
+        self._go_to_row(index)
+        return True
+
     def find_cover(self, album):
         """In the list, if it's in sight."""
 
@@ -1960,6 +2028,7 @@ class AlbumPage:
         self.cover = None
         self.is_filled = False       # with its songs, or tired of waiting for them
         self.selected_path = None
+        self.awaited_path = None     # the song to go to, once it's there
         self._read_songs = {}        # album key: [AlbumSong], of the last ones and those you can open from here
 
     def on_width(self, width):
@@ -2067,6 +2136,26 @@ class AlbumPage:
 
         self.box.append(right)
         self._update_playing()
+        self.show_awaited_song()
+
+    def show_awaited_song(self):
+        """In a long album it can be below what is in sight."""
+
+        row = self.song_rows.get(self.awaited_path)
+
+        if row is None:
+            return
+
+        self.awaited_path = None
+
+        def show():
+            if row.get_mapped():
+                self.scrolled.get_child().scroll_to(row, None)
+
+            return GLib.SOURCE_REMOVE
+
+        # With the new songs in their place
+        GLib.timeout_add(JUMP_WAIT_MS, show)
 
     def _build_card(self):
 
@@ -2227,8 +2316,9 @@ class AlbumPage:
             title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-        speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)
-        title.append(speaker)
+        bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(bars, "sd-playing-bars")
+        title.append(bars)
         content.append(title)
 
         if has_artists and not self.is_stacked:
@@ -2244,7 +2334,7 @@ class AlbumPage:
         content.append(duration_label)
 
         row = Gtk.ListBoxRow(child=content)
-        row.sd_speaker = speaker
+        row.sd_bars = bars
         row.sd_file_path = song.file_path
         set_name(row, ", ".join(filter(None, (song.title, credits_text))))
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
@@ -2285,7 +2375,8 @@ class AlbumPage:
 
         for file_path, row in self.song_rows.items():
             is_open = file_path == playing_path
-            row.sd_speaker.set_visible(is_open and is_playing)
+            row.sd_bars.set_visible(is_open)
+            row.sd_bars.set_playing(is_open and is_playing)
             set_css_class(row, "sd-playing", is_open)
 
         if self.play_label is not None:

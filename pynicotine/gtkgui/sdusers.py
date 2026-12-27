@@ -359,6 +359,12 @@ class UsersView:
         if switch_page and self.show_own_widget():
             self.own_profile.open_page(page_id or "profile")
 
+    def show_in_collection(self, file_path):
+        """The page of your collection where this file is, from anywhere in the program."""
+
+        if self.show_own_widget():
+            self.own_profile.collection_page.show_file(file_path)
+
     def show_own_widget(self):
         """Its place in the window; whoever calls it then says which page. False if there is no place for it."""
 

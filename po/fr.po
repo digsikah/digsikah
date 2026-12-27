@@ -22256,6 +22256,10 @@ msgstr "Sans année"
 msgid "No genre"
 msgstr "Sans genre"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "Afficher dans votre collection"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Autres genres"
