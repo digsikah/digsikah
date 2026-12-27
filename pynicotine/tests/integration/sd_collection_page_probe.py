@@ -325,14 +325,14 @@ def main():
         results["jump"] = (has_moved, page.scrolled.get_opacity(), get_marked() == page.place_buttons[-1].title)
 
         # Esc: first the search, back to where the list was, and then the page
-        def get_place():
+        def get_list_place():
             return [profile.page_id, page.search_entry.get_text(), page.kind, page.grouping,
                     round(page.scrolled.get_vadjustment().get_value() / 4)]
 
         page.jump_to(page.places[3])
         yield 800
         escape = window.sd_users.on_own_profile_escape
-        results["escape"] = [get_place()]
+        results["escape"] = [get_list_place()]
         page.search_entry.set_text("album 1")
         yield 400
         page.grouping_buttons["artists"].set_active(True)
@@ -345,7 +345,7 @@ def main():
         results["escape_from_album"] = [profile.page_id, page.search_entry.get_text(), page.num_shown == num_found]
         escape()
         yield 800
-        results["escape"].append(get_place())
+        results["escape"].append(get_list_place())
         escape()
         yield 300
         results["escape_from_collection"] = profile.page_id
