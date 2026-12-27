@@ -27,11 +27,11 @@ GENERIC_FOLDER_NAMES = frozenset((
 GENERIC_COPY_PATTERN = re.compile(
     r"^(|.*?\S)\s*+(?:\(\d+\)|[-–]?\s*+(?:copy|còpia|copia|kopie|copie)(?:\s*+\(\d+\))?)$", re.IGNORECASE)
 NO_WORDS_PATTERN = re.compile(r"^[\W\d_]*$")
-# What programs that sort music (Lidarr, Picard) call the discs of a record, with the names of MusicBrainz: "12 Vinyl 01"
-# (12" without the quotes, that Windows doesn't allow), "Digital Media 01", "Hybrid SACD 02"
+# What programs that sort music (Lidarr, Picard) call the discs of a record, with the names of MusicBrainz: "12 Vinyl
+# 01" (12" without the quotes, that Windows doesn't allow), "Digital Media 01", "Hybrid SACD 02"
 DISC_FORMATS = (
-    r"(?:(?:7|10|12)\s*+(?:[\"”″_]|'{1,2}|in(?:ch)?)?\s*+vinyl|vinyl|(?:enhanced\s++)?cd(?:-r)?|(?:hybrid\s++)?sacd|hdcd|"
-    r"(?:shm|blu-spec)-cd|dvd(?:-(?:audio|video))?|blu-?ray|cassette|digital\s++media)")
+    r"(?:(?:7|10|12)\s*+(?:[\"”″_]|'{1,2}|in(?:ch)?)?\s*+vinyl|vinyl|(?:enhanced\s++)?cd(?:-r)?|(?:hybrid\s++)?sacd|"
+    r"hdcd|(?:shm|blu-spec)-cd|dvd(?:-(?:audio|video))?|blu-?ray|cassette|digital\s++media)")
 # "CD1", "CD 01", "Disc 2", "Disk 1 - Live": the name that counts is the album folder above
 DISC_FOLDER_PATTERN = re.compile(
     rf"^\s*+(?:{DISC_FORMATS}|disc|disk|side|cara)\s*+(?:\d{{1,2}}|[a-d])\b", re.IGNORECASE)
