@@ -1844,7 +1844,7 @@ button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
 .sd-chat-card textview, .sd-chat-card textview > text { background-color: transparent; font-size: var(--sd-fs-list); }
 /* Message bar: the end of the conversation, not a field on top of it. A soft fill as wide as the messages, without a
    border or the accent line (the cursor is nearly always here, so the line would never go away), and everything inside:
-   📎 under the pictures, the text where the messages start, 🙂 and ➤ at the end */
+   📎 and 🙂 before the text, ➤ alone at the end */
 /* It starts and ends where the messages do (16 px from the edge of the box, with the 8 px around it) */
 .sd-composer { padding: 8px; }
 .sd-composer-field { min-height: 44px; background-color: var(--sd-hover); border-radius: 4px; }
