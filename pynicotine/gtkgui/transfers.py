@@ -664,7 +664,12 @@ class Transfers:
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
 
     def _get_quality_tooltip(self, view, row):
-        """Only when a song doesn't say its quality, why, or how many of an album do."""
+        """What the ✓ means, and what it doesn't. Without one, only when a song doesn't say its quality, why, or how
+        many of an album do."""
+
+        if self._get_checked_icon(view, row)[0]:
+            return _("Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it "
+                     "doesn't always show.")
 
         transfer = view.get_row_value(row, "transfer_data")
 
@@ -744,6 +749,12 @@ class Transfers:
 
         if self._is_refused_by_lock(transfer):
             return "sd-lock-symbolic", None
+
+        problem, _num_files = self._get_check_problem(view, row)
+
+        if problem is not None:
+            return ("dialog-warning-symbolic", "sd-warn") if problem == "suspect" else (
+                "sd-error-circle-symbolic", "sd-red")
 
         return None, None
 
@@ -866,10 +877,12 @@ class Transfers:
         return {
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0},
             "size": {"position": 1, "width": 100},
-            "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup,
-                        "tooltip_callback": self._get_quality_tooltip},
+            # As wide as in Search, with room for the ✓
+            "quality": {"position": 2, "width": 170, "use_markup": True, "text_callback": self.get_quality_markup,
+                        "tooltip_callback": self._get_quality_tooltip,
+                        **({"end_icon_callback": self._get_checked_icon} if self.type == "download" else {})},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
-                       "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red",),
+                       "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red", "sd-warn"),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
             # The "···" at the right edge, shown when the pointer is over the row
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
@@ -1711,16 +1724,13 @@ class Transfers:
         if self.type == "download" and status == TransferStatus.FINISHED and core.filechecker is not None:
             # Result of checking the file
             result = core.filechecker.get_result(transfer.username, transfer.virtual_path)
-            is_flac = transfer.virtual_path.lower().endswith(".flac")
 
+            # Only a problem is said here, in words. What is fine has a ✓ beside its quality
             if result == "suspect":
                 return _("Suspicious FLAC")
 
             if result == "broken":
                 return _("Broken file")
-
-            if result == "ok" and is_flac:
-                return _("Finished · FLAC checked")
 
         if self._is_refused_by_lock(transfer):
             return _("Locked")
@@ -1754,10 +1764,23 @@ class Transfers:
         return _("groups %s") % ", ".join(group_names)
 
     def get_status_markup(self, view, row):
-        """Status in colour when the check found something."""
+        """Status in colour when the check found something. Then it says only that: when it finished matters less."""
 
         text = escape_markup(view.get_row_value(row, "status") or "", quote=False)
         transfer = view.get_row_value(row, "transfer_data")
+
+        problem, num_files = self._get_check_problem(view, row)
+
+        if problem is not None:
+            if not isinstance(transfer, Transfer) and len(self.get_album_transfers(row)) > 1:
+                text = (ngettext("%(num)s suspicious FLAC", "%(num)s suspicious FLACs", num_files)
+                        if problem == "suspect" else
+                        ngettext("%(num)s broken file", "%(num)s broken files", num_files)) % {"num": num_files}
+            else:
+                text = _("Suspicious FLAC") if problem == "suspect" else _("Broken file")
+
+            color = get_souldigger_semantic_color("warn" if problem == "suspect" else "red")
+            return f"<span foreground='{color}'>{escape_markup(text, quote=False)}</span>"
 
         if self.sd_albums:
             # "Finished · 9 hours ago" here, not under the Speed title
@@ -1769,16 +1792,57 @@ class Transfers:
         if self._is_failed_transfer(transfer):
             return f"<span foreground='{get_souldigger_semantic_color('red')}'>{text}</span>"
 
-        if not isinstance(transfer, Transfer) or core.filechecker is None:
-            return text
-
-        result = core.filechecker.get_result(transfer.username, transfer.virtual_path)
-
-        if result in {"suspect", "broken"} and transfer.status == TransferStatus.FINISHED:
-            color = get_souldigger_semantic_color("warn" if result == "suspect" else "red")
-            return f"<span foreground='{color}'>⚠ {text}</span>"
-
         return text
+
+    def _get_check_results(self, view, row):
+        """What the check said of a finished download, or of every FLAC and every problem of a finished album:
+        [(is it a FLAC?, result)]."""
+
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if self.type != "download" or core.filechecker is None or (
+                getattr(transfer, "status", None) != TransferStatus.FINISHED):
+            return []
+
+        transfers = [transfer] if isinstance(transfer, Transfer) else self.get_album_transfers(row)
+        return [
+            (transfer_i.virtual_path.lower().endswith(".flac"),
+             core.filechecker.get_result(transfer_i.username, transfer_i.virtual_path))
+            for transfer_i in transfers if transfer_i.status == TransferStatus.FINISHED
+        ]
+
+    def _get_check_problem(self, view, row):
+        """("broken" or "suspect", how many files), the worst first, or (None, 0)."""
+
+        results = [result for _is_flac, result in self._get_check_results(view, row)]
+
+        for problem in ("broken", "suspect"):
+            if problem in results:
+                return problem, results.count(problem)
+
+        return None, 0
+
+    def _get_checked_icon(self, view, row):
+        """A ✓ beside the quality when the check found nothing wrong: on an album, in none of its FLACs."""
+
+        flac_results = [result for is_flac, result in self._get_check_results(view, row) if is_flac]
+
+        if flac_results and all(result == "ok" for result in flac_results):
+            return "sd-checkmark-symbolic", "sd-cell-checked", _("Checked")
+
+        return None, None, None
+
+    def update_checked_rows(self, transfer):
+        """The ✓ of a song and of its album, which aren't a value of the row."""
+
+        if self.tree_view is None or not self.transfer_list:
+            return
+
+        album = self.paths.get(transfer.username + self.get_transfer_folder_path(transfer))
+
+        for iterator in (transfer.iterator, album[0] if album else None):
+            if iterator is not None and iterator != self.PENDING_ITERATOR_ADD:
+                self.tree_view.update_row_cells(iterator)
 
     def translate_status(self, status):
 

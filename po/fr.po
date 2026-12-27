@@ -10233,11 +10233,11 @@ msgstr "Clic droit pour la retirer"
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Digsikah can check it and mark it "
-"“FLAC checked” or “Suspicious FLAC”."
+"with a ✓ or as “Suspicious FLAC”."
 msgstr ""
 "Ce que dit le programme de l'autre utilisateur sur le fichier. Un FLAC peut "
 "être un MP3 déguisé : à la fin du téléchargement, Digsikah peut le "
-"vérifier et le marquer « FLAC vérifié » ou « FLAC suspect »."
+"vérifier et le marquer d'une ✓ ou comme « FLAC suspect »."
 
 #: pynicotine/gtkgui/search.py:1550
 msgid "Queue · Speed"
@@ -10571,9 +10571,27 @@ msgstr "FLAC suspect"
 msgid "Broken file"
 msgstr "Fichier abîmé"
 
-#: pynicotine/gtkgui/transfers.py:1095
-msgid "Finished · FLAC checked"
-msgstr "Terminé · FLAC vérifié"
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s suspicious FLAC"
+msgid_plural "%(num)s suspicious FLACs"
+msgstr[0] "%(num)s FLAC suspect"
+msgstr[1] "%(num)s FLAC suspects"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s broken file"
+msgid_plural "%(num)s broken files"
+msgstr[0] "%(num)s fichier abîmé"
+msgstr[1] "%(num)s fichiers abîmés"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
+msgstr "Vérifié : aucun signe qu'il vienne d'un MP3. Si le MP3 était bon (256 ou 320 kbps), cela ne se voit pas toujours."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked"
+msgstr "Vérifié"
 
 #: pynicotine/gtkgui/transfers.py:1289
 #, python-format

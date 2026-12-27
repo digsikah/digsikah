@@ -160,13 +160,14 @@ def check_file(file_path):
 
 
 class FileChecker:
-    __slots__ = ("results", "_queue", "_thread")
+    __slots__ = ("results", "_queue", "_thread", "_has_loaded_results")
 
     def __init__(self):
 
         self.results = {}
         self._queue = queue.Queue()
         self._thread = None
+        self._has_loaded_results = False
 
         for event_name, callback in (
             ("quit", self._quit),
@@ -179,9 +180,31 @@ class FileChecker:
 
     def get_result(self, username, virtual_path):
         """None while it hasn't been checked (or checking is off)."""
+
+        self._load_results()
         return self.results.get(username + virtual_path)
 
+    def _load_results(self):
+        """What was checked before this session is in the transfer history."""
+
+        if self._has_loaded_results:
+            return
+
+        souldigger = getattr(core, "souldigger", None)
+
+        if souldigger is None or souldigger.db is None or not souldigger.db.is_open:
+            return
+
+        self._has_loaded_results = True
+
+        for username, virtual_path, result in souldigger.db.get_check_results():
+            self.results.setdefault(username + virtual_path, result)
+
     def _download_finished(self, username, virtual_path, local_path, *_args):
+
+        # Downloaded again: what was said of the file you had before no longer counts
+        self._load_results()
+        self.results.pop(username + virtual_path, None)
 
         if not config.sections["transfers"]["sd_check_files"] or not local_path:
             return

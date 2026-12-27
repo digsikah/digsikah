@@ -10113,11 +10113,11 @@ msgstr "Clic dret per treure-la"
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Digsikah can check it and mark it "
-"“FLAC checked” or “Suspicious FLAC”."
+"with a ✓ or as “Suspicious FLAC”."
 msgstr ""
 "El que diu el programa de l'altre usuari sobre el fitxer. Un FLAC pot ser un "
 "MP3 disfressat: quan acaba la baixada, Digsikah el pot comprovar i marcar-"
-"lo «FLAC comprovat» o «FLAC sospitós»."
+"lo amb una ✓ o com a «FLAC sospitós»."
 
 #: pynicotine/gtkgui/search.py:1550
 msgid "Queue · Speed"
@@ -10449,9 +10449,27 @@ msgstr "FLAC sospitós"
 msgid "Broken file"
 msgstr "Fitxer trencat"
 
-#: pynicotine/gtkgui/transfers.py:1095
-msgid "Finished · FLAC checked"
-msgstr "Acabada · FLAC comprovat"
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s suspicious FLAC"
+msgid_plural "%(num)s suspicious FLACs"
+msgstr[0] "%(num)s FLAC sospitós"
+msgstr[1] "%(num)s FLAC sospitosos"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s broken file"
+msgid_plural "%(num)s broken files"
+msgstr[0] "%(num)s fitxer trencat"
+msgstr[1] "%(num)s fitxers trencats"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
+msgstr "Comprovat: no hi ha cap senyal que vingui d'un MP3. Si l'MP3 era bo (256 o 320 kbps), no sempre es nota."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked"
+msgstr "Comprovat"
 
 #: pynicotine/gtkgui/transfers.py:1289
 #, python-format

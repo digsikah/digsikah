@@ -401,6 +401,7 @@ class Downloads(Transfers):
 
         if transfer is not None:
             self.update_model(transfer)
+            self.update_checked_rows(transfer)
 
     def destroy(self):
 

@@ -1210,6 +1210,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                    SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND local_path = ?)""",
                 (check_result, local_path))
 
+    def get_check_results(self) -> list[tuple[str, str, str]]:
+        """(username, virtual path, result) of the latest time each file finished downloading, if it was checked."""
+
+        return [(row["username"], row["virtual_path"], row["check_result"]) for row in self._query(
+            """SELECT username, virtual_path, check_result FROM transfer_history WHERE id IN (
+               SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND result = 'done'
+               GROUP BY username, virtual_path) AND check_result IS NOT NULL""")]
+
     def count_people_who_downloaded(self, path: str) -> int:
         """How many users downloaded a file of yours, or something inside a folder."""
         return len(self.get_people_who_downloaded(path))

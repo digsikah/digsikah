@@ -8,12 +8,16 @@ import shutil
 import struct
 import tempfile
 
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
+from pynicotine.core import core
 from pynicotine.sdcheck import CHECK_BROKEN
 from pynicotine.sdcheck import CHECK_NOT_CHECKED
 from pynicotine.sdcheck import CHECK_OK
 from pynicotine.sdcheck import check_file
+from pynicotine.sdcheck import FileChecker
 from pynicotine.sddb import SouldiggerDatabase
 
 
@@ -68,6 +72,28 @@ class FileCheckTest(TestCase):
             database.add_transfer("down", "pere", "music\\a.flac", "done", local_path="/music/a.flac")
             database.set_check_result("/music/a.flac", "suspect")
             self.assertEqual(database.get_transfers(direction="down")[0]["check_result"], "suspect")
+
+        finally:
+            database.close()
+
+    def test_results_of_earlier_sessions_are_read_from_history(self):
+
+        database = SouldiggerDatabase(os.path.join(self.folder_path, "souldigger.db"))
+        database.open()
+
+        try:
+            for name, result in (("a", "ok"), ("b", "suspect"), ("c", None)):
+                database.add_transfer("down", "pere", f"music\\{name}.flac", "done", local_path=f"/music/{name}.flac",
+                                      check_result=result)
+
+            # Downloaded again and not checked yet: the old answer was about another file
+            database.add_transfer("down", "pere", "music\\b.flac", "done", local_path="/music/b (1).flac")
+
+            with patch.object(core, "souldigger", SimpleNamespace(db=database), create=True):
+                checker = FileChecker()
+                self.assertEqual(checker.get_result("pere", "music\\a.flac"), "ok")
+                self.assertIsNone(checker.get_result("pere", "music\\b.flac"))
+                self.assertIsNone(checker.get_result("pere", "music\\c.flac"))
 
         finally:
             database.close()

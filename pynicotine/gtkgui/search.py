@@ -2663,7 +2663,7 @@ class Search:  # pylint: disable=too-many-public-methods
                         "sort_value_callback": self.get_quality_sort_value,
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Digsikah can check it and mark "
-                                         "it “FLAC checked” or “Suspicious FLAC”.")},
+                                         "it with a ✓ or as “Suspicious FLAC”.")},
             # Duration, as in Browse (same width, after Quality): an extended version or a radio edit stands apart at
             # once. Only on songs: a search brings the songs that match, so their total isn't that of the album
             "length": {"column_type": "text", "position": 3, "width": 64, "use_markup": True,
