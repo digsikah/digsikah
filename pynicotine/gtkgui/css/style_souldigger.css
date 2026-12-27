@@ -3036,8 +3036,7 @@ list.sd-chat-list label.sd-chat-tag {
     background-color: color-mix(in srgb, var(--sd-accent) 16%, transparent);
 }
 
-.sd-room-people-filter { margin: 12px 16px 8px 16px; }
-/* User · Country · Speed · Files: the column headers of the other tables, and the 16 px of every card at the sides */
+/* Status · Flag · User · Speed · Files: the column headers of the other tables, and the 16 px of every card at the sides */
 treeview.sd-room-people { margin: 0 16px; background-color: transparent; }
 /* Someone you ignore or banned: grey, but it still has to be read */
 treeview.sd-room-people.view:disabled, treeview.sd-room-people.view .cell:disabled { color: var(--sd-t3); }
@@ -3056,6 +3055,13 @@ treeview.sd-room-people.view > header > button.sd-col-line {
     background-repeat: no-repeat;
 }
 treeview.sd-room-people.view > header > button label { font-size: var(--sd-fs-list); font-weight: normal; color: var(--sd-t2); opacity: 1; }
+/* Over the flags: a small flag, or the arrow while the list is sorted by country (both don't fit) */
+treeview.sd-room-people.view > header > button.sd-col-flag { padding: 0 0 0 8px; min-width: 0; }  /* centered over them */
+treeview.sd-room-people.view > header > button.sd-col-flag > box { padding: 0; border-spacing: 0; }
+treeview.sd-room-people.view > header > button.sd-col-flag:not(.sd-sorted) sort-indicator { -gtk-icon-size: 0; min-width: 0; min-height: 0; }
+treeview.sd-room-people.view > header > button.sd-col-flag image { -gtk-icon-size: 16px; color: var(--sd-t2); }
+treeview.sd-room-people.view > header > button.sd-col-flag:hover image { color: var(--sd-t0); }
+treeview.sd-room-people.view > header > button sort-indicator { color: var(--sd-t2); }  /* it says how the list is sorted: as clear as the titles */
 treeview.sd-room-people.view > header > button:hover { background-color: var(--sd-hover); }
 treeview.sd-room-people.view > header > button:hover label { color: var(--sd-t0); }
 

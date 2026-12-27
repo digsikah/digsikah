@@ -15873,7 +15873,7 @@ msgstr "Hemen dauden jarraitzen dituzunak: %s"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Say hello"
-msgstr "Agurtu gela"
+msgstr "Agurtu"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Hi everyone! 👋"
@@ -20202,3 +20202,15 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "_Wall"
+msgstr "_Horma"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "Write a greeting to the room, to send whenever you want"
+msgstr "Idatzi agur bat gelari eta bidali nahi duzunean"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You follow"
+msgstr "Jarraituak"

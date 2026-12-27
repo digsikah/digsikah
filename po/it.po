@@ -18300,7 +18300,7 @@ msgstr "Utenti che segui che sono qui: %s"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Say hello"
-msgstr "Saluta il canale"
+msgstr "Saluta"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Hi everyone! 👋"
@@ -22628,3 +22628,15 @@ msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · apri Cartelle condivise"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "_Wall"
+msgstr "_Bacheca"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "Write a greeting to the room, to send whenever you want"
+msgstr "Scrivi un saluto al canale e invialo quando vuoi"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You follow"
+msgstr "Che segui"

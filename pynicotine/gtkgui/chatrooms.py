@@ -31,9 +31,9 @@ from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
-from pynicotine.gtkgui.widgets.sdclamp import WholeRow
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -42,10 +42,10 @@ from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
-from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.logfacility import log
 from pynicotine.sddates import format_clock
+from pynicotine.sdfind import strip_accents
 from pynicotine.slskmessages import MentionType
 from pynicotine.slskmessages import MessageType
 from pynicotine.slskmessages import RoomType
@@ -693,8 +693,10 @@ class ChatRoom:
                 "country": {
                     "column_type": "icon",
                     "title": _("Country"),
-                    "width": 30,
-                    "hide_header": True
+                    "width": 32,
+                    "hide_header": True,
+                    "sort_column": "country_name_data",
+                    "sensitive_column": "is_unignored_data"
                 },
                 "user": {
                     "column_type": "text",
@@ -708,13 +710,8 @@ class ChatRoom:
                     "sensitive_column": "is_unignored_data",
                     "tooltip_callback": self.on_username_tooltip
                 },
-                # The country as a grey code ("ES") after the name, instead of a flag
-                "country_code": {
-                    "column_type": "text",
-                    "title": _("Country"),
-                    "width": 72,
-                    "sensitive_column": "is_unignored_data"
-                },
+                # Hidden: the filter and the chips read it, the list shows the flag
+                "country_code": {"data_type": GObject.TYPE_STRING},
                 "speed": {
                     "column_type": "number",
                     "title": _("Speed"),
@@ -738,7 +735,8 @@ class ChatRoom:
                 "folders_data": {"data_type": GObject.TYPE_UINT},
                 "username_weight_data": {"data_type": Pango.Weight},
                 "username_underline_data": {"data_type": Pango.Underline},
-                "is_unignored_data": {"data_type": GObject.TYPE_BOOLEAN}
+                "is_unignored_data": {"data_type": GObject.TYPE_BOOLEAN},
+                "country_name_data": {"data_type": GObject.TYPE_STRING}
             }
         )
 
@@ -878,7 +876,8 @@ class ChatRoom:
             num_folders,
             weight,
             underline,
-            is_unignored
+            is_unignored,
+            self._sd_get_country_sort_key(stats.country_code)
         ]
         self.sd_hidden_rows.pop(username, None)
 
@@ -1200,8 +1199,9 @@ class ChatRoom:
             empty_int = 0
 
             column_ids = ["status", "files", "files_data", "folders_data", "speed", "speed_data", "country",
-                          "country_code"]
-            values = [status_icon_name, empty_str, empty_int, empty_int, empty_str, empty_int, empty_str, empty_str]
+                          "country_code", "country_name_data"]
+            values = [status_icon_name, empty_str, empty_int, empty_int, empty_str, empty_int, empty_str, empty_str,
+                      self._sd_get_country_sort_key(None)]
 
             if iterator is None:
                 self._sd_set_hidden_values(username, column_ids, values)
@@ -1442,7 +1442,9 @@ class ChatRoom:
         self.room_wall_label.get_prev_sibling().set_visible(False)
         self.update_room_wall_label()
 
-        self.sd_say_hello_button = Gtk.Button(label=_("Say hello"), valign=Gtk.Align.CENTER, visible=True)
+        self.sd_say_hello_button = Gtk.Button(
+            label=_("Say hello"), valign=Gtk.Align.CENTER, visible=True,
+            tooltip_text=_("Write a greeting to the room, to send whenever you want"))
         self.sd_say_hello_button.connect("clicked", self.on_sd_say_hello)
         self.sd_people_header.append(self.sd_say_hello_button)
 
@@ -1458,7 +1460,7 @@ class ChatRoom:
         message_entry.set_position(-1)
 
     def _sd_arrange_people(self):
-        """User · Country · Speed · Files, with the column headers of the other tables and no flags."""
+        """Status · Flag · User · Speed · Files, with the column headers of the other tables."""
 
         # One click on someone opens their profile; the right click keeps the full menu
         self.users_list_view.widget.set_activate_on_single_click(True)
@@ -1468,11 +1470,11 @@ class ChatRoom:
         for column in self.users_list_view.widget.get_columns():
             column_id = getattr(column, "id", None)
 
-            if column_id == "country" or (column_id == "speed" and not self.is_global):
+            if column_id == "speed" and not self.is_global:
                 # The speed doesn't fit in a side pane, and is in the profile of each one
                 column.set_visible(False)
 
-            elif column_id != "status" and column_id != "user":
+            elif column_id not in {"status", "country", "user"}:
                 add_css_class(column.get_button(), "sd-col-line")
 
             if column_id == "status":
@@ -1488,10 +1490,8 @@ class ChatRoom:
                 column.set_expand(True)
                 column.get_cells()[0].set_property("ellipsize", Pango.EllipsizeMode.END)
 
-            elif column_id == "country_code":
-                # Grey, like the secondary texts. A fixed #8c8c8c was 3.2:1 on the light card; --sd-t2 of each theme is
-                # picked when the row is drawn
-                column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
+            elif column_id == "country":
+                self._sd_arrange_country_header(column)
 
         self.users_list_container.remove_css_class("sd-list-card")
         self.users_list_container.set_overflow(Gtk.Overflow.VISIBLE)
@@ -1499,6 +1499,42 @@ class ChatRoom:
         if not self.is_global:
             self._sd_add_room_views()
             self._sd_add_people_filter()
+
+    @staticmethod
+    def _sd_arrange_country_header(column):
+        """A small flag instead of "Country", which doesn't fit over the flags. While the list is sorted by country, the
+        arrow takes its place."""
+
+        icon = Gtk.Image(icon_name="sd-fl-flag-symbolic", visible=True)
+        button = column.get_button()
+        column.set_widget(icon)
+        add_css_class(button, "sd-col-flag")
+        button.set_tooltip_text(_("Country"))
+        set_name(button, _("Country"))
+
+        # "hide_header" hid the place of the title
+        title_place = next(iter(button)).get_first_child()
+
+        def on_sort_changed(*_args):
+
+            is_sorted = column.get_sort_indicator()
+            title_place.set_visible(not is_sorted)
+
+            # GTK keeps the room of the arrow while there is none: the CSS takes it away
+            if is_sorted:
+                add_css_class(button, "sd-sorted")
+            else:
+                button.remove_css_class("sd-sorted")
+
+        column.connect("notify::sort-indicator", on_sort_changed)
+        on_sort_changed()
+
+    @staticmethod
+    def _sd_get_country_sort_key(country_code):
+        """What the flags are sorted by: the name you read over them ("Germany", not "DE"); the unknown last."""
+
+        country_name = core.network_filter.COUNTRIES.get(country_code)
+        return f"0{strip_accents(country_name)}" if country_name else "1"
 
     # Users · Resources under the room's card, and someone's Profile and Folders in the column #
 
@@ -1512,7 +1548,6 @@ class ChatRoom:
         bar, self.sd_view_buttons = selector_bar(
             (("people", _("Users")), ("resources", _("Resources"))), self.on_sd_room_view_clicked)
         bar.set_halign(Gtk.Align.START)
-        add_css_class(bar, "sd-room-views")
         add_css_class(bar, "sd-card-tabs")
         # How many there are, not something new for you: the grey number of the tabs beside a private chat
         count_label = self.sd_view_buttons["people"].sd_count
@@ -1520,11 +1555,14 @@ class ChatRoom:
         add_css_class(count_label, "sd-subtab-count")
         self.sd_view_buttons["people"].set_active(True)
 
-        # Under the line of the header
-        self.users_container.insert_child_after(bar, self.sd_header_end())
-        self.sd_room_views_bar = bar
+        # Under the line of the header; who the list shows goes at the end of the same row (see _sd_add_people_filter)
+        self.sd_room_views_bar = Gtk.Box(spacing=8, visible=True)
+        add_css_class(self.sd_room_views_bar, "sd-room-views")
+        self.sd_room_views_bar.append(bar)
+        self.users_container.insert_child_after(self.sd_room_views_bar, self.sd_header_end())
         # What "Users" shows: the filter (when it's added) and the list
         self.sd_people_widgets = [self.users_list_container.get_parent()]
+        self.sd_people_widgets[0].set_margin_top(12)
 
         self.sd_resources = RoomResources(self)
         self.users_container.append(self.sd_resources.widget)
@@ -1589,25 +1627,19 @@ class ChatRoom:
 
     def _sd_add_people_filter(self):
 
-        box = Gtk.Box(spacing=8, visible=True)
-        add_css_class(box, "sd-room-people-filter")
-
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER,
-                                                  tooltip_text=_("Show only some of the people in the room"))
+        self.sd_filter_counts = []
+        self.sd_filter_queued = False
+        # The numbers are only in the open list: how many everyone are is in the tab beside it
+        self.sd_filter_dropdown = create_dropdown(
+            visible=True, valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True, can_shrink=True,
+            get_details=lambda: self.sd_filter_counts,
+            tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
 
-        # The people you know and the countries with the most people, one click away (the same filter as the list). They
-        # go before the list: after it they would move from under the pointer, as it's as wide as what it says
-        self.sd_filter_chips = WholeRow(valign=Gtk.Align.CENTER, visible=False)
-        box.append(self.sd_filter_chips)
-        box.append(self.sd_filter_dropdown)
-        self.sd_filter_chip_keys = []
-        self.sd_filter_queued = False
-
-        self.users_container.insert_child_after(box, self.sd_room_views_bar)
-        self.sd_people_widgets.insert(0, box)
+        self.sd_room_views_bar.append(self.sd_filter_dropdown)
+        self.sd_people_widgets.append(self.sd_filter_dropdown)
         self._sd_update_filter_choices()
 
     def _sd_get_exchanged(self):
@@ -1702,26 +1734,25 @@ class ChatRoom:
 
         num_people, num_known, num_followed, counts = self._sd_country_counts()
         countries = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
-        keys = [None]
-        labels = [_("Everyone (%s)") % humanize(num_people)]
+        choices = [(None, _("Everyone"), num_people)]
 
         if num_known or self.sd_filter == "known":
-            keys.append("known")
-            labels.append(_("Users you know (%s)") % humanize(num_known))
+            choices.append(("known", _("You know"), num_known))
 
         if num_followed or self.sd_filter == "followed":
-            keys.append("followed")
-            labels.append(_("People you follow (%s)") % humanize(num_followed))
+            choices.append(("followed", _("You follow"), num_followed))
 
-        for country_code, num in countries:
-            keys.append(country_code)
-            country_name = core.network_filter.COUNTRIES.get(country_code, country_code)
-            labels.append(f"{country_name} ({humanize(num)})")
+        choices += [(country_code, core.network_filter.COUNTRIES.get(country_code, country_code), num)
+                    for country_code, num in countries]
+        keys = [key for key, _label, _num in choices]
 
         if self.sd_filter not in keys:
             # Nobody from there any more: the choice stays until you change it
             keys.append(self.sd_filter)
-            labels.append(f"{core.network_filter.COUNTRIES.get(self.sd_filter, self.sd_filter)} (0)")
+            choices.append((self.sd_filter, core.network_filter.COUNTRIES.get(self.sd_filter, self.sd_filter), 0))
+
+        labels = [label for _key, label, _num in choices]
+        self.sd_filter_counts = [humanize(num) for _key, _label, num in choices]
 
         if labels != self.sd_filter_labels:
             self.sd_filter_keys = keys
@@ -1735,47 +1766,6 @@ class ChatRoom:
         if self.sd_filter_dropdown.get_selected() != selected:
             with self.sd_filter_dropdown.handler_block(self.sd_filter_handler):
                 self.sd_filter_dropdown.set_selected(selected)
-
-        chip_keys = ["known"] if num_known else []
-        chip_keys += [country_code for country_code, num in countries[:4] if num > 1]
-        chip_counts = {**counts, "known": num_known}
-
-        if chip_keys != self.sd_filter_chip_keys:
-            self.sd_filter_chip_keys = chip_keys
-            chips = self.sd_filter_chips
-
-            while (chip := chips.get_first_child()) is not None:
-                chips.remove(chip)
-
-            for key in chip_keys:
-                content = Gtk.Box(spacing=6, visible=True)
-                content.append(Gtk.Label(label=_("You know") if key == "known" else key, visible=True))
-                count_label = Gtk.Label(visible=True)
-                add_css_class(count_label, "sd-t2")
-                content.append(count_label)
-                chip = Gtk.ToggleButton(child=content, visible=True)
-
-                if key != "known":
-                    chip.set_tooltip_text(core.network_filter.COUNTRIES.get(key, key))
-
-                chip.sd_key = key
-                chip.sd_count_label = count_label
-                add_css_class(chip, "sd-chip")
-                add_css_class(chip, "sd-view-chip")
-                chip.sd_handler = chip.connect("toggled", self.on_sd_filter_chip_toggled, key)
-                chips.append(chip)
-
-            chips.set_visible(bool(chip_keys))
-
-        chip = self.sd_filter_chips.get_first_child()
-
-        while chip is not None:
-            chip.sd_count_label.set_text(humanize(chip_counts.get(chip.sd_key, 0)))
-
-            with chip.handler_block(chip.sd_handler):
-                chip.set_active(self.sd_filter == chip.sd_key)
-
-            chip = chip.get_next_sibling()
 
         self._sd_update_summary()
         return False
@@ -1816,9 +1806,6 @@ class ChatRoom:
         if 0 <= selected < len(self.sd_filter_keys):
             self.sd_set_filter(self.sd_filter_keys[selected])
 
-    def on_sd_filter_chip_toggled(self, chip, key):
-        self.sd_set_filter(key if chip.get_active() else None)
-
     def sd_set_filter(self, key):
 
         if key == self.sd_filter:
@@ -1843,13 +1830,6 @@ class ChatRoom:
 
         users_list_view.unfreeze()
         self._sd_update_filter_choices()
-
-    def _sd_country_cell_data(self, _column, renderer, _model, _iterator, _data=None):
-
-        # --sd-t2 of the current theme (7:1 on the card)
-        grey = Gdk.RGBA()
-        grey.parse(get_souldigger_semantic_color("t2"))
-        renderer.set_property("foreground-rgba", grey)
 
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):
 
@@ -2041,6 +2021,7 @@ class ChatRoom:
             if hidden_values is not None and country_code:
                 hidden_values[1] = get_flag_icon_name(country_code)
                 hidden_values[3] = country_code
+                hidden_values[-1] = self._sd_get_country_sort_key(country_code)
 
                 if self._sd_matches_filter(username, country_code):
                     del self.sd_hidden_rows[username]
@@ -2059,7 +2040,9 @@ class ChatRoom:
             self.users_list_view.set_row_value(iterator, "country", flag_icon_name)
 
         if country_code and country_code != self.users_list_view.get_row_value(iterator, "country_code"):
-            self.users_list_view.set_row_value(iterator, "country_code", country_code)
+            self.users_list_view.set_row_values(
+                iterator, column_ids=["country_code", "country_name_data"],
+                values=[country_code, self._sd_get_country_sort_key(country_code)])
 
     def room_name_event(self, _pos_x, _pos_y, room_name):
         core.chatrooms.show_room(room_name)
@@ -2289,14 +2272,16 @@ class ChatRoom:
 
         num_unread_messages = len(self.unread_room_wall_users)
 
+        # Beside the title "In the room", only "Wall"; the whole name is in the tooltip and in what it opens
+        label = _("_Wall")
+        tooltip_text = _("Room Wall")
+
         if num_unread_messages > 0:
-            label = _("R_oom Wall [%d]") % num_unread_messages
-            tooltip_text = ngettext("%(num)s Unread Message", "%(num)s Unread Messages", num_unread_messages) % {
+            num_messages = ngettext("%(num)s Unread Message", "%(num)s Unread Messages", num_unread_messages) % {
                 "num": num_unread_messages
             }
-        else:
-            label = _("R_oom Wall")
-            tooltip_text = None  # The button already says it
+            label = f"{label} ({humanize(num_unread_messages)})"
+            tooltip_text = f"{tooltip_text} · {num_messages}"
 
         self.room_wall_label.set_label(label)
         self.room_wall_button.set_tooltip_text(tooltip_text)
