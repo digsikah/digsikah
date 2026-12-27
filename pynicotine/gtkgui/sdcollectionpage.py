@@ -24,6 +24,7 @@ from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
@@ -38,6 +39,9 @@ from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdfade import skip_fade
+from pynicotine.gtkgui.widgets.sdgridmotion import GridMotion
+from pynicotine.gtkgui.widgets.sdgridmotion import Piece
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -68,6 +72,7 @@ JUMP_WAIT_MS = 40
 PLACE_WAIT_MS = 50
 LETTER_COLUMNS = 7
 MAX_COVERS = 150  # in memory: a few screens
+NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
 READING_NOTE_MS = 300
 ARTIST_COLUMN_WIDTH = 200
 STACKED_COVER_SIZE = 196
@@ -120,7 +125,7 @@ class CollectionCell(Gtk.Button):
 
         cover = self.cell.cover
         cover.can_shrink = True
-        overlay = Gtk.Overlay()
+        self.cover_box = overlay = Gtk.Overlay()
         self.cell.remove(cover)
         self.cell.prepend(overlay)
         overlay.set_child(cover)
@@ -159,8 +164,16 @@ class CollectionCell(Gtk.Button):
         for label in self.cell.labels:
             full_text_when_cut(label)
 
+        self.text_widgets = (self.cell.labels[0], line)
         self.connect("clicked", lambda *_args: self.page.open_item(self.item))
         add_context_click(self, self._on_menu)
+
+    def paint_cover(self, snapshot):
+        self.cell.snapshot_child(self.cover_box, snapshot)
+
+    def paint_texts(self, snapshot):
+        for widget in self.text_widgets:
+            self.cell.snapshot_child(widget, snapshot)
 
     def show_divider(self, divider):
 
@@ -282,7 +295,7 @@ class CollectionRow(Gtk.Box):
         """A moment later, and only if it's still in sight: when the list is made again, GTK first maps many more rows
         than fit."""
 
-        if self.is_queued:
+        if self.is_queued or self.page.is_out_of_sight(self.index):
             return
 
         self.is_queued = True
@@ -309,21 +322,34 @@ class CollectionRow(Gtk.Box):
         self.is_outdated = False
         self._show_covers(self.page.rows[self.index])
 
+    def _set_shape(self, shape):
+        """Its covers are used again in another size: they take longer to make than all the rest."""
+
+        self.shape = shape
+        num_columns, cover_size = shape
+
+        if self.grid is None:
+            self.grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, margin_start=MARGIN, margin_end=MARGIN,
+                                 margin_bottom=GAP)
+            self.append(self.grid)
+
+        while len(self.cells) > num_columns:
+            self.grid.remove(self.cells.pop())
+
+        for cell in self.cells:
+            cell.cell.cover.set_size(cover_size)
+
+        for column in range(len(self.cells), num_columns):
+            cell = CollectionCell(cover_size, self.page)
+            self.cells.append(cell)
+            self.grid.attach(cell, column, 0, 1, 1)
+
     def _show_covers(self, items):
 
         shape = (self.page.num_columns, self.page.cover_size)
 
         if self.shape != shape:
-            clear_box(self)
-            self.shape = shape
-            self.grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, margin_start=MARGIN, margin_end=MARGIN,
-                                 margin_bottom=GAP)
-            self.cells = [CollectionCell(self.page.cover_size, self.page) for _column in range(self.page.num_columns)]
-
-            for column, cell in enumerate(self.cells):
-                self.grid.attach(cell, column, 0, 1, 1)
-
-            self.append(self.grid)
+            self._set_shape(shape)
 
         self.grid.set_margin_top(MARGIN if self.index == 0 else 0)
 
@@ -371,6 +397,9 @@ class CollectionPage:
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
         self._setting = False
         self._note_timer = None
+        self._is_resizing = False
+        self._num_resizes = 0
+        self._num_first_rows = None  # until the new rows are painted, only the ones that will be in sight are filled
 
         options = config.sections["souldigger"]
         self.grouping = options["collection_grouping"] if options["collection_grouping"] in GROUPINGS else YEARS
@@ -493,7 +522,10 @@ class CollectionPage:
         set_name(self.view, _("My collection"))
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.scrolled.get_vadjustment().connect("value-changed", self._queue_place_update)
-        self.card.append(self.scrolled)
+        self.motion = GridMotion(self.scrolled)
+        self.list_box = Gtk.Overlay(child=self.scrolled, vexpand=True)
+        self.list_box.add_overlay(self.motion)
+        self.card.append(self.list_box)
 
         wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL,
                                           propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -517,10 +549,26 @@ class CollectionPage:
 
         self._fit_bar(width)
 
-        if self._fit_covers(width) and self.own_profile.page_id == "collection":
+        if self.own_profile.page_id != "collection":
+            self._fit_covers(width)
+
+        elif self._fit_covers(width):
             self.fill()
 
+        elif self._shown is not None:
+            # As many covers as before, but maybe not as many places to jump to
+            self._build_places()
+            row = self._find_row()
+            self._show_place(row.index if row is not None and row.index < len(self.rows) else 0)
+
         return GLib.SOURCE_REMOVE
+
+    def _get_width(self):
+        """Never opened yet, it's going to be as wide as the page you come from lets it: with another width, all the
+        rows would be made twice."""
+
+        return self.adaptive.width or min(
+            self.own_profile.stack.get_width(), round(self.own_profile.WIDE_CONTENT_WIDTH * get_ui_scale()))
 
     def _fit_bar(self, width):
         """In a narrow window, the search under the choices; narrower still, the choices one over the other."""
@@ -580,8 +628,10 @@ class CollectionPage:
                 self._set_active(self.kind_buttons[SONGS])
                 self.kind = SONGS
 
-        if self.adaptive.width:
-            self._fit_covers(self.adaptive.width)
+        width = self._get_width()
+
+        if width:
+            self._fit_covers(width)
 
         self.is_reading = found is None and self.own_profile.is_reading_collection()
 
@@ -646,7 +696,7 @@ class CollectionPage:
 
     def _show_state(self, is_shown):
         self.header.set_visible(not is_shown)
-        self.scrolled.set_visible(not is_shown)
+        self.list_box.set_visible(not is_shown)
         self.state_box.set_visible(is_shown)
 
     def _fill_list(self, items):
@@ -684,7 +734,83 @@ class CollectionPage:
         self.jumped_place = None
         self._build_places()
         self._show_place(0)
+
+        if not self._is_resizing:
+            self.motion.finish()
+
+        self._expect_first_rows()
         show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(self.rows))
+
+    def _expect_first_rows(self):
+        """With other items, GTK first puts some 25 rows on the page and then sees that only 5 fit. Filling them all
+        took most of the time that the page needed to open."""
+
+        height = self.scrolled.get_height() or self.own_profile.users_view.window.widget.get_height()
+        self._num_first_rows = height // (self.cover_size + TEXTS_HEIGHT + GAP) + 2
+        self._after_paint(self._fill_other_rows)
+
+    def _after_paint(self, callback):
+
+        clock = self.widget.get_frame_clock()
+
+        if clock is None:
+            GLib.idle_add(lambda: callback() or GLib.SOURCE_REMOVE)
+            return
+
+        def on_after_paint(frame_clock):
+            frame_clock.disconnect(handler_id)
+            GLib.idle_add(lambda: callback() or GLib.SOURCE_REMOVE, priority=GLib.PRIORITY_HIGH_IDLE + 15)
+
+        handler_id = clock.connect("after-paint", on_after_paint)
+        self.view.queue_draw()
+
+    def is_out_of_sight(self, index):
+        return self._num_first_rows is not None and index >= self._num_first_rows
+
+    def _fill_other_rows(self):
+
+        self._num_first_rows = None
+
+        for row in self._get_rows():
+            if row.is_outdated:
+                row.bind(row.index)
+
+    def _get_rows(self):
+        """The rows that are on the page, in sight or close to it."""
+
+        child = self.view.get_first_child()
+
+        while child is not None:
+            row = child.get_first_child()
+
+            if isinstance(row, CollectionRow) and row.get_mapped():
+                yield row
+
+            child = child.get_next_sibling()
+
+    def prepare(self):
+        """From your profile, which is the way here: the covers of the first screen are read before you ask for it."""
+
+        summary = self.own_profile.get_collection(None)
+        found = summary.get("items") if summary else None
+
+        if not found or self.query:
+            return
+
+        items = found[KINDS.index(self.kind)]
+
+        if not self.has_chosen_kind and not found[0]:
+            items = found[1]
+
+        first_items = [item for section in arrange_items(items, self.grouping) for item in section.items]
+
+        def on_read(key):
+            if self.own_profile.page_id == "profile":
+                # Ready before the page is opened: nothing to appear little by little
+                skip_fade(Cover.get_fade_key(key))
+
+        for item in first_items[:NUM_READY_COVERS]:
+            self.covers.get(item.key, item, lambda _textures, key=item.key: on_read(key))
 
     def _get_section_title(self, name):
 
@@ -803,7 +929,7 @@ class CollectionPage:
         if not has_places:
             return
 
-        available = self.adaptive.width - 2 * MARGIN * get_ui_scale()
+        available = self._get_width() - 2 * MARGIN * get_ui_scale()
         width = 0
 
         for place in self.places:
@@ -868,23 +994,17 @@ class CollectionPage:
     def _find_row(self, index=None):
         """The row of this index, or without one, the first one in sight."""
 
-        child = self.view.get_first_child()
         found = None
 
-        while child is not None:
-            row = child.get_first_child()
+        for row in self._get_rows():
+            if row.index == index:
+                return row
 
-            if isinstance(row, CollectionRow) and row.get_mapped():
-                if row.index == index:
-                    return row
+            if index is None:
+                success, bounds = row.compute_bounds(self.scrolled)
 
-                if index is None:
-                    success, bounds = row.compute_bounds(self.scrolled)
-
-                    if success and bounds.get_y() <= 2 < bounds.get_y() + bounds.get_height():
-                        found = row
-
-            child = child.get_next_sibling()
+                if success and bounds.get_y() <= 2 < bounds.get_y() + bounds.get_height():
+                    found = row
 
         return found
 
@@ -893,6 +1013,10 @@ class CollectionPage:
         scrolls, and once more after it stops."""
 
         self.has_scrolled = True
+
+        if self.motion.is_moving():
+            # You are scrolling already
+            self.motion.finish()
 
         if not self.place_timer_id:
             self.place_timer_id = GLib.timeout_add(PLACE_WAIT_MS, self._update_place)
@@ -1056,14 +1180,14 @@ class CollectionPage:
         if button.get_active() and not self._setting:
             self.kind = kind
             self.has_chosen_kind = True
-            self.kind_box.call_when_there(self.fill)
+            self.fill()
 
     def on_grouping_toggled(self, button, _pspec, grouping):
 
         if button.get_active() and not self._setting:
             self.grouping = config.sections["souldigger"]["collection_grouping"] = grouping
             config.write_configuration()
-            self.grouping_box.call_when_there(self.fill)
+            self.fill()
 
     def on_wheel(self, controller, _step_x, step_y):
         """Ctrl and the wheel, as in File Explorer: larger or smaller covers."""
@@ -1084,7 +1208,120 @@ class CollectionPage:
             self.covers_name = config.sections["souldigger"]["collection_covers"] = name
             config.write_configuration()
             self._fit_covers(self.adaptive.width)
-            self.size_box.call_when_there(self.fill)
+            self._change_size()
+
+    # Larger or smaller covers #
+
+    def _change_size(self):
+        """The covers go to their new place, and the first one in sight stays where it is."""
+
+        if not self.list_box.get_mapped():
+            self.fill()
+            return
+
+        first_item, top = self._get_first_in_sight()
+
+        if animations_enabled():
+            self.motion.hold(*self._get_pieces())
+
+        self._is_resizing = True
+        self.fill()
+        self._is_resizing = False
+        index = next((index for index, row in enumerate(self.rows) if first_item in row), 0)
+
+        if index:
+            self._num_first_rows = None
+            self.view.scroll_to(index, Gtk.ListScrollFlags.NONE, None)
+
+        self._num_resizes += 1
+        resize = self._num_resizes
+        self._after_paint(lambda: self._settle(resize, index, top))
+
+    def _settle(self, resize, index, top, num_tries=JUMP_TRIES):
+        """After the change of size: this row where the old one was, and then the covers go there. The place of the rows
+        is only known once they are painted, and with the first try it can still be a few pixels off."""
+
+        if resize != self._num_resizes:
+            # Another one came right after
+            return
+
+        row = self._find_row(index) if index else None
+
+        if index and num_tries:
+            is_there = False
+
+            if row is None:
+                self.view.scroll_to(index, Gtk.ListScrollFlags.NONE, None)
+            else:
+                success, point = row.compute_point(self.scrolled, Graphene.Point())
+                adjustment = self.scrolled.get_vadjustment()
+                old_value = adjustment.get_value()
+                adjustment.set_value(old_value + point.y - top)
+                is_there = not success or abs(adjustment.get_value() - old_value) < 1
+
+            if not is_there:
+                self._after_paint(lambda: self._settle(resize, index, top, num_tries - 1))
+                return
+
+        if self.motion.is_held:
+            for row in self._get_rows():
+                row.update_now()
+
+            # The covers get their size in the next frame
+            self._after_paint(self._start_motion)
+
+    def _start_motion(self):
+        if self.motion.is_held and not self.motion.is_moving():
+            self.motion.go(*self._get_pieces())
+
+    def _get_first_in_sight(self):
+        """The first cover that is whole, and how far its row is from the top; from the very top, (None, 0)."""
+
+        if self.scrolled.get_vadjustment().get_value() < 1:
+            return None, 0
+
+        found = []
+
+        for row in self._get_rows():
+            success, bounds = row.compute_bounds(self.scrolled)
+
+            if success and row.index < len(self.rows) and bounds.get_y() + bounds.get_height() / 2 > 0:
+                found.append((bounds.get_y(), row.index))
+
+        if not found:
+            return None, 0
+
+        top, index = min(found)
+        return next(item for item in self.rows[index] if not isinstance(item, Divider)), max(0, top)
+
+    def _get_pieces(self):
+        """For the motion: ({what it is: Piece}, their texts), of what is in sight."""
+
+        pieces = {}
+        texts = Gtk.Snapshot()
+        height = self.scrolled.get_height()
+
+        for row in self._get_rows():
+            success, bounds = row.compute_bounds(self.scrolled)
+
+            if not success or bounds.get_y() >= height or bounds.get_y() + bounds.get_height() <= 0:
+                continue
+
+            for item, cell in zip(self.rows[row.index] if row.index < len(self.rows) else (), row.cells):
+                success, point = cell.cell.compute_point(self.scrolled, Graphene.Point())
+                width = cell.cover_box.get_width()
+
+                if not success or not width:
+                    continue
+
+                key = item.title if isinstance(item, Divider) else item.key
+                pieces[key] = Piece((point.x, point.y, width), width, cell.paint_cover)
+                texts.save()
+                texts.translate(point)
+                cell.paint_texts(texts)
+                texts.restore()
+
+        return pieces, texts.to_node()
 
     def on_search_changed(self, entry):
 

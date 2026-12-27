@@ -31,6 +31,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdhistorylist import HistoryList
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
@@ -1525,6 +1526,11 @@ class OwnProfileView:
             box.append(self._build_recommend_card())
 
         box.append(self._build_glimpse())
+        after_first_frame(self.widget, self._prepare_collection, self._prepare_collection)
+
+    def _prepare_collection(self):
+        if self.page_id == "profile" and self.stack.get_mapped():
+            self.collection_page.prepare()
 
     # The card on the left #
 

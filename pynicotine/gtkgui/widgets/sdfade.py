@@ -19,6 +19,11 @@ _shown = set()
 _halfway = {}  # key: opacity of one whose page was built again, or left, while it appeared
 
 
+def skip_fade(key):
+    """This picture was ready before anybody asked for it: the first time, it's there at once too."""
+    _shown.add(key)
+
+
 def fade_in(widget, key, on_end=None):
     """True if it's going to appear little by little; on_end() is called when it's whole."""
 
