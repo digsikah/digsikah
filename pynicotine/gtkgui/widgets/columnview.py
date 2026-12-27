@@ -2101,9 +2101,9 @@ class ColumnTreeView:
     ROWS_PAUSE = 10
 
     def add_rows(self, keys, create_values, parent_iterator=None, get_load_children=None):
-        """Many rows, already in the default order: the first ones now and the rest little by little, as a folder can
-        have 150000 inside. create_values: function(key). get_load_children: function(key) that returns the function(row)
-        that adds what's inside that row when it comes into view or is opened, or None if nothing is."""
+        """Many rows, already in the default order: the first ones now and the rest little by little, as a folder
+        can have 150000 inside. create_values: function(key). get_load_children: function(key) that returns the
+        function(row) that adds what's inside that row when it comes into view or is opened, or None if nothing is."""
 
         keys = [key for key in keys if key not in self.iterators and key not in self._waiting_rows]
 

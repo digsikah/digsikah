@@ -28,6 +28,7 @@ class ChatColoursTest(TestCase):
         view = ChatView(scrolled)
         missing = []
 
-        view.textbuffer.get_tag_table().foreach(lambda tag: missing.append(tag) if not hasattr(tag, "color_id") else None)
+        view.textbuffer.get_tag_table().foreach(
+            lambda tag: missing.append(tag) if not hasattr(tag, "color_id") else None)
         self.assertEqual(missing, [])
         view.update_tags()
