@@ -23280,3 +23280,19 @@ msgstr "Freigegebene Ordner: jeder Ordner mit seinem Cover"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
 msgstr "Der Bereich rechts zeigt jetzt, was du gerade ansiehst: das Cover, den Inhalt und wer es herunterladen kann. Wer dich um Zugriff bittet, wer ihn hat und deine Gruppen stehen unter „Verschlossen“ über den Ordnern, mit einer Zahl, wenn jemand auf deine Antwort wartet. Das Feld oben sucht in allem, was du freigibst, auch in den Titeln."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Older"
+msgstr "Älter"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You were there on %s"
+msgstr "Du warst dort am %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You were there in %s"
+msgstr "Du warst dort im %s"

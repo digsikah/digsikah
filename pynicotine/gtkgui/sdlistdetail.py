@@ -351,7 +351,7 @@ def fill_two_line_row(row, icon_name, title, line, tags=(), picture=None):
 
 
 class DetailCard:
-    """The right box: a room you haven't joined, with the header it will have once you're in: a round icon, the name, a
+    """The right box: a room you haven't joined, with the header it will have once you're in: its picture, the name, a
     grey line with what we know. Under it, the same screen as every empty page in the middle of the box, with the only
     button. With nothing chosen, the state screen alone. No made-up blocks to fill the space."""
 
@@ -363,9 +363,9 @@ class DetailCard:
 
         # The header of a room or a conversation, its line level with the box on the left
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
-        self.header, self.line = create_chat_header("", icon_name=icon_name)
+        self.header, self.line = create_chat_header("")
         self.header.set_visible(False)
-        self.icon = self.header.sd_icon
+        self.picture = self.header.sd_picture
         self.title = self.header.sd_name_label
         full_text_when_cut(self.line)
         self.widget.append(self.header)

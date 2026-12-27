@@ -664,7 +664,7 @@ class ChatRoom:
         room_wall_button.connect("toggled", self.on_show_room_wall)
 
         self.sd_header_count = None
-        self.sd_header_icon = None
+        self.sd_header_picture = None
         self.sd_people_header = None
         self.sd_filter = None  # None (everyone), "known", "followed" or a country code
         self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
@@ -1295,13 +1295,10 @@ class ChatRoom:
         from pynicotine.gtkgui.sdchat import create_chat_header
 
         from pynicotine.gtkgui.sdchat import create_room_menu
-        from pynicotine.gtkgui.sdchat import get_room_icon_name
 
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
-        header, self.sd_header_count = create_chat_header(
-            _("All public rooms") if is_global else self.room_name,
-            icon_name=get_room_icon_name(self.room_name, self.is_private))
-        self.sd_header_icon = header.sd_icon
+        header, self.sd_header_count = create_chat_header(self.room_name, is_private=self.is_private)
+        self.sd_header_picture = header.sd_picture
         # What the feed of all public rooms is (you can't write in it), or why you aren't in the room yet
         self.sd_header_count.set_text(
             _("Messages from all public rooms. You can only read them.") if is_global
@@ -2068,11 +2065,9 @@ class ChatRoom:
             and (login_username == private_room.owner or login_username in private_room.operators)
         )
 
-        if self.sd_header_icon is not None:
+        if self.sd_header_picture is not None:
             # Whether it's private is only known for sure once you're in
-            from pynicotine.gtkgui.sdchat import get_room_icon_name  # pylint: disable=import-outside-toplevel
-            icon_name = get_room_icon_name(self.room_name, self.is_private)
-            self.sd_header_icon.set_from_icon_name(icon_name)
+            self.sd_header_picture.set_room(self.room_name, self.is_private)
 
         self.populate_room_users(msg.users)
 

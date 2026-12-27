@@ -30,11 +30,14 @@ from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import TitleViews
+from pynicotine.gtkgui.sdlistdetail import PICTURE_GAP
 from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
 from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
+from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -47,7 +50,11 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_when
+from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_day_heading
+from pynicotine.sddates import format_day_month
+from pynicotine.sddates import format_month_year
+from pynicotine.sddates import get_days_ago
 from pynicotine.sdfind import fold
 from pynicotine.sdfind import strip_accents
 from pynicotine.sdreplies import get_unanswered
@@ -59,12 +66,40 @@ from pynicotine.utils import split_reply
 
 
 def _conversation_time(moment):
-    """The hour today, else "Yesterday", the day of the week or the date: the time of a conversation in the list."""
+    """The hour today, else "Yesterday", the day of the week or the short date ("Dec 14"): the time of a conversation in
+    the list."""
 
-    if time.localtime(moment)[:3] == time.localtime()[:3]:
+    days_ago = get_days_ago(moment)
+
+    if days_ago == 0:
         return format_clock(moment)
 
-    return format_day_heading(moment)
+    return format_day_heading(moment) if 0 < days_ago < 7 else format_date_ago(moment)
+
+
+def _conversation_group(moment):
+    """The title a conversation goes under, by its last message."""
+
+    days_ago = get_days_ago(moment)
+
+    if days_ago <= 0:
+        return _("Today")
+
+    return _("Last 7 days") if days_ago < 7 else _("Older")
+
+
+def _last_visit(moment):
+    """When you were last in a room."""
+
+    if get_days_ago(moment) < 7:
+        return _("You were there %s") % format_when(moment)
+
+    day = time.localtime(moment)
+
+    if day.tm_year == time.localtime().tm_year:
+        return _("You were there on %s") % format_day_month(day.tm_mday, day.tm_mon - 1)
+
+    return _("You were there in %s") % format_month_year(day.tm_mon - 1, day.tm_year)
 
 
 def _menu_item(label):
@@ -370,9 +405,13 @@ class ChatSidebar:
         for widget in (self.private_list, self.profile_list):
             body.prepend(widget)
 
-        # "Archived", a row at the end of the list
+        # "Archived", a row at the end of the list, under a line. Its icon and its text are in line with the pictures and
+        # the names of the rows
+        self.archived_line = Gtk.Separator(visible=False)
+        add_css_class(self.archived_line, "sd-archived-line")
+        body.append(self.archived_line)
         self.archived_button = Gtk.Button(visible=False)
-        archived_content = Gtk.Box(spacing=12, visible=True)
+        archived_content = Gtk.Box(spacing=PICTURE_GAP, visible=True)
         archived_content.append(Gtk.Image(icon_name="sd-fl-archive-symbolic", visible=True))
         self.archived_label = Gtk.Label(label=_("Archived"), xalign=0, hexpand=True, visible=True)
         archived_content.append(self.archived_label)
@@ -384,6 +423,7 @@ class ChatSidebar:
             _("Conversations you archived. One comes back by itself when that person writes to you"))
         add_css_class(self.archived_button, "flat")
         add_css_class(self.archived_button, "sd-social-nav-button")
+        add_css_class(self.archived_button, "sd-archived-button")
         self.archived_button.connect("clicked", self.on_archived_clicked)
         body.append(self.archived_button)
 
@@ -866,8 +906,8 @@ class ChatSidebar:
             tags.insert(0, pin_icon)
 
         _title, row.sd_line_label = fill_two_line_row(
-            row, get_room_icon_name(room_name, is_private), row.sd_title,
-            self._get_directory_line(row.sd_num_users, row.sd_reason), tags=tags)
+            row, None, row.sd_title, self._get_directory_line(row.sd_num_users, row.sd_reason), tags=tags,
+            picture=RoomPicture(room_name, is_private).widget)
         row.sd_muted_icon = muted_icon
         row.sd_mention_dot = mention_dot
         box = row.get_child()
@@ -916,7 +956,7 @@ class ChatSidebar:
         for room_name, (moment, _username, _message) in history.items():
             groups[room_name] = "visited"
             order[room_name] = -moment
-            reasons[room_name] = _("You were there %s") % format_when(moment)
+            reasons[room_name] = _last_visit(moment)
 
         for room_name in pinned_rooms:
             groups[room_name] = "visited"
@@ -1041,7 +1081,7 @@ class ChatSidebar:
 
         room_name, is_private = row.sd_room
         self._detail_room = row.sd_room
-        detail.icon.set_from_icon_name("sd-lock-symbolic" if is_private else "sd-fl-chat-multiple-symbolic")
+        detail.picture.set_room(room_name, is_private)
 
         facts = []
 
@@ -1485,7 +1525,8 @@ class ChatSidebar:
 
     def _get_people(self, filter_text):
         """[(kind, username, (line, moment, is unread), page)]: your conversations, the pinned ones first, then by their
-        last message. A search finds whom you follow too, to write to them. self._groups has the title over them."""
+        last message. A search finds whom you follow too, to write to them. self._groups has the title over them:
+        Pinned, Today, Last 7 days and Older, or what a search found."""
 
         window = self.window
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
@@ -1504,9 +1545,16 @@ class ChatSidebar:
             chats.append(("user", username, (message or _("No messages yet"), moment, is_unread), page))
 
         # Someone you're about to write to for the first time goes on top, where you can see who's open
-        chats.sort(key=lambda item: (bool(item[2][1]), item[1] not in pinned_chats, -(item[2][1] or 0),
+        chats.sort(key=lambda item: (bool(item[2][1]) or item[1] in pinned_chats, item[1] not in pinned_chats, -(item[2][1] or 0),
                                      item[1].lower()))
         users_view = getattr(window, "sd_users", None)
+
+        if not filter_text:
+            for _kind, username, (_line, moment, _is_unread), _page in chats:
+                if username in pinned_chats:
+                    self._groups[username] = _("Pinned")
+                elif moment:
+                    self._groups[username] = _conversation_group(moment)
 
         if not filter_text or users_view is None:
             return chats
@@ -1600,6 +1648,10 @@ class ChatSidebar:
                 if self._found_text == filter_text:
                     users += [("found", name, value, None) for name, value in self._found]
 
+        if not filter_text and len({self._groups.get(name) for _kind, name, _value, _page in users}) < 2:
+            # All of them under the same title: it would separate nothing
+            self._groups.clear()
+
         self._request_names = {name for _kind, name, _value, _page in requests}
         self._show_archived_header = not archive_view
         self._fill(self.private_list, ("requests", "user", "archived", "found"), users, current)
@@ -1608,6 +1660,7 @@ class ChatSidebar:
         self._update_users_header()
         self.archived_count.set_text(humanize(len(archived)))
         self.archived_button.set_visible(bool(archived) and not archive_view and not filter_text)
+        self.archived_line.set_visible(self.archived_button.get_visible() and bool(users))
         self._update_profile_row()
         self._update_users_state(bool(users))
 
@@ -1711,7 +1764,8 @@ class ChatSidebar:
         return ChatSidebar._get_preview(line)
 
     def _private_list_header(self, row, before):
-        """Titles over each kind of thing a search finds. In a strip of pictures, a line between the groups."""
+        """Titles over each group of conversations and each kind of thing a search finds. In a strip of pictures, a line
+        between the groups."""
 
         title = self._get_group(row)
 
@@ -2297,10 +2351,47 @@ def get_room_icon_name(room_name, is_private=False):
     return "sd-lock-symbolic" if is_private else "sd-fl-chat-multiple-symbolic"
 
 
-def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None):
+class RoomPicture:
+    """A room in the lists and headers: its initial on a colour that is always the same for the same name, as people have,
+    but on a square, so a room isn't taken for a person. A private room keeps its lock and the feed of all public rooms
+    its globe."""
+
+    def __init__(self, room_name="", is_private=False):
+
+        self.widget = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER, visible=True)
+        add_css_class(self.widget, "sd-room-picture")
+        self.widget.set_hexpand(False)  # or what's inside, which does expand, would push the name away
+        self.icon = Gtk.Image(hexpand=True, visible=False)
+        self.label = Gtk.Label(hexpand=True, visible=False)
+        self.widget.append(self.icon)
+        self.widget.append(self.label)
+        self._colour_class = None
+        self.set_room(room_name, is_private)
+
+    def set_room(self, room_name, is_private=False):
+
+        has_icon = is_private or (bool(room_name) and room_name == core.chatrooms.GLOBAL_ROOM_NAME)
+
+        if self._colour_class is not None:
+            remove_css_class(self.widget, self._colour_class)
+            self._colour_class = None
+
+        if has_icon:
+            self.icon.set_from_icon_name(get_room_icon_name(room_name, is_private))
+        else:
+            self.label.set_text(get_initial(room_name))
+            self._colour_class = f"sd-person-colour-{get_colour_index(room_name)}"
+            add_css_class(self.widget, self._colour_class)
+
+        (add_css_class if has_icon else remove_css_class)(self.widget, "sd-room-picture-icon")
+        self.icon.set_visible(has_icon)
+        self.label.set_visible(not has_icon)
+
+
+def create_chat_header(name, username=None, on_name_clicked=None, is_private=False):
     """The same header for a conversation and a room: a round picture, the name and a grey line below it ("Online now ·
     Spain", "7 users"). For a person, the name is a link to their profile (header.sd_set_name_link makes it plain
-    text); a room has an icon in place of the picture. Returns (header, grey line)."""
+    text); for a room, name is its name on the server (header.sd_picture). Returns (header, grey line)."""
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
@@ -2318,9 +2409,12 @@ def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
 
     if username is None:
-        header.sd_icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER, visible=True)
-        add_css_class(header.sd_icon, "sd-template-row-icon")
-        header.append(header.sd_icon)
+        header.sd_picture = RoomPicture(name, is_private)
+        header.append(header.sd_picture.widget)
+
+        if name and name == core.chatrooms.GLOBAL_ROOM_NAME:
+            name_label.set_text(_("All public rooms"))
+
         texts.append(full_text_when_cut(name_label))
     else:
         header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)

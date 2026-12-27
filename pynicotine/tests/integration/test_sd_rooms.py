@@ -66,9 +66,13 @@ class RoomHeaderTest(TestCase):
 
     def test_same_header(self):
 
+        from pynicotine.core import core
         from pynicotine.gtkgui.sdchat import create_chat_header
 
-        room, room_info = create_chat_header("indie", icon_name="sd-chat-symbolic")
+        with patch.object(core, "chatrooms") as chatrooms:
+            chatrooms.GLOBAL_ROOM_NAME = "Public "
+            room, room_info = create_chat_header("indie")
+
         person, person_info = create_chat_header("anna", username="anna")
 
         self.assertEqual(room.get_css_classes(), person.get_css_classes())

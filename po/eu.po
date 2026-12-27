@@ -20329,3 +20329,19 @@ msgstr "Partekatutako karpetak: karpeta bakoitza bere azalarekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
 msgstr "Eskuineko panela begiratzen ari zarenari buruzkoa da orain: azala, barruan zer dagoen eta nork deskarga dezakeen. Nork eskatzen dizun sarbidea, nork duen eta zure taldeak «Giltzarrapoarekin» atalean daude, karpeten gainean, zenbaki batekin norbait zure erantzunaren zain dagoenean. Goiko eremuak partekatzen duzun guztian bilatzen du, abestietan ere bai."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Last 7 days"
+msgstr "Azken 7 egunak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Older"
+msgstr "Zaharragoak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You were there on %s"
+msgstr "Azken bisita: %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You were there in %s"
+msgstr "Azken bisita: %s"
