@@ -98,8 +98,8 @@ class MessageEntry:
         self.set_spell_check_enabled(enable_spell_check)
 
     def _sd_arrange_composer(self, attach_callback):
-        """Everything inside one bar as wide as the messages: 📎 at its start, under their pictures, the text where
-        theirs starts, and 🙂 and ➤ at the end."""
+        """Everything inside one bar as wide as the messages: 📎 and 🙂 at its start, as what you add to the text, and ➤
+        alone at the end."""
 
         self.attach_callback = attach_callback
         self.widget.props.primary_icon_name = None
@@ -122,7 +122,11 @@ class MessageEntry:
 
         add_css_class(send_button, "sd-composer-send")
 
-        attach_button.set_margin_start(6)
+        # In a private chat, 📎 under the pictures and 🙂 over the start of the messages' text. In a room there's no 📎: 🙂
+        # is under the pictures, and what you write starts where the messages do
+        is_private = attach_callback is not None
+        attach_button.set_margin_start(4)
+        emoji_button.set_margin_start(0 if is_private else 6)
         send_button.set_margin_end(6)
 
         # One box drawn as the field, with the buttons and the text inside (as the compose box of Teams)
@@ -135,18 +139,11 @@ class MessageEntry:
             entry_holder = entry_holder.get_parent()
 
         self.container.remove(entry_holder)
-        field.append(attach_button)
         entry_holder.set_hexpand(True)
-        entry_holder.set_margin_start(6)
+        entry_holder.set_margin_start(4 if is_private else 6)
+        field.append(attach_button)
+        field.append(emoji_button)
         field.append(entry_holder)
-
-        if attach_callback is not None:
-            field.append(emoji_button)
-        else:
-            # In a room there's no 📎: 🙂 takes its place, so that the text starts where the messages do there too
-            emoji_button.set_margin_start(6)
-            field.prepend(emoji_button)
-
         field.append(send_button)
         self.container.prepend(field)
 
