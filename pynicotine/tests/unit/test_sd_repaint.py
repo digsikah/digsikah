@@ -50,13 +50,7 @@ class WindowTest(TestCase):
         run_until(lambda: False, seconds)
 
     def resize(self, width):
-        was_wide = self.window.get_width() >= 500
         self.window.set_default_size(width, 300)
-
-        if was_wide != (width >= 500):
-            # The window system can take a while to do it
-            run_until(lambda: (self.window.get_width() >= 500) != was_wide)
-
         self.run_frames()
 
 
@@ -78,11 +72,24 @@ class LayoutTest(WindowTest):
             watcher.append(box)
             on_new_width(watcher, lambda: self.label.set_visible(watcher.get_width() >= 500))
 
-        self.show(watcher)
+        # The window keeps its size, and what changes is the room the box gets in it: on the Windows machine of the
+        # automatic tests a window on screen doesn't get another size from set_default_size()
+        watcher.set_hexpand(True)
+        self.watcher = watcher
+        holder = Gtk.Box(width_request=800)
+        holder.append(watcher)
+        watcher.set_margin_end(400)
+        self.show(holder)
         painted = []
         self.window.get_frame_clock().connect(
             "after-paint", lambda *_args: painted.append((watcher.get_width() >= 500, self.label.get_mapped())))
         return painted
+
+    def give_width(self, width):
+
+        self.watcher.set_margin_end(self.watcher.get_parent().get_width() - width)
+        run_until(lambda: self.watcher.get_width() == width)
+        self.run_frames()
 
     def test_never_painted_halfway(self):
 
@@ -90,8 +97,8 @@ class LayoutTest(WindowTest):
             with self.subTest(watcher=watcher_type):
                 painted = self.show_box(watcher_type)
                 self.assertFalse(self.label.get_mapped())
-                self.resize(700)
-                self.resize(400)
+                self.give_width(700)
+                self.give_width(400)
                 self.assertIn((True, True), painted)
                 self.assertEqual([frame for frame in painted if frame[0] != frame[1]], [])
 
