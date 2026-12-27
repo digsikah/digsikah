@@ -6,7 +6,9 @@ format."""
 
 import os
 import shutil
+import sys
 import tempfile
+import time
 
 from unittest import TestCase
 from unittest import skipUnless
@@ -113,6 +115,20 @@ class EmbedTest(TestCase):
 
         self.assertEqual(self._read(file_path), before)
         self.assertEqual(os.listdir(self.folder_path), ["song.flac"])
+
+    @skipUnless(sys.platform == "win32", "Only Windows keeps the date a file was created")
+    def test_on_windows(self):
+        """With a real file: open, it's left alone; closed, it gets the cover and is as old as it was."""
+
+        file_path = self._copy_song("flac")
+        created_at = os.stat(file_path).st_birthtime
+        time.sleep(0.1)
+
+        with open(file_path, "rb"):
+            self.assertEqual(sdembed.embed_cover(file_path, JPEG), sdembed.BUSY)
+
+        self.assertEqual(sdembed.embed_cover(file_path, JPEG), sdembed.DONE)
+        self.assertAlmostEqual(os.stat(file_path).st_birthtime, created_at, places=3)
 
     def test_a_song_changed_meanwhile_is_left(self):
 
