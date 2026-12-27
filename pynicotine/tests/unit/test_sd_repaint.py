@@ -50,7 +50,13 @@ class WindowTest(TestCase):
         run_until(lambda: False, seconds)
 
     def resize(self, width):
+        was_wide = self.window.get_width() >= 500
         self.window.set_default_size(width, 300)
+
+        if was_wide != (width >= 500):
+            # The window system can take a while to do it
+            run_until(lambda: (self.window.get_width() >= 500) != was_wide)
+
         self.run_frames()
 
 
