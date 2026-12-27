@@ -131,7 +131,6 @@ def get_playable_download(selected_transfers, even_if_off=False):
     if not is_usable or len(selected_transfers) != 1:
         return None
 
-    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
 
     transfer = next(iter(selected_transfers))
@@ -1015,7 +1014,6 @@ class MiniPlayer:
         log.add_debug(text)
 
         try:
-            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             core.privacy.error_log.write(time.strftime("[%Y-%m-%d %H:%M:%S] ") + text)
         except Exception:  # pylint: disable=broad-except
             pass

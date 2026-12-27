@@ -183,7 +183,7 @@ class PlayerTest(TestCase):
             sizes.append([stage.measure(orientation, -1)[:2]
                           for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)])
 
-        self.assertEqual(*sizes)
+        self.assertEqual(sizes[0], sizes[1])
 
     def test_media_keys(self):
         """Play and Pause ask for one thing: pressed twice, they don't undo it."""
