@@ -76,6 +76,7 @@ class Transfer(NamedTuple):
     size: int
     decade: "int | None" = None  # 1990: the year its tags say, so a reissue counts by its own
     song: "str | None" = None    # its path, or None for what isn't a song
+    moment: float = 0            # when it finished, in seconds
 
 
 class Count:
@@ -299,8 +300,9 @@ class Period:
 class Statistics:
     """The finished transfers of one direction, to count them by anything, with any filter."""
 
-    MILESTONES = (10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000)
     MAX_LOOSE_SONGS = 3  # of an album: whoever takes more of them wants the album
+    VISIT_SECONDS = 24 * 60 * 60
+    NIGHT_BLOCKS = 3     # of two hours, from midnight
 
     def __init__(self, rows, tags, get_country, is_down=False):
         """rows: the whole history of the direction, newest first, not only of a period: a user is new the first time
@@ -354,7 +356,8 @@ class Statistics:
                 genre=genres.get((file_tags.genre or "").casefold()),
                 album=album_key, format=self._get_format(row), size=row["size"] or 0,
                 decade=file_tags.year // 10 * 10 if file_tags.year else None,
-                song=local_path if local_path and is_audio_file(local_path) else None))
+                song=local_path if local_path and is_audio_file(local_path) else None,
+                moment=row["finished_at"] or 0))
 
             if artist is not None:
                 artist_genres.setdefault(artist, Counter())[self.transfers[-1].genre] += 1
@@ -528,37 +531,113 @@ class Statistics:
 
         return [(kind, key, transfer, len(songs[(kind, key)])) for (kind, key), transfer in newest.items()]
 
+    @classmethod
+    def get_biggest_visit(cls, transfers):
+        """Who took most files in 24 hours, and those files: (username, transfers), the last time if it was twice, or
+        None. Not in one day of the calendar: a visit at midnight would be two."""
+
+        by_user = {}
+
+        for transfer in sorted(transfers, key=attrgetter("moment")):
+            by_user.setdefault(transfer.username, []).append(transfer)
+
+        best = None
+
+        for username, taken in by_user.items():
+            first = 0
+
+            for last, transfer in enumerate(taken):
+                while transfer.moment - taken[first].moment >= cls.VISIT_SECONDS:
+                    first += 1
+
+                found = (last - first + 1, transfer.moment, username, first, last)
+
+                if best is None or found > best:
+                    best = found
+
+        if best is None:
+            return None
+
+        _num_files, _moment, username, first, last = best
+        return username, by_user[username][first:last + 1]
+
     @staticmethod
-    def get_biggest_visit(transfers):
-        """Who took most files in one day: (username, day, how many), the last time if it was twice, or None."""
+    def get_countries(transfers):
+        """The countries of these transfers, the one that came first at the beginning."""
 
-        visits = Counter((transfer.username, transfer.day) for transfer in transfers)
-        return max(((username, day, num_files) for (username, day), num_files in visits.items()),
-                   key=lambda visit: (visit[2], visit[1], visit[0]), default=None)
+        return list(dict.fromkeys(transfer.country for transfer in sorted(transfers, key=attrgetter("moment"))
+                                  if transfer.country is not None))
 
-    def get_last_new_country(self, transfers):
-        """Of the countries of these transfers, the one that came last for the first time ever: (country, day)."""
+    def get_farthest_song(self, transfers):
+        """The song that went to most countries: (its last transfer, countries), or None."""
 
-        first_days = {}
+        songs = {}
+
+        for transfer in transfers:
+            if transfer.song is not None and transfer.country is not None:
+                songs.setdefault(transfer.song, []).append(transfer)
+
+        if not songs:
+            return None
+
+        found = max(songs.values(), key=lambda taken: (
+            len({transfer.country for transfer in taken}), len(taken), taken[0].song))
+        return max(found, key=attrgetter("moment")), self.get_countries(found)
+
+    def get_country_debut(self, transfers):
+        """The first song that ever went to the last country to come, or None if none came in these transfers."""
+
+        first_moments = {}
 
         for transfer in self.transfers:
             if transfer.country is not None:
-                first_days[transfer.country] = min(transfer.day, first_days.get(transfer.country, transfer.day))
+                first_moments[transfer.country] = min(
+                    transfer.moment, first_moments.get(transfer.country, transfer.moment))
 
-        countries = {transfer.country for transfer in transfers if transfer.country is not None}
-        return max(((country, first_days[country]) for country in countries),
-                   key=lambda found: (found[1], found[0]), default=None)
+        debuts = {transfer.country for transfer in transfers
+                  if transfer.country is not None and transfer.moment == first_moments[transfer.country]}
 
-    def get_last_milestone(self):
-        """The last round number of files that was reached, and when: (number, day), or None."""
-
-        reached = [number for number in self.MILESTONES if number <= len(self.transfers)]
-
-        if not reached:
+        if not debuts:
             return None
 
-        days = sorted(transfer.day for transfer in self.transfers)
-        return reached[-1], days[reached[-1] - 1]
+        country = max(debuts, key=lambda country: (first_moments[country], country))
+        return min((transfer for transfer in transfers if transfer.country == country and transfer.song is not None),
+                   key=attrgetter("moment"), default=None)
+
+    @staticmethod
+    def get_same_day_song(transfers, skip_song=None):
+        """Two users from different countries who took the same song the same day, the last time it happened:
+        (transfer, transfer), or None. skip_song: one that is already talked about, only if there's no other."""
+
+        first_takers = {}
+        pairs = []
+
+        for transfer in sorted(transfers, key=attrgetter("moment")):
+            if transfer.song is None or transfer.country is None:
+                continue
+
+            other = first_takers.setdefault((transfer.song, transfer.day), transfer)
+
+            if other.country != transfer.country and other.username != transfer.username:
+                pairs.append((other, transfer))
+
+        return max(pairs, key=lambda pair: (pair[0].song != skip_song, pair[1].moment), default=None)
+
+    def get_night_transfers(self, transfers):
+        """From midnight to six in the morning."""
+        return [transfer for transfer in transfers if transfer.hours < self.NIGHT_BLOCKS]
+
+    @staticmethod
+    def get_most_faithful(transfers):
+        """Who came on most different days: (username, days), or None."""
+
+        days = {}
+
+        for transfer in transfers:
+            days.setdefault(transfer.username, set()).add(transfer.day)
+
+        return max(((username, len(found)) for username, found in days.items()),
+                   key=lambda user: (user[1], user[0]), default=None)
 
 
 def count_refused(rows, filters=None, get_country=None):

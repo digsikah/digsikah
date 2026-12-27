@@ -20980,9 +20980,6 @@ msgstr "Décadas"
 msgid "Most downloaded"
 msgstr "La más descargada"
 
-msgid "Oldest album"
-msgstr "El álbum más antiguo"
-
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Music"
 msgstr "Música"
@@ -20995,6 +20992,114 @@ msgstr "Usuarios y países"
 msgid "Fun facts"
 msgstr "Curiosidades"
 
+#: pynicotine/gtkgui/sdstories.py
+msgid "Show others"
+msgstr "Mostrar otras"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(song)s (%(artist)s) has reached %(countries)s"
+msgstr "%(song)s (%(artist)s) ya ha llegado a %(countries)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(song)s has reached %(countries)s"
+msgstr "%(song)s ya ha llegado a %(countries)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What you've downloaded has come from %s"
+msgstr "Lo que has descargado ha venido de %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "A new country: %(country)s. %(user)s took %(song)s"
+msgstr "Se estrena un país: %(country)s. %(user)s se ha llevado %(song)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "A new country: %(country)s. %(user)s gave you %(song)s"
+msgstr "Se estrena un país: %(country)s. %(user)s te ha dado %(song)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s and %(other)s chose %(song)s on the same day"
+msgstr "%(user)s y %(other)s eligieron %(song)s el mismo día"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Between midnight and 6 in the morning, %(users)s took %(files)s from you"
+msgstr "Entre medianoche y las 6 de la mañana, %(users)s te han descargado %(files)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Between midnight and 6 in the morning, you downloaded %s"
+msgstr "Entre medianoche y las 6 de la mañana, has descargado %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(num)s artist"
+msgid_plural "%(num)s artists"
+msgstr[0] "%(num)s artista"
+msgstr[1] "%(num)s artistas"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s took %(files)s in 24 hours (%(artists)s)"
+msgstr "%(user)s se llevó %(files)s en 24 horas (%(artists)s)"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s took %(files)s in 24 hours"
+msgstr "%(user)s se llevó %(files)s en 24 horas"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s gave you %(files)s in 24 hours (%(artists)s)"
+msgstr "%(user)s te dio %(files)s en 24 horas (%(artists)s)"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s gave you %(files)s in 24 hours"
+msgstr "%(user)s te dio %(files)s en 24 horas"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The oldest thing they've taken is from %(year)s: %(album)s (%(artist)s)"
+msgstr "Lo más antiguo que te han descargado es de %(year)s: %(album)s (%(artist)s)"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The oldest thing they've taken is from %(year)s: %(album)s"
+msgstr "Lo más antiguo que te han descargado es de %(year)s: %(album)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The oldest thing you've downloaded is from %(year)s: %(album)s (%(artist)s)"
+msgstr "Lo más antiguo que has descargado es de %(year)s: %(album)s (%(artist)s)"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The oldest thing you've downloaded is from %(year)s: %(album)s"
+msgstr "Lo más antiguo que has descargado es de %(year)s: %(album)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(num)s different day"
+msgid_plural "%(num)s different days"
+msgstr[0] "%(num)s día distinto"
+msgstr[1] "%(num)s días distintos"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s has come for music on %(days)s"
+msgstr "%(user)s ha venido a buscar música %(days)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(user)s has given you music on %(days)s"
+msgstr "%(user)s te ha dado música %(days)s"
+
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Musical tastes"
 msgstr "Gustos musicales"
@@ -21002,32 +21107,6 @@ msgstr "Gustos musicales"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Latest new artists"
 msgstr "Últimos artistas nuevos"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Biggest visit"
-msgstr "La visita más grande"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Biggest haul"
-msgstr "La descarga más grande"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Latest new country"
-msgstr "El último país nuevo"
-
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Latest milestone"
-msgstr "El último hito"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s files uploaded"
-msgstr "%s archivos subidos"
-
-#: pynicotine/gtkgui/sdstatspage.py
-#, python-format
-msgid "%s files downloaded"
-msgstr "%s archivos descargados"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format

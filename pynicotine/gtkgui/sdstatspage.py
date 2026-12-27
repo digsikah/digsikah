@@ -30,8 +30,6 @@ from pynicotine.gtkgui.sdstatsdata import format_decade
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_format
 from pynicotine.gtkgui.sdstatsdata import format_hours
-from pynicotine.gtkgui.sdstatsdata import format_month
-from pynicotine.gtkgui.sdstatsdata import format_short_day
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatsdata import get_user_country
@@ -806,17 +804,38 @@ class AlbumShelf(Gtk.Stack):
         self._scroll.go(max(0, min(len(self.items) - num_seen, first)) * item_width)
 
 
-class Fact(NamedTuple):
-    """Something in a strip: "Oldest album / Kind of Blue / Miles Davis · 1959"."""
+def create_strip_tile(content, on_click=None, tooltip=None):
+    """A piece of a strip: a button with a "›" when a click opens something."""
 
-    art: object                       # a widget, or the name of an icon
+    # An overlay has no baseline: the grid would align the ones of a cover, a flag and an icon, and be taller
+    child = Gtk.Overlay(child=content)
+
+    if on_click is None:
+        tile = Gtk.Box()
+        child.set_hexpand(True)
+        tile.append(child)
+    else:
+        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(chevron, "sd-stats-chevron")
+        content.append(chevron)
+        tile = Gtk.Button(child=child)
+        add_css_class(tile, "flat")
+        tile.connect("clicked", lambda *_args: on_click())
+
+    tile.set_tooltip_text(tooltip)
+    add_css_class(tile, "sd-stats-fact")
+    return tile
+
+
+class Fact(NamedTuple):
+    """Something in a strip: "Best day / Thursday, Dec 24 / 48 files"."""
+
+    icon_name: str
     caption: str
     title: str
     text: str
     on_click: object = None           # what it opens; None: it only says something
     tooltip: "str | None" = None      # what a click opens, or more about it
-    username: "str | None" = None     # with the menu of a user
-    album: "AlbumItem | None" = None  # with the menu of an album
 
 
 class FactStrip(Gtk.Box):
@@ -827,8 +846,9 @@ class FactStrip(Gtk.Box):
     MIN_TILE_WIDTH = 172
     ROW_HEIGHT = 80
 
-    def __init__(self):
+    def __init__(self, min_tile_width=MIN_TILE_WIDTH):
         super().__init__()
+        self.min_tile_width = min_tile_width
         self.width = 0
         self.grid = None
 
@@ -836,7 +856,7 @@ class FactStrip(Gtk.Box):
 
         scale = get_ui_scale()
         num_facts = max(1, len(self.grid.tiles) if self.grid is not None else 0)
-        num_columns = num_facts if width / scale >= num_facts * self.MIN_TILE_WIDTH else max(1, num_facts // 2)
+        num_columns = num_facts if width / scale >= num_facts * self.min_tile_width else max(1, num_facts // 2)
         return round(self.ROW_HEIGHT * scale) * -(-num_facts // num_columns)
 
     def set_card_size(self, width, _height):
@@ -847,10 +867,10 @@ class FactStrip(Gtk.Box):
             self.grid.set_width(self.width)
 
     def set_facts(self, tiles):
-        """The buttons or boxes made by create_tile()."""
+        """The buttons or boxes made by create_strip_tile()."""
 
         clear_box(self)
-        self.grid = TileGrid(max(1, len(tiles)), min_tile_width=self.MIN_TILE_WIDTH)
+        self.grid = TileGrid(max(1, len(tiles)), min_tile_width=self.min_tile_width)
         self.grid.set_hexpand(True)
         self.grid.set_vexpand(True)  # the lines between them reach the edges of the card
         self.grid.set_row_homogeneous(True)
@@ -865,44 +885,19 @@ class FactStrip(Gtk.Box):
 
     @staticmethod
     def create_tile(fact):
-        """The tile, and the line of its title."""
 
         content = Gtk.Box(spacing=12)
 
-        if isinstance(fact.art, str):
-            art = Gtk.Image(icon_name=fact.art, valign=Gtk.Align.CENTER)
-            add_css_class(art, "sd-stats-tile")
-        else:
-            art = fact.art
-            art.set_valign(Gtk.Align.CENTER)
-
-        content.append(art)
+        icon = Gtk.Image(icon_name=fact.icon_name, valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-stats-tile")
+        content.append(icon)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
         texts.append(full_text_when_cut(new_label(fact.caption, css_classes=("sd-t2", "sd-small"))))
-        line = Gtk.Box(spacing=8)
-        line.append(full_text_when_cut(new_label(fact.title, css_classes=("sd-box-title",))))
-        texts.append(line)
+        texts.append(full_text_when_cut(new_label(fact.title, css_classes=("sd-box-title",))))
         texts.append(full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small"))))
         content.append(texts)
 
-        # An overlay has no baseline: the grid would align the ones of a cover, a flag and an icon, and be taller
-        child = Gtk.Overlay(child=content)
-
-        if fact.on_click is None:
-            tile = Gtk.Box()
-            child.set_hexpand(True)
-            tile.append(child)
-        else:
-            chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-            add_css_class(chevron, "sd-stats-chevron")
-            content.append(chevron)
-            tile = Gtk.Button(child=child)
-            add_css_class(tile, "flat")
-            tile.connect("clicked", lambda *_args: fact.on_click())
-
-        tile.set_tooltip_text(fact.tooltip)
-        add_css_class(tile, "sd-stats-fact")
-        return tile, line
+        return create_strip_tile(content, fact.on_click, fact.tooltip)
 
 
 def get_refused_lines(reasons):
@@ -1015,7 +1010,6 @@ class StatisticsPage:
         self.statistics = None
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
         self._selected_transfers = {}
-        self._fact_mark = None
         self._down_height = LIST_HEIGHT
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
@@ -1061,21 +1055,25 @@ class StatisticsPage:
             "country": RowList(lambda key: self.toggle("country", key), lambda *_args: False)
         }
         self.shelf = AlbumShelf(self._on_album_clicked, self._popup_album_menu, self.covers)
-        self.facts = FactStrip()
+        # It uses the pieces of this page
+        from pynicotine.gtkgui.sdstories import StoryStrip  # pylint: disable=import-outside-toplevel,cyclic-import
+
+        self.stories = StoryStrip(self.own_profile, self.covers)
         self.activity = FactStrip()
         contents = {
             "albums": self.shelf, "artists": self.lists["artist"], "songs": self.lists["song"],
-            "map": self._create_map(), "users": self.lists["username"], "facts": self.facts,
+            "map": self._create_map(), "users": self.lists["username"], "facts": self.stories.strip,
             "genres": self.lists["genre"], "decades": self.lists["decade"], "formats": self.lists["format"],
             "new_artists": self.lists["new_artist"], "activity": self.activity
         }
-        heights = {"albums": AlbumShelf.get_card_height, "facts": self.facts.get_card_height,
+        heights = {"albums": AlbumShelf.get_card_height, "facts": self.stories.strip.get_card_height,
                    "activity": self.activity.get_card_height}
         heights.update((card_id, partial(self._get_list_height, card_id)) for card_id in self.DOWN_LISTS)
 
         for card_id, shape in self.CARDS.items():
             self.board.add_card(BoardCard(card_id, shape, contents[card_id], get_height=heights.get(card_id)))
 
+        self.board.groups["facts"].add_button(self.stories.more_button)
         cards = self.board.cards
         cards["albums"].add_controls(self.shelf.arrows)
         cards["map"].on_size_changed = self._on_map_size
@@ -1393,7 +1391,9 @@ class StatisticsPage:
 
         if self._transfers:
             # Of the whole period, whatever the page is filtered by
-            self._fill_facts()
+            self.stories.fill(self.statistics, self._transfers, self.period.today, self._is_up, self._is_reading)
+            self._update_withheld()
+            self.board.queue_resize()
 
     def _select(self, skip=None):
         """The transfers of the period with the filters, except the one of the card they are for."""
@@ -1409,6 +1409,17 @@ class StatisticsPage:
         self.counts[kind] = {count.key: count for count in counts}
         return counts
 
+    @property
+    def _has_few(self):
+        return not self._is_up and len(self._transfers) < self.MIN_DOWN_FILES
+
+    def _update_withheld(self):
+        """The cards with too little to say."""
+
+        self.board.set_withheld(
+            card_id for card_id in self.board.default_order
+            if (self._has_few and card_id != "albums") or (card_id == "facts" and not self.stories.stories))
+
     def _fill(self):
 
         self._selected_transfers = {}
@@ -1417,9 +1428,8 @@ class StatisticsPage:
 
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
-        has_few = not self._is_up and len(self._transfers) < self.MIN_DOWN_FILES
-        self.board.set_withheld(card_id for card_id in self.board.default_order if has_few and card_id != "albums")
-        self.few_label.set_visible(has_few and not is_empty)
+        self._update_withheld()
+        self.few_label.set_visible(self._has_few and not is_empty)
         self._update_all_hidden()
 
         if is_empty:
@@ -1829,7 +1839,7 @@ class StatisticsPage:
             # Others deny you a file for their own reasons, and Soulseek doesn't count them
             facts.append(self._get_denied_fact())
 
-        self.activity.set_facts([FactStrip.create_tile(fact)[0] for fact in facts])
+        self.activity.set_facts([FactStrip.create_tile(fact) for fact in facts])
         self.board.queue_resize()
 
     def _get_denied_fact(self):
@@ -1846,96 +1856,3 @@ class StatisticsPage:
         return Fact(
             "sd-prohibited-symbolic", _("Denied files"), humanize(num_refused), lines[0] if lines else "",
             self.own_profile.show_denied if can_open else None, "\n".join(lines) if len(lines) > 1 else None)
-
-    def _fill_facts(self):
-
-        facts = self._get_facts()
-        tiles = []
-        marks = self.own_profile.stats_ban_marks
-
-        if self._fact_mark in marks:
-            marks.remove(self._fact_mark)
-
-        for fact in facts:
-            tile, line = FactStrip.create_tile(fact)
-            tiles.append(tile)
-
-            if fact.username is not None:
-                self._add_user_marks(tile, line, fact.username)
-
-            if fact.album is not None:
-                add_context_click(tile, lambda pos_x, pos_y, tile=tile, item=fact.album: self._popup_album_menu(
-                    tile, item, pos_x, pos_y))
-
-        self.facts.set_facts(tiles)
-        self.board.queue_resize()
-
-    def _get_facts(self):
-        """The curious things of the period. A click opens the album or the profile; the others only say something."""
-
-        transfers = self._transfers
-        is_up = self._is_up
-        facts = []
-        oldest = None if self._is_reading else self.statistics.get_oldest_album(count_by(transfers, "album"))
-
-        if oldest is not None:
-            item = self._get_album_item(oldest)
-            cover = Cover(32)
-            add_css_class(cover, "sd-small-cover")
-            cover.show_album(item.key, item.album, self.covers)
-            facts.append(Fact(
-                cover, _("Oldest album"), item.title,
-                " · ".join(text for text in (item.artist, str(item.album.year)) if text),
-                lambda: self.own_profile.show_folder(item.album.folder_paths), _("Open the folder"), album=item))
-
-        # There's always one, as there are transfers
-        username, day, num_files = self.statistics.get_biggest_visit(transfers)
-        facts.append(Fact(
-            "sd-fl-stack-symbolic", _("Biggest visit") if is_up else _("Biggest haul"), username,
-            f"{format_files(num_files)} · {self._format_past_day(day)}",
-            lambda: self.own_profile.show_user(username), _("Open their profile"), username=username))
-        last = self.statistics.get_last_new_country(transfers)
-
-        if last is not None:
-            country, day = last
-            flag = Gtk.Image(icon_name=get_flag_icon_name(country))
-            add_css_class(flag, "sd-stats-large-flag")
-            facts.append(Fact(flag, _("Latest new country"), get_country_name(country), self._format_past_day(day)))
-
-        milestone = self.statistics.get_last_milestone()
-
-        if milestone is not None:
-            number, day = milestone
-            facts.append(Fact(
-                "sd-fl-flag-symbolic", _("Latest milestone"),
-                (_("%s files uploaded") if is_up else _("%s files downloaded")) % humanize(number),
-                self._format_past_day(day)))
-
-        return facts
-
-    def _format_past_day(self, day):
-        """"Nov 30", or with its year when it was another one."""
-
-        moment = date.fromordinal(day)
-        return format_short_day(day) if moment.year == self.period.today.year else format_month(
-            moment.year * 12 + moment.month - 1)
-
-    def _add_user_marks(self, button, line, username):
-        """The menu of the user, and the ⊘ if they are banned."""
-
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
-
-        mark = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER)
-        mark.sd_username = username
-        add_css_class(mark, "sd-banned-mark")
-        update_banned_mark(mark, username)
-        line.append(mark)
-        marks = self.own_profile.stats_ban_marks
-        self._fact_mark = mark
-        marks.append(mark)
-
-        def popup(pos_x, pos_y):
-            popup_person_menu(self.own_profile.users_view.window.application, button, username, pos_x, pos_y)
-            return True
-
-        add_context_click(button, popup)
