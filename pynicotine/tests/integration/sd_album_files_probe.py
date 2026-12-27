@@ -9,6 +9,7 @@ also useful by hand: python3 sd_album_files_probe.py out.json [args]."""
 import json
 import os
 import sys
+import time
 import types
 
 FOLDER = "@@a\\Music\\The Band - Record (2001)"
@@ -79,6 +80,73 @@ def get_name_tooltips(view, column_id):
     view.model.set_value(iterator, column_index, name)
     yield
     return texts
+
+
+def show_finished_again(window, results):
+    """Someone asks again for a small file they already had: it finishes before its album row notices. The albums go
+    by when they finished, and the files of the one you open, under it."""
+
+    # pylint: disable=import-outside-toplevel
+    from pynicotine.core import core
+    from pynicotine.transfers import Transfer
+    from pynicotine.transfers import TransferStatus
+
+    for page, component, tab in (
+        (window.downloads, core.downloads, window.downloads_page),
+        (window.uploads, core.uploads, window.uploads_page)
+    ):
+        window.change_main_page(tab)
+        view = page.tree_view
+        component.transfers.clear()
+        view.clear()
+        page.clear_model()
+        transfers = {}
+
+        for hours in (5, 4, 3, 2):
+            virtual_path = f"Music\\{hours} hours\\{hours}.mp3"
+            transfer = Transfer(
+                username="someone", virtual_path=virtual_path, folder_path=f"/tmp/{hours}", size=1000,
+                status=TransferStatus.FINISHED, current_byte_offset=1000)
+            transfers[hours] = component.transfers["someone" + virtual_path] = transfer
+            page.get_database().add_transfer(
+                page.type[:-4], "someone", virtual_path, "done", finished_at=int(time.time()) - hours * 3600)
+
+        page._finished_cache = None  # pylint: disable=protected-access
+        page.transfer_list = component.transfers.values()
+        page.update_model()
+
+        # Until everything is sorted and at rest
+        for _ in range(8):
+            yield
+
+        view.collapse_all_rows()
+        again = transfers[5]
+        again.start_time = time.monotonic()
+        again.status = TransferStatus.TRANSFERRING
+        again.time_elapsed = 0.1
+        again.current_byte_offset = 500
+        page.update_model(again)
+        yield
+        again.status = TransferStatus.FINISHED
+        again.time_elapsed = 0.4
+        again.current_byte_offset = 1000
+        page.update_model(again)
+
+        for _ in range(8):
+            yield
+
+        view.collapse_all_rows()
+
+        for row in tuple(view.iterators.values()):
+            if row.parent is None and view.get_row_value(row, "transfer_data").folder_path.endswith("3 hours"):
+                view.expand_row(row)
+
+        yield
+        results[f"{page.type} finished again"] = [
+            view.get_row_value(row, "transfer_data").virtual_path if row.parent is not None
+            else view.get_row_value(row, "transfer_data").folder_path.rpartition("\\")[2]
+            for row in (view.view_model.get_item(position).get_item()
+                        for position in range(view.view_model.get_n_items()))]
 
 
 def main():
@@ -197,6 +265,9 @@ def main():
                 cell.label.get_label() for row in view.iterators.values() for cell in tuple(row.cells)
                 if cell.column_id == "status" and "foreground" in cell.label.get_label()]
 
+    def show_order(window):
+        yield from show_finished_again(window, results)
+
     def show_search(window):
 
         # pylint: disable=import-outside-toplevel
@@ -272,7 +343,7 @@ def main():
 
             format_albums()
 
-            for step in (show_transfers, show_search, show_folders, show_dialog):
+            for step in (show_transfers, show_order, show_search, show_folders, show_dialog):
                 try:
                     yield from step(self)
                 except Exception as error:  # pylint: disable=broad-except

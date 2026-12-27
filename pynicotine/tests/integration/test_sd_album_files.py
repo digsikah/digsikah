@@ -89,3 +89,10 @@ class AlbumFilesTest(TestCase):
                                  ["MP3 192–320 kbps", "MP3 320 kbps: 1 song\nMP3 192 kbps: 1 song"])
                 self.assertEqual(self.results[f"{name} qualities"],
                                  ["JPG", "JPG", "LOG", "MP3 192 kbps", "MP3 320 kbps"])
+
+    def test_files_under_their_album_after_one_finished_again(self):
+
+        for name in ("download", "upload"):
+            with self.subTest(name):
+                self.assertEqual(self.results[f"{name} finished again"],
+                                 ["4 hours", "3 hours", "Music\\3 hours\\3.mp3", "2 hours", "5 hours"])

@@ -68,3 +68,41 @@ class TreePlaceTest(TestCase):
         self.stack.set_visible_child_name("tree")
         self.wait(1.2)
         self.assertEqual(self.scrolled.get_vadjustment().get_value(), 0)
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "The list needs a display")
+class OpenGroupPlaceTest(TestCase):
+    """What is inside a group shows under it, also when it opens while the list waits to be sorted again."""
+
+    def test_opened_before_the_list_is_sorted_again(self):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+
+        scrolled = Gtk.ScrolledWindow()
+        window = Gtk.Window(child=scrolled, default_width=300, default_height=300)
+        view = ColumnTreeView(window, parent=scrolled, has_tree=True, columns={
+            "name": {"column_type": "text", "title": "Name", "iterator_key": True},
+            "speed": {"data_type": int, "column_type": "text", "title": "Speed", "default_sort_type": "ascending"}})
+        self.addCleanup(window.destroy)
+        self.addCleanup(view.destroy)
+
+        for number in range(1, 6):
+            row = view.add_row([f"album {number}", number], select_row=False)
+            view.add_row([f"song {number}", number], select_row=False, parent_iterator=row)
+
+        window.present()
+        TreePlaceTest.wait(0.3)
+
+        # Sorted a moment ago: the next time is in a second
+        view._last_resort_time = time.monotonic()  # pylint: disable=protected-access
+        view.set_row_value(view.iterators["album 1"], "speed", 9)
+        view.expand_row(view.iterators["album 4"])
+        TreePlaceTest.wait(0.3)
+
+        self.assertEqual(
+            [view.view_model.get_item(position).get_item().values[0]
+             for position in range(view.view_model.get_n_items())],
+            ["album 2", "album 3", "album 4", "song 4", "album 5", "album 1"])
