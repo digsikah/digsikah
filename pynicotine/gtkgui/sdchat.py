@@ -34,6 +34,7 @@ from pynicotine.gtkgui.sdlistdetail import fill_two_line_row
 from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.sdaddicon import AddIcon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -320,13 +321,18 @@ class ChatSidebar:
         self.show_view(view)
         self.chat_views[view].slide_from(current)
 
+        if view != current:
+            # The buttons of the two pages are in the same place, so it looks like one that changes
+            button = self.new_room_button if view == "rooms" else self.new_message_button
+            button.get_child().come_from_the_other()
+
     # The list of your conversations #
     def _build_users_card(self):
         """Whom you've written with. The archived conversations take their place, with ← to come back."""
 
         # Only its icon: the two views are the title, and its name doesn't fit beside them
         new_message = self.new_message_button = Gtk.Button(
-            icon_name="sd-fl-chat-add-symbolic", tooltip_text=_("New message"), valign=Gtk.Align.CENTER, visible=True)
+            child=AddIcon(has_bubble=True), tooltip_text=_("New message"), valign=Gtk.Align.CENTER, visible=True)
         new_message.update_property([Gtk.AccessibleProperty.LABEL], [_("New message")])
         add_css_class(new_message, "flat")
         add_css_class(new_message, "sd-icon-button")
@@ -1306,7 +1312,7 @@ class ChatSidebar:
         from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
 
         new_room = self.new_room_button = Gtk.Button(
-            icon_name="sd-add-symbolic", tooltip_text=_("New room"), valign=Gtk.Align.CENTER, visible=True)
+            child=AddIcon(has_bubble=False), tooltip_text=_("New room"), valign=Gtk.Align.CENTER, visible=True)
         new_room.update_property([Gtk.AccessibleProperty.LABEL], [_("New room")])
         add_css_class(new_room, "flat")
         add_css_class(new_room, "sd-icon-button")

@@ -54,8 +54,9 @@ WIDE = {
     "users-part": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
     "chat-part": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "chats-from-rooms": [["chat"], True, False, OTHER_CHAT, CHATS_FIELD],
-    # The title of the page you get to: chosen, with its grey on the way from the one you left
-    "title-slides": [["rooms", True, True], ["chats", True, True]],
+    # The title of the page you get to: chosen, with its grey on the way from the one you left, as the icon of
+    # its button
+    "title-slides": [["rooms", True, True, True], ["chats", True, True, True]],
     "banned": [["users"], False, False, ["nav", "banned"], ["banned", ""]],
     "banned-person": [True, True, False],
     "banned-list": [True, True, False],
