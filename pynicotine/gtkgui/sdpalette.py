@@ -100,7 +100,7 @@ class CommandPalette:
             # Your own pages, the same as the avatar's menu
             (_("Go to your profile"), "sd-person-symbolic", None, "",
              lambda: chrome.on_show_own_page(None, None, "profile")),
-            (_("Go to %s") % _("My collection"), "sd-fl-album-symbolic", None, _("Albums"),
+            (_("Go to %s") % _("Your collection"), "sd-fl-album-symbolic", None, _("Albums"),
              lambda: chrome.on_show_own_page(None, None, "collection")),
             (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "history")),

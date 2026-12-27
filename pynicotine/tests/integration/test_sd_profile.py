@@ -113,6 +113,10 @@ class ProfileTest(TestCase):
         self.assertEqual(editing["rules"], [["Two"], 1])
         self.assertEqual(editing["done"], [["Two", "Three"], "profile"])
 
+    def test_title_is_closer_to_its_page_than_to_the_bar(self):
+        """As in Settings: EDGE over the title and 16 px under it."""
+        self.assertEqual(self.results["title_air"], [20, 16])
+
     def test_private_statistics_link_to_what_others_see(self):
         """And back to Statistics from there; opened from the profile, back to the profile."""
         self.assertEqual(self.results["privacy_link"], ["edit", "stats", "profile"])
@@ -127,7 +131,7 @@ class ProfileTest(TestCase):
         self.assertEqual(steps["places"], ["2000–2009", "1980–1989"])
         self.assertEqual(steps["dividers"], ["1990–1999", "1980–1989", "1970–1979"])
         self.assertFalse(steps["gaps"])
-        self.assertEqual(steps["back"], ["album", "Back to My collection", "collection", True, "profile"])
+        self.assertEqual(steps["back"], ["album", "Back to Your collection", "collection", True, "profile"])
         self.assertEqual(steps["found"], ["0", "1"])
         self.assertEqual(steps["from_profile"], ["album", "Back to your profile", "Title 7", "Title 7", "profile"])
         self.assertFalse(steps["not_an_album"])

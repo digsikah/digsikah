@@ -3966,7 +3966,7 @@ class MyShares:
         """The cover with what it's called and what there is beside it, and under them what you can do with it."""
 
         if file_paths and song_paths:
-            # As in "My collection": an album, or songs on their own
+            # As in "Your collection": an album, or songs on their own
             icon_name = "sd-fl-album-symbolic" if folder_paths else "sd-music-note-symbolic"
         else:
             icon_name = "sd-document-symbolic" if file_paths else "sd-folder-symbolic"
@@ -4057,7 +4057,7 @@ class MyShares:
 
         if is_folder:
             if album is not None and self._is_playable({"is_folder": False, "path": album.file_paths[0]}):
-                # As its page in "My collection". Its row opens the folder, with a double click or its arrow
+                # As its page in "Your collection". Its row opens the folder, with a double click or its arrow
                 open_button = Gtk.Button(child=self._icon_and_label("sd-play-filled-symbolic", _("Play")))
                 open_button.connect("clicked", lambda *_args: self.window.sd_player.play_file(
                     album.file_paths[0], queue=album.file_paths))

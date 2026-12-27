@@ -8238,7 +8238,7 @@ msgid "About me, my rules and who sees them"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:699
-msgid "In My Profile, where you also see your history and statistics"
+msgid "In your profile, where you also see your history and statistics"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:701
@@ -16863,11 +16863,11 @@ msgid "Public summary"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The latest ones I added"
+msgid "The latest ones you added"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists I have most"
+msgid "The artists you have most"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
@@ -17460,16 +17460,16 @@ msgid "Your tastes, and “Users like you”"
 msgstr "Your tastes, and “Users like you”"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "When you open an artist in “My collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
-msgstr "When you open an artist in “My collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgid "When you open an artist in “Your collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "When you open an artist in “Your collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Discover, inside your music"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgid "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."

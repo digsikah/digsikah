@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The albums and the loose songs of "My collection", as its page shows them: what each one is, how they are put
+"""The albums and the loose songs of "Your collection", as its page shows them: what each one is, how they are put
 together and how they are found. Without GTK, so it can be tested on its own; the page is in
 gtkgui/sdcollectionpage."""
 

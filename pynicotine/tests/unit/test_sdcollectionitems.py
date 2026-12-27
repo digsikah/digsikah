@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The albums and loose songs of "My collection", and how they are put together."""
+"""The albums and loose songs of "Your collection", and how they are put together."""
 
 from types import SimpleNamespace
 from unittest import TestCase

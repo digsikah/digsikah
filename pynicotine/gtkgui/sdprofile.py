@@ -211,7 +211,7 @@ def sections_grid(sections):
 
 
 def collection_blocks(lines):
-    """"My collection": the numbers, a bar for each genre, and the artists."""
+    """"Your collection": the numbers, a bar for each genre, and the artists."""
 
     before, genres, after = split_collection_lines(lines)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -817,7 +817,7 @@ PAGE_TITLES = {
     "history": lambda: _("History"),
     "stats": lambda: _("Statistics"),
     "edit": lambda: _("Edit profile"),
-    "collection": lambda: _("My collection"),
+    "collection": lambda: _("Your collection"),
     "album": lambda: _("Album"),
     "artist": lambda: _("Artist")
 }
@@ -840,7 +840,7 @@ class HistoryData:
         self.num_albums = self._count_albums(done) if direction == "down" else 0
 
     def _count_albums(self, rows):
-        """As in "My collection", by the folder of who had them. Files without any tag, or gone before they were
+        """As in "Your collection", by the folder of who had them. Files without any tag, or gone before they were
         read, count by the name of their folder."""
 
         titles = {}
@@ -861,7 +861,7 @@ class HistoryData:
 
 class OwnProfileView:
     """Your profile: who you are and your music, as the others have it, and one line that leads to Statistics, which
-    are only yours. History, Statistics, "My collection" and "Edit profile" are pages of it ("Your profile ›
+    are only yours. History, Statistics, "Your collection" and "Edit profile" are pages of it ("Your profile ›
     Statistics"; back returns to it)."""
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings
@@ -952,7 +952,9 @@ class OwnProfileView:
 
     def _build_toolbar(self):
 
-        toolbar = Gtk.Box(spacing=8, margin_top=4)
+        # The title as far from the title bar as in Settings and Help (EDGE), and 16 px from what comes under it (the 12
+        # px between rows and 4 more): closer to its page than to the bar
+        toolbar = Gtk.Box(spacing=8, margin_top=EDGE, margin_bottom=4)
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile
@@ -993,7 +995,7 @@ class OwnProfileView:
         self.selectors_box.append(self.filter_box)
 
         self.toolbar = toolbar
-        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)  # as "My collection"
+        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)  # as "Your collection"
         self.toolbar_rows.append(toolbar)
         self.toolbar_rows.append(self.selectors_box)
         return self.toolbar_rows
@@ -1303,7 +1305,7 @@ class OwnProfileView:
                 return _("Back to %s") % (value if page_id == "artist" else value.title)
 
             if not self.collection_page.is_album_from_profile:
-                return _("Back to %s") % _("My collection")
+                return _("Back to %s") % _("Your collection")
 
         return _("Back to %s") % _("Statistics") if self.stats_return_filters is not None else _("Back to your profile")
 
@@ -1406,7 +1408,8 @@ class OwnProfileView:
                       "sd-own-profile-crumb-first")
 
         if self.page_id in {"album", "artist"}:
-            add_crumb(_("My collection"), _("Back to %s") % _("My collection"), lambda *_args: self.show("collection"))
+            add_crumb(_("Your collection"), _("Back to %s") % _("Your collection"),
+                      lambda *_args: self.show("collection"))
 
         is_album = self.page_id == "album" and self.collection_page.album is not None
         title = self.collection_page.album.title if is_album else PAGE_TITLES[self.page_id]()
@@ -1578,7 +1581,7 @@ class OwnProfileView:
         return False
 
     def _get_shown_artists(self, num_lines):
-        """The artists that fit in "The artists I have most", in lower case."""
+        """The artists that fit in "The artists you have most", in lower case."""
 
         artists = self.top_artists[:num_lines * MAX_LINE_ARTISTS]
         width = round((self._get_music_width() - 2 - 2 * 16) * get_ui_scale())
@@ -2201,7 +2204,7 @@ class OwnProfileView:
         else:
             control = self.create_link(_("All your collection"), lambda: self.show("collection"))
 
-        box = self.create_dash_box(_("My collection"), (control,))
+        box = self.create_dash_box(_("Your collection"), (control,))
         box.set_vexpand(True)
 
         if summary is None or not summary["files"]:
@@ -2221,7 +2224,7 @@ class OwnProfileView:
             albums = [(album.folder_path, album, title, artist) for album, title, artist in summary["latest"]]
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             add_css_class(content, "sd-dash-latest")
-            content.append(new_label(_("The latest ones I added"), css_classes=("sd-t2", "sd-small")))
+            content.append(new_label(_("The latest ones you added"), css_classes=("sd-t2", "sd-small")))
             content.append(self._build_covers(albums, num_rows))
             box.append(content)
 
@@ -2230,7 +2233,7 @@ class OwnProfileView:
         if artists or own_artists_pending():
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             add_css_class(content, "sd-dash-latest")
-            content.append(new_label(_("The artists I have most"), css_classes=("sd-t2", "sd-small")))
+            content.append(new_label(_("The artists you have most"), css_classes=("sd-t2", "sd-small")))
 
             if artists:
                 content.append(FewLines([create_chip(artist) for artist in artists], num_artist_lines))
@@ -2246,7 +2249,7 @@ class OwnProfileView:
         return box
 
     def fill_empty_collection(self, box):
-        """Nothing shared yet, on your profile and in "My collection"."""
+        """Nothing shared yet, on your profile and in "Your collection"."""
 
         if core.shares is not None and core.shares.file_path_index:
             self.fill_empty_box(box, "sd-fl-library-symbolic", _("No music files"),
@@ -2311,7 +2314,7 @@ class OwnProfileView:
         header.insert_child_after(mark, numbers_label)
 
     def _build_covers(self, albums, num_rows, on_remove=None):
-        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "My collection".
+        """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "Your collection".
         on_remove(folder) puts a ✕ on each."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12, valign=Gtk.Align.START)
@@ -2695,7 +2698,7 @@ class OwnProfileView:
         self.history_numbers = full_text_when_cut(new_label(css_classes=("sd-t2",), hexpand=True))
         header.append(self.history_numbers)
 
-        # As wide as what it says, like the field of "My collection"
+        # As wide as what it says, like the field of "Your collection"
         self.history_entry = search_entry = Gtk.SearchEntry(
             placeholder_text=_("Search for a user or a file"), text=self.history_filter, max_width_chars=1)
         add_css_class(search_entry, "sd-panel-search")

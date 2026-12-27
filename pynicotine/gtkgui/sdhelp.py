@@ -137,8 +137,8 @@ def get_topics():
                "“Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
                "either. You have them all in your profile, under Edit profile.")),
             (_("Albums you don't have"),
-             _("When you open an artist in “My collection”, we search for them once, to show you the albums you don't "
-               "have. It's a search like yours: other users can see it. Click an album to search for it."))
+             _("When you open an artist in “Your collection”, we search for them once, to show you the albums you "
+               "don't have. It's a search like yours: other users can see it. Click an album to search for it."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
@@ -675,7 +675,8 @@ class HelpDialog:
             page = sdkeyboard.ReadingArea(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE,
                                           margin_bottom=EDGE, margin_start=24, margin_end=EDGE)
             add_css_class(page, "sd-help-page")  # Text to read: Body, 14 px
-            page.append(_label(title, "sd-wizard-title"))
+            # As in Settings: 16 px under the title, or its sentence close to it
+            page.append(_label(title, "sd-wizard-title", margin_bottom=0 if intro else 8))
 
             if intro:
                 page.append(_label(intro))

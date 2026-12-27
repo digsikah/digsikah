@@ -94,8 +94,8 @@ def _get_title_key(title):
 
 
 def group_albums(titles):
-    """Which songs make an album and which are loose, the only way "My collection" counts them. titles: {path of a song:
-    the album its tags say, or None}. Returns ([(folder, [paths])], [loose paths]).
+    """Which songs make an album and which are loose, the only way "Your collection" counts them. titles: {path of a
+    song: the album its tags say, or None}. Returns ([(folder, [paths])], [loose paths]).
 
     A folder is an album when it has two songs or more and all of them say the same one; its discs count together. The
     artist doesn't matter, so a compilation is one album. In a folder with a bit of everything, an album is what four

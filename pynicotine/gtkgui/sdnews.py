@@ -33,9 +33,9 @@ def get_news():
         ]),
         (7, [
             (_("Discover, inside your music"),
-             _("Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums "
-               "you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users "
-               "with your tastes there's “Users like you”, in Social › Users.")),
+             _("Open an album in “Your collection” and click its artist: you'll see all you have by them, and the "
+               "albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find "
+               "users with your tastes there's “Users like you”, in Social › Users.")),
         ]),
         (6, [
             (_("Social: Chat and Users"),

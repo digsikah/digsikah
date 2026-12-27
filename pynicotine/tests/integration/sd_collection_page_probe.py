@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah with a made-up collection, opens "My collection" and changes the size of its covers, writing what
+"""Starts Digsikah with a made-up collection, opens "Your collection" and changes the size of its covers, writing what
 happens as JSON. Run by test_sd_collection_page.py; also useful by hand: python3 sd_collection_page_probe.py out.json
 [args]."""
 

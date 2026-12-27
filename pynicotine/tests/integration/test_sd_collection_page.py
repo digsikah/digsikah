@@ -17,7 +17,7 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class CollectionPageTest(TestCase):
-    """"My collection" opens without filling rows that nobody sees, and its covers move to their new size."""
+    """"Your collection" opens without filling rows that nobody sees, and its covers move to their new size."""
 
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
@@ -106,7 +106,7 @@ class CollectionPageTest(TestCase):
         first = "".join(first)
         self.assertEqual(artist["places"], [
             ["artist", "Someone", f"Back to {first}"], ["album", other, "Back to Someone"],
-            ["artist", "Someone", f"Back to {first}"], ["album", first, "Back to My collection"],
+            ["artist", "Someone", f"Back to {first}"], ["album", first, "Back to Your collection"],
             ["collection", "Someone", "Back to your profile"],
             ["album", other, "Back to Someone"], ["artist", "Someone", f"Back to {first}"]])
         self.assertEqual(artist["num_albums"], 300)

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The page of an artist of "My collection": who it is and the albums you don't have at the left, and at the right what
-you have by them, also the songs inside of compilations and of albums of others."""
+"""The page of an artist of "Your collection": who it is and the albums you don't have at the left, and at the right
+what you have by them, also the songs inside of compilations and of albums of others."""
 
 import threading
 

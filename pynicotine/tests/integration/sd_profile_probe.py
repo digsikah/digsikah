@@ -56,6 +56,8 @@ def main():
 
                 # The folder chooser gives a list
                 own.on_recommended_folder_selected([album_path], None)
+                results["title_air"] = [round(space / get_ui_scale()) for space in (
+                    own.toolbar.get_margin_top(), own.toolbar.get_margin_bottom() + own.widget.get_spacing())]
                 results["recommended"] = list(config.sections["souldigger"]["profile_recommended"])
 
                 # A long profile: the left card is as tall as it needs
@@ -218,7 +220,7 @@ def main():
             finish()
 
         def check_collection_page(own, wait):
-            """"My collection": jumping, finding, opening an album and coming back, and an album that plays whole."""
+            """"Your collection": jumping, finding, opening an album and coming back, and an album that plays whole."""
 
             # pylint: disable=import-outside-toplevel
             from pynicotine.sdcollectionitems import create_items
@@ -297,7 +299,7 @@ def main():
             player.file_path, player.queue, player.goes_on = None, (), False
 
         def check_likes(own):
-            """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
+            """Likes leaves out the artists that "The artists you have most" already shows, and goes when it has none."""
 
             from pynicotine.gtkgui import sdprofile  # pylint: disable=import-outside-toplevel
 
@@ -409,7 +411,7 @@ def main():
             results["reading"].append(is_waiting())
 
         def check_collection(own):
-            """"My collection" is yours alone until you choose who sees it, and the preview says so."""
+            """"Your collection" is yours alone until you choose who sees it, and the preview says so."""
 
             from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
 

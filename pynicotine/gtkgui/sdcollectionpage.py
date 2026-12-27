@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Two pages of your profile: "My collection", all the music you share by its covers, and one of its albums. They are
+"""Two pages of your profile: "Your collection", all the music you share by its covers, and one of its albums. They are
 only to look and to listen: the files are managed in Shared Folders. The one of an artist is in sdartistpage."""
 
 import os
@@ -582,7 +582,7 @@ class CollectionPage:
         factory.connect("bind", lambda _factory, list_item: list_item.get_child().bind(list_item.get_position()))
         self.view = Gtk.ListView(model=Gtk.NoSelection(model=self.model), factory=factory)
         add_css_class(self.view, "sd-collection-list")
-        set_name(self.view, _("My collection"))
+        set_name(self.view, _("Your collection"))
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.scrolled.get_vadjustment().connect("value-changed", self._queue_place_update)
         self.motion = GridMotion(self.scrolled)

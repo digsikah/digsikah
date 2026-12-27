@@ -8719,8 +8719,8 @@ msgid "About me, my rules and who sees them"
 msgstr "Sobre mí, mis normas y quién las ve"
 
 #: pynicotine/gtkgui/sdsettings.py:865
-msgid "In My Profile, where you also see your history and statistics"
-msgstr "En Mi perfil, donde también están tu historial y tus estadísticas"
+msgid "In your profile, where you also see your history and statistics"
+msgstr "En tu perfil, donde también están tu historial y tus estadísticas"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
@@ -21192,12 +21192,12 @@ msgid "Public summary"
 msgstr "Resumen público"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The latest ones I added"
-msgstr "Los últimos que he añadido"
+msgid "The latest ones you added"
+msgstr "Los últimos que has añadido"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists I have most"
-msgstr "Los artistas que más tengo"
+msgid "The artists you have most"
+msgstr "Los artistas que más tienes"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
@@ -21963,16 +21963,16 @@ msgid "Your tastes, and “Users like you”"
 msgstr "Tus gustos y «Usuarios como tú»"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "When you open an artist in “My collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
-msgstr "Cuando abres un artista en «Mi colección», lo buscamos una vez para mostrarte los álbumes que no tienes. Es una búsqueda como las tuyas: los demás usuarios pueden verla. Haz clic en un álbum para buscarlo."
+msgid "When you open an artist in “Your collection”, we search for them once, to show you the albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "Cuando abres un artista en «Tu colección», lo buscamos una vez para mostrarte los álbumes que no tienes. Es una búsqueda como las tuyas: los demás usuarios pueden verla. Haz clic en un álbum para buscarlo."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Descubrir, dentro de tu música"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “My collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Abre un álbum en «Mi colección» y haz clic en su artista: verás todo lo que tienes de él y los álbumes que no tienes. Haz clic en uno para buscarlo. Descubrir ya no es una página aparte, y para encontrar usuarios con tus gustos tienes «Usuarios como tú», en Social › Usuarios."
+msgid "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Abre un álbum en «Tu colección» y haz clic en su artista: verás todo lo que tienes de él y los álbumes que no tienes. Haz clic en uno para buscarlo. Descubrir ya no es una página aparte, y para encontrar usuarios con tus gustos tienes «Usuarios como tú», en Social › Usuarios."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."

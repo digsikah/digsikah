@@ -54,7 +54,7 @@ class PlayerTest(TestCase):
             self.assertEqual(len(places), 1)
 
     def test_the_player_goes_under_a_page_that_covers_the_sections(self):
-        """A song started from "My collection" can be paused there: the player isn't left under the page."""
+        """A song started from "Your collection" can be paused there: the player isn't left under the page."""
 
         import gi  # pylint: disable=import-outside-toplevel
         gi.require_version("Gtk", "4.0")

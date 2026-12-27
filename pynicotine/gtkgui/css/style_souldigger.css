@@ -3910,7 +3910,7 @@ box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4p
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; border-radius: 12px; }
 box.sd-stats-customize { padding: 12px; }
 
-/* "My collection": the covers of what you share, and an album */
+/* "Your collection": the covers of what you share, and an album */
 listview.sd-collection-list { background: none; padding: 0; }
 listview.sd-collection-list > row { padding: 0; margin: 0; background: none; border-radius: 0; }
 listview.sd-collection-list > row:hover, listview.sd-collection-list > row:active { background: none; }
