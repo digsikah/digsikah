@@ -30,6 +30,7 @@ from pynicotine.gtkgui import sdpersoncard
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -310,6 +311,7 @@ class PersonHead:
 
         self._is_narrow = False
         self.widget.add_tick_callback(self._on_tick)
+        on_new_width(self.widget, lambda: self._on_tick(self.widget, None))
 
     def _on_tick(self, widget, _clock):
         """In a narrow card the buttons keep only their icon, with the name in the tooltip, as a CommandBar, or there's

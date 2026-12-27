@@ -1,14 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
 from gi.repository import Pango
 
-from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 
@@ -404,7 +403,7 @@ class AdaptiveWidth(Gtk.Widget):
         if width != self.width:
             self.width = width
             # The content can't change while it's being given its place
-            idle_add(self.on_width, width)
+            after_layout(self, self.on_width, width)
 
         child_width = self._get_child_width(width)
         self.child.allocate(child_width, max(height, self.child.measure(Gtk.Orientation.VERTICAL, child_width)[0]),
@@ -544,7 +543,7 @@ class WidthWatcher(Gtk.Widget):
         self.threshold = threshold
         self.callback = callback
         self.is_narrow = None
-        self._idle_id = None
+        self._cancel_check = None
         child.set_parent(self)
         # Hiding the child (Following without anyone picked) hides the watcher too, with its box spacing
         child.bind_property("visible", self, "visible", GObject.BindingFlags.SYNC_CREATE)
@@ -563,16 +562,16 @@ class WidthWatcher(Gtk.Widget):
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
         is_narrow = width < int(self.threshold * get_ui_scale())
 
-        if is_narrow != self.is_narrow and self._idle_id is None:
-            self._idle_id = idle_add(self._on_idle)
+        if is_narrow != self.is_narrow and self._cancel_check is None:
+            self._cancel_check = after_layout(self, self._check_width)
 
-    def _on_idle(self):
+    def _check_width(self):
 
-        self._idle_id = None
+        self._cancel_check = None
         width = self.get_width()
 
         if width <= 0:
-            return False
+            return
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
         is_narrow = width < int(self.threshold * get_ui_scale())
@@ -581,13 +580,11 @@ class WidthWatcher(Gtk.Widget):
             self.is_narrow = is_narrow
             self.callback(is_narrow)
 
-        return False
-
     def do_dispose(self):
 
-        if self._idle_id is not None:
-            GLib.source_remove(self._idle_id)
-            self._idle_id = None
+        if self._cancel_check is not None:
+            self._cancel_check()
+            self._cancel_check = None
 
         if self.child is not None:
             self.child.unparent()

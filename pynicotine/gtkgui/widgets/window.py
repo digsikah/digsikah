@@ -45,6 +45,10 @@ class Window:
             widget.connect("realize", self._on_realize_win32)
             widget.connect("show", self._on_show_win32)
 
+            if SOULDIGGER_THEME_ENABLED:
+                from pynicotine.gtkgui.widgets import sdminimized  # pylint: disable=import-outside-toplevel
+                sdminimized.install(widget)
+
             # Use dark window controls on Windows when requested
             if LIBADWAITA_API_VERSION:
                 from gi.repository import Adw  # pylint: disable=no-name-in-module

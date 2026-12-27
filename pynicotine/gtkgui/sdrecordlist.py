@@ -13,6 +13,7 @@ from gi.repository import Pango
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import human_size
@@ -264,7 +265,7 @@ class RecordList:
 
         # The rows don't set the card's minimum width: they take two lines when it's narrow
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.EXTERNAL)
-        self.widget = Gtk.Stack(vexpand=True, hhomogeneous=False, vhomogeneous=False, margin_top=8)
+        self.widget = PageStack(vexpand=True, hhomogeneous=False, vhomogeneous=False, margin_top=8)
         self.widget.add_named(self.scrolled, "list")
         self.widget.add_named(Gtk.ScrolledWindow(child=state.widget, vexpand=True,
                                                  hscrollbar_policy=Gtk.PolicyType.EXTERNAL), "state")

@@ -47,3 +47,96 @@ def idle_add(callback, *args):
 
     GLib.timeout_add(CHECK_INTERVAL, check)
     return source_id
+
+
+class _LayoutQueue:
+    """What waits for the end of the layout of a window. Its frame clock lays out again, in the same frame, when
+    something asks for a new size at that moment, so none of it is painted halfway."""
+
+    def __init__(self, clock):
+        self.waiting = []
+        clock.connect_after("layout", self._on_layout)
+
+    def _on_layout(self, *_args):
+
+        waiting, self.waiting = self.waiting, []
+
+        for run in waiting:
+            run()
+
+
+def after_layout(widget, callback, *args):
+    """Runs callback(*args) once, when GTK has given everything its place and before it's painted: for a layout that
+    changes with the width it gets. From an idle, the window was painted once with the old layout in the new width, and
+    you saw it jump when you maximized it. Returns a function that cancels it.
+
+    If GTK isn't laying out the window at the moment, it runs as idle_add() above."""
+
+    clock = widget.get_frame_clock()
+    source_id = None
+    is_done = False
+
+    def cancel():
+
+        nonlocal is_done
+
+        if not is_done:
+            is_done = True
+            GLib.source_remove(source_id)
+
+    def run():
+
+        if not is_done:
+            cancel()
+            callback(*args)
+
+    def on_idle():
+
+        nonlocal is_done
+
+        if not is_done:
+            is_done = True
+            callback(*args)
+
+        return GLib.SOURCE_REMOVE
+
+    source_id = idle_add(on_idle)
+
+    if clock is not None:
+        if not hasattr(clock, "sd_layout_queue"):
+            clock.sd_layout_queue = _LayoutQueue(clock)
+
+        clock.sd_layout_queue.waiting.append(run)
+
+    return cancel
+
+
+def on_new_width(widget, callback):
+    """callback() whenever the width of widget has just changed, before it's painted (see after_layout). For what
+    already looks at the width at every frame: that look comes before the new layout, so it was always a frame late."""
+
+    last = {"width": 0, "clock": None, "handler_id": None}
+
+    def on_layout(*_args):
+
+        width = widget.get_width()
+
+        if width > 0 and width != last["width"]:
+            last["width"] = width
+            callback()
+
+    def on_realize(*_args):
+        last["clock"] = widget.get_frame_clock()
+        last["handler_id"] = last["clock"].connect_after("layout", on_layout)
+
+    def on_unrealize(*_args):
+
+        if last["handler_id"] is not None:
+            last["clock"].disconnect(last["handler_id"])
+            last["clock"] = last["handler_id"] = None
+
+    widget.connect("realize", on_realize)
+    widget.connect("unrealize", on_unrealize)
+
+    if widget.get_realized():
+        on_realize()

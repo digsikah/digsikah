@@ -24,6 +24,7 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import animated_icon
@@ -35,6 +36,7 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdownpicture import refresh_own_pictures
 from pynicotine.gtkgui.widgets.sdownpicture import round_picture
 from pynicotine.gtkgui.widgets.sdownpicture import show_own_picture
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -126,6 +128,7 @@ class SouldiggerChrome:
         self._create_header_bar()
         self._create_tab_row()
         self.window.widget.add_tick_callback(self._on_window_tick)
+        on_new_width(self.window.widget, self._on_window_tick)
         self._align_toolbars()
         self._create_sub_switchers()
         self._arrange_status_bar()
@@ -441,7 +444,7 @@ class SouldiggerChrome:
 
             # Not homogeneous, so the section underneath doesn't set the minimum width of Settings or Help, nor they the
             # section's
-            self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
+            self.content_stack = PageStack(transition_type=Gtk.StackTransitionType.CROSSFADE,
                                            transition_duration=83, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
             self.content_stack.set_vexpand(True)

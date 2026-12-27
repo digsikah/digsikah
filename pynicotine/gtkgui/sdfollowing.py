@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -105,6 +106,7 @@ class FollowingPage(PeopleRecords):
         self._filling = False
         self._drawn_folders = None       # what the rows of the folders say, to build them again only when it changes
         self._drawn_library = None       # the list they come from, kept so that its id() isn't given to another one
+        self._filled_from = None         # what they were worked out from (_get_sources), and what's in them
         self.query = ""                  # what you look for among their albums
         self._find_texts = {}            # folder path: its text to look in, of the chosen one
         self._wanted_folder = None       # the folder they were opened at, until their list says what it is
@@ -164,7 +166,7 @@ class FollowingPage(PeopleRecords):
     def _add_folders_view(self, albums):
         """Their albums or all their folders, in the same place, with the selector over both: it stays where it is."""
 
-        self.music_stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False, hexpand=True, vexpand=True)
+        self.music_stack = PageStack(hhomogeneous=False, vhomogeneous=False, hexpand=True, vexpand=True)
         self.music_stack.add_named(albums, "albums")
         self.folders_holder = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.folders_holder, "sd-chat-person-folders")
@@ -779,6 +781,32 @@ class FollowingPage(PeopleRecords):
         else:
             self.on_record_selected(entry)
 
+    def _get_sources(self, username):
+        """All that the rows are worked out from. With a long list, sorting its albums only to find that nothing has
+        changed stopped the program for almost half a second each time the window came back from the tray."""
+
+        library = self.libraries.get(username)
+        database = get_database()
+        downloaded = database.get_downloaded_folders(username) if database is not None else []
+
+        return (
+            username, self.query, self.lossless_chip.get_active(),
+            frozenset(self._collapsed_groups), frozenset(self._open_copies),
+            self._failed_offline.get(username, False), describe_empty_list(username) if library else None,
+            username in self.libraries, self._get_downloading(username),
+            [(news, format_time_ago(news[2])) for news in self.users.get_news().get(username, ())],
+            [(folder, format_time_ago(folder["finished_at"])) for folder in downloaded])
+
+    def _is_filled_from(self, username, sources):
+
+        if self._filled_from is None or self._drawn_folders is None or self._wanted_folder is not None:
+            return False
+
+        filled_sources, library, comparison, folders = self._filled_from
+
+        return (library is self.libraries.get(username) and comparison is self.comparisons.get(username)
+                and (not folders or self._selected_folder in folders) and filled_sources == sources)
+
     def _get_folders_to_draw(self, username, groups, facts):
         """Everything the rows show or depend on. Building 200 rows takes long enough to stop what's moving, and
         nearly always they would be the same."""
@@ -809,6 +837,13 @@ class FollowingPage(PeopleRecords):
             self._update_lossless_chip(False)
             return False
 
+        sources = self._get_sources(username)
+
+        if self._is_filled_from(username, sources):
+            self.record_list.allow_asking()
+            return bool(self._filled_from[-1])
+
+        self._filled_from = None
         groups, facts = self._get_groups(username)
         num_records = sum(len(records) for records in groups.values())
         groups = {group: self._filter_records(records) for group, records in groups.items()}
@@ -839,6 +874,9 @@ class FollowingPage(PeopleRecords):
                     self._open_copies.add(first[0]["copies_key"])
 
         to_draw = self._get_folders_to_draw(username, groups, facts)
+        # The first one, opened by itself, may have unfolded its copies
+        sources = (*sources[:4], frozenset(self._open_copies), *sources[5:])
+        self._filled_from = (sources, self.libraries.get(username), self.comparisons.get(username), folders)
 
         if to_draw == self._drawn_folders:
             self.record_list.allow_asking()

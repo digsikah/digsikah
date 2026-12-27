@@ -93,6 +93,7 @@ from pynicotine.gtkgui.sdstatspage import Row
 from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
 from pynicotine.gtkgui.widgets.sdcharts import Meter
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.sddates import format_when
 from pynicotine.utils import human_percent
@@ -909,7 +910,7 @@ class OwnProfileView:
         self.widget.append(self.toolbar_clamp)
 
         # Each page as narrow as it can be, not as the widest of the hidden ones
-        self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
+        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
         # left over stays under it, not inside the tiles

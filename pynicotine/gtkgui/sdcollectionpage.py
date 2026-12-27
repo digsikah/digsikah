@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdgridmotion import GridMotion
 from pynicotine.gtkgui.widgets.sdgridmotion import Piece
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
@@ -619,6 +620,8 @@ class CollectionPage:
 
         elif self._fit_covers(width):
             self.fill()
+            # In this same frame, or the page would show without covers for a moment
+            after_layout(self.view, self._fill_first_rows)
 
         elif self._shown is not None:
             # As many covers as before, but maybe not as many places to jump to
@@ -870,6 +873,12 @@ class CollectionPage:
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
+
+    def _fill_first_rows(self):
+
+        for row in self._get_rows():
+            if not self.is_out_of_sight(row.index):
+                row.update_now()
 
     def _fill_other_rows(self):
 

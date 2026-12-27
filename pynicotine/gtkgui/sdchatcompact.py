@@ -8,6 +8,8 @@ list comes back. In a narrower window still, the list and the conversation take 
 room, the same for the people in it: the strip has the rooms you're in."""
 
 from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.widgets.sdidle import after_layout
+from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
@@ -28,6 +30,7 @@ class ChatCompact:
         self.window = sidebar.window
         self.expand_at = 0
         self.window.widget.add_tick_callback(self.on_tick)
+        on_new_width(self.window.widget, self._on_new_width)
 
     def _get_card_holder(self):
         """The column on the right that has to stay: the user's card, or the people in the room."""
@@ -43,6 +46,12 @@ class ChatCompact:
 
         page = self.window.chatrooms.pages.get(current[1])
         return getattr(page, "sd_users_holder", None)
+
+    def _on_new_width(self):
+        """The card hides when it sees that it doesn't fit, a moment after this; only then the list gives it room."""
+
+        self.on_tick()
+        after_layout(self.window.widget, self.on_tick)
 
     def on_tick(self, *_args):
 

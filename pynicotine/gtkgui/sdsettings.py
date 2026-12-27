@@ -43,6 +43,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
+from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
@@ -616,7 +617,7 @@ class SouldiggerSettings:
         container.append(sidebar)
 
         # Only the section on screen sets how narrow the window can be, not the widest of all
-        self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
+        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         container.append(self.stack)
 
