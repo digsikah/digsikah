@@ -16,8 +16,9 @@ class DialogsOnDialogsTest(TestCase):
 
         import gi
         gi.require_version("Gtk", "4.0")
-        from pynicotine.config import config
-        config.load_config(isolated_mode=True)
+        from pynicotine.core import core
+        core.init_components(enabled_components=set(), isolated_mode=True)
+        self.addCleanup(core.quit)
         from gi.repository import Gtk
         from pynicotine.gtkgui.widgets.dialogs import Dialog
         from pynicotine.gtkgui.widgets.window import Window
