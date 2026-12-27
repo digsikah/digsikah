@@ -17471,7 +17471,7 @@ msgstr "Usuaris que segueixes que hi són: %s"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Say hello"
-msgstr "Saluda la sala"
+msgstr "Saluda"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Hi everyone! 👋"
@@ -21820,7 +21820,6 @@ msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · obre Carpetes compartides"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Àlbums que no tens"
@@ -21863,3 +21862,15 @@ msgid "%(num)s user has it"
 msgid_plural "%(num)s users have it"
 msgstr[0] "el té %(num)s usuari"
 msgstr[1] "el tenen %(num)s usuaris"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "_Wall"
+msgstr "_Mur"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "Write a greeting to the room, to send whenever you want"
+msgstr "Escriu una salutació a la sala i envia-la quan vulguis"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You follow"
+msgstr "Que segueixes"

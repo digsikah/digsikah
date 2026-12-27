@@ -22709,7 +22709,6 @@ msgstr "Il n'y avait pas de sauvegarde : l'historique et les souhaits repartent 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ouvrir Dossiers partagés"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Albums que vous n'avez pas"
@@ -22752,3 +22751,15 @@ msgid "%(num)s user has it"
 msgid_plural "%(num)s users have it"
 msgstr[0] "%(num)s utilisateur l'a"
 msgstr[1] "%(num)s utilisateurs l'ont"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "_Wall"
+msgstr "_Mur"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "Write a greeting to the room, to send whenever you want"
+msgstr "Écrivez un bonjour au salon et envoyez-le quand vous voulez"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You follow"
+msgstr "Suivis"

@@ -23139,7 +23139,6 @@ msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · Freigegebene Ordner öffnen"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Alben, die du nicht hast"
@@ -23182,3 +23181,15 @@ msgid "%(num)s user has it"
 msgid_plural "%(num)s users have it"
 msgstr[0] "%(num)s Benutzer hat es"
 msgstr[1] "%(num)s Benutzer haben es"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "_Wall"
+msgstr "Pinn_wand"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "Write a greeting to the room, to send whenever you want"
+msgstr "Schreib dem Raum einen Gruß und sende ihn, wann du willst"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You follow"
+msgstr "Denen du folgst"

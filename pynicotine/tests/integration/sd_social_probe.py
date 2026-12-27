@@ -279,6 +279,24 @@ def main():
             page = window.chatrooms.pages["Jazz"]
             return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows)]
 
+        def get_room_flags():
+            """Each one's flag, and the list sorted by country: by its name, with the unknown ones at the end"""
+
+            page = window.chatrooms.pages["Jazz"]
+            people = page.users_list_view
+            events.emit("user-joined-room", slskmessages.UserJoinedRoom("Jazz", "nowhere", slskmessages.UserStats(
+                username="nowhere", status=2, country_code="")))
+            page.sd_set_filter(None)
+            columns = {column.id: column for column in people.widget.get_columns()}
+            flags = {name: people.get_row_value(iterator, "country") for name, iterator in people.iterators.items()}
+            people.model.set_sort_column_id(columns["country"].get_sort_column_id(), Gtk.SortType.ASCENDING)
+            user_column = people._column_ids["user"]
+            order = [row[user_column] for row in people.model]
+            people.on_reset_sort_column()
+            events.emit("user-left-room", slskmessages.UserLeftRoom("Jazz", "nowhere"))
+            page.sd_set_filter("FR")
+            return [columns["country"].get_visible(), "country_code" in columns, flags, order]
+
         def change_ban(is_banned):
             for username in ("other", "laia"):
                 (core.network_filter.ban_user if is_banned else core.network_filter.unban_user)(username)
@@ -364,6 +382,7 @@ def main():
                                               sidebar.directory_list.get_selected_row().sd_room[0]],
             "return-another-case": lambda: sorted(core.chatrooms.joined_rooms),
             "hidden-people": get_room_people,
+            "room-flags": get_room_flags,
             "ban": get_ban_marks,
             "no-ban": get_ban_marks,
             "following": get_following,
@@ -428,6 +447,7 @@ def main():
             ("return-part-of-a-name", lambda: press_return("fus")),
             ("return-another-case", lambda: press_return("jazz")),
             ("hidden-people", fill_room),
+            ("room-flags", lambda: None),
             ("ban", lambda: (choose("chats"), change_ban(True))),
             ("no-ban", lambda: change_ban(False)),
             ("following", follow),

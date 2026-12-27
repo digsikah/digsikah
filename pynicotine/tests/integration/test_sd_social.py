@@ -74,6 +74,10 @@ WIDE = {
     "return-another-case": ["Jazz"],
     # The people of the room that show and the ones left out; nobody once you're not connected
     "hidden-people": [["laia"], ["pol"]],
+    # The flag before each name, and sorted by country: France, Spain and who we don't know
+    "room-flags": [True, False,
+                   {"laia": "nplus-flag-fr", "pol": "nplus-flag-es", "nowhere": "nplus-flag-xx"},
+                   ["laia", "pol", "nowhere"]],
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
     "ban": [True] * 8,
     "no-ban": [False] * 8,

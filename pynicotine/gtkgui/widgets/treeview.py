@@ -764,7 +764,7 @@ class TreeView:
             if is_short_country_label:
                 return country_code
 
-            country_name = core.network_filter.COUNTRIES.get(country_code, _("Unknown"))
+            country_name = core.network_filter.COUNTRIES.get(country_code, _("Unknown country"))
 
             if country_code == "XX":
                 return country_name
@@ -1139,7 +1139,9 @@ class TreeView:
             return False
 
         iterator = self.model.get_iter(path)
-        value = str(self.model.get_value(iterator, column.get_sort_column_id()))
+        # An icon says what it is by its own name, whatever its column is sorted by
+        column_index = self._column_ids[column.id] if column.type == "icon" else column.get_sort_column_id()
+        value = str(self.model.get_value(iterator, column_index))
 
         if not value:
             return False

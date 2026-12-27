@@ -52,12 +52,21 @@ def create_dropdown(options=(), can_shrink=False, is_mixed=False, get_details=No
             detail_labels[position] = row.get_last_child()
             update_details()
 
+    def on_list_unbind(_factory, list_item):
+
+        # A list that changes can get shorter: its old rows have no details any more
+        position = list_item.get_position()
+
+        if list_item.get_child() is not None and detail_labels.get(position) is list_item.get_child().get_last_child():
+            del detail_labels[position]
+
     def update_details(*_args):
 
         details = get_details()
 
         for position, label in detail_labels.items():
-            label.set_text(details[position])
+            if position < len(details):
+                label.set_text(details[position])
 
     field_factory = Gtk.SignalListItemFactory()
     field_factory.connect("setup", on_field_setup)
@@ -66,6 +75,7 @@ def create_dropdown(options=(), can_shrink=False, is_mixed=False, get_details=No
     list_factory = Gtk.SignalListItemFactory()
     list_factory.connect("setup", on_list_setup)
     list_factory.connect("bind", on_list_bind)
+    list_factory.connect("unbind", on_list_unbind)
 
     if get_details is not None:
         dropdown.get_last_child().connect("show", update_details)
