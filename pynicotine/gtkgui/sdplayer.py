@@ -34,7 +34,7 @@ TITLE_WIDTH = 280  # the column of the title...
 TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
 TITLE_MIN_WIDTH = 72  # ...and the least, in the smallest one: below that the bar was only its thumb
 POSITION_MIN_WIDTH = 100
-MIN_WIDTH = 612  # what is left of the smallest window: with less, the player would make it wider
+MIN_WIDTH = 620  # what is left of the smallest window: with less, the player would make it wider
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
@@ -221,6 +221,7 @@ class MiniPlayer:
         for button, label in ((self.previous_button, _("Previous")), (self.next_button, _("Next"))):
             button.update_property([Gtk.AccessibleProperty.LABEL], [label])
             add_css_class(button, "sd-icon-button")
+            add_css_class(button, "sd-player-skip")
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
@@ -303,7 +304,8 @@ class MiniPlayer:
             buttons.append(button)
 
         self.open_separator = separator
-        self.content = Gtk.Box(spacing=12)
+        # 4 of the 16 px at the sides are inside what gets cut: the keyboard ring of the first and last buttons fits
+        self.content = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
         self.content.append(buttons)
         self.content.append(TitleRow(text_box, controls))
         self.player_bar.append(AdaptiveWidth(self.content, MIN_WIDTH, self.on_width))
