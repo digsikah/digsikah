@@ -240,6 +240,14 @@ class GroupTitle(Gtk.Box):
         self.detail_label.add_css_class("sd-t2")
         self.append(self.detail_label)
 
+    def add_button(self, button):
+        """Beside the title, without making its line taller."""
+
+        self.set_can_target(True)
+        button.set_valign(Gtk.Align.CENTER)
+        button.add_css_class("sd-board-group-button")
+        self.insert_child_after(button, self.title_label)
+
     @property
     def has_title(self):
         return bool(self.title_label.get_label())

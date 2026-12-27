@@ -483,9 +483,9 @@ def main():
             seen.append(page.on_escape())
 
             # The curious things are of the whole period, and a filter that leaves nothing doesn't break the page
-            tiles = list(page.facts.grid.tiles)
+            tiles = list(page.stories.strip.grid.tiles)
             page.toggle("artist", "Nobody")
-            results["facts"] = [tiles == page.facts.grid.tiles, len(tiles) > 0]
+            results["facts"] = [tiles == page.stories.strip.grid.tiles, len(tiles) > 0]
             results["activity"] = [len(page.activity.grid.tiles)]
             page.clear_filters()
             results["activity"].append(len(page.activity.grid.tiles))

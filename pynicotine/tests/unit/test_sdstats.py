@@ -318,34 +318,74 @@ class StatisticsTest(TestCase):
     def test_biggest_visit(self):
 
         rows = [row(f"/m/{number}.flac", "anna", day=TODAY - timedelta(days=number)) for number in range(3)]
-        rows += [row(f"/n/{number}.mp3", "pol", day=TODAY - timedelta(days=5)) for number in range(2)]
+        # Before and after midnight: only one visit
+        rows += [row("/n/1.mp3", "pol", day=TODAY - timedelta(days=5), hour=1),
+                 row("/n/2.mp3", "pol", day=TODAY - timedelta(days=6), hour=23)]
         statistics = Statistics(rows, {}, lambda _username: None)
+        username, transfers = statistics.get_biggest_visit(statistics.transfers)
 
-        # Anna took more, but not in one day
-        self.assertEqual(statistics.get_biggest_visit(statistics.transfers),
-                         ("pol", (TODAY - timedelta(days=5)).toordinal(), 2))
+        # Anna took more, but not in 24 hours
+        self.assertEqual(username, "pol")
+        self.assertEqual([transfer.song for transfer in transfers], ["/n/2.mp3", "/n/1.mp3"])
         self.assertIsNone(statistics.get_biggest_visit([]))
 
-    def test_last_new_country(self):
+    def test_farthest_song(self):
+
+        rows = [
+            row("/m/1.flac", "anna", day=TODAY), row("/m/1.flac", "pol", day=TODAY - timedelta(days=2)),
+            row("/m/1.flac", "nobody"), row("/m/2.flac", "anna"), row("/m/2.flac", "anna"), row("/m/cover.jpg", "eva")
+        ]
+        statistics = Statistics(rows, {}, {"anna": "ES", "pol": "JP", "eva": "FR"}.get)
+        transfer, countries = statistics.get_farthest_song(statistics.transfers)
+
+        self.assertEqual((transfer.song, countries), ("/m/1.flac", ["JP", "ES"]))
+        self.assertIsNone(statistics.get_farthest_song([]))
+
+    def test_country_debut(self):
         """A country that had come before isn't new, even if it's the last one that came."""
 
         rows = [
-            row("/m/1.flac", "anna", day=TODAY - timedelta(days=90)), row("/m/1.flac", "anna"),
-            row("/m/1.flac", "pol", day=TODAY - timedelta(days=4)), row("/m/1.flac", "nobody")
+            row("/m/3.flac", "anna"), row("/m/4.flac", "nobody"),
+            row("/m/2.flac", "pol", day=TODAY - timedelta(days=4)),
+            row("/m/1.flac", "anna", day=TODAY - timedelta(days=90))
         ]
         statistics = Statistics(rows, {}, {"anna": "ES", "pol": "JP"}.get)
 
-        self.assertEqual(statistics.get_last_new_country(statistics.transfers),
-                         ("JP", (TODAY - timedelta(days=4)).toordinal()))
-        self.assertIsNone(statistics.get_last_new_country([]))
+        debut = statistics.get_country_debut(statistics.transfers)
+        self.assertEqual((debut.country, debut.username, debut.song), ("JP", "pol", "/m/2.flac"))
 
-    def test_last_milestone(self):
+        # None is new in the last days
+        self.assertIsNone(statistics.get_country_debut(statistics.transfers[:2]))
+        self.assertIsNone(statistics.get_country_debut([]))
 
-        rows = [row(f"/m/{number}.flac", day=TODAY - timedelta(days=number)) for number in range(12)]
+    def test_same_day_song(self):
 
-        self.assertEqual(Statistics(rows, {}, lambda _username: None).get_last_milestone(),
-                         (10, (TODAY - timedelta(days=2)).toordinal()))
-        self.assertIsNone(Statistics(rows[:9], {}, lambda _username: None).get_last_milestone())
+        rows = [
+            row("/m/1.flac", "anna", hour=9), row("/m/1.flac", "marc", hour=10), row("/m/1.flac", "pol", hour=11),
+            row("/m/2.flac", "anna", day=TODAY - timedelta(days=3)),
+            row("/m/2.flac", "pol", day=TODAY - timedelta(days=3)),
+            row("/m/3.flac", "anna"), row("/m/3.flac", "pol", day=TODAY - timedelta(days=1))
+        ]
+        statistics = Statistics(rows, {}, {"anna": "ES", "marc": "ES", "pol": "JP"}.get)
+
+        def get_pair(**kwargs):
+            pair = statistics.get_same_day_song(statistics.transfers, **kwargs)
+            return pair[0].song, {transfer.username for transfer in pair}
+
+        self.assertEqual(get_pair(), ("/m/1.flac", {"anna", "pol"}))
+        self.assertEqual(get_pair(skip_song="/m/1.flac"), ("/m/2.flac", {"anna", "pol"}))
+        self.assertIsNone(statistics.get_same_day_song(statistics.transfers[-2:]))
+
+    def test_night_and_most_faithful(self):
+
+        rows = [row("/m/1.flac", "anna", hour=5), row("/m/2.flac", "pol", hour=6), row("/m/3.flac", "pol", hour=7),
+                row("/m/1.flac", "anna", day=TODAY - timedelta(days=1), hour=12)]
+        statistics = Statistics(rows, {}, lambda _username: None)
+
+        self.assertEqual([transfer.song for transfer in statistics.get_night_transfers(statistics.transfers)],
+                         ["/m/1.flac"])
+        self.assertEqual(statistics.get_most_faithful(statistics.transfers), ("anna", 2))
+        self.assertIsNone(statistics.get_most_faithful([]))
 
     def test_refused_requests(self):
 
