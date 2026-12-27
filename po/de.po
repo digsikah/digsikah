@@ -8481,8 +8481,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Beim Herunterladen eines Ordners Müll-Dateien überspringen"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Verknüpfungen und versteckte Dateien von Windows/Mac. Cover, .cue und .log kommen mit"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Versteckte Dateien, keine Cover. Programme und Verknüpfungen werden immer übersprungen"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -23126,3 +23126,11 @@ msgstr[1] "%(num)s Songs herunterladen"
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Download the selection"
 msgstr "Auswahl herunterladen"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Übersprungen, weil es ein Programm ist"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Programme und Verknüpfungen werden beim Herunterladen eines Ordners immer übersprungen, weil sie schädlich sein können. Wenn du der Datei vertraust, versuch es erneut, um sie trotzdem herunterzuladen."

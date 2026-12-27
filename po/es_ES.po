@@ -8420,8 +8420,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Saltar los archivos basura al descargar una carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Accesos directos y archivos ocultos de Windows o Mac. Portadas, .cue y .log sí se bajan"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Ocultos de Windows o Mac, no portadas. Programas y accesos directos se omiten siempre"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -22107,3 +22107,11 @@ msgstr[1] "Descargar las %(num)s elegidas"
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Download the selection"
 msgstr "Descargar la selección"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Omitido porque es un programa"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Los programas y los accesos directos se omiten siempre al descargar una carpeta, porque pueden ser dañinos. Si te fías, reintenta para descargarlo igualmente."

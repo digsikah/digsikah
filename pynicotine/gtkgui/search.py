@@ -314,7 +314,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         destination = core.downloads.get_folder_destination(username, folder_path)
         results = [
             core.downloads.enqueue_download(
-                username, file_path, folder_path=destination, size=size, file_attributes=file_attributes)
+                username, file_path, folder_path=destination, size=size, file_attributes=file_attributes,
+                from_folder=True)
             for file_path, size, file_attributes in files
         ]
         show_download_note(results)
@@ -329,7 +330,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         num_new = [
             core.downloads.enqueue_download(
                 username, "\\".join([folder_path, file_data.path]), folder_path=destination, size=file_data.size,
-                file_attributes=file_data.attributes, num_folder_songs=num_songs)
+                file_attributes=file_data.attributes, num_folder_songs=num_songs, from_folder=True)
             for file_data in files
         ].count(True)
         self._sd_queue_marks()
@@ -2813,7 +2814,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 if tree_view.get_row_value(iterator, "public_data"):
                     del self.selected_results[row_id]
 
-        self.on_download_files()
+        self.on_download_files(from_folder=not tree_view.get_row_value(row, "filename"))
 
     def _sd_download_album(self, album_iterator):
         """"Download" on an album or folder row: the whole folder, in its own folder, as "Download folder" does. Of an
@@ -5127,12 +5128,16 @@ class Search:  # pylint: disable=too-many-public-methods
             self.searches.file_properties.update_properties(data, selected_size, selected_length)
             self.searches.file_properties.present()
 
-    def on_download_files(self, *_args, download_folder_path=None):
+    def on_download_files(self, *_args, download_folder_path=None, from_folder=False):
 
         self._sd_close_download_tip()
         results = []
         locked_usernames = set()
         num_locked = 0
+        # Also a folder row with a single file found under it
+        from_folder = (from_folder or len(self.selected_results) > 1
+                       or any(not self.tree_view.get_row_value(iterator, "filename")
+                              for iterator in self.tree_view.get_selected_rows()))
 
         for iterator in self.selected_results.values():
             username = self.tree_view.get_row_value(iterator, "user")
@@ -5148,7 +5153,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
             results.append(core.downloads.enqueue_download(
                 username, file_path, folder_path=download_folder_path, size=size,
-                file_attributes=file_data.attributes))
+                file_attributes=file_data.attributes, from_folder=from_folder))
 
             file_data.is_downloading = True
             self.tree_view.set_row_value(iterator, "downloading", "folder-download-symbolic")

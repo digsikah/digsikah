@@ -8444,8 +8444,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Saltatu zabor-fitxategiak karpeta bat deskargatzean"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Windows/Mac-en lasterbideak eta fitxategi ezkutuak. Azalak, .cue eta .log bai, jaisten dira"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Windows/Mac-en ezkutuko fitxategiak, ez azalak. Programak eta lasterbideak beti saltatzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -20176,3 +20176,11 @@ msgstr[1] "Deskargatu %(num)s abestiak"
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Download the selection"
 msgstr "Deskargatu hautapena"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Programa bat delako saltatua"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Programak eta lasterbideak beti saltatzen dira karpeta bat deskargatzean, kaltegarriak izan daitezkeelako. Fidatzen bazara, saiatu berriro hala ere deskargatzeko."

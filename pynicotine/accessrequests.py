@@ -397,7 +397,7 @@ class AccessRequests:
         downloads = {
             transfer: None for transfer in core.downloads.transfers.values()
             if transfer.username == username and transfer.virtual_path.rpartition("\\")[0] == folder_path
-            and transfer.status != TransferStatus.FINISHED}
+            and transfer.status not in {TransferStatus.FINISHED, TransferStatus.FILTERED}}
 
         if downloads:
             core.downloads.retry_downloads(downloads)

@@ -87,6 +87,9 @@ class TinyTag:
         '.aiff', '.aifc', '.aif', '.afc'
     )
     _OTHER_PREFIX = 'other.'
+    # Digsikah: characters of a tag, and of a comment or some lyrics
+    _MAX_LENGTH = 1000
+    _MAX_TEXT_LENGTH = 50000
     _file_extension_mapping: dict[tuple[str, ...], type[TinyTag]] | None = None
 
     def __init__(self) -> None:
@@ -304,8 +307,12 @@ class TinyTag:
             self._parse(self._filehandler)
 
     def _set_field(self, fieldname: str, value: str | float) -> None:
-        if isinstance(value, str) and not value:
-            return
+        if isinstance(value, str):
+            if not value:
+                return
+            # Digsikah: a title of megabytes would hang whatever looks at it
+            is_text = 'comment' in fieldname or 'lyrics' in fieldname
+            value = value[:self._MAX_TEXT_LENGTH if is_text else self._MAX_LENGTH]
         old_value = self.__dict__.get(fieldname)
         if value == old_value:
             return

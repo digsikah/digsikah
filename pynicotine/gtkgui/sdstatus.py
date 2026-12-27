@@ -6,6 +6,7 @@ palette."""
 
 import re
 
+from pynicotine import sdsafety
 from pynicotine.core import core
 from pynicotine.sddates import format_clock
 from pynicotine.slskmessages import UserStatus
@@ -289,6 +290,11 @@ def explain_download(transfer):
                 _("They may have cancelled it, or their program may have closed. Try again, or look for another "
                   "source."),
                 True, True)
+
+    if status == TransferStatus.FILTERED and sdsafety.is_skipped_in_folders(transfer.virtual_path):
+        return (_("Skipped because it's a program"),
+                _("Programs and shortcuts are always skipped when you download a folder, because they can be "
+                  "harmful. If you trust it, try again to download it anyway."), False, True)
 
     if status == TransferStatus.FILTERED:
         return (_("Skipped as a junk file"),

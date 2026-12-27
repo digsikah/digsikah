@@ -2625,7 +2625,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
             results.append(core.userbrowse.download_file(
                 self.username, folder_path + LOCKED_FOLDER_SUFFIX if file_data in locked_files else folder_path,
-                file_data, download_folder_path=download_folder_path))
+                file_data, download_folder_path=download_folder_path, from_folder=len(self.selected_files) != 1))
 
         return show_download_note(results)
 

@@ -894,8 +894,8 @@ class SouldiggerSettings:
                 "transfers", "sd_stuck_queue_hours",
                 options=[(0, _("Never"))] + [(value, _("After %s h") % value) for value in (1, 3, 6, 12, 24)]),
             Row("switch", _("Skip junk files when you download a folder"),
-                _("Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still "
-                  "downloaded"), "transfers", "enablefilters",
+                _("Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"),
+                "transfers", "enablefilters",
                 apply=core.downloads.update_download_filters),
             group(_("When a download finishes")),
             Row("switch", _("Check the files when they finish"),
