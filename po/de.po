@@ -23144,11 +23144,6 @@ msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner 
 msgid "%s · open Shared Folders"
 msgstr "%s · Freigegebene Ordner öffnen"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "feat. %s"
-msgstr "mit %s"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Alben, die du nicht hast"

@@ -22620,11 +22620,6 @@ msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue
 msgid "%s · open Shared Folders"
 msgstr "%s · apri Cartelle condivise"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "feat. %s"
-msgstr "con %s"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Album che non hai"

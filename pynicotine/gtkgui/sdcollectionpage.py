@@ -2106,9 +2106,11 @@ class AlbumPage:
         # After the title, however long it is: a cut one leaves it its place
         title = Gtk.Box(spacing=8, hexpand=True)
         title.append(full_text_when_cut(new_label(song.title)))
-        credits_text = _("feat. %s") % guests if guests else artist
+        credits_text = guests or artist
 
         if credits_text and not (artist and has_artists):
+            # A dot and the name, which are right in any language
+            title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
         speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)

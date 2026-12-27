@@ -21825,11 +21825,6 @@ msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les 
 msgid "%s · open Shared Folders"
 msgstr "%s · obre Carpetes compartides"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "feat. %s"
-msgstr "amb %s"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Àlbums que no tens"

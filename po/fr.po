@@ -22714,11 +22714,6 @@ msgstr "Il n'y avait pas de sauvegarde : l'historique et les souhaits repartent 
 msgid "%s · open Shared Folders"
 msgstr "%s · ouvrir Dossiers partagés"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "feat. %s"
-msgstr "avec %s"
-
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Albums que vous n'avez pas"
