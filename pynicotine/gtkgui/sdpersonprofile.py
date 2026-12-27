@@ -546,8 +546,8 @@ class PersonProfileView:
         return own_artists | {_normalize(like) for like in config.sections["interests"]["likes"]}
 
     def _build_artists(self, username):
-        """The artists you have in common, from what they share or, before you open their folders, from what they say they
-        like. With nothing in common, the ones they share most."""
+        """The artists you have in common, from what they share or, before you open their folders, from what they say
+        they like. With nothing in common, the ones they share most."""
 
         from pynicotine.gtkgui.sddiscover import _normalize, get_like_name  # pylint: disable=import-outside-toplevel
 
