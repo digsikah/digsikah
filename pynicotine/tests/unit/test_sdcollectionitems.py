@@ -184,6 +184,11 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(get_titles(arrange_items(albums, GENRES)),
                          [("Dub", ["Dub 0", "Dub 1", "Dub 2"]), (None, ["Jazz", "Rock"])])
 
+        # Side by side those of the same one, and at the end those without any
+        others = create_albums(("A", "1", 2000, "Rock"), ("B", "2", 2000, ""), ("C", "3", 2000, "Èpica"),
+                               ("D", "4", 2000, "Rock"))
+        self.assertEqual(get_titles(arrange_items(others, GENRES)), [(None, ["3", "1", "4", "2"])])
+
         # Only one keeps its name
         self.assertEqual([name for name, _titles in get_titles(arrange_items(albums[:4], GENRES))], ["Dub", "Jazz"])
 

@@ -128,3 +128,11 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["escape_from_collection"], "profile")
         # Typed, it's cleared first; the name that History was opened with isn't
         self.assertEqual(results["escape_from_history"], ["history", "profile", "profile"])
+
+        # As it scrolls, nothing moves over the list, though the menu says one name after another
+        self.assertEqual(len(results["steady"]), 6)
+        self.assertEqual([num_moved for num_moved, _num_names in results["steady"].values()], [0] * 6)
+        self.assertGreater(results["steady"]["small genres"][1], 3)
+        self.assertGreater(results["steady"]["large genres"][1], 3)
+
+        self.assertEqual(results["small_genres"], ["Other genres", ["Small 138", "Small 139"], " · 2005"])
