@@ -3230,6 +3230,15 @@ window.sd-mica columnview, window.sd-mica columnview > listview,
 window.sd-mica .sd-list-card treeview.view, window.sd-mica .sd-card treeview.view,
 window.sd-mica .sd-list-card .sd-list-card, window.sd-mica .sd-list-card .sd-card,
 window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { background-color: transparent; }
+/* The same for the notices and bars inside a box. And the edge of a status dot hides the picture under it, so it can't
+   be a veil. Only in light mode, where the veil of the boxes is strong enough to show twice */
+@media (prefers-color-scheme: light) {
+    window.sd-mica .sd-card .sd-own-minimum, window.sd-mica .sd-card .sd-offline-banner,
+    window.sd-mica .sd-card .sd-undo-bar, window.sd-mica .sd-list-card .sd-undo-bar,
+    window.sd-mica .sd-card infobar.info, window.sd-mica .sd-list-card infobar.info,
+    window.sd-mica .sd-chat-card infobar.info { background-color: transparent; }
+    window.sd-mica .sd-person-avatar-dot { --sd-card: #eef2f5; }
+}
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
