@@ -69,11 +69,15 @@ def format_artist(artist):
     return ", ".join(part.strip() for part in re.split(r";|/(?=\s)|(?<=\s)/", artist or "") if part.strip())
 
 
-def _get_names(artist):
+def _split_names(artist):
     """Each of the names in "Mak & Sak, Xana" or "A feat. B"."""
 
-    names = re.split(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", fold(artist or "")[0])
-    return {name for name in names if name}
+    names = re.split(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", artist or "", flags=re.IGNORECASE)
+    return [name for name in names if name]
+
+
+def _get_names(artist):
+    return {fold(name)[0] for name in _split_names(artist)}
 
 
 def get_other_artist(song, album):
@@ -157,6 +161,83 @@ def create_folder_album(folder_path, file_paths, tags):
         return None
 
     return create_items(albums, loose, tags, {})[0][0]
+
+
+class ArtistSong(NamedTuple):
+    """A song that isn't in an album of the artist: a loose one, or one inside of an album of others."""
+
+    file_path: str
+    title: str
+    artist: str
+    item: CollectionItem
+
+
+def pick_artist(text, song_artists):
+    """Who the page of an artist is about, when you come from "KOAN Sound & Asa": KOAN Sound, if you have more by them
+    alone than by both. "Mak & Sak" are always two. song_artists: {path: artist}."""
+
+    text = format_artist(text)
+    names = _split_names(text)
+
+    if len(names) < 2:
+        return text
+
+    counts = Counter()
+    spellings = {}
+
+    for artist, num_songs in Counter(song_artists.values()).items():
+        artist = format_artist(artist)
+        key = fold(artist)[0]
+        counts[key] += num_songs
+        spellings.setdefault(key, Counter())[artist] += num_songs
+
+    num_together = counts[fold(text)[0]]
+
+    for name in names:
+        key = fold(name)[0]
+
+        if counts[key] and counts[key] >= num_together:
+            return spellings[key].most_common(1)[0][0]
+
+    return text
+
+
+def find_artist_music(artist, albums, songs, song_artists):
+    """(albums, [ArtistSong]) by an artist, alone or with others, the latest first."""
+
+    names = _get_names(format_artist(artist))
+    known = {}
+
+    def is_by_artist(text):
+        if text not in known:
+            known[text] = bool(names) and names <= _get_names(format_artist(text))
+
+        return known[text]
+
+    def sort_key(item):
+        return -(item.year or 0), item.title.casefold()
+
+    own_albums = sorted((item for item in albums if not item.is_compilation and is_by_artist(item.artist)),
+                        key=sort_key)
+    own_keys = {item.key for item in own_albums}
+    found = [ArtistSong(item.file_path, item.title, item.artist, item) for item in songs if is_by_artist(item.artist)]
+
+    for item in albums:
+        if item.key not in own_keys:
+            for file_path in item.file_paths:
+                song_artist = song_artists.get(file_path)
+
+                if is_by_artist(song_artist):
+                    found.append(ArtistSong(
+                        file_path, get_song_title(file_path, song_artist), format_artist(song_artist), item))
+
+    # The same song, loose and in a compilation, once
+    titles = {}
+
+    for song in found:
+        titles.setdefault(fold(song.title)[0], song)
+
+    return own_albums, sorted(titles.values(), key=lambda song: (*sort_key(song.item)[:1], song.title.casefold()))
 
 
 def find_items(items, text):

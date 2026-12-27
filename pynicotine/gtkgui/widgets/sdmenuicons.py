@@ -91,6 +91,7 @@ MENU_ICONS = {
     "Message": "sd-chat-symbolic",
     "_Send Message": "sd-chat-symbolic",
     "Profile": "sd-person-symbolic",
+    "Go to artist": "sd-person-symbolic",
     "View User _Profile": "sd-person-symbolic",
     "Follow": "sd-person-add-symbolic",
     "Stop following": "sd-person-remove-symbolic",

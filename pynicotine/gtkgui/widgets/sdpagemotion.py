@@ -99,10 +99,11 @@ class PageMotion(Gtk.Widget):
         self.queue_draw()
         return True
 
-    def go(self, cover):
+    def go(self, cover, can_wait=False):
+        """False if the page has no place yet, the first time it's opened: with can_wait, nothing moves."""
 
         if not self.is_held or self._motion.is_running():
-            return
+            return True
 
         self._new_cover = self._keep(cover) if self._old_cover is not None else None
 
@@ -110,12 +111,18 @@ class PageMotion(Gtk.Widget):
             self._hidden_cover = cover
             cover.set_opacity(0)
 
-        self._old_page = flatten(self.stack, self._old_page)
         snapshot = Gtk.Snapshot()
         self.stack.snapshot_child(self.stack.get_visible_child(), snapshot)
-        self._new_page = flatten(self.stack, snapshot.to_node())
+        new_page = snapshot.to_node()
+
+        if new_page is None and can_wait:
+            return False
+
+        self._old_page = flatten(self.stack, self._old_page)
+        self._new_page = flatten(self.stack, new_page)
         self._motion.start(is_ready=True)
         self.queue_draw()
+        return True
 
     def is_moving(self):
         return self._motion.is_running()

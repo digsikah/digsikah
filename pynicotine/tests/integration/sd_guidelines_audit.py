@@ -47,11 +47,11 @@ WIDE_BUTTON_CLASSES = {
 # Smaller on purpose: what is inside the status bar, a 24 px table row, a selector's own capsule or a line of text
 SMALL_BUTTON_CLASSES = {
     "sd-status-button", "sd-status-link", "sd-row-button", "sd-chat-header-link",
-    "sd-person-crumb", "sd-link", "link", "sd-settings-expander"
+    "sd-person-crumb", "sd-link", "link", "sd-settings-expander", "sd-album-artist"
 }
 SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar"}
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
-CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link", "sd-wizard-inline-link"}
+CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link", "sd-wizard-inline-link", "sd-album-artist"}
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}
 
 

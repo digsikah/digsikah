@@ -13,9 +13,11 @@ from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
+from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_other_artist
+from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdstats import FileTags
 
 
@@ -54,6 +56,44 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(get("Ana", "Lluitaré (feat. Xana)"), "Ana")
         self.assertEqual(get(None, "Lluitaré"), "")
         self.assertEqual(get("Moby", "Moby - Porcelain", "", is_compilation=True), "Moby")
+
+    def test_artist_of_a_page(self):
+
+        artists = {1: "KOAN Sound", 2: "KOAN Sound", 3: "KOAN Sound & Asa", 4: "Mak & Sak", 5: "Björk", 6: "Moby; Ana"}
+
+        self.assertEqual(pick_artist("KOAN Sound & Asa", artists), "KOAN Sound")
+        self.assertEqual(pick_artist("koan sound feat. Someone", artists), "KOAN Sound")
+        self.assertEqual(pick_artist("Mak & Sak", artists), "Mak & Sak")
+        self.assertEqual(pick_artist("Moby; Ana", artists), "Moby, Ana")
+        self.assertEqual(pick_artist("Björk", artists), "Björk")
+        self.assertEqual(pick_artist("AC/DC", {}), "AC/DC")
+
+    def test_music_of_an_artist(self):
+
+        tags = {
+            "/m/own/1.flac": FileTags("Dub", "Björk", "Own", None, 1995),
+            "/m/both/1.flac": FileTags("Dub", "Bjork & Ana", "Both", None, 2001),
+            "/m/mix/1.flac": FileTags("Dub", "Ana", "Mix", None, 2010),
+            "/m/mix/2 - Hello.flac": FileTags("Dub", "BJÖRK feat. Ana", "Mix", None, 2010),
+            "/m/mix/3 - Loose.flac": FileTags("Dub", "Björk", "Mix", None, 2010),
+            "/m/mix/4.flac": FileTags("Dub", None, "Mix", None, 2010),
+            "/m/Loose.flac": FileTags("Dub", "Björk", None, None, 1990),
+            "/m/Other.flac": FileTags("Dub", "Björky", None, None, 1990)
+        }
+        groups = [(folder, [path for path in tags if path.startswith(folder + "/")])
+                  for folder in ("/m/own", "/m/both", "/m/mix")]
+        albums, songs = create_items(groups, ["/m/Loose.flac", "/m/Other.flac"], tags, {})
+        artists = {path: file_tags.artist for path, file_tags in tags.items() if file_tags.artist}
+
+        def find(artist):
+            own_albums, own_songs = find_artist_music(artist, albums, songs, artists)
+            return [album.title for album in own_albums], [(song.title, song.item.title) for song in own_songs]
+
+        # The latest first; the loose song isn't there again for being in the compilation too
+        self.assertEqual(find("Björk"), (["Both", "Own"], [("Hello", "Mix"), ("Loose", "Loose")]))
+        self.assertEqual(find("Björk & Ana"), (["Both"], [("Hello", "Mix")]))
+        self.assertEqual(find("Nobody"), ([], []))
+        self.assertEqual(find(""), ([], []))
 
     def test_folder_is_an_album_only_when_everything_in_it_is(self):
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Two pages of your profile: "My collection", all the music you share by its covers, and one of its albums. They are
-only to look and to listen: the files are managed in Shared Folders."""
+only to look and to listen: the files are managed in Shared Folders. The one of an artist is in sdartistpage."""
 
 import os
 import re
@@ -23,12 +23,12 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.gtkgui import sdopen
+from pynicotine.gtkgui.sdartistpage import ArtistPage
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
-from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
@@ -61,6 +61,7 @@ from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_other_artist
+from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sddates import format_long_month_year
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
@@ -99,7 +100,7 @@ def get_artist_text(item):
     return _("Various artists") if item.is_compilation else item.artist or "—"
 
 
-def _count_text(num_items, kind):
+def count_text(num_items, kind):
 
     if kind == ALBUMS:
         return ngettext("%(num)s album", "%(num)s albums", num_items) % {"num": humanize(num_items)}
@@ -153,8 +154,10 @@ class CollectionCell(Gtk.Button):
 
     __gtype_name__ = "DigsikahCollectionCell"
 
-    def __init__(self, cover_size, page):
+    def __init__(self, cover_size, page, width=None):
+        """width: that of its column, outside of the list of the page."""
 
+        self.width = width
         self.cell = AlbumCell(cover_size)
         super().__init__(child=self.cell, valign=Gtk.Align.START, hexpand=True)
         add_css_class(self, "flat")
@@ -203,7 +206,7 @@ class CollectionCell(Gtk.Button):
         for widget in self.text_widgets:
             self.cell.snapshot_child(widget, snapshot)
 
-    def show_item(self, item, last_line):
+    def show_item(self, item, last_line, is_title_first=False):
 
         self.item = item
         artist = get_artist_text(item)
@@ -215,7 +218,8 @@ class CollectionCell(Gtk.Button):
             Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)
 
         # By artist, the name that is looked for comes first
-        first, second = (artist, item.title) if self.page.grouping == ARTISTS else (item.title, artist)
+        first, second = (
+            (artist, item.title) if self.page.grouping == ARTISTS and not is_title_first else (item.title, artist))
         self.cell.show_item(AlbumItem(item.key, item, first, second, f" · {last_line}" if last_line else "", None),
                             self.page.covers, False, False)
         set_name(self, (_("Play “%s”") % item.title if item.is_song else item.title) + f", {artist}")
@@ -226,7 +230,7 @@ class CollectionCell(Gtk.Button):
         the year follows it."""
 
         _first_label, label, last_label = self.cell.labels
-        available = int(self.page.cell_width * get_ui_scale())
+        available = int((self.width or self.page.cell_width) * get_ui_scale())
         available -= min(last_label.create_pango_layout(last_label.get_label()).get_pixel_size()[0], available // 2)
         layout = label.create_pango_layout(text)
         label.set_tooltip_text(None)
@@ -443,6 +447,9 @@ class CollectionPage:
         self.num_columns = 6
         self.cover_size = self.cell_width = COVER_SIZES["large"]
         self.album = None         # the one that is open
+        self.artist = None        # and the artist
+        self.song_artists = {}    # path: artist, of every song
+        self.trail = []           # [("album", CollectionItem) or ("artist", name)], where Back goes from one to another
         self.is_album_from_profile = False
         self.has_chosen_kind = False
         self.jump_timer_id = 0
@@ -478,7 +485,9 @@ class CollectionPage:
         self._create_actions(self.widget)
 
         self.album_page = AlbumPage(self)
+        self.artist_page = ArtistPage(self)
         self._create_actions(self.album_page.widget)
+        self._create_actions(self.artist_page.widget)
 
     # What is above the list #
 
@@ -673,7 +682,7 @@ class CollectionPage:
 
         if found is not None:
             self._stop_waiting()
-            self._set_items(found)
+            self._set_items(summary)
             albums, songs = found
 
             if not self.has_chosen_kind and not albums and songs:
@@ -693,13 +702,25 @@ class CollectionPage:
 
         self.fill()
 
-    def _set_items(self, found):
+    def _set_items(self, summary):
 
-        albums, songs = found
+        albums, songs = summary["items"]
 
         if self.items[ALBUMS] is not albums:
             self.items = {ALBUMS: albums, SONGS: songs}
+            self.song_artists = summary.get("artists", {})
             self._shown = None
+
+    def load_items(self):
+        """What there is now, for the pages of an album or of an artist. False if the tags are still being read."""
+
+        summary = self.own_profile.get_collection(None)
+
+        if not summary or not summary.get("items"):
+            return False
+
+        self._set_items(summary)
+        return True
 
     def _set_active(self, button):
         self._setting = True
@@ -774,7 +795,7 @@ class CollectionPage:
 
             if title:
                 # The first one has no title: the header says it right above
-                count = _count_text(len(section.items), self.kind)
+                count = count_text(len(section.items), self.kind)
 
                 if self.rows:
                     self.rows.append([Divider(title, count)])
@@ -1010,7 +1031,7 @@ class CollectionPage:
         has_places = len(self.places) > 1
         self.count_label.set_visible(not has_places)
         self.count_label.set_label(self.places[0].title if self.places and not has_places
-                                   else _count_text(self.num_shown, self.kind))
+                                   else count_text(self.num_shown, self.kind))
         self.more_button.set_visible(False)
 
         if not has_places:
@@ -1579,24 +1600,69 @@ class CollectionPage:
         sdopen.open_files(self.own_profile.users_view.window, [file_path], queue=file_paths, goes_on=False)
 
     def show_album(self, album):
-        """From the covers, or from your profile: that is where Back goes. From one album to another, it stays."""
+        """From the covers, from your profile or from an artist: that is where Back goes. From one album to another, it
+        stays."""
 
-        if self.own_profile.page_id != "album":
+        if self.own_profile.page_id == "artist":
+            if self.trail and self.trail[-1] == ("album", album):
+                self.go_back()
+                return
+
+            self.trail.append(("artist", self.artist))
+
+        elif self.own_profile.page_id != "album":
+            self.trail.clear()
             self.is_album_from_profile = self.own_profile.page_id == "profile"
 
         self.album = album
         self.own_profile.show("album")
 
+    def show_artist(self, text):
+        """text: the artist, as it's written in an album or in a song."""
+
+        artist = pick_artist(text, self.song_artists)
+
+        if self.own_profile.page_id == "artist":
+            if artist == self.artist:
+                return
+
+            self.trail.append(("artist", self.artist))
+
+        elif self.own_profile.page_id == "album":
+            if self.trail and self.trail[-1] == ("artist", artist):
+                self.go_back()
+                return
+
+            self.trail.append(("album", self.album))
+        else:
+            self.trail.clear()
+            self.is_album_from_profile = False
+
+        self.artist = artist
+        self.own_profile.show("artist")
+
+    def go_back(self):
+        """To the album or the artist you come from. False if there's none."""
+
+        if not self.trail:
+            return False
+
+        page_id, value = self.trail.pop()
+
+        if page_id == "album":
+            self.album = value
+        else:
+            self.artist = value
+
+        self.own_profile.show(page_id)
+        return True
+
     def show_folder(self, folder_path):
         """The album in this folder. False if its songs aren't one, or if the tags are still being read."""
 
-        summary = self.own_profile.get_collection(None)
-        found = summary.get("items") if summary else None
-
-        if not found:
+        if not self.load_items():
             return False
 
-        self._set_items(found)
         folder_path = os.path.normpath(folder_path)
         albums = [item for item in self.items[ALBUMS]
                   if folder_path in map(os.path.normpath, item.folder_paths)]
@@ -1641,6 +1707,10 @@ class CollectionPage:
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
+
+        if item.sort_name and not item.is_compilation:
+            self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
+
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"),
                                           item.file_path if item.is_song else item.folder_path, "sdcollection.show")
         popup_menu_at(widget, menu, pos_x, pos_y)
@@ -1652,7 +1722,8 @@ class CollectionPage:
 
         for name, callback, parameter_type in (
             ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
-            ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s")
+            ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s"),
+            ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s")
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
             action.connect("activate", callback)
@@ -1666,6 +1737,8 @@ class CollectionPage:
 
         if self.own_profile.page_id == "album":
             self.play_album([song.file_path for song in self.album_page.songs], file_path, can_pause=False)
+        elif self.own_profile.page_id == "artist":
+            self.artist_page.play_songs(file_path)
         else:
             self.play_song(file_path, can_pause=False)
 
@@ -1697,7 +1770,7 @@ def _get_number(value):
     return int(found.group()) if found else 0
 
 
-def _read_song(file_path):
+def read_song(file_path):
 
     from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
 
@@ -1722,16 +1795,19 @@ def _is_same_songs(songs, other_songs):
     return [song[:-1] for song in songs] == [song[:-1] for song in other_songs]
 
 
+def get_album_songs(album):
+    """[AlbumSong], in the order of the album. It reads the files."""
+
+    songs = [read_song(file_path) for file_path in album.file_paths]
+    songs.sort(key=lambda song: (song.disc, os.path.dirname(song.file_path), song.number, song.file_path.casefold()))
+    return songs
+
+
 def read_album_songs(album, callback):
-    """callback([AlbumSong]), in the order of the album. In a thread: the disk may be slow."""
+    """callback([AlbumSong]). In a thread: the disk may be slow."""
 
-    def read():
-        songs = [_read_song(file_path) for file_path in album.file_paths]
-        songs.sort(key=lambda song: (song.disc, os.path.dirname(song.file_path), song.number,
-                                     song.file_path.casefold()))
-        call_from_thread(callback, songs)
-
-    threading.Thread(target=read, name="DigsikahAlbum", daemon=True).start()
+    threading.Thread(target=lambda: call_from_thread(callback, get_album_songs(album)), name="DigsikahAlbum",
+                     daemon=True).start()
 
 
 def format_duration(seconds):
@@ -1746,7 +1822,7 @@ def format_duration(seconds):
 
 
 class AlbumPage:
-    """One of your albums: its cover and what it is, its songs, and the others of the artist, yours and not."""
+    """One of your albums: its cover and what it is, its songs, and the others you have by the artist."""
 
     def __init__(self, collection_page):
 
@@ -1763,7 +1839,6 @@ class AlbumPage:
         self.scrolled = Gtk.ScrolledWindow(child=Clamp(self.adaptive, self.own_profile.CONTENT_WIDTH),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.widget = self.scrolled
-        self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
         self.is_listening = False
         self.sharp_covers = None
         self.width = self.own_profile.CONTENT_WIDTH
@@ -1796,7 +1871,6 @@ class AlbumPage:
 
         if album is self.album and self.songs:
             self._fill()
-            self._show_more_albums()
             return
 
         self.album = album
@@ -1828,7 +1902,6 @@ class AlbumPage:
             # The page you come from is still in sight: this one is made once, with its songs
             GLib.timeout_add(SONGS_WAIT_MS, on_late)
 
-        self._show_more_albums()
         read_album_songs(album, on_read)
 
     def _keep_songs(self, album, songs):
@@ -1852,16 +1925,6 @@ class AlbumPage:
             return self.cover
 
         return next((cell.cell.cover for cell in self.other_cells if cell.item is album), None)
-
-    def _show_more_albums(self):
-        self.more_albums.show_artist(None if self.album.is_compilation or not self.album.sort_name
-                                     else self.album.artist)
-
-    def _get_own_albums(self, artist):
-
-        artist = fold(artist)[0]
-        return [(item.title, item.file_paths) for item in self.collection_page.items[ALBUMS]
-                if fold(item.artist or "")[0] == artist]
 
     def _listen(self):
         """To mark the song that is playing."""
@@ -1889,12 +1952,6 @@ class AlbumPage:
             right.append(self._build_others(others))
 
         self.box.append(right)
-
-        if (parent := self.more_albums.widget.get_parent()) is not None:
-            parent.remove(self.more_albums.widget)
-
-        # It comes a while later: at the end, where it moves nothing
-        (self.box if self.is_stacked else left).append(self.more_albums.widget)
         self._update_playing()
 
     def _build_card(self):
@@ -1917,7 +1974,16 @@ class AlbumPage:
         content.append(texts)
         # The album is already the title of the page: what stands out here is whose it is
         artist = get_artist_text(album)
-        texts.append(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
+        artist_label = new_label(artist, css_classes=("sd-subtitle",), wrap=True)
+
+        if album.sort_name and not album.is_compilation:
+            artist_button = Gtk.Button(child=artist_label, halign=Gtk.Align.START, tooltip_text=_("Go to artist"))
+            add_css_class(artist_button, "flat")
+            add_css_class(artist_button, "sd-album-artist")
+            artist_button.connect("clicked", lambda *_args: self.collection_page.show_artist(album.artist))
+            texts.append(artist_button)
+        else:
+            texts.append(artist_label)
 
         if fold(album.title)[0] != fold(artist)[0]:
             title_label = new_label(album.title, css_classes=("sd-body",), wrap=True)
@@ -1995,7 +2061,7 @@ class AlbumPage:
         duration = sum(song.duration or 0 for song in self.songs)
         duration_label = new_label(format_duration(duration) if duration else "", css_classes=("sd-t2", "sd-small"),
                                    ellipsize=False)
-        box = self.own_profile.create_dash_box(_count_text(num_songs, SONGS), (duration_label,))
+        box = self.own_profile.create_dash_box(count_text(num_songs, SONGS), (duration_label,))
         song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         add_css_class(song_list, "sd-rows")
         add_css_class(song_list, "sd-album-songs")
@@ -2069,6 +2135,10 @@ class AlbumPage:
         row.get_parent().select_row(row)
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
+
+        if song.artist:
+            self.own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")
+
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
         popup_menu_at(row, menu, pos_x, pos_y)
         return True
@@ -2132,7 +2202,7 @@ class AlbumPage:
 
             cell = CollectionCell(self._get_other_size(), self.collection_page)
             self.other_cells.append(cell)
-            cell.show_item(others[column], str(others[column].year or ""))
+            cell.show_item(others[column], str(others[column].year or ""), is_title_first=True)
             grid.attach(cell, column, 0, 1, 1)
 
         box.append(grid)

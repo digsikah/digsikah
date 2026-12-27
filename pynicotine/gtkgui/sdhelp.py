@@ -136,10 +136,9 @@ def get_topics():
                "Social, also searches the other artists you share, a few each time, and those aren't added to your "
                "“Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
                "either. You have them all in your profile, under Edit profile.")),
-            (_("Discover more by an artist"),
-             _("When you open an album in “My collection”, we search once for its artist, to show you under the cover "
-               "albums you don't have. It's a search like yours: other users can see it. Click an album to search for "
-               "it."))
+            (_("Albums you don't have"),
+             _("When you open an artist in “My collection”, we search for them once, to show you the albums you don't "
+               "have. It's a search like yours: other users can see it. Click an album to search for it."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
