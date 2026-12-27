@@ -42,6 +42,8 @@ MENU_ICONS = {
     "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
     "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",
     "Stop checking": "sd-dismiss-symbolic",
+    "Clean the tags…": "sd-fl-tag-symbolic",
+    "Put the tags back": "sd-fl-arrow-undo-symbolic",
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
     "Open in File Manager": "sd-folder-open-symbolic",
@@ -69,6 +71,7 @@ MENU_ICONS = {
     "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
     "Show it in its folder": "sd-fl-folder-arrow-right-symbolic",
     "Show in Shared folders": "sd-fl-folder-arrow-right-symbolic",
+    "Embed the cover…": "sd-fl-image-multiple-symbolic",
 
     # Remove
     "Remove from list": "sd-remove-symbolic",

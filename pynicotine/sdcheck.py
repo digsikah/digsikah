@@ -24,6 +24,8 @@ import struct
 import sys
 import threading
 
+from collections import Counter
+
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -166,7 +168,7 @@ def can_check_flacs():
         return False
 
 
-def _get_file_stamp(file_path):
+def get_file_stamp(file_path):
     """(size, date) of a file, or None if it isn't there."""
 
     try:
@@ -207,7 +209,8 @@ class CheckBatch:
 
 
 class FileChecker:
-    __slots__ = ("results", "_queue", "_thread", "_file_results", "_waiting", "_current_path")
+    __slots__ = ("results", "_queue", "_thread", "_file_results", "_waiting", "_current_path",
+                 "_queued_paths")
 
     def __init__(self):
 
@@ -215,6 +218,7 @@ class FileChecker:
         self._file_results = None   # {path: (result, size, date)}, of any file; None until they're read
         self._waiting = {}          # {path: (batch, username + virtual path or None)}, chosen in a menu
         self._current_path = None
+        self._queued_paths = Counter()   # the downloads whose turn hasn't come or that are being checked
         self._queue = queue.Queue()
         self._thread = None
 
@@ -293,12 +297,30 @@ class FileChecker:
         if result is None:
             return None
 
-        stamp = _get_file_stamp(file_path)
+        stamp = get_file_stamp(file_path)
 
         if stamp is None or stamp[0] != size or modified_at not in {None, stamp[1]}:
             return None
 
         return result
+
+    def get_queued_paths(self):
+        """The files that are being checked or will be."""
+        return [*self._queued_paths, *self._waiting]
+
+    def file_rewritten(self, file_path, old_stamp, new_stamp):
+        """Only the tags of a file changed: what was said of its sound still counts."""
+
+        self._load_results()
+        key = self._get_key(file_path)
+        result, size, modified_at = (self._file_results or {}).get(key, (None, None, None))
+
+        if result is None or old_stamp is None or new_stamp is None or size != old_stamp[0] \
+                or modified_at not in {None, old_stamp[1]}:
+            return
+
+        self._file_results[key] = (result, *new_stamp)
+        self._get_database().set_file_check(file_path, result, *new_stamp)
 
     # Checking what is chosen in a menu #
 
@@ -357,6 +379,7 @@ class FileChecker:
         if not config.sections["transfers"]["sd_check_files"] or not local_path:
             return
 
+        self._queued_paths[local_path] += 1
         self._queue.put((username, virtual_path, local_path, None))
         self._start_thread()
 
@@ -383,7 +406,7 @@ class FileChecker:
 
                 events.invoke_main_thread(self._file_started, local_path)
 
-            stamp = _get_file_stamp(local_path)
+            stamp = get_file_stamp(local_path)
             result = check_file(local_path)
             events.invoke_main_thread(self._file_checked, username, virtual_path, local_path, result, stamp, batch)
 
@@ -398,6 +421,10 @@ class FileChecker:
         database = self._get_database()
         key = self._get_key(local_path)
         is_chosen = batch is not None
+
+        if not is_chosen:
+            self._queued_paths[local_path] -= 1
+            self._queued_paths += Counter()  # without those at 0
 
         if is_chosen and self._waiting.get(key, (None,))[0] is not batch:
             # Stopped while it was being checked

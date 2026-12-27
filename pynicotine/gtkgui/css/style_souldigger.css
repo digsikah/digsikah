@@ -626,6 +626,7 @@ popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd
 popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-image-multiple { background-image: -gtk-icontheme("sd-fl-image-multiple-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-checkmark-circle { background-image: -gtk-icontheme("sd-fl-checkmark-circle-symbolic"); }
 popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
@@ -645,6 +646,7 @@ popover.menu modelbutton.sd-mi-lock-open { background-image: -gtk-icontheme("sd-
 popover.menu modelbutton.sd-mi-fl-cut { background-image: -gtk-icontheme("sd-fl-cut-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-clipboard-paste { background-image: -gtk-icontheme("sd-fl-clipboard-paste-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-undo { background-image: -gtk-icontheme("sd-fl-arrow-undo-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-tag { background-image: -gtk-icontheme("sd-fl-tag-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-redo { background-image: -gtk-icontheme("sd-fl-arrow-redo-symbolic"); }
 popover.menu modelbutton.sd-mi-emoji { background-image: -gtk-icontheme("sd-emoji-symbolic"); }
 popover.menu modelbutton.sd-mi-add { background-image: -gtk-icontheme("sd-add-symbolic"); }
@@ -3980,6 +3982,11 @@ listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { back
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
 .sd-stats-cover image { -gtk-icon-size: 32px; color: var(--sd-td); }
 .sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
+/* An album without its cover: what to do about it, over its empty place. And the covers to choose from */
+.sd-missing-cover image { color: var(--sd-td); }
+button.sd-cover-choice { padding: 8px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+button.sd-cover-choice:hover { background-color: var(--sd-hover); }
+button.sd-cover-choice:checked { background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
 /* The chosen album has no frame: the others being paler says it. With the keyboard, the ring goes on the cover, inside it

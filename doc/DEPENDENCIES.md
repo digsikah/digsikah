@@ -23,6 +23,9 @@ Digsikah from source and for building it.
 
  - [libadwaita](https://gitlab.gnome.org/GNOME/libadwaita) 1.6 or later.
    Digsikah looks the same without it; the Windows build doesn't include it.
+ - [mutagen](https://mutagen.readthedocs.io/) 1.45 or later, to put covers
+   inside songs. The Windows build includes it; without it, the option isn't
+   shown.
  - [numpy](https://numpy.org/) and [soundfile](https://github.com/bastibe/python-soundfile),
    for the spectrogram of a song. On Windows they come with the FLAC Detective
    add-on, which also checks for fake FLAC files.

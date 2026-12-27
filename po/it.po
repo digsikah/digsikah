@@ -5238,16 +5238,6 @@ msgstr ""
 msgid "Album covers"
 msgstr "Copertine degli album"
 
-#: pynicotine/gtkgui/sdhelp.py:115
-msgid ""
-"Only if you turn it on (Settings › Downloads): when an album without a cover "
-"finishes, we ask MusicBrainz for it with the artist and album names. "
-"MusicBrainz sees your IP address and those names."
-msgstr ""
-"Solo se lo attivi (Impostazioni › Download): quando finisce un album senza "
-"copertina, la chiediamo a MusicBrainz con i nomi dell'artista e dell'album. "
-"MusicBrainz vede il tuo indirizzo IP e questi nomi."
-
 #: pynicotine/gtkgui/sdhelp.py:118
 msgid "Links"
 msgstr "Collegamenti"
@@ -8368,14 +8358,6 @@ msgstr "Se non ha tag, pulisci il nome originale"
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid "Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"
 msgstr "Toglie [FLAC], [320], (www…), nomi utente, trattini bassi e spazi in più"
-
-#: pynicotine/gtkgui/sdsettings.py:725
-msgid "Add the cover of an album if it's missing"
-msgstr "Aggiungi la copertina di un album se manca"
-
-#: pynicotine/gtkgui/sdsettings.py:726
-msgid "Looks for it on MusicBrainz, by artist and album. It never replaces a picture already there"
-msgstr "La cerca su MusicBrainz, per artista e album. Non sostituisce mai un'immagine già presente"
 
 #: pynicotine/gtkgui/sdsettings.py:732
 msgid "Speed and order"
@@ -22866,3 +22848,301 @@ msgstr "Fai clic sulla copertina nella barra in basso per vederlo in grande, con
 
 msgid "You follow them. Click to stop."
 msgstr "Lo segui. Clicca per smettere di seguirlo."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Look for missing album covers"
+msgstr "Cerca le copertine mancanti degli album"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "On MusicBrainz, by artist and album. Saved in the folder of the album"
+msgstr "Su MusicBrainz, per artista e album. Si salva nella cartella dell'album"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Embed the cover in the songs"
+msgstr "Incorpora la copertina nei brani"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Phones and cars show it. Only in songs without one, and the sound doesn't change"
+msgstr "Si vede sul telefono e in auto. Solo nei brani che non l'hanno, e il suono non cambia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "artwork, picture, image, tags, metadata"
+msgstr "foto, immagine, tag, metadati"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Search for the cover"
+msgstr "Cerca la copertina"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Searching MusicBrainz…"
+msgstr "Ricerca su MusicBrainz…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "MusicBrainz doesn't have it"
+msgstr "MusicBrainz non ce l'ha"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't connect"
+msgstr "Impossibile connettersi"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Choose an image…"
+msgstr "Scegli un'immagine…"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Is this the cover?"
+msgstr "È questa la copertina?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Which of these is it?"
+msgstr "Quale di queste è?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "from MusicBrainz"
+msgstr "da MusicBrainz"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed it in the song too"
+msgid_plural "Embed it in the %(num)s songs too"
+msgstr[0] "Incorporala anche nel brano"
+msgstr[1] "Incorporala anche nei %(num)s brani"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "It will show on your phone or in the car. The sound doesn't change"
+msgstr "Si vedrà sul telefono o in auto. Il suono non cambia"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Add the cover"
+msgstr "Aggiungi la copertina"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed the cover in the songs?"
+msgstr "Incorporare la copertina nei brani?"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Embed"
+msgstr "Incorpora"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "It goes inside %(num)s song."
+msgid_plural "It goes inside %(num)s songs."
+msgstr[0] "Va dentro %(num)s brano."
+msgstr[1] "Va dentro %(num)s brani."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "The folder has music from other albums too, so it isn't saved there."
+msgstr "La cartella contiene anche musica di altri album, quindi non viene salvata lì."
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This image can't be opened"
+msgstr "Impossibile aprire questa immagine"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "This album has no cover yet"
+msgstr "Questo album non ha ancora una copertina"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "All its songs have the cover inside already"
+msgstr "Tutti i brani hanno già la copertina"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Couldn't save the cover in the folder of the album"
+msgstr "Impossibile salvare la copertina nella cartella dell'album"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+msgid "Cover added"
+msgstr "Copertina aggiunta"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover added, and embedded in %(num)s song"
+msgid_plural "Cover added, and embedded in %(num)s songs"
+msgstr[0] "Copertina aggiunta e incorporata in %(num)s brano"
+msgstr[1] "Copertina aggiunta e incorporata in %(num)s brani"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s song"
+msgid_plural "Cover embedded in %(num)s songs"
+msgstr[0] "Copertina incorporata in %(num)s brano"
+msgstr[1] "Copertina incorporata in %(num)s brani"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. Those in use will get it when they're free"
+msgstr "Copertina incorporata in %(num)s brani su %(total)s. Quelli in uso l'avranno quando saranno liberi"
+
+#: pynicotine/gtkgui/sdcoverfinder.py
+#, python-format
+msgid "Cover embedded in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Copertina incorporata in %(num)s brani su %(total)s. Gli altri non si possono modificare"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Embed the cover…"
+msgstr "Incorpora la copertina…"
+
+#: pynicotine/sdlegal.py
+msgid "Puts covers inside audio files"
+msgstr "Incorpora le copertine nei file audio"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if you turn it on (Settings › Downloads) or click “Search for the cover”. We send the artist and the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, but not your username or your files. Embedding a cover in the songs sends nothing."
+msgstr "Solo se lo attivi (Impostazioni › Download) o fai clic su «Cerca la copertina». Inviamo l'artista e l'album a MusicBrainz, e l'immagine viene da Internet Archive. Entrambi vedono il tuo indirizzo IP, ma non il tuo nome utente né i tuoi file. Incorporare una copertina nei brani non invia nulla."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If an album has no cover"
+msgstr "Se un album non ha la copertina"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones and cars show it. The sound stays the same."
+msgstr "Aprilo in «La tua collezione» e fai clic su «Cerca la copertina». Digsikah la cerca su MusicBrainz, ti chiede se è quella giusta e può anche metterla nei brani, così si vede sul telefono e in auto. Il suono non cambia."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Covers for the albums without one"
+msgstr "Copertine per gli album che non le hanno"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
+msgstr "Apri un album senza copertina in «La tua collezione» e fai clic su «Cerca la copertina». Digsikah ti chiede se è quella giusta, e può anche metterla nei brani: così si vede sul telefono e in auto."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Web addresses in titles"
+msgstr "Siti web nei titoli"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Comments with advertising"
+msgstr "Commenti con pubblicità"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Links to websites"
+msgstr "Link a siti web"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who encoded it"
+msgstr "Chi l'ha codificato"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who bought it"
+msgstr "Chi l'ha comprato"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Other comments"
+msgstr "Altri commenti"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Only the address goes, the title stays"
+msgstr "Si toglie solo il sito, il titolo resta"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "You may want to keep it: %s"
+msgstr "Forse vuoi tenerlo: %s"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Hide them"
+msgstr "Nascondili"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "And %s more"
+msgstr "E altri %s"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The sound, the cover and the other tags aren't touched"
+msgstr "Il suono, la copertina e gli altri tag non si toccano"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean the tags"
+msgstr "Pulisci i tag"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean"
+msgstr "Pulisci"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Reading the tags…"
+msgstr "Lettura dei tag…"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags can't be read"
+msgstr "Impossibile leggere i tag"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "These tags are clean already"
+msgstr "Questi tag sono già puliti"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s song"
+msgid_plural "Tags cleaned in %(num)s songs"
+msgstr[0] "Tag puliti in %(num)s brano"
+msgstr[1] "Tag puliti in %(num)s brani"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Tag puliti in %(num)s brani su %(total)s. Quelli in uso lo saranno appena liberi"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Tag puliti in %(num)s brani su %(total)s. Gli altri non si possono modificare"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags are as they were"
+msgstr "I tag sono di nuovo come prima"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Tag ripristinati in %(num)s brani su %(total)s. Quelli in uso lo saranno appena liberi"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Tag ripristinati in %(num)s brani su %(total)s. Gli altri non si possono modificare"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Clean the tags…"
+msgstr "Pulisci i tag…"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Put the tags back"
+msgstr "Ripristina i tag di prima"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Clean the tags of what you download"
+msgstr "Pulisci i tag di quello che scarichi"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Removes ads, web addresses and who encoded it. The sound doesn't change"
+msgstr "Toglie pubblicità, siti web e chi l'ha codificato. Il suono non cambia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "metadata, junk, spam, comment, ID3"
+msgstr "metadati, spazzatura, pubblicità, commento, ID3"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If the tags have junk"
+msgstr "Se i tag contengono spazzatura"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Some songs come with ads in the comments, web addresses in the titles or the name of whoever encoded them. Right-click them in Downloads or in Shared folders and choose “Clean the tags…”: you'll see what goes before anything changes, and you can put it back."
+msgstr "Alcuni brani hanno pubblicità nei commenti, siti web nei titoli o il nome di chi li ha codificati. Fai clic destro su di essi in Download o in Cartelle condivise e scegli «Pulisci i tag…»: vedrai cosa se ne va prima che cambi qualcosa, e potrai annullare."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Tags without junk"
+msgstr "Tag senza spazzatura"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
+msgstr "Fai clic destro sui tuoi brani, in Download o in Cartelle condivise, e scegli «Pulisci i tag…» per togliere pubblicità, siti web e chi li ha codificati. Prima vedi cosa se ne va, e puoi annullare. Per farlo con tutto quello che scarichi, attivalo in Impostazioni › Download."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song is in use. It'll be done when it's free"
+msgstr "Questo brano è in uso. Sarà fatto appena libero"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song can't be changed"
+msgstr "Questo brano non si può modificare"

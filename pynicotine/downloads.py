@@ -1409,6 +1409,27 @@ class Downloads(Transfers):
 
         return corrected_basename
 
+    @staticmethod
+    def _is_downloaded_size(file_path: str, size: int) -> bool:
+        """The size of the file, or the one it had before its cover was put inside."""
+
+        current_size = os.stat(encode_path(file_path)).st_size
+
+        if current_size == size:
+            return True
+
+        database = getattr(core.souldigger, "db", None)
+
+        if database is None:
+            return False
+
+        try:
+            return database.get_original_size(file_path, current_size) == size
+
+        except DatabaseError:
+            # Closed already
+            return False
+
     def get_complete_download_file_path(self, username: str, virtual_path: str, size: int, download_folder_path=None):
         """Returns the download path of a complete download, if available."""
 
@@ -1417,7 +1438,7 @@ class Downloads(Transfers):
 
         renamed_file_path = sdrename.find(username, virtual_path)
 
-        if renamed_file_path and os.stat(encode_path(renamed_file_path)).st_size == size:
+        if renamed_file_path and self._is_downloaded_size(renamed_file_path, size):
             # Downloaded before and renamed from its tags
             return renamed_file_path, True
 
@@ -1428,7 +1449,7 @@ class Downloads(Transfers):
         counter = 1
 
         while os.path.exists(encode_path(download_file_path)):
-            if os.stat(encode_path(download_file_path)).st_size == size:
+            if self._is_downloaded_size(download_file_path, size):
                 # Found a previous download with a matching file size
                 file_exists = True
                 break

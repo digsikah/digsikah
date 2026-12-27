@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from pynicotine.sdslowdown import UploadSlowdown
     from pynicotine.sdcheck import FileChecker
     from pynicotine.sdcovers import Covers
+    from pynicotine.sdtags import TagCleaner
     from pynicotine.sdowned import OwnedFiles
     from pynicotine.sdwishes import Wishes
     from pynicotine.sdactivity import Activity
@@ -68,7 +69,7 @@ class Core:
                  "uploads", "interests", "userbrowse", "userinfo", "buddies", "privatechat",
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
-                 "filechecker", "covers", "ownedfiles", "wishes", "activity", "privacy", "follownews", "addons",
+                 "filechecker", "covers", "tags", "ownedfiles", "wishes", "activity", "privacy", "follownews", "addons",
                  "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
 
     def __init__(self):
@@ -96,6 +97,7 @@ class Core:
         self.slowdown: UploadSlowdown | None = None
         self.filechecker: FileChecker | None = None
         self.covers: Covers | None = None
+        self.tags: TagCleaner | None = None
         self.ownedfiles: OwnedFiles | None = None
         self.wishes: Wishes | None = None
         self.activity: Activity | None = None
@@ -176,6 +178,10 @@ class Core:
             # The cover of an album that finishes without one, from MusicBrainz
             from pynicotine.sdcovers import Covers
             self.covers = Covers()
+
+            # And what others leave in the tags of the songs
+            from pynicotine.sdtags import TagCleaner
+            self.tags = TagCleaner()
 
         if "ownedfiles" in enabled_components:
             # "You already have it" in search results

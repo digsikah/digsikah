@@ -392,7 +392,9 @@ class Config:
                 "rename_folder_pattern": "{artist}\\{year} - {album}",
                 "rename_file_pattern": "{track} - {title}",
                 "rename_clean_untagged": True,
+                "tags_clean": False,
                 "covers_enabled": False,
+                "covers_embed": False,
                 "collection_grouping": "years",  # "Your collection": "years", "genres", "artists" or "recent"
                 "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default
