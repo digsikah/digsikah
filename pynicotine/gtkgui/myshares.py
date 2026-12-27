@@ -26,7 +26,10 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
+from pynicotine.gtkgui.sdcollectionpage import format_duration
+from pynicotine.gtkgui.sdcollectionpage import get_artist_text
 from pynicotine.gtkgui.sddetails import DetailsCover
+from pynicotine.gtkgui.sddetails import FolderAlbums
 from pynicotine.gtkgui.sddetails import SharedSongs
 from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_title
@@ -346,6 +349,7 @@ class MyShares:
         self.requested_items = RequestedItems()
         self.song_titles = BackgroundReader(read_full_title)
         self.shared_songs = SharedSongs()
+        self.folder_albums = FolderAlbums()
         self.reply_view = None
         self.give_button = None
         self.duration_button = None
@@ -680,6 +684,7 @@ class MyShares:
         self.requested_items.forget()
         self.song_titles.forget()
         self.shared_songs.forget()
+        self.folder_albums.forget()
         self._search_index = self._num_root_files = None
 
         if self.window.current_page_id == self.page.id:
@@ -840,6 +845,14 @@ class MyShares:
         title.set_valign(Gtk.Align.CENTER)
         title.set_hexpand(True)
         header.append(title)
+
+        # Only while there is something to fold: between the title and "Add", which stay where they are
+        self.collapse_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", tooltip_text=_("Collapse all"),
+                                          valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.collapse_button, "sd-icon-button")
+        sdkeyboard.set_name(self.collapse_button, _("Collapse all"))
+        self.collapse_button.connect("clicked", self.on_collapse_all)
+        header.append(self.collapse_button)
 
         self.add_folder_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add")),
                                             valign=Gtk.Align.CENTER)
@@ -1385,6 +1398,7 @@ class MyShares:
         self.files_stack.set_visible_child_name("files" if self.root_paths else "empty")
         self.search_entry.set_visible(bool(self.root_paths))  # nothing to look in without folders
         self._mark_view()
+        self._update_collapse_button()
 
         if self.locked_only or self.search_query:
             # With everything that has a lock, or the results of a search, nothing in the tree is marked; the folder
@@ -1476,6 +1490,19 @@ class MyShares:
             config.sections["souldigger"]["myshares_expanded"] = sorted(self.expanded_paths)
             config.write_configuration()
 
+    def _is_any_folder_expanded(self):
+        return any(has_children and is_expanded for has_children, is_expanded in self.folder_expanders.values())
+
+    def _update_collapse_button(self):
+
+        can_collapse = self._is_any_folder_expanded()
+
+        if not can_collapse and self.collapse_button.has_focus():
+            # Pressed with the keyboard: it goes away, and the focus stays beside it
+            self.folder_list.grab_focus()
+
+        self.collapse_button.set_visible(can_collapse)
+
     def on_collapse_all(self, *_args):
         """Only the shared folders stay in sight. As when closing one, you go to the one you were inside of."""
 
@@ -1533,7 +1560,7 @@ class MyShares:
             menu = Gio.Menu()
             menu.append_item(self._menu_item(_("Open in File Manager"), "myshares.open-folder", folder_path))
 
-        if any(has_children and is_expanded for has_children, is_expanded in self.folder_expanders.values()):
+        if self._is_any_folder_expanded():
             section = Gio.Menu()
             section.append_item(self._menu_item(_("Collapse All"), "myshares.collapse-all"))
             menu.append_section(None, section)
@@ -3674,8 +3701,12 @@ class MyShares:
         folder_paths = [path for path in paths if os.path.isdir(encode_path(path, prefix=False))]
         file_paths = [path for path in paths if path not in folder_paths]
 
+        album = self._get_details_album(paths, folder_paths)
+
         if len(paths) > 1:
             title = self._get_selection_text(paths)
+        elif album is not None:
+            title = _("Album")
         elif folder_paths:
             title = _("Folder")
         else:
@@ -3683,7 +3714,7 @@ class MyShares:
 
         self.details_title.set_text(title)
         self.details_count.set_text("")
-        self._fill_details_identity(paths, folder_paths, file_paths)
+        self._fill_details_identity(paths, folder_paths, file_paths, album)
 
         if database is None:
             return
@@ -3696,7 +3727,19 @@ class MyShares:
             self._fill_details_downloaders(database, paths[0], bool(folder_paths), cards)
             self._fill_details_note(paths[0], cards)
 
-    def _fill_details_identity(self, paths, folder_paths, file_paths):
+    def _get_details_album(self, paths, folder_paths):
+        """The album you selected, or None if the folder is something else."""
+
+        if len(paths) != 1 or not folder_paths:
+            return None
+
+        def on_change():
+            if self.details_paths == paths and self.pane_view is None:
+                self.refresh_details()
+
+        return self.folder_albums.get_album(paths[0], self.shared_songs.get(paths[0]), on_change)
+
+    def _fill_details_identity(self, paths, folder_paths, file_paths, album):
         """The cover, what it's called and what there is, in the middle, and what you can do with it."""
 
         song_paths = [path for path in file_paths if is_song(path)]
@@ -3719,17 +3762,31 @@ class MyShares:
                              ellipsize=Pango.EllipsizeMode.END, justify=Gtk.Justification.CENTER,
                              halign=Gtk.Align.CENTER, css_classes=css_classes)
             lines.append(sdlayout.full_text_when_cut(line))
+            return line
 
         if len(paths) == 1:
-            title, artist = (_real_name(paths[0]), "") if folder_paths else read_title(paths[0])
+            if album is not None:
+                title, artist = album.title, get_artist_text(album) if album.is_compilation else album.artist
+            else:
+                title, artist = (_real_name(paths[0]), "") if folder_paths else read_title(paths[0])
+
             add_line(title, "sd-subtitle")
 
             if artist:
                 add_line(artist)
 
-        # A line that doesn't fit is cut between two facts, never inside one
-        facts = " · ".join(self._get_details_facts(folder_paths, file_paths, song_paths))
-        add_line(" · ".join(fact.replace(" ", "\u00a0") for fact in facts.split(" · ")), "sd-t2")
+        facts = self._get_details_facts(folder_paths, file_paths, song_paths)
+
+        if album is not None:
+            # In the order of its page in "My collection"; the music in one line and the files in the other
+            facts = [self._get_album_facts(album, song_paths), *facts[1:]]
+        else:
+            facts = [" · ".join(facts)]
+
+        for index, line in enumerate(facts):
+            # A line that doesn't fit is cut after the dot between two facts, never inside one
+            label = add_line("\u00a0· ".join(fact.replace(" ", "\u00a0") for fact in line.split(" · ")), "sd-t2")
+            label.set_margin_top(0 if index else 4)  # what it is, a bit apart from its name
 
         self.details_check_line = sdflaccheck.CheckLine(song_paths)
         lines.append(self.details_check_line)
@@ -3744,16 +3801,32 @@ class MyShares:
             if where:
                 add_line(where, "sd-t2")
 
-        section.append(self._create_details_buttons(paths[0], bool(folder_paths)))
+        section.append(self._create_details_buttons(paths[0], bool(folder_paths), album))
 
-    def _create_details_buttons(self, path, is_folder):
+    def _get_album_facts(self, album, song_paths):
+        """ "2017 · Drum & Bass · 17 songs · 58 min", with what is known."""
+
+        duration = self.shared_songs.get_duration(song_paths)
+        return " · ".join(fact for fact in (
+            str(album.year or ""), album.genre,
+            ngettext("%s song", "%s songs", len(song_paths)) % humanize(len(song_paths)),
+            format_duration(duration) if duration else "") if fact)
+
+    def _create_details_buttons(self, path, is_folder, album=None):
 
         row = next((row for row in self.file_rows if row["path"] == path), None)
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=4)
 
         if is_folder:
-            open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
-            open_button.connect("clicked", lambda *_args: self.open_folder(path))
+            if album is not None and self._is_playable({"is_folder": False, "path": album.file_paths[0]}):
+                # As its page in "My collection". Its row opens the folder, with a double click or its arrow
+                open_button = Gtk.Button(child=self._icon_and_label("sd-play-filled-symbolic", _("Play")))
+                open_button.connect("clicked", lambda *_args: self.window.sd_player.play_file(
+                    album.file_paths[0], queue=album.file_paths))
+            else:
+                open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
+                open_button.connect("clicked", lambda *_args: self.open_folder(path))
+
             show_button = Gtk.Button(label=_("Open in File Manager"))
             show_button.connect("clicked", lambda *_args: open_folder(path))
         else:

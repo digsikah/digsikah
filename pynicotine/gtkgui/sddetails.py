@@ -4,6 +4,7 @@
 """What the details pane of Shared folders says of the things you selected: their covers, songs, quality and size."""
 
 import os
+import sqlite3
 
 from random import Random
 from types import SimpleNamespace
@@ -11,18 +12,24 @@ from types import SimpleNamespace
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdrequestcard import BackgroundReader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import create_folder_album
+from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.sdstats import update_file_tags
 from pynicotine.utils import encode_path
 
 COVER_SIZE = 144
 MOSAIC_COVERS = 4
 MAX_READ_COVERS = 16  # looking for four different ones
 MAX_QUALITY_SONGS = 500
+MAX_ALBUM_SONGS = 500  # more than these in a folder isn't an album: their tags aren't looked at
 
 
 def read_title(file_path):
@@ -51,6 +58,50 @@ def read_full_title(file_path):
 
     title, artist = read_title(file_path)
     return f"{artist} — {title}" if artist and artist.casefold() not in title.casefold() else title
+
+
+def _read_folder_album(folder_path, song_paths, database):
+    """The album a folder is, or None, with the tags as they are now in the files. For a thread."""
+
+    try:
+        known = database.get_tags_of_files(song_paths)
+        found = update_file_tags(
+            database, {path: known[path][1] if path in known else None for path in song_paths})
+
+    except (sqlite3.Error, DatabaseError):
+        return None  # closed while quitting
+
+    tags = {path: file_tags for path, (file_tags, _modified_at) in known.items()}
+    return create_folder_album(folder_path, song_paths, {**tags, **found})
+
+
+class FolderAlbums(BackgroundReader):
+    """Which album each folder is, remembered until your folders are scanned again."""
+
+    def __init__(self):
+        super().__init__(_read_folder_album)
+
+    def get_album(self, folder_path, song_paths, on_change):
+        """What is known of it now, or None. on_change(): when its files turn out to say something else."""
+
+        if folder_path in self._items:
+            return self._items[folder_path]
+
+        database = get_database()
+
+        if database is None or not 1 < len(song_paths) <= MAX_ALBUM_SONGS:
+            return None
+
+        # What was saved of them, so that the name of the folder doesn't flash before the one of the album
+        known = {path: file_tags for path, (file_tags, _modified_at) in database.get_tags_of_files(song_paths).items()}
+        album = create_folder_album(folder_path, song_paths, known) if len(known) == len(song_paths) else None
+
+        def on_read(found):
+            if found != album:
+                on_change()
+
+        self.get(folder_path, song_paths, database, callback=on_read)
+        return album
 
 
 class SharedSongs:
@@ -109,6 +160,14 @@ class SharedSongs:
             self._qualities[key] = format_album_quality(get_album_quality(files))
 
         return self._qualities[key]
+
+    @staticmethod
+    def get_duration(song_paths):
+        """In seconds, or None if it isn't known for all of them: part would say less than there is."""
+
+        files = [get_shared_file(core.shares.share_dbs, path) for path in song_paths] if core.shares is not None else []
+        lengths = [attributes.length for _name, attributes in filter(None, files)]
+        return sum(lengths) if lengths and all(lengths) and len(lengths) == len(song_paths) else None
 
 
 class DetailsCover(Gtk.Grid):
