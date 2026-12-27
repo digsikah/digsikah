@@ -5591,8 +5591,8 @@ msgid "Following, giving access and banning"
 msgstr "Suivre, donner l'accès et bannir"
 
 #: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “People I follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Ce sont trois choses différentes. Suivre sert à rester au courant et n'ouvre rien, sauf les parties de votre profil que vous montrez à « Ceux que je suis ». Donner l'accès ouvre les verrous à un utilisateur ou à un groupe. Bannir fait que quelqu'un ne voit rien de vous. Personne ne sait qui vous suivez."
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
+msgstr "Ce sont trois choses différentes. Suivre sert à rester au courant et n'ouvre rien, sauf les parties de votre profil que vous montrez à « Ceux que vous suivez ». Donner l'accès ouvre les verrous à un utilisateur ou à un groupe. Bannir fait que quelqu'un ne voit rien de vous. Personne ne sait qui vous suivez."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -7456,11 +7456,6 @@ msgstr "Utilisateur de Digsikah depuis %s"
 msgid "You share"
 msgstr "Vous partagez"
 
-#: pynicotine/gtkgui/sdprofile.py:835
-#, python-format
-msgid "%(free)s free of %(total)s"
-msgstr "%(free)s libres sur %(total)s"
-
 #: pynicotine/gtkgui/sdprofile.py:836
 msgid "Uploaded (total)"
 msgstr "Vous avez envoyé (total)"
@@ -7602,12 +7597,8 @@ msgid "From your Wishes"
 msgstr "Tiré de vos Souhaits"
 
 #: pynicotine/gtkgui/sdprofile.py:1141 pynicotine/gtkgui/sdsettings.py:688
-msgid "People I follow"
-msgstr "Ceux que je suis"
-
-#: pynicotine/gtkgui/sdprofile.py:1141
-msgid "Only me"
-msgstr "Moi seul"
+msgid "Those you follow"
+msgstr "Ceux que vous suivez"
 
 #: pynicotine/gtkgui/sdprofile.py:1163
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:476
@@ -19466,10 +19457,6 @@ msgid "The picture others see next to your text. It's cut to 3:2, as in your pro
 msgstr "La photo que les autres voient à côté de votre texte. Elle est recadrée en 3:2, comme dans votre profil."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "You have no Wishes yet."
-msgstr "Vous n'avez encore aucun souhait."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Par exemple : Barcelone"
 
@@ -21676,15 +21663,6 @@ msgstr "Sa collection"
 msgid "Size and formats"
 msgstr "Taille et formats"
 
-msgid "How many files and albums, how much they take up and the main format"
-msgstr "Combien de fichiers et d'albums, la place qu'ils prennent et le format principal"
-
-msgid "The three you share most"
-msgstr "Les trois que vous partagez le plus"
-
-msgid "The five you have most files of"
-msgstr "Les cinq dont vous avez le plus de fichiers"
-
 msgid "Other programs"
 msgstr "Autres programmes"
 
@@ -22672,5 +22650,5 @@ msgid "Then everyone sees it"
 msgstr "Tout le monde le verra alors"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Picture, “About me” and “Likes”: always everyone."
-msgstr "Photo, « À propos de moi » et « J'aime » : toujours tout le monde."
+msgid "What they see"
+msgstr "Ce qu'ils voient"

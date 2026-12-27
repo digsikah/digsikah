@@ -412,16 +412,16 @@ def main():
             own.go_back()
             results["privacy_link"].append(own.page_id)
             own.show("edit")
-            who_sees, others = own.who_sees, own.seen_by_others
+            others = own.seen_by_others
 
             def look():
                 others.update()
-                return [who_sees.collection_box.get_visible(),
+                return [own.collection_tag.widget.get_menu_model().get_n_items() > 3,
                         any("FLAC" in text for text in get_texts(others.preview_box))]
 
-            who_sees.update()
             results["collection"] = [look()]
-            who_sees.dropdowns["profile_collection_visible"].set_selected(0)
+            own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "everyone"))
+            wait(200)
             results["collection"].append(look())
             assert isinstance(others.selector, SelectorBar)
             others.selector.get_last_child().set_active(True)
@@ -463,6 +463,15 @@ def main():
             seen["left"] = [unescape(userinfo["descr"]), about.is_open()]
             Note.current.on_button()
             seen["undo"] = [unescape(userinfo["descr"]), own.editor.about.text]
+
+            # Who sees the city goes with its field, only while it's being written
+            city = own.editor.city
+            seen["city"] = [city.widget.get_first_child() == city.widget.get_last_child()]
+            city.open()
+            city.widget.get_last_child().activate_action("visibility.who", GLib.Variant("s", "following"))
+            city.close()
+            seen["city"] += [options["profile_city_visible"],
+                             city.widget.get_first_child() == city.widget.get_last_child()]
 
             # A rule without a text goes away
             options["profile_rules"] = ["One", "Two"]

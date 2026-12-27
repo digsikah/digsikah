@@ -551,7 +551,7 @@ button.sd-menuitem:checked {
 }
 popover.menu separator { margin: 4px 0; background-color: var(--sd-l2); }
 
-/* An option of a menu where only one can be chosen ("Everyone / People I follow...") has no circles, like WinUI's
+/* An option of a menu where only one can be chosen ("Everyone / Those you follow...") has no circles, like WinUI's
    RadioMenuFlyoutItem: a small dot (glyph E915, Bullet) by the chosen one, nothing by the rest. GTK draws an empty
    circle by each one, as in a form. A menu item that is on or off keeps its check */
 popover.menu modelbutton radio, popover.menu modelbutton radio:hover {
@@ -3147,14 +3147,23 @@ button.sd-inline-add { padding: 0 8px; margin: 0 -8px; font-weight: normal; }
 button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
 /* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
-/* The first box, where the texts above and below it start */
-.sd-inline-checks { margin-left: -4px; }
 .sd-inline-city .sd-inline-field { margin: 0; }
-/* As tall as its line of text: nothing moves when it can be edited */
-.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -4px 0; padding: 0 8px; }
+/* As tall as the line it had */
+.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: 0; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
 button.sd-inline-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 4px; }
 button.sd-inline-remove image { -gtk-icon-size: 12px; }
+/* Who sees each part, at the right of its title: the last thing of the line, at the same edge as the texts */
+menubutton.sd-visibility-tag { margin: -4px -8px -4px 0; }
+.sd-inline-city menubutton.sd-visibility-tag { margin: 0; }
+.sd-main menubutton.sd-visibility-tag > button { min-height: 24px; padding: 0 8px; border-radius: 4px; background: none; border-color: transparent; box-shadow: none; font-weight: normal; }
+menubutton.sd-visibility-tag > button:hover, menubutton.sd-visibility-tag > button:checked { background-color: var(--sd-tile-hover); }
+menubutton.sd-visibility-tag > button:active { background-color: var(--sd-press); }
+menubutton.sd-visibility-tag > button label { color: var(--sd-t2); font-size: var(--sd-fs-small); }
+menubutton.sd-visibility-tag > button image { color: var(--sd-t2); }
+menubutton.sd-visibility-tag > button image.sd-visibility-arrow { -gtk-icon-size: 10px; }
+.sd-profile-identity > box > * { min-height: 24px; }
+.sd-dash-line-edit button.sd-inline-add { min-height: 24px; }
 /* A round button over a picture, that covers what's under it */
 button.sd-inline-badge { min-width: 32px; min-height: 32px; padding: 0; border-radius: 9999px; background-color: var(--sd-win); }
 button.sd-inline-badge:hover { background-image: linear-gradient(var(--sd-ctl-hover), var(--sd-ctl-hover)); }

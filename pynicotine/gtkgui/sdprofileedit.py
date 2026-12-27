@@ -3,9 +3,10 @@
 
 """Edit profile: your own profile, where each thing is edited right where it's read. What can be clicked has a soft
 background. Every change is saved when you leave the field, with "Undo" for a moment; Esc leaves it as it was. Who sees
-each part, and how others see it all, are two flyouts at the top."""
+each part is said, and chosen, at the right of its title; how others see it all is a flyout at the top."""
 
 from gi.repository import Gdk
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -16,10 +17,10 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets import sdnote
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
-from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdprofiletext import get_city
 from pynicotine.sdprofiletext import get_profile_wishes
 from pynicotine.sdprofiletext import get_rules
@@ -28,6 +29,9 @@ from pynicotine.sdprofiletext import join_sections
 from pynicotine.utils import unescape
 
 VISIBILITY = ("everyone", "following", "nobody")
+VISIBILITY_ICONS = {"everyone": "sd-eye-symbolic", "following": "sd-users-symbolic", "nobody": "sd-eye-off-symbolic"}
+VISIBILITY_KEYS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
+                   "profile_recommended_visible", "profile_collection_visible")
 MAX_RULES = 10
 CITY_WIDTH = 200
 LONG_FIELD_HEIGHT = 72
@@ -39,6 +43,10 @@ def icon_and_label(icon_name, text):
     content.append(Gtk.Image(icon_name=icon_name))
     content.append(Gtk.Label(label=text))
     return content
+
+
+def get_visibility_text(value):
+    return {"following": _("Those you follow"), "nobody": _("Only you")}.get(value, _("Everyone"))
 
 
 def get_about():
@@ -64,7 +72,7 @@ class InlineField:
     "+ add_text". on_save(text) is called when you leave it with another text."""
 
     def __init__(self, name, text, on_save, add_text, build_content=None, is_long=False, max_length=0, on_remove=None,
-                 on_open=None, on_close=None, hint=None, has_pencil=True, placeholder=""):
+                 on_open=None, on_close=None, hint=None, has_pencil=True, placeholder="", create_footer=None):
 
         self.name = name
         self.text = text
@@ -79,10 +87,18 @@ class InlineField:
         self.hint = hint
         self.has_pencil = has_pencil
         self.placeholder = placeholder
+        self.create_footer = create_footer  # what goes with the text, only while it's being written
         self.entry = None
         self.button = None
         self._close_timer = None
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        focus_controller = Gtk.EventControllerFocus()
+        focus_controller.connect("leave", self._on_focus_leave)
+        self.widget.add_controller(focus_controller)
+        # Before the field and the page, that would go back with Esc
+        key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        key_controller.connect("key-pressed", self._on_key_pressed)
+        self.widget.add_controller(key_controller)
         self._show_text()
 
     def is_open(self):
@@ -165,13 +181,8 @@ class InlineField:
         if self.hint:
             self.widget.append(readable_text(new_label(self.hint, css_classes=("sd-t2", "sd-small"), wrap=True)))
 
-        focus_controller = Gtk.EventControllerFocus()
-        focus_controller.connect("leave", self._on_focus_leave)
-        self.entry.add_controller(focus_controller)
-        # Before the field and the page, that would go back with Esc
-        key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        key_controller.connect("key-pressed", self._on_key_pressed)
-        self.entry.add_controller(key_controller)
+        if self.create_footer is not None:
+            self.widget.append(self.create_footer())
 
         if self.on_open is not None:
             self.on_open()
@@ -240,7 +251,7 @@ class InlineField:
             root = self.widget.get_root()
             focus_widget = root.get_focus() if root is not None else None
 
-            if focus_widget is None or not (focus_widget == entry or focus_widget.is_ancestor(entry)):
+            if focus_widget is None or not focus_widget.is_ancestor(self.widget):
                 self.close()
 
             # Otherwise it was only another window, or the menu of the field: it's still being written
@@ -249,6 +260,13 @@ class InlineField:
         self._close_timer = GLib.timeout_add(50, close)
 
     def _on_key_pressed(self, _controller, keyval, _keycode, state):
+
+        root = self.widget.get_root()
+        focus_widget = root.get_focus() if root is not None else None
+
+        if not self.is_open() or (focus_widget is not None and focus_widget.get_ancestor(Gtk.Popover) is not None):
+            # Esc closes the menu, not the field
+            return False
 
         if keyval == Gdk.KEY_Escape:
             self.close(is_saved=False, has_focus=True)
@@ -289,8 +307,100 @@ def save_settings(own_profile, changes, has_undo=True):
         own_profile.on_edit_undone()
 
 
+class VisibilityTag:
+    """Who sees a part of your profile, at the right of its title: an icon and a grey word, with a short menu to change
+    it. The menu of your collection also says what they see of it."""
+
+    PARTS = ("profile_collection_size", "profile_collection_genres", "profile_collection_artists")
+
+    def __init__(self, own_profile, key, menu_align=Gtk.Align.END):
+
+        self.own_profile = own_profile
+        self.key = key
+        self.menu_align = menu_align
+        self.icon = Gtk.Image()
+        self.label = Gtk.Label()
+        content = Gtk.Box(spacing=4)
+        content.append(self.icon)
+        content.append(self.label)
+        arrow = Gtk.Image(icon_name="sd-chevron-down-symbolic", margin_start=4)
+        add_css_class(arrow, "sd-visibility-arrow")
+        content.append(arrow)
+        self.widget = Gtk.MenuButton(child=content, always_show_arrow=False, valign=Gtk.Align.CENTER)
+        add_css_class(self.widget, "sd-visibility-tag")
+
+        group = Gio.SimpleActionGroup()
+        self.who_action = Gio.SimpleAction.new_stateful("who", GLib.VariantType("s"), GLib.Variant("s", "everyone"))
+        self.who_action.connect("activate", self._on_who)
+        group.add_action(self.who_action)
+        self.part_actions = {}
+
+        for part_key in self.PARTS if key == "profile_collection_visible" else ():
+            action = Gio.SimpleAction.new_stateful(part_key, None, GLib.Variant("b", False))
+            action.connect("activate", self._on_part)
+            group.add_action(action)
+            self.part_actions[part_key] = action
+
+        self.widget.insert_action_group("visibility", group)
+        self.update()
+
+    def update(self):
+
+        options = config.sections["souldigger"]
+        value = options.get(self.key)
+        value = value if value in VISIBILITY else "everyone"
+        text = get_visibility_text(value)
+        self.icon.set_from_icon_name(VISIBILITY_ICONS[value])
+        self.label.set_label(text)
+        self.who_action.set_state(GLib.Variant("s", value))
+        menu = Gio.Menu()
+
+        for choice in VISIBILITY:
+            menu.append(get_visibility_text(choice), f"visibility.who::{choice}")
+
+        tooltip = _("Who sees it")
+
+        if self.part_actions and value != "nobody":
+            section = Gio.Menu()
+
+            for part_key, title in zip(self.PARTS, (_("Size and formats"), _("Genres"), _("Artists"))):
+                self.part_actions[part_key].set_state(GLib.Variant("b", bool(options[part_key])))
+                section.append(title, f"visibility.{part_key}")
+
+            menu.append_section(_("What they see"), section)
+            tooltip = _("Folders with a lock never count.")
+
+        self.widget.set_menu_model(menu)
+        self.widget.set_tooltip_text(tooltip)
+        self.widget.update_property([Gtk.AccessibleProperty.LABEL], [f"{_('Who sees it')}: {text}"])
+        popover = self.widget.get_popover()
+        popover.set_has_arrow(False)
+        popover.set_halign(self.menu_align)
+        set_flyout_gap(popover)
+
+    def _save(self, key, value):
+
+        if config.sections["souldigger"].get(key) == value:
+            return
+
+        save_settings(self.own_profile, {key: value})
+        # Not while the menu that is closing is still there
+        idle_add(self._on_saved)
+
+    def _on_saved(self):
+        self.update()
+        self.own_profile.on_visibility_changed(self.key)
+        return GLib.SOURCE_REMOVE
+
+    def _on_who(self, _action, parameter):
+        self._save(self.key, parameter.get_string())
+
+    def _on_part(self, action, _parameter):
+        self._save(action.get_name(), not action.get_state().get_boolean())
+
+
 class ProfileEditor:
-    """The card on the left of your profile while you edit it, and the two flyouts of the page."""
+    """The card on the left of your profile while you edit it."""
 
     def __init__(self, own_profile):
 
@@ -299,7 +409,6 @@ class ProfileEditor:
         self.fields = []
         self.likes = []
         self.rule_fields = []
-        self.notes = {}
         self.sections_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self._build_about()
         self._build_old_sections()
@@ -330,23 +439,10 @@ class ProfileEditor:
         section.append(header)
 
         if visibility_key is not None:
-            note = new_label("", css_classes=("sd-t2", "sd-small"), ellipsize=False)
-            header.append(note)
-            self.notes[visibility_key] = note
-            self.update_note(visibility_key)
+            header.append(VisibilityTag(self.own_profile, visibility_key).widget)
 
         self.sections_box.append(section)
         return section
-
-    def update_note(self, visibility_key):
-        """Next to a title, who sees it, only when it isn't "Everyone"."""
-
-        note = self.notes.get(visibility_key)
-
-        if note is not None:
-            text = self.own_profile.get_visibility_note(config.sections["souldigger"][visibility_key])
-            note.set_label(text or "")
-            note.set_visible(bool(text))
 
     def build_picture(self, picture):
         """The picture with a pencil at its edge, that opens its own editor."""
@@ -359,21 +455,35 @@ class ProfileEditor:
         overlay.add_overlay(button)
         return overlay
 
-    def build_city(self, country_and_status):
-        """Under your name: the city, that you write, and the rest of the line, that comes by itself."""
+    def build_city(self, country):
+        """Under your name: the city, that you write, and the country, that comes by itself. Who sees the city goes
+        with it, only while it's being written."""
 
         row = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
-        rest_label = new_label(country_and_status, css_classes=("sd-t2",), wrap=True, xalign=0.5)
-        field = InlineField(
+        country_label = new_label(country, css_classes=("sd-t2",), wrap=True)
+        country_label.set_visible(bool(country))
+
+        def create_footer():
+            tag = VisibilityTag(self.own_profile, "profile_city_visible", Gtk.Align.CENTER)
+            tag.widget.set_halign(Gtk.Align.CENTER)
+            return tag.widget
+
+        def on_open():
+            country_label.set_visible(False)
+            field.widget.set_size_request(CITY_WIDTH, -1)
+
+        def on_close(_field):
+            country_label.set_visible(bool(country))
+            field.widget.set_size_request(-1, -1)
+
+        field = self.city = InlineField(
             _("Where I live"), get_city(), lambda text: self.apply({"profile_city": text}), _("Where you live"),
-            build_content=new_label, max_length=60, has_pencil=False,
-            placeholder=_("For example: Barcelona"),
-            on_open=lambda: (rest_label.set_visible(False), field.widget.set_size_request(CITY_WIDTH, -1)),
-            on_close=lambda _field: (rest_label.set_visible(True), field.widget.set_size_request(-1, -1)))
+            build_content=new_label, max_length=60, has_pencil=False, placeholder=_("For example: Barcelona"),
+            on_open=on_open, on_close=on_close, create_footer=create_footer)
         add_css_class(field.widget, "sd-inline-city")
         self.fields.append(field)
         row.append(field.widget)
-        row.append(rest_label)
+        row.append(country_label)
         return row
 
     def _build_about(self):
@@ -561,123 +671,19 @@ class ProfileEditor:
         from pynicotine.gtkgui.sdprofile import chips  # pylint: disable=import-outside-toplevel
 
         wishes = get_profile_wishes()
-        section = self._add_section(_("Looking for"), "profile_wishes_visible", spacing=8 if wishes else 4)
 
-        if wishes:
-            section.append(chips(wishes))
-            link = self.own_profile.create_link(_("Open Wishes"), self.own_profile.on_open_wishes)
-            link.set_halign(Gtk.Align.START)
-            add_css_class(link, "sd-dash-link-start")
-            section.append(link)
-        else:
-            section.append(self.own_profile.text_with_link(
-                _("You have no Wishes yet."), _("Open Wishes"), self.own_profile.on_open_wishes))
+        if not wishes:
+            return
+
+        section = self._add_section(_("Looking for"), "profile_wishes_visible", spacing=8)
+        section.append(chips(wishes))
+        link = self.own_profile.create_link(_("Open Wishes"), self.own_profile.on_open_wishes)
+        link.set_halign(Gtk.Align.START)
+        add_css_class(link, "sd-dash-link-start")
+        section.append(link)
 
     def on_change_picture(self, *_args):
         self.own_profile.on_choose_picture()
-
-
-class WhoSeesFlyout:
-    """Who sees each part of your profile, all in one place."""
-
-    PARTS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
-             "profile_recommended_visible", "profile_collection_visible")
-    # So that it stays as wide with a longer option chosen, and when the boxes of the collection come
-    WIDTH = 304
-
-    def __init__(self, on_changed):
-
-        self.on_changed = on_changed
-        self.dropdowns = {}
-        self.checks = {}
-        self._is_updating = False
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.widget.set_size_request(self.WIDTH, -1)
-
-        # What can't be chosen is said first: it's why it isn't in the list
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        header.append(new_label(_("Who sees it"), css_classes=("sd-box-title",)))
-        label = new_label(_("Picture, “About me” and “Likes”: always everyone."), css_classes=("sd-t2", "sd-small"),
-                          wrap=True)
-        label.set_max_width_chars(1)
-        label.set_hexpand(True)
-        header.append(label)
-        self.widget.append(header)
-
-        # Each drop-down beside its text, not across the box. "My collection" is the only one with more to choose, so
-        # it goes last: its boxes come and go without moving the others
-        grid = Gtk.Grid(column_spacing=16, row_spacing=8)
-
-        titles = {
-            "profile_city_visible": _("Where I live"), "profile_rules_visible": _("My rules"),
-            "profile_wishes_visible": _("Looking for"), "profile_recommended_visible": _("Albums I recommend"),
-            "profile_collection_visible": _("My collection")}
-
-        for position, key in enumerate(self.PARTS):
-            title = titles[key]
-            dropdown = create_dropdown([_("Everyone"), _("People I follow"), _("Only me")], halign=Gtk.Align.START)
-            dropdown.update_property([Gtk.AccessibleProperty.LABEL], [title])
-            dropdown.connect("notify::selected", self._on_selected, key)
-            self.dropdowns[key] = dropdown
-            grid.attach(new_label(title, ellipsize=False), 0, position, 1, 1)
-            grid.attach(dropdown, 1, position, 1, 1)
-
-        self.widget.append(grid)
-        self.widget.append(self._build_collection_parts())
-        self.update()
-
-    def _build_collection_parts(self):
-        """What the summary of your collection says, only there when somebody sees it."""
-
-        self.collection_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        checks = Gtk.Box(spacing=16)
-        add_css_class(checks, "sd-inline-checks")
-
-        for key, title, tooltip in (
-            ("profile_collection_size", _("Size and formats"),
-             _("How many files and albums, how much they take up and the main format")),
-            ("profile_collection_genres", _("Genres"), _("The three you share most")),
-            ("profile_collection_artists", _("Artists"), _("The five you have most files of"))
-        ):
-            check = Gtk.CheckButton(label=title, tooltip_text=tooltip, halign=Gtk.Align.START)
-            check.connect("toggled", self._on_toggled, key)
-            checks.append(check)
-            self.checks[key] = check
-
-        self.collection_box.append(checks)
-        self.collection_box.append(new_label(_("Folders with a lock never count."), css_classes=("sd-t2", "sd-small")))
-        return self.collection_box
-
-    def update(self):
-
-        options = config.sections["souldigger"]
-        self._is_updating = True
-
-        for key, dropdown in self.dropdowns.items():
-            value = options.get(key, "everyone")
-            dropdown.set_selected(VISIBILITY.index(value) if value in VISIBILITY else 0)
-
-        for key, check in self.checks.items():
-            check.set_active(bool(options[key]))
-
-        self.collection_box.set_visible(options["profile_collection_visible"] != "nobody")
-        self._is_updating = False
-
-    def _save(self, key, value):
-
-        if self._is_updating:
-            return
-
-        config.sections["souldigger"][key] = value
-        config.write_configuration()
-        self.collection_box.set_visible(config.sections["souldigger"]["profile_collection_visible"] != "nobody")
-        self.on_changed(key)
-
-    def _on_selected(self, dropdown, _pspec, key):
-        self._save(key, VISIBILITY[dropdown.get_selected()])
-
-    def _on_toggled(self, check, key):
-        self._save(key, check.get_active())
 
 
 class SeenByOthersFlyout:
@@ -730,7 +736,7 @@ class SeenByOthersFlyout:
         card.set_can_target(False)  # a picture of the card, not to be used
         self.preview_box.append(card)
 
-        if "following" in {config.sections["souldigger"].get(key) for key in WhoSeesFlyout.PARTS}:
+        if "following" in {config.sections["souldigger"].get(key) for key in VISIBILITY_KEYS}:
             self.preview_box.append(new_label(_("This is how the people you follow see it."),
                                               css_classes=("sd-t2", "sd-small"), wrap=True))
 

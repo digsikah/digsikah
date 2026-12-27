@@ -108,7 +108,7 @@ def main():
             own = window.sd_users.own_profile
             own.editor.about.open()
             own.editor.on_add_rule()
-            own.who_sees.dropdowns["profile_collection_visible"].set_selected(1)
+            own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "following"))
 
         def show_dialog(create):
             close_dialogs()

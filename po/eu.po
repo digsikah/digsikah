@@ -5542,8 +5542,8 @@ msgid "Following, giving access and banning"
 msgstr "Jarraitu, sarbidea eman eta debekatu"
 
 #: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “People I follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Hiru gauza desberdin dira. Jarraitzeak egunean egoteko balio du, eta ez du ezer irekitzen, «Jarraitzen ditudanak» aukerari erakusten dizkiozun profilaren zatiak izan ezik. Sarbidea emateak giltzarrapoak irekitzen dizkio erabiltzaile edo talde bati. Debekatzeak norbaitek zure ezer ez ikustea dakar. Inork ez daki nori jarraitzen diozun."
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
+msgstr "Hiru gauza desberdin dira. Jarraitzeak egunean egoteko balio du, eta ez du ezer irekitzen, «Jarraitzen dituzunak» aukerari erakusten dizkiozun profilaren zatiak izan ezik. Sarbidea emateak giltzarrapoak irekitzen dizkio erabiltzaile edo talde bati. Debekatzeak norbaitek zure ezer ez ikustea dakar. Inork ez daki nori jarraitzen diozun."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -7400,11 +7400,6 @@ msgstr "Digsikah erabiltzailea data honetatik: %s"
 msgid "You share"
 msgstr "Partekatzen duzu"
 
-#: pynicotine/gtkgui/sdprofile.py:835
-#, python-format
-msgid "%(free)s free of %(total)s"
-msgstr "%(free)s libre, %(total)s guztira"
-
 #: pynicotine/gtkgui/sdprofile.py:836
 msgid "Uploaded (total)"
 msgstr "Igota (guztira)"
@@ -7543,12 +7538,8 @@ msgid "From your Wishes"
 msgstr "Zure Nahi-zerrendatik"
 
 #: pynicotine/gtkgui/sdprofile.py:1141 pynicotine/gtkgui/sdsettings.py:688
-msgid "People I follow"
-msgstr "Jarraitzen ditudanak"
-
-#: pynicotine/gtkgui/sdprofile.py:1141
-msgid "Only me"
-msgstr "Ni bakarrik"
+msgid "Those you follow"
+msgstr "Jarraitzen dituzunak"
 
 #: pynicotine/gtkgui/sdprofile.py:1163
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:476
@@ -16947,10 +16938,6 @@ msgid "The picture others see next to your text. It's cut to 3:2, as in your pro
 msgstr "Besteek zure testuaren ondoan ikusten duten argazkia. 3:2 neurrira mozten da, zure profilean bezala."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "You have no Wishes yet."
-msgstr "Oraindik ez duzu nahirik."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Adibidez: Bartzelona"
 
@@ -19156,15 +19143,6 @@ msgstr "Bere bilduma"
 msgid "Size and formats"
 msgstr "Tamaina eta formatuak"
 
-msgid "How many files and albums, how much they take up and the main format"
-msgstr "Zenbat fitxategi eta album, zenbat betetzen duten eta formatu nagusia"
-
-msgid "The three you share most"
-msgstr "Gehien partekatzen dituzun hirurak"
-
-msgid "The five you have most files of"
-msgstr "Fitxategi gehien dituzun bostak"
-
 msgid "Other programs"
 msgstr "Beste programak"
 
@@ -20152,5 +20130,5 @@ msgid "Then everyone sees it"
 msgstr "Orduan denek ikusten dute"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Picture, “About me” and “Likes”: always everyone."
-msgstr "Argazkia, «Niri buruz» eta «Gustukoak»: denek beti."
+msgid "What they see"
+msgstr "Zer ikusten duten"

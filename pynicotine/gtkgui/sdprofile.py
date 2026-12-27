@@ -51,7 +51,6 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
-from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
@@ -81,8 +80,9 @@ from pynicotine.gtkgui.sdstatsdata import StatisticsSource
 from pynicotine.gtkgui.sdstatsdata import format_period
 from pynicotine.gtkgui.sdprofileedit import ProfileEditor
 from pynicotine.gtkgui.sdprofileedit import SeenByOthersFlyout
-from pynicotine.gtkgui.sdprofileedit import WhoSeesFlyout
+from pynicotine.gtkgui.sdprofileedit import VisibilityTag
 from pynicotine.gtkgui.sdprofileedit import create_flyout_button
+from pynicotine.gtkgui.sdprofileedit import get_visibility_text
 from pynicotine.gtkgui.sdprofileedit import remove_cover_button
 from pynicotine.gtkgui.sdprofileedit import save_settings
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -911,7 +911,7 @@ class OwnProfileView:
         self.top_artists = []
         self.shown_artists = set()
         self.num_artist_lines = 1
-        self.num_cover_rows = 1
+        self.collection_tag = None  # who sees it, while you edit your profile
         self.is_profile_stacked = False
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         profile_width = AdaptiveWidth(self.profile_box, 480, self.on_profile_width)
@@ -1506,7 +1506,6 @@ class OwnProfileView:
     def _fill_music(self, box, recommended, num_rows, num_artist_lines=1):
 
         self.latest_covers.clear()
-        self.num_cover_rows = num_rows
         summary = get_collection_summary(self._on_collection_read)
 
         if recommended:
@@ -1559,23 +1558,26 @@ class OwnProfileView:
 
         left.append(frame)
 
-        # Name, where you are, since when and who you follow: one group, 4 px apart
-        identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        # Two groups of centred lines of the same height: who and where you are, and what you do here
+        identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        add_css_class(identity, "sd-profile-identity")
+        who_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # centred under the picture
         name_label = new_label(username, css_classes=("sd-user-card-name",))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
-        dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+        dot = Gtk.Box(valign=Gtk.Align.CENTER, tooltip_text=status_text)
         add_css_class(dot, "sd-status-dot")
         add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
             status, "sd-status-offline"))
         name_row.append(dot)
-        identity.append(name_row)
+        who_box.append(name_row)
 
-        # "Barcelona, Spain · Online now", the same line as in someone else's profile
+        # "Barcelona, Spain", as in someone else's profile. That you're online you already know: the dot says it, and
+        # it's only written when you aren't
         from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
 
-        status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
         country_code = core.users.countries.get(username) if core.users is not None else None
         country = core.network_filter.COUNTRIES.get(country_code) \
             if country_code and core.network_filter is not None else None
@@ -1583,29 +1585,30 @@ class OwnProfileView:
         place = ", ".join(part for part in ("" if is_editing else get_city(), country) if part)
         place = format_country(country_code, place) if country else place  # "🇪🇸 Barcelona, Spain"
 
-        if place:
-            status_text = f"{place} · {status_text}"
+        if status != UserStatus.ONLINE:
+            place = f"{place} · {status_text}" if place else status_text
 
         if is_editing:
-            identity.append(self.editor.build_city(status_text))
-        else:
-            status_label = new_label(status_text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
-            status_label.set_justify(Gtk.Justification.CENTER)
-            identity.append(status_label)
+            who_box.append(self.editor.build_city(place))
+        elif place:
+            place_label = new_label(place, css_classes=("sd-t2",), wrap=True, xalign=0.5)
+            place_label.set_justify(Gtk.Justification.CENTER)
+            who_box.append(place_label)
 
-        identity.append(self._build_numbers(username))
-
+        identity.append(who_box)
+        facts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         database = get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
 
         if first_start:
             since_row = self._fact_row("sd-logo-symbolic", format_since(float(first_start)))
             since_row.set_halign(Gtk.Align.CENTER)
-            identity.append(since_row)
+            facts_box.append(since_row)
 
         following_row = self._build_following_row()
         following_row.set_halign(Gtk.Align.CENTER)
-        identity.append(following_row)
+        facts_box.append(following_row)
+        identity.append(facts_box)
 
         # Everything above the first line is centred under the picture, as the account card of Windows Settings; the
         # sections under the line start at the left
@@ -1630,27 +1633,6 @@ class OwnProfileView:
             self._build_text_blocks(left)
 
         return left
-
-    @staticmethod
-    def _build_numbers(username):
-        """The numbers others see of you, in the same grey line as in their profile: "2.3 MB/s · a free slot". What you
-        share is on the right."""
-
-        own_stats = core.users.watched.get(username) if core.users is not None else None
-        upload_speed = own_stats.stats.upload_speed if own_stats is not None else 0
-        slots = config.sections["transfers"]["uploadslots"]
-        num_active = sum(len(uploads) for uploads in core.uploads.active_users.values()) \
-            if core.uploads is not None else 0
-        free_slots = max(0, slots - num_active)
-        parts = [human_speed(upload_speed)] if upload_speed else []
-        parts.append(_("a free slot") if free_slots else _("no free slots"))
-
-        label = new_label(" · ".join(parts), css_classes=("sd-t2",), wrap=True, xalign=0.5)
-        label.set_justify(Gtk.Justification.CENTER)
-        label.set_tooltip_text("\n".join((
-            _("Upload speed") + ": " + (human_speed(upload_speed) if upload_speed else _("Not measured yet")),
-            _("Upload slots") + ": " + _("%(free)s free of %(total)s") % {"free": free_slots, "total": slots})))
-        return label
 
     def _build_no_picture(self, username):
         """No picture yet: your initial in a circle and "Add a picture", which opens the picture editor."""
@@ -1763,7 +1745,7 @@ class OwnProfileView:
         wishes = get_profile_wishes()
 
         if wishes:
-            # By default "Looking for" is yours alone: then it says "Only me", as any other section
+            # By default "Looking for" is yours alone: then it says "Only you", as any other section
             section = _section(spacing=8)
             note = self.get_visibility_note(options.get("profile_wishes_visible", "nobody"))
             section.append(section_header(_("Looking for"), note or _("From your Wishes")))
@@ -1807,8 +1789,8 @@ class OwnProfileView:
             self.editor.on_add_rule()
         elif part == "likes":
             self.editor.like_field.open()
-        else:
-            self.who_sees_button.popup()
+        elif self.collection_tag is not None:
+            self.collection_tag.widget.popup()
 
         return False
 
@@ -1985,7 +1967,8 @@ class OwnProfileView:
         # The page says the same as the line: the last 30 days, or everything if there's only activity from before
         button.connect("clicked", lambda *_args: self._open_statistics(
             period=self.GLIMPSE_PERIOD if uploads or not statistics.transfers else "all"))
-        return self._build_line_card(title, " · ".join(details), (create_only_you(), button),
+        return self._build_line_card(title, " · ".join(details),
+                                     (create_only_you(),) if self.page_id == "edit" else (create_only_you(), button),
                                      icon_name="sd-fl-data-histogram-symbolic")
 
     def show_denied(self):
@@ -2033,16 +2016,21 @@ class OwnProfileView:
         from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
 
         is_editing = self.page_id == "edit"
-        note = self.get_visibility_note(config.sections["souldigger"].get("profile_recommended_visible"))
         count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
-        box = self.create_dash_box(_("Albums I recommend"), (new_label(
-            " · ".join(part for part in (note, count) if part), css_classes=("sd-t2", "sd-small"), ellipsize=False),))
 
-        if is_editing and len(recommended) < MAX_RECOMMENDED:
-            add_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add an album…")),
-                                    valign=Gtk.Align.CENTER)
-            add_button.connect("clicked", self.on_add_recommended)
-            box.get_first_child().append(add_button)
+        if is_editing:
+            box = self.create_dash_box(
+                _("Albums I recommend"), (VisibilityTag(self, "profile_recommended_visible").widget,))
+            header = box.get_first_child()
+            title_label = header.get_first_child()
+            title_label.set_hexpand(False)
+            header.insert_child_after(
+                new_label(count, css_classes=("sd-t2", "sd-small"), hexpand=True, ellipsize=False), title_label)
+        else:
+            note = self.get_visibility_note(config.sections["souldigger"].get("profile_recommended_visible"))
+            box = self.create_dash_box(_("Albums I recommend"), (new_label(
+                " · ".join(part for part in (note, count) if part), css_classes=("sd-t2", "sd-small"),
+                ellipsize=False),))
 
         albums = []
 
@@ -2051,13 +2039,41 @@ class OwnProfileView:
             # While your files are being counted, or without music in it, its name and an empty cover
             albums.append((folder_path, *(found or (None, title, None))))
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(content, "sd-dash-latest")
         content.append(self._build_covers(albums, 1, self.on_remove_recommended if is_editing else None))
+
+        if is_editing and len(recommended) < MAX_RECOMMENDED:
+            content.append(self._create_add_recommended())
+
         box.append(content)
         return box
 
+    def _create_add_recommended(self):
+
+        button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add an album…")), halign=Gtk.Align.START)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-inline-add")
+        button.connect("clicked", self.on_add_recommended)
+        return button
+
     def _build_recommend_card(self):
+
+        if self.page_id == "edit":
+            # As the sections on the left: the title with who sees it, and what to add under it
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER, hexpand=True,
+                              vexpand=True)
+            header = Gtk.Box(spacing=12)
+            header.append(new_label(_("Albums I recommend"), css_classes=("sd-box-title",), hexpand=True))
+            header.append(VisibilityTag(self, "profile_recommended_visible").widget)
+            content.append(header)
+            content.append(self._create_add_recommended())
+            card = Gtk.Box()
+            card.append(content)
+            add_css_class(card, "sd-card")
+            add_css_class(card, "sd-dash-line")
+            add_css_class(card, "sd-dash-line-edit")
+            return card
 
         button = Gtk.Button(label=_("Add some"))
         button.connect("clicked", self.on_add_recommended)
@@ -2069,8 +2085,14 @@ class OwnProfileView:
     def _build_collection_box(self, summary, num_rows, num_artist_lines):
         """Your collection: how large it is, the last albums you added, the artists you have most and the formats."""
 
-        box = self.create_dash_box(_("My collection"), (
-            self.create_link(_("All your collection"), lambda: self.show("collection")),))
+        if self.page_id == "edit":
+            # Nothing here leads away while you edit: only who sees it, at the edge of every box
+            self.collection_tag = VisibilityTag(self, "profile_collection_visible")
+            control = self.collection_tag.widget
+        else:
+            control = self.create_link(_("All your collection"), lambda: self.show("collection"))
+
+        box = self.create_dash_box(_("My collection"), (control,))
         box.set_vexpand(True)
 
         if summary is None or not summary["files"]:
@@ -2170,6 +2192,10 @@ class OwnProfileView:
         numbers_label = full_text_when_cut(new_label(" · ".join(numbers), css_classes=("sd-t2", "sd-small"),
                                                      hexpand=True))
         header.insert_child_after(numbers_label, title_label)
+
+        if self.page_id == "edit":
+            return
+
         visibility = config.sections["souldigger"]["profile_collection_visible"]
 
         if visibility == "nobody":
@@ -2321,7 +2347,7 @@ class OwnProfileView:
     @staticmethod
     def get_visibility_note(value):
         """Next to a title, only when it isn't "Everyone"."""
-        return {"following": _("People I follow"), "nobody": _("Only me")}.get(value)
+        return get_visibility_text(value) if value in {"following", "nobody"} else None
 
     def on_edit_profile(self, *_args):
         self.show("edit")
@@ -2336,15 +2362,12 @@ class OwnProfileView:
             self.edit_button.grab_focus()
 
     def _create_edit_buttons(self):
-        """At the right of the title while you edit: how others see you and who sees each part."""
+        """At the right of the title while you edit: how others see you."""
 
-        self.who_sees = WhoSeesFlyout(self.on_visibility_changed)
         self.seen_by_others = SeenByOthersFlyout(self)
-        self.who_sees_button = create_flyout_button(
-            "sd-users-symbolic", _("Who sees it"), self.who_sees, self.who_sees.update)
         preview_button = create_flyout_button(
             "sd-eye-symbolic", _("How others see you"), self.seen_by_others, self.seen_by_others.update)
-        self.edit_buttons = (preview_button, self.who_sees_button)
+        self.edit_buttons = (preview_button,)
 
         for button in self.edit_buttons:
             self.toolbar.append(button)
@@ -2378,15 +2401,8 @@ class OwnProfileView:
         recommended = get_recommended()
         self.top_artists = [artist for artist, _count in get_own_top_artists(
             MAX_ARTIST_LINES * MAX_LINE_ARTISTS, self._on_folder_artists_read)]
-        num_rows, num_lines = self.num_cover_rows, self.num_artist_lines
-        old_music_box = self.profile_box.get_last_child()
-        height = old_music_box.get_height() if old_music_box is not None and not self.is_profile_stacked else 0
-
-        if not height:
-            # Straight here, without having seen the profile
-            num_rows, num_lines = 1, self._get_num_liked_lines()
-            self.num_artist_lines = num_lines
-
+        num_lines = self._get_num_liked_lines()
+        self.num_artist_lines = num_lines
         self.shown_artists = self._get_shown_artists(num_lines)
 
         if self.editor is None:
@@ -2394,11 +2410,6 @@ class OwnProfileView:
             card = self._build_profile_card(core.users.login_username or config.sections["server"]["login"] or "—")
             self.editor.widget = card
             self.edit_music_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-
-            if height:
-                # The card on the left grows with its fields: what's on the right stays where it was
-                self.edit_music_box.set_valign(Gtk.Align.START)
-                self.edit_music_box.set_size_request(-1, height)
 
             if not self.is_profile_stacked:
                 card = FixedColumn(card)
@@ -2408,10 +2419,10 @@ class OwnProfileView:
             self.profile_box.append(self.edit_music_box)
 
         clear_box(self.edit_music_box)
-        self._fill_music(self.edit_music_box, recommended, num_rows, num_lines)
+        self._fill_music(self.edit_music_box, recommended, 1, num_lines)
 
-        if not height and not self.is_profile_stacked:
-            self._fill_missing_music(self.editor.widget, self.edit_music_box, recommended, num_rows, num_lines)
+        if not self.is_profile_stacked:
+            self._fill_missing_music(self.editor.widget, self.edit_music_box, recommended, 1, num_lines)
 
     def on_edit_undone(self):
         """Something came back, or the page has another shape: made again from what's saved."""
@@ -2427,10 +2438,6 @@ class OwnProfileView:
         if key.startswith("profile_collection") and (
                 config.sections["souldigger"]["profile_collection_visible"] != "nobody"):
             get_own_top_artists(0)  # the tags, if they weren't read yet
-
-        if self.editor is not None:
-            self.editor.update_note(key)
-            self._fill_edit()
 
     def build_text_preview(self, text):
         """What the other programs show: the same text they get."""
