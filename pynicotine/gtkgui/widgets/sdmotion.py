@@ -48,7 +48,8 @@ class Motion:
         return now - self._started_at > seconds
 
     def start(self, is_ready=False):
-        """is_ready: it answers something that you just did, and leaves without waiting for frames that come on time."""
+        """is_ready: it answers something that you just did. It's on its way in the first frame, without waiting for the
+        ones that come on time."""
 
         self.progress = 0
         self._is_ready = is_ready
@@ -88,7 +89,10 @@ class Motion:
                 self._end()
                 return GLib.SOURCE_REMOVE
 
-        elif elapsed is not None:
+        else:
+            if elapsed is None:
+                elapsed = now - self._started_at
+
             # After a long frame it goes on from where it was, instead of skipping a part of the way
             self.progress += min(elapsed, LONGEST_FRAME) / self.duration
 

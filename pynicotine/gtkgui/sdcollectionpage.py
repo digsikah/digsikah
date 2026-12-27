@@ -1249,7 +1249,7 @@ class CollectionPage:
 
         self.jumped_place = place
         self.jump(index)
-        self.places_box.set_pace(is_ready=True)
+        self.places_box.set_pace()
         self._show_place(place)
 
         if is_moving:
@@ -1324,7 +1324,7 @@ class CollectionPage:
         place = self._get_place_in_sight()
 
         if place is not None and place != self.shown_place:
-            self.places_box.set_pace(SCROLLED_PLACE_TIME, is_ready=True)
+            self.places_box.set_pace(SCROLLED_PLACE_TIME)
             self._show_place(place)
 
     def _stop_jump(self):
