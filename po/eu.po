@@ -19735,6 +19735,10 @@ msgstr "Urterik gabe"
 msgid "No genre"
 msgstr "Generorik gabe"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "Erakutsi zure bilduman"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Beste genero batzuk"

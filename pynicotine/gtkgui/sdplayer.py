@@ -24,6 +24,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdaudio
 from pynicotine.config import config
+from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
@@ -36,6 +37,7 @@ BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
 TITLE_WIDTH = 280  # the column of the title...
 TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
+TITLE_PADDING = 8       # of the button that the title is, outside of its column
 TITLE_MIN_WIDTH = 72  # ...and the least, in the smallest one: below that the bar was only its thumb
 POSITION_MIN_WIDTH = 100
 MIN_WIDTH = 620  # what is left of the smallest window: with less, the player would make it wider
@@ -195,7 +197,7 @@ class TitleRow(Gtk.Widget):
         rest_min, rest_natural, _baseline, _natural_baseline = self.rest.measure(orientation, -1)
 
         if orientation == Gtk.Orientation.HORIZONTAL:
-            title_width = int(TITLE_MIN_WIDTH * get_ui_scale())
+            title_width = int((TITLE_MIN_WIDTH + TITLE_PADDING) * get_ui_scale())
             return title_width + rest_min, title_width + rest_natural, -1, -1
 
         return max(title_min, rest_min), max(title_natural, rest_natural), -1, -1
@@ -203,11 +205,14 @@ class TitleRow(Gtk.Widget):
     def do_size_allocate(self, width, height, _baseline):
 
         scale = get_ui_scale()
+        padding = round(TITLE_PADDING * scale)
+        width -= padding
         title_width = int(max(TITLE_NARROW_WIDTH * scale, min(TITLE_WIDTH * scale, width * 0.3)))
         title_width = min(title_width, max(0, width - self.rest.measure(Gtk.Orientation.HORIZONTAL, -1)[0]))
+        natural_width = self.title.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        self.title.allocate(min(natural_width, title_width + 2 * padding), height, -1, None)
         position = Graphene.Point()
-        position.x, position.y = title_width, 0
-        self.title.allocate(title_width, height, -1, None)
+        position.x, position.y = title_width + padding, 0
         self.rest.allocate(width - title_width, height, -1, Gsk.Transform().translate(position))
 
     def do_dispose(self):
@@ -229,7 +234,7 @@ class CoverButton(Gtk.Button):
 
         from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
 
-        super().__init__(valign=Gtk.Align.CENTER)
+        super().__init__(valign=Gtk.Align.CENTER, margin_start=TITLE_PADDING)
         self.cover = Cover(COVER_WIDTH)
         self.cover.set_icon_name("sd-music-note-symbolic")
         add_css_class(self.cover, "sd-small-cover")
@@ -293,13 +298,17 @@ class MiniPlayer:
         self.cover_button.connect("clicked", self.on_cover_clicked)
         self._update_cover_button(False)
 
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.title_label = Gtk.Label(xalign=0, ellipsize=3)
         add_css_class(self.title_label, "sd-player-title")
-        self.details_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        self.details_label = Gtk.Label(xalign=0, ellipsize=3)
         add_css_class(self.details_label, "sd-player-details")
         text_box.append(self.title_label)
         text_box.append(self.details_label)
+        # As wide as its text, not as the column: that is what is clicked
+        self.title_button = Gtk.Button(child=text_box, valign=Gtk.Align.CENTER)
+        add_css_class(self.title_button, "sd-player-song")
+        self.title_button.connect("clicked", self.on_show_song)
 
         # The times next to the bar, and the line between the song and its controls: with a long title, it and the
         # time looked like one text
@@ -375,10 +384,10 @@ class MiniPlayer:
 
         self.open_separator = separator
         # 4 of the 16 px at the sides are inside what gets cut: the keyboard ring of the first and last buttons fits
-        self.content = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
+        self.content = Gtk.Box(spacing=12 - TITLE_PADDING, margin_start=4, margin_end=4)
         self.content.append(buttons)
         self.content.append(self.cover_button)
-        self.content.append(TitleRow(text_box, controls))
+        self.content.append(TitleRow(self.title_button, controls))
         self.player_bar.append(AdaptiveWidth(self.content, MIN_WIDTH, self.on_width))
 
         self._status_bar = status_bar
@@ -471,7 +480,7 @@ class MiniPlayer:
         title, details, self._tag_duration = self.info.title, self.info.details, self.info.duration
         self._show_cover()
         self.title_label.set_text(title)
-        self.title_label.set_tooltip_text(title)
+        self._update_title_button()
         self.details_label.set_text(details)
         self.details_label.set_tooltip_text(file_path)
         self.position_label.set_text(format_time(0))
@@ -523,6 +532,18 @@ class MiniPlayer:
                 cover.clear()
 
         self.covers.get(file_path, song, on_read)
+
+    def is_in_collection(self):
+        file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
+        return bool(file_paths) and self.file_path in file_paths
+
+    def _update_title_button(self):
+        """It goes to the song in your collection, if it's there; if not, it's only a text."""
+
+        is_shared = self.is_in_collection()
+        self.title_button.set_can_target(is_shared)
+        self.title_button.set_focusable(is_shared)
+        self.title_button.set_tooltip_text(_("Show in your collection") if is_shared else None)
 
     def _tell_file(self):
         for callback in self.file_callbacks:
@@ -764,6 +785,9 @@ class MiniPlayer:
             self.window_view.present()
 
     # Signals #
+
+    def on_show_song(self, *_args):
+        self.window.sd_users.show_in_collection(self.file_path)
 
     def on_toggle(self, *_args):
         self.toggle()

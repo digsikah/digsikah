@@ -359,20 +359,18 @@ class PlayerWindow(Window):
 
         large_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=16)
         small_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.title_labels, self.artist_buttons, self.info_labels = [], [], []
+        self.title_buttons, self.artist_buttons, self.info_labels = [], [], []
 
         for box, title_class in ((large_texts, "sd-player-large-title"), (small_texts, "sd-player-title")):
-            title_label = full_text_when_cut(new_label(css_classes=(title_class,)))
-            self.title_labels.append(title_label)
-            box.append(title_label)
-
-            artist_button = Gtk.Button(child=full_text_when_cut(new_label()), halign=Gtk.Align.START,
-                                       focus_on_click=False)
-            add_css_class(artist_button, "flat")
-            add_css_class(artist_button, "sd-album-artist")
-            artist_button.connect("clicked", self.on_artist_clicked)
-            self.artist_buttons.append(artist_button)
-            box.append(artist_button)
+            for buttons, css_classes, on_clicked in ((self.title_buttons, (title_class,), self.on_title_clicked),
+                                                     (self.artist_buttons, (), self.on_artist_clicked)):
+                button = Gtk.Button(child=full_text_when_cut(new_label(css_classes=css_classes)),
+                                    halign=Gtk.Align.START, focus_on_click=False)
+                add_css_class(button, "flat")
+                add_css_class(button, "sd-album-artist")
+                button.connect("clicked", on_clicked)
+                buttons.append(button)
+                box.append(button)
 
             info_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
             self.info_labels.append(info_label)
@@ -524,13 +522,16 @@ class PlayerWindow(Window):
         # Without tags, the folder says more than an empty line
         artist = info.artist or os.path.basename(os.path.dirname(player.file_path))
         info_text = player.details_label.get_text() if player.is_failed else get_info_text(player.file_path, info)
-        can_go = bool(info.artist) and self._is_in_collection()
+        is_in_collection = player.is_in_collection()
 
-        for title_label, artist_button, info_label in zip(self.title_labels, self.artist_buttons, self.info_labels):
-            title_label.set_text(info.title)
-            artist_button.get_child().set_text(artist)
-            artist_button.set_can_target(can_go)
-            artist_button.set_focusable(can_go)
+        for buttons, text, can_go in ((self.title_buttons, info.title, is_in_collection),
+                                      (self.artist_buttons, artist, is_in_collection and bool(info.artist))):
+            for button in buttons:
+                button.get_child().set_text(text)
+                button.set_can_target(can_go)
+                button.set_focusable(can_go)
+
+        for info_label in self.info_labels:
             info_label.set_text(info_text)
 
         self.widget.set_title(f"{info.title} · {info.artist}" if info.artist else info.title)
@@ -635,27 +636,27 @@ class PlayerWindow(Window):
 
     # To your collection #
 
-    def _get_collection_page(self):
-        users_view = getattr(self.player.window, "sd_users", None)
-        return users_view.own_profile.collection_page if users_view is not None else None
+    def on_title_clicked(self, *_args):
 
-    def _is_in_collection(self):
-
-        collection_page = self._get_collection_page()
-        return (collection_page is not None and collection_page.load_items()
-                and self.player.file_path in collection_page.song_artists)
+        if self.player.is_in_collection():
+            self.player.window.present()
+            self.player.window.sd_users.show_in_collection(self.player.file_path)
 
     def on_artist_clicked(self, *_args):
 
-        artist = self.player.info.artist if self.player.info is not None else ""
+        info = self.player.info
 
-        if not artist or not self._is_in_collection():
+        if info is None or not info.artist or not self.player.is_in_collection():
             return
 
-        window = self.player.window
-        window.sd_users.show_own_profile("collection")
-        self._get_collection_page().show_artist(artist)
-        window.present()
+        self.player.window.present()
+        own_profile = self.player.window.sd_users.own_profile
+
+        # While the tags are being read, the covers say so
+        if own_profile.collection_page.load_items() and self.player.window.sd_users.show_own_widget():
+            own_profile.collection_page.show_artist(info.artist)
+        else:
+            self.player.window.sd_users.show_own_profile("collection")
 
     # The window #
 
