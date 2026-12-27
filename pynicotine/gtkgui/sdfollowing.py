@@ -24,7 +24,6 @@ from pynicotine.gtkgui.sddiscover import are_audio_files_lossless
 from pynicotine.gtkgui.sddiscover import artist_and_album
 from pynicotine.gtkgui.sddiscover import has_lossless_songs
 from pynicotine.gtkgui.sdlayout import after_first_frame
-from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import group_header
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
@@ -116,11 +115,10 @@ class FollowingPage(PeopleRecords):
         self.container = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.container, "sd-discover")
         self.list_card = ListCard(_("Following"), trailing=users_view.more_button)
-        self.similar_button = with_icon(Gtk.Button(
-            label=_("Users like you"), tooltip_text=_("Find users with your tastes"), valign=Gtk.Align.CENTER),
-            "sd-fl-people-search-symbolic")
-        self.similar_button.connect("clicked", lambda *_args: users_view.show_discover())
-        self.list_card.header.insert_child_after(self.similar_button, self.list_card.title)
+        # First your people and then where to find more
+        self.similar_row = self.list_card.add_footer(
+            "sd-fl-people-search-symbolic", _("Users like you"), _("Find users with your tastes"),
+            users_view.show_discover)
         self.people_card = self.list_card.widget
         self.people_list = self.list_card.list
         self.people_list.set_sort_func(lambda row, other_row: (
@@ -420,8 +418,8 @@ class FollowingPage(PeopleRecords):
     def _update_empty(self, shown, following, query):
 
         self.list_card.show_state(not shown)
-        # With nobody in the list, that button is the big one under the text
-        self.similar_button.set_visible(bool(following))
+        # When you follow nobody, it's the big button under the text
+        self.similar_row.set_visible(bool(shown or following))
 
         if shown:
             return
@@ -596,6 +594,7 @@ class FollowingPage(PeopleRecords):
         has_person = username is not None
         self.show_person_card()
         self.albums_header.set_visible(has_person)
+        self.search_row.set_visible(has_person)
         self._update_music_selector()
 
         if has_person:

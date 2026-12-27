@@ -226,6 +226,25 @@ class ListCard:
                                            visible=True)
         self.widget.append(self.scrolled)
 
+    def add_footer(self, icon_name, label, tooltip, callback):
+        """A quiet row under the list, always in sight, that goes to another page. Its icon and its text are in line
+        with the pictures and the names of the rows. Returns it, to show or hide it."""
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
+        add_css_class(footer, "sd-list-footer")
+        content = Gtk.Box(spacing=PICTURE_GAP, visible=True)
+        content.append(Gtk.Image(icon_name=icon_name, visible=True))
+        content.append(Gtk.Label(label=label, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END, visible=True))
+        content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic", visible=True))
+        button = Gtk.Button(child=content, tooltip_text=tooltip, visible=True)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-social-nav-button")
+        button.connect("clicked", lambda *_args: callback())
+        footer.append(button)
+        self.widget.append(footer)
+        return footer
+
     def set_field(self, entry):
         """The field that filters the list, on top of it; None takes it away."""
 

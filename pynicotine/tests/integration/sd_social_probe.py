@@ -235,6 +235,21 @@ def main():
             del page.libraries["friend"], page.comparisons["friend"]
             return results
 
+        def find_users_like_you():
+            """The row under the list opens them; with nobody followed, the big button takes its place"""
+
+            page = window.sd_users.following_page
+            results = [page.similar_row.get_mapped()]
+            page._update_empty([], [], "")  # pylint: disable=protected-access
+            results.append(page.similar_row.get_visible())
+            page.refresh_list()
+            results.append(page.similar_row.get_visible())
+            page.similar_row.get_first_child().emit("clicked")
+            results.append(window.sd_users.view_id)
+            window.sd_users.leave_subpage()
+            results.append(window.sd_users.view_id)
+            return results
+
         def see_who_in_the_header():
             """With no room for who they are, it's all in the header of the card, that is kept up to date as well"""
 
@@ -391,6 +406,7 @@ def main():
         outcomes = {
             "who-in-the-header": see_who_in_the_header,
             "only-lossless": keep_only_lossless,
+            "users-like-you": find_users_like_you,
             "kept-folders": go_through_kept_folders,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
@@ -479,6 +495,7 @@ def main():
             ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
                 window.sd_users.following_page._rows["friend"])),
             ("who-in-the-header", lambda: None),
+            ("users-like-you", lambda: None),
             ("only-lossless", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),

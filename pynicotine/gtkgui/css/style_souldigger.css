@@ -3434,6 +3434,11 @@ box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
 /* "Archived" at the end of the list of users */
 button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }
 button.sd-social-nav-button image { color: var(--sd-t2); }
+/* The row under a list: the line of the headers, and 4 px around the pill as in the list */
+box.sd-list-footer { padding: 4px 0; box-shadow: inset 0 1px var(--sd-l1); }
+box.sd-list-footer > button.sd-social-nav-button { font-weight: normal; }
+box.sd-list-footer image:first-child { min-width: 32px; }  /* as the pictures over it */
+box.sd-list-footer image:last-child { -gtk-icon-size: 12px; }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
 /* Social's first row (the views · field · New message) is as tall as the selector rows of the other sections, so
