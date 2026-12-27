@@ -43,8 +43,8 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
     "someones-folders-search": [
-        ["main", "private", "someone", "beside", 0], ["main", "private", "someone", "beside", 0],
-        ["main", "search", "searches", 1], ["main", "private", "someone", "beside", 0]],
+        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "someone", 1],
+        ["main", "search", "searches", 2], ["main", "userbrowse", "someone", 1]],
     "shares-access-search": [
         ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
         ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
@@ -88,7 +88,7 @@ EXPECTED = {
         ["main", "private", "someone", "full", 2], ["main", "private", "someone", "beside", 1],
         ["main", "userbrowse", "discover", 0]],
     "search-folders-mouse-back": [
-        ["main", "search", "searches", 0], ["main", "private", "third", "beside", 1],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "third", 1],
         ["main", "search", "searches", 0]],
     # What has a ← of its own closes with Esc and Alt+Left too
     "subview-shares": [
@@ -102,9 +102,9 @@ EXPECTED = {
     "subview-shares-from-downloads": [
         ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
     "subview-banned": [
-        ["main", "private", "third", "beside", 0], ["main", "userbrowse", "banned", 1],
-        ["main", "private", "third", "beside", 0], ["main", "userbrowse", "banned", 1],
-        ["main", "private", "third", "beside", 0]],
+        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "banned", 1],
+        ["main", "private", "someone", "beside", 0], ["main", "userbrowse", "banned", 1],
+        ["main", "private", "someone", "beside", 0]],
     "subview-banned-from-discover": [
         ["main", "userbrowse", "discover", 0], ["main", "userbrowse", "banned", 1], "Discover",
         ["main", "userbrowse", "banned", 1], ["main", "userbrowse", "discover", 0]],
@@ -112,7 +112,7 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
         ["main", "downloads", 0]],
     "rooms-focus": [
-        ["main", "private", "third", "beside", 0], ["main", "chatrooms", 1], True, ["main", "chatrooms", 1]],
+        ["main", "private", "someone", "beside", 0], ["main", "chatrooms", 1], True, ["main", "chatrooms", 1]],
     "forward": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0],
@@ -125,9 +125,9 @@ EXPECTED = {
         ["someone", True], ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
         ["own-profile", "history", "", 1], [None, False], ["own-profile", "history", "", 1]],
     "someones-history-path": [
-        ["main", "private", "third", "beside", 0], ["own-profile", "history", "someone", 1],
+        ["main", "private", "someone", "beside", 0], ["own-profile", "history", "someone", 1],
         ["own-profile", "profile", "", 1], "profile", ["own-profile", "profile", "", 1],
-        ["main", "private", "third", "beside", 0]],
+        ["main", "private", "someone", "beside", 0]],
     "statistics-someone-else": [
         ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
         ["own-profile", "stats", "", 2], ["main", "private", "other", "beside", 3], ["own-profile", "stats", "", 2]],

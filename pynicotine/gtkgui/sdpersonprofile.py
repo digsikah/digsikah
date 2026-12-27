@@ -179,14 +179,7 @@ class PersonProfileView:
         self.username = username
 
         if core.users.login_status != UserStatus.OFFLINE:
-            # Their picture, text and upload slots
-            core.userinfo.show_user(username, refresh=True, switch_page=False)
-
-            if username not in core.users.countries:
-                # The country comes from their address, as in the rooms
-                core.users.request_ip_address(username)
-
-            self._asked_at[username] = time.monotonic()
+            self.ask(username)
             # Asked while they're offline, nothing will come; asked again when they connect (refresh)
             self._asked_offline.discard(username)
 
@@ -200,6 +193,17 @@ class PersonProfileView:
             self._answer_timer = GLib.timeout_add_seconds(self.ANSWER_TIMEOUT + 1, self._on_answer_timeout)
 
         self.refresh()
+
+    def ask(self, username):
+        """Their picture, text, upload slots and country."""
+
+        core.userinfo.show_user(username, refresh=True, switch_page=False)
+
+        if username not in core.users.countries:
+            # The country comes from their address, as in the rooms
+            core.users.request_ip_address(username)
+
+        self._asked_at[username] = time.monotonic()
 
     def on_server_login(self):
         """What was asked before you lost the connection isn't coming."""
@@ -288,7 +292,18 @@ class PersonProfileView:
         tooltip = _("The country comes from their address. With a VPN it may be another one.") if country_code else None
         return status_text, tooltip
 
-    def _get_picture(self, username):
+    def get_whole_line(self, username):
+        """Where they are and their numbers in one line, for the header of their folders: (text, tooltip or None)."""
+
+        from pynicotine.sdprofiletext import split_profile_text  # pylint: disable=import-outside-toplevel
+
+        _description, blocks = split_profile_text(self.users_view.descriptions.get(username) or "")
+        text, tooltip = self._get_status_line(username, (blocks.get("city") or [""])[0])
+        parts, details = self._get_numbers(username)
+        return " · ".join(part for part in (text, *parts) if part), "\n".join(
+            part for part in (*details, tooltip) if part) or None
+
+    def get_picture(self, username):
         """Their picture, or None if they have none or it can't be read."""
 
         picture_bytes = self.users_view.pictures.get(username)
@@ -319,7 +334,7 @@ class PersonProfileView:
 
             _description, blocks = split_profile_text(self.users_view.descriptions.get(username) or "")
             line = self._get_status_line(username, (blocks.get("city") or [""])[0], first_text)
-            picture = self._get_picture(username)
+            picture = self.get_picture(username)
 
         head.show_person(username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
                          line=line, picture=picture)
@@ -341,7 +356,7 @@ class PersonProfileView:
             # the artists they share most. The rest is in their whole profile, behind the full-width button
             pane.head.show_person(
                 username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
-                line=self._get_status_line(username, city), picture=self._get_picture(username),
+                line=self._get_status_line(username, city), picture=self.get_picture(username),
                 buttons=self._build_buttons(username))
             self._fill_card(
                 self.page_box, [self._build_numbers(username, is_centered=False), *self._build_artists(username)])
@@ -353,7 +368,7 @@ class PersonProfileView:
             self.page_box,
             [self._build_identity(username, self._get_status_line(username, city),
                                   self.users_view._get_status(username),  # pylint: disable=protected-access
-                                  self._get_picture(username), self._build_numbers(username)), buttons],
+                                  self.get_picture(username), self._build_numbers(username)), buttons],
             self._build_artists(username),
             [self._build_about(username, description), *self._build_texts(blocks)],
             [self._build_between(username, person, database), self.users_view.build_sent_requests(username)])
@@ -541,9 +556,9 @@ class PersonProfileView:
         section.append(wrap)
         return section
 
-    def _build_numbers(self, username, is_centered=True):
-        """What they share, how fast they upload and whether they can upload to you now, in a grey line under their
-        name: "1,770 files · 2.3 MB/s · a free slot". Its tooltip has the rest. None if there's nothing to say."""
+    def _get_numbers(self, username):
+        """What they share, how fast they upload and whether they can upload to you now: (["1,770 files", "2.3 MB/s", "a
+        free slot"], [the rest, a line each])."""
 
         users_view = self.users_view
         num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
@@ -572,6 +587,14 @@ class PersonProfileView:
 
             if num_queued:
                 details.append(_("In Queue") + ": " + humanize(num_queued))
+
+        return parts, details
+
+    def _build_numbers(self, username, is_centered=True):
+        """Their numbers in a grey line under their name, with the rest in its tooltip. None if there's nothing to
+        say."""
+
+        parts, details = self._get_numbers(username)
 
         if not parts:
             return _skeleton_value(160, Gtk.Align.CENTER if is_centered else Gtk.Align.START) \

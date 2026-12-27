@@ -848,8 +848,14 @@ class SouldiggerChrome:
         if page_id == "chatrooms":
             return _("Rooms")
 
-        if page_id == "userbrowse" and state == ("discover",):
-            return _("Discover")
+        if page_id == "userbrowse" and state is not None:
+            view_id, username = state
+
+            if username is not None:
+                return username
+
+            if view_id == "discover":
+                return _("Discover")
 
         return group_label
 

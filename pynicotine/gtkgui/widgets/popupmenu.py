@@ -615,9 +615,11 @@ class UserPopupMenu(PopupMenu):
         self.username = username
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
-        # In the chat, Profile and Folders open beside the conversation or the room, as a click does, instead of taking
-        # you to Users. Called with (username, "profile" or "folders")
+        # In the chat, Profile opens beside the conversation or the room, as a click does, instead of taking you to
+        # Users. Called with (username, "profile")
         self.sd_show_in_chat = None
+        # In a menu about something of theirs (a download, a result), Folders opens the one it's in
+        self.sd_folder_path = None
 
         if tab_name != "private_rooms":
             self.popup_menu_private_rooms = UserPopupMenu(self.application, username=username, tab_name="private_rooms")
@@ -848,11 +850,8 @@ class UserPopupMenu(PopupMenu):
 
     def on_browse_user(self, *_args):
 
-        if self.sd_show_in_chat is not None:
-            self.sd_show_in_chat(self.username, "folders")
-            return
-
-        core.userbrowse.browse_user(self.username)
+        # The path ends with "\\": that folder, with no file chosen
+        core.userbrowse.browse_user(self.username, path=f"{self.sd_folder_path}\\" if self.sd_folder_path else None)
 
     def on_send_folder_selected(self, selected, username):
 

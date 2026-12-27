@@ -117,7 +117,6 @@ class ChatSidebar:
         self.is_compact = False  # the list as a strip of pictures, so the user's card fits beside it
         self.active_page_id = "private"
         self.rooms_directory_shown = False  # a room you aren't in is chosen, with what we know about it
-        self._last_chat = None  # what Users goes back to: (kind, name)
         self._groups = {}  # username: the title over their row
         self._visited = None  # someone you're just looking at, and how many lines their conversation had
         self._shown_user = None  # whose conversation was on screen the last time the list was drawn
@@ -566,8 +565,11 @@ class ChatSidebar:
         return "discover" if current == ("nav", "discover") else "users"
 
     def has_own_list(self):
-        """Discover, Rooms and Banned users: the page has a list of its own in the place of your users."""
-        return self.get_view() != "users" or self._current() == ("nav", "banned")
+        """Discover, Rooms and Banned users have a list of their own in the place of your users, and someone's folders
+        have the whole window."""
+
+        current = self._current()
+        return self.get_view() != "users" or current == ("nav", "banned") or (current or ("",))[0] == "person"
 
     def _mark_view(self):
 
@@ -609,22 +611,15 @@ class ChatSidebar:
             self.search_entry.set_text("")  # what was being searched would hide them
 
         # None: another section is under your profile, and nothing of Social is shown
-        if self.get_view() != "users" or self._current() in {None, ("nav", "banned"), ("nav", "following")}:
-            kind, name = self._last_chat or (None, None)
-
-            if kind == "person" and name in window.userbrowse.pages:
-                window.userbrowse.set_current_page(window.userbrowse.pages[name].container)
-                window.change_main_page(window.userbrowse_page)
-            else:
-                window.change_main_page(window.private_page)
-
+        if (self.has_own_list() or self._current() in {None, ("nav", "following")}):
+            window.change_main_page(window.private_page)
             # Neither Discover nor Banned users is what's behind them any more
             window.sd_users.view_buttons["following"].set_active(True)
 
         if view is not None:
             # You asked for this list: it stays, although the conversation behind it is with someone who isn't in it
             kind, name = self._current() or (None, None)
-            self._shown_user = name if kind in {"user", "person"} else None
+            self._shown_user = name if kind == "user" else None
 
             if view == "following":
                 following = window.sd_users.get_following()
@@ -639,17 +634,6 @@ class ChatSidebar:
 
         if self._current() == ("nav", "following") and self.active_page_id == "userbrowse":
             self.window.sd_chrome.replace_main_page(self.window.private_page)
-
-    def on_open_row_close(self, _button, username):
-
-        page = self.window.userbrowse.pages.get(username)
-
-        if page is not None:
-            was_shown = self._current() == ("person", username)
-            page.on_close()
-
-            if was_shown:
-                self.show_users()
 
     def on_archived_clicked(self, *_args):
 
@@ -706,8 +690,8 @@ class ChatSidebar:
             self._closed_visits.add(previous)
 
     def open_person(self, username, mode="profile", is_full=False):
-        """Someone opened from anywhere: always their conversation with their card beside it, on "profile" or on
-        "folders". is_full gives the card the whole width."""
+        """Someone opened from anywhere: their conversation with their card beside it. is_full gives the card the whole
+        width."""
 
         self._set_picking(False)
         window = self.window
@@ -1663,7 +1647,7 @@ class ChatSidebar:
         """Someone opened from elsewhere (a search result, a notification) is in the list on screen: if they're only in
         the other one, the list changes. Choosing a view doesn't move the conversation, nor the other way round."""
 
-        if current is None or current[0] not in {"user", "person"} or current[1] == self._shown_user:
+        if current is None or current[0] != "user" or current[1] == self._shown_user:
             return
 
         self._shown_user = username = current[1]
@@ -1728,13 +1712,6 @@ class ChatSidebar:
     def _get_chat_rows(self, following):
 
         window = self.window
-        rows = []
-        own_username = core.users.login_username or config.sections["server"]["login"]
-
-        if own_username in window.userbrowse.pages and own_username not in window.privatechat.pages:
-            # Your own list, seen as others do. Everyone else opens as a conversation
-            rows.append(("open", own_username, (_("What others see"), 0, False, False), None))
-
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
         visited = self._visited[0] if self._visited is not None else None
         chats = []
@@ -1753,7 +1730,7 @@ class ChatSidebar:
 
         chats.sort(key=lambda item: (item[1] != visited or bool(item[2][1]), item[1] not in pinned_chats,
                                      -(item[2][1] or 0), item[1].lower()))
-        return rows + chats
+        return chats
 
     def _get_followed_rows(self, following):
 
@@ -1848,11 +1825,8 @@ class ChatSidebar:
 
         self._request_names = {name for _kind, name, _value, _page in requests}
         self._show_archived_header = not archive_view
-        self._fill(self.private_list, ("requests", "user", "open", "archived", "found"), users, current)
+        self._fill(self.private_list, ("requests", "user", "archived", "found"), users, current)
         self.private_list.invalidate_headers()
-
-        if current is not None and current[0] in {"user", "person"}:
-            self._last_chat = current
 
         card = self.users_card
         self.archived_back_button.set_visible(archive_view)
@@ -1995,9 +1969,7 @@ class ChatSidebar:
 
             self._update_row(row, count_label, kind, name, value, page)
 
-            # Someone's row stands for their conversation and for the profile you opened
-            is_current = current == (kind, name) or (kind in {"user", "open"} and current == ("person", name))
-            (add_css_class if is_current else remove_css_class)(row, "sd-current")
+            (add_css_class if current == (kind, name) else remove_css_class)(row, "sd-current")
 
         if not is_sorted:
             list_box.invalidate_sort()
@@ -2041,7 +2013,7 @@ class ChatSidebar:
         (add_css_class if says_ban else remove_css_class)(row.sd_preview_label, "sd-banned-line")
         row.sd_preview_label.set_text(line or "")
         row.sd_preview_label.set_visible(bool(line))
-        row.sd_time_label.set_text(_conversation_time(moment) if moment and kind != "open" else "")
+        row.sd_time_label.set_text(_conversation_time(moment) if moment else "")
         (add_css_class if has_news and not says_ban else remove_css_class)(row, "sd-has-news")
         # What's pinned is the conversation, so in Following it says nothing
         row.sd_pin_icon.set_visible(kind == "user" and page is not None
@@ -2125,15 +2097,6 @@ class ChatSidebar:
         add_css_class(count_label, "sd-badge")
         box.append(count_label)
 
-        if kind == "open":
-            # What you opened is there only until you close it. Archiving a conversation is in its menu
-            close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER, visible=True,
-                                      tooltip_text=_("Close"))
-            add_css_class(close_button, "flat")
-            add_css_class(close_button, "sd-row-close")
-            close_button.connect("clicked", self.on_open_row_close, name)
-            box.append(close_button)
-
         right_click = Gtk.GestureClick(button=3)
         right_click.connect("pressed", self.on_row_right_click, row)
         row.add_controller(right_click)
@@ -2143,7 +2106,7 @@ class ChatSidebar:
         return row, count_label
 
     def _show_person_in_chat(self, username, mode):
-        """Right click › Profile or Folders on a conversation opens it, with that in the card beside it."""
+        """Right click › Profile on a conversation opens it, with that in the card beside it."""
 
         self.open_person(username, mode)
 
@@ -2331,15 +2294,7 @@ class ChatSidebar:
             # Opening one brings it back to your conversations
             self._archive_view = False
 
-        if kind == "open":
-            page = self.window.userbrowse.pages.get(name)
-
-            if page is not None:
-                self.window.userbrowse.set_current_page(page.container)
-                self.window.change_main_page(self.window.userbrowse_page)
-        else:
-            self._show_user(name)
-
+        self._show_user(name)
         self._end_search()
         # In a narrow window the chosen one shows instead of the list (also the one already open)
         self.narrow.show_detail()
@@ -2889,7 +2844,7 @@ class RoomResources:
             when = format_clock(moment) if moment is not None else _("On the wall")
             link_rows.append(_resource_row(
                 _resource_icon("sd-folder-symbolic"), title, f"{owner} · {when}", _("Open"),
-                lambda _button, owner=owner, path=path: self.room_page.sd_show_member(owner, "folders", path)))
+                lambda _button, owner=owner, path=path: core.userbrowse.browse_user(owner, path=path)))
 
         if link_rows:
             content.append(_resource_group(_("Folders shared here"), link_rows))

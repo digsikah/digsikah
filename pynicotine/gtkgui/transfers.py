@@ -2721,6 +2721,12 @@ class Transfers:
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
 
+                if self.type == "download":
+                    # Folders opens where you're downloading from
+                    popup.sd_folder_path = next(
+                        (transfer.virtual_path.rpartition("\\")[0] for transfer in self.selected_transfers
+                         if transfer.username == username), None)
+
                 if SOULDIGGER_THEME_ENABLED:
                     # Only the person's menu, the same everywhere
                     popup.update_model()

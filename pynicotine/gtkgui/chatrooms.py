@@ -1582,10 +1582,10 @@ class ChatRoom:
 
         owner, path = split_soulseek_url(url)
 
-        if self.sd_member_view is None or not owner:
+        if not owner:
             return False
 
-        self.sd_show_member(owner, "folders", path)
+        core.userbrowse.browse_user(owner, path=path)
         return True
 
     # Who you see on the right: everyone, the people you follow or one country #

@@ -28,6 +28,80 @@ def detail_width(widget):
     return Clamp(widget, DETAIL_MAX_WIDTH, start=True, slack=DETAIL_SLACK)
 
 
+class ViewChips:
+    """The chips under the field of a list, that pick what it shows. chips: [(key, label, tooltip or None)]; on_chip(key)
+    runs when another one is chosen."""
+
+    def __init__(self, chips, on_chip=None):
+
+        self.widget = Gtk.Box(spacing=8, visible=True)
+        add_css_class(self.widget, "sd-template-chips")
+        self.chips = {}
+        self.counts = {}
+        self.current = None
+        self.is_allowed = True
+        self._on_chip = on_chip
+        group = None
+
+        for key, label, tooltip in chips:
+            content = Gtk.Box(spacing=6, visible=True)
+            content.append(Gtk.Label(label=label, visible=True))
+            count = Gtk.Label(visible=False)
+            add_css_class(count, "sd-t2")
+            content.append(count)
+            chip = Gtk.ToggleButton(child=content, valign=Gtk.Align.CENTER, visible=True,
+                                    tooltip_text=tooltip, active=group is None)
+            add_css_class(chip, "sd-chip")
+            add_css_class(chip, "sd-view-chip")  # Picks a view, so neutral
+
+            if group is None:
+                group = chip
+                self.current = key
+            else:
+                chip.set_group(group)
+
+            chip.connect("toggled", self._on_toggled, key)
+            self.widget.append(chip)
+            self.chips[key] = chip
+            self.counts[key] = count
+
+    def _on_toggled(self, chip, key):
+
+        if not chip.get_active():
+            return
+
+        self.current = key
+        self._update_visibility()
+
+        if self._on_chip is not None:
+            self._on_chip(key)
+
+    def set_count(self, key, count):
+
+        label = self.counts[key]
+        label.set_text(humanize(count) if count else "")
+        label.set_visible(bool(count))
+        self._update_visibility()
+
+    def set_allowed(self, is_allowed):
+        self.is_allowed = is_allowed
+        self._update_visibility()
+
+    def _update_visibility(self):
+        """Like the chips of Transfers: a chip with nothing in it is hidden, unless it's the one chosen, and a chip
+        alone is no choice, so the row goes. Otherwise an empty Following shows All · With news · Suggested over
+        You don't follow anyone yet."""
+
+        visible = 0
+
+        for key, chip in self.chips.items():
+            shown = chip.get_active() or self.counts[key].get_visible()
+            chip.set_visible(shown)
+            visible += shown
+
+        self.widget.set_visible(self.is_allowed and visible > 1)
+
+
 class ListCard:
     """The left box: title, an optional button on the right of the header, view chips and the list.
 
@@ -64,41 +138,11 @@ class ListCard:
         add_css_class(self.field_box, "sd-template-field")
         self.widget.append(self.field_box)
 
-        self.chips = {}
-        self.chip_counts = {}
-        self.current_chip = None
-        self._on_chip = on_chip
+        self.view_chips = None
 
         if chips:
-            row = Gtk.Box(spacing=8, visible=True)
-            add_css_class(row, "sd-template-chips")
-            group = None
-
-            for key, label, tooltip in chips:
-                content = Gtk.Box(spacing=6, visible=True)
-                content.append(Gtk.Label(label=label, visible=True))
-                count = Gtk.Label(visible=False)
-                add_css_class(count, "sd-t2")
-                content.append(count)
-                chip = Gtk.ToggleButton(child=content, valign=Gtk.Align.CENTER, visible=True,
-                                        tooltip_text=tooltip, active=group is None)
-                add_css_class(chip, "sd-chip")
-                add_css_class(chip, "sd-view-chip")  # Picks a view, so neutral
-
-                if group is None:
-                    group = chip
-                    self.current_chip = key
-                else:
-                    chip.set_group(group)
-
-                chip.connect("toggled", self._on_chip_toggled, key)
-                row.append(chip)
-                self.chips[key] = chip
-                self.chip_counts[key] = count
-
-            self.widget.append(row)
-            self.chips_row = row
-            self.chips_allowed = True
+            self.view_chips = ViewChips(chips, on_chip)
+            self.widget.append(self.view_chips.widget)
 
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False,
                                 visible=True)
@@ -177,52 +221,24 @@ class ListCard:
     def show_field(self, is_shown):
         self.field_box.set_visible(is_shown)
 
-    def _on_chip_toggled(self, chip, key):
-
-        if not chip.get_active():
-            return
-
-        self.current_chip = key
-        self._update_chips_visibility()
-
-        if self._on_chip is not None:
-            self._on_chip(key)
+    @property
+    def current_chip(self):
+        return self.view_chips.current if self.view_chips is not None else None
 
     def set_chip_count(self, key, count):
-
-        label = self.chip_counts[key]
-        label.set_text(humanize(count) if count else "")
-        label.set_visible(bool(count))
-        self._update_chips_visibility()
+        self.view_chips.set_count(key, count)
 
     def set_chips_allowed(self, allowed):
         """The owner hides the chips in a view that has none (Following's banned list)."""
 
-        self.chips_allowed = allowed
-        self._update_chips_visibility()
+        if self.view_chips is not None:
+            self.view_chips.set_allowed(allowed)
 
     def set_compact(self, is_compact):
         """The list as a strip of pictures: the title, its button and the chips go."""
 
         self.title.set_visible(not is_compact)
         self.set_chips_allowed(not is_compact)
-
-    def _update_chips_visibility(self):
-        """Like the chips of Transfers: a chip with nothing in it is hidden, unless it's the one chosen, and a chip
-        alone is no choice, so the row goes. Otherwise an empty Following shows All · With news · Suggested over
-        You don't follow anyone yet."""
-
-        if not self.chips:
-            return
-
-        visible = 0
-
-        for key, chip in self.chips.items():
-            shown = chip.get_active() or self.chip_counts[key].get_visible()
-            chip.set_visible(shown)
-            visible += shown
-
-        self.chips_row.set_visible(self.chips_allowed and visible > 1)
 
     def show_state(self, show):
         """The list's empty/waiting/error screen instead of its rows (the caller fills self.state)."""

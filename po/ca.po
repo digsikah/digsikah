@@ -21675,3 +21675,27 @@ msgid "Shares %(num)s of your artists: %(artists)s"
 msgid_plural "Shares %(num)s of your artists: %(artists)s"
 msgstr[0] "Comparteix %(num)s artistes teus: %(artists)s"
 msgstr[1] "Comparteix %(num)s artistes teus: %(artists)s"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "All of them"
+msgstr "Totes"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "New ones"
+msgstr "Noves"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "What they added in the last 30 days"
+msgstr "El que ha afegit els últims 30 dies"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "You already have"
+msgstr "Ja tens"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "Download it again"
+msgstr "Torna-ho a baixar"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "Downloaded on"
+msgstr "Última baixada"

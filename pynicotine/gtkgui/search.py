@@ -4724,6 +4724,11 @@ class Search:  # pylint: disable=too-many-public-methods
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="search")
+                # Folders opens where the result is
+                popup.sd_folder_path = next(
+                    (self.tree_view.get_row_value(iterator, "file_data").path.rpartition("\\")[0]
+                     for iterator in self.selected_results.values()
+                     if self.tree_view.get_row_value(iterator, "user") == username), None)
 
                 if SOULDIGGER_THEME_ENABLED:
                     # Only the person's menu, the same everywhere

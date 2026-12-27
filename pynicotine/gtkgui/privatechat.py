@@ -35,8 +35,8 @@ from pynicotine.slskmessages import UserStatus
 
 
 class _ConversationUserMenu(UserPopupMenu):
-    """In a conversation, Folders opens in the card beside it. Profile is only for a window too narrow for the card:
-    beside the chat, the profile is already on screen."""
+    """In a conversation, Profile is only for a window too narrow for the card: beside the chat, the profile is already
+    on screen."""
 
     def __init__(self, *args, page=None, **kwargs):
         self.sd_page = page
@@ -53,14 +53,6 @@ class _ConversationUserMenu(UserPopupMenu):
             return
 
         self.sd_page.sd_show_person("profile")
-
-    def on_browse_user(self, *args):
-
-        if self._is_other_user():
-            super().on_browse_user(*args)
-            return
-
-        self.sd_page.sd_show_person("folders")
 
     def toggle_user_items(self):
 
@@ -738,17 +730,16 @@ class PrivateChat:
         self.sd_person_pane.refresh(first_moment=first_moment)
 
     def on_sd_link(self, url):
-        """A folder of theirs, from a link in the chat, opens in the card beside it."""
+        """A folder of theirs, from a link in the chat."""
 
         from pynicotine.gtkgui.sdchatperson import split_soulseek_url  # pylint: disable=import-outside-toplevel
 
         owner, path = split_soulseek_url(url)
-        pane = getattr(self, "sd_person_pane", None)
 
-        if owner != self.username or pane is None:
+        if owner != self.username:
             return False
 
-        self.sd_show_person("folders", path=path)
+        core.userbrowse.browse_user(owner, path=path)
         return True
 
     # The user's card, beside the chat or at full width #

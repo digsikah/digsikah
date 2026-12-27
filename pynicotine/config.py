@@ -308,7 +308,6 @@ class Config:
             "userbrowse": {
                 "expand_folders": True,
                 "sd_recent": [],  # [[username, timestamp], ...] for Browse with no list open
-                "sd_show_tree": True  # The folder tree next to the folders and files
             },
             "userinfo": {
                 "descr": "''",
@@ -750,6 +749,9 @@ class Config:
                 "re_filter",
                 "remove_special_chars",
                 "expand_searches"
+            ),
+            "userbrowse": (
+                "sd_show_tree",
             ),
             "userinfo": (
                 "descrutf8",

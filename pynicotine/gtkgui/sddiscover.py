@@ -102,7 +102,7 @@ def _split(folder_path):
     return [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.endswith(":")]
 
 
-def _artist_and_album(folder_path, artists=None):
+def artist_and_album(folder_path, artists=None):
     """artists: {folder: artist or None}, worked out from the whole list (sdtastes.guess_library_artists): there, a
     folder with everything they have ("MP3 Muziek") isn't an artist. Without it, only the names of this path count."""
 
@@ -143,7 +143,7 @@ def _get_own_library():
     folder_artists = guess_folder_artists(folder_paths, get_share_roots()) if folder_paths else {}
 
     for folder_path in folder_paths:
-        artist, album = _artist_and_album(folder_path, folder_artists)
+        artist, album = artist_and_album(folder_path, folder_artists)
 
         if artist:
             artists.add(_normalize(artist))
@@ -245,7 +245,7 @@ class PersonHead:
     In a narrow Discover it's also the one of the chosen person, with their buttons on the right and ⛶, which opens
     them at full width, at the end."""
 
-    def __init__(self, on_open_full):
+    def __init__(self, on_open_full, has_full_button=True):
 
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
 
@@ -268,7 +268,7 @@ class PersonHead:
         self.widget.append(self.buttons)
 
         self.open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("Open at full width"))
+                                      tooltip_text=_("Open at full width"), visible=has_full_button)
         self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
         add_css_class(self.open_button, "flat")
         add_css_class(self.open_button, "sd-chat-person-open")
@@ -2244,7 +2244,7 @@ class DiscoverPage(RecordRows):
                 if not audio_files:
                     continue
 
-                artist, album = _artist_and_album(folder_path, folder_artists)
+                artist, album = artist_and_album(folder_path, folder_artists)
                 name, _separator, disc = album.rpartition(" · ")
 
                 if not name or not DISC_FOLDER_PATTERN.match(disc):

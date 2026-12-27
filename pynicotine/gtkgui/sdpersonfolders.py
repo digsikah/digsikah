@@ -14,7 +14,7 @@ from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
-from pynicotine.gtkgui.sddiscover import _artist_and_album
+from pynicotine.gtkgui.sddiscover import artist_and_album
 from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
@@ -383,7 +383,7 @@ class PersonFolders(RecordRows):
     @staticmethod
     def _item(folder_path, files, num_files, quality=None, size=0, is_locked=False):
 
-        artist, album = _artist_and_album(folder_path)
+        artist, album = artist_and_album(folder_path)
         audio_files = [file_data for file_data in files
                        if file_data.path.rpartition(".")[2].lower() in ("flac", "mp3", "ogg", "opus", "m4a", "wav",
                                                                         "aiff", "aif", "ape", "wv", "alac", "aac")]

@@ -20039,3 +20039,27 @@ msgid "Shares %(num)s of your artists: %(artists)s"
 msgid_plural "Shares %(num)s of your artists: %(artists)s"
 msgstr[0] "Zure %(num)s artista partekatzen ditu: %(artists)s"
 msgstr[1] "Zure %(num)s artista partekatzen ditu: %(artists)s"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "All of them"
+msgstr "Denak"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "New ones"
+msgstr "Berriak"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "What they added in the last 30 days"
+msgstr "Azken 30 egunetan gehitu duena"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "You already have"
+msgstr "Baduzu"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "Download it again"
+msgstr "Deskargatu berriro"
+
+#: pynicotine/gtkgui/sdfolderpage.py
+msgid "Downloaded on"
+msgstr "Azken deskarga"
