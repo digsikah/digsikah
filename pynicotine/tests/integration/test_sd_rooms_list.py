@@ -31,8 +31,8 @@ class LongRoomsListTest(TestCase):
         users = Mock(login_status=sdchat.UserStatus.ONLINE)
         sections = {"souldigger": {"pinned_rooms": ["Room 5"], "muted_rooms": [], "room_history": {}}}
 
-        for patcher in (patch.object(core, "chatrooms", chatrooms, create=True),
-                        patch.object(core, "users", users, create=True),
+        for patcher in (patch.object(core, "chatrooms", chatrooms),
+                        patch.object(core, "users", users),
                         patch.object(config, "sections", sections),
                         patch.object(sdchat, "rooms_like_your_shares", return_value=[]),
                         patch.object(sdchat, "side_column", side_effect=lambda child, *_args, **_kwargs: child)):

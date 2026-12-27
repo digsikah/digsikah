@@ -89,7 +89,7 @@ class FileCheckTest(TestCase):
             # Downloaded again and not checked yet: the old answer was about another file
             database.add_transfer("down", "pere", "music\\b.flac", "done", local_path="/music/b (1).flac")
 
-            with patch.object(core, "souldigger", SimpleNamespace(db=database), create=True):
+            with patch.object(core, "souldigger", SimpleNamespace(db=database)):
                 checker = FileChecker()
                 self.assertEqual(checker.get_result("pere", "music\\a.flac"), "ok")
                 self.assertIsNone(checker.get_result("pere", "music\\b.flac"))
@@ -123,7 +123,7 @@ class FileCheckTest(TestCase):
         try:
             database.add_transfer("down", "pere", "music\\b.flac", "done", local_path=downloaded_path)
 
-            with (patch.object(core, "souldigger", SimpleNamespace(db=database), create=True),
+            with (patch.object(core, "souldigger", SimpleNamespace(db=database)),
                   patch("pynicotine.sdcheck.events", fake_events),
                   patch("pynicotine.sdcheck.check_file", lambda path: "unclear" if path == own_path else "suspect"),
                   patch.object(FileChecker, "_start_thread")):

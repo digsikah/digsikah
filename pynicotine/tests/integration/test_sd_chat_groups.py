@@ -29,8 +29,8 @@ class ChatGroupsTest(TestCase):
         private_chat = Mock()
         private_chat.is_chat_request.return_value = False
 
-        for patcher in (patch.object(core, "privatechat", private_chat, create=True),
-                        patch.object(core, "chatrooms", Mock(GLOBAL_ROOM_NAME="Public "), create=True),
+        for patcher in (patch.object(core, "privatechat", private_chat),
+                        patch.object(core, "chatrooms", Mock(GLOBAL_ROOM_NAME="Public ")),
                         patch.object(config, "sections", {"souldigger": {"pinned_chats": ["old_pin", "new_pin"]}})):
             patcher.start()
             self.addCleanup(patcher.stop)
