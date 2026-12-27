@@ -2152,6 +2152,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def get_selected_file_path(self):
         selected_folder = self.get_selected_folder_path()
+
+        if selected_folder is None:
+            return None
+
         selected_file = next(iter(self.selected_files), "")
         return f"{selected_folder}{selected_file}"
 
@@ -2388,10 +2392,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_copy_folder_path(self, *_args):
         folder_path = self.get_selected_folder_path()
+
+        if folder_path is None:
+            # The list changed with the menu open
+            return
+
         clipboard.copy_text(folder_path)
 
     def on_copy_folder_url(self, *_args):
         folder_path = self.get_selected_folder_path()
+
+        if folder_path is None:
+            # The list changed with the menu open
+            return
+
         folder_url = core.userbrowse.get_soulseek_url(self.username, folder_path)
         clipboard.copy_text(folder_url)
 
@@ -2857,10 +2871,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_copy_file_path(self, *_args):
         file_path = self.get_selected_file_path()
+
+        if file_path is None:
+            # The list changed with the menu open
+            return
+
         clipboard.copy_text(file_path)
 
     def on_copy_file_url(self, *_args):
         file_path = self.get_selected_file_path()
+
+        if file_path is None:
+            # The list changed with the menu open
+            return
+
         file_url = core.userbrowse.get_soulseek_url(self.username, file_path)
         clipboard.copy_text(file_url)
 
