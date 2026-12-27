@@ -1139,6 +1139,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(left_card, "sd-card")
+        add_css_class(left_card, "sd-side")
 
         if self.sd_is_in_users:
             # Under the selector of Following, where the field of their albums is

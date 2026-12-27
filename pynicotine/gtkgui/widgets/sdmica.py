@@ -75,7 +75,7 @@ def _border_colour():
     """--sd-l2 of the theme in use, as a COLORREF (0x00BBGGRR)."""
 
     from pynicotine.gtkgui.widgets import theme  # pylint: disable=import-outside-toplevel
-    red, green, blue = (0x3a, 0x3a, 0x3a) if theme.is_dark_mode() else (0xd9, 0xd9, 0xd9)
+    red, green, blue = (0x3a, 0x3a, 0x3a) if theme.is_dark_mode() else (0xcc, 0xd3, 0xd9)
     return (blue << 16) | (green << 8) | red
 
 

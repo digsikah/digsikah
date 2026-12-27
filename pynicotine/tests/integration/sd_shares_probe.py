@@ -69,10 +69,16 @@ def main():
             return next(([group["name"], group["members"], len(group["grants"])] for group in shares.access_groups
                          if group["id"] == group_id), None)
 
-        # With nothing locked there's no list of what has a lock
+        # With nothing locked its list says so, and the pane has how locks work; the pane of a folder is about it
         folder_name = os.path.basename(music_path)
+        shares.open_folder(music_path)
+        results["open-folder"] = [shares.details_title.get_text(), shares.details_paths == [music_path],
+                                  shares.details_menu_button.get_visible(), shares.access_menu_button.get_visible()]
         shares.show_locked()
-        results["no-locks"] = view() == [False, False, folder_name]
+        results["no-locks"] = [view()[:2], shares.file_list_stack.get_visible_child_name(),
+                               shares.details_title.get_text(), shares.details_menu_button.get_visible(),
+                               shares.access_menu_button.get_visible()]
+        shares.open_folder(music_path)
         database.set_path_mode(locked_path, PathMode.LOCKED)
         shares.refresh()
         results["views"] = [view()[:2]]
@@ -83,10 +89,10 @@ def main():
                                                   shares.locked_count_label.get_text() == (
                                                       str(len(core.shares.share_dbs.get("buddy_files") or {}) or ""))])
 
-        # Without its last lock the list goes away, and you're back in the folder
+        # Without its last lock the list stays, empty
         database.set_path_mode(locked_path, PathMode.PUBLIC)
         shares.refresh()
-        results["last-lock"] = view() == [False, False, folder_name]
+        results["last-lock"] = [view()[:2], shares.file_list_stack.get_visible_child_name()]
 
         # Each part of the path is a folder; the last one is where you are
         shares.open_folder(locked_path)
@@ -114,7 +120,7 @@ def main():
         results["overview"] = [pane(), sorted(shares.access_lists)]
         shares.access_lists["people"].emit("row-activated", shares.access_lists["people"].get_row_at_index(0))
         results["person"] = pane()
-        results["back"] = [shares.sd_leave_subview(), pane()]
+        results["back"] = [shares.sd_leave_subview(), pane(), shares.locked_only]
 
         # What you select in the list goes before what was open in the pane
         shares.show_groups(group_id)
@@ -125,9 +131,15 @@ def main():
         results["unselected"] = pane()
         results["bar"].append(shares.action_bar_holder.get_visible())
 
-        # A request: what you're writing stays while the rest refreshes, and once answered it's gone
+        # A request: what you're writing stays while the rest refreshes, and once answered it's gone. In a folder only
+        # its number shows, beside "With a lock" and in the tab
         database.add_access_request("other", [locked_path])
+        shares.open_folder(music_path)
         shares.refresh_requests()
+        window.sd_chrome.update_counts()
+        badge = window.sd_chrome.group_badges["myshares"]
+        results["request-number"] = [shares.locked_badge.get_visible(), shares.locked_badge.get_text(),
+                                     badge.get_visible(), badge.get_text(), pane()[0]]
         shares.show_requests()
         shares.reply_view.get_buffer().set_text("Hello")
         shares.refresh()
@@ -160,7 +172,10 @@ def main():
         database.add_access_request("other", [locked_path])
         holder.sd_hide_until_it_fits()
         shares.refresh_requests()
-        results["no-room"] = pane_buttons()
+        shares.set_locked_only(True)
+        results["no-room"] = [pane_buttons()]
+        shares.open_folder(locked_path)
+        results["no-room"].append(pane_buttons())
         give_room()
         results["room"] = pane_buttons()[:2]
 
@@ -338,7 +353,7 @@ def main():
 
         labels = get_labels(shares.details_content)
         results["several-locked-inside"] = [
-            shares.details_title.get_text(), "Everyone can download it, except what has a lock inside." in labels,
+            shares.details_title.get_text(), "2 folders" in labels, "Everyone can download it, except what has a lock inside." in labels,
             "1 with a lock inside" in labels]
         shares.file_selection.unselect_all()
         database.remove_path_rule(locked_inside_path)
@@ -367,7 +382,8 @@ def main():
         results["bar"].append(shares.action_bar_holder.get_visible())
         give_room()
         num_selected = len(shares.file_rows)
-        results["several"] = [pane(), str(num_selected) in shares.details_title.get_text(),
+        results["several"] = [pane(), any(label.startswith(f"{num_selected} ")
+                                          for label in get_labels(shares.details_content)),
                               shares.details_lock.get_selected_item().get_string()]
         # What you're writing stays while the pane is filled again, and it's given to all of them
         shares.show_access_panel()
@@ -550,6 +566,16 @@ def main():
             results["album"].append(album_texts())
 
             if titles[2] == "Tribe":
+                # Its songs, with how long they are and their size, and a click goes to one
+                texts = get_labels(shares.details_content)
+                results["album-songs"] = [text for text in texts if "song" in text or "min" in text or text == "Tribe"]
+                find_button(shares.details_content, "sd-details-song").emit("clicked")
+                results["album-song-click"] = [
+                    shares.current_folder == album_path,
+                    shares._get_selected_paths() == [song_paths[0]]]  # pylint: disable=protected-access
+                shares.open_folder(music_path)
+                shares.file_selection.select_item(next(
+                    index for index, row in enumerate(shares.file_rows) if row["path"] == album_path), True)
                 # With the small player on, its first button plays it whole
                 played = []
 

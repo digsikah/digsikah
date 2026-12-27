@@ -313,6 +313,7 @@ def music_header(title):
 
     header = Gtk.Box(spacing=8)
     add_css_class(header, "sd-dash-header")
+    add_css_class(header, "sd-plain-header")  # the person's, over it, is the one with a tone
     label = new_label(title, css_classes=("sd-box-title",), hexpand=True)
     header.append(label)
     return header, label

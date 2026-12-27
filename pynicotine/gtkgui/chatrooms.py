@@ -1838,7 +1838,7 @@ class ChatRoom:
         foreground = self.users_list_view.widget.get_color()
         is_dark = (foreground.red + foreground.green + foreground.blue) / 3 > 0.5
         red = Gdk.RGBA()
-        red.parse("#ff8a80" if is_dark else "#c42b1c")
+        red.parse("#ff8a80" if is_dark else "#b8281a")
         renderer.set_property("foreground-rgba", red)
 
     def update_user_count(self):

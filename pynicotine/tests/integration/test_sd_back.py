@@ -50,8 +50,8 @@ EXPECTED = {
         ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "folders", "someone", 0],
         ["main", "search", "searches", 1], ["main", "userbrowse", "folders", "someone", 0]],
     "shares-access-search": [
-        ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
-        ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
+        ["main", "myshares", "files", 0], ["main", "myshares", ["locked", ["person", "someone"]], 0],
+        ["main", "search", "searches", 1], ["main", "myshares", ["locked", ["person", "someone"]], 0]],
     "esc-writing": [
         ["main", "search", "searches", 0], ["main", "userbrowse", "following", "someone", 1], True,
         ["main", "userbrowse", "following", "someone", 1], True, ["main", "userbrowse", "following", "someone", 1]],
@@ -63,8 +63,8 @@ EXPECTED = {
         ["main", "userbrowse", "folders", "someone", 1], ["main", "userbrowse", "folders", "someone", 1],
         ["main", "search", "searches", 0]],
     "esc-shares-from-downloads": [
-        ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1],
-        ["main", "myshares", "files", 1], ["main", "myshares", "files", 1], ["main", "downloads", 0]],
+        ["main", "downloads", 0], ["main", "myshares", ["locked", ["person", "someone"]], 1],
+        ["main", "myshares", "locked", 1], ["main", "myshares", "locked", 1], ["main", "downloads", 0]],
     "bell-from-settings": [
         ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
         ["settings", "notifications", 1], ["main", "search", "searches", 0]],
@@ -105,7 +105,7 @@ EXPECTED = {
         ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
         True, ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0]],
     "subview-shares-from-downloads": [
-        ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
+        ["main", "downloads", 0], ["main", "myshares", ["locked", ["person", "someone"]], 1], ["main", "downloads", 0]],
     "subview-banned": [
         # Its ← and Esc go to the list you came from, with the folders you left open, and nothing is left behind
         ["main", "userbrowse", "folders", "third", 0], ["main", "userbrowse", "banned", None, 1],
@@ -152,8 +152,8 @@ EXPECTED = {
         ["main", "downloads", 0], None, ["main", "downloads", 0]],
     "your-profile-folder-history": [
         ["main", "downloads", 0], ["own-profile", "profile", "", 1],
-        ["main", "myshares", ["files", ["person", "someone"]], 2], [],
-        ["main", "myshares", ["files", ["person", "someone"]], 2], ["own-profile", "profile", "", 1]]
+        ["main", "myshares", "files", 2], [],
+        ["main", "myshares", "files", 2], ["own-profile", "profile", "", 1]]
 }
 
 

@@ -611,6 +611,8 @@ def add_header_line(box, after_widget, min_space=0):
         return True
 
     def on_map(*_args):
+        box.add_css_class("sd-headed")  # the tone of the header, painted by the box
+
         # Not a tick callback: that would keep the frame clock (and the processor) busy all the time. A few
         # checks a second follow a resized window or a header that changes
         if timer["id"] is None:
@@ -618,6 +620,8 @@ def add_header_line(box, after_widget, min_space=0):
             timer["id"] = GLib.timeout_add(150, align)
 
     def on_unmap(*_args):
+        box.remove_css_class("sd-headed")
+
         if timer["id"] is not None:
             GLib.source_remove(timer["id"])
             timer["id"] = None

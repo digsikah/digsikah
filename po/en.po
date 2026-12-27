@@ -4023,18 +4023,6 @@ msgstr[1] "%(num)s users have access to your locked files"
 msgid "%(groups)s by group, %(people)s individually"
 msgstr ""
 
-#: pynicotine/gtkgui/myshares.py:1821
-#, python-format
-msgid "Nobody can download “%(item)s”"
-msgstr ""
-
-#: pynicotine/gtkgui/myshares.py:1824
-#, python-format
-msgid "Nobody can download %(num)s locked file"
-msgid_plural "Nobody can download %(num)s locked files"
-msgstr[0] ""
-msgstr[1] ""
-
 #: pynicotine/gtkgui/myshares.py:1835 pynicotine/gtkgui/sdgroups.py:138
 #, fuzzy
 #| msgid "Remove from Private Room %s"
@@ -15407,10 +15395,6 @@ msgstr ""
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
 msgstr ""
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Shared folders: one screen"
-msgstr "Shared folders: one screen"
-
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "An artist, an album or a song"
 msgstr ""
@@ -16267,14 +16251,6 @@ msgid "And %s more file"
 msgid_plural "And %s more files"
 msgstr[0] "And %s more file"
 msgstr[1] "And %s more files"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
-msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
@@ -17732,3 +17708,53 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "What they see"
 msgstr ""
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s request waiting for an answer"
+msgid_plural "%(num)s requests waiting for an answer"
+msgstr[0] "%(num)s request waiting for an answer"
+msgstr[1] "%(num)s requests waiting for an answer"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Albums inside"
+msgstr "Albums inside"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "And %s more album"
+msgid_plural "And %s more albums"
+msgstr[0] "And %s more album"
+msgstr[1] "And %s more albums"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Details"
+msgstr "Details"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Selection"
+msgstr "Selection"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing is locked"
+msgstr "Nothing is locked"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone can download everything you share."
+msgstr "Everyone can download everything you share."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Select something to see what it is and who can download it."
+msgstr "Select something to see what it is and who can download it."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you for, everyone who has access and your groups. When someone is waiting for your answer, a number says it there and in the tab. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you for, everyone who has access and your groups. When someone is waiting for your answer, a number says it there and in the tab. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders: each folder with its cover"
+msgstr "Shared folders: each folder with its cover"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
+msgstr "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."

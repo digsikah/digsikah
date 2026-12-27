@@ -20,7 +20,13 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
+            (_("Shared folders: each folder with its cover"),
+             _("The pane on the right is now about what you're looking at: its cover, what's inside and who can "
+               "download it. Who asks you for access, who has it and your groups are in “With a lock”, over your "
+               "folders, with a number when someone is waiting for your answer. The field at the top looks in "
+               "everything you share, songs too.")),
             (_("Users: albums and folders in one place"),
              _("Whoever you open, also from a download, shows in Social › Users with the album you're getting first. "
                "Choose “Folders” over their albums to see everything they share, without going to another page.")),
@@ -38,13 +44,6 @@ def get_news():
             (_("New messages stay in sight"),
              _("The number on Social also counts messages from people you don't know, and is still there after you "
                "close Digsikah and open it again.")),
-        ]),
-        # Replaces number 4 (Requests, Users and Groups under the folders), which only test versions had
-        (5, [
-            (_("Shared folders: one screen"),
-             _("Who asks you for access, who has it and your groups are now beside your folders, in the pane on the "
-               "right: click one to open it there. With a lock, over your folders, shows everything you've locked in "
-               "one list. The field at the top looks in everything you share, songs too.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [

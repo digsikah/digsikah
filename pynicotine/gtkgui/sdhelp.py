@@ -256,9 +256,10 @@ def get_topics():
                 "parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or "
                 "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
              (_("Who has access"),
-              _("In Shared folders, the pane on the right has what others ask you for, everyone who has access and "
-                "your groups. You can take access away whenever you want. The automatic rules are in Settings › "
-                "Shared folders.")),
+              _("In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you "
+                "for, everyone who has access and your groups. When someone is waiting for your answer, a number says "
+                "it there and in the tab. You can take access away whenever you want. The automatic rules are in "
+                "Settings › Shared folders.")),
              (_("A public note"),
               _("Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to "
                 "say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in "

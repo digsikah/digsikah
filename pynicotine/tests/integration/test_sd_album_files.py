@@ -75,7 +75,7 @@ class AlbumFilesTest(TestCase):
 
     def test_colours_follow_the_theme(self):
 
-        for name, colour in (("dark", "#ff8a80"), ("light", "#c42b1c")):
+        for name, colour in (("dark", "#ff8a80"), ("light", "#b8281a")):
             with self.subTest(name):
                 labels = self.results[f"{name} status"]
                 self.assertTrue(labels)

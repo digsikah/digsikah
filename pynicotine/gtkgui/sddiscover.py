@@ -1238,6 +1238,7 @@ class DiscoverPage(PeopleRecords):
         # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
         left = self.people_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
+        add_css_class(left, "sd-side")
         header, _title = sdlayout.card_header(left, _("Users like you"))
         add_css_class(header, "sd-template-header")
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to your users"),
