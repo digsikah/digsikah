@@ -869,7 +869,7 @@ class SouldiggerChrome:
             view_id, username = state
 
             # Someone's folders or, in Following, whose profile
-            return username or {"discover": _("Discover"), "banned": _("Banned users")}.get(view_id, _("Following"))
+            return username or {"discover": _("Users like you"), "banned": _("Banned users")}.get(view_id, _("Following"))
 
         return group_label
 

@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The albums you don't have by an artist you do (sdmissing)."""
+
+from unittest import TestCase
+
+from pynicotine.sdmissing import find_albums
+from pynicotine.sdmissing import get_name_key
+from pynicotine.sdmissing import get_search_text
+from pynicotine.sdmissing import get_title_key
+from pynicotine.sdmissing import pick_missing
+
+
+def get_paths(folder_path, num_songs=10):
+    return [f"{folder_path}\\{number:02d} - Song {number}.flac" for number in range(1, num_songs + 1)]
+
+
+class MissingAlbumsTest(TestCase):
+
+    def test_albums_in_an_answer(self):
+
+        self.assertEqual(find_albums([
+            *get_paths("Music\\Pendulum\\2005 - Hold Your Colour"),
+            *get_paths("Music\\Pendulum - In Silico (2008)"),
+            *get_paths("Music\\Somebody Else\\2008 - Pendulum Swings"),
+            "Music\\Pendulum\\2010 - Scans\\cover.jpg"
+        ], "Pendulum"), {
+            "hold your colour": ("Hold Your Colour", "2005"), "in silico": ("In Silico", "2008")})
+
+    def test_what_is_not_an_album(self):
+        """Singles, everything by the artist in one folder, and folders that only sort what's inside."""
+
+        self.assertEqual(find_albums([
+            *get_paths("Music\\Pendulum\\2007 - Granite", 2),
+            *get_paths("Music\\Pendulum\\Singles", 12),
+            *get_paths("Music\\Pendulum", 20),
+            *get_paths("Music\\Pendulum\\Best Of", 80)
+        ], "Pendulum"), {})
+
+    def test_discs_are_one_album(self):
+        """The songs of each disc alone wouldn't be enough."""
+
+        self.assertEqual(list(find_albums([
+            *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD1", 3), *get_paths("Music\\Pink Floyd\\1979 - The Wall\\CD2", 3)
+        ], "Pink Floyd").values()), [("The Wall", "1979")])
+
+    def test_names(self):
+
+        self.assertEqual(get_name_key("Chase & Status"), get_name_key("chase_and_status"))
+        self.assertEqual(get_title_key("Hold Your Colour (Reissue)"), get_title_key("Hold Your Colour"))
+        self.assertNotEqual(get_title_key("In Silico (Remixes)"), get_title_key("In Silico"))
+        self.assertEqual(get_search_text("Chase & Status"), "Chase Status")
+        self.assertEqual(get_search_text("Björk"), "Björk")
+
+    def test_the_ones_you_have_are_left_out(self):
+
+        answers = {username: [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour (Reissue)"),
+                              *get_paths("Music\\Pendulum\\2008 - In Silico")] for username in ("a", "b")}
+
+        self.assertEqual(
+            [tuple(album) for album in pick_missing(answers, "Pendulum", ["Hold Your Colour"], 5)],
+            [("In Silico", "2008", 2)])
+
+    def test_what_most_people_have_first(self):
+
+        answers = {
+            "a": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2008 - In Silico"),
+                  *get_paths("Music\\Pendulum\\new stuff from john")],
+            "b": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2008 - In Silico"),
+                  *get_paths("Music\\Pendulum\\2010 - Immersion")],
+            "c": [*get_paths("Music\\Pendulum\\2005 - Hold Your Colour"), *get_paths("Music\\Pendulum\\2010 - Immersion"),
+                  *get_paths("Music\\Pendulum\\2008 - In Silico")]}
+
+        self.assertEqual([album.title for album in pick_missing(answers, "Pendulum", [], 2)],
+                         ["In Silico", "Hold Your Colour"])
+        self.assertEqual([album.title for album in pick_missing(answers, "Pendulum", [], 5)],
+                         ["Immersion", "In Silico", "Hold Your Colour"])
+
+        # Nothing that two people have: what there is
+        self.assertEqual([album.title for album in pick_missing(
+            {"d": get_paths("Music\\Pendulum\\2010 - Immersion")}, "Pendulum", [], 5)], ["Immersion"])

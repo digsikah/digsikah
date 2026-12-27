@@ -2467,7 +2467,7 @@ class MyShares:
             button.set_visible(bool(counts[kind]) or self.health_view == kind)
 
         if counts["unrecognized"]:
-            text = _("%(num)s of your %(total)s music folders don't count for your tastes in Discover and your "
+            text = _("%(num)s of your %(total)s music folders don't count for finding users like you or in your "
                      "profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, "
                      "fixes it.") % {"num": humanize(counts["unrecognized"]), "total": humanize(self.health["total"])}
         else:

@@ -375,7 +375,7 @@ class UserBrowses(IconNotebook):
         if (chrome.back_stack and not stay) or chrome.chat_sidebar.get_current_key() != ("nav", "banned"):
             return False
 
-        self.window.sd_users.leave_banned()
+        self.window.sd_users.leave_subpage()
         return True
 
     def sd_local_back(self):

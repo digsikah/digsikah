@@ -26,6 +26,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -46,6 +47,7 @@ from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.i18n import elide_before_name
 from pynicotine.sdcollectionitems import ARTISTS
 from pynicotine.sdcollectionitems import GENRES
 from pynicotine.sdcollectionitems import GROUPINGS
@@ -1573,7 +1575,7 @@ def format_duration(seconds):
 
 
 class AlbumPage:
-    """One of your albums: its cover and what it is, its songs, and the others of the artist."""
+    """One of your albums: its cover and what it is, its songs, and the others of the artist, yours and not."""
 
     def __init__(self, collection_page):
 
@@ -1590,6 +1592,7 @@ class AlbumPage:
         self.scrolled = Gtk.ScrolledWindow(child=Clamp(self.adaptive, self.own_profile.CONTENT_WIDTH),
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.widget = self.scrolled
+        self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_titles)
         self.is_listening = False
 
     def on_width(self, width):
@@ -1611,12 +1614,14 @@ class AlbumPage:
 
         if album is self.album and self.songs:
             self._fill()
+            self._show_more_albums()
             return
 
         self.album = album
         self.songs = []
         self.scrolled.get_vadjustment().set_value(0)
         self._fill()
+        self._show_more_albums()
 
         def on_read(songs):
             if self.album is album:
@@ -1624,6 +1629,15 @@ class AlbumPage:
                 self._fill()
 
         read_album_songs(album, on_read)
+
+    def _show_more_albums(self):
+        self.more_albums.show_artist(None if self.album.is_compilation or not self.album.sort_name
+                                     else self.album.artist)
+
+    def _get_own_titles(self, artist):
+
+        artist = fold(artist)[0]
+        return [item.title for item in self.collection_page.items[ALBUMS] if fold(item.artist or "")[0] == artist]
 
     def _listen(self):
         """To mark the song that is playing."""
@@ -1638,8 +1652,9 @@ class AlbumPage:
 
         clear_box(self.box)
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
-        card = self._build_card()
-        self.box.append(card if self.is_stacked else FixedColumn(card))
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
+        left.append(self._build_card())
+        self.box.append(left if self.is_stacked else FixedColumn(left))
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
         right.append(self._build_songs())
         others = self._get_others()
@@ -1648,6 +1663,12 @@ class AlbumPage:
             right.append(self._build_others(others))
 
         self.box.append(right)
+
+        if (parent := self.more_albums.widget.get_parent()) is not None:
+            parent.remove(self.more_albums.widget)
+
+        # It comes a while later: at the end, where it moves nothing
+        (self.box if self.is_stacked else left).append(self.more_albums.widget)
         self._update_playing()
 
     def _build_card(self):
@@ -1814,7 +1835,8 @@ class AlbumPage:
 
     def _build_others(self, others):
 
-        box = self.own_profile.create_dash_box(_("More by %s") % self.album.artist)
+        box = self.own_profile.create_dash_box(
+            elide_before_name(_("Others you have by %s") % self.album.artist, self.album.artist))
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, margin_start=MARGIN, margin_end=MARGIN,
                         margin_top=MARGIN, margin_bottom=MARGIN)
 

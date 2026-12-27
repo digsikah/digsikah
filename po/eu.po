@@ -20123,3 +20123,66 @@ msgstr "Social ataleko zenbakiak ezagutzen ez duzun jendearen mezuak ere zenbatz
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Ordenatu honen arabera"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Users like you"
+msgstr "Zure moduko erabiltzaileak"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Find users with your tastes"
+msgstr "Aurkitu zure gustuko erabiltzaileak"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You can start with users who have tastes like yours."
+msgstr "Zure antzeko gustuak dituzten erabiltzaileekin has zaitezke."
+
+#: pynicotine/gtkgui/sdmorealbums.py
+#, python-format
+msgid "Discover more by %s"
+msgstr "Aurkitu gehiago: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Others you have by %s"
+msgstr "Dituzun beste batzuk: %s"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your tastes, and “Users like you”"
+msgstr "Zure gustuak eta «Zure moduko erabiltzaileak»"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Discover more by an artist"
+msgstr "Aurkitu artista baten gehiago"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you open an album in “My collection”, we search once for its artist, to show you under the cover albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "«Nire bilduma» atalean album bat irekitzean, haren artista behin bilatzen dugu, azalaren azpian ez dituzun albumak erakusteko. Zureak bezalako bilaketa bat da: beste erabiltzaile batzuek ikus dezakete. Egin klik album batean hura bilatzeko."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Discover, inside your music"
+msgstr "Aurkitu, zure musikaren barruan"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album in “My collection”: under its cover you'll see others by the same artist that you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Ireki album bat «Nire bilduma» atalean: azalaren azpian, ez dituzun artista beraren beste batzuk ikusiko dituzu. Egin klik batean hura bilatzeko. Aurkitu ez da jada orri bereizi bat, eta zure gustuko erabiltzaileak aurkitzeko «Zure moduko erabiltzaileak» duzu, Soziala › Erabiltzaileak atalean."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
+msgstr "Goian, Txata eta Erabiltzaileak. Txatan zure elkarrizketak eta gelak daude. Erabiltzaileak atalean, jarraitzen dituzunak, beren karpetetako berritasunekin. «Zure moduko erabiltzaileak» aukerak zure gustuko beste batzuk aurkitzen ditu."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
+msgstr "Txatak zure elkarrizketak eta gelak ditu, eta utzi zenuen lekuan irekitzen da. Erabiltzaileak atalak jarraitzen dituzunak ditu, beren album berriak lehenik. «Karpetak» botoiak orain pertsona horren karpetak bakarrik irekitzen ditu, inguruan beste ezer gabe, begiratzen ari zinenean."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s of your %(total)s music folders don't count for finding users like you or in your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "Zure %(total)s musika-karpetetatik %(num)s ez dira kontuan hartzen zure moduko erabiltzaileak aurkitzeko, ezta zure profilean ere: ez dakigu zein artistarenak diren. Etiketak jarriz edo «Artista - Albuma» izena emanez konpontzen da."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, which of your artists each user shares. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
+msgstr "Txatak gordetzen dira desaktibatzen ez baduzu (Ezarpenak › Tresnak). Erabiltzaile bakoitzaren azken karpetak 30 egunez gordetzen dira, konektatuta ez dagoenean ikusi ahal izateko. «Zure moduko erabiltzaileak» atalak ere 30 egunez gordetzen du erabiltzaile bakoitzak zure zein artista partekatzen dituen. Zure Soulseek pasahitza zifratu gabe gordetzen da ezarpenen fitxategian: babestu zure Windows kontua."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
+msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseekeko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. «Zure moduko erabiltzaileak» atalak, Sozialan, partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."

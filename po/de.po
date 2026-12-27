@@ -23071,3 +23071,66 @@ msgstr "Die Zahl bei Social zählt auch Nachrichten von Personen, die du nicht k
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Sortieren nach"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Users like you"
+msgstr "Benutzer wie du"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Find users with your tastes"
+msgstr "Benutzer mit deinem Geschmack finden"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You can start with users who have tastes like yours."
+msgstr "Du kannst mit Benutzern anfangen, die einen ähnlichen Geschmack haben."
+
+#: pynicotine/gtkgui/sdmorealbums.py
+#, python-format
+msgid "Discover more by %s"
+msgstr "Mehr von %s entdecken"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Others you have by %s"
+msgstr "Weitere, die du von %s hast"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your tastes, and “Users like you”"
+msgstr "Dein Geschmack und „Benutzer wie du“"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Discover more by an artist"
+msgstr "Mehr von einem Künstler entdecken"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you open an album in “My collection”, we search once for its artist, to show you under the cover albums you don't have. It's a search like yours: other users can see it. Click an album to search for it."
+msgstr "Wenn du ein Album in „Meine Sammlung“ öffnest, suchen wir einmal nach dem Künstler, um dir unter dem Cover Alben zu zeigen, die du nicht hast. Es ist eine Suche wie deine: Andere Benutzer können sie sehen. Klicke auf ein Album, um danach zu suchen."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Discover, inside your music"
+msgstr "Entdecken, mitten in deiner Musik"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album in “My collection”: under its cover you'll see others by the same artist that you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
+msgstr "Öffne ein Album in „Meine Sammlung“: Unter dem Cover siehst du weitere vom selben Künstler, die du nicht hast. Klicke auf eines, um danach zu suchen. Entdecken ist keine eigene Seite mehr, und Benutzer mit deinem Geschmack findest du unter „Benutzer wie du“ in Social › Benutzer."
+
+#: pynicotine/gtkgui/sdtour.py
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
+msgstr "Oben Chat und Benutzer. In Chat findest du deine Unterhaltungen und die Räume. In Benutzer die, denen du folgst, mit den Neuheiten in ihren Ordnern. „Benutzer wie du“ findet andere mit deinem Geschmack."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first. “Folders” now opens only the folders of that person, with nothing else around, on the one you were looking at."
+msgstr "Chat hat deine Unterhaltungen und die Räume und öffnet sich dort, wo du aufgehört hast. Benutzer hat die, denen du folgst, mit ihren neuen Alben zuerst. „Ordner“ öffnet jetzt nur die Ordner dieser Person, ohne etwas anderes drumherum, bei dem, den du gerade angesehen hast."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s of your %(total)s music folders don't count for finding users like you or in your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "%(num)s deiner %(total)s Musikordner zählen nicht beim Finden von Benutzern wie dir und in deinem Profil: Wir wissen nicht, von welchem Künstler sie sind. Tags hinzufügen oder sie „Künstler - Album“ nennen behebt das."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, which of your artists each user shares. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
+msgstr "Chats werden gespeichert, wenn du es nicht ausschaltest (Einstellungen › Werkzeuge). Die letzten Ordner, die du von jedem Benutzer gesehen hast, werden 30 Tage aufbewahrt, damit du sie sehen kannst, wenn er offline ist. „Benutzer wie du“ speichert außerdem 30 Tage lang, welche deiner Künstler jeder Benutzer teilt. Dein Soulseek-Passwort wird unverschlüsselt in der Einstellungsdatei gespeichert: Schütze dein Windows-Konto."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
+msgstr "Beim Verbinden werden die 10 Künstler, die du am meisten teilst, zu deinen Soulseek-„Gefällt mir“, die alle sehen können. Sie ändern sich mit deinen Ordnern. Selbst hinzugefügte bleiben. „Benutzer wie du“ in Social sucht auch die anderen Künstler, die du teilst, jedes Mal ein paar, und die kommen nicht zu deinen „Gefällt mir“ dazu. Mit dem ✕ eines Künstlers wird nicht mehr über ihn nach Benutzern gesucht, und er ist auch kein „Gefällt mir“ mehr. Du findest sie alle in deinem Profil unter „Profil bearbeiten“."

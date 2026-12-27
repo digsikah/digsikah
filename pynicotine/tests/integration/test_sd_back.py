@@ -107,7 +107,7 @@ EXPECTED = {
         ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "banned", None, 1],
         ["main", "userbrowse", "following", "someone", 0]],
     "subview-banned-from-discover": [
-        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "banned", None, 1], "Discover",
+        ["main", "userbrowse", "discover", None, 0], ["main", "userbrowse", "banned", None, 1], "Users like you",
         ["main", "userbrowse", "banned", None, 1], ["main", "userbrowse", "discover", None, 0]],
     "esc-history": [
         ["main", "downloads", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],

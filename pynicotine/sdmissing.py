@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The albums you don't have by an artist you do, out of what several people answer to a search for the artist. Without
+GTK, so it can be tested on its own; what you see is in gtkgui/sdmorealbums."""
+
+import re
+
+from collections import Counter
+from typing import NamedTuple
+
+from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+from pynicotine.sdfind import fold
+from pynicotine.sdsources import AUDIO_EXTENSIONS
+from pynicotine.sdsources import get_plain_title
+from pynicotine.sdsources import get_record_key
+from pynicotine.sdsources import group_copies
+from pynicotine.sdtastes import guess_library_artists
+
+MIN_SONGS = 4             # with fewer it's a single
+MAX_FOLDER_SONGS = 60     # with more, everything they have by the artist in one folder
+
+_NOT_WORD = re.compile(r"[\W_]+")
+_BRACKETS = re.compile(r"[(\[{]([^)\]}]*)[)\]}]")
+# In brackets, what makes it another record and not another edition of the same one
+_OTHER_RECORD = re.compile(r"\b(?:remix\w*|rmx|live|directo|acoustic|unplugged|instrumental\w*|dub|vol|volume|part|pt|"
+                           r"demos?|sessions?|mixtape)\b")
+# Folders that people make inside the one of an artist
+_NOT_ALBUMS = {
+    "album", "albums", "compilations", "discografia", "discography", "ep", "eps", "eps singles", "live", "misc",
+    "mixes", "other", "others", "remixes", "single", "singles", "singles eps", "songs", "tracks", "unreleased",
+    "unsorted"
+}
+
+
+def _is_audio(path):
+    return path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS
+
+
+class MissingAlbum(NamedTuple):
+    title: str
+    year: str
+    num_people: int
+
+
+def get_search_text(name):
+    """The words of a name, for a search: a sign alone ("Chase & Status") would find nothing."""
+    return " ".join(word for word in _NOT_WORD.split(name) if word)
+
+
+def get_name_key(name):
+    """What is the same in "Chase & Status", "Chase and Status" and "chase_&_status"."""
+    return " ".join(word for word in _NOT_WORD.split(fold(name.replace("&", " and "))[0]) if word)
+
+
+def get_title_key(title):
+    """The same for every edition of a record: "Hold Your Colour (Reissue)" is "Hold Your Colour", but its remixes
+    aren't."""
+
+    def replace(match):
+        return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
+
+    title = get_plain_title(title)
+    return get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
+
+
+def _split_name(folder_path):
+    """(name of the album, its disc or "")."""
+
+    parts = [part for part in folder_path.split("\\") if part]
+
+    if len(parts) > 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
+        return parts[-2], parts[-1]
+
+    return (parts[-1] if parts else ""), ""
+
+
+def find_albums(file_paths, artist):
+    """{title key: (title, year)} of the albums by that artist among the files someone has answered with."""
+
+    folders = {}
+
+    for file_path in file_paths:
+        folder_path, _separator, name = file_path.rpartition("\\")
+
+        if _is_audio(name):
+            folders[folder_path] = folders.get(folder_path, 0) + 1
+
+    artists = guess_library_artists(folders)
+    artist_key = get_name_key(artist)
+    records = [
+        (folder_path, (*_split_name(folder_path), artists[folder_path])) for folder_path, num_songs in folders.items()
+        if num_songs <= MAX_FOLDER_SONGS and artists[folder_path] and get_name_key(artists[folder_path]) == artist_key]
+
+    names = {}
+    num_songs = Counter()  # an album in several discs has a folder for each
+
+    for (folder_path, (_name, disc, _artist)), (_found_artist, title, year, key) in zip(
+            records, group_copies([record for _folder_path, record in records])):
+        title = get_plain_title(title)
+        title_key = get_title_key(title)
+
+        if get_record_key(key) is None or not title_key or title_key in _NOT_ALBUMS or title_key == artist_key:
+            # Loose songs of the artist, or a name that says nothing
+            continue
+
+        album_path = folder_path.rpartition("\\")[0] if disc else folder_path
+        num_songs[title_key, album_path] += folders[folder_path]
+        names.setdefault((title_key, album_path), (title, year))
+
+    return {title_key: names[title_key, album_path] for (title_key, album_path), number in num_songs.items()
+            if number >= MIN_SONGS}
+
+
+def pick_missing(answers, artist, own_titles, max_albums):
+    """[MissingAlbum], the latest first: the ones most people have, without those you have. answers: {username: file
+    paths}. What only one person has is often a badly named folder, so it's only for when there is nothing else. It can
+    take a while with many answers, so it's for a thread."""
+
+    own_keys = {get_title_key(title) for title in own_titles}
+    found = {}
+
+    for file_paths in answers.values():
+        for title_key, names in find_albums(file_paths, artist).items():
+            if title_key not in own_keys:
+                found.setdefault(title_key, []).append(names)
+
+    albums = []
+
+    for names in found.values():
+        # The shortest way it's written: without "(Deluxe Edition)"
+        titles = Counter(title for title, _year in names)
+        title = min(titles, key=lambda title, titles=titles: (len(title), -titles[title]))
+        years = Counter(year for _title, year in names if year).most_common(1)
+        albums.append(MissingAlbum(title, years[0][0] if years else "", len(names)))
+
+    if any(album.num_people > 1 for album in albums):
+        albums = [album for album in albums if album.num_people > 1]
+
+    albums.sort(key=lambda album: (-album.num_people, album.title.casefold()))
+    return sorted(albums[:max_albums], key=lambda album: (-int(album.year or 0), album.title.casefold()))

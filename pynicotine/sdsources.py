@@ -237,6 +237,13 @@ def split_record_name(name, artist=None):
     return (title, year) if _folder_words(title) else (name, "")
 
 
+def get_plain_title(title):
+    """"Asymmetry" from "Asymmetry (AU) [FLAC]": without what only tells one copy from another."""
+
+    plain = " ".join(_COPY_TAG.sub(" ", title).split())
+    return plain if _folder_words(plain) else title
+
+
 def group_copies(records):
     """Which folders of the same person are copies of one record. records: [(name of the folder, its disc or "", artist
     or None)]. Returns, for each one, (artist, title, year, key): the same key for the copies of a record, None for a

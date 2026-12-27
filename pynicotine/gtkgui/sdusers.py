@@ -32,7 +32,6 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
-from pynicotine.gtkgui.sdlistdetail import TitleViews
 from pynicotine.sddates import format_date
 
 
@@ -225,7 +224,6 @@ class UsersView:
 
         self.window = window
         self.view_id = "following"
-        self.last_view_id = "following"  # Following or Discover, for the selector of the section
         self.discover_page = None
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
@@ -379,15 +377,6 @@ class UsersView:
     def show_users(self):
         self.window.sd_chrome.chat_sidebar.show_view("following")
 
-    def create_title_views(self, current):
-        """Following · Discover, the title of the list of each one."""
-
-        return TitleViews((
-            ("following", "sd-users-symbolic", _("Following"), None),
-            ("discover", "sd-sparkle-symbolic", _("Discover"),
-             _("People with similar tastes"))
-        ), current, lambda key: self.window.sd_chrome.chat_sidebar.show_view(key))
-
     def hide_own_profile(self):
 
         chrome = getattr(self.window, "sd_chrome", None)
@@ -442,12 +431,12 @@ class UsersView:
         self.hide_own_profile()
         self.show_view("banned")
 
-    def leave_banned(self):
-        """← in Banned users, to the list you came from. Banned users isn't a place to go back to then:
-        the ← of the title bar would open it again."""
+    def leave_subpage(self):
+        """← in Banned users and in Users like you, to the ones you follow. They aren't a place to go back to then: the
+        ← of the title bar would open them again."""
 
         chrome = self.window.sd_chrome
-        chrome.show_without_remembering(lambda: self.show_view(self.last_view_id))
+        chrome.show_without_remembering(lambda: self.show_view("following"))
         chrome.forget_current_place()
 
     def on_forget_recent(self, *_args):
@@ -505,9 +494,6 @@ class UsersView:
 
         self.view_id = view_id
 
-        if view_id != "banned":
-            self.last_view_id = view_id
-
         if view_id == "discover":
             self._create_discover_page()
         elif view_id == "banned":
@@ -515,7 +501,7 @@ class UsersView:
 
         self.view_stack.set_visible_child_name(view_id)
 
-    # Discover: users with tastes like yours and what they have #
+    # Users like you, with similar tastes, and what they have ("discover") #
 
     def _create_discover_page(self):
 

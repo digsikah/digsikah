@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Discover, a page of Social: people with similar tastes.
+"""Users like you, opened from Following: people with similar tastes ("discover" in the code, its first name).
 
 They come from three places:
 - Background searches of your artists: who shares them, added up from one round to the next.
@@ -1209,12 +1209,17 @@ class DiscoverPage(PeopleRecords):
         # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
         left = self.people_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
-        views = self.window.sd_users.create_title_views("discover")
-        header, title = sdlayout.card_header(left, None)
+        header, _title = sdlayout.card_header(left, _("Users like you"))
         add_css_class(header, "sd-template-header")
-        title.set_visible(False)
-        header.prepend(views.widget)
-        header.append(Gtk.Box(hexpand=True))
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to your users"),
+                                 valign=Gtk.Align.CENTER)
+        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
+
+        for css_class in ("sd-back-arrow", "flat", "sd-icon-button"):
+            add_css_class(back_button, css_class)
+
+        back_button.connect("clicked", lambda *_args: self.window.sd_users.leave_subpage())
+        header.prepend(back_button)
         header.append(self.refresh_button)
         artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
         artists_row.append(self.artists_button)
