@@ -13,6 +13,7 @@ Nothing is sent anywhere else. Which of your artists each person shares is kept 
 
 import os
 import random
+import threading
 import time
 
 from collections import Counter
@@ -30,6 +31,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sddates import format_time_ago
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
@@ -93,6 +95,7 @@ SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 MAX_USERS_PER_SEARCH = 1000  # enough to tell a famous artist; stopping sooner would make them all look as rare
 MAX_ASKED_PEOPLE = 50  # people of earlier rounds we ask the server about in each one: only the connected ones show
 MAX_PEOPLE = 50
+MANY_FOLDERS = 3000  # a list with more is compared in a thread: some have half a million files
 PEOPLE_PER_ARTIST = 8  # rows that name the same artist, while there are artists left to search
 ROUND_LIFETIME = 3600  # seconds: coming back to Discover after this long looks with other artists of yours
 STATUS_WAIT = 3  # seconds waiting to know who's connected, before opening someone anyway
@@ -670,8 +673,10 @@ class PeopleRecords(RecordRows):
         self.comparisons = {}           # username: comparison
         self._failed_offline = {}       # username: whether they were offline when their list failed
         self._list_timers = {}          # username: timer that gives up waiting for their list
+        self._comparing = {}            # username: the library that a thread is comparing
         events.connect("shared-file-list-response", self.on_shared_file_list)
         events.connect("shared-file-list-failed", self.on_shared_file_list_failed)
+        events.connect("shared-file-list-progress", self.on_shared_file_list_progress)
 
     def _add_folder_list(self, parent):
 
@@ -748,12 +753,9 @@ class PeopleRecords(RecordRows):
         if item is not None:
             core.userbrowse.browse_user(self.selected_username, path=item["folder"])
 
-    def _compare(self, library):
+    def _compare(self, library, owned_titles):
         """library: {"public": [(folder path, files)], "private": the locked ones}. Its records you don't have, the ones
-        you do, and the artists you share."""
-
-        if self.own_library is None:
-            self.own_library = _get_own_library()
+        you do, and the artists you share. owned_titles: OwnedFiles.get_titles(). It may run in a thread."""
 
         own_artists, own_records = self.own_library
         likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
@@ -796,7 +798,7 @@ class PeopleRecords(RecordRows):
             # "you have it" as in Search and Browse (title and length, also what you downloaded), or the same record
             # by the same artist among your shares, with as many songs. The name of the folder alone isn't enough
             if (own_records.get(get_record_key(key), 0) >= len(item["audio_files"])
-                    or self._is_owned(item["audio_files"])):
+                    or self._is_owned(item["audio_files"], owned_titles)):
                 common.append(item)
 
                 if artist:
@@ -819,17 +821,20 @@ class PeopleRecords(RecordRows):
         only.sort(key=lambda item: (item["order"], self._get_record_name(item).casefold()))
         common.sort(key=lambda item: self._get_record_name(item).casefold())
 
-        return {"only": only, "common": common, "common_artists": list(common_artists.values())}
+        records = {"only": self._get_records(only), "common": self._get_records(common)}
+
+        return {"only": only, "common": common, "records": records, "common_artists": list(common_artists.values())}
 
     @staticmethod
-    def _is_owned(audio_files):
+    def _is_owned(audio_files, owned_titles):
         """Every song of the record is yours, as Browse says "you have it" on a folder."""
 
-        if core.ownedfiles is None:
+        if owned_titles is None:
             return False
 
         return all(core.ownedfiles.check(file_data.path.rpartition("\\")[2], file_data.size,
-                                         file_data.attributes) == OWNED for file_data in audio_files)
+                                         file_data.attributes, titles=owned_titles) == OWNED
+                   for file_data in audio_files)
 
     # Their list of folders #
 
@@ -843,7 +848,7 @@ class PeopleRecords(RecordRows):
             self._start_list_timer(username)
 
     def _start_list_timer(self, username):
-        """If their list hasn't come after a minute, say they can't be reached, with "Try again", instead of
+        """If nothing of their list has come for a minute, say they can't be reached, with "Try again", instead of
         "Asking for X's list…" for ever; if the list still comes later, it shows."""
 
         self._stop_list_timer(username)
@@ -856,6 +861,12 @@ class PeopleRecords(RecordRows):
 
         if timer_id is not None:
             GLib.source_remove(timer_id)
+
+    def on_shared_file_list_progress(self, username, _sock, _position, _total):
+        """It's coming: a very long list can take more than a minute."""
+
+        if username in self._list_timers:
+            self._start_list_timer(username)
 
     def _on_list_timeout(self, username):
 
@@ -874,6 +885,7 @@ class PeopleRecords(RecordRows):
 
         self.libraries.pop(username, None)
         self.comparisons.pop(username, None)
+        self._comparing.pop(username, None)
         self.requested.discard(username)
         self._show_person(username)
 
@@ -885,7 +897,11 @@ class PeopleRecords(RecordRows):
             return
 
         self._stop_list_timer(username)
-        self._keep_list(username, msg.public_folders, getattr(msg, "private_folders", None) or [])
+        self._keep_list(username, msg.public_folders, getattr(msg, "private_folders", None) or [],
+                        self._on_list_kept)
+
+    def _on_list_kept(self, username):
+
         self._on_list_came(username)
 
         if username == self.selected_username:
@@ -893,17 +909,41 @@ class PeopleRecords(RecordRows):
             self.person_views.take_profile(username)
             self._fill_folders()
 
-    def _keep_list(self, username, public_folders, private_folders):
+    def _keep_list(self, username, public_folders, private_folders, callback):
+        """Compares their list with yours, and then callback(username): at once or, with a long list, when a thread has
+        finished. Until then their list is still on its way."""
 
-        self.libraries[username] = {"public": list(public_folders), "private": list(private_folders)}
-        self.comparisons[username] = self._compare(self.libraries[username])
+        if self.own_library is None:
+            self.own_library = _get_own_library()
+
+        library = {"public": list(public_folders), "private": list(private_folders)}
+        owned_titles = core.ownedfiles.get_titles() if core.ownedfiles is not None else None
+        self._comparing[username] = library
+
+        def on_compared(comparison):
+            if self._comparing.get(username) is not library:
+                # Asked for again, or a newer list came
+                return
+
+            del self._comparing[username]
+            self.libraries[username] = library
+            self.comparisons[username] = comparison
+            callback(username)
+
+        if len(library["public"]) + len(library["private"]) < MANY_FOLDERS:
+            on_compared(self._compare(library, owned_titles))
+            return
+
+        threading.Thread(
+            target=lambda: call_from_thread(on_compared, self._compare(library, owned_titles)),
+            name="DigsikahCompareList", daemon=True).start()
 
     def _on_list_came(self, username):
         """What the page does with the list of someone besides showing it."""
 
     def on_shared_file_list_failed(self, username, is_offline=False, **_kwargs):
 
-        if username not in self.requested:
+        if username not in self.requested or username in self._comparing:
             return
 
         self._stop_list_timer(username)
@@ -2442,7 +2482,7 @@ class DiscoverPage(PeopleRecords):
 
         self.view_tabs.set_visible(True)
 
-        records = {view: self._get_records(comparison[view]) for view in self.view_buttons}
+        records = comparison["records"]
 
         for view, (_button, label, count) in self.view_buttons.items():
             # "You both have it 29" counts records. "Records you don't have": their name is already on top, and it's
@@ -2468,7 +2508,7 @@ class DiscoverPage(PeopleRecords):
         # repeats, its row also says where it is
         names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
                  for copies in records[self.view] for item in copies]
-        self._repeated_names = {name for name in names if names.count(name) > 1}
+        self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
 
         if not items:
             if self.view == "only":

@@ -6,6 +6,7 @@
 Who they are, what they wrote and the artists they share most, their numbers, and what's between you two (what each has
 downloaded from the other, your private rating and note). The albums they recommend go over their folders."""
 
+import threading
 import time
 
 from collections import Counter
@@ -23,6 +24,7 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
@@ -73,35 +75,85 @@ def get_browsed_folders(username, users_view=None):
     return folders or None
 
 
-_ARTIST_COUNTS = {}  # username: (size of their list, files per artist), for the last few people
+MANY_FOLDERS = 3000   # a list with more is read in a thread: some have half a million files
+
+_ARTIST_COUNTS = {}   # username: (size of their list, files per artist), for the last few people
+_COUNTING = {}        # username: size of the list that a thread is reading
 
 
-def get_artist_counts(username, users_view=None):
-    """Files per artist in their list, if you've browsed it: the folder above each album."""
+def _get_list_size(username, users_view):
+    """(folders, files) of the list of get_browsed_folders(), without going through it, or None."""
 
-    folders = get_browsed_folders(username, users_view)
+    browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
 
-    if not folders:
+    if browsed_user is not None and browsed_user.num_files:
+        return len(browsed_user.public_folders) + len(browsed_user.private_folders), browsed_user.num_files
+
+    library = users_view.get_library(username) if users_view is not None else None
+
+    if not library:
         return None
 
-    size = (len(folders), sum(len(files) for files in folders.values()))
-    known_size, counts = _ARTIST_COUNTS.pop(username, (None, None))
+    folders = [files for key in ("public", "private") for _folder_path, files in library.get(key, ())]
+    return (len(folders), sum(map(len, folders))) if folders else None
 
-    if known_size != size:
-        # The same rules as your own artists: "Artist - Album", or the folder above if it can be an artist (never
-        # "[VA]", "OST", a genre such as "jazz", nor a folder with everything they have)
-        counts = Counter()
 
-        for folder_path, artist in guess_library_artists(folders).items():
-            if artist and folders[folder_path]:
-                counts[artist] += len(folders[folder_path])
+def _count_artists(folders):
+    """The same rules as your own artists: "Artist - Album", or the folder above if it can be an artist (never "[VA]",
+    "OST", a genre such as "jazz", nor a folder with everything they have)."""
 
+    counts = Counter()
+
+    for folder_path, artist in guess_library_artists(folders).items():
+        if artist and folders[folder_path]:
+            counts[artist] += len(folders[folder_path])
+
+    return counts
+
+
+def _keep_artist_counts(username, size, counts):
+
+    _ARTIST_COUNTS.pop(username, None)
     _ARTIST_COUNTS[username] = (size, counts)
 
     while len(_ARTIST_COUNTS) > 10:
         del _ARTIST_COUNTS[next(iter(_ARTIST_COUNTS))]
 
-    return counts
+
+def get_artist_counts(username, users_view=None, callback=None):
+    """Files per artist in their list, if you've browsed it: the folder above each album. A long list is read in a
+    thread: None for now, and callback(username) when it's done."""
+
+    size = _get_list_size(username, users_view)
+
+    if size is None:
+        return None
+
+    known_size, counts = _ARTIST_COUNTS.get(username, (None, None))
+
+    if known_size == size:
+        _keep_artist_counts(username, size, counts)
+        return counts
+
+    if size[0] < MANY_FOLDERS or callback is None:
+        counts = _count_artists(get_browsed_folders(username, users_view) or {})
+        _keep_artist_counts(username, size, counts)
+        return counts
+
+    if _COUNTING.get(username) != size:
+        folders = get_browsed_folders(username, users_view)
+        _COUNTING[username] = size
+
+        def on_counted(counts):
+            if _COUNTING.get(username) == size:
+                del _COUNTING[username]
+                _keep_artist_counts(username, size, counts)
+                callback(username)
+
+        threading.Thread(target=lambda: call_from_thread(on_counted, _count_artists(folders)),
+                         name="DigsikahCountArtists", daemon=True).start()
+
+    return None
 
 
 def find_folder_by_title(folders, title):
@@ -493,7 +545,7 @@ class PersonProfileView:
 
         from pynicotine.gtkgui.sddiscover import _normalize, get_like_name  # pylint: disable=import-outside-toplevel
 
-        counts = get_artist_counts(username, self.users_view)
+        counts = get_artist_counts(username, self.users_view, callback=self._on_artists_counted)
 
         if counts:
             artists = [artist for artist, _count in counts.most_common()]
@@ -517,9 +569,14 @@ class PersonProfileView:
         else:
             common_title = _("In common")
 
-        others = [artist for artist in artists if artist not in set(common)][:MAX_ARTIST_CHIPS]
+        common_names = set(common)
+        others = [artist for artist in artists if artist not in common_names][:MAX_ARTIST_CHIPS]
         return [self._build_chips(common_title, common[:MAX_ARTIST_CHIPS]),
                 self._build_artist_links(more_title, others) if others else None]
+
+    def _on_artists_counted(self, username):
+        if username == self.username:
+            self.refresh()
 
     def _build_artist_links(self, title, artists):
         """The rest of their artists, in a quiet line of text where each name is a link."""

@@ -6,6 +6,7 @@
 The same layout as Discover."""
 
 import time
+from collections import Counter
 from types import SimpleNamespace
 
 from gi.repository import Gtk
@@ -363,16 +364,23 @@ class FollowingPage(PeopleRecords):
 
         if browsed_user is not None and browsed_user.num_files:
             if self.libraries.get(username) is None:
-                self._keep_list(username, browsed_user.public_folders.items(), browsed_user.private_folders.items())
+                self._keep_list(username, browsed_user.public_folders.items(),
+                                browsed_user.private_folders.items(), self._on_known_list_kept)
             return
 
         library = self.users.get_library(username) if self.libraries.get(username) is None else None
 
         if library is not None:
-            self._keep_list(username, library["public"], library["private"])
+            self._keep_list(username, library["public"], library["private"], self._on_known_list_kept)
             return
 
         super()._ask_for_list(username)
+
+    def _on_known_list_kept(self, username):
+        """The list we already had. With a long one, their folders were shown without it."""
+
+        if username == self.selected_username:
+            self._fill_folders()
 
     def on_shared_file_list(self, msg):
 
@@ -519,7 +527,7 @@ class FollowingPage(PeopleRecords):
 
         names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
                  for copies in records for item in copies]
-        self._repeated_names = {name for name in names if names.count(name) > 1} if len(names) < 2000 else set()
+        self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
         num_left = MAX_FOLDERS
 
         for group, title in ((NEW, _("New ones")), (DOWNLOADED, _("Downloaded from them")),

@@ -117,13 +117,21 @@ class OwnedFiles:
                 self._add(basename, transfer.size, length,
                           get_quality_rank(basename, bitrate, bit_depth, sample_rate))
 
-    def check(self, basename, size, attributes=None):
-        """OWNED, BETTER or None."""
+    def get_titles(self):
+        """What you have now, for check() in a thread: there it can't be read again from the database."""
 
         if self._dirty:
             self._rebuild()
 
-        mine = self._titles.get(normalize_title(basename))
+        return self._titles
+
+    def check(self, basename, size, attributes=None, titles=None):
+        """OWNED, BETTER or None. titles: from get_titles(), for many files or in a thread."""
+
+        if titles is None:
+            titles = self.get_titles()
+
+        mine = titles.get(normalize_title(basename))
 
         if not mine:
             return None
