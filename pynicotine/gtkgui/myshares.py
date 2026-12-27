@@ -3801,7 +3801,7 @@ class MyShares:
             if where:
                 add_line(where, "sd-t2")
 
-        section.append(self._create_details_buttons(paths[0], bool(folder_paths)))
+        section.append(self._create_details_buttons(paths[0], bool(folder_paths), album))
 
     def _get_album_facts(self, album, song_paths):
         """ "2017 · Drum & Bass · 17 songs · 58 min", with what is known."""
@@ -3812,14 +3812,21 @@ class MyShares:
             ngettext("%s song", "%s songs", len(song_paths)) % humanize(len(song_paths)),
             format_duration(duration) if duration else "") if fact)
 
-    def _create_details_buttons(self, path, is_folder):
+    def _create_details_buttons(self, path, is_folder, album=None):
 
         row = next((row for row in self.file_rows if row["path"] == path), None)
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=4)
 
         if is_folder:
-            open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
-            open_button.connect("clicked", lambda *_args: self.open_folder(path))
+            if album is not None and self._is_playable({"is_folder": False, "path": album.file_paths[0]}):
+                # As its page in "My collection". Its row opens the folder, with a double click or its arrow
+                open_button = Gtk.Button(child=self._icon_and_label("sd-play-filled-symbolic", _("Play")))
+                open_button.connect("clicked", lambda *_args: self.window.sd_player.play_file(
+                    album.file_paths[0], queue=album.file_paths))
+            else:
+                open_button = Gtk.Button(child=self._icon_and_label("sd-folder-open-symbolic", _("Open")))
+                open_button.connect("clicked", lambda *_args: self.open_folder(path))
+
             show_button = Gtk.Button(label=_("Open in File Manager"))
             show_button.connect("clicked", lambda *_args: open_folder(path))
         else:

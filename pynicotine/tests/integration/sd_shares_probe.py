@@ -10,6 +10,8 @@ import os
 import shutil
 import sys
 
+from unittest.mock import patch
+
 
 def main():
 
@@ -37,6 +39,7 @@ def main():
     def run_steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sddetails import SharedSongs  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
         from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
@@ -545,6 +548,26 @@ def main():
             wait()
             shares.refresh_details()
             results["album"].append(album_texts())
+
+            if titles[2] == "Tribe":
+                # With the small player on, its first button plays it whole
+                played = []
+
+                def get_buttons():
+                    buttons = shares._create_details_buttons(  # pylint: disable=protected-access
+                        album_path, True, shares.folder_albums.get_album(album_path, song_paths, None))
+                    return buttons.get_first_child()
+
+                def get_text(button):
+                    return button.get_child().get_last_child().get_text()
+
+                results["album-play"] = [get_text(get_buttons())]
+                with patch.object(sdplayer, "is_enabled", return_value=True), \
+                        patch.object(window.sd_player, "play_file", lambda path, queue: played.append((path, queue))):
+                    button = get_buttons()
+                    results["album-play"].append(get_text(button))
+                    button.emit("clicked")
+                results["album-play"].append(played == [(song_paths[0], tuple(song_paths))])
 
     def init(self, *args, **kwargs):
 
