@@ -151,6 +151,8 @@ class PersonProfileView:
         self.user_info = {}  # username: (num_upload_slots, num_queued_uploads, slot_available)
         self.interests = {}  # username: their "I like" list on Soulseek, in their order
         self._asked_at = {}  # username: when we asked for their profile
+        self._folders_button = None
+        self._left_from_folders = None  # whose Folders you opened from here, to come back to its button
         self._asked_offline = set()  # asked while they were offline, to ask again when they connect
         self._answer_timer = None
         self._built_username = None
@@ -678,7 +680,8 @@ class PersonProfileView:
             row.append(message_button)
 
         folders_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")))
-        folders_button.connect("clicked", self.on_folder_clicked, None)
+        folders_button.connect("clicked", self.on_folders_clicked)
+        self._folders_button = folders_button
         row.append(folders_button)
 
         if getattr(pane, "sd_short", False):
@@ -1090,6 +1093,21 @@ class PersonProfileView:
 
         pane = getattr(self, "sd_borrowed_by", None)
         return pane if pane is not None and self.widget.is_ancestor(pane.widget) else None
+
+    def on_folders_clicked(self, button):
+        """Their folders, at the record whose songs you're looking at, if there's one."""
+
+        page = getattr(self.get_chat_pane(), "page", None)
+        self._left_from_folders = self.username
+        self.on_folder_clicked(button, page.get_open_folder() if page is not None else None)
+
+    def return_focus(self):
+        """Back from their folders, the keyboard is on the button you left from: the row of buttons is a new one."""
+
+        username, self._left_from_folders = self._left_from_folders, None
+
+        if username is not None and username == self.username and self._folders_button.get_mapped():
+            self._folders_button.grab_focus()
 
     def on_folder_clicked(self, _button, folder_path):
 

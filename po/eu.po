@@ -8880,6 +8880,11 @@ msgstr "Keinuka jarri ataza-barrako ikonoa"
 msgid "When the window isn't in the foreground. In a busy room, “Everything” flashes very often"
 msgstr "Leihoa aurrean ez dagoenean. Gela bizi batean, «Dena» aukerak maiz egiten du keinu"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid ""
+"“Everything” adds people you follow and watched words: in a busy room, it flashes very often"
+msgstr "«Dena» aukerak jarraitutakoak eta zaindutako hitzak gehitzen ditu: gela bizietan, etengabe"
+
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
 msgstr "Mezu pribatuak eta aipamenak"
@@ -16245,6 +16250,11 @@ msgstr "Bilaketa hau konektatzen zarenean aterako da."
 msgid "Try again when they're back: their dot turns green when they connect."
 msgstr "Saiatu berriro itzultzen denean: bere puntua berde jartzen da konektatzean."
 
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s ez dago konektatuta"
+
+#: pynicotine/gtkgui/sdstatus.py
 #, python-format
 msgid "%s isn't answering"
 msgstr "%s ez du erantzuten"

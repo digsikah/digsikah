@@ -26,15 +26,23 @@ NOT_ARTIST_WORDS = frozenset((
     "música", "new wave", "noise", "nu jazz", "pop", "post-punk", "post-rock", "progressive", "psych",
     "psychedelic", "punk", "r&b", "rap", "reggae", "rock", "salsa", "singles", "ska", "soul", "soundtrack",
     "techno", "trance", "trip hop", "trip-hop", "world", "world music",
+    "acid house", "acid techno", "acid trance", "afro trap", "bachata", "big beat", "cumbia", "deep house",
+    "flamenco", "gabber", "goa trance", "grime", "happy hardcore", "hardstyle", "italo disco", "italodance",
+    "latin rap", "melodic techno", "merengue", "minimal techno", "progressive house", "progressive trance",
+    "psytrance", "ragga jungle", "raggajungle", "reggaeton", "reggaetón", "soul jazz", "speed garage", "synthwave",
+    "tech house", "uk garage",
     # Kinds of folder (a folder with loose songs beside artists isn't an artist because of them)
     "unsorted", "sorted", "others", "other", "otros", "altres", "random", "mixes", "mixtapes", "live", "covers",
     "remixes", "bootlegs", "edits", "new", "nou", "nuevo", "per ordenar", "sin ordenar", "sense ordenar", "temp",
     "inbox", "incoming", "to sort", "varios", "diversos", "best of", "favorites", "favourites", "preferits",
-    "favoritos", "playlist", "playlists", "radio", "podcasts", "samples", "tracks"
+    "favoritos", "playlist", "playlists", "radio", "podcasts", "samples", "tracks",
+    "single tracks", "singletracks", "loose tracks", "unsorted tracks", "tv"
 ))
 NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
 # "[2020] VA", "(2018) V.A.", "2016 - Various": a year or a number in front doesn't make it an artist
 LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
+# "-- SALSA --", "== NEW ==": a label that sorts first, not a name
+LABEL_PATTERN = re.compile(r"^\s*[-=*~#+_]{2,}.*[-=*~#+_]{2,}\s*$")
 COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
                                       re.IGNORECASE)
 # "MP3 Muziek", "My FLACs": where someone keeps their files
@@ -59,13 +67,13 @@ def is_artist_name(name):
     if not name or NUMBERED_FOLDER_PATTERN.match(name):
         return False
 
-    if name.startswith("[") and name.endswith("]"):
+    if LABEL_PATTERN.match(name) or (name.startswith("[") and name.endswith("]")):
         # "[VA]", "[breaks-lounge-trip-hop-nu jazz]": a label for the folder, not an artist
         return False
 
     name = LEADING_YEAR_PATTERN.sub("", name).strip()
 
-    if name.lower() in NOT_ARTIST_WORDS or FORMAT_WORD_PATTERN.search(name):
+    if " ".join(name.lower().replace("_", " ").split()) in NOT_ARTIST_WORDS or FORMAT_WORD_PATTERN.search(name):
         return False
 
     return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)

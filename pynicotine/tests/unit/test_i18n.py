@@ -49,6 +49,47 @@ class I18nTest(TestCase):
             self.assertNotIn("untranslated", output, f"{language}.po: {output}")
             self.assertNotIn("fuzzy", output, f"{language}.po: {output}")
 
+    def test_every_text_is_in_the_offered_languages(self):
+        """A text of the code that isn't in a .po at all shows in English, and msgfmt --statistics doesn't count it."""
+
+        import ast
+        import gettext
+        import io
+
+        from pynicotine.i18n import OFFERED_LANGUAGES
+
+        texts = {}
+        names = {"FLAC Detective"}  # the same in every language
+
+        for folder_path, _folders, file_names in os.walk(os.path.join(BASE_PATH, "pynicotine")):
+            relative_path = os.path.relpath(folder_path, BASE_PATH).replace(os.sep, "/")
+
+            if relative_path.startswith(("pynicotine/tests", "pynicotine/plugins", "pynicotine/headless")):
+                continue
+
+            for file_name in file_names:
+                if not file_name.endswith(".py"):
+                    continue
+
+                with open(os.path.join(folder_path, file_name), encoding="utf-8") as file_handle:
+                    tree = ast.parse(file_handle.read())
+
+                for node in ast.walk(tree):
+                    if (isinstance(node, ast.Call) and getattr(node.func, "id", None) in {"_", "ngettext"}
+                            and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value):
+                        texts.setdefault(node.args[0].value, f"{relative_path}/{file_name}")
+
+        for language, _name in OFFERED_LANGUAGES:
+            if language == "en":
+                continue
+
+            compiled = subprocess.check_output(
+                ["msgfmt", os.path.join(BASE_PATH, "po", f"{language}.po"), "-o", "-"], stderr=subprocess.DEVNULL)
+            catalog = gettext.GNUTranslations(io.BytesIO(compiled))._catalog  # pylint: disable=protected-access
+            known = {key[0] if isinstance(key, tuple) else key for key in catalog}
+            missing = {text: source for text, source in texts.items() if text not in known.union(names)}
+            self.assertFalse(missing, f"{language}.po: {missing}")
+
     def test_only_complete_languages_are_used(self):
         """The program never runs in a half-translated language. Same as the system (""), English or a language that
         isn't complete becomes the default one."""

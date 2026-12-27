@@ -8855,6 +8855,11 @@ msgstr "Hacer parpadear el icono de la barra de tareas"
 msgid "When the window isn't in the foreground. In a busy room, “Everything” flashes very often"
 msgstr "Cuando la ventana no está delante. En una sala animada, «Todo» parpadea a menudo"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid ""
+"“Everything” adds people you follow and watched words: in a busy room, it flashes very often"
+msgstr "«Todo» añade los usuarios que sigues y las palabras vigiladas: en salas animadas, no para"
+
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
 msgstr "Mensajes privados y menciones"
@@ -18170,6 +18175,11 @@ msgstr "Esta búsqueda saldrá cuando te conectes."
 msgid "Try again when they're back: their dot turns green when they connect."
 msgstr "Vuelve a intentarlo cuando vuelva: su punto se pone verde cuando se conecta."
 
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s no tiene conexión"
+
+#: pynicotine/gtkgui/sdstatus.py
 #, python-format
 msgid "%s isn't answering"
 msgstr "%s no responde"

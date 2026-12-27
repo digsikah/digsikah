@@ -17849,6 +17849,11 @@ msgid "Try again when they're back: their dot turns green when they connect."
 msgstr "Torna-ho a provar quan torni: el seu punt es posa verd quan es connecta."
 
 #, python-format
+msgid "%s isn't connected"
+msgstr "%s no té connexió"
+
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
 msgid "%s isn't answering"
 msgstr "%s no respon"
 

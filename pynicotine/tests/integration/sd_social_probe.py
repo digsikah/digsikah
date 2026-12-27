@@ -7,6 +7,7 @@ what each one shows. Run by test_sd_social.py; also useful by hand: python3 sd_s
 import json
 import os
 import sys
+import time
 
 
 def main():
@@ -96,6 +97,40 @@ def main():
 
         def need_reply_again():
             config.sections["souldigger"]["no_reply_chats"].clear()
+            sidebar.refresh()
+
+        def send_automatic_messages():
+            """What people who don't share get, and whoever asks for something locked"""
+
+            config.sections["souldigger"]["messaged_leechers"].append("taker")
+
+            for username, message in (("taker", "Share something"), ("locked", "[Automatic Message] It's locked")):
+                core.privatechat.show_user(username, switch_page=False)
+                window.privatechat.pages[username].chat_view.add_line(
+                    message, username=core.users.login_username, timestamp=time.time())
+
+            sidebar.refresh()
+
+        opened_folders = []
+
+        def get_folders_button():
+            return window.sd_users.person_profile._folders_button  # pylint: disable=protected-access
+
+        def open_folders_of_a_record():
+
+            page = window.sd_users.following_page
+            page.libraries["friend"] = {"public": [("Music\\Someone - Record", [])]}
+            page._selected_folder = "Music\\Someone - Record"  # pylint: disable=protected-access
+            opened_folders.append(page.get_open_folder())
+            get_folders_button().emit("clicked")
+            opened_folders.append(sidebar.get_current_key()[1])
+            page.libraries["friend"] = {}
+            opened_folders.append(page.get_open_folder())
+
+        def answer_automatic_message():
+            search("")
+            events.emit("message-user", MessageUser(
+                username="taker", message="done!", message_id=2, timestamp=2, is_new_message=True), queued_message=True)
             sidebar.refresh()
 
         def answer():
@@ -257,9 +292,14 @@ def main():
             "pick-in-following": get_following,
             "someone-new": get_following,
             "someone-you-follow": get_following,
+            "folders-of-a-record": lambda: opened_folders,
+            "back-from-folders": lambda: window.widget.get_focus() is get_folders_button(),
             "conversations": get_list,
             "search-in-both": lambda: sorted(get_list()[1]),
             "leave-the-search": lambda: [*get_list(), sidebar.search_entry.get_text()],
+            "automatic-messages": get_list,
+            "find-automatic-messages": lambda: sorted(get_list()[1]),
+            "answer-to-an-automatic-message": get_list,
             "hidden-people-offline": get_room_people
         }
 
@@ -316,9 +356,15 @@ def main():
                 window.sd_users.following_page._rows["friend"])),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
+            # Folders opens at the record you're looking at, and back leaves the keyboard on its button
+            ("folders-of-a-record", open_folders_of_a_record),
+            ("back-from-folders", window.sd_chrome.go_back),
             ("conversations", lambda: choose("chats")),
             ("search-in-both", lambda: search("e")),
             ("leave-the-search", lambda: search("")),
+            ("automatic-messages", send_automatic_messages),
+            ("find-automatic-messages", lambda: search("ke")),
+            ("answer-to-an-automatic-message", answer_automatic_message),
             ("hidden-people-offline", lambda: events.emit("server-disconnect", slskmessages.ServerDisconnect()))
         ]
 

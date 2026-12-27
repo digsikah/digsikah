@@ -100,7 +100,14 @@ class PrivateChats(IconNotebook):
     def start(self):
 
         self.unfreeze()
-        last_page = self.pages.get(config.sections["souldigger"]["last_chat"])
+        username = config.sections["souldigger"]["last_chat"]
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None and chrome.chat_sidebar.is_empty_conversation(username):
+            # You opened it and never wrote to them
+            username = chrome.chat_sidebar.get_latest_conversation() or username
+
+        last_page = self.pages.get(username)
 
         if last_page is not None:
             # Chat opens the conversation you had open, not the first of the list

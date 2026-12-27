@@ -18765,6 +18765,11 @@ msgstr ""
 "connecte."
 
 #, python-format
+msgid "%s isn't connected"
+msgstr "%s n'est pas en ligne"
+
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
 msgid "%s isn't answering"
 msgstr "%s ne répond pas"
 

@@ -21,6 +21,7 @@ from pynicotine.gtkgui.sddiscover import PeopleRecords
 from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sddiscover import add_person_card
 from pynicotine.gtkgui.sddiscover import artist_and_album
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.sdpersoncard import music_header
@@ -307,6 +308,7 @@ class FollowingPage(PeopleRecords):
             self._ask_for_list(self.selected_username)
 
         self.refresh()
+        after_first_frame(self.container, self.users.person_profile.return_focus)
 
     def _select_first_if_none(self):
         """The first one opens by itself, so the right side is never empty."""
