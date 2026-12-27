@@ -366,6 +366,61 @@ def main():
         profile.show("collection")
         yield 500
 
+        # Nothing over the list moves as it scrolls, not even with names that don't fit
+        genres = ["Jazz", *(f"Genre {number:02}" for number in range(20)), "Cumbia Electrónica", "A name " * 12]
+        summary = {"items": ([album._replace(genre=genres[number // 12] if number < 276 else f"Small {number // 2}")
+                              for number, album in enumerate(create_albums())], [loose_song]),
+                   "artists": summary["artists"]}
+        page.grouping_buttons["genres"].set_active(True)
+        page.refresh()
+        yield 800
+        results["steady"] = {}
+        adjustment = page.scrolled.get_vadjustment()
+
+        def get_places():
+            places = []
+
+            for widget in (page.card, page.header, page.search_entry, page.size_box, page.grouping_box,
+                           *page.place_buttons):
+                bounds = widget.compute_bounds(window.widget)[1]
+                places.append((bounds.get_x(), bounds.get_y(), bounds.get_width()))
+
+            bounds = page.more_button.compute_bounds(window.widget)[1]
+            places.append(round(bounds.get_x() + bounds.get_width()) if page.more_button.get_visible() else None)
+            return places
+
+        for size in ("small", "large"):
+            page.covers_name = size
+            page.on_width(page.adaptive.width)
+            yield 300
+
+            for grouping in ("years", "genres", "recent"):
+                page.grouping_buttons[grouping].set_active(True)
+                yield 400
+                adjustment.set_value(0)
+                yield 100
+                places = [get_places()]
+                names = set()
+
+                while adjustment.get_value() < adjustment.get_upper() - adjustment.get_page_size() - 1:
+                    adjustment.set_value(adjustment.get_value() + 300)
+                    yield 30
+                    names.add(page.more_label.get_label())
+                    places.append(get_places())
+
+                results["steady"][f"{size} {grouping}"] = (sum(place != places[0] for place in places), len(names))
+
+        # Under "Other genres", which one is each
+        page.grouping_buttons["genres"].set_active(True)
+        yield 400
+        page.jump_to(page.places[-1])
+        yield 800
+        row = next(row for row in page._get_rows()  # pylint: disable=protected-access
+                   if row.names_grid is not None and row.get_mapped())
+        results["small_genres"] = [
+            page.places[-1].title, [child.get_label() for child in row.names_grid if isinstance(child, Gtk.Label)][:2],
+            row.cells[0].cell.labels[2].get_label()]
+
         Gtk.Settings.get_default().props.gtk_enable_animations = False
         page.jump_to(page.places[0])
         page.show_album(page.items["albums"][0])

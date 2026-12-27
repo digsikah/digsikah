@@ -19758,6 +19758,10 @@ msgid "No year"
 msgstr "Urterik gabe"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No genre"
+msgstr "Generorik gabe"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Beste genero batzuk"
 

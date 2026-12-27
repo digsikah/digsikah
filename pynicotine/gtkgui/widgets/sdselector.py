@@ -239,7 +239,10 @@ def _reserve_semibold_room(button):
 
     room_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.PRESENTATION)
     room_label.add_css_class("sd-selector-room")
-    label.bind_property("label", room_label, "label", GObject.BindingFlags.SYNC_CREATE)
+
+    for name in ("label", "ellipsize", "max-width-chars"):
+        label.bind_property(name, room_label, name, GObject.BindingFlags.SYNC_CREATE)
+
     overlay = Gtk.Overlay(child=room_label)
 
     if content is label:

@@ -76,6 +76,8 @@ COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 GAP = 16
 MARGIN = 16
 TEXTS_HEIGHT = 6 + 20 + 16
+NAME_HEIGHT = 20
+NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
 JUMP_TRIES = 6
@@ -94,6 +96,7 @@ ARTIST_COLUMN_WIDTH = 200
 ALBUM_COVER_SIZE = 256
 STACKED_COVER_SIZE = 196
 MORE_COLUMNS = 5
+PLACE_WIDTH_CHARS = 24
 NUMBER_PATTERN = re.compile(r"\d+")
 
 
@@ -148,6 +151,14 @@ class PlaceButton(Gtk.Button):
             # The bar paints the piece with the look of the chosen button
             set_css_class(self, "sd-current", is_active)
             self.active = is_active
+
+
+def _new_place_label(title):
+    """A long name is cut: it can't make the header, and the page with it, wider than there's room for."""
+
+    label = Gtk.Label(label=title, ellipsize=Pango.EllipsizeMode.END, max_width_chars=PLACE_WIDTH_CHARS)
+    full_text_when_cut(label)
+    return label
 
 
 class CollectionCell(Gtk.Button):
@@ -283,6 +294,7 @@ class CollectionRow(Gtk.Box):
         self.shape = None     # (columns, size of a cover)
         self.cells = []
         self.grid = None
+        self.names_grid = None
         self.title_box = self.title_label = self.title_count = None
         self.is_outdated = False
         self.is_queued = False
@@ -381,15 +393,42 @@ class CollectionRow(Gtk.Box):
         self.title_label.set_label(divider.title)
         self.title_count.set_label(divider.count)
 
-    def paint_title(self, snapshot, view):
+    def _show_names(self, items):
+        """What is over the covers: "Grime" over the first of its two albums, as far as the second one ends."""
+
+        if self.names_grid is not None:
+            self.remove(self.names_grid)
+            self.names_grid = None
+
+        names = self.page.get_names(items) if items else ()
+
+        if not names:
+            return
+
+        self.names_grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, margin_start=MARGIN, margin_end=MARGIN,
+                                   margin_bottom=NAME_GAP)
+
+        for column in range(self.page.num_columns):
+            # All the columns, or a short row would have wider ones
+            self.names_grid.attach(Gtk.Box(), column, 0, 1, 1)
+
+        for column, num_columns, name in names:
+            label = new_label(name, css_classes=("sd-body-strong",))
+            full_text_when_cut(label)
+            self.names_grid.attach(label, column, 1, num_columns, 1)
+
+        self.insert_child_after(self.names_grid, self.title_box)
+
+    def paint_titles(self, snapshot, view):
 
         success, point = self.compute_point(view, Graphene.Point())
 
-        if success and self.title_box is not None and self.title_box.get_visible():
-            snapshot.save()
-            snapshot.translate(point)
-            self.snapshot_child(self.title_box, snapshot)
-            snapshot.restore()
+        for widget in (self.title_box, self.names_grid):
+            if success and widget is not None and widget.get_visible():
+                snapshot.save()
+                snapshot.translate(point)
+                self.snapshot_child(widget, snapshot)
+                snapshot.restore()
 
     def _show_covers(self, items):
 
@@ -403,6 +442,8 @@ class CollectionRow(Gtk.Box):
 
         if self.grid is not None:
             self.grid.set_visible(not is_title)
+
+        self._show_names(() if is_title else items)
 
         if is_title:
             return
@@ -423,7 +464,7 @@ class CollectionRow(Gtk.Box):
             cell.set_focusable(has_item)
 
             if has_item:
-                cell.show_item(items[column], self.page.get_last_line(items[column]))
+                cell.show_item(items[column], str(items[column].year or ""))
             else:
                 cell.cell.cover.clear()
 
@@ -565,9 +606,9 @@ class CollectionPage:
         self.header = Gtk.Box(spacing=4)
         add_css_class(self.header, "sd-collection-header")
         self.count_label = new_label(css_classes=("sd-body-strong",))
-        self.places_box = SelectorBar(spacing=4)
+        self.places_box = SelectorBar(spacing=4, hexpand=True)
         content = Gtk.Box(spacing=6)
-        self.more_label = Gtk.Label(label=_("More"))
+        self.more_label = _new_place_label(_("More"))
         content.append(self.more_label)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12))
         self.more_button = PlaceButton(content)
@@ -795,6 +836,9 @@ class CollectionPage:
         flow = []
 
         for section in sections:
+            if self.grouping == GENRES and section.name is None and not self.query:
+                self.small_genres = {item.genre for item in section.items}
+
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
 
             if title:
@@ -805,9 +849,6 @@ class CollectionPage:
                     self.rows.append([Divider(title, count)])
 
                 self.places.append(Place(title, len(self.rows), 0, count))
-
-            if self.grouping == GENRES and section.name is None and not self.query:
-                self.small_genres = {item.genre for item in section.items}
 
             flow += section.items
             self.rows += [section.items[index:index + self.num_columns]
@@ -869,7 +910,12 @@ class CollectionPage:
 
     def get_row_height(self, index):
         is_title = index < len(self.rows) and isinstance(self.rows[index][0], Divider)
-        return TITLE_HEIGHT if is_title else self.cover_size + TEXTS_HEIGHT + GAP
+
+        if is_title:
+            return TITLE_HEIGHT
+
+        names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
+        return names_height + self.cover_size + TEXTS_HEIGHT + GAP
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
@@ -930,7 +976,7 @@ class CollectionPage:
         if self.grouping == YEARS:
             return f"{name}–{name + 9}" if name is not None else _("No year")
 
-        return name if name is not None else _("Other genres")
+        return name if name is not None else _("Other genres") if any(self.small_genres) else _("No genre")
 
     def _get_mark(self, item):
         """Its letter, or the month it came in: there is no title in the list for them."""
@@ -948,13 +994,23 @@ class CollectionPage:
         letter = next((char for char in item.sort_name if char.isalnum()), "").upper()
         return letter if letter.isalpha() else "0–9" if letter.isdigit() else "—"
 
-    def get_last_line(self, item):
-        """The year, or under "Other genres", which one."""
+    def get_names(self, items):
+        """[(column, columns, name)]: under "Other genres", which one is each. Nothing for the rest."""
 
-        if item.genre in self.small_genres:
-            return item.genre
+        names = []
 
-        return str(item.year) if item.year else ""
+        if items[0].genre not in self.small_genres or not any(self.small_genres):
+            return names
+
+        for column, item in enumerate(items):
+            name = item.genre or _("No genre")
+
+            if names and names[-1][2] == name:
+                names[-1] = (names[-1][0], names[-1][1] + 1, name)
+            else:
+                names.append((column, 1, name))
+
+        return names
 
     def _fill_not_found(self, num_others):
 
@@ -1047,34 +1103,58 @@ class CollectionPage:
         if not has_places:
             return
 
-        available = self._get_width() - 2 * MARGIN * get_ui_scale()
-        width = 0
-
         for place in self.places:
-            button = PlaceButton(Gtk.Label(label=place.title), place.title, place.count or None)
+            button = PlaceButton(_new_place_label(place.title), place.title, place.count or None)
             button.connect("clicked", lambda _button, place=place: self.jump_to(place))
             self.places_box.append(button)
             self.place_buttons.append(button)
 
-        self.places_box.reorder_child_after(self.more_button, self.place_buttons[-1])
-        self.more_button.set_visible(True)
-        more_width = self.more_button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-        widths = [button.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + 4 * get_ui_scale()
-                  for button in self.place_buttons]
+        spacing = self.places_box.get_spacing()
+        available = self._get_width() - 2 * MARGIN * get_ui_scale() - 2  # and the border of the box
+        widths = [self._get_natural_width(button) for button in self.place_buttons]
 
-        if sum(widths) <= available:
-            self.more_button.set_visible(False)
+        if sum(widths) + spacing * (len(widths) - 1) <= available:
             return
 
-        for index, button_width in enumerate(widths):
-            width += button_width
+        num_shown = 0 if self.grouping == ARTISTS else self._get_num_fitting(widths, available, spacing)
 
-            if self.grouping == ARTISTS or width + more_width > available:
-                for button in self.place_buttons[index:]:
-                    self.places_box.remove(button)
+        for button in self.place_buttons[num_shown:]:
+            self.places_box.remove(button)
 
-                del self.place_buttons[index:]
+        del self.place_buttons[num_shown:]
+
+        if self.place_buttons:
+            self.places_box.reorder_child_after(self.more_button, self.place_buttons[-1])
+
+        # At the end of the box, and it grows towards the others: its arrow is always in the same place
+        self.more_button.set_halign(Gtk.Align.END if self.place_buttons else Gtk.Align.START)
+        self.more_button.set_hexpand(True)
+        self.more_button.set_visible(True)
+
+    def _get_num_fitting(self, widths, available, spacing):
+        """How many places fit before the menu, which says the name of the one in sight when it's inside it: there's
+        always room for the longest, so that nothing moves as you scroll."""
+
+        text = self.more_label.get_label()
+        self.more_button.set_visible(True)
+        self.more_label.set_label(_("More"))
+        more_width = self._get_natural_width(self.more_button)
+        num_shown = len(widths)
+
+        while num_shown:
+            num_shown -= 1
+            self.more_label.set_label(self.places[num_shown].title)
+            more_width = max(more_width, self._get_natural_width(self.more_button))
+
+            if sum(widths[:num_shown]) + spacing * num_shown + more_width <= available:
                 break
+
+        self.more_label.set_label(text)
+        return num_shown
+
+    @staticmethod
+    def _get_natural_width(widget):
+        return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
 
     def _get_reading_line(self):
         """How far from the top is the cover that you are looking at: a third of the page. At both ends of the list it
@@ -1529,8 +1609,9 @@ class CollectionPage:
 
             items = self.rows[row.index] if row.index < len(self.rows) else ()
 
+            row.paint_titles(texts, self.scrolled)
+
             if items and isinstance(items[0], Divider):
-                row.paint_title(texts, self.scrolled)
                 continue
 
             for item, cell in zip(items, row.cells):
