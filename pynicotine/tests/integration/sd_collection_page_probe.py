@@ -111,6 +111,48 @@ def main():
             cell = window.widget.get_focus()
             results["focus"].append(cell.get_ancestor(sdcollectionpage.CollectionRow).index - last_row)
 
+        # The header marks what is in sight, all of them have their turn, and the one you click stays marked at the top
+        adjustment = page.scrolled.get_vadjustment()
+        adjustment.set_value(0)
+        yield 200
+        results["marked"] = []
+        results["num_out_of_sight"] = 0
+
+        def get_marked():
+            return next(button.get_label() for button in page.place_buttons if button.has_css_class("sd-current"))
+
+        for step in (120, -120):
+            marked = []
+            value = None
+
+            while value != adjustment.get_value():
+                value = adjustment.get_value()
+                adjustment.set_value(value + step)
+                yield 30
+                place = page.places[[place.title for place in page.places].index(get_marked())]
+                last_row = next((other.row - 2 for other in page.places if other.row > place.row), len(page.rows) - 1)
+                bounds = [row.compute_bounds(page.scrolled)[1]
+                          for row in page._get_rows()  # pylint: disable=protected-access
+                          if place.row - 1 <= row.index <= last_row]
+                results["num_out_of_sight"] += not any(
+                    box.get_y() < adjustment.get_page_size() and box.get_y() + box.get_height() > 0 for box in bounds)
+
+                if place.title not in marked:
+                    marked.append(place.title)
+
+            results["marked"].append(marked)
+
+        results["places"] = [place.title for place in page.places]
+        results["clicked"] = []
+
+        for place, button in zip(page.places, page.place_buttons):
+            button.emit("clicked")
+            yield 400
+            top_row = page._find_row(max(0, place.row - 1))  # pylint: disable=protected-access
+            is_at_the_end = adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1
+            results["clicked"].append([
+                get_marked(), is_at_the_end or round(top_row.compute_bounds(page.scrolled)[1].get_y())])
+
         # What a cover says first is what they are sorted by
         results["texts"] = {}
 
