@@ -50,6 +50,9 @@ class Activity:
     # arrive minutes apart, so a short wait wouldn't join them
     LEECH_NOTICE_WINDOW = 30 * 60
 
+    # In the list, but they don't light the dot of the bell: many a day, and nothing for you to do
+    QUIET_KINDS = ("leech",)
+
     def __init__(self):
 
         self._old_titles = {}
@@ -113,8 +116,8 @@ class Activity:
             except ValueError:
                 data = {}
 
-            items.append({"id": row["id"], "time": row["time"], "kind": row["kind"], "seen": bool(row["seen"]),
-                          "data": data})
+            items.append({"id": row["id"], "time": row["time"], "kind": row["kind"],
+                          "seen": row["seen"] == db.ACTIVITY_READ, "data": data})
 
         self._add_old_titles(items)
         return items
@@ -141,9 +144,20 @@ class Activity:
         for item_id, data in old_items.items():
             data["title"] = self._old_titles[item_id]
 
-    def count_unseen(self):
+    def count_new(self):
+        """What lights the dot of the bell: what came after you last opened it. Reading it is another thing, and each
+        line has its own dot."""
+
         db = self.db
-        return db.count_unseen_activity() if db is not None else 0
+        return db.count_new_activity(except_kinds=self.QUIET_KINDS) if db is not None else 0
+
+    def mark_noticed(self):
+        """The bell was opened: its dot goes out, the lines stay unread. Kept after a restart."""
+
+        db = self.db
+
+        if db is not None:
+            db.mark_activity_noticed()
 
     def mark_all_seen(self):
 
@@ -155,7 +169,7 @@ class Activity:
             events.emit("souldigger-activity-seen")
 
     def mark_seen(self, item_ids):
-        """Opening one notification puts out its dot, and the bell's when none is left."""
+        """Opening one notification puts out its dot."""
 
         db = self.db
         item_ids = set(item_ids)

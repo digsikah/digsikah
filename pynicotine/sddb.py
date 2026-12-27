@@ -1470,6 +1470,11 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     # Activity center #
 
+    # The "seen" column. Noticed: the bell was opened with it in the list, but it wasn't read
+    ACTIVITY_NEW = 0
+    ACTIVITY_READ = 1
+    ACTIVITY_NOTICED = 2
+
     def add_activity(self, kind: str, data: str) -> int:
         with self.transaction() as connection:
             return connection.execute(
@@ -1477,7 +1482,15 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     def mark_activity_seen(self) -> None:
         with self.transaction() as connection:
-            connection.execute("UPDATE activity SET seen = 1 WHERE seen = 0")
+            connection.execute("UPDATE activity SET seen = ? WHERE seen != ?",
+                               (self.ACTIVITY_READ, self.ACTIVITY_READ))
+
+    def mark_activity_noticed(self) -> None:
+        """The new ones were in the list you opened. They're still unread."""
+
+        with self.transaction() as connection:
+            connection.execute("UPDATE activity SET seen = ? WHERE seen = ?",
+                               (self.ACTIVITY_NOTICED, self.ACTIVITY_NEW))
 
     def mark_activity_items_seen(self, activity_ids) -> None:
         """Only these (the one you opened, or a group of them)."""
@@ -1488,17 +1501,23 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             return
 
         with self.transaction() as connection:
-            connection.executemany("UPDATE activity SET seen = 1 WHERE id = ?", [(i,) for i in activity_ids])
+            connection.executemany("UPDATE activity SET seen = ? WHERE id = ?",
+                                   [(self.ACTIVITY_READ, activity_id) for activity_id in activity_ids])
 
     def update_activity(self, activity_id: int, data: str) -> None:
         """New again, with what's new (more messages from the same person)."""
 
         with self.transaction() as connection:
-            connection.execute("UPDATE activity SET data = ?, time = ?, seen = 0 WHERE id = ?",
-                               (data, _now(), activity_id))
+            connection.execute("UPDATE activity SET data = ?, time = ?, seen = ? WHERE id = ?",
+                               (data, _now(), self.ACTIVITY_NEW, activity_id))
 
-    def count_unseen_activity(self) -> int:
-        return self._query_one("SELECT COUNT(*) AS num FROM activity WHERE seen = 0")["num"]
+    def count_new_activity(self, except_kinds=()) -> int:
+        """Those that came after the bell was last opened."""
+
+        kinds = tuple(except_kinds)
+        marks = ", ".join("?" * len(kinds))
+        return self._query_one(f"SELECT COUNT(*) AS num FROM activity WHERE seen = ? AND kind NOT IN ({marks})",
+                               (self.ACTIVITY_NEW, *kinds))["num"]
 
     def get_activity(self) -> list[sqlite3.Row]:
         return self._query("SELECT * FROM activity ORDER BY time DESC, id DESC")

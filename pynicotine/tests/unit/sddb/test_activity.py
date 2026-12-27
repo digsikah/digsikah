@@ -46,10 +46,10 @@ class ActivityTest(TestCase):
         items = core.activity.get_items()
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["data"]["count"], 3)
-        self.assertEqual(core.activity.count_unseen(), 1)
+        self.assertEqual(core.activity.count_new(), 1)
 
         core.activity.mark_all_seen()
-        self.assertEqual(core.activity.count_unseen(), 0)
+        self.assertEqual(core.activity.count_new(), 0)
 
     def test_old_lines_get_the_artist_from_the_history(self):
 
@@ -71,21 +71,51 @@ class ActivityTest(TestCase):
         core.activity.leecher_blocked("xavi_lp", 3, 10)
         self.assertEqual([item["kind"] for item in core.activity.get_items()], ["leech"])
 
+    def _get_seen(self):
+        return {item["data"]["title"]: item["seen"] for item in core.activity.get_items()}
+
     def test_opening_one_puts_out_only_its_dot(self):
-        """What you open is read; the bell's dot goes out when nothing is left."""
+
+        first_id = core.activity.add("done", title="Blue Lines")
+        core.activity.add("done", title="Mezzanine")
+        self.assertEqual(core.activity.count_new(), 2)
+
+        core.activity.mark_seen([first_id])
+        self.assertEqual(core.activity.count_new(), 1)
+        self.assertEqual(self._get_seen(), {"Blue Lines": True, "Mezzanine": False})
+
+    def test_opening_the_bell_puts_out_its_dot_but_reads_nothing(self):
+
+        core.activity.add("done", title="Blue Lines")
+        core.activity.mark_noticed()
+        self.assertEqual(core.activity.count_new(), 0)
+        self.assertEqual(self._get_seen(), {"Blue Lines": False})
+
+        # Only what comes later lights it again, and it's still so after a restart
+        core.activity.add("done", title="Mezzanine")
+        self.assertEqual(core.activity.count_new(), 1)
+        core.activity.mark_noticed()
+
+        core.souldigger.db.close()
+        core.souldigger.db.open()
+        self.assertEqual(core.activity.count_new(), 0)
+        self.assertEqual(self._get_seen(), {"Blue Lines": False, "Mezzanine": False})
+
+        core.activity.mark_all_seen()
+        self.assertEqual(self._get_seen(), {"Blue Lines": True, "Mezzanine": True})
+
+    def test_a_line_that_grows_lights_the_bell_again(self):
+
+        item_id = core.activity.add("pm", user="vinil_bcn", count=1)
+        core.activity.mark_noticed()
+        core.activity.update(item_id, "pm", user="vinil_bcn", count=2)
+        self.assertEqual(core.activity.count_new(), 1)
+
+    def test_denied_uploads_do_not_light_the_bell(self):
 
         core.activity.leecher_blocked("xavi_lp", 3, 10)
-        core.activity.leecher_blocked("osizmmif", 0, 10)
-        first, second = core.activity.get_items()  # pylint: disable=unbalanced-tuple-unpacking
-        self.assertEqual(core.activity.count_unseen(), 2)
-
-        core.activity.mark_seen([first["id"]])
-        self.assertEqual(core.activity.count_unseen(), 1)
-        self.assertEqual({item["id"]: item["seen"] for item in core.activity.get_items()},
-                         {first["id"]: True, second["id"]: False})
-
-        core.activity.mark_seen([second["id"]])
-        self.assertEqual(core.activity.count_unseen(), 0)
+        self.assertEqual(core.activity.count_new(), 0)
+        self.assertEqual([item["seen"] for item in core.activity.get_items()], [False])
 
     def test_leecher_notices_come_together(self):
         """Notification grouping: the first one at once, the next ones in one notice."""
