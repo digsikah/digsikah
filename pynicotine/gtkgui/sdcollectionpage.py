@@ -10,11 +10,13 @@ import threading
 import time
 
 from itertools import groupby
+from math import inf
 from typing import NamedTuple
 
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -44,6 +46,7 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdgridmotion import GridMotion
 from pynicotine.gtkgui.widgets.sdgridmotion import Piece
+from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -76,7 +79,11 @@ TITLE_MARGIN = 8
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
 JUMP_MARGIN = 12
+SONG_HEIGHT = 32
+SONGS_WAIT_MS = 150    # for the songs of an album, with the page before it still in sight
+MAX_READ_ALBUMS = 30
 READING_LINE = 1 / 3
+SCROLLED_PLACE_TIME = 0.167  # seconds: scrolling, the piece that says where you are only goes along
 LETTER_COLUMNS = 7
 MAX_COVERS = 150  # in memory: a few screens
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
@@ -114,6 +121,31 @@ class Place(NamedTuple):
     row: int
     column: int
     count: str = ""
+
+
+class PlaceButton(Gtk.Button):
+    """A section in the header. It's chosen by where the list is, not by the click itself."""
+
+    __gtype_name__ = "DigsikahPlaceButton"
+
+    active = GObject.Property(type=bool, default=False)
+
+    def __init__(self, content, title=None, tooltip_text=None):
+
+        super().__init__(child=content, valign=Gtk.Align.CENTER, tooltip_text=tooltip_text)
+        self.title = title
+        add_css_class(self, "flat")
+        add_css_class(self, "sd-collection-place")
+
+    def get_active(self):
+        return self.active
+
+    def set_active(self, is_active):
+
+        if is_active != self.active:
+            # The bar paints the piece with the look of the chosen button
+            set_css_class(self, "sd-current", is_active)
+            self.active = is_active
 
 
 class CollectionCell(Gtk.Button):
@@ -411,6 +443,7 @@ class CollectionPage:
         self.is_album_from_profile = False
         self.has_chosen_kind = False
         self.jump_timer_id = 0
+        self._num_jumps = 0
         self.is_place_queued = False
         self.is_listening = False
         self.is_reading = False   # the tags, for the first time
@@ -519,18 +552,16 @@ class CollectionPage:
         self.header = Gtk.Box(spacing=4)
         add_css_class(self.header, "sd-collection-header")
         self.count_label = new_label(css_classes=("sd-body-strong",))
-        self.places_box = Gtk.Box(spacing=4)
+        self.places_box = SelectorBar(spacing=4)
         content = Gtk.Box(spacing=6)
         self.more_label = Gtk.Label(label=_("More"))
         content.append(self.more_label)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12))
-        self.more_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
-        add_css_class(self.more_button, "flat")
-        add_css_class(self.more_button, "sd-collection-place")
+        self.more_button = PlaceButton(content)
         self.more_button.connect("clicked", self.on_show_places)
         self.header.append(self.count_label)
+        self.places_box.append(self.more_button)
         self.header.append(self.places_box)
-        self.header.append(self.more_button)
         self.card.append(self.header)
 
         self.model = Gtk.StringList()
@@ -543,8 +574,10 @@ class CollectionPage:
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.scrolled.get_vadjustment().connect("value-changed", self._queue_place_update)
         self.motion = GridMotion(self.scrolled)
+        self.jump_motion = JumpMotion(self.scrolled)
         self.list_box = Gtk.Overlay(child=self.scrolled, vexpand=True)
         self.list_box.add_overlay(self.motion)
+        self.list_box.add_overlay(self.jump_motion)
         self.card.append(self.list_box)
 
         wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL,
@@ -761,6 +794,7 @@ class CollectionPage:
             self.places = [Place(title, *place) for title, place in first_places.items()]
 
         self._stop_jump()
+        self.jump_motion.finish()
         self.jumped_place = None
         self._build_places()
         self._show_place(self.places[0] if self.places else None)
@@ -785,9 +819,14 @@ class CollectionPage:
         self._num_first_rows = num_rows + 1
         self._after_paint(self._fill_other_rows)
 
-    def _after_paint(self, callback):
+    def call_when_painted(self, callback):
+        """After the next frame, on any page of your profile."""
+        self._after_paint(callback, self.own_profile.widget)
 
-        clock = self.widget.get_frame_clock()
+    def _after_paint(self, callback, widget=None):
+
+        widget = widget or self.view
+        clock = widget.get_frame_clock()
 
         if clock is None:
             GLib.idle_add(lambda: callback() or GLib.SOURCE_REMOVE)
@@ -798,7 +837,7 @@ class CollectionPage:
             GLib.idle_add(lambda: callback() or GLib.SOURCE_REMOVE, priority=GLib.PRIORITY_HIGH_IDLE + 15)
 
         handler_id = clock.connect("after-paint", on_after_paint)
-        self.view.queue_draw()
+        widget.queue_draw()
 
     def get_row_height(self, index):
         is_title = index < len(self.rows) and isinstance(self.rows[index][0], Divider)
@@ -958,7 +997,12 @@ class CollectionPage:
         """All of them side by side, to jump with one click. Those that don't fit are in a menu at the end; the letters,
         all or none."""
 
-        clear_box(self.places_box)
+        for button in self.place_buttons:
+            self.places_box.remove(button)
+
+        # The new ones aren't where the piece was: it doesn't come from there
+        self.more_button.set_active(False)
+        self.places_box.forget_chosen()
         self.place_buttons = []
         has_places = len(self.places) > 1
         self.count_label.set_visible(not has_places)
@@ -973,13 +1017,12 @@ class CollectionPage:
         width = 0
 
         for place in self.places:
-            button = Gtk.Button(label=place.title, valign=Gtk.Align.CENTER, tooltip_text=place.count or None)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-collection-place")
+            button = PlaceButton(Gtk.Label(label=place.title), place.title, place.count or None)
             button.connect("clicked", lambda _button, place=place: self.jump_to(place))
             self.places_box.append(button)
             self.place_buttons.append(button)
 
+        self.places_box.reorder_child_after(self.more_button, self.place_buttons[-1])
         self.more_button.set_visible(True)
         more_width = self.more_button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
         widths = [button.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + 4 * get_ui_scale()
@@ -1072,18 +1115,66 @@ class CollectionPage:
 
         shown = self.places.index(place)
 
-        for index, button in enumerate(self.place_buttons):
-            set_css_class(button, "sd-current", index == shown)
-
         is_hidden = shown >= len(self.place_buttons)
         self.more_label.set_label(self.places[shown].title if is_hidden else _("More"))
-        set_css_class(self.more_button, "sd-current", is_hidden)
+
+        for index, button in enumerate((*self.place_buttons, self.more_button)):
+            button.set_active(index == shown or (is_hidden and button is self.more_button))
 
     def jump_to(self, place):
 
+        index = self._get_top_row(place)
+        distance = self._get_distance(index)
+        is_moving = animations_enabled() and self.list_box.get_mapped() and abs(distance) >= 1
+        self.motion.finish()
+
+        if is_moving:
+            self.jump_motion.hold()
+        else:
+            self.jump_motion.finish()
+
         self.jumped_place = place
-        self.jump(self._get_top_row(place))
+        self.jump(index)
+        self.places_box.set_pace(is_ready=True)
         self._show_place(place)
+
+        if is_moving:
+            self._num_jumps += 1
+            jump = self._num_jumps
+            self._after_paint(lambda: self._settle_jump(jump, index, distance))
+
+    def _get_distance(self, index):
+        """How far down this row is from where a jump leaves it. The rows that aren't on the page are far away."""
+
+        row = self._find_row(index)
+
+        if row is None:
+            in_sight = [row.index for row in self._get_rows()]
+            return inf if in_sight and index > min(in_sight) else -inf
+
+        success, point = row.compute_point(self.scrolled, Graphene.Point())
+        return point.y - (self._get_jump_margin(index) if index else 0) if success else 0
+
+    def _settle_jump(self, jump, index, distance, num_tries=JUMP_TRIES):
+        """Once the list is where it goes and its covers are made, the movement starts."""
+
+        if jump != self._num_jumps or not self.jump_motion.is_held:
+            return
+
+        left = self._get_distance(index)
+        adjustment = self.scrolled.get_vadjustment()
+        is_at_the_end = adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1
+        is_there = abs(left) < 1 or (is_at_the_end and 0 < left < adjustment.get_page_size())
+
+        if not is_there and num_tries:
+            self.jump(index)
+            self._after_paint(lambda: self._settle_jump(jump, index, distance, num_tries - 1))
+            return
+
+        for row in self._get_rows():
+            row.update_now()
+
+        self.jump_motion.go(distance - left if is_there else distance)
 
     def _get_top_row(self, place):
         """Its title, or without one, its covers."""
@@ -1106,6 +1197,9 @@ class CollectionPage:
             # You are scrolling already
             self.motion.finish()
 
+        if self.jump_motion.is_moving() and not self.jump_timer_id:
+            self.jump_motion.finish()
+
         if not self.is_place_queued:
             self.is_place_queued = True
             self._after_paint(self._update_place)
@@ -1116,6 +1210,7 @@ class CollectionPage:
         place = self._get_place_in_sight()
 
         if place is not None and place != self.shown_place:
+            self.places_box.set_pace(SCROLLED_PLACE_TIME, is_ready=True)
             self._show_place(place)
 
     def _stop_jump(self):
@@ -1278,6 +1373,7 @@ class CollectionPage:
 
         if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
             self._stop_jump()
+            self.jump_motion.finish()
             return False
 
         if step_y:
@@ -1508,6 +1604,17 @@ class CollectionPage:
         self.show_album(albums[0])
         return True
 
+    def find_cover(self, album):
+        """In the list, if it's in sight."""
+
+        for row in self._get_rows():
+            for item, cell in zip(self.rows[row.index] if row.index < len(self.rows) else (), row.cells):
+                if item is album:
+                    row.update_now()
+                    return cell.cell.cover
+
+        return None
+
     def find_album(self, key):
         return next((item for item in self.items[ALBUMS] if item.key == key), None)
 
@@ -1607,6 +1714,11 @@ def _read_song(file_path):
                      _get_number(tag.track), _get_number(tag.disc), tag.duration, size, attributes)
 
 
+def _is_same_songs(songs, other_songs):
+    """What the page says of them. The attributes have no equality of their own."""
+    return [song[:-1] for song in songs] == [song[:-1] for song in other_songs]
+
+
 def read_album_songs(album, callback):
     """callback([AlbumSong]), in the order of the album. In a thread: the disk may be slow."""
 
@@ -1639,7 +1751,7 @@ class AlbumPage:
         self.own_profile = collection_page.own_profile
         self.album = None
         self.songs = []
-        self.song_buttons = {}
+        self.song_rows = {}
         self.duration_sizes = None
         self.play_icon = self.play_label = None
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
@@ -1653,6 +1765,10 @@ class AlbumPage:
         self.sharp_covers = None
         self.width = self.own_profile.CONTENT_WIDTH
         self.other_cells = []
+        self.cover = None
+        self.is_filled = False       # with its songs, or tired of waiting for them
+        self.selected_path = None
+        self._read_songs = {}        # album key: [AlbumSong], of the last ones and those you can open from here
 
     def on_width(self, width):
 
@@ -1681,17 +1797,58 @@ class AlbumPage:
             return
 
         self.album = album
-        self.songs = []
+        self.songs = self._read_songs.get(album.key, [])
+        self.selected_path = None
+        self.is_filled = False
         self.scrolled.get_vadjustment().set_value(0)
-        self._fill()
-        self._show_more_albums()
 
         def on_read(songs):
+
+            self._keep_songs(album, songs)
+
             if self.album is album:
-                self.songs = songs
+                if not self.is_filled or not _is_same_songs(songs, self.songs):
+                    self.songs = songs
+                    self._fill()
+
+                self._read_others()
+
+        def on_late():
+            if self.album is album and not self.is_filled:
                 self._fill()
 
+            return GLib.SOURCE_REMOVE
+
+        if self.songs or not self.own_profile.page_motion.is_held:
+            self._fill()
+        else:
+            # The page you come from is still in sight: this one is made once, with its songs
+            GLib.timeout_add(SONGS_WAIT_MS, on_late)
+
+        self._show_more_albums()
         read_album_songs(album, on_read)
+
+    def _keep_songs(self, album, songs):
+
+        self._read_songs.pop(album.key, None)
+        self._read_songs[album.key] = songs
+
+        while len(self._read_songs) > MAX_READ_ALBUMS:
+            del self._read_songs[next(iter(self._read_songs))]
+
+    def _read_others(self):
+        """The ones that are a click away, so that they open at once."""
+
+        for album in self._get_others():
+            if album.key not in self._read_songs:
+                read_album_songs(album, lambda songs, album=album: self._keep_songs(album, songs))
+
+    def find_cover(self, album):
+
+        if album is self.album:
+            return self.cover
+
+        return next((cell.cell.cover for cell in self.other_cells if cell.item is album), None)
 
     def _show_more_albums(self):
         self.more_albums.show_artist(None if self.album.is_compilation or not self.album.sort_name
@@ -1714,6 +1871,7 @@ class AlbumPage:
 
     def _fill(self):
 
+        self.is_filled = True
         clear_box(self.box)
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
@@ -1748,7 +1906,7 @@ class AlbumPage:
                           margin_bottom=MARGIN)
         card.append(content)
 
-        cover = Cover(STACKED_COVER_SIZE if self.is_stacked else ALBUM_COVER_SIZE)
+        self.cover = cover = Cover(STACKED_COVER_SIZE if self.is_stacked else ALBUM_COVER_SIZE)
         cover.set_valign(Gtk.Align.START)
         self._show_cover(cover)
         content.append(cover)
@@ -1805,7 +1963,13 @@ class AlbumPage:
         sharper one in its place."""
 
         album = self.album
-        cover.show_album(album.key, album, self.collection_page.covers)
+        texture = self.own_profile.page_motion.texture
+
+        if texture is not None:
+            cover.show_texture(album.key, texture)
+        else:
+            cover.show_album(album.key, album, self.collection_page.covers)
+
         size = round(ALBUM_COVER_SIZE * get_ui_scale()) * self.box.get_scale_factor()
 
         if size <= READ_COVER_SIZE:
@@ -1829,11 +1993,16 @@ class AlbumPage:
         duration_label = new_label(format_duration(duration) if duration else "", css_classes=("sd-t2", "sd-small"),
                                    ellipsize=False)
         box = self.own_profile.create_dash_box(_count_text(num_songs, SONGS), (duration_label,))
-        song_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        add_css_class(song_list, "sd-rows")
         add_css_class(song_list, "sd-album-songs")
-        add_css_class(song_list, "sd-song-lines")
+        set_name(song_list, _("Songs"))
         box.append(song_list)
-        self.song_buttons = {}
+        self.song_rows = {}
+
+        if not self.songs:
+            # Their room, so that nothing moves when they come
+            song_list.set_size_request(-1, num_songs * SONG_HEIGHT)
         self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # the artists line up before them
         discs = [list(songs) for _disc, songs in groupby(
             self.songs, key=lambda song: (song.disc, os.path.dirname(song.file_path)))]
@@ -1845,11 +2014,17 @@ class AlbumPage:
             if len(discs) > 1:
                 disc_label = new_label(_("Disc %s") % (songs[0].disc or index + 1), css_classes=("sd-list-strong",))
                 add_css_class(disc_label, "sd-album-disc")
-                song_list.append(disc_label)
+                song_list.append(Gtk.ListBoxRow(child=disc_label, selectable=False, activatable=False,
+                                                focusable=False, can_target=False))
 
             for song in songs:
                 song_list.append(self._build_song(song, artists[song.file_path], has_artists))
 
+        if self.selected_path in self.song_rows:
+            song_list.select_row(self.song_rows[self.selected_path])
+
+        song_list.connect("row-selected", self._on_song_selected)
+        song_list.connect("row-activated", self.on_song_activated)
         return box
 
     def _build_song(self, song, artist, has_artists):
@@ -1878,26 +2053,30 @@ class AlbumPage:
         self.duration_sizes.add_widget(duration_label)
         content.append(duration_label)
 
-        button = Gtk.Button(child=content)
-        add_css_class(button, "sd-album-song")
-        button.sd_speaker = speaker
-        set_name(button, _("Play “%s”") % song.title)
-        button.connect("clicked", self.on_song_clicked, song.file_path)
-        add_context_click(button, lambda pos_x, pos_y: self._popup_song_menu(button, song, pos_x, pos_y))
-        self.song_buttons[song.file_path] = button
-        return button
+        row = Gtk.ListBoxRow(child=content)
+        row.sd_speaker = speaker
+        row.sd_file_path = song.file_path
+        set_name(row, song.title)
+        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
+        self.song_rows[song.file_path] = row
+        return row
 
-    def _popup_song_menu(self, button, song, pos_x, pos_y):
+    def _popup_song_menu(self, row, song, pos_x, pos_y):
 
+        row.get_parent().select_row(row)
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(button, menu, pos_x, pos_y)
+        popup_menu_at(row, menu, pos_x, pos_y)
         return True
 
-    def on_song_clicked(self, _button, file_path):
-        """From this song to the end of the album."""
-        self.collection_page.play_album([song.file_path for song in self.songs], file_path)
+    def _on_song_selected(self, _song_list, row):
+        if row is not None:
+            self.selected_path = row.sd_file_path
+
+    def on_song_activated(self, _song_list, row):
+        """From this song to the end of the album. With a double click or Enter, as every list of your files."""
+        self.collection_page.play_album([song.file_path for song in self.songs], row.sd_file_path)
 
     def on_play_clicked(self, *_args):
         """The whole album, or a pause in the song of it that is in the player."""
@@ -1910,13 +2089,13 @@ class AlbumPage:
 
         playing_path, is_playing = self.collection_page.get_playing()
 
-        for file_path, button in self.song_buttons.items():
+        for file_path, row in self.song_rows.items():
             is_open = file_path == playing_path
-            button.sd_speaker.set_visible(is_open and is_playing)
-            set_css_class(button, "sd-playing", is_open)
+            row.sd_speaker.set_visible(is_open and is_playing)
+            set_css_class(row, "sd-playing", is_open)
 
         if self.play_label is not None:
-            is_playing = is_playing and playing_path in self.song_buttons
+            is_playing = is_playing and playing_path in self.song_rows
             self.play_label.set_label(_("Pause") if is_playing else _("Play"))
             self.play_icon.set_from_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
 

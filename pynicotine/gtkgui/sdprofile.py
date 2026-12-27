@@ -47,6 +47,7 @@ from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
+from pynicotine.gtkgui.widgets.sdpagemotion import PageMotion
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -354,6 +355,8 @@ def format_since(timestamp, now=None):
 LATEST_COLUMNS = 5   # the covers of a row, as many as the albums you can recommend
 MAX_LATEST_ROWS = 3
 MAX_LATEST_ALBUMS = LATEST_COLUMNS * MAX_LATEST_ROWS
+ALBUM_PAGE_TRIES = 25   # frames that the cover of an album waits for the page it goes to, with its songs
+COVER_TRIES = 4         # and for the covers of a list, where it may be out of sight
 _COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": [], "progress": None}
 
 
@@ -960,7 +963,11 @@ class OwnProfileView:
         self.stack.add_named(self.collection_page.widget, "collection")
         self.stack.add_named(self.collection_page.album_page.widget, "album")
         self.toolbar.append(self.collection_page.manage_link)
-        self.widget.append(self.stack)
+        self.page_motion = PageMotion(self.stack)
+        self._moving_album = None
+        pages = Gtk.Overlay(child=self.stack)
+        pages.add_overlay(self.page_motion)
+        self.widget.append(pages)
         self._create_stats_actions()
 
         for event_name in ("ban-user", "unban-user"):
@@ -1177,6 +1184,8 @@ class OwnProfileView:
     def show(self, page_id=None, history_user=None, direction=None, filters=None):
         """filters: what Statistics starts with, {kind: value}."""
 
+        album = self._hold_album_page(page_id or self.page_id)
+
         if page_id is not None:
             if page_id == "edit" and self.page_id != "edit":
                 self.edit_form = None  # always start from what's saved
@@ -1202,7 +1211,14 @@ class OwnProfileView:
         window = self.users_view.window.widget
         focus_widget = window.get_focus()
         had_focus = focus_widget is not None and focus_widget.is_ancestor(self.stack)
+        self.stack.set_transition_type(
+            Gtk.StackTransitionType.CROSSFADE if album is None else Gtk.StackTransitionType.NONE)
         self.refresh()
+
+        if album is not None:
+            num_tries = ALBUM_PAGE_TRIES if self.page_id == "album" else COVER_TRIES
+            self.collection_page.call_when_painted(lambda: self._move_album_page(album, num_tries))
+
         page = self.stack.get_visible_child()
         focus_widget = window.get_focus()
 
@@ -1215,6 +1231,53 @@ class OwnProfileView:
 
         if chrome is not None:
             chrome.update_back_button()
+
+    def _hold_album_page(self, page_id):
+        """The album whose cover goes from this page to the next one, or None if there's no such movement."""
+
+        self.page_motion.finish()
+        shown_album, album = self.collection_page.album_page.album, self.collection_page.album
+
+        if page_id == "album" and self.page_id in {"profile", "collection", "album"}:
+            if self.page_id == "album" and shown_album is album:
+                return None
+
+        elif self.page_id == "album" and page_id in {"profile", "collection"}:
+            album = shown_album
+        else:
+            return None
+
+        if album is None or not self.page_motion.hold(self._find_album_cover(album)):
+            return None
+
+        self._moving_album = album
+        return album
+
+    def _move_album_page(self, album, num_tries):
+        """Once the page is there: its songs come from the disk, and the covers of a list, a moment after it."""
+
+        if album is not self._moving_album or not self.page_motion.is_held or self.page_motion.is_moving():
+            return
+
+        cover = self._find_album_cover(album)
+        is_ready = (cover is not None and cover.get_width() > 0
+                    and (self.page_id != "album" or self.collection_page.album_page.is_filled))
+
+        if not is_ready and num_tries:
+            self.collection_page.call_when_painted(lambda: self._move_album_page(album, num_tries - 1))
+            return
+
+        self.page_motion.go(cover)
+
+    def _find_album_cover(self, album):
+
+        if self.page_id == "album":
+            return self.collection_page.album_page.find_cover(album)
+
+        if self.page_id == "collection":
+            return self.collection_page.find_cover(album)
+
+        return next((cover for cover in self.latest_covers if cover.key in album.folder_paths), None)
 
     def _open_statistics(self, direction="up", filters=None, card_id=None, period=None):
         """From a number or a name of your profile: at the top of the page, or at the card that says more of it."""

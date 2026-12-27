@@ -47,10 +47,11 @@ class Motion:
     def is_older_than(self, seconds, now):
         return now - self._started_at > seconds
 
-    def start(self):
+    def start(self, is_ready=False):
+        """is_ready: it answers something that you just did, and leaves without waiting for frames that come on time."""
 
         self.progress = 0
-        self._is_ready = False
+        self._is_ready = is_ready
         self._started_at = monotonic()
         self._last_time = None
         _running.add(self)
@@ -87,7 +88,7 @@ class Motion:
                 self._end()
                 return GLib.SOURCE_REMOVE
 
-        else:
+        elif elapsed is not None:
             # After a long frame it goes on from where it was, instead of skipping a part of the way
             self.progress += min(elapsed, LONGEST_FRAME) / self.duration
 

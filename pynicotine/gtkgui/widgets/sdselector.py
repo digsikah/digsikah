@@ -17,7 +17,7 @@ from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 
-DURATION = 0.333                   # seconds, the longest of Windows' point to point movements
+DURATION = 0.333                  # seconds, the longest of Windows' point to point movements
 EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
 ARRIVED = 2                        # px: with this left, nobody sees it isn't there yet
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
@@ -37,6 +37,7 @@ class SelectorBar(Gtk.Box):
         self.piece_rect = None      # where it is now, or None when it isn't sliding
         self._unmapped_at = 0
         self._arrival_callback = None
+        self._is_ready = False      # it leaves without waiting for the page to be there
         self._motion = Motion(self, DURATION, self._on_step, self._forget)
         self.connect("unmap", self._on_unmap)
 
@@ -48,6 +49,26 @@ class SelectorBar(Gtk.Box):
 
         if child.get_active():
             self._chosen = child
+
+    def remove(self, child):  # pylint: disable=arguments-differ
+
+        if child in {self._chosen, self._from_button}:
+            self._chosen = None
+            self._finish()
+
+        super().remove(child)
+
+    def forget_chosen(self):
+        """The next one that is chosen appears in its place."""
+
+        self._chosen = None
+        self._finish()
+
+    def set_pace(self, duration=DURATION, is_ready=False):
+        """For the next slides. is_ready: what changes with it isn't a whole page, and it leaves at once."""
+
+        self._motion.duration = duration
+        self._is_ready = is_ready
 
     def is_sliding(self):
         return self._motion.is_running()
@@ -123,7 +144,7 @@ class SelectorBar(Gtk.Box):
 
         self._from_button = from_button
         self._from_rect = self.piece_rect = from_rect
-        self._motion.start()
+        self._motion.start(self._is_ready)
         self.queue_draw()
 
     def _finish(self):
