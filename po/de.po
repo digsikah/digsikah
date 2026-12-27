@@ -20649,9 +20649,9 @@ msgstr "Deine Unterhaltungen, die Räume und die Benutzer, denen du folgst, sind
 msgid "Shared folders: one screen"
 msgstr "Freigegebene Ordner: ein Bildschirm"
 
-#: pynicotine/gtkgui/search.py
-msgid "Search for an artist, an album or a song"
-msgstr "Nach Künstler, Album oder Song suchen"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "An artist, an album or a song"
+msgstr "Künstler, Album oder Song"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
@@ -20948,10 +20948,6 @@ msgstr "Der Suchverlauf ist ausgeschaltet"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "You can turn it on in Settings › Search."
 msgstr "Du kannst ihn unter Einstellungen › Suche einschalten."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Tips for better searches"
-msgstr "Tipps für bessere Suchen"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

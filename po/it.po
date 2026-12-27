@@ -20122,9 +20122,9 @@ msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'uni
 msgid "Shared folders: one screen"
 msgstr "Cartelle condivise: una sola schermata"
 
-#: pynicotine/gtkgui/search.py
-msgid "Search for an artist, an album or a song"
-msgstr "Cerca un artista, un album o una canzone"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "An artist, an album or a song"
+msgstr "Un artista, un album o una canzone"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
@@ -20421,10 +20421,6 @@ msgstr "La cronologia delle ricerche è disattivata"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "You can turn it on in Settings › Search."
 msgstr "Puoi attivarla in Impostazioni › Ricerca."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Tips for better searches"
-msgstr "Trucchi per cercare meglio"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

@@ -17691,9 +17691,9 @@ msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bak
 msgid "Shared folders: one screen"
 msgstr "Partekatutako karpetak: pantaila bakarra"
 
-#: pynicotine/gtkgui/search.py
-msgid "Search for an artist, an album or a song"
-msgstr "Bilatu artista, album edo abesti bat"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "An artist, an album or a song"
+msgstr "Artista, album edo abesti bat"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
@@ -17990,10 +17990,6 @@ msgstr "Bilaketen historia desaktibatuta dago"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "You can turn it on in Settings › Search."
 msgstr "Ezarpenak › Bilaketa atalean aktiba dezakezu."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Tips for better searches"
-msgstr "Hobeto bilatzeko trikimailuak"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"

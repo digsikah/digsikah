@@ -20,16 +20,14 @@ from pynicotine.gtkgui.sdcommon import new_label
 
 
 class SearchHome:
-    """The page of a new search: the empty screen of the rest of the program. The field above already says what to type
-    and shows your recent searches (sdrecentflyout.py), so there's only a link to the tricks, explained in Help."""
+    """The page of a new search: the empty screen of the rest of the program, with what you can look for. The field
+    above shows your recent searches (sdrecentflyout.py), and the search tricks are in Help."""
 
     def __init__(self, searches):
 
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         self.state_view = StateView(icon_name="sd-search-symbolic")
-        self.state_view.show_empty(
-            _("New Search"), button_label=_("Tips for better searches"),
-            callback=lambda: searches.window.application.show_help("search"), is_link=True)
+        self.state_view.show_empty(_("New Search"), _("An artist, an album or a song"))
 
         self.widget = Gtk.ScrolledWindow(child=self.state_view.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                          hexpand=True, vexpand=True, visible=True)

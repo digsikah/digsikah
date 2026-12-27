@@ -19621,9 +19621,9 @@ msgstr "Tus conversaciones, las salas y los usuarios que sigues están ahora en 
 msgid "Shared folders: one screen"
 msgstr "Carpetas compartidas: una sola pantalla"
 
-#: pynicotine/gtkgui/search.py
-msgid "Search for an artist, an album or a song"
-msgstr "Busca un artista, un álbum o una canción"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "An artist, an album or a song"
+msgstr "Un artista, un álbum o una canción"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
@@ -19920,10 +19920,6 @@ msgstr "El historial de búsquedas está desactivado"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "You can turn it on in Settings › Search."
 msgstr "Puedes activarlo en Configuración › Búsqueda."
-
-#: pynicotine/gtkgui/sdsearchhome.py
-msgid "Tips for better searches"
-msgstr "Trucos para buscar mejor"
 
 #: pynicotine/gtkgui/sdrecentflyout.py
 msgid "Only locked files"
