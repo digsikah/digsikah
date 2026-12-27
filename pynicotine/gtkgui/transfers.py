@@ -247,7 +247,6 @@ class Transfers:
                     "title": _("Folder"),
                     "width": 200,
                     "expand_column": True,
-                    "tooltip_callback": self.on_folder_path_tooltip,
                     "sensitive_column": "is_sensitive_data"
                 },
                 "file_type": {
@@ -262,7 +261,6 @@ class Transfers:
                     "title": _("Filename"),
                     "width": 200,
                     "expand_column": True,
-                    "tooltip_callback": self.on_file_path_tooltip,
                     "sensitive_column": "is_sensitive_data"
                 },
                 "quality": {
@@ -3004,14 +3002,6 @@ class Transfers:
             return _("%(username)s (%(status)s)") % {"username": username, "status": _("Buddy")}
 
         return username
-
-    def on_folder_path_tooltip(self, treeview, iterator):
-        transfer = treeview.get_row_value(iterator, "transfer_data")
-        return self.get_transfer_folder_path(transfer)
-
-    def on_file_path_tooltip(self, treeview, iterator):
-        transfer = treeview.get_row_value(iterator, "transfer_data")
-        return transfer.virtual_path if isinstance(transfer, Transfer) else None
 
     def _sd_opens_file(self):
         """A song you have opens with a double click or Enter, as in Windows (the first time it asks with which

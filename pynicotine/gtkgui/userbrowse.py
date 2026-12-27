@@ -744,8 +744,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 "folder": {
                     "column_type": "text",
                     "title": _("Folder"),
-                    "hide_header": True,
-                    "tooltip_callback": self.on_folder_path_tooltip
+                    "hide_header": True
                 },
 
                 # Hidden data columns
@@ -2269,9 +2268,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             folder_path = tree_view.get_row_value(iterator, "folder_path_data")
 
         self.set_active_folder(folder_path)
-
-    def on_folder_path_tooltip(self, treeview, iterator):
-        return treeview.get_row_value(iterator, "folder_path_data")
 
     def on_folder_popup_menu(self, *_args):
 

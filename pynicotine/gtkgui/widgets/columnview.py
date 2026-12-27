@@ -1539,19 +1539,21 @@ class ColumnTreeView:
 
         tooltip_callback = cell.column_data.get("tooltip_callback")
         value = tooltip_callback(self, row) if tooltip_callback else None
+        shown_text = cell.label.get_text() if isinstance(cell.label, Gtk.Label) else None
+
+        if shown_text is not None and value in {None, shown_text}:
+            # Nothing to add to what the row says: the whole text, and only when it doesn't fit
+            value = shown_text if cell.label.get_layout().is_ellipsized() else None
 
         if value is None:
             if cell.column_id not in self.column_index:
                 # A virtual column, such as the "›" of a folder, has no value in the row
                 return False
 
-            # No text of its own: the whole text, when it doesn't fit
-            value = row.values[self.column_index[cell.column_id]]
+            if shown_text is not None:
+                return False
 
-            if cell.column_data["column_type"] == "text" and isinstance(cell.label, Gtk.Label):
-                # Only when the text doesn't fit
-                if not cell.label.get_layout().is_ellipsized():
-                    return False
+            value = row.values[self.column_index[cell.column_id]]
 
         if not value or not isinstance(value, str):
             return False

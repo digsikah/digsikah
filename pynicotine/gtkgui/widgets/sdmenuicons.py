@@ -84,6 +84,9 @@ MENU_ICONS = {
     "_Copy": "sd-fl-document-copy-symbolic",
     "Copy username": "sd-fl-document-copy-symbolic",
     "Copy Search Term": "sd-fl-document-copy-symbolic",
+    "Copy File Path": "sd-fl-document-copy-symbolic",
+    "Copy _File Path": "sd-fl-document-copy-symbolic",
+    "Copy _Folder Path": "sd-fl-document-copy-symbolic",
     "_Copy Picture": "sd-fl-document-copy-symbolic",
 
     # A person (the same menu everywhere)

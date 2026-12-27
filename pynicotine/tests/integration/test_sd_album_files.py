@@ -54,6 +54,14 @@ class AlbumFilesTest(TestCase):
                     ["2 - Two.mp3", "10 - Ten.mp3", "rip.log", "cover.jpg", "Folder.jpg"]
                 ])
 
+    def test_name_shows_under_the_pointer_only_when_cut(self):
+
+        for name in ("download", "upload", "search", "folders"):
+            with self.subTest(name):
+                self.assertEqual(self.results[f"{name} tooltips"], ["A1:", "A680:", "A very long name " * 40])
+
+        self.assertEqual(self.results["dialog tooltips"], [False, True])
+
     def test_one_song_does_not_speak_for_the_album(self):
 
         for name in ("download", "upload", "search"):

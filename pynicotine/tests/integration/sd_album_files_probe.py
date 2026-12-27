@@ -13,6 +13,7 @@ import types
 
 FOLDER = "@@a\\Music\\The Band - Record (2001)"
 FILES = [("cover.jpg", 900), ("10 - Ten.mp3", 700), ("Folder.jpg", 10), ("2 - Two.mp3", 800), ("rip.log", 5000)]
+LONG_NAME = "A very long name " * 40
 
 
 def get_names(view, column_id):
@@ -35,6 +36,49 @@ def get_names(view, column_id):
 
     view.model.foreach(add_name)
     return names
+
+
+def get_name_tooltips(view, column_id):
+    """What shows under the pointer over the name of a file: when it fits, and when it's too long for its column."""
+
+    texts = []
+    tooltip = types.SimpleNamespace(set_text=texts.append)
+
+    if hasattr(view, "view_model"):
+        cell = None
+
+        while cell is None:
+            # The rows are drawn a moment after sorting them
+            view.expand_all_rows()
+            yield
+            cell = next((cell for row in view.iterators.values() if row.parent is not None or not view.has_tree
+                         for cell in tuple(row.cells) if cell.column_id == column_id), None)
+
+        # Not the names of the record: next to "Downloaded" they may not fit
+        for name in ("A", LONG_NAME):
+            cell.label.set_text(name)
+            yield
+            texts.append(f"{name[:1]}{len(name)}:")
+            view.on_cell_tooltip(None, 0, 0, False, tooltip, cell)
+
+        cell.update()
+        return texts
+
+    column = next(column for column in view.widget.get_columns() if column.id == column_id)
+    iterator = next(row.iter for row in view.model if not view.model.iter_has_child(row.iter)) \
+        if view.model.iter_n_children() and not view.model.iter_has_child(view.model.get_iter_first()) \
+        else view.model.iter_children(view.model.get_iter_first())
+    path = view.model.get_path(iterator)
+    column_index = view._column_ids[column_id]  # pylint: disable=protected-access
+    name = view.model.get_value(iterator, column_index)
+
+    for text in (name, LONG_NAME):
+        view.model.set_value(iterator, column_index, text)
+        texts.append(view._is_cell_cut(iterator, path, column))  # pylint: disable=protected-access
+
+    view.model.set_value(iterator, column_index, name)
+    yield
+    return texts
 
 
 def main():
@@ -71,6 +115,7 @@ def main():
             orders.append(get_names(view, column_id))
 
         results[name] = orders
+        results[f"{name} tooltips"] = yield from get_name_tooltips(view, column_id)
 
     def format_albums():
         """Songs with different qualities, whose best one isn't that of the album."""
@@ -203,6 +248,7 @@ def main():
         events.emit("shared-file-list-response", response)
         yield
         page = window.userbrowse.pages["someone"]
+        window.change_main_page(window.userbrowse_page)
         page.set_active_folder(FOLDER)
         yield
         yield from add_orders("folders", page.file_list_view, "filename")

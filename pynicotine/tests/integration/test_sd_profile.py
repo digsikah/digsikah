@@ -144,6 +144,10 @@ class ProfileTest(TestCase):
         steps = self.results["history_albums"]
         self.assertEqual(steps["folded"], [[3, 3, False]])
         self.assertEqual(steps["opened"], 4)
+        # The path, in the menu of the album and of each of its songs
+        self.assertEqual(steps["paths"][0], ["Copy _folder path", "@@a\\Portishead\\Dummy"])
+        self.assertEqual(steps["paths"][1][0], "Copy _file path")
+        self.assertRegex(steps["paths"][1][1], r"^@@a\\Portishead\\Dummy\\\d\.flac$")
         # Searched by a song, only that one; without the search, it's open as it was left
         self.assertEqual(steps["searched"], [[1, 3, True]])
         self.assertEqual(steps["cleared"], [[3, 3, True]])
