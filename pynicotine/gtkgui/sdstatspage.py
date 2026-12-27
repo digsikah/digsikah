@@ -433,6 +433,10 @@ class Cover(Gtk.Widget):
             self.icon = self._create_disc()
             self.icon.set_parent(self)
 
+    @staticmethod
+    def get_fade_key(key, is_backdrop=False):
+        return "statistics", is_backdrop, key
+
     def set_initial(self, name):
         """Without a cover, the initial of this name on its colour, as the people with no photo: in a row of songs, many
         discs in a row would all look the same. Empty, the disc."""
@@ -500,7 +504,7 @@ class Cover(Gtk.Widget):
                 self._show_icon(False)
 
         # The grey tile stays under it until it's whole
-        self._show_icon(fade_in(picture, ("statistics", self.is_backdrop, self.key), on_whole))
+        self._show_icon(fade_in(picture, self.get_fade_key(self.key, self.is_backdrop), on_whole))
 
     def _show_icon(self, is_shown):
 

@@ -3243,6 +3243,7 @@ grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 /* The same 48 px and line under it as the chat and the rooms */
 box.sd-dash-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
+button.sd-dash-link.sd-dash-link-start { margin-left: -4px; }  /* Under a text: its letters start where those do */
 button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }
 button.sd-dash-link image { -gtk-icon-size: 12px; }
 /* A number inside a card, that opens where it comes from */
@@ -3823,7 +3824,6 @@ button.sd-collection-place { padding: 0 12px; min-height: 32px; font-weight: nor
 /* Where you are: gray, as every choice inside a box; green is for the sections above it */
 button.sd-collection-place.sd-current { background-color: var(--sd-tile-hover); color: var(--sd-t0); font-weight: 600; }
 /* As the dividers of a record shop's crates */
-box.sd-collection-divider { padding: 8px 4px 8px 8px; border-radius: 4px; background-color: var(--sd-tile); }
 button.sd-collection-letter { min-width: 40px; min-height: 32px; padding: 0; font-weight: normal; }
 .sd-collection-sizes > button { padding: 0 8px; }
 /* What plays when you click it says so, over its cover */

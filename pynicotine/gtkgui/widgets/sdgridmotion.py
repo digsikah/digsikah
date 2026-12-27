@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The covers of a page growing or shrinking to their new place when you choose another size. The list is laid out once,
+already as it ends up; this widget, over it, paints the covers on their way there, so no row is measured again."""
+
+from typing import NamedTuple
+
+from gi.repository import Graphene
+from gi.repository import Gtk
+
+from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdslide import bezier
+
+DURATION = 0.333                  # seconds, and the curve: those of the selector that is sliding at the same time
+EASE = bezier(0.55, 0.55, 0, 1)
+SMALLEST = 0.8                    # what wasn't in sight appears from this size
+TEXTS_OUT = 0.25                  # the old texts are gone by then
+TEXTS_IN = 0.4                    # and the new ones start here
+
+
+class Piece(NamedTuple):
+    """Something of the list that moves: where it is over the list, and what it looks like."""
+
+    rect: tuple     # left, top, width
+    size: float     # the width it was painted for
+    paint: object   # paint(snapshot), from its top left corner
+
+
+class GridMotion(Gtk.Widget):
+    """Over the list, which it hides while it moves. hold() with what is in sight, then go() when the list has its new
+    rows in place."""
+
+    __gtype_name__ = "DigsikahGridMotion"
+
+    def __init__(self, view):
+
+        super().__init__(can_target=False, overflow=Gtk.Overflow.HIDDEN, visible=False,
+                         accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        self.view = view
+        self._old_pieces = {}
+        self._new_pieces = {}
+        self._old_texts = None
+        self._new_texts = None
+        self._motion = Motion(self, DURATION, self._on_step, self._on_end)
+        self.is_held = False      # from hold() until it ends
+        # Off the screen there are no frames: the list would stay hidden
+        self.connect("unmap", lambda *_args: self.finish())
+
+    def hold(self, pieces, texts):
+        """What was in sight stays while the list changes. Halfway through another change, it goes on from there."""
+
+        if self.is_held:
+            if self._new_pieces:
+                pieces = {key: Piece(self._get_rect(key), piece.size, piece.paint)
+                          for key, piece in self._new_pieces.items()}
+            else:
+                pieces = self._old_pieces
+
+            texts = None
+
+        self._stop()
+        self._old_pieces = {key: Piece(piece.rect, piece.size, _keep(piece)) for key, piece in pieces.items()}
+        self._new_pieces = {}
+        self._old_texts = texts
+        self._new_texts = None
+        self.is_held = True
+        self.view.set_opacity(0)
+        self.set_visible(True)
+        self.queue_draw()
+
+    def is_moving(self):
+        return self._motion.is_running()
+
+    def go(self, pieces, texts):
+
+        self._new_pieces = pieces
+        self._new_texts = texts
+        self._motion.start()
+        self.queue_draw()
+
+    def finish(self):
+        """Straight to the end."""
+
+        if self.is_held:
+            self._stop()
+            self._show_view()
+
+    def _stop(self):
+        self.is_held = False
+        self._motion.stop()
+
+    def _on_step(self, _progress):
+        self.queue_draw()
+
+    def _on_end(self):
+        if self.is_held:
+            self._show_view()
+
+    def _show_view(self):
+
+        self.is_held = False
+        self._old_pieces = {}
+        self._new_pieces = {}
+        self._old_texts = self._new_texts = None
+        self.view.set_opacity(1)
+        self.set_visible(False)
+
+    def _get_rect(self, key):
+        """Where one of the new ones is now."""
+
+        amount = EASE(self._motion.progress)
+        left, top, width = self._new_pieces[key].rect
+        old_piece = self._old_pieces.get(key)
+
+        if old_piece is None:
+            scale = SMALLEST + (1 - SMALLEST) * amount
+            offset = width * (1 - scale) / 2
+            return left + offset, top + offset, width * scale
+
+        return tuple(start + (end - start) * amount for start, end in zip(old_piece.rect, (left, top, width)))
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        progress = self._motion.progress if self._new_pieces else 0
+        amount = EASE(progress)
+
+        # Under the covers, which go over them
+        for texts, opacity in ((self._old_texts, 1 - progress / TEXTS_OUT),
+                               (self._new_texts, (progress - TEXTS_IN) / (1 - TEXTS_IN))):
+            if texts is not None and opacity > 0:
+                snapshot.push_opacity(min(1, opacity))
+                snapshot.append_node(texts)
+                snapshot.pop()
+
+        for key, piece in self._old_pieces.items():
+            if key not in self._new_pieces:
+                _paint(snapshot, piece, piece.rect, 1 - 2 * amount)
+
+        # What goes away and what comes don't mix: one in the first half of the way, the other in the second
+        for key, piece in self._new_pieces.items():
+            if key not in self._old_pieces:
+                _paint(snapshot, piece, self._get_rect(key), 2 * amount - 1)
+
+        for key, piece in self._new_pieces.items():
+            if key in self._old_pieces:
+                _paint(snapshot, piece, self._get_rect(key), 1)
+
+
+def _keep(piece):
+    """What it looks like now, as its widget is about to show something else."""
+
+    snapshot = Gtk.Snapshot()
+    piece.paint(snapshot)
+    node = snapshot.to_node()
+    return lambda snapshot: node is not None and snapshot.append_node(node)
+
+
+def _paint(snapshot, piece, rect, opacity):
+
+    if opacity <= 0:
+        return
+
+    left, top, width = rect
+    scale = width / piece.size
+    snapshot.save()
+    snapshot.translate(Graphene.Point().init(left, top))
+    snapshot.scale(scale, scale)
+
+    if opacity < 1:
+        snapshot.push_opacity(opacity)
+
+    piece.paint(snapshot)
+
+    if opacity < 1:
+        snapshot.pop()
+
+    snapshot.restore()

@@ -234,9 +234,11 @@ def main():
             wait(800)
             steps["places"] += get_place()
 
-            # A divider among the covers, and none of the rows but the last with a gap
+            # Each section after the first has its title in a line, and gaps only at the end of a section
             steps["dividers"] = [item.title for row in page.rows for item in row if not hasattr(item, "key")]
-            steps["gaps"] = any(len(row) < page.num_columns for row in page.rows[:-1])
+            steps["gaps"] = any(
+                len(row) < page.num_columns and hasattr(row[0], "key") and hasattr(next_row[0], "key")
+                for row, next_row in zip(page.rows, page.rows[1:]))
             scrolled = page.scrolled.get_vadjustment().get_value()
 
             page.show_album(page.find_album((False, "/m/7/1.flac")))
@@ -255,6 +257,16 @@ def main():
             steps["found"] = [label.get_label() for label in page.kind_counts.values()]
             page.search_entry.set_text("")
             wait(700)
+
+            # From your profile, an album opens here too, and Back goes to your profile
+            own.show("profile")
+            own._open_album("/m/7")  # pylint: disable=protected-access
+            steps["from_profile"] = [own.page_id, own.get_back_text(), own.crumb_box.get_last_child().get_label(),
+                                     own.get_place_label(own.get_place_state())]
+            own.go_back()
+            steps["from_profile"].append(own.page_id)
+            steps["not_an_album"] = page.show_folder("/m")
+            own.show("collection")
 
             # What isn't shared any more goes
             own.get_collection = lambda *_args: None

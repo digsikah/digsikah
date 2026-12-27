@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_collection_page_data")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class CollectionPageTest(TestCase):
+    """"My collection" opens without filling rows that nobody sees, and its covers move to their new size."""
+
+    def tearDown(self):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_open_and_change_size(self):
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+        config_path = os.path.join(DATA_FOLDER_PATH, "config")
+        output_path = os.path.join(DATA_FOLDER_PATH, "collection.json")
+
+        with open(config_path, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'collectiontest'\npassw = 'x'\nauto_connect_startup = False\n")
+
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_collection_page_probe", output_path,
+                        f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            results = json.load(file_handle)
+
+        opened = results["opened"]
+        self.assertIn(0, opened)
+        self.assertEqual(len(opened), len(set(opened)))
+        self.assertLessEqual(len(opened), results["num_in_sight"] + 3)
+
+        self.assertEqual([motion["size"] for motion in results["motions"]], ["small", "large"])
+
+        for motion in results["motions"]:
+            self.assertTrue(motion["has_moved"])
+            self.assertEqual(motion["opacity"], 1)
+
+        # What you were looking at stays there
+        self.assertLess(results["motions"][0]["distance"], 3)
+
+        self.assertEqual(results["opacity_after_leaving"], 1)
+        self.assertFalse(results["held_without_animations"])
+
+        self.assertEqual(results["focus"], [2, 0, 2, 0])
+
+        self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
+        self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
+        self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))
