@@ -21669,3 +21669,7 @@ msgstr "Els missatges nous queden a la vista"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
 msgstr "El número de Social també compta els missatges de gent que no coneixes, i encara hi és quan tanques Digsikah i el tornes a obrir."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Ordena per"

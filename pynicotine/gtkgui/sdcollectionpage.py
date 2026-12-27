@@ -9,7 +9,6 @@ import re
 import threading
 import time
 
-from collections import Counter
 from itertools import groupby
 from typing import NamedTuple
 
@@ -18,6 +17,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.gtkgui import sdopen
@@ -62,7 +62,7 @@ ALBUMS, SONGS = KINDS = ("albums", "songs")
 COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 GAP = 16
 MARGIN = 16
-TEXTS_HEIGHT = 6 + 20 + 16 + 16
+TEXTS_HEIGHT = 6 + 20 + 16
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
 PLACE_WAIT_MS = 50
@@ -87,11 +87,13 @@ def _count_text(num_items, kind):
     return ngettext("%(num)s song", "%(num)s songs", num_items) % {"num": humanize(num_items)}
 
 
-class HeaderRow(NamedTuple):
-    """The title of a section, between two rows of covers."""
+class Divider(NamedTuple):
+    """Where a section starts, among its covers: as the dividers of a record shop's crates. A title over them left a gap
+    at the end of each section."""
 
     title: str
     num_items: int
+    kind: str
 
 
 class Place(NamedTuple):
@@ -99,7 +101,7 @@ class Place(NamedTuple):
 
     title: str
     row: int
-    num_items: int
+    column: int
 
 
 class CollectionCell(Gtk.Button):
@@ -127,29 +129,115 @@ class CollectionCell(Gtk.Button):
         add_css_class(self.play_mark, "sd-cover-play")
         overlay.add_overlay(self.play_mark)
 
+        # The divider of a section takes the place of a cover
+        self.divider_title = new_label(css_classes=("sd-subtitle",), wrap=True)
+        self.divider_title.set_ellipsize(Pango.EllipsizeMode.END)
+        self.divider_title.set_lines(2)
+        self.divider_count = new_label(css_classes=("sd-t2", "sd-small"))
+        self.divider_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, can_target=False, visible=False,
+                                   margin_bottom=6)
+        add_css_class(self.divider_box, "sd-collection-divider")
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, vexpand=True, valign=Gtk.Align.END)
+        texts.append(self.divider_title)
+        texts.append(self.divider_count)
+        self.divider_box.append(texts)
+        overlay.add_overlay(self.divider_box)
+
+        # The artist and the year in one line: a long name is cut, the year never is
+        _title_label, artist_label, year_label = self.cell.labels
+        line = Gtk.Box()
+        self.cell.remove(artist_label)
+        self.cell.remove(year_label)
+        artist_label.set_hexpand(False)
+        artist_label.set_max_width_chars(-1)
+        year_label.set_hexpand(False)
+        year_label.set_max_width_chars(-1)
+        line.append(artist_label)
+        line.append(year_label)
+        self.cell.append(line)
+
         for label in self.cell.labels:
             full_text_when_cut(label)
 
         self.connect("clicked", lambda *_args: self.page.open_item(self.item))
         add_context_click(self, self._on_menu)
 
+    def show_divider(self, divider):
+
+        self.item = None
+        self.cell.cover.clear()
+        self.play_mark.set_visible(False)
+        self.divider_title.set_label(divider.title)
+        self.divider_count.set_label(_count_text(divider.num_items, divider.kind))
+        self.divider_box.set_visible(True)
+        self.cell.cover.set_opacity(0)
+        set_css_class(self, "sd-playing", False)
+
+        for label in self.cell.labels:
+            label.set_label("")
+
     def show_item(self, item, last_line):
 
         self.item = item
+        self.divider_box.set_visible(False)
+        self.cell.cover.set_opacity(1)
         artist = get_artist_text(item)
         self.play_mark.set_visible(item.is_song)
+        self.update_playing()
         self.cell.cover.icon.set_from_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
-        # The last line is there even when it's empty, so that all the rows are as tall
-        self.cell.show_item(AlbumItem(item.key, item, item.title, artist, last_line or " ", None),
+        # A genre can be cut; a year can't
+        self.cell.labels[2].set_ellipsize(
+            Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)
+        self.cell.show_item(AlbumItem(item.key, item, item.title, artist, f" · {last_line}" if last_line else "", None),
                             self.page.covers, False, False)
         set_name(self, (_("Play “%s”") % item.title if item.is_song else item.title) + f", {artist}")
+        self._fit_artist(artist)
+
+    def _fit_artist(self, artist):
+        """A label that is cut takes all the width there is, and leaves a gap before the year: the text is cut here, and
+        the year follows it."""
+
+        _title_label, artist_label, last_label = self.cell.labels
+        available = int(self.page.cell_width * get_ui_scale())
+        available -= min(last_label.create_pango_layout(last_label.get_label()).get_pixel_size()[0], available // 2)
+        layout = artist_label.create_pango_layout(artist)
+        artist_label.set_tooltip_text(None)
+
+        if layout.get_pixel_size()[0] <= available:
+            return
+
+        shortest, longest = 0, len(artist)
+
+        while shortest < longest:
+            length = (shortest + longest + 1) // 2
+            layout.set_text(artist[:length].rstrip() + "…", -1)
+
+            if layout.get_pixel_size()[0] <= available:
+                shortest = length
+            else:
+                longest = length - 1
+
+        artist_label.set_label(artist[:shortest].rstrip() + "…")
+        artist_label.set_tooltip_text(artist)
+
+    def update_playing(self):
+        """What sounds, in the accent color, and over a song, its button to pause it."""
+
+        if self.item is None:
+            return
+
+        file_path, is_playing = self.page.get_playing()
+        is_open = file_path in self.item.file_paths
+        set_css_class(self, "sd-playing", is_open)
+        self.play_mark.set_from_icon_name(
+            "sd-pause-filled-symbolic" if is_open and is_playing else "sd-play-filled-symbolic")
 
     def _on_menu(self, pos_x, pos_y):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
 
 
 class CollectionRow(Gtk.Box):
-    """A row of the list: covers side by side, or the title of a section. Its covers are made when it comes into sight:
+    """A row of the list: covers side by side. They are made when it comes into sight:
     a Gtk.ListView has some 200 rows ready, and they would all be read."""
 
     __gtype_name__ = "DigsikahCollectionRow"
@@ -159,10 +247,9 @@ class CollectionRow(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.page = page
         self.index = -1
-        self.shape = None     # None, "header" or (columns, size of a cover)
+        self.shape = None     # (columns, size of a cover)
         self.cells = []
         self.grid = None
-        self.title_label = self.count_label = None
         self.is_outdated = False
         self.is_queued = False
         self.connect("map", self._on_map)
@@ -172,13 +259,10 @@ class CollectionRow(Gtk.Box):
 
         self.index = index
         self.is_outdated = True
-        is_header = isinstance(self.page.rows[index], HeaderRow)
         margin_top = MARGIN if index == 0 else 0
-        self.set_size_request(-1, -1 if is_header else self.page.cover_size + TEXTS_HEIGHT + GAP + margin_top)
+        self.set_size_request(-1, self.page.cover_size + TEXTS_HEIGHT + GAP + margin_top)
 
-        if is_header:
-            self._update()
-        elif self.get_mapped():
+        if self.get_mapped():
             self._queue_update()
 
     def _on_map(self, *_args):
@@ -223,28 +307,7 @@ class CollectionRow(Gtk.Box):
             return
 
         self.is_outdated = False
-        row = self.page.rows[self.index]
-
-        if isinstance(row, HeaderRow):
-            self._show_header(row)
-        else:
-            self._show_covers(row)
-
-    def _show_header(self, row):
-
-        if self.shape != "header":
-            clear_box(self)
-            self.shape = "header"
-            self.cells = []
-            box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, margin_top=20, margin_bottom=12)
-            self.title_label = new_label(css_classes=("sd-body-strong",))
-            self.count_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
-            box.append(self.title_label)
-            box.append(self.count_label)
-            self.append(box)
-
-        self.title_label.set_label(row.title)
-        self.count_label.set_label(_count_text(row.num_items, self.page.kind))
+        self._show_covers(self.page.rows[self.index])
 
     def _show_covers(self, items):
 
@@ -266,13 +329,16 @@ class CollectionRow(Gtk.Box):
 
         for column, cell in enumerate(self.cells):
             has_item = column < len(items)
+            is_divider = has_item and isinstance(items[column], Divider)
             # Its place stays, so that the covers of a short row don't get larger
             cell.set_child_visible(has_item)
             cell.set_opacity(1 if has_item else 0)
-            cell.set_can_target(has_item)
-            cell.set_focusable(has_item)
+            cell.set_can_target(has_item and not is_divider)
+            cell.set_focusable(has_item and not is_divider)
 
-            if has_item:
+            if is_divider:
+                cell.show_divider(items[column])
+            elif has_item:
                 cell.show_item(items[column], self.page.get_last_line(items[column]))
             else:
                 cell.cell.cover.clear()
@@ -290,14 +356,17 @@ class CollectionPage:
         self.query = ""
         self.rows = []
         self.places = []
+        self.place_buttons = []
+        self.jumped_place = None  # it can be in the middle of the first row, or in the last ones
         self.num_shown = 0
         self.small_genres = set()
         self.num_columns = 6
-        self.cover_size = COVER_SIZES["large"]
+        self.cover_size = self.cell_width = COVER_SIZES["large"]
         self.album = None         # the one that is open
         self.has_chosen_kind = False
         self.place_timer_id = 0
         self.has_scrolled = False
+        self.is_listening = False
         self.is_reading = False   # the tags, for the first time
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
         self._setting = False
@@ -378,9 +447,14 @@ class CollectionPage:
         self.search_entry.connect("search-changed", self.on_search_changed)
         self.search_entry.connect("stop-search", self.on_stop_search)
 
-        self.choices_box = Gtk.Box(spacing=8, hexpand=True)
+        self.choices_box = Gtk.Box(spacing=24, hexpand=True)
         self.choices_box.append(self.kind_box)
-        self.choices_box.append(self.grouping_box)
+        # What it's for: without it, the two look like one choice
+        sort_box = Gtk.Box(spacing=8)
+        sort_box.append(new_label(_("Sort by"), css_classes=("sd-t2",), ellipsize=False))
+        sort_box.append(self.grouping_box)
+        self.choices_box.append(sort_box)
+        self.sort_box = sort_box
         self.tools_box = Gtk.Box(spacing=8)
         self.tools_box.append(self.size_box)
         self.tools_box.append(self.search_entry)
@@ -393,19 +467,21 @@ class CollectionPage:
     def _build_list(self):
 
         # Where you are, always in sight, and the way to somewhere else
-        self.header = Gtk.Box(spacing=8)
+        self.header = Gtk.Box(spacing=4)
         add_css_class(self.header, "sd-collection-header")
+        self.count_label = new_label(css_classes=("sd-body-strong",))
+        self.places_box = Gtk.Box(spacing=4)
         content = Gtk.Box(spacing=6)
-        self.place_label = new_label(css_classes=("sd-body-strong",))
-        self.place_icon = Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12)
-        content.append(self.place_label)
-        content.append(self.place_icon)
-        self.place_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
-        add_css_class(self.place_button, "flat")
-        self.place_button.connect("clicked", self.on_show_places)
-        self.place_count = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
-        self.header.append(self.place_button)
-        self.header.append(self.place_count)
+        self.more_label = Gtk.Label(label=_("More"))
+        content.append(self.more_label)
+        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12))
+        self.more_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
+        add_css_class(self.more_button, "flat")
+        add_css_class(self.more_button, "sd-collection-place")
+        self.more_button.connect("clicked", self.on_show_places)
+        self.header.append(self.count_label)
+        self.header.append(self.places_box)
+        self.header.append(self.more_button)
         self.card.append(self.header)
 
         self.model = Gtk.StringList()
@@ -418,6 +494,11 @@ class CollectionPage:
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.scrolled.get_vadjustment().connect("value-changed", self._queue_place_update)
         self.card.append(self.scrolled)
+
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL,
+                                          propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self.on_wheel)
+        self.scrolled.add_controller(wheel)
 
         arrows = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         arrows.connect("key-pressed", self.on_key_pressed)
@@ -453,17 +534,19 @@ class CollectionPage:
             _("Shared folders") if is_narrow else _("Manage the files in Shared folders"))
 
         spacing = 8 * get_ui_scale()
-        choices_width = get_width(self.kind_box) + get_width(self.grouping_box) + spacing
+        choices_width = get_width(self.kind_box) + get_width(self.sort_box) + 3 * spacing
         is_wide = choices_width + get_width(self.tools_box) + spacing <= width
         self.bar.set_orientation(Gtk.Orientation.HORIZONTAL if is_wide else Gtk.Orientation.VERTICAL)
         self.choices_box.set_orientation(
             Gtk.Orientation.HORIZONTAL if choices_width <= width else Gtk.Orientation.VERTICAL)
+        self.choices_box.set_spacing(24 if choices_width <= width else 8)
 
     def _fit_covers(self, width):
 
         width = width / get_ui_scale() - 2 - 2 * MARGIN
         num_columns = max(2, round((width + GAP) / (COVER_SIZES[self.covers_name] + GAP)))
-        fitted = (num_columns, int((width - GAP * (num_columns - 1)) / num_columns))
+        self.cell_width = (width - GAP * (num_columns - 1)) / num_columns
+        fitted = (num_columns, int(self.cell_width))
         is_changed = fitted != (self.num_columns, self.cover_size)
         self.num_columns, self.cover_size = fitted
         return is_changed
@@ -481,6 +564,7 @@ class CollectionPage:
 
     def refresh(self):
 
+        self._listen()
         summary = self.own_profile.get_collection(self._on_read)
         found = summary.get("items") if summary else None
 
@@ -536,6 +620,9 @@ class CollectionPage:
         self.grouping_box.set_sensitive(has_music)
         self.search_entry.set_sensitive(has_music)
 
+        if self.adaptive.width:
+            self._fit_bar(self.adaptive.width)  # the counts are wider now
+
         shown = (id(self.items[self.kind]), self.kind, self.grouping, self.query, self.num_columns, self.cover_size)
 
         if has_music and found[self.kind]:
@@ -570,32 +657,32 @@ class CollectionPage:
         self.places = []
         self.small_genres = set()
 
+        flow = []
+
         for section in sections:
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
 
             if title:
-                self.places.append(Place(title, len(self.rows), len(section.items)))
-
-                if self.rows:
-                    # The title of the first one is already in the header
-                    self.rows.append(HeaderRow(title, len(section.items)))
+                self.places.append(Place(title, *divmod(len(flow), self.num_columns)))
+                flow.append(Divider(title, len(section.items), self.kind))
 
             if self.grouping == GENRES and section.name is None and not self.query:
                 self.small_genres = {item.genre for item in section.items}
 
-            self.rows += [section.items[index:index + self.num_columns]
-                          for index in range(0, len(section.items), self.num_columns)]
+            flow += section.items
+
+        self.rows = [flow[index:index + self.num_columns] for index in range(0, len(flow), self.num_columns)]
 
         if self.grouping in {ARTISTS, RECENT} and not self.query:
-            counts = Counter(map(self._get_mark, items))
-            first_rows = {}
+            first_places = {}
 
-            for index, row in enumerate(self.rows):
-                for item in row:
-                    first_rows.setdefault(self._get_mark(item), index)
+            for index, item in enumerate(flow):
+                first_places.setdefault(self._get_mark(item), divmod(index, self.num_columns))
 
-            self.places = [Place(title, index, counts[title]) for title, index in first_rows.items()]
+            self.places = [Place(title, *place) for title, place in first_places.items()]
 
+        self.jumped_place = None
+        self._build_places()
         self._show_place(0)
         show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(self.rows))
 
@@ -701,29 +788,82 @@ class CollectionPage:
 
     # Where you are, and jumping #
 
+    def _build_places(self):
+        """All of them side by side, to jump with one click. Those that don't fit are in a menu at the end; the letters,
+        all or none."""
+
+        clear_box(self.places_box)
+        self.place_buttons = []
+        has_places = len(self.places) > 1
+        self.count_label.set_visible(not has_places)
+        self.count_label.set_label(self.places[0].title if self.places and not has_places
+                                   else _count_text(self.num_shown, self.kind))
+        self.more_button.set_visible(False)
+
+        if not has_places:
+            return
+
+        available = self.adaptive.width - 2 * MARGIN * get_ui_scale()
+        width = 0
+
+        for place in self.places:
+            button = Gtk.Button(label=place.title, valign=Gtk.Align.CENTER)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-collection-place")
+            button.connect("clicked", lambda _button, place=place: self.jump_to(place))
+            self.places_box.append(button)
+            self.place_buttons.append(button)
+
+        self.more_button.set_visible(True)
+        more_width = self.more_button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        widths = [button.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + 4 * get_ui_scale()
+                  for button in self.place_buttons]
+
+        if sum(widths) <= available:
+            self.more_button.set_visible(False)
+            return
+
+        for index, button_width in enumerate(widths):
+            width += button_width
+
+            if self.grouping == ARTISTS or width + more_width > available:
+                for button in self.place_buttons[index:]:
+                    self.places_box.remove(button)
+
+                del self.place_buttons[index:]
+                break
+
     def _get_place_at(self, row):
 
-        if self.grouping in {ARTISTS, RECENT} and not self.query:
-            mark = self._get_mark(self.rows[row][0])
-            return next((place for place in self.places if place.title == mark), None)
+        if self.jumped_place is not None:
+            adjustment = self.scrolled.get_vadjustment()
+            is_at_the_end = adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1
 
-        return next((place for place in reversed(self.places) if place.row <= row), None)
+            # The end of the row before is in sight too
+            if row <= self.jumped_place.row <= row + 1 or (is_at_the_end and self.jumped_place.row >= row):
+                return self.jumped_place
+
+        return next((place for place in reversed(self.places) if (place.row, place.column) <= (row, 0)), None)
 
     def _show_place(self, row):
 
-        place = self._get_place_at(row) if self.places else None
-        can_jump = place is not None and len(self.places) > 1
-        self.place_label.set_label(place.title if place else _count_text(self.num_shown, self.kind))
-        # A letter doesn't say how many: its artists are under it
-        self.place_count.set_label(
-            _count_text(place.num_items, self.kind) if place and self.grouping != ARTISTS else "")
-        self.place_icon.set_visible(can_jump)
-        self.place_button.set_can_target(can_jump)
-        self.place_button.set_focusable(can_jump)
-        set_css_class(self.place_button, "sd-inert", not can_jump)
+        if len(self.places) < 2:
+            return
 
-        if can_jump:
-            set_name(self.place_button, _("%s. Go to another one") % place.title)
+        shown = self.places.index(self._get_place_at(row) or self.places[0])
+
+        for index, button in enumerate(self.place_buttons):
+            set_css_class(button, "sd-current", index == shown)
+
+        is_hidden = shown >= len(self.place_buttons)
+        self.more_label.set_label(self.places[shown].title if is_hidden else _("More"))
+        set_css_class(self.more_button, "sd-current", is_hidden)
+
+    def jump_to(self, place):
+
+        self.jumped_place = place
+        self.jump(place.row)
+        self._show_place(place.row)
 
     def _find_row(self, index=None):
         """The row of this index, or without one, the first one in sight."""
@@ -773,16 +913,12 @@ class CollectionPage:
 
     def jump(self, index, num_tries=JUMP_TRIES):
         """This row at the top. scroll_to() only moves until the row is in sight, and the height of the rows that were
-        never seen is a guess: it's aimed again until it's right. The title of the section stays above, as the header
-        already says it."""
+        never seen is a guess: it's aimed again until it's right."""
 
         if index <= 0:
             self.scrolled.get_vadjustment().set_value(0)
             self.view.scroll_to(0, Gtk.ListScrollFlags.NONE, None)
             return
-
-        if num_tries == JUMP_TRIES and isinstance(self.rows[index], HeaderRow):
-            index += 1
 
         if index >= len(self.rows):
             return
@@ -814,11 +950,14 @@ class CollectionPage:
         menu = Gio.Menu()
 
         for index, place in enumerate(self.places):
+            if index < len(self.place_buttons):
+                continue
+
             item = Gio.MenuItem.new(place.title.replace("_", "__"), None)
             item.set_action_and_target_value("sdcollection.jump", GLib.Variant("i", index))
             menu.append_item(item)
 
-        popup_menu_at(self.place_button, menu)
+        popup_menu_at(self.more_button, menu)
 
     def _popup_letters(self):
         """The letters side by side, as the jump list of Windows: one under the other wouldn't fit in a low window."""
@@ -833,7 +972,7 @@ class CollectionPage:
             button = Gtk.Button(label=place.title)
             add_css_class(button, "flat")
             add_css_class(button, "sd-collection-letter")
-            button.connect("clicked", self.on_letter_clicked, popover, place.row)
+            button.connect("clicked", self.on_letter_clicked, popover, place)
 
             if is_letter:
                 grid.attach(button, index % LETTER_COLUMNS, index // LETTER_COLUMNS, 1, 1)
@@ -842,13 +981,13 @@ class CollectionPage:
                 last_row = (num_letters + LETTER_COLUMNS - 1) // LETTER_COLUMNS
                 grid.attach(button, 0, last_row, LETTER_COLUMNS, 1)
 
-        popover.set_parent(self.place_button)
+        popover.set_parent(self.more_button)
         popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
         popover.popup()
 
-    def on_letter_clicked(self, _button, popover, row):
+    def on_letter_clicked(self, _button, popover, place):
         popover.popdown()
-        self.jump(row)
+        self.jump_to(place)
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
         """The arrows go from cover to cover."""
@@ -877,16 +1016,25 @@ class CollectionPage:
         if row_step:
             index += row_step
 
-            while 0 <= index < len(self.rows) and isinstance(self.rows[index], HeaderRow):
-                index += row_step
-
             if not 0 <= index < len(self.rows):
                 return True
 
             if column_step:
                 column = 0 if column_step > 0 else len(self.rows[index]) - 1
 
-        self._focus_cell(index, min(column, len(self.rows[index]) - 1))
+        column = min(column, len(self.rows[index]) - 1)
+
+        if isinstance(self.rows[index][column], Divider):
+            # Over it, to the next cover the same way, which is always there: no section is empty
+            step = column_step or (1 if column + 1 < len(self.rows[index]) else -1)
+            position = index * self.num_columns + column + step
+
+            if position < 0:
+                return True
+
+            index, column = divmod(position, self.num_columns)
+
+        self._focus_cell(index, column)
         return True
 
     def _focus_cell(self, index, column, num_tries=JUMP_TRIES):
@@ -917,6 +1065,19 @@ class CollectionPage:
             config.write_configuration()
             self.grouping_box.call_when_there(self.fill)
 
+    def on_wheel(self, controller, _step_x, step_y):
+        """Ctrl and the wheel, as in File Explorer: larger or smaller covers."""
+
+        if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
+            self.jumped_place = None
+            return False
+
+        if step_y:
+            button = self.size_box.get_first_child() if step_y < 0 else self.size_box.get_last_child()
+            button.set_active(True)
+
+        return True
+
     def on_covers_toggled(self, button, _pspec, name):
 
         if button.get_active() and not self._setting:
@@ -944,10 +1105,52 @@ class CollectionPage:
     def open_item(self, item):
 
         if item.is_song:
-            sdopen.open_files(self.own_profile.users_view.window, [item.file_path])
+            self.play_song(item.file_path)
             return
 
         self.show_album(item)
+
+    def get_player(self):
+        return getattr(self.own_profile.users_view.window, "sd_player", None)
+
+    def get_playing(self):
+        """The file that is in the player, or None, and whether it sounds or is paused."""
+
+        player = self.get_player()
+        return (player.file_path, player.is_playing) if player is not None else (None, False)
+
+    def _listen(self):
+        """To mark what is playing."""
+
+        player = self.get_player()
+
+        if player is not None and not self.is_listening:
+            self.is_listening = True
+            player.file_callbacks.append(self._update_playing)
+
+    def _update_playing(self):
+
+        child = self.view.get_first_child()
+
+        while child is not None:
+            row = child.get_first_child()
+
+            if isinstance(row, CollectionRow):
+                for cell in row.cells:
+                    cell.update_playing()
+
+            child = child.get_next_sibling()
+
+    def play_song(self, file_path, can_pause=True):
+        """A loose song. Previous and Next go through the ones on the page, but it doesn't go on by itself."""
+
+        if can_pause and self.get_playing()[0] == file_path:
+            self.get_player().toggle()
+            return
+
+        file_paths = [item.file_path for row in self.rows for item in row
+                      if not isinstance(item, Divider) and item.is_song]
+        sdopen.open_files(self.own_profile.users_view.window, [file_path], queue=file_paths, goes_on=False)
 
     def show_album(self, album):
         self.album = album
@@ -956,9 +1159,17 @@ class CollectionPage:
     def find_album(self, key):
         return next((item for item in self.items[ALBUMS] if item.key == key), None)
 
-    def play_album(self, file_paths):
-        """All its songs, one after the other."""
-        sdopen.open_files(self.own_profile.users_view.window, file_paths[:1], queue=file_paths)
+    def play_album(self, file_paths, first_path=None, can_pause=True):
+        """All its songs, one after the other, from the first one or this one. The one that is in the player already is
+        paused, or goes on."""
+
+        first_path = first_path or file_paths[0]
+
+        if can_pause and self.get_playing()[0] == first_path:
+            self.get_player().toggle()
+            return
+
+        sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths)
 
     def popup_item_menu(self, widget, item, pos_x, pos_y):
 
@@ -978,7 +1189,7 @@ class CollectionPage:
         group = Gio.SimpleActionGroup()
 
         for name, callback, parameter_type in (
-            ("jump", lambda _action, index: self.jump(self.places[index.get_int32()].row), "i"),
+            ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
             ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s")
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
@@ -988,14 +1199,21 @@ class CollectionPage:
         widget.insert_action_group("sdcollection", group)
 
     def on_play(self, _action, parameter):
-        sdopen.open_files(self.own_profile.users_view.window, [parameter.get_string()])
+
+        file_path = parameter.get_string()
+
+        if self.own_profile.page_id == "album":
+            self.play_album([song.file_path for song in self.album_page.songs], file_path, can_pause=False)
+        else:
+            self.play_song(file_path, can_pause=False)
 
     def on_play_album(self, _action, parameter):
 
         album = self.find_album((False, parameter.get_string()))
 
         if album is not None:
-            read_album_songs(album, lambda songs: self.play_album([song.file_path for song in songs]))
+            read_album_songs(album, lambda songs: self.play_album(
+                [song.file_path for song in songs], can_pause=False))
 
     def on_show(self, _action, parameter):
         self.own_profile.show_shares(parameter.get_string())
@@ -1071,6 +1289,7 @@ class AlbumPage:
         self.songs = []
         self.song_buttons = {}
         self.duration_sizes = None
+        self.play_icon = self.play_label = None
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
         self.adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.is_stacked = False
@@ -1115,7 +1334,7 @@ class AlbumPage:
     def _listen(self):
         """To mark the song that is playing."""
 
-        player = getattr(self.own_profile.users_view.window, "sd_player", None)
+        player = self.collection_page.get_player()
 
         if player is not None and not self.is_listening:
             self.is_listening = True
@@ -1178,13 +1397,14 @@ class AlbumPage:
             texts.append(label)
 
         play_content = Gtk.Box(spacing=8)
-        play_content.append(Gtk.Image(icon_name="sd-play-filled-symbolic"))
-        play_content.append(Gtk.Label(label=_("Play")))
+        self.play_icon = Gtk.Image(icon_name="sd-play-filled-symbolic")
+        self.play_label = Gtk.Label(label=_("Play"))
+        play_content.append(self.play_icon)
+        play_content.append(self.play_label)
         play_button = Gtk.Button(child=play_content, halign=Gtk.Align.START, margin_top=16,
                                  sensitive=bool(self.songs))
         add_css_class(play_button, "suggested-action")
-        play_button.connect("clicked", lambda *_args: self.collection_page.play_album(
-            [song.file_path for song in self.songs]))
+        play_button.connect("clicked", self.on_play_clicked)
         texts.append(play_button)
 
         link = self.own_profile.create_link(
@@ -1266,19 +1486,28 @@ class AlbumPage:
 
     def on_song_clicked(self, _button, file_path):
         """From this song to the end of the album."""
+        self.collection_page.play_album([song.file_path for song in self.songs], file_path)
 
+    def on_play_clicked(self, *_args):
+        """The whole album, or a pause in the song of it that is in the player."""
+
+        file_path = self.collection_page.get_playing()[0]
         file_paths = [song.file_path for song in self.songs]
-        self.collection_page.play_album(file_paths[file_paths.index(file_path):])
+        self.collection_page.play_album(file_paths, file_path if file_path in file_paths else None)
 
     def _update_playing(self):
 
-        player = getattr(self.own_profile.users_view.window, "sd_player", None)
-        playing_path = player.file_path if player is not None else None
+        playing_path, is_playing = self.collection_page.get_playing()
 
         for file_path, button in self.song_buttons.items():
-            is_playing = file_path == playing_path
-            button.sd_number.set_visible_child_name("playing" if is_playing else "number")
-            set_css_class(button, "sd-playing", is_playing)
+            is_open = file_path == playing_path
+            button.sd_number.set_visible_child_name("playing" if is_open else "number")
+            set_css_class(button, "sd-playing", is_open)
+
+        if self.play_label is not None:
+            is_playing = is_playing and playing_path in self.song_buttons
+            self.play_label.set_label(_("Pause") if is_playing else _("Play"))
+            self.play_icon.set_from_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
 
     def _get_others(self):
 

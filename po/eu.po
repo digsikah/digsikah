@@ -20033,3 +20033,7 @@ msgstr "Mezu berriak bistan geratzen dira"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
 msgstr "Social ataleko zenbakiak ezagutzen ez duzun jendearen mezuak ere zenbatzen ditu, eta hor jarraitzen du Digsikah itxi eta berriro irekitzean."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Sort by"
+msgstr "Ordenatu honen arabera"

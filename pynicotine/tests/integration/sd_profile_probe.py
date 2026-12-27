@@ -202,10 +202,18 @@ def main():
 
             own.show("collection")
             wait(500)
-            steps["places"] = [page.place_label.get_label()]
-            page.jump(page.places[2].row)
+
+            def get_place():
+                return [button.get_label() for button in page.place_buttons if button.has_css_class("sd-current")]
+
+            steps["places"] = get_place()
+            page.place_buttons[2].emit("clicked")
             wait(800)
-            steps["places"].append(page.place_label.get_label())
+            steps["places"] += get_place()
+
+            # A divider among the covers, and none of the rows but the last with a gap
+            steps["dividers"] = [item.title for row in page.rows for item in row if not hasattr(item, "key")]
+            steps["gaps"] = any(len(row) < page.num_columns for row in page.rows[:-1])
             scrolled = page.scrolled.get_vadjustment().get_value()
 
             page.show_album(page.find_album((False, "/m/7/1.flac")))
@@ -238,9 +246,10 @@ def main():
             steps["queue"] = []
 
             for player.file_path, player.queue in (("a", ("a", "b")), ("b", ("a", "b")), ("c", ())):
-                steps["queue"].append(player._get_next_file())  # pylint: disable=protected-access
+                player.goes_on = bool(player.queue)
+                steps["queue"].append(player._get_file_after_end())  # pylint: disable=protected-access
 
-            player.file_path, player.queue = None, ()
+            player.file_path, player.queue, player.goes_on = None, (), False
 
         def check_likes(own):
             """Likes leaves out the artists that "The artists I have most" already shows, and goes when it has none."""
