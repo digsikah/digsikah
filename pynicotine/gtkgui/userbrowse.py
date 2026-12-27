@@ -1020,8 +1020,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                 self.search_entry.set_margin_bottom):
             margin_function(0)
 
-        # The field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
-        search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
+        # The field sits in the 48 px header of the box (8 + 32 + 8), on the line of the chips under it
+        search_box = Gtk.Overlay(child=self.search_entry, margin_start=16, margin_end=16, margin_top=8)
         # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
         sdkeyboard.set_name(self.search_entry, self.search_entry.get_placeholder_text() or "")
 

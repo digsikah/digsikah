@@ -93,14 +93,16 @@ class FolderPage:
 
         icon_and_label = self.window.sd_users._icon_and_label  # pylint: disable=protected-access
         row = Gtk.Box(spacing=8)
-        profile_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Profile")))
-        profile_button.connect("clicked", self.on_profile)
-        row.append(profile_button)
 
+        # In the same order as under their name
         if not self.page.sd_is_own:
             message_button = Gtk.Button(child=icon_and_label("sd-chat-symbolic", _("Message")))
             message_button.connect("clicked", self.window.sd_users.on_message, self.username)
             row.append(message_button)
+
+        profile_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Profile")))
+        profile_button.connect("clicked", self.on_profile)
+        row.append(profile_button)
 
         return row
 

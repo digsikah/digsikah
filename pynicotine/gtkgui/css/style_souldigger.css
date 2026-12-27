@@ -3873,3 +3873,7 @@ button.sd-album-song:hover { background-color: var(--sd-hover); }
 button.sd-album-song:active { background-color: var(--sd-press); }
 button.sd-album-song:focus-visible { outline-offset: -2px; }
 button.sd-album-song.sd-playing label, button.sd-album-song.sd-playing image { color: var(--sd-accent); }
+
+/* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */
+.sd-chat-header button.toggle:checked, .sd-chat-header button.toggle:checked:hover { color: var(--sd-t00);
+    background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }

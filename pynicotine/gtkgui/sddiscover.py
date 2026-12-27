@@ -562,6 +562,7 @@ class RecordRows:
                 texts.append(place)
 
         if line:
+            line = line[0].upper() + line[1:]  # "2 h ago" starts it in some languages with a small letter
             # When the folder came, or who added it and when (and the format and the size if narrow)
             line_label = sdlayout.full_text_when_cut(Gtk.Label(label=line, xalign=0, max_width_chars=1,
                                                                ellipsize=Pango.EllipsizeMode.END))
@@ -1115,6 +1116,7 @@ class DiscoverPage(PeopleRecords):
 
         self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.refresh_button, "flat")
+        add_css_class(self.refresh_button, "sd-icon-button")
         self.refresh_button.connect("clicked", self.on_refresh)
 
         self._update_artists()
@@ -1196,6 +1198,7 @@ class DiscoverPage(PeopleRecords):
         add_css_class(left, "sd-card")
         views = self.window.sd_users.create_title_views("discover")
         header, title = sdlayout.card_header(left, None)
+        add_css_class(header, "sd-template-header")
         title.set_visible(False)
         header.prepend(views.widget)
         header.append(Gtk.Box(hexpand=True))
