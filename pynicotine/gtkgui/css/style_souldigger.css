@@ -2564,7 +2564,7 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player {
     min-height: 48px;
     margin: 0 20px 20px 20px;
-    padding: 0 16px;
+    padding: 0 12px;  /* and 4 more in sdplayer.py */
     background-color: var(--sd-card);
     background-clip: padding-box;
     border: 1px solid var(--sd-card-stroke);
@@ -2586,6 +2586,9 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 }
 .sd-player button.sd-player-play:hover { background-color: var(--sd-hover); }
 .sd-player button.sd-player-play:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
+/* Previous and Next are one group with Play: round too, not square like the other icon buttons */
+.sd-player button.sd-player-skip { border-radius: 16px; }
+.sd-player button.sd-player-skip:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 .sd-player button.sd-player-play image { -gtk-icon-size: 16px; }
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
 .sd-player-details { font-size: var(--sd-fs-list); color: var(--sd-t2); }
