@@ -20,6 +20,35 @@ EASE = bezier(0.55, 0.55, 0, 1)
 FADE = 0.45                       # the pages have changed at this part of the way, and the cover gets there alone
 
 
+def flatten(widget, page):
+    """A page over this widget, of its size, as a single image. Painting a hundred covers again in every frame, each one
+    to its size, is what would make it jerky."""
+
+    if page is None:
+        return None
+
+    bounds = page.get_bounds()
+    left, top = max(0, floor(bounds.get_x())), max(0, floor(bounds.get_y()))
+    right = min(widget.get_width(), ceil(bounds.get_x() + bounds.get_width()))
+    bottom = min(widget.get_height(), ceil(bounds.get_y() + bounds.get_height()))
+
+    if right <= left or bottom <= top:
+        return None
+
+    # As sharp as the page: when the movement ends you don't see the change
+    native = widget.get_native()
+    scale = native.get_surface().get_scale()
+    snapshot = Gtk.Snapshot()
+    snapshot.scale(scale, scale)
+    snapshot.append_node(page)
+    texture = native.get_renderer().render_texture(
+        snapshot.to_node(),
+        Graphene.Rect().init(left * scale, top * scale, (right - left) * scale, (bottom - top) * scale))
+    snapshot = Gtk.Snapshot()
+    snapshot.append_texture(texture, Graphene.Rect().init(left, top, right - left, bottom - top))
+    return snapshot.to_node()
+
+
 class PageMotion(Gtk.Widget):
     """Over the Gtk.Stack of the pages, which it hides while it moves: hold(), change the page, and go() once it's
     ready."""
@@ -81,10 +110,10 @@ class PageMotion(Gtk.Widget):
             self._hidden_cover = cover
             cover.set_opacity(0)
 
-        self._old_page = self._flatten(self._old_page)
+        self._old_page = flatten(self.stack, self._old_page)
         snapshot = Gtk.Snapshot()
         self.stack.snapshot_child(self.stack.get_visible_child(), snapshot)
-        self._new_page = self._flatten(snapshot.to_node())
+        self._new_page = flatten(self.stack, snapshot.to_node())
         self._motion.start(is_ready=True)
         self.queue_draw()
 
@@ -183,34 +212,6 @@ class PageMotion(Gtk.Widget):
     def _paint_new_page(self, snapshot):
         if self._new_page is not None:
             snapshot.append_node(self._new_page)
-
-    def _flatten(self, page):
-        """The page as a single image. Painting a hundred covers again in every frame, each one to its size, is what
-        would make it jerky."""
-
-        if page is None:
-            return None
-
-        bounds = page.get_bounds()
-        left, top = max(0, floor(bounds.get_x())), max(0, floor(bounds.get_y()))
-        right = min(self.stack.get_width(), ceil(bounds.get_x() + bounds.get_width()))
-        bottom = min(self.stack.get_height(), ceil(bounds.get_y() + bounds.get_height()))
-
-        if right <= left or bottom <= top:
-            return None
-
-        # As sharp as the page: when the movement ends you don't see the change
-        native = self.get_native()
-        scale = native.get_surface().get_scale()
-        snapshot = Gtk.Snapshot()
-        snapshot.scale(scale, scale)
-        snapshot.append_node(page)
-        texture = native.get_renderer().render_texture(
-            snapshot.to_node(),
-            Graphene.Rect().init(left * scale, top * scale, (right - left) * scale, (bottom - top) * scale))
-        snapshot = Gtk.Snapshot()
-        snapshot.append_texture(texture, Graphene.Rect().init(left, top, right - left, bottom - top))
-        return snapshot.to_node()
 
 
 def _paint_cover(snapshot, cover, rect, opacity):

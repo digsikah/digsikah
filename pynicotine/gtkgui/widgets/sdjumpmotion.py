@@ -9,6 +9,7 @@ from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdmotion import Motion
+from pynicotine.gtkgui.widgets.sdpagemotion import flatten
 from pynicotine.gtkgui.widgets.sdslide import bezier
 
 DURATION = 0.333                  # seconds, and the curve: those of the selector that is sliding at the same time
@@ -60,6 +61,8 @@ class JumpMotion(Gtk.Widget):
             self.finish()
             return
 
+        # The covers of the other part are still being read: that one is painted as it is
+        self._old_part = flatten(self, self._old_part)
         self._motion.start(is_ready=True)
         self.queue_draw()
 
