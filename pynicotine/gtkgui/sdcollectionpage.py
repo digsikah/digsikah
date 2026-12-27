@@ -71,9 +71,11 @@ GAP = 16
 MARGIN = 16
 TEXTS_HEIGHT = 6 + 20 + 16
 TITLE_HEIGHT = 48
+TITLE_MARGIN = 8
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
-PLACE_WAIT_MS = 50
+JUMP_MARGIN = 12
+READING_LINE = 1 / 3
 LETTER_COLUMNS = 7
 MAX_COVERS = 150  # in memory: a few screens
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
@@ -324,8 +326,8 @@ class CollectionRow(Gtk.Box):
     def _show_title(self, divider):
 
         if self.title_box is None:
-            self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, margin_top=8, margin_bottom=8,
-                                     vexpand=True)
+            self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, margin_top=TITLE_MARGIN,
+                                     margin_bottom=TITLE_MARGIN, vexpand=True)
             self.title_label = new_label(css_classes=("sd-subtitle",))
             self.title_label.set_valign(Gtk.Align.BASELINE)
             self.title_count = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
@@ -397,7 +399,8 @@ class CollectionPage:
         self.rows = []
         self.places = []
         self.place_buttons = []
-        self.jumped_place = None  # it can be in the middle of the first row, or in the last ones
+        self.jumped_place = None  # it stays marked while it's where the jump left it
+        self.shown_place = None
         self.num_shown = 0
         self.small_genres = set()
         self.num_columns = 6
@@ -405,8 +408,8 @@ class CollectionPage:
         self.album = None         # the one that is open
         self.is_album_from_profile = False
         self.has_chosen_kind = False
-        self.place_timer_id = 0
-        self.has_scrolled = False
+        self.jump_timer_id = 0
+        self.is_place_queued = False
         self.is_listening = False
         self.is_reading = False   # the tags, for the first time
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
@@ -573,8 +576,7 @@ class CollectionPage:
         elif self._shown is not None:
             # As many covers as before, but maybe not as many places to jump to
             self._build_places()
-            row = self._find_row()
-            self._show_place(row.index if row is not None and row.index < len(self.rows) else 0)
+            self._show_place(self._get_place_in_sight() or self.shown_place)
 
         return GLib.SOURCE_REMOVE
 
@@ -733,7 +735,7 @@ class CollectionPage:
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
 
             if title:
-                # The header says it too: the first one has no title, and a jump leaves the title just out of sight
+                # The first one has no title: the header says it right above
                 count = _count_text(len(section.items), self.kind)
 
                 if self.rows:
@@ -756,9 +758,10 @@ class CollectionPage:
 
             self.places = [Place(title, *place) for title, place in first_places.items()]
 
+        self._stop_jump()
         self.jumped_place = None
         self._build_places()
-        self._show_place(0)
+        self._show_place(self.places[0] if self.places else None)
 
         if not self._is_resizing:
             self.motion.finish()
@@ -994,24 +997,78 @@ class CollectionPage:
                 del self.place_buttons[index:]
                 break
 
-    def _get_place_at(self, row):
+    def _get_reading_line(self):
+        """How far from the top is the cover that you are looking at: a third of the page. At both ends of the list it
+        goes up to the first cover and down to the last one, or the sections there would never have their turn."""
+
+        adjustment = self.scrolled.get_vadjustment()
+        value, page = adjustment.get_value(), adjustment.get_page_size()
+        distance = adjustment.get_upper() - page
+
+        if distance <= 0:
+            return 0
+
+        if distance < page:
+            return page * value / distance
+
+        return max(min(page * READING_LINE, value / READING_LINE), page - (distance - value))
+
+    def _get_place_in_sight(self):
+        """The section that you are looking at, or None when the rows aren't there yet."""
 
         if self.jumped_place is not None:
-            adjustment = self.scrolled.get_vadjustment()
-            is_at_the_end = adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1
-
-            # The end of the row before is in sight too
-            if row <= self.jumped_place.row <= row + 1 or (is_at_the_end and self.jumped_place.row >= row):
+            if self.jump_timer_id or self._is_where_it_jumped():
                 return self.jumped_place
 
-        return next((place for place in reversed(self.places) if (place.row, place.column) <= (row, 0)), None)
+            self.jumped_place = None
 
-    def _show_place(self, row):
+        line = self._get_reading_line()
+        found = None
 
-        if len(self.places) < 2:
+        for row in self._get_rows():
+            success, bounds = row.compute_bounds(self.scrolled)
+
+            if success and row.index < len(self.rows) and bounds.get_y() <= line and (
+                    found is None or row.index > found[0]):
+                found = (row.index, (line - bounds.get_y()) / max(1, bounds.get_height()))
+
+        if found is None:
+            return None
+
+        index, part = found
+
+        if isinstance(self.rows[index][0], Divider):
+            position = (index + 1, 0)
+        else:
+            # A letter can start and end in the middle of a row: they take turns as the row goes by
+            position = (index, min(int(part * self.num_columns), len(self.rows[index]) - 1))
+
+        return next((place for place in reversed(self.places) if (place.row, place.column) <= position), None)
+
+    def _is_where_it_jumped(self):
+        """At the top, or as far up as the end of the list lets it."""
+
+        adjustment = self.scrolled.get_vadjustment()
+
+        if adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1:
+            return True
+
+        if not self.jumped_place.row:
+            return adjustment.get_value() < 1
+
+        index = self._get_top_row(self.jumped_place)
+        row = self._find_row(index)
+        success, point = row.compute_point(self.scrolled, Graphene.Point()) if row is not None else (False, None)
+        return success and abs(point.y - self._get_jump_margin(index)) <= 2
+
+    def _show_place(self, place):
+
+        self.shown_place = place
+
+        if len(self.places) < 2 or place not in self.places:
             return
 
-        shown = self.places.index(self._get_place_at(row) or self.places[0])
+        shown = self.places.index(place)
 
         for index, button in enumerate(self.place_buttons):
             set_css_class(button, "sd-current", index == shown)
@@ -1023,56 +1080,52 @@ class CollectionPage:
     def jump_to(self, place):
 
         self.jumped_place = place
-        self.jump(place.row)
-        self._show_place(place.row)
+        self.jump(self._get_top_row(place))
+        self._show_place(place)
 
-    def _find_row(self, index=None):
-        """The row of this index, or without one, the first one in sight."""
+    def _get_top_row(self, place):
+        """Its title, or without one, its covers."""
 
-        found = None
+        has_title = place.row > 0 and isinstance(self.rows[place.row - 1][0], Divider)
+        return place.row - 1 if has_title else place.row
 
-        for row in self._get_rows():
-            if row.index == index:
-                return row
+    def _get_jump_margin(self, index):
+        """What is left over the row: a title brings a part of its margin."""
 
-            if index is None:
-                success, bounds = row.compute_bounds(self.scrolled)
+        return MARGIN - TITLE_MARGIN if isinstance(self.rows[index][0], Divider) else JUMP_MARGIN
 
-                if success and bounds.get_y() <= 2 < bounds.get_y() + bounds.get_height():
-                    found = row
-
-        return found
+    def _find_row(self, index):
+        return next((row for row in self._get_rows() if row.index == index), None)
 
     def _queue_place_update(self, *_args):
-        """The rows move in the next frame, and until then they are still where they were: it's looked at while it
-        scrolls, and once more after it stops."""
-
-        self.has_scrolled = True
+        """The rows move in the next frame, and until then they are still where they were."""
 
         if self.motion.is_moving():
             # You are scrolling already
             self.motion.finish()
 
-        if not self.place_timer_id:
-            self.place_timer_id = GLib.timeout_add(PLACE_WAIT_MS, self._update_place)
+        if not self.is_place_queued:
+            self.is_place_queued = True
+            self._after_paint(self._update_place)
 
     def _update_place(self):
 
-        row = self._find_row()
+        self.is_place_queued = False
+        place = self._get_place_in_sight()
 
-        if row is not None and row.index < len(self.rows):
-            self._show_place(row.index)
+        if place is not None and place != self.shown_place:
+            self._show_place(place)
 
-        if self.has_scrolled:
-            self.has_scrolled = False
-            return GLib.SOURCE_CONTINUE
-
-        self.place_timer_id = 0
-        return GLib.SOURCE_REMOVE
+    def _stop_jump(self):
+        if self.jump_timer_id:
+            GLib.source_remove(self.jump_timer_id)
+            self.jump_timer_id = 0
 
     def jump(self, index, num_tries=JUMP_TRIES):
         """This row at the top. scroll_to() only moves until the row is in sight, and the height of the rows that were
         never seen is a guess: it's aimed again until it's right."""
+
+        self._stop_jump()
 
         if index <= 0:
             self.scrolled.get_vadjustment().set_value(0)
@@ -1091,14 +1144,15 @@ class CollectionPage:
 
             if success:
                 adjustment = self.scrolled.get_vadjustment()
-                adjustment.set_value(adjustment.get_value() + point.y - 12)
+                adjustment.set_value(adjustment.get_value() + point.y - self._get_jump_margin(index))
 
         def aim():
+            self.jump_timer_id = 0
             self.jump(index, num_tries - 1)
             return GLib.SOURCE_REMOVE
 
         if num_tries > 0:
-            GLib.timeout_add(JUMP_WAIT_MS, aim)
+            self.jump_timer_id = GLib.timeout_add(JUMP_WAIT_MS, aim)
 
     def on_show_places(self, *_args):
 
@@ -1221,7 +1275,7 @@ class CollectionPage:
         """Ctrl and the wheel, as in File Explorer: larger or smaller covers."""
 
         if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
-            self.jumped_place = None
+            self._stop_jump()
             return False
 
         if step_y:

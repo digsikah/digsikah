@@ -57,6 +57,15 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["focus"], [2, 0, 2, 0])
 
+        self.assertEqual(results["num_out_of_sight"], 0)
+        self.assertEqual(results["marked"], [results["places"], results["places"][::-1]])
+        self.assertEqual([title for title, _top in results["clicked"]], results["places"])
+        self.assertEqual(results["clicked"][0][1], 0)
+
+        for _title, top in results["clicked"][1:]:
+            # The title of its section, with the margin of the page over it
+            self.assertIn(top, (8, True))
+
         self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
         self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
         self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))
