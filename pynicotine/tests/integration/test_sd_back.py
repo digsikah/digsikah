@@ -19,7 +19,7 @@ EXPECTED = {
     "settings-privacy-your-profile": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0]],
-    "search-tips-help": [
+    "search-help": [
         ["main", "search", "searches", 0], ["help", "search", 1], ["main", "search", "searches", 0]],
     "settings-privacy-help": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["help", "privacy", 2],
