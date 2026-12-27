@@ -148,20 +148,20 @@ class ChatStartTest(TestCase):
 
         database = Mock()
         database.get_transfers.return_value = [
-            {"direction": direction, "result": result, "virtual_path": path} for direction, result, path in rows]
+            {"direction": direction, "result": result, "virtual_path": path, "local_path": None} for direction, result, path in rows]
 
-        with patch("pynicotine.gtkgui.sdcommon.get_database", return_value=database), \
-                patch("pynicotine.gtkgui.sdusers.get_ban_tooltip", return_value=None):
+        with patch("pynicotine.gtkgui.sdcommon.get_database", return_value=database):
             start = ChatStart("someone")
             start.refresh()
 
-        return start.last_label.get_text() if start.last_label.get_visible() else None
+        return (start.album_label.get_text(), start.last_label.get_text()) if start.card.get_visible() else None
 
     def test_last_thing_that_arrived(self):
 
-        text = self.get_last_text(("down", "failed", "Music\\Moby\\Play\\01.flac"),
-                                  ("up", "done", "Music\\Air\\Moon Safari\\01.flac"))
-        self.assertTrue(text.endswith(": Air — Moon Safari"), text)
+        album, text = self.get_last_text(("down", "failed", "Music\\Moby\\Play\\01.flac"),
+                                         ("up", "done", "Music\\Air\\Moon Safari\\01.flac"))
+        self.assertEqual(album, "Moon Safari")
+        self.assertTrue(text.startswith("Air · "), text)
 
     def test_nothing_between_you(self):
         self.assertIsNone(self.get_last_text())

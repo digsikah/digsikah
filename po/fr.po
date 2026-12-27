@@ -21277,14 +21277,12 @@ msgid "This is the beginning of your conversation with %s"
 msgstr "Voici le début de votre conversation avec %s"
 
 #: pynicotine/gtkgui/sdchatstart.py
-#, python-format
-msgid "The last thing you downloaded from them: %s"
-msgstr "Votre dernier téléchargement chez cette personne : %s"
+msgid "The last thing you downloaded from them"
+msgstr "Votre dernier téléchargement chez cette personne"
 
 #: pynicotine/gtkgui/sdchatstart.py
-#, python-format
-msgid "The last thing they downloaded from you: %s"
-msgstr "Son dernier téléchargement chez vous : %s"
+msgid "The last thing they downloaded from you"
+msgstr "Son dernier téléchargement chez vous"
 
 #: pynicotine/gtkgui/privatechat.py
 msgid "You haven't written to each other yet"

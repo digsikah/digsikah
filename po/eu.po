@@ -18759,14 +18759,12 @@ msgid "This is the beginning of your conversation with %s"
 msgstr "Hemen hasten da %s erabiltzailearekin duzun elkarrizketa"
 
 #: pynicotine/gtkgui/sdchatstart.py
-#, python-format
-msgid "The last thing you downloaded from them: %s"
-msgstr "Hari deskargatu diozun azkena: %s"
+msgid "The last thing you downloaded from them"
+msgstr "Hari deskargatu diozun azkena"
 
 #: pynicotine/gtkgui/sdchatstart.py
-#, python-format
-msgid "The last thing they downloaded from you: %s"
-msgstr "Hark zuri deskargatu dizun azkena: %s"
+msgid "The last thing they downloaded from you"
+msgstr "Hark zuri deskargatu dizun azkena"
 
 #: pynicotine/gtkgui/privatechat.py
 msgid "You haven't written to each other yet"
