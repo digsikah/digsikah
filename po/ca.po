@@ -21836,5 +21836,5 @@ msgstr "%s · obre Carpetes compartides"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "amb %s"

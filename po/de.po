@@ -23155,5 +23155,5 @@ msgstr "%s · Freigegebene Ordner öffnen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "with %s"
+msgid "feat. %s"
 msgstr "mit %s"
