@@ -21961,3 +21961,39 @@ msgstr "Carpetes compartides: cada carpeta amb la seva caràtula"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
 msgstr "El panell de la dreta ara va del que estàs mirant: la caràtula, què hi ha a dins i qui ho pot baixar. Qui et demana accés, qui en té i els teus grups són a «Amb candau», a sobre de les carpetes, amb un número quan algú espera la teva resposta. El camp de dalt cerca en tot el que comparteixes, també les cançons."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom in"
+msgstr "Amplia"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom out"
+msgstr "Redueix"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose a picture…"
+msgstr "Tria una foto…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it."
+msgstr "Arrossega la foto per col·locar-la."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Other Soulseek programs show it square."
+msgstr "En altres programes de Soulseek es veu quadrada."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Only you will see it."
+msgstr "Només la veuràs tu."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small and may look blurry."
+msgstr "Aquest tros és petit i es pot veure borrós."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to be left without a picture."
+msgstr "Desa per quedar-te sense foto."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to leave the artist without a picture."
+msgstr "Desa per deixar l'artista sense foto."

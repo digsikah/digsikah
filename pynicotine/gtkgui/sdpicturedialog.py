@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Profile picture: the editor of the picture others see in your profile. Like Your info › Choose a file in Windows
-11 Settings: the picture under a frame with the shape of the profile, to move and zoom, and a copy of at most 512
-× 512 pixels is saved."""
+11 Settings: the picture under a circle, the shape of the profile, to move and zoom, and a square copy of at most
+512 × 512 pixels is saved."""
 
 import os
 import tempfile
@@ -17,16 +17,21 @@ from gi.repository import Gtk
 
 from pynicotine import sdprofilepicture
 from pynicotine.config import config
+from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_grab_cursor
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
 
 WORK_SIDE = 2400   # bigger photos are reduced first: enough for 512 px at the biggest zoom
-FRAME_MARGIN = 24
+CROP_SIZE = 320
+ZOOM_STEP = 1.2
 
 
 def load_picture(file_path):
@@ -50,7 +55,7 @@ def load_picture(file_path):
 
 class PictureFrame(Gtk.Widget):
     """The place of the picture in a profile: a circle of 128 px (Fluent's biggest PersonPicture), centred over the
-    name. The editor's square frame gives the same part."""
+    name. The circle of the editor gives the same part."""
 
     __gtype_name__ = "DigsikahPictureFrame"
     SIZE = 128
@@ -85,14 +90,15 @@ class PictureFrame(Gtk.Widget):
 
 
 class CropArea(Gtk.Widget):
-    """The picture behind a fixed square frame; the outside is darkened. Made of widgets (no cairo on
-    Windows): the picture, four shades and the frame, placed in do_size_allocate."""
+    """The picture fills a square, the part that is saved, whatever its shape. On top, the circle Digsikah shows,
+    with the corners darkened but in sight: other programs show them. Made of widgets (no cairo on Windows): the
+    picture and the circle, whose shadow darkens the corners, placed in do_size_allocate."""
 
     __gtype_name__ = "DigsikahCropArea"
 
     def __init__(self, on_changed):
 
-        super().__init__(focusable=True, overflow=Gtk.Overflow.HIDDEN, hexpand=True, vexpand=True,
+        super().__init__(focusable=True, overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER,
                          tooltip_text=_("Drag to move the picture. Use the mouse wheel to zoom."))
         add_css_class(self, "sd-crop-area")
         self.on_changed = on_changed
@@ -103,13 +109,6 @@ class CropArea(Gtk.Widget):
 
         self.picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.FILL)
         self.picture.set_parent(self)
-        self.shades = []
-
-        for _index in range(4):
-            shade = Gtk.Box()
-            add_css_class(shade, "sd-crop-shade")
-            shade.set_parent(self)
-            self.shades.append(shade)
 
         self.frame = Gtk.Box()
         add_css_class(self.frame, "sd-crop-frame")
@@ -165,29 +164,18 @@ class CropArea(Gtk.Widget):
         self.queue_allocate()
         self.on_changed()
 
-    def _get_frame(self, width, height):
-
-        frame_width = min(width - (2 * FRAME_MARGIN), (height - (2 * FRAME_MARGIN)) * sdprofilepicture.RATIO)
-        frame_width = max(frame_width, 30)
-        frame_height = frame_width / sdprofilepicture.RATIO
-        return (width - frame_width) / 2, (height - frame_height) / 2, frame_width, frame_height
-
     def _get_scale(self):
         """View pixels per image pixel."""
 
-        _frame_x, _frame_y, frame_width, _frame_height = self._get_frame(self.get_width(), self.get_height())
         _x, _y, crop_width, _crop_height = self.get_crop()
-        return frame_width / crop_width
+        return self.get_width() / crop_width
 
-    def do_measure(self, orientation, _for_size):
+    def do_measure(self, _orientation, _for_size):
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
-        scale = get_ui_scale()
 
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            return round(360 * scale), round(448 * scale), -1, -1
-
-        return round(260 * scale), round(288 * scale), -1, -1
+        size = round(CROP_SIZE * get_ui_scale())
+        return size, size, -1, -1
 
     @staticmethod
     def _place(widget, x, y, width, height):
@@ -202,24 +190,15 @@ class CropArea(Gtk.Widget):
 
     def do_size_allocate(self, width, height, _baseline):
 
-        frame_x, frame_y, frame_width, frame_height = self._get_frame(width, height)
-
         if self.pixbuf is not None:
             x, y, crop_width, _crop_height = self.get_crop()
-            scale = frame_width / crop_width
-            self._place(self.picture, frame_x - (x * scale), frame_y - (y * scale),
+            scale = width / crop_width
+            self._place(self.picture, -x * scale, -y * scale,
                         self.pixbuf.get_width() * scale, self.pixbuf.get_height() * scale)
         else:
             self._place(self.picture, 0, 0, 0, 0)
 
-        frame_right = frame_x + frame_width
-        frame_bottom = frame_y + frame_height
-        top, bottom, left, right = self.shades[:4]  # pylint: disable=unbalanced-tuple-unpacking
-        self._place(top, 0, 0, width, frame_y)
-        self._place(bottom, 0, frame_bottom, width, height - frame_bottom)
-        self._place(left, 0, frame_y, frame_x, frame_height)
-        self._place(right, frame_right, frame_y, width - frame_right, frame_height)
-        self._place(self.frame, frame_x, frame_y, frame_width, frame_height)
+        self._place(self.frame, 0, 0, width, height)
 
     def do_dispose(self):
 
@@ -227,7 +206,7 @@ class CropArea(Gtk.Widget):
             child.unparent()
 
     def move_by(self, delta_x, delta_y):
-        """Move the picture by view pixels (the frame stays still)."""
+        """Move the picture by view pixels (the circle stays still)."""
 
         if self.pixbuf is None:
             return
@@ -296,49 +275,27 @@ class PictureDialog(Dialog):
         self.source_path = None
         self.on_done = on_done
         self.updating_zoom = False
-        has_picture = bool(store.get_source_path())
+        self.has_picture = bool(store.get_source_path())
 
-        # Windows 11 ContentDialog, like the confirmation dialogs: title and text on the left, the buttons in the band
-        # below
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        text = (_("Drag the picture to place it, and zoom in or out. Others will see what's inside the frame.")
-                if self.is_profile else
-                _("Drag the picture to place it, and zoom in or out. Only you will see it."))
-        box.append(Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=60))
+
+        # Always two lines, so the dialog keeps its height: the second one gives way to the warning
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.text_label = Gtk.Label(xalign=0, wrap=True)
+        self.note_label = Gtk.Label(xalign=0, wrap=True)
+        text_box.append(self.text_label)
+        text_box.append(self.note_label)
+        box.append(text_box)
 
         self.crop_area = CropArea(self.on_crop_changed)
-        box.append(self.crop_area)
-
-        zoom_row = Gtk.Box(spacing=8)
-        zoom_row.append(Gtk.Image(icon_name="sd-subtract-symbolic"))
-        self.zoom_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1.0, sdprofilepicture.MAX_ZOOM, 0.05)
-        self.zoom_scale.set_draw_value(False)
-        self.zoom_scale.set_hexpand(True)
-        self.zoom_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Zoom")])
-        self.zoom_scale.connect("value-changed", self.on_zoom_changed)
-        zoom_row.append(self.zoom_scale)
-        zoom_row.append(Gtk.Image(icon_name="sd-add-symbolic"))
-        box.append(zoom_row)
-
-        self.size_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
-        add_css_class(self.size_label, "dim-label")
-        box.append(self.size_label)
-
-        self.small_label = Gtk.Label(label=_("This part is small. It may look blurry in your profile."),
-                                     xalign=0, wrap=True, max_width_chars=60, visible=False)
-        add_css_class(self.small_label, "warning")
-        box.append(self.small_label)
-
-        choose_button = Gtk.Button(label=_("Choose another picture…"), halign=Gtk.Align.START)
-        choose_button.connect("clicked", self.on_choose_another)
-        box.append(choose_button)
+        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+        self.stack.add_named(self._create_picture_page(), "picture")
+        self.stack.add_named(self._create_empty_page(), "empty")
+        box.append(self.stack)
 
         self.save_button = Gtk.Button(label=_("_Save"), use_underline=True)
         add_css_class(self.save_button, "suggested-action")
         self.save_button.connect("clicked", self.on_save)
-
-        remove_button = Gtk.Button(label=_("Remove Picture"), visible=has_picture)
-        remove_button.connect("clicked", self.on_remove)
 
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
@@ -348,15 +305,79 @@ class PictureDialog(Dialog):
         # The main button first, in the accent colour, and cancelling last, on the right
         super().__init__(
             application=application,
-            content_box=sd_content_dialog_box(title, box, (self.save_button, remove_button, cancel_button)),
+            content_box=sd_content_dialog_box(title, box, (self.save_button, cancel_button)),
             default_button=self.save_button,
             title=title,
-            width=480,
+            width=CROP_SIZE + (2 * SD_DIALOG_MARGIN),
             resizable=False
         )
         sd_content_dialog_finish(self)
 
         self.show_picture(pixbuf, source_path)
+
+    @staticmethod
+    def _create_icon_button(icon_name, text, on_clicked):
+
+        button = Gtk.Button(icon_name=icon_name, tooltip_text=text, valign=Gtk.Align.CENTER)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-icon-button")
+        set_name(button, text)
+        button.connect("clicked", on_clicked)
+        return button
+
+    def _create_picture_page(self):
+        """The picture and, in one row under it, everything that is done to it."""
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        page.append(self.crop_area)
+
+        self.zoom_out_button = self._create_icon_button(
+            "sd-subtract-symbolic", _("Zoom out"), lambda *_args: self.on_zoom_step(1 / ZOOM_STEP))
+        self.zoom_in_button = self._create_icon_button(
+            "sd-add-symbolic", _("Zoom in"), lambda *_args: self.on_zoom_step(ZOOM_STEP))
+        self.zoom_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1.0, sdprofilepicture.MAX_ZOOM, 0.05)
+        self.zoom_scale.set_draw_value(False)
+        self.zoom_scale.set_hexpand(True)
+        self.zoom_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Zoom")])
+        self.zoom_scale.connect("value-changed", self.on_zoom_changed)
+
+        choose_button = self._create_icon_button(
+            "sd-fl-image-symbolic", _("Choose another picture…"), self.on_choose_another)
+        choose_button.set_margin_start(8)
+        remove_button = self._create_icon_button(
+            "sd-fl-delete-symbolic", _("Remove Picture"), self.on_remove)
+        remove_button.set_visible(self.has_picture)
+
+        row = Gtk.Box(spacing=4)
+        add_css_class(row, "sd-crop-tools")
+
+        for widget in (self.zoom_out_button, self.zoom_scale, self.zoom_in_button, choose_button, remove_button):
+            row.append(widget)
+
+        page.append(row)
+        return page
+
+    def _create_empty_page(self):
+        """After removing the picture, what shows in its place. Nothing is removed until Save."""
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(page, "sd-crop-area")
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, halign=Gtk.Align.CENTER,
+                          valign=Gtk.Align.CENTER, vexpand=True)
+
+        if self.is_profile:
+            from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
+
+            username = core.users.login_username or config.sections["server"]["login"]
+            content.append(no_picture(username, size=PictureFrame.SIZE)[0])
+        else:
+            content.append(Gtk.Image(icon_name="sd-person-symbolic", pixel_size=48))
+
+        self.choose_button = Gtk.Button(label=_("Choose a picture…"), halign=Gtk.Align.CENTER)
+        self.choose_button.connect("clicked", self.on_choose_another)
+        content.append(self.choose_button)
+        page.append(content)
+        return page
 
     def load(self, source_path):
 
@@ -371,6 +392,8 @@ class PictureDialog(Dialog):
     def show_picture(self, pixbuf, source_path):
 
         self.source_path = source_path
+        self.text_label.set_label(_("Drag the picture to place it."))
+        self.stack.set_visible_child_name("picture")
         self.crop_area.set_pixbuf(pixbuf, self.store.get_last_crop(source_path))
         self.updating_zoom = True
         self.zoom_scale.set_value(self.crop_area.zoom)
@@ -378,13 +401,19 @@ class PictureDialog(Dialog):
 
     def on_crop_changed(self):
 
-        _x, _y, crop_width, crop_height = self.crop_area.get_crop()
-        width, height = sdprofilepicture.output_size(crop_width, crop_height)
-        self.size_label.set_label(
-            _("Digsikah saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. "
-              "Your file isn't changed.") % {"width": width, "height": height} if self.is_profile else
-            _("Digsikah saves a small copy. Your file isn't changed."))
-        self.small_label.set_visible(self.is_profile and crop_width < sdprofilepicture.SMALL_WIDTH)
+        _x, _y, crop_width, _crop_height = self.crop_area.get_crop()
+        is_small = self.is_profile and crop_width < sdprofilepicture.SMALL_WIDTH
+
+        if is_small:
+            self.note_label.set_label(_("This part is small and may look blurry."))
+            add_css_class(self.note_label, "warning")
+        else:
+            self.note_label.set_label(_("Other Soulseek programs show it square.") if self.is_profile else
+                                      _("Only you will see it."))
+            remove_css_class(self.note_label, "warning")
+
+        self.zoom_out_button.set_sensitive(self.crop_area.zoom > 1.0)
+        self.zoom_in_button.set_sensitive(self.crop_area.zoom < sdprofilepicture.MAX_ZOOM)
 
         if not self.updating_zoom:
             self.updating_zoom = True
@@ -397,6 +426,9 @@ class PictureDialog(Dialog):
             self.updating_zoom = True
             self.crop_area.set_zoom(scale.get_value())
             self.updating_zoom = False
+
+    def on_zoom_step(self, factor):
+        self.crop_area.set_zoom(self.crop_area.zoom * factor)
 
     def on_choose_another(self, *_args):
 
@@ -414,6 +446,9 @@ class PictureDialog(Dialog):
     def on_save(self, *_args):
 
         if self.source_path is None:
+            self.store.remove_picture()
+            self.close()
+            self.on_done()
             return
 
         crop_area = self.crop_area
@@ -434,9 +469,13 @@ class PictureDialog(Dialog):
 
     def on_remove(self, *_args):
 
-        self.store.remove_picture()
-        self.close()
-        self.on_done()
+        self.source_path = None
+        self.text_label.set_label(_("Save to be left without a picture.") if self.is_profile else
+                                  _("Save to leave the artist without a picture."))
+        self.note_label.set_label("")
+        remove_css_class(self.note_label, "warning")
+        self.stack.set_visible_child_name("empty")
+        self.choose_button.grab_focus()
 
 
 def save_copy(pixbuf, crop, source_path, last_crop, store=sdprofilepicture):

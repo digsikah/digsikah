@@ -23280,3 +23280,39 @@ msgstr "Freigegebene Ordner: jeder Ordner mit seinem Cover"
 #: pynicotine/gtkgui/sdnews.py
 msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
 msgstr "Der Bereich rechts zeigt jetzt, was du gerade ansiehst: das Cover, den Inhalt und wer es herunterladen kann. Wer dich um Zugriff bittet, wer ihn hat und deine Gruppen stehen unter „Verschlossen“ über den Ordnern, mit einer Zahl, wenn jemand auf deine Antwort wartet. Das Feld oben sucht in allem, was du freigibst, auch in den Titeln."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom out"
+msgstr "Verkleinern"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose a picture…"
+msgstr "Bild wählen…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it."
+msgstr "Zieh das Bild, um es zu platzieren."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Other Soulseek programs show it square."
+msgstr "In anderen Soulseek-Programmen ist es quadratisch."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Only you will see it."
+msgstr "Nur du siehst es."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small and may look blurry."
+msgstr "Dieser Ausschnitt ist klein und kann unscharf wirken."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to be left without a picture."
+msgstr "Speichere, um kein Bild mehr zu haben."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to leave the artist without a picture."
+msgstr "Speichere, damit der Künstler kein Bild mehr hat."

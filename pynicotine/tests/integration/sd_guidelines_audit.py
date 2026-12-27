@@ -373,7 +373,7 @@ def get_type_problems(root, label):
     if not root.has_css_class("sd-content-dialog") or root.has_css_class("sd-dialog-reading"):
         return []
 
-    if _is_inside(label, "sd-person-avatar-box"):
+    if _is_inside(label, "sd-person-avatar-box") or label.has_css_class("sd-profile-initial"):
         return []  # The initial follows its circle
 
     description = label.get_pango_context().get_font_description()

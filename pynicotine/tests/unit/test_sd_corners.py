@@ -49,6 +49,7 @@ ROUND = {
     "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-profile-tag",
     "button.sd-inline-badge", ".sd-profile-picture-frame", "label.sd-profile-initial",
+    ".sd-crop-frame",  # the circle over the picture, in its editor
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
     "box.sd-chip.sd-stats-chip", "box.sd-chip.sd-stats-chip button.sd-chip-remove"
 }
