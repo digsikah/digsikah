@@ -403,6 +403,8 @@ class ColumnTreeView:
         self.window = window
         self.multi_select = multi_select
         self.iterators = {}
+        self._header_controllers = ()
+        self._handlers = []       # [(what it's connected to, handler id)], see _let_go_callbacks()
         self._waiting_rows = {}  # key: what add_rows() needs to make the row
         self._waiting_timer_id = None
         self._keeps_place = False
@@ -410,6 +412,7 @@ class ColumnTreeView:
         self._round_idle_id = None
         self._apart = None        # see _set_apart()
         self._is_rebuilding = False
+        self._replaced_rows = []  # by begin_rebuild(), until the new ones show
         self._resize_column = None
         # [(column, start width, minimum width)] on each side of the line, the nearest to it first
         self._resize_left = []
@@ -477,23 +480,25 @@ class ColumnTreeView:
 
         self._is_fit_queued = False
         self._hadjustment = parent.get_hadjustment()
-        self._hadjustment.connect("notify::page-size", self._queue_fit_columns)
+        self._connect(self._hadjustment, "notify::page-size", self._queue_fit_columns)
         self._create_columns()
 
         self._default_sorter = Gtk.CustomSorter.new(self._compare_default_rows)
         self._sorter = Gtk.MultiSorter()
 
         self._group_sort_callback = group_sort_callback
+        self._group_sorter = None
 
         if group_sort_callback is not None:
             # Always first, whatever column and direction you sort by: e.g. folders before files, as in File Explorer.
             # The callback returns a number; smaller goes first.
-            self._sorter.append(Gtk.CustomSorter.new(
+            self._group_sorter = Gtk.CustomSorter.new(
                 lambda row_a, row_b, *_args: self._compare_values(
-                    group_sort_callback(row_a), group_sort_callback(row_b))))
+                    group_sort_callback(row_a), group_sort_callback(row_b)))
+            self._sorter.append(self._group_sorter)
 
         # Before the list hears of it and sorts the rows, so the comparisons already know the new direction
-        self.widget.get_sorter().connect("changed", self._on_column_sort_changed)
+        self._connect(self.widget.get_sorter(), "changed", self._on_column_sort_changed)
         self._sorter.append(self.widget.get_sorter())
         self._sorter.append(self._default_sorter)
         self._row_sorter = Gtk.TreeListRowSorter.new(self._sorter)
@@ -524,18 +529,18 @@ class ColumnTreeView:
         # list down. When the list was at the top, keep it there while rows arrive.
         self._keep_top_timer_id = None
         self._vadjustment = parent.get_vadjustment()
-        self._vadjustment.connect("value-changed", self.on_vadjustment_changed)
-        self.view_model.connect("items-changed", self.on_items_changed)
+        self._connect(self._vadjustment, "value-changed", self.on_vadjustment_changed)
+        self._connect(self.view_model, "items-changed", self.on_items_changed)
 
         # On Windows the list could stay empty after rows arrived, or after coming back to a tab, until it was scrolled.
         # Anchor it again to the first row in those cases
         self._scroll_top_idle_id = None
-        self.widget.connect("map", self.on_map)
+        self._connect(self.widget, "map", self.on_map)
 
-        self.widget.connect("activate", self.on_activate)
+        self._connect(self.widget, "activate", self.on_activate)
 
         if select_row_callback:
-            self.selection.connect("selection-changed", self.on_selection_changed)
+            self._connect(self.selection, "selection-changed", self.on_selection_changed)
 
         if focus_in_callback:
             focus_controller = Gtk.EventControllerFocus()
@@ -596,9 +601,42 @@ class ColumnTreeView:
             self._column_popover.unparent()
             self._column_popover = None
 
-        self.iterators.clear()
+        self._let_go_callbacks()
+        self._let_go_rows()
 
         LIVE_COLUMN_VIEWS.discard(self)
+
+    def _connect(self, instance, signal_name, callback):
+        self._handlers.append((instance, instance.connect(signal_name, callback)))
+
+    def _let_go_callbacks(self):
+        """GTK has our callbacks and they have the list: without this, a list you close would never be freed."""
+
+        for instance, handler_id in self._handlers:
+            instance.disconnect(handler_id)
+
+        self._handlers.clear()
+        header = self._get_header()
+
+        for controller in self._header_controllers:
+            header.remove_controller(controller)
+
+        self._header_controllers = ()
+        self.widget.insert_action_group("columns", None)
+        self.widget.sd_select_row_at = None
+        self.sort_model.set_model(None)
+        self.tree_model = None
+        self._filter.set_filter_func(None)
+        columns = self.widget.get_columns()
+
+        for sorter in (self._default_sorter, self._group_sorter,
+                       *(columns.get_item(index).get_sorter() for index in range(columns.get_n_items()))):
+            if isinstance(sorter, Gtk.CustomSorter):
+                sorter.set_sort_func(None)
+
+        for column in tuple(columns):
+            column.set_factory(None)
+            self.widget.remove_column(column)
 
     # Columns #
 
@@ -723,14 +761,14 @@ class ColumnTreeView:
         self._create_column_menu()
 
         if any(column_data.get("header_info") for column_data in self._columns.values()):
-            self.widget.connect("map", self._on_map_add_header_infos)
+            self._connect(self.widget, "map", self._on_map_add_header_infos)
 
         self._add_resize_grips()
-        self.widget.connect("map", self._on_columns_changed)
-        self.widget.get_columns().connect("items-changed", self._on_columns_changed)
+        self._connect(self.widget, "map", self._on_columns_changed)
+        self._connect(self.widget.get_columns(), "items-changed", self._on_columns_changed)
 
         for column in self._view_columns.values():
-            column.connect("notify::visible", self._on_columns_changed)
+            self._connect(column, "notify::visible", self._on_columns_changed)
 
     # Column widths, as in Windows: drag the line between two titles #
 
@@ -763,6 +801,7 @@ class ColumnTreeView:
         motion.connect("motion", self.on_header_motion)
         motion.connect("leave", self.on_header_leave)
         header.add_controller(motion)
+        self._header_controllers = (drag, motion)
 
     def _get_visible_titles(self):
         """[(column, title widget)] of the visible columns, in order."""
@@ -1721,6 +1760,7 @@ class ColumnTreeView:
         self._stop_reveal()
         self._is_presorted = False
         self._is_rebuilding = True
+        self._replaced_rows += self.iterators.values()
         self.iterators.clear()
         self.hidden_rows.clear()
         self._create_stores()
@@ -1778,6 +1818,8 @@ class ColumnTreeView:
             self._reveal_timer_id = GLib.timeout_add(self.REVEAL_PAUSE, self._reveal_more)
 
         self.sort_model.set_model(self.tree_model)
+        self._let_go_rows(self._replaced_rows)
+        self._replaced_rows.clear()
         self._queue_scroll_top()
 
     def _reveal_more(self):
@@ -2234,13 +2276,26 @@ class ColumnTreeView:
             GLib.source_remove(self._removal_idle_id)
             self._removal_idle_id = None
 
+    def _let_go_rows(self, rows=None):
+        """A row has its children and each child has its parent: they would never be freed on their own."""
+
+        for row in (self.iterators.values() if rows is None else rows):
+            row.parent = None
+            row.load_children = None
+
+            if row.children is not None and row.children.get_n_items():
+                row.children.remove_all()
+
+        if rows is None:
+            self.iterators.clear()
+
     def clear(self):
 
         self._drop_pending_removals()
         self._drop_waiting_rows()
         self._stop_reveal()
         self.root_store.remove_all()
-        self.iterators.clear()
+        self._let_go_rows()
         self.hidden_rows.clear()
         self._row_to_show = None
 
