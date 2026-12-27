@@ -238,7 +238,7 @@ class Uploads(Transfers):
         self.clear_with_undo(statuses={TransferStatus.QUEUED})
 
     def on_clear_finished(self, *_args):
-        self.clear_with_undo(statuses={TransferStatus.FINISHED})
+        self.clear_with_undo(statuses=self.CLEAR_FINISHED_STATUSES)
 
     def on_clear_cancelled(self, *_args):
         self.clear_with_undo(statuses={TransferStatus.CANCELLED})

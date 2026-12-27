@@ -4721,15 +4721,10 @@ class MyShares:
 
         duration_button = Gtk.MenuButton(menu_model=duration_menu, icon_name="sd-chevron-down-symbolic")
         duration_button.add_css_class("suggested-action")
-        duration_button.add_css_class("sd-chevron-menu")  # the arrow nudges down while pressed
         self.duration_button = duration_button
 
-        split_button = Gtk.Box()
-        split_button.add_css_class("linked")
-        split_button.add_css_class("sd-split-button")
+        split_button = sdlayout.split_button(self.give_button, duration_button)
         split_button.insert_action_group("sdgrant", duration_actions)
-        split_button.append(self.give_button)
-        split_button.append(duration_button)
         self._update_give_button()
 
         deny_button = Gtk.Button(child=self._icon_and_label("sd-dismiss-symbolic", _("Deny")))

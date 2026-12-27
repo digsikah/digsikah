@@ -2363,17 +2363,12 @@ class Search:  # pylint: disable=too-many-public-methods
 
         menu_button = Gtk.MenuButton(menu_model=menu, icon_name="sd-chevron-down-symbolic",
                                      tooltip_text=_("Choose the format and the resolution"))
-        add_css_class(menu_button, "sd-chevron-menu")  # the arrow nudges down while pressed
         add_css_class(menu_button, "sd-chip")
         self.sd_lossless_menu_button = menu_button
 
-        split = Gtk.Box()
-        add_css_class(split, "linked")
-        add_css_class(split, "sd-split-button")
+        split = sdlayout.split_button(chip, menu_button)
         add_css_class(split, "sd-chip-split")
         split.insert_action_group("sdlossless", actions)
-        split.append(chip)
-        split.append(menu_button)
         self.sd_lossless_chip = chip
         return split
 

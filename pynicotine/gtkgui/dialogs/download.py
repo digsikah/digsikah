@@ -16,6 +16,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import split_button
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
@@ -130,23 +131,18 @@ class Download(Dialog):
         self.download_menu_button = Gtk.MenuButton(
             icon_name="sd-chevron-down-symbolic", tooltip_text=_("More ways to download"))
         add_css_class(self.download_menu_button, "suggested-action")
-        add_css_class(self.download_menu_button, "sd-chevron-menu")
         self.download_menu = PopupMenu(application)
         self.download_menu.add_items(("#" + _("Add them paused"), self.on_download_paused))
         self.download_menu.update_model()
         self.download_menu.set_menu_button(self.download_menu_button)
 
-        split_button = Gtk.Box()
-        add_css_class(split_button, "linked")
-        add_css_class(split_button, "sd-split-button")
-        split_button.append(self.download_button)
-        split_button.append(self.download_menu_button)
+        download_split_button = split_button(self.download_button, self.download_menu_button)
 
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", self.on_cancel)
 
         content = sd_content_dialog_box(
-            _("Download the folder"), self._create_body(), (split_button, cancel_button), even_buttons=False)
+            _("Download the folder"), self._create_body(), (download_split_button, cancel_button), even_buttons=False)
         # The list has its own scrolling and takes the height that is left (_sd_fit_body)
         content.sd_body_scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.NEVER)
         self.title_label = content.get_first_child()

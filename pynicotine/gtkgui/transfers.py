@@ -339,6 +339,7 @@ class Transfers:
         self.sd_show_chips = {}
         self.sd_search_entry = None
         self.sd_pending_clear = None
+        self.sd_clear_button = None
         self.sd_undo_revealer = None
         self.sd_undo_label = None
         self.sd_undo_progress = None
@@ -488,15 +489,50 @@ class Transfers:
         """What says so in red, and what the other end stopped. A download that goes on by itself (the user isn't
         connected, or doesn't answer) hasn't failed; an upload in that state isn't tried again."""
 
+        self.clear_with_undo(transfers=[
+            transfer for transfer in self._get_core_transfers().values() if self._is_clearable_as_failed(transfer)])
+
+    def _is_clearable_as_failed(self, transfer):
+
         statuses = {TransferStatus.CANCELLED}
 
         if self.type == "upload":
             statuses |= {TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED,
                          TransferStatus.CONNECTION_TIMEOUT}
 
-        self.clear_with_undo(transfers=[
-            transfer for transfer in self._get_core_transfers().values()
-            if transfer.status in statuses or self._is_failed_transfer(transfer)])
+        return transfer.status in statuses or self._is_failed_transfer(transfer)
+
+    def _has_to_clear(self, is_clearable):
+        """Something in the list, without what is already hidden while "Undo" is there."""
+
+        pending = self.sd_pending_clear or ()
+        return any(isinstance(transfer, Transfer) and transfer not in pending and is_clearable(transfer)
+                   for transfer in self._get_core_transfers().values())
+
+    def update_clear_button(self):
+        """"Clear finished" is off when there is nothing finished, like the other buttons of the bar."""
+
+        if self.sd_clear_button is None:
+            return
+
+        self.sd_clear_button.set_sensitive(
+            self._has_to_clear(lambda transfer: transfer.status in self.CLEAR_FINISHED_STATUSES))
+
+    def _on_sd_clear_menu_opened(self, menu_button, *_args):
+        """The same for the options under its arrow, worked out when the menu opens."""
+
+        if not menu_button.get_active():
+            return
+
+        for label, is_clearable in (
+            (_("Clear failed"), self._is_clearable_as_failed),
+            (_("Clear paused"), lambda transfer: transfer.status == TransferStatus.PAUSED),
+            (_("Clear everything…"), lambda transfer: True)
+        ):
+            action = self.sd_popup_menu_more_clear.actions.get(label)
+
+            if action is not None:
+                action.set_enabled(self._has_to_clear(is_clearable))
 
     def _get_sd_unexplained_transfer(self):
         """The first selected download that isn't downloading or finished, with its explanation."""
@@ -714,6 +750,7 @@ class Transfers:
     # Statuses that are not a failure: waiting, moving, paused, done, cancelled by you, filtered, and the connection
     # ones, which are retried by themselves. Any other (File not shared, Banned, Too many files, folder or file errors,
     # the reasons the other person's program gives…) is a failure
+    CLEAR_FINISHED_STATUSES = {TransferStatus.FINISHED}
     NOT_FAILED_STATUSES = {
         TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
         TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING, TransferStatus.PAUSED,
@@ -947,7 +984,7 @@ class Transfers:
             # something is selected; "Clear Finished" keeps its text because it doesn't need a selection
             icon_name, label, callback = button_data
             is_bulk = callback == self.on_clear_finished  # pylint: disable=comparison-with-callable,no-member
-            content = Gtk.Box(spacing=6)
+            content = Gtk.Box(spacing=8)
             content.append(Gtk.Image(icon_name=icon_name))
 
             if is_bulk:
@@ -969,16 +1006,12 @@ class Transfers:
                 actions.append(self.sd_fold_button)
 
             if is_bulk and getattr(self, "sd_popup_menu_more_clear", None) is not None:
-                more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("Clear"))
+                more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("More ways to clear"))
                 add_css_class(more_button, "sd-toolbar-button")
-                add_css_class(more_button, "sd-chevron-menu")  # the arrow nudges down while pressed
                 self.sd_popup_menu_more_clear.set_menu_button(more_button)
-                split = Gtk.Box()
-                add_css_class(split, "linked")
-                add_css_class(split, "sd-split-button")
-                split.append(button)
-                split.append(more_button)
-                actions.append(split)
+                more_button.connect("notify::active", self._on_sd_clear_menu_opened)
+                self.sd_clear_button = button
+                actions.append(sdlayout.split_button(button, more_button))
             else:
                 actions.append(button)
 
@@ -1120,6 +1153,7 @@ class Transfers:
         self.sd_undo_progress.set_fraction(1)
         self.sd_undo_revealer.set_reveal_child(True)
         self.sd_undo_timer_id = GLib.timeout_add(100, self._on_undo_tick)
+        self.update_clear_button()
 
     def _on_undo_tick(self):
 
@@ -1198,6 +1232,7 @@ class Transfers:
         self._stop_undo_timer()
         self._take_pending_clear()
         self.tree_view.set_hidden_rows(())
+        self.update_clear_button()
         return True
 
     def on_undo_clear_accelerator(self, *_args):
@@ -1560,6 +1595,7 @@ class Transfers:
             return True
 
         self.update_sd_fold_button()
+        self.update_clear_button()
         self.update_show_chips()
         self._refresh_finished_ago()
         return True
