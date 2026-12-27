@@ -451,7 +451,6 @@ class PrivateChat:
                 self.chat_view_container, message_entry=self.chats.message_entry,
                 username_event=self.username_event
             )
-            self.chat_view.set_empty_state(_("You haven't written to each other yet"))
             self.search_bar = BubbleSearchBar(
                 self.chat_view, self.search_bar,
                 controller_widget=self.container, focus_widget=self.chats.message_entry,
@@ -568,10 +567,30 @@ class PrivateChat:
             num_lines=config.sections["logging"]["readprivatelines"]
         )
 
+        if SOULDIGGER_THEME_ENABLED:
+            self._sd_show_start(num_lines=len(log_lines or ()))
+
         if not log_lines:
             return
 
         self.chat_view.prepend_log_lines(log_lines, login_username=config.sections["server"]["login"])
+
+    def _sd_show_start(self, num_lines):
+        """Before the first message, that the conversation begins there. Not when the log has older messages than the
+        ones shown, nor when nothing is saved: then nobody knows."""
+
+        is_logged = (config.sections["logging"]["privatechat"]
+                     or self.username in config.sections["logging"]["private_chats"])
+
+        if not is_logged:
+            self.chat_view.set_empty_state(_("You haven't written to each other yet"))
+            return
+
+        if num_lines and num_lines >= config.sections["logging"]["readprivatelines"]:
+            return
+
+        from pynicotine.gtkgui.sdchatstart import ChatStart  # pylint: disable=import-outside-toplevel
+        self.chat_view.set_start(ChatStart(self.username).widget)
 
     def update_sd_status(self, status=None):
         """The name and "Online now" in the header."""

@@ -18753,6 +18753,21 @@ msgstr "Ezagutzen dituzun erabiltzaileak (%s)"
 msgid "You know"
 msgstr "Ezagunak"
 
+#: pynicotine/gtkgui/sdchatstart.py
+#, python-format
+msgid "This is the beginning of your conversation with %s"
+msgstr "Hemen hasten da %s erabiltzailearekin duzun elkarrizketa"
+
+#: pynicotine/gtkgui/sdchatstart.py
+#, python-format
+msgid "The last thing you downloaded from them: %s"
+msgstr "Hari deskargatu diozun azkena: %s"
+
+#: pynicotine/gtkgui/sdchatstart.py
+#, python-format
+msgid "The last thing they downloaded from you: %s"
+msgstr "Hark zuri deskargatu dizun azkena: %s"
+
 #: pynicotine/gtkgui/privatechat.py
 msgid "You haven't written to each other yet"
 msgstr "Oraindik ez diozue elkarri idatzi"

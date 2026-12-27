@@ -5,6 +5,7 @@ import os
 
 from unittest import TestCase
 from unittest import skipIf
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine.config import config
@@ -132,3 +133,35 @@ class WholeRowTest(TestCase):
         for width, shown in ((300, [True, True, True]), (299, [True, True, False]), (99, [False, False, False])):
             row.allocate(width, 20, -1, None)
             self.assertEqual([box.get_child_visible() for box in boxes], shown)
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        "The conversations need a display")
+class ChatStartTest(TestCase):
+    """The beginning of a conversation."""
+
+    def get_last_text(self, *rows):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdchatstart import ChatStart
+
+        database = Mock()
+        database.get_transfers.return_value = [
+            {"direction": direction, "result": result, "virtual_path": path} for direction, result, path in rows]
+
+        with patch("pynicotine.gtkgui.sdcommon.get_database", return_value=database), \
+                patch("pynicotine.gtkgui.sdusers.get_ban_tooltip", return_value=None):
+            start = ChatStart("someone")
+            start.refresh()
+
+        return start.last_label.get_text() if start.last_label.get_visible() else None
+
+    def test_last_thing_that_arrived(self):
+
+        text = self.get_last_text(("down", "failed", "Music\\Moby\\Play\\01.flac"),
+                                  ("up", "done", "Music\\Air\\Moon Safari\\01.flac"))
+        self.assertTrue(text.endswith(": Air — Moon Safari"), text)
+
+    def test_nothing_between_you(self):
+        self.assertIsNone(self.get_last_text())

@@ -90,6 +90,7 @@ class BubbleChatView:
         self.pressed_url = None
         self.found_bubble = None
         self.empty_state = None
+        self.start_widget = None
 
         self.widget = _BubbleList()
         add_css_class(self.widget, "sd-bubbles")
@@ -203,6 +204,7 @@ class BubbleChatView:
 
         if len(self.entries) > MAX_MESSAGES:
             del self.entries[:len(self.entries) - (MAX_MESSAGES * 2 // 3)]
+            self.remove_start()
             self.rebuild()
 
     def add_divider(self, text):
@@ -250,6 +252,27 @@ class BubbleChatView:
         self.content.insert_child_after(self.empty_state.widget, self.intro_box)
         self._update_empty_state()
 
+    def set_start(self, start_widget):
+        """What goes before the first message, when the history begins there. It sits on top of the messages, which are
+        at the bottom while they don't fill the box, and scrolls away with them."""
+
+        start_widget.set_valign(Gtk.Align.END)
+        start_widget.set_vexpand(True)
+        self.intro_box.set_vexpand(True)
+        self.intro_box.append(start_widget)
+        self.widget.set_vexpand(False)
+        self.start_widget = start_widget
+
+    def remove_start(self):
+
+        if self.start_widget is None:
+            return
+
+        self.intro_box.remove(self.start_widget)
+        self.intro_box.set_vexpand(False)
+        self.widget.set_vexpand(True)
+        self.start_widget = None
+
     def _update_empty_state(self):
 
         if self.empty_state is None:
@@ -291,6 +314,7 @@ class BubbleChatView:
     def clear(self):
 
         self.entries.clear()
+        self.remove_start()  # what was said is only gone from here
         self.rebuild()
         self.sd_arrows.clear()
 
