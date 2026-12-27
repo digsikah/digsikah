@@ -94,6 +94,15 @@ def main():
             events.emit("message-user", MessageUser(
                 username="other", message="hi", message_id=1, timestamp=1, is_new_message=True), queued_message=True)
 
+        def need_reply_again():
+            config.sections["souldigger"]["no_reply_chats"].clear()
+            sidebar.refresh()
+
+        def answer():
+            config.sections["server"]["login"] = core.users.login_username = "me"
+            events.emit("message-user", MessageUser(username="other", message="hello!", is_new_message=True))
+            sidebar.refresh()
+
         def get_columns(page, list_card):
             """Whether the list of the page, the chosen person and ← show"""
             return [list_card.get_mapped(), page.person_column.get_mapped(), sidebar.narrow.back_button.get_mapped()]
@@ -221,6 +230,8 @@ def main():
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
             "no-reply-needed": get_unanswered,
+            "needs-it-again": get_unanswered,
+            "answered": get_unanswered,
             "show-someone": lambda: None,
             "list-rooms": lambda: None,
             "log-in": lambda: "someone" in window.sd_users.person_profile._asked_at,
@@ -264,6 +275,8 @@ def main():
             ("unanswered", lambda: None),
             ("only-unanswered", lambda: sidebar.users_card.view_chips.chips["unanswered"].set_active(True)),
             ("no-reply-needed", lambda: sidebar.on_no_reply_action(None, GLib.Variant("s", "other"))),
+            ("needs-it-again", need_reply_again),
+            ("answered", answer),
             # Each part opens in the view where you left it
             ("rooms-from-chat", lambda: choose("rooms")),
             ("users-part", lambda: choose("users")),

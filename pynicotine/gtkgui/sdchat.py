@@ -49,7 +49,6 @@ from pynicotine.sddates import format_day_heading
 from pynicotine.sdfind import fold
 from pynicotine.sdfind import strip_accents
 from pynicotine.sdreplies import get_unanswered
-from pynicotine.slskmessages import MessageType
 from pynicotine.slskmessages import SERVER_USERNAME
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -1616,7 +1615,7 @@ class ChatSidebar:
 
             moment = get_unanswered(
                 ((entry[1] or 0, entry[2], entry[3]) for entry in reversed(getattr(page.chat_view, "entries", ()))
-                 if entry[0] == "message" and entry[2] and entry[4] != MessageType.LOCAL),
+                 if entry[0] == "message" and entry[2]),
                 own_username, AUTOMATIC_MESSAGE_PREFIX)
 
             if moment is not None and moment > oldest and int(moment) > no_reply_chats.get(username, 0):

@@ -46,6 +46,8 @@ WIDE = {
     "unanswered": [["other", "someone"], ["other"], True, "all"],
     "only-unanswered": [["other"], ["other"], True, "unanswered"],
     "no-reply-needed": [["other", "someone"], [], False, "all"],
+    "needs-it-again": [["other", "someone"], ["other"], True, "all"],
+    "answered": [["other", "someone"], [], False, "all"],
     # Each part opens in the view where you left it
     "rooms-from-chat": [["chat"], False, False, ROOMS, ROOMS_FIELD],
     "users-part": [["users"], False, False, FOLLOWING, FOLLOWING_FIELD],
