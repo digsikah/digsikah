@@ -48,7 +48,7 @@ ROUND = {
     "image.sd-person-avatar-ban, list.sd-chat-list > row image.sd-person-avatar-ban",
     "label.sd-chat-tag", "button.sd-chat-tag",
     "label.sd-profile-tag",
-    ".sd-profile-edit-picture", ".sd-profile-picture-frame", "label.sd-profile-initial",
+    "button.sd-inline-badge", ".sd-profile-picture-frame", "label.sd-profile-initial",
     "box.sd-chat-profile-picture, overlay.sd-chat-profile-picture", ".sd-round-icon", "image.sd-template-row-icon",
     "box.sd-chip.sd-stats-chip", "box.sd-chip.sd-stats-chip button.sd-chip-remove"
 }

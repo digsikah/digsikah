@@ -5506,8 +5506,8 @@ msgid "Following, giving access and banning"
 msgstr "Seguir, donar accés i vetar"
 
 #: pynicotine/gtkgui/sdhelp.py:182
-msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “People I follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
-msgstr "Són tres coses diferents. Seguir és per estar al dia i no obre res, tret de les parts del teu perfil que ensenyes a «Usuaris que segueixo». Donar accés obre els candaus a un usuari o a un grup. Vetar fa que algú no vegi res teu. Ningú sap a qui segueixes."
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “Those you follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
+msgstr "Són tres coses diferents. Seguir és per estar al dia i no obre res, tret de les parts del teu perfil que ensenyes a «Qui segueixes». Donar accés obre els candaus a un usuari o a un grup. Vetar fa que algú no vegi res teu. Ningú sap a qui segueixes."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""
@@ -7343,11 +7343,6 @@ msgstr "Usuari de Digsikah des de %s"
 msgid "You share"
 msgstr "Comparteixes"
 
-#: pynicotine/gtkgui/sdprofile.py:835
-#, python-format
-msgid "%(free)s free of %(total)s"
-msgstr "%(free)s lliures de %(total)s"
-
 #: pynicotine/gtkgui/sdprofile.py:836
 msgid "Uploaded (total)"
 msgstr "Has pujat (total)"
@@ -7419,52 +7414,12 @@ msgid "Where I live"
 msgstr "On visc"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Everyone sees it, always round."
-msgstr "La veu tothom, sempre rodona."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "It's shown under your name."
-msgstr "Surt sota el teu nom."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "It can be read in any Soulseek program."
-msgstr "Es llegeix amb qualsevol programa de Soulseek."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Favorite labels, gear, what you play…"
-msgstr "Segells preferits, equip, què toques…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Others read them before downloading from you."
-msgstr "Els altres les llegeixen abans de baixar-te res."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Up to five of your shared folders."
-msgstr "Fins a cinc de les teves carpetes compartides."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The music you share, not your Statistics."
-msgstr "La música que comparteixes, no les teves estadístiques."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "The 10 artists you share most, and any you add."
-msgstr "Els 10 artistes que més comparteixes i els que hi afegeixis."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Folders with a lock never count."
 msgstr "Les carpetes amb candau no hi compten mai."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "You have unsaved changes"
-msgstr "Tens canvis sense desar"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "This is how the people you follow see it."
 msgstr "Així el veuen els usuaris que segueixes."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Each line needs a title and a text."
-msgstr "Cada línia necessita un títol i un text."
 
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid ""
@@ -7524,12 +7479,8 @@ msgid "From your Wishes"
 msgstr "De la teva llista de Desitjos"
 
 #: pynicotine/gtkgui/sdprofile.py:1141 pynicotine/gtkgui/sdsettings.py:688
-msgid "People I follow"
-msgstr "Usuaris que segueixo"
-
-#: pynicotine/gtkgui/sdprofile.py:1141
-msgid "Only me"
-msgstr "Només jo"
+msgid "Those you follow"
+msgstr "Qui segueixes"
 
 #: pynicotine/gtkgui/sdprofile.py:1163
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:476
@@ -18580,10 +18531,6 @@ msgid "Player: it can't start on this computer: %s"
 msgstr "Reproductor: no pot arrencar en aquest ordinador: %s"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Add a line"
-msgstr "Afegeix una línia"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add a rule"
 msgstr "Afegeix una norma"
 
@@ -18596,56 +18543,16 @@ msgid "Change the picture…"
 msgstr "Canvia la foto…"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Every Soulseek program shows it, so it can't be hidden"
-msgstr "Tots els programes de Soulseek ho mostren, per això no es pot amagar"
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Ask before taking a whole discography"
 msgstr "Per exemple: Demana abans de baixar una discografia sencera"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Picture"
-msgstr "Foto"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
 msgstr "La foto que veuen els altres al costat del teu text. Es retalla a 3:2, com al teu perfil."
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Who you are"
-msgstr "Qui ets"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Who you are, what you share, what you like…"
-msgstr "Qui ets, què comparteixes, què t'agrada…"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "You have no Wishes yet."
-msgstr "Encara no tens cap desig."
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Your music"
-msgstr "La teva música"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Your open Wishes, the newest first."
-msgstr "Els teus desitjos oberts, primer els més nous."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Per exemple: Barcelona"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Save the changes to your profile?"
-msgstr "Vols desar els canvis del perfil?"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "If you don't save them, they're lost."
-msgstr "Si no els deses, es perden."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "_Don't save"
-msgstr "_No desis"
 
 #: souldigger fold all
 msgid "Collapse all"
@@ -20499,10 +20406,6 @@ msgstr ""
 msgid "Artists and genres you like."
 msgstr "Artistes i gèneres que t'agraden."
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Always everyone"
-msgstr "Sempre tothom"
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nobody has downloaded anything from you in the last 7 days"
 msgstr "Ningú no t'ha baixat res en els últims 7 dies"
@@ -20856,15 +20759,6 @@ msgstr "La seva col·lecció"
 
 msgid "Size and formats"
 msgstr "Mida i formats"
-
-msgid "How many files and albums, how much they take up and the main format"
-msgstr "Quants fitxers i àlbums, quant ocupen i el format principal"
-
-msgid "The three you share most"
-msgstr "Els tres que més comparteixes"
-
-msgid "The five you have most files of"
-msgstr "Els cinc de qui més fitxers tens"
 
 msgid "Other programs"
 msgstr "Altres programes"
@@ -21930,3 +21824,39 @@ msgstr "Qui obris, també des d'una baixada, surt a Social › Usuaris amb l'àl
 #: pynicotine/gtkgui/sdnews.py
 msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
 msgstr "Xat té les teves converses i les sales, i s'obre on el vas deixar. Usuaris té els que segueixes, amb els seus àlbums nous primer."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "How others see you"
+msgstr "Com et veuen"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Saved"
+msgstr "Desat"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Undo"
+msgstr "Desfés"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Where you live"
+msgstr "On vius"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Say who you are and what you like"
+msgstr "Digues qui ets i què t'agrada"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Saved when you leave it. Esc undoes it."
+msgstr "Es desa en sortir. Esc ho desfà."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Move to About me"
+msgstr "Passa-ho a «Sobre mi»"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Then everyone sees it"
+msgstr "Llavors ho veu tothom"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "What they see"
+msgstr "Què en veuen"

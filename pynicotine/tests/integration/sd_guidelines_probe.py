@@ -115,10 +115,9 @@ def main():
 
             show_own_profile("edit")
             own = window.sd_users.own_profile
-            own.edit_form.sections.add_row(["Title", ""])
-            own.edit_form.rules.add_row(["Rule"])
-            own.edit_form.visibility_dropdowns["profile_collection_visible"].set_selected(1)
-            own.edit_form.validate()
+            own.editor.about.open()
+            own.editor.on_add_rule()
+            own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "following"))
 
         def show_dialog(create):
             close_dialogs()

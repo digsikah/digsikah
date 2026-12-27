@@ -29,19 +29,13 @@ def main():
     results = {"errors": []}
     original_init = mainwindow.MainWindow.__init__
 
-    class Entry:
-        def __init__(self, value):
-            self.value = value
-
-        def get_entry_value(self):
-            return self.value
-
     def init(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
 
         from pynicotine.config import config  # pylint: disable=import-outside-toplevel
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofileedit import save_settings  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
         from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFileListResponse  # pylint: disable=import-outside-toplevel
@@ -65,8 +59,9 @@ def main():
                 results["recommended"] = list(config.sections["souldigger"]["profile_recommended"])
 
                 # A long profile: the left card is as tall as it needs
-                own.on_about_saved(Entry(" ".join(["Paraula"] * 600)))
-                own.on_rules_saved(Entry("\n".join(f"Regla {number}" for number in range(15))))
+                save_settings(own, {"descr": repr(" ".join(["Paraula"] * 600)),
+                                    "profile_rules": [f"Regla {number}" for number in range(15)]})
+                own.refresh()
                 column = own.profile_box.get_first_child()
                 results["column_height"] = column.measure(Gtk.Orientation.VERTICAL, column.get_width())[0]
                 results["box_height"] = own.profile_box.measure(
@@ -219,6 +214,7 @@ def main():
             check_reading(own, wait)
             check_someone(wait)
             check_recommended()
+            check_editing(own, wait)
             finish()
 
         def check_collection_page(own, wait):
@@ -430,42 +426,82 @@ def main():
             own.go_back()
             results["privacy_link"].append(own.page_id)
             own.show("edit")
-            form = own.edit_form
+            others = own.seen_by_others
 
             def look():
-                own._update_preview()  # pylint: disable=protected-access
-                return [form.collection_content.get_visible(),
-                        any("FLAC" in text for text in get_texts(own.edit_preview_box))]
+                others.update()
+                return [own.collection_tag.widget.get_menu_model().get_n_items() > 3,
+                        any("FLAC" in text for text in get_texts(others.preview_box))]
 
-            # In every card, only three edges: the icons, the texts and fields, and the right one
-            wait(500)
-            edges = set()
-
-            for card in form.cards.values():
-                for column, row, side in ((0, 0, "left"), (1, 0, "left"), (1, 1, "left"), (2, 0, "right"),
-                                          (1, 1, "right")):
-                    cell = card.get_child_at(column, row)
-
-                    if cell is None or not cell.get_visible():
-                        continue
-
-                    _success, bounds = cell.compute_bounds(own.edit_cards_box)
-                    right = bounds.get_x() + bounds.get_width()
-                    edges.add((side, round(bounds.get_x() if side == "left" else right)))
-
-            results["edit_edges"] = sorted(edges)
-            results["save_bar"] = [own.edit_save_bar.get_reveal_child()]
             results["collection"] = [look()]
-            form.visibility_dropdowns["profile_collection_visible"].set_selected(0)
+            own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "everyone"))
+            wait(200)
             results["collection"].append(look())
-            selector = own.edit_preview_selector
-            assert isinstance(selector, SelectorBar)
-            selector.get_last_child().set_active(True)
+            assert isinstance(others.selector, SelectorBar)
+            others.selector.get_last_child().set_active(True)
             results["collection"].append(look())
-            results["collection"].append(options["profile_collection_visible"])  # nothing saved yet
-            results["save_bar"].append(own.edit_save_bar.get_reveal_child())
-            own.on_edit_save()
-            results["collection"].append(options["profile_collection_visible"])
+            results["collection"].append(options["profile_collection_visible"])  # saved at once
+            own.on_edit_done()
+            results["collection"].append(own.page_id)
+
+        def check_editing(own, wait):
+            """Each text is edited where it's read: saved when you leave it, as it was with Esc, and back with Undo."""
+
+            from pynicotine.gtkgui.widgets.sdnote import Note  # pylint: disable=import-outside-toplevel
+            from pynicotine.utils import unescape  # pylint: disable=import-outside-toplevel
+
+            options, userinfo = config.sections["souldigger"], config.sections["userinfo"]
+            seen = results["editing"] = {}
+
+            # What was in "More about me" for everyone joins "About me", also without a title; what wasn't, stays apart
+            userinfo["descr"] = repr("Hi")
+            options["profile_sections"] = [["", "House lover"]]
+            options["profile_sections_visible"] = "nobody"
+            own.show("edit")
+            seen["private"] = [unescape(userinfo["descr"]), len(options["profile_sections"])]
+            own.show("profile")
+            options["profile_sections_visible"] = "everyone"
+            own.show("edit")
+            seen["joined"] = [unescape(userinfo["descr"]), options["profile_sections"]]
+
+            about = own.editor.about
+            about.open()
+            about.entry.get_buffer().set_text("Changed")
+            about.close(is_saved=False)
+            seen["escape"] = unescape(userinfo["descr"])
+            about.open()
+            about.entry.get_buffer().set_text("Changed")
+            wait(200)
+            own.edit_button.grab_focus()
+            wait(300)
+            seen["left"] = [unescape(userinfo["descr"]), about.is_open()]
+            Note.current.on_button()
+            seen["undo"] = [unescape(userinfo["descr"]), own.editor.about.text]
+
+            # Who sees the city goes with its field, only while it's being written
+            city = own.editor.city
+            seen["city"] = [city.widget.get_first_child() == city.widget.get_last_child()]
+            city.open()
+            city.widget.get_last_child().activate_action("visibility.who", GLib.Variant("s", "following"))
+            city.close()
+            seen["city"] += [options["profile_city_visible"],
+                             city.widget.get_first_child() == city.widget.get_last_child()]
+
+            # A rule without a text goes away
+            options["profile_rules"] = ["One", "Two"]
+            own.on_edit_undone()
+            field = own.editor.rule_fields[0]
+            field.open()
+            own.editor.on_remove_rule(field)
+            own.editor.on_add_rule()
+            own.editor.rule_fields[-1].close()
+            seen["rules"] = [options["profile_rules"], len(own.editor.rule_fields)]
+
+            # "Done", back or closing the program with a field open saves it
+            own.editor.on_add_rule()
+            own.editor.rule_fields[-1].entry.set_text("Three")
+            own.go_back()
+            seen["done"] = [options["profile_rules"], own.page_id]
 
         def check_filters(own):
             """A click on an artist leaves only its files in the whole page, a second one brings everything back."""

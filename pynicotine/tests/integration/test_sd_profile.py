@@ -101,12 +101,17 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["recommended_folders"],
                          [untrue, untrue, untrue, wall, wall, "Music\\B\\Live", None, None])
 
-    def test_edit_profile_edges(self):
-        """The icons, the texts and fields and the right edge line up in every card, and the bar to save is only there
-        with something to save."""
+    def test_profile_is_edited_where_it_is_read(self):
 
-        self.assertEqual([side for side, _position in self.results["edit_edges"]], ["left", "left", "right"])
-        self.assertEqual(self.results["save_bar"], [False, True])
+        editing = self.results["editing"]
+        self.assertEqual(editing["private"], ["Hi", 1])
+        self.assertEqual(editing["joined"], ["Hi\nHouse lover", []])
+        self.assertEqual(editing["escape"], "Hi\nHouse lover")
+        self.assertEqual(editing["left"], ["Changed", False])
+        self.assertEqual(editing["undo"], ["Hi\nHouse lover", "Hi\nHouse lover"])
+        self.assertEqual(editing["city"], [True, "following", True])
+        self.assertEqual(editing["rules"], [["Two"], 1])
+        self.assertEqual(editing["done"], [["Two", "Three"], "profile"])
 
     def test_private_statistics_link_to_what_others_see(self):
         """And back to Statistics from there; opened from the profile, back to the profile."""
@@ -114,7 +119,7 @@ class ProfileTest(TestCase):
 
     def test_collection_is_yours_until_you_say_who_sees_it(self):
         self.assertEqual(self.results["collection"],
-                         [[False, False], [True, True], [True, True], "nobody", "everyone"])
+                         [[False, False], [True, True], [True, True], "everyone", "profile"])
 
     def test_your_collection_as_covers(self):
 
