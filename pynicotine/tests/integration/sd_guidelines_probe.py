@@ -229,6 +229,28 @@ def main():
 
             return dialog
 
+        def create_clean_tags():
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine import sdtags
+            from pynicotine.gtkgui.sdtagsdialog import CleanTagsDialog
+
+            songs = []
+
+            for number in range(30):
+                title = f"A very long name of a song {number}, longer than its row (Original Mix)"
+                junk = [sdtags.Junk(kind, "", (f"Ripped by www.somewhere.example {number}",), ())
+                        for kind in sdtags.KINDS if kind != sdtags.NAMES]
+                junk.append(sdtags.Junk(sdtags.NAMES, "", (f"{title} [www.somewhere.example]",), (title,)))
+                songs.append(sdtags.SongTags(f"/m/{number}.mp3", title, "Someone", "An album", junk))
+
+            dialog = CleanTagsDialog(application, songs, print)
+
+            for row in dialog.rows:
+                row.on_open()
+
+            return dialog
+
         def create_spectrogram():
 
             # pylint: disable=import-outside-toplevel
@@ -263,6 +285,7 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
+                    ("clean-tags", create_clean_tags),
                     ("wish-edit", show_edit_wish),
                     ("picture", show_picture_editor), ("picture-empty", lambda: show_picture_editor(is_empty=True)),
                     ("entry", show_entry), ("entry-password", lambda: show_entry(visibility=False)),

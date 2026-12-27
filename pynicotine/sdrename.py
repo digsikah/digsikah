@@ -90,14 +90,16 @@ def read_tags(file_path, username=None):
         log.add_debug("Names: no tags in %s: %s", (file_path, error))
         return values
 
+    from pynicotine.sdtags import strip_webs  # pylint: disable=import-outside-toplevel
+
     track = str(tag.track or "").partition("/")[0].strip()
 
     values.update({
-        "artist": (tag.albumartist or tag.artist or "").strip(),
-        "album": (tag.album or "").strip(),
+        "artist": strip_webs((tag.albumartist or tag.artist or "").strip()),
+        "album": strip_webs((tag.album or "").strip()),
         "year": str(tag.year or "").strip()[:4],
         "track": track.zfill(2) if track.isdigit() else track,
-        "title": (tag.title or "").strip(),
+        "title": strip_webs((tag.title or "").strip()),
         "genre": (tag.genre or "").strip()
     })
     return values

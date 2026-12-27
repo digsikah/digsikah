@@ -22436,3 +22436,144 @@ msgstr "Carátulas para los álbumes que no tienen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
 msgstr "Abre un álbum sin carátula en «Tu colección» y haz clic en «Buscar la carátula». Digsikah te pregunta si es la correcta, y también puede ponerla dentro de las canciones: así se ve en el móvil o en el coche."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Web addresses in titles"
+msgstr "Webs en los títulos"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Comments with advertising"
+msgstr "Comentarios con publicidad"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Links to websites"
+msgstr "Enlaces a webs"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who encoded it"
+msgstr "Quién lo codificó"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who bought it"
+msgstr "Quién lo compró"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Other comments"
+msgstr "Otros comentarios"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Only the address goes, the title stays"
+msgstr "Solo se borra la web, el título se queda"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "You may want to keep it: %s"
+msgstr "Quizá te lo quieras quedar: %s"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Hide them"
+msgstr "Ocultarlos"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "And %s more"
+msgstr "Y %s más"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The sound, the cover and the other tags aren't touched"
+msgstr "El sonido, la carátula y las demás etiquetas no se tocan"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean the tags"
+msgstr "Limpiar las etiquetas"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean"
+msgstr "Limpiar"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Reading the tags…"
+msgstr "Leyendo las etiquetas…"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags can't be read"
+msgstr "No se pueden leer las etiquetas"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "These tags are clean already"
+msgstr "Estas etiquetas ya están limpias"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s song"
+msgid_plural "Tags cleaned in %(num)s songs"
+msgstr[0] "Etiquetas limpias en %(num)s canción"
+msgstr[1] "Etiquetas limpias en %(num)s canciones"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Limpias en %(num)s de %(total)s canciones. Las que están en uso se limpiarán cuando queden libres"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Limpias en %(num)s de %(total)s canciones. Las demás no se pueden cambiar"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags are as they were"
+msgstr "Las etiquetas vuelven a estar como antes"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Deshecho en %(num)s de %(total)s canciones. En las que están en uso se hará cuando queden libres"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Deshecho en %(num)s de %(total)s canciones. Las demás no se pueden cambiar"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Clean the tags…"
+msgstr "Limpiar las etiquetas…"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Put the tags back"
+msgstr "Volver a las etiquetas de antes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Clean the tags of what you download"
+msgstr "Limpiar las etiquetas de lo que descargas"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Removes ads, web addresses and who encoded it. The sound doesn't change"
+msgstr "Quita publicidad, webs y quién lo codificó. El sonido no cambia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "metadata, junk, spam, comment, ID3"
+msgstr "metadatos, basura, publicidad, comentario, ID3"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If the tags have junk"
+msgstr "Si las etiquetas tienen basura"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Some songs come with ads in the comments, web addresses in the titles or the name of whoever encoded them. Right-click them in Downloads or in Shared folders and choose “Clean the tags…”: you'll see what goes before anything changes, and you can put it back."
+msgstr "Algunas canciones traen publicidad en los comentarios, webs en los títulos o el nombre de quien las codificó. Haz clic derecho en ellas en Descargas o en Carpetas compartidas y elige «Limpiar las etiquetas…»: verás qué se quita antes de que cambie nada, y podrás deshacerlo."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Tags without junk"
+msgstr "Etiquetas sin basura"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
+msgstr "Haz clic derecho en tus canciones, en Descargas o en Carpetas compartidas, y elige «Limpiar las etiquetas…» para quitar publicidad, webs y quién las codificó. Primero ves qué se quita, y puedes deshacerlo. Para hacerlo con todo lo que descargas, actívalo en Configuración › Descargas."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song is in use. It'll be done when it's free"
+msgstr "Esta canción está en uso. Se hará cuando quede libre"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song can't be changed"
+msgstr "Esta canción no se puede cambiar"

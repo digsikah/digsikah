@@ -42,6 +42,8 @@ MENU_ICONS = {
     "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
     "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",
     "Stop checking": "sd-dismiss-symbolic",
+    "Clean the tags…": "sd-fl-tag-symbolic",
+    "Put the tags back": "sd-fl-arrow-undo-symbolic",
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
     "Open in File Manager": "sd-folder-open-symbolic",

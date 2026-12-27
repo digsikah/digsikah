@@ -20501,3 +20501,144 @@ msgstr "Azalak azalik gabeko albumentzat"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
 msgstr "Ireki azalik gabeko album bat «Zure bilduma»n eta klikatu «Bilatu azala». Digsikah-ek zuzena den galdetzen dizu, eta abestien barruan ere jar dezake: horrela mugikorrean eta autoan ikusten da."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Web addresses in titles"
+msgstr "Webguneak izenburuetan"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Comments with advertising"
+msgstr "Publizitatea duten iruzkinak"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Links to websites"
+msgstr "Webguneetarako estekak"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who encoded it"
+msgstr "Nork kodetu zuen"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Who bought it"
+msgstr "Nork erosi zuen"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Other comments"
+msgstr "Beste iruzkinak"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Only the address goes, the title stays"
+msgstr "Webgunea bakarrik kentzen da, izenburua geratzen da"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "You may want to keep it: %s"
+msgstr "Agian gorde nahi duzu: %s"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Hide them"
+msgstr "Ezkutatu"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "And %s more"
+msgstr "Eta beste %s"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The sound, the cover and the other tags aren't touched"
+msgstr "Soinua, azala eta gainerako etiketak ez dira ukitzen"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean the tags"
+msgstr "Garbitu etiketak"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Clean"
+msgstr "Garbitu"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "Reading the tags…"
+msgstr "Etiketak irakurtzen…"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags can't be read"
+msgstr "Ezin dira etiketak irakurri"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "These tags are clean already"
+msgstr "Etiketa hauek garbi daude jada"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s song"
+msgid_plural "Tags cleaned in %(num)s songs"
+msgstr[0] "Etiketak garbituta abesti %(num)sean"
+msgstr[1] "Etiketak garbituta %(num)s abestitan"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Etiketak garbituta %(total)s abestitik %(num)s(e)tan. Erabiltzen ari direnak libre geratzean garbituko dira"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags cleaned in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Etiketak garbituta %(total)s abestitik %(num)s(e)tan. Besteak ezin dira aldatu"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "The tags are as they were"
+msgstr "Etiketak lehen bezala daude berriro"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. Those in use will be when they're free"
+msgstr "Etiketak leheneratuta %(total)s abestitik %(num)s(e)tan. Erabiltzen ari direnak libre geratzean leheneratuko dira"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+#, python-format
+msgid "Tags put back in %(num)s of %(total)s songs. The others can't be changed"
+msgstr "Etiketak leheneratuta %(total)s abestitik %(num)s(e)tan. Besteak ezin dira aldatu"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Clean the tags…"
+msgstr "Garbitu etiketak…"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Put the tags back"
+msgstr "Itzuli lehengo etiketetara"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Clean the tags of what you download"
+msgstr "Garbitu deskargatzen duzunaren etiketak"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Removes ads, web addresses and who encoded it. The sound doesn't change"
+msgstr "Publizitatea, webguneak eta nork kodetu zuen kentzen ditu. Soinua ez da aldatzen"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "metadata, junk, spam, comment, ID3"
+msgstr "metadatuak, zaborra, publizitatea, iruzkina, ID3"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If the tags have junk"
+msgstr "Etiketek zaborra badute"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Some songs come with ads in the comments, web addresses in the titles or the name of whoever encoded them. Right-click them in Downloads or in Shared folders and choose “Clean the tags…”: you'll see what goes before anything changes, and you can put it back."
+msgstr "Abesti batzuek publizitatea dute iruzkinetan, webguneak izenburuetan edo kodetu zituenaren izena. Egin klik eskuineko botoiarekin Deskargak edo Partekatutako karpetak atalean eta aukeratu «Garbitu etiketak…»: zer kenduko den ikusiko duzu ezer aldatu aurretik, eta desegin ahal izango duzu."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Tags without junk"
+msgstr "Zaborrik gabeko etiketak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
+msgstr "Egin klik eskuineko botoiarekin zure abestietan, Deskargak edo Partekatutako karpetak atalean, eta aukeratu «Garbitu etiketak…» publizitatea, webguneak eta nork kodetu zituen kentzeko. Lehenik zer kenduko den ikusten duzu, eta desegin dezakezu. Deskargatzen duzun guztiarekin egiteko, aktibatu Ezarpenak › Deskargak atalean."
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song is in use. It'll be done when it's free"
+msgstr "Abesti hau erabiltzen ari da. Libre geratzean egingo da"
+
+#: pynicotine/gtkgui/sdtagsdialog.py
+msgid "This song can't be changed"
+msgstr "Abesti hau ezin da aldatu"

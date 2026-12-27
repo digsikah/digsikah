@@ -24,6 +24,10 @@ def get_news():
             (_("Covers for the albums without one"),
              _("Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you "
                "if it's the right one, and can put it inside the songs too: phones and cars show it.")),
+            (_("Tags without junk"),
+             _("Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, "
+               "web addresses and who encoded them. You see what goes first, and you can put it back. To do it with "
+               "everything you download, turn it on in Settings › Downloads.")),
         ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [

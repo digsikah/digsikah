@@ -163,8 +163,9 @@ OPTION_ICONS = {
     'Skip junk files when you download a folder': "sd-fl-filter-dismiss-symbolic",
     'Clear finished ones automatically': "sd-fl-broom-symbolic",
     'Check the files when they finish': "sd-fl-document-checkmark-symbolic",
+    'Clean the tags of what you download': "sd-fl-tag-symbolic",
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
-    'If it has no tags, clean up the original name': "sd-fl-tag-symbolic",
+    'If it has no tags, clean up the original name': "sd-fl-tag-off-symbolic",
     'Look for missing album covers': "sd-fl-image-symbolic",
     'Embed the cover in the songs': "sd-fl-image-multiple-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
@@ -905,6 +906,10 @@ class SouldiggerSettings:
                 _("Tells you if a file is cut short or can't be opened. It never deletes anything on its "
                   "own"), "transfers",
                 "sd_check_files"),
+            # Also gives the names cleaner tags to start from
+            *((Row("switch", _("Clean the tags of what you download"),
+                   _("Removes ads, web addresses and who encoded it. The sound doesn't change"),
+                   "souldigger", "tags_clean"),) if sdembed.is_available() else ()),
             # Names from the tags, with a preview
             Row("switch", _("Clean up the names of what you download"),
                 _("Tidy names from the tags, without the junk others add. When it's off, the originals are "

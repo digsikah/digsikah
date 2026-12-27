@@ -413,7 +413,11 @@ def get_topics():
                  (_("If an album has no cover"),
                   _("Open it in “Your collection” and click “Search for the cover”. Digsikah looks for it on "
                     "MusicBrainz, asks you if it's the right one and can put it inside the songs too, so that phones "
-                    "and cars show it. The sound stays the same."))
+                    "and cars show it. The sound stays the same.")),
+                 (_("If the tags have junk"),
+                  _("Some songs come with ads in the comments, web addresses in the titles or the name of whoever "
+                    "encoded them. Right-click them in Downloads or in Shared folders and choose “Clean the tags…”: "
+                    "you'll see what goes before anything changes, and you can put it back."))
              ]),
              (_("Programs to fix them"), [
                  (_("MusicBrainz Picard"),

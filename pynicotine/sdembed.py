@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Put the cover inside the songs that have none, so that it goes with them to a phone or a car.
+"""Change what a song carries besides its sound: here, put the cover inside those that have none, so that it goes with
+them to a phone or a car. sdtags does the rest of the tags.
 
-The song you have is never written on. A copy beside it gets the picture, the copy is read again, and only if its
+The song you have is never written on. A copy beside it gets the change, the copy is read again, and only if its
 sound is the same, byte by byte, and its other tags too, it takes the place of the song in one go. Whatever fails, the
 copy is deleted and the song stays as it was.
 
@@ -71,15 +72,27 @@ def can_embed(file_path):
     return is_available() and os.path.splitext(file_path)[1].lower() in _get_types()
 
 
-def _open_song(file_path, extension):
+def _is_old_id3(song):
+    """ID3 2.3, the one Windows and most cars know best. mutagen would turn it into 2.4 if it isn't told."""
+    return getattr(song.tags, "version", (2, 4, 0))[:2] < (2, 4) if song.tags is not None else False
+
+
+def open_song(file_path, extension=None):
 
     from mutagen import MutagenError  # pylint: disable=import-outside-toplevel,import-error
+    from mutagen.id3 import ID3  # pylint: disable=import-outside-toplevel,import-error
 
+    extension = extension or os.path.splitext(file_path)[1].lower()
     error = None
 
     for song_type in _get_types()[extension]:
         try:
-            return song_type(encode_path(file_path))
+            song = song_type(encode_path(file_path))
+
+            if isinstance(song.tags, ID3) and _is_old_id3(song):
+                song = song_type(encode_path(file_path), v2_version=3)
+
+            return song
 
         except MutagenError as type_error:
             error = type_error
@@ -336,7 +349,7 @@ def hash_sound(file_path, extension=None):
 
 # The picture #
 
-def _get_pictures(song):
+def get_pictures(song):
     """What the file has as pictures, whatever its format."""
 
     from mutagen.flac import FLAC  # pylint: disable=import-outside-toplevel,import-error
@@ -421,7 +434,7 @@ def has_picture(file_path):
     extension = os.path.splitext(file_path)[1].lower()
 
     try:
-        return bool(_get_pictures(_open_song(file_path, extension)))
+        return bool(get_pictures(open_song(file_path, extension)))
 
     except Exception as error:  # pylint: disable=broad-except
         log.add_debug("Covers: can't read %s: %s", (file_path, error))
@@ -489,12 +502,34 @@ def _is_busy_error(error):
     return isinstance(error, PermissionError) and getattr(error, "winerror", None) in _WINDOWS_BUSY_ERRORS
 
 
-def embed_cover(file_path, data, width=0, height=0):
-    """Puts a JPEG or a PNG inside a song that has none. Returns DONE or why not."""
+def _get_padding(info):
+    """The room the tags leave stays free, so the file is as large as before; if they need more, what mutagen says."""
+    return info.padding if info.padding >= 0 else info.get_default_padding()
+
+
+def _save_song(song, is_size_kept):
+
+    from mutagen.id3 import ID3  # pylint: disable=import-outside-toplevel,import-error
+    from mutagen.wavpack import WavPack  # pylint: disable=import-outside-toplevel,import-error
+
+    options = {}
+
+    if isinstance(song.tags, ID3) and _is_old_id3(song):
+        options.update(v2_version=3, v23_sep=None)
+
+    if is_size_kept and not isinstance(song, WavPack):
+        options["padding"] = _get_padding
+
+    song.save(**options)
+
+
+def rewrite_song(file_path, prepare, is_size_kept=False):
+    """Changes the tags of a song. prepare(song) looks at it and returns why there's nothing to do, or
+    (change(copy), is_right(copy)). Returns DONE or why not."""
 
     extension = os.path.splitext(file_path)[1].lower()
 
-    if not can_embed(file_path) or not data or len(data) > MAX_PICTURE_SIZE:
+    if not can_embed(file_path):
         return NOT_POSSIBLE
 
     if not os.access(encode_path(file_path), os.W_OK):
@@ -503,37 +538,34 @@ def embed_cover(file_path, data, width=0, height=0):
     copy_path = file_path + COPY_SUFFIX
 
     try:
-        song = _open_song(file_path, extension)
+        prepared = prepare(open_song(file_path, extension))
 
-        if _get_pictures(song):
-            return HAS_COVER
+        if isinstance(prepared, str):
+            return prepared
 
+        change, is_right = prepared
         _check_is_free(file_path)
         stamp = _get_stamp(file_path)
 
         if shutil.disk_usage(encode_path(os.path.dirname(file_path))).free < stamp[0] + FREE_SPACE_MARGIN:
-            log.add_debug("Covers: no room for a copy of %s", file_path)
+            log.add_debug("Tags: no room for a copy of %s", file_path)
             return NOT_POSSIBLE
 
-        other_tags = _get_other_tags(song)
         sound = hash_sound(file_path, extension)
 
         shutil.copy2(encode_path(file_path), encode_path(copy_path))
-        copy = _open_song(copy_path, extension)
-        _add_picture(copy, data, width, height)
-        copy.save()
+        copy = open_song(copy_path, extension)
+        change(copy)
+        _save_song(copy, is_size_kept)
 
-        copy = _open_song(copy_path, extension)
-
-        if (len(_get_pictures(copy)) != 1 or _get_other_tags(copy) != other_tags
-                or hash_sound(copy_path, extension) != sound):
-            log.add_debug("Covers: the copy of %s isn't the same song, nothing changed", file_path)
+        if not is_right(open_song(copy_path, extension)) or hash_sound(copy_path, extension) != sound:
+            log.add_debug("Tags: the copy of %s isn't the same song, nothing changed", file_path)
             return FAILED
 
         with open(encode_path(copy_path), "rb+") as file_handle:
             os.fsync(file_handle.fileno())
 
-        # As new as now, so that your shares are told its new size
+        # As new as now, so that your shares are told of the change
         os.utime(encode_path(copy_path))
         _keep_creation_date(file_path, copy_path)
 
@@ -544,11 +576,11 @@ def embed_cover(file_path, data, width=0, height=0):
         return DONE
 
     except UnknownSoundError as error:
-        log.add_debug("Covers: %s is left as it is: %s", (file_path, error))
+        log.add_debug("Tags: %s is left as it is: %s", (file_path, error))
         return NOT_POSSIBLE
 
     except Exception as error:  # pylint: disable=broad-except
-        log.add_debug("Covers: can't put the cover in %s: %s", (file_path, error))
+        log.add_debug("Tags: can't change %s: %s", (file_path, error))
         return BUSY if _is_busy_error(error) else FAILED
 
     finally:
@@ -557,3 +589,21 @@ def embed_cover(file_path, data, width=0, height=0):
 
         except OSError:
             pass
+
+
+def embed_cover(file_path, data, width=0, height=0):
+    """Puts a JPEG or a PNG inside a song that has none. Returns DONE or why not."""
+
+    if not data or len(data) > MAX_PICTURE_SIZE:
+        return NOT_POSSIBLE
+
+    def prepare(song):
+
+        if get_pictures(song):
+            return HAS_COVER
+
+        other_tags = _get_other_tags(song)
+        return (lambda copy: _add_picture(copy, data, width, height),
+                lambda copy: len(get_pictures(copy)) == 1 and _get_other_tags(copy) == other_tags)
+
+    return rewrite_song(file_path, prepare)

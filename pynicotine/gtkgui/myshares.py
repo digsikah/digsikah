@@ -20,6 +20,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdflaccheck
+from pynicotine.gtkgui import sdtagsdialog
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
@@ -421,6 +422,8 @@ class MyShares:
         for action_name, callback in (("collapse-all", self.on_collapse_all),
                                       ("open-files", self.on_open_files_action),
                                       ("check-flacs", self.on_check_flacs_action),
+                                      ("clean-tags", self.on_clean_tags_action),
+                                      ("restore-tags", self.on_restore_tags_action),
                                       ("lock", self.on_lock_with_permission),
                                       ("unlock", self.on_unlock),
                                       ("access-panel", lambda *_args: idle_add(self.show_access_panel)),
@@ -1750,6 +1753,14 @@ class MyShares:
         if label is not None:
             section.append_item(self._menu_item(label, "myshares.check-flacs"))
 
+        song_paths = self._get_selected_songs()
+
+        if sdtagsdialog.can_clean(song_paths):
+            section.append_item(self._menu_item(_("Clean the tags…"), "myshares.clean-tags"))
+
+            if core.tags.get_restorable(song_paths):
+                section.append_item(self._menu_item(_("Put the tags back"), "myshares.restore-tags"))
+
         if self._is_in_list() and len(selected_paths) == 1:
             section.append_item(self._menu_item(_("Show it in its folder"), "myshares.go-to-path", row["path"]))
 
@@ -1797,8 +1808,13 @@ class MyShares:
         if core.filechecker is None:
             return [], []
 
-        paths = {}
+        paths = [path for path in self._get_selected_songs() if is_flac(path)]
+        return paths, [core.filechecker.get_file_result(path) for path in paths]
 
+    def _get_selected_songs(self):
+        """The songs selected or inside the selected folders."""
+
+        paths = {}
         selected_paths = set(self._get_selected_paths())
 
         for row in self.file_rows:
@@ -1807,11 +1823,15 @@ class MyShares:
 
             songs = self.shared_songs.get(row["path"]) if row["is_folder"] else (row["path"],)
 
-            for path in songs:
-                if is_flac(path):
-                    paths[path] = None
+            paths.update(dict.fromkeys(filter(is_song, songs)))
 
-        return list(paths), [core.filechecker.get_file_result(path) for path in paths]
+        return list(paths)
+
+    def on_clean_tags_action(self, *_args):
+        sdtagsdialog.clean_tags(self.window.application, self._get_selected_songs())
+
+    def on_restore_tags_action(self, *_args):
+        sdtagsdialog.restore_tags(core.tags.get_restorable(self._get_selected_songs()))
 
     def on_check_flacs_action(self, *_args):
 

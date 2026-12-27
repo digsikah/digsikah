@@ -37,6 +37,7 @@ def get_option_keywords():
         _("Download limit"): _("speed, bandwidth, slow, throttle"),
         _("Skip junk files when you download a folder"): _("hidden, system, Thumbs.db, desktop.ini"),
         _("Check the files when they finish"): _("FLAC, fake, damaged, corrupt, quality"),
+        _("Clean the tags of what you download"): _("metadata, junk, spam, comment, ID3"),
         _("Clean up the names of what you download"): _("rename, tags, metadata, tidy"),
         _("Look for missing album covers"): _("artwork, picture, image, MusicBrainz"),
         _("Embed the cover in the songs"): _("artwork, picture, image, tags, metadata"),

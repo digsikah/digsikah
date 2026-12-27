@@ -26,6 +26,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui import sdflaccheck
+from pynicotine.gtkgui import sdtagsdialog
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
@@ -431,7 +432,9 @@ class Transfers:
                 *((("=" + _("Play"), self._on_sd_play),) if type(self).__name__ == "Downloads" else ()),
                 # With the FLAC Detective add-on
                 *((("=" + _("View spectrogram"), self._on_sd_spectrogram),
-                   ("=" + _("Check the FLACs"), self._on_sd_check_flacs))
+                   ("=" + _("Check the FLACs"), self._on_sd_check_flacs),
+                   ("=" + _("Clean the tags…"), self._on_sd_clean_tags),
+                   ("=" + _("Put the tags back"), self._on_sd_restore_tags))
                   if type(self).__name__ == "Downloads" else ()),
                 ("#" + _("Open folder"), self.on_open_file_manager),
             )
@@ -2953,6 +2956,7 @@ class Transfers:
         if SOULDIGGER_THEME_ENABLED:
             self._sd_update_popup_sensitivity(menu)
             self._sd_update_check_item(menu)
+            self._sd_update_tag_items(menu)
             menu.update_expand_item(self.tree_view)
             self._sd_update_enter_label(menu)
 
@@ -3283,6 +3287,31 @@ class Transfers:
             return
 
         core.filechecker.check_files(files)
+
+    def _get_sd_songs(self):
+        """Where the chosen songs that have finished are."""
+
+        return [file_path for file_path, is_missing in (
+            self._get_real_path(transfer) for transfer in self.selected_transfers
+            if transfer.status == TransferStatus.FINISHED and is_song(transfer.virtual_path)
+        ) if file_path is not None and not is_missing]
+
+    def _sd_update_tag_items(self, menu):
+
+        clean_action = menu.actions.get(_("Clean the tags…"))
+
+        if clean_action is None:
+            return
+
+        file_paths = self._get_sd_songs() if core.tags is not None else []
+        clean_action.set_enabled(sdtagsdialog.can_clean(file_paths))
+        menu.actions[_("Put the tags back")].set_enabled(bool(file_paths and core.tags.get_restorable(file_paths)))
+
+    def _on_sd_clean_tags(self, *_args):
+        sdtagsdialog.clean_tags(self.window.application, self._get_sd_songs())
+
+    def _on_sd_restore_tags(self, *_args):
+        sdtagsdialog.restore_tags(core.tags.get_restorable(self._get_sd_songs()))
 
     def _get_sd_spectrogram_file(self):
         from pynicotine.gtkgui import sdspectrogramview  # pylint: disable=import-outside-toplevel

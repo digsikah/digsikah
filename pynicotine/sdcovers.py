@@ -42,6 +42,7 @@ from pynicotine.sdsafety import is_safe_cover
 from pynicotine.sdsongs import is_song
 from pynicotine.utils import encode_path
 
+COVER = "cover"  # the kind of SongBatch
 COVER_NAME = "cover.jpg"
 COVER_NAMES = ("cover", "folder", "front", "album")
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
@@ -394,13 +395,14 @@ def save_cover(folder_path, image):
     return cover_path
 
 
-class EmbedBatch:
-    """The songs that get the same cover."""
+class SongBatch:
+    """The songs that get the same change."""
 
-    __slots__ = ("image", "results", "num_left", "callback")
+    __slots__ = ("kind", "change", "results", "num_left", "callback")
 
-    def __init__(self, image, num_files, callback):
-        self.image = image         # as from prepare_image
+    def __init__(self, kind, change, num_files, callback):
+        self.kind = kind           # COVER, or those of sdtags: a song waits once for each
+        self.change = change       # change(path), in the thread: what sdembed answers
         self.results = {}          # {path: what sdembed answered}
         self.num_left = num_files
         self.callback = callback
@@ -410,7 +412,8 @@ class EmbedBatch:
 
 
 class Covers:
-    """One thread does everything, one thing at a time. What it finds is told in the main thread."""
+    """One thread does everything, one thing at a time, also the changes of sdtags: two at once in the same song would
+    lose one. What it finds is told in the main thread."""
 
     def __init__(self, fetch=_fetch):
 
@@ -419,7 +422,7 @@ class Covers:
         self._thread = None
         self._last_request_time = 0.0
         self._is_quitting = threading.Event()
-        self._busy_files = {}      # {path: (image, tries left)}, in use when their turn came
+        self._busy_files = {}      # {(kind, path): (change, tries left)}, in use when their turn came
         self._busy_timer_id = None
 
         events.connect("folder-download-finished", self._folder_downloaded)
@@ -432,7 +435,8 @@ class Covers:
         events.cancel_scheduled(self._busy_timer_id)
         self._queue.put(None)
 
-    def _add_job(self, function, *args):
+    def add_job(self, function, *args):
+        """function(*args), in the thread."""
 
         self._queue.put((function, args))
 
@@ -461,7 +465,7 @@ class Covers:
     def _folder_downloaded(self, folder_path, *_args):
 
         if folder_path and (is_enabled() or is_embed_enabled()):
-            self._add_job(self._complete_folder, folder_path)
+            self.add_job(self._complete_folder, folder_path)
 
     def _complete_folder(self, folder_path):
 
@@ -556,7 +560,7 @@ class Covers:
 
     def search(self, folder_path, artist, album, callback, year=None, num_songs=0):
         """callback(CoverSearch), in the main thread. artist: "" for a compilation."""
-        self._add_job(self._search, folder_path, artist or VARIOUS_ARTISTS, album, callback, year, num_songs)
+        self.add_job(self._search, folder_path, artist or VARIOUS_ARTISTS, album, callback, year, num_songs)
 
     def _search(self, folder_path, artist, album, callback, year, num_songs):
 
@@ -585,7 +589,7 @@ class Covers:
 
     def read_choice(self, folder_path, file_path, title, artist, year, callback):
         """An image of yours, or the one in the folder, as if it had been found. callback(CoverSearch)."""
-        self._add_job(self._read_choice, folder_path, file_path, title, artist, year, callback)
+        self.add_job(self._read_choice, folder_path, file_path, title, artist, year, callback)
 
     @staticmethod
     def _read_choice(folder_path, file_path, title, artist, year, callback):
@@ -598,7 +602,7 @@ class Covers:
     def read_own(self, folder_path, file_paths, callback):
         """The cover an album has, in its folder or in one of its songs, and the songs without it: callback(image as
         from prepare_image or None, [path])."""
-        self._add_job(self._read_own, folder_path, file_paths, callback)
+        self.add_job(self._read_own, folder_path, file_paths, callback)
 
     @staticmethod
     def _read_own(folder_path, file_paths, callback):
@@ -619,7 +623,7 @@ class Covers:
     def place(self, folder_path, image, callback):
         """Saves the cover you said yes to. folder_path: None if it only goes inside the songs. callback(whether it's
         saved, the image as from prepare_image)."""
-        self._add_job(self._place, folder_path, image, callback)
+        self.add_job(self._place, folder_path, image, callback)
 
     @staticmethod
     def _place(folder_path, image, callback):
@@ -639,17 +643,27 @@ class Covers:
     # Inside the songs #
 
     def embed(self, file_paths, image, callback=None):
-        """image: as from prepare_image. callback(EmbedBatch) once all of them had their turn. The ones in use wait
-        until they aren't."""
+        """image: as from prepare_image. See change_songs."""
+        self.change_songs(COVER, file_paths, lambda file_path: sdembed.embed_cover(file_path, *image), callback)
 
-        batch = EmbedBatch(image, len(file_paths), callback)
+    def change_songs(self, kind, file_paths, change, callback=None):
+        """change(path), in the thread, for each song. callback(SongBatch) once all of them had their turn. The ones in
+        use wait until they aren't."""
+
+        batch = SongBatch(kind, change, len(file_paths), callback)
         used_paths = self._get_used_paths()
 
         for file_path in file_paths:
             if _get_path_key(file_path) in used_paths:
-                self._file_embedded(batch, file_path, sdembed.BUSY)
+                self._song_changed(batch, file_path, sdembed.BUSY)
             else:
-                self._add_job(self._embed_file, batch, file_path)
+                self.add_job(self._change_song, batch, file_path)
+
+    def stop_waiting(self, kind, file_paths):
+        """The songs in use don't get this change any more."""
+
+        for file_path in file_paths:
+            self._busy_files.pop((kind, file_path), None)
 
     @staticmethod
     def _get_used_paths():
@@ -670,13 +684,14 @@ class Covers:
 
         return paths
 
-    def _embed_file(self, batch, file_path):
+    def _change_song(self, batch, file_path):
 
         old_stamp = get_file_stamp(file_path)
-        result = sdembed.embed_cover(file_path, *batch.image)
+        result = batch.change(file_path)
         new_stamp = get_file_stamp(file_path)
 
-        if result == sdembed.DONE and old_stamp is not None and new_stamp is not None:
+        if (result == sdembed.DONE and old_stamp is not None and new_stamp is not None
+                and old_stamp[0] != new_stamp[0]):
             database = getattr(core.souldigger, "db", None)
 
             if database is not None:
@@ -686,26 +701,27 @@ class Covers:
                 except DatabaseError:
                     pass  # closed while quitting
 
-        events.invoke_main_thread(self._file_embedded, batch, file_path, result, old_stamp, new_stamp)
+        events.invoke_main_thread(self._song_changed, batch, file_path, result, old_stamp, new_stamp)
 
-    def _file_embedded(self, batch, file_path, result, old_stamp=None, new_stamp=None):
+    def _song_changed(self, batch, file_path, result, old_stamp=None, new_stamp=None):
 
         batch.results[file_path] = result
         batch.num_left -= 1
+        key = (batch.kind, file_path)
 
         if result == sdembed.DONE:
             if core.filechecker is not None:
                 core.filechecker.file_rewritten(file_path, old_stamp, new_stamp)
 
         elif result == sdembed.BUSY:
-            _image, num_tries = self._busy_files.get(file_path, (None, MAX_BUSY_RETRIES))
-            self._busy_files[file_path] = (batch.image, num_tries - 1)
+            _change, num_tries = self._busy_files.get(key, (None, MAX_BUSY_RETRIES))
+            self._busy_files[key] = (batch.change, num_tries - 1)
 
             if self._busy_timer_id is None:
                 self._busy_timer_id = events.schedule(delay=RETRY_BUSY_INTERVAL, callback=self._retry_busy)
 
         if result != sdembed.BUSY:
-            self._busy_files.pop(file_path, None)
+            self._busy_files.pop(key, None)
 
         if not batch.num_left and batch.callback is not None:
             batch.callback(batch)
@@ -714,11 +730,11 @@ class Covers:
 
         self._busy_timer_id = None
 
-        for file_path, (image, num_tries) in list(self._busy_files.items()):
+        for (kind, file_path), (change, num_tries) in list(self._busy_files.items()):
             if num_tries > 0:
-                self.embed([file_path], image)
+                self.change_songs(kind, [file_path], change)
             else:
-                del self._busy_files[file_path]
+                del self._busy_files[(kind, file_path)]
 
 
 def _get_path_key(file_path):

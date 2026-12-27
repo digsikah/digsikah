@@ -213,7 +213,7 @@ class CoversTest(TestCase):
         ends = []
 
         # pylint: disable=protected-access
-        with patch.object(self.covers, "_add_job", lambda function, *args: function(*args)), \
+        with patch.object(self.covers, "add_job", lambda function, *args: function(*args)), \
                 patch("pynicotine.sdcovers.events", _Events()), \
                 patch.object(self.covers._is_quitting, "wait"):
             self.covers.search(self.album_path, "Stereolab", "Dots and Loops", ends.append)
@@ -236,7 +236,7 @@ class CoversTest(TestCase):
         ends = []
 
         # pylint: disable=protected-access
-        with patch.object(self.covers, "_add_job", lambda function, *args: function(*args)), \
+        with patch.object(self.covers, "add_job", lambda function, *args: function(*args)), \
                 patch("pynicotine.sdcovers.events", _Events()), patch.object(self.covers._is_quitting, "wait"):
             self.covers._fetch = lambda url: (
                 _albums(("Weezer", "Album", 2008), ("Weezer", "Album", 1994), ("Weezer", "Album", 2001))
@@ -284,7 +284,7 @@ class EmbedInAlbumTest(TestCase):
 
     def _embed(self):
 
-        with patch.object(self.covers, "_add_job", lambda function, *args: function(*args)), \
+        with patch.object(self.covers, "add_job", lambda function, *args: function(*args)), \
                 patch("pynicotine.sdcovers.events", _Events()):
             self.covers.embed([self.file_path], (IMAGE + bytes(20000), 600, 600), self.batches.append)
 
@@ -318,7 +318,7 @@ class EmbedInAlbumTest(TestCase):
 
         core.filechecker._queued_paths.clear()  # pylint: disable=protected-access
 
-        with patch.object(self.covers, "_add_job", lambda function, *args: function(*args)), \
+        with patch.object(self.covers, "add_job", lambda function, *args: function(*args)), \
                 patch("pynicotine.sdcovers.events", _Events()):
             self.covers._retry_busy()  # pylint: disable=protected-access
 
