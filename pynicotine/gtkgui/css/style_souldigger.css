@@ -2386,8 +2386,10 @@ label.sd-profile-picture-empty {
 /* Profile picture editor (Profile picture dialog). Fixed frame; outside it, darkened */
 .sd-crop-area { border-radius: 4px; background-color: var(--sd-inset); }
 .sd-crop-area:focus-visible { outline: 2px solid var(--sd-t0); outline-offset: -2px; }
-.sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
-.sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+/* The circle Digsikah shows; its shadow darkens the corners, cut by the area */
+.sd-crop-frame { border-radius: 9999px; border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 0 400px rgba(0, 0, 0, 0.5); }
+.sd-crop-tools { margin-left: -8px; margin-right: -8px; }  /* the icons at its ends, flush with the picture */
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
 /* Pages with ← and a path (your profile, another user's profile) have their title at Title (28), like Settings and Help
    and every page of Windows and PowerToys; the name, inside, at Subtitle (20) */
@@ -3215,8 +3217,8 @@ button.sd-inline-add label, button.sd-inline-add image { color: var(--sd-t2); }
 .sd-inline-field { margin: 0 -8px; }
 /* The city, in the middle of its line: as wide as its name, and without a place for the pencil */
 .sd-inline-city .sd-inline-field { margin: 0; }
-/* As tall as the line it had */
-.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: 0; padding: 0 8px; }
+/* The line stays as tall as it was: the 24 px to click go 2 px over it and under it */
+.sd-inline-city button.sd-inline-text, .sd-inline-city button.sd-inline-add { min-height: 24px; margin: -2px 0; padding: 0 8px; }
 entry.sd-inline-removable { padding-right: 32px; }  /* Its ✕ */
 button.sd-inline-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 4px; }
 button.sd-inline-remove image { -gtk-icon-size: 12px; }
@@ -3229,8 +3231,6 @@ menubutton.sd-visibility-tag > button:active { background-color: var(--sd-press)
 menubutton.sd-visibility-tag > button label { color: var(--sd-t2); font-size: var(--sd-fs-small); }
 menubutton.sd-visibility-tag > button image { color: var(--sd-t2); }
 menubutton.sd-visibility-tag > button image.sd-visibility-arrow { -gtk-icon-size: 10px; }
-.sd-profile-identity > box > * { min-height: 24px; }
-.sd-dash-line-edit button.sd-inline-add { min-height: 24px; }
 /* A round button over a picture, that covers what's under it */
 button.sd-inline-badge { min-width: 32px; min-height: 32px; padding: 0; border-radius: 9999px; background-color: var(--sd-win); }
 button.sd-inline-badge:hover { background-image: linear-gradient(var(--sd-ctl-hover), var(--sd-ctl-hover)); }
@@ -3326,6 +3326,11 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== Your profile: sheet on the left, the cards of your activity on the right ===== */
 .sd-profile-left > separator { margin: 0; }
+/* In yours, the titles and what you write at 14, over the lines under your name at 12 */
+.sd-own-sheet .sd-profile-section { font-size: var(--sd-fs-body); }
+.sd-own-sheet label.sd-profile-tag { font-size: var(--sd-fs-small); }
+.sd-profile-lines > * { min-height: 20px; }
+.sd-profile-lines > button.sd-dash-link { min-height: 20px; margin: 0; }
 /* The picture is a circle everywhere (no square around it); the square is only the editor's frame */
 .sd-profile-picture-frame { border-radius: 9999px; }  /* no background: the colour of an initial would change over it */
 label.sd-profile-initial {
@@ -3372,10 +3377,8 @@ grid > .sd-dash-cell-after:not(.sd-card), .sd-stats-beside {
   border-image: linear-gradient(to bottom, transparent 16px, var(--sd-l1) 16px, var(--sd-l1) calc(100% - 16px), transparent calc(100% - 16px)) 1;
 }
 grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
-/* A card of one line, as those of Settings */
-box.sd-dash-line { min-height: 68px; padding: 0 16px; }
 image.sd-dash-line-icon { min-width: 32px; min-height: 32px; border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t1); }
-/* Your collection: its latest albums, the artists, and a line with the formats */
+/* Your collection: its latest albums and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; }
 box.sd-dash-latest + box.sd-dash-latest { border-top: 1px solid var(--sd-l1); }
 button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }
@@ -3927,6 +3930,10 @@ button.sd-stats-fact:focus-visible { outline-offset: -2px; }
 image.sd-stats-chevron { -gtk-icon-size: 12px; color: var(--sd-t2); }
 image.sd-stats-large-flag { -gtk-icon-size: 40px; }
 label.sd-stats-story { font-size: var(--sd-fs-body); }
+/* On your profile, one under the other */
+label.sd-story-list-title { padding: 12px 16px 4px 16px; }
+box.sd-story-list { padding-bottom: 8px; }
+box.sd-story-list > .sd-stats-fact { min-height: 52px; }
 image.sd-stats-story-flag { -gtk-icon-size: 20px; }
 image.sd-stats-tile.sd-stats-story-icon { min-width: 40px; min-height: 40px; -gtk-icon-size: 20px; }
 .sd-stats-cover.sd-small-cover image { -gtk-icon-size: 16px; }

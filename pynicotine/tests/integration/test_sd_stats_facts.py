@@ -67,7 +67,7 @@ class FunFactsTest(TestCase):
 
         strip = self.create_strip()
 
-        for is_up, num_stories in ((True, 5), (False, 5)):
+        for is_up, num_stories in ((True, 6), (False, 5)):
             with self.subTest(is_up=is_up):
                 self.fill(strip, is_up=is_up)
                 self.assertEqual(len(strip.stories), num_stories)
@@ -111,8 +111,30 @@ class FunFactsTest(TestCase):
             tile.emit("clicked")
             opened.append("folder" if strip.own_profile.show_folder.called else "user")
 
-        # The song, the one who comes back, the night, the visit and the country
-        self.assertEqual(opened, ["folder", "user", None, "user", "user"])
+        # The song, the one who comes back, the artist, the night, the visit and the country
+        self.assertEqual(opened, ["folder", "user", None, None, "user", "user"])
+
+    def test_the_same_ones_on_your_profile(self):
+        """One under the other, only as many as there's room for, and none when nobody came."""
+
+        from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel
+
+        strip = self.create_strip()
+        self.fill(strip)
+
+        for has_click in (True, False):
+            with self.subTest(has_click=has_click):
+                story_list = StoryList(Mock(stats_ban_marks=[]), Mock(), has_click)
+                self.fill(story_list)
+                self.assertEqual(story_list.shown, strip.shown)
+                self.assertEqual([story_list.show_more() for _index in range(4)], [True, True, True, False])
+                tiles = list(story_list.widget)[1:]
+                self.assertEqual(len(tiles), 3)
+                self.assertEqual(any(isinstance(tile, self.gtk.Button) for tile in tiles), has_click)
+
+        story_list = StoryList(Mock(stats_ban_marks=[]), Mock())
+        story_list.fill(Statistics([], {}, lambda _username: None), [], date(2026, 12, 26), True, is_reading=False)
+        self.assertFalse(story_list.show_more())
 
     def test_no_marks_of_banned_users_stay_behind(self):
 

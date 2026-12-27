@@ -19677,10 +19677,6 @@ msgid "On Digsikah since today"
 msgstr "Su Digsikah da oggi"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "All your collection"
-msgstr "Tutta la collezione"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your collection"
 msgstr "La tua collezione"
 
@@ -21674,15 +21670,6 @@ msgid "Show statistics"
 msgstr "Mostra le statistiche"
 
 #: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "What they want most: %s"
-msgstr "Il più richiesto: %s"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Choose up to five: others will see them on your profile."
-msgstr "Scegline fino a cinque: gli altri li vedranno nel tuo profilo."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Public summary"
 msgstr "Riepilogo pubblico"
 
@@ -21691,19 +21678,8 @@ msgid "The latest ones you added"
 msgstr "Gli ultimi che hai aggiunto"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr "Gli artisti che hai di più"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Gli piace"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s user downloaded from you in the last 30 days"
-msgid_plural "%(num)s users downloaded from you in the last 30 days"
-msgstr[0] "%(num)s utente ha scaricato da te in 30 giorni"
-msgstr[1] "%(num)s utenti hanno scaricato da te in 30 giorni"
 
 msgid "Only you can see these statistics"
 msgstr "Queste statistiche le vedi solo tu"
@@ -22283,8 +22259,8 @@ msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Tutta la collezione», nel tuo profilo, mostra ciò che condividi per anni, generi o artisti. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise."
+msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostra la collezione», nel tuo profilo, mostra ciò che condividi per anni, generi o artisti. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -22772,3 +22748,72 @@ msgstr "Ci sei stato il %s"
 #: pynicotine/gtkgui/sdchat.py
 msgid "You were there in %s"
 msgstr "Ci sei stato a %s"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom in"
+msgstr "Ingrandisci"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom out"
+msgstr "Riduci"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose a picture…"
+msgstr "Scegli una foto…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it."
+msgstr "Trascina la foto per posizionarla."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Other Soulseek programs show it square."
+msgstr "In altri programmi di Soulseek si vede quadrata."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Only you will see it."
+msgstr "La vedrai solo tu."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small and may look blurry."
+msgstr "Questa parte è piccola e può apparire sfocata."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to be left without a picture."
+msgstr "Salva per restare senza foto."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Save to leave the artist without a picture."
+msgstr "Salva per lasciare l'artista senza foto."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show collection"
+msgstr "Mostra la collezione"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your statistics"
+msgstr "Le tue statistiche"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(users)s and %(countries)s in 30 days"
+msgstr "%(users)s e %(countries)s in 30 giorni"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s in 30 days"
+msgstr "%s in 30 giorni"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five."
+msgstr "Scegline fino a cinque."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What they want most is %(artist)s: %(users)s have taken their songs"
+msgstr "Il più richiesto è %(artist)s: %(users)s hanno preso i suoi brani"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Today's fun fact"
+msgid_plural "Today's fun facts"
+msgstr[0] "La curiosità di oggi"
+msgstr[1] "Le curiosità di oggi"

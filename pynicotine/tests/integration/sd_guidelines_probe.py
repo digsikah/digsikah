@@ -215,6 +215,20 @@ def main():
             return WishDialog(window, artist="Someone", title="A very long name of a song (Original Mix)",
                               edit_query="someone a very long name")
 
+        def show_picture_editor(is_empty=False):
+
+            # pylint: disable=import-outside-toplevel
+            from gi.repository import GdkPixbuf
+            from pynicotine.gtkgui.sdpicturedialog import PictureDialog
+
+            pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 200, 100)
+            dialog = PictureDialog(application, pixbuf, "", print)
+
+            if is_empty:
+                dialog.on_remove()
+
+            return dialog
+
         def create_spectrogram():
 
             # pylint: disable=import-outside-toplevel
@@ -250,6 +264,7 @@ def main():
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
                     ("wish-edit", show_edit_wish),
+                    ("picture", show_picture_editor), ("picture-empty", lambda: show_picture_editor(is_empty=True)),
                     ("entry", show_entry), ("entry-password", lambda: show_entry(visibility=False)),
                     ("entry-lines", lambda: show_entry(multiline=True)),
                     ("entry-list", lambda: show_entry(use_second_entry=True, droplist=["One", "Two"])),

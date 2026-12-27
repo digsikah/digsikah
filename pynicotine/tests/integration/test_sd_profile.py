@@ -163,9 +163,9 @@ class ProfileTest(TestCase):
         # Some of its files weren't sent
         self.assertEqual(steps["result"], "2 of 3 done")
 
-    def test_likes_doesnt_repeat_the_artists_on_the_right(self):
-        """Is there a section, and does it have the like that isn't an artist of yours."""
-        self.assertEqual(self.results["likes"], [[True, True], [False, False], [True, False]])
+    def test_likes_shows_them_all(self):
+        """Is there a section, and how many it has."""
+        self.assertEqual(self.results["likes"], [[True, 2], [True, 1], [True, 0]])
 
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
