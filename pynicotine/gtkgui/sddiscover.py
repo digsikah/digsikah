@@ -54,6 +54,7 @@ from pynicotine.sdsimilar import POINTS_PER_STEP
 from pynicotine.sdsimilar import SimilarPeople
 from pynicotine.sdsimilar import split_joint_artists
 from pynicotine.sdsongs import count_songs
+from pynicotine.sdowned import is_lossless
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import count_own_records
 from pynicotine.sdsources import get_record_key
@@ -139,6 +140,21 @@ def artist_and_album(folder_path, artists=None):
         artist = parents[-1]
 
     return artist, album
+
+
+def has_lossless_songs(files):
+    """Whether half of the songs or more are lossless, as the format their quality says first. files: [(name, bitrate)],
+    or None if there are none."""
+
+    if not files:
+        return None
+
+    return 2 * sum(is_lossless(name, bitrate) for name, bitrate in files) >= len(files)
+
+
+def are_audio_files_lossless(audio_files):
+    return has_lossless_songs([(file_data.path, getattr(file_data.attributes, "bitrate", None))
+                               for file_data in audio_files])
 
 
 def _get_own_library():
@@ -523,10 +539,24 @@ class RecordRows:
 
         return album
 
-    def _create_folder_row(self, username, item, line=None, can_download=None):
-        """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
+    @staticmethod
+    def _get_quality_text(item):
 
         from pynicotine.gtkgui.widgets.columnview import format_album_quality  # pylint: disable=import-outside-toplevel
+
+        # What you downloaded keeps only its quality text in the history; a new folder of someone whose list isn't here
+        # only has its number of files
+        if item.get("quality") is not None:
+            return item["quality"]
+
+        if item["audio_files"]:
+            return format_album_quality(get_album_quality(
+                [(file_data.path, file_data.attributes) for file_data in item["audio_files"]]))
+
+        return ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(item.get("num_files", 0))
+
+    def _create_folder_row(self, username, item, line=None, can_download=None):
+        """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
 
         # The icon on the line of the picture and the numbers above it, 16 px from the box
         row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
@@ -534,24 +564,10 @@ class RecordRows:
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
 
-        # What you downloaded keeps only its quality text in the history; a new folder of someone whose list isn't here
-        # only has its number of files
-        if item.get("quality") is not None:
-            quality_text = item["quality"]
-        elif item["audio_files"]:
-            quality_text = format_album_quality(get_album_quality(
-                [(file_data.path, file_data.attributes) for file_data in item["audio_files"]]))
-        else:
-            quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
-                item.get("num_files", 0))
-
+        quality_text = self._get_quality_text(item)
         total_size = sum(file_data.size for file_data in item["files"])
         size_text = human_size(total_size) if total_size else ""
         two_lines = getattr(self, "_two_line_rows", False)
-
-        if two_lines:
-            # In a narrow card the format and the size go under the name, in grey, and the name has the whole row
-            line = " · ".join(text for text in (line, quality_text, size_text) if text)
 
         # The name column takes the room left in the row, so the format, the size
         # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
@@ -564,6 +580,11 @@ class RecordRows:
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
                           tooltip_text=shown_folder)
         add_css_class(title, "sd-folder-name")
+
+        if item.get("disc") and album.endswith(f" · {item['disc']}"):
+            # Which disc it is ("CD1", "12 Vinyl 01") matters less than the record
+            self._set_record_markup(title, album[:-len(item["disc"])], item["disc"])
+
         texts.append(title)
 
         if _normalize(album) in self._repeated_names:
@@ -578,7 +599,13 @@ class RecordRows:
 
         if line:
             line = line[0].upper() + line[1:]  # "2 h ago" starts it in some languages with a small letter
-            # When the folder came, or who added it and when (and the format and the size if narrow)
+
+        if two_lines:
+            # In a narrow card the format and the size go under the name too, and the name has the whole row
+            texts.append(self._create_facts_line(line, quality_text, size_text, item.get("is_lossless")))
+
+        elif line:
+            # When the folder came, or who added it and when
             line_label = sdlayout.full_text_when_cut(Gtk.Label(label=line, xalign=0, max_width_chars=1,
                                                                ellipsize=Pango.EllipsizeMode.END))
             add_css_class(line_label, "sd-t2")
@@ -601,7 +628,7 @@ class RecordRows:
         quality = sdlayout.full_text_when_cut(Gtk.Label(
             label=quality_text, xalign=0,
             width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
-        add_css_class(quality, "sd-t2")
+        self._mark_quality(quality, item.get("is_lossless"))
         row.append(quality)
 
         size = Gtk.Label(label=size_text, xalign=1,
@@ -609,6 +636,38 @@ class RecordRows:
         add_css_class(size, "sd-t2")
         row.append(size)
         return self._add_download_button(row, username, item, can_download)
+
+    @staticmethod
+    def _set_record_markup(label, name, disc):
+
+        name, disc = GLib.markup_escape_text(name), GLib.markup_escape_text(disc)
+        label.set_markup(f'{name}<span weight="normal" alpha="70%">{disc}</span>')
+
+    @staticmethod
+    def _mark_quality(label, is_lossless_record):
+        """Lossless in the colour of the text and the rest in grey, to tell them apart while you scroll."""
+
+        if not is_lossless_record:
+            add_css_class(label, "sd-t2")
+
+    def _create_facts_line(self, line, quality_text, size_text, is_lossless_record):
+        """"2 h ago · FLAC 16 bits · 44.1 kHz · 226 MB", in grey except the quality of a lossless record."""
+
+        box = Gtk.Box()
+        texts = [(text, is_quality) for text, is_quality in (
+            (line, False), (quality_text, True), (size_text, False)) if text]
+
+        for index, (text, is_quality) in enumerate(texts):
+            if index:
+                separator = Gtk.Label(label=" · ")
+                add_css_class(separator, "sd-t2")
+                box.append(separator)
+
+            label = sdlayout.full_text_when_cut(Gtk.Label(label=text, xalign=0, ellipsize=Pango.EllipsizeMode.END))
+            self._mark_quality(label, is_quality and is_lossless_record)
+            box.append(label)
+
+        return box
 
     def _add_download_button(self, row, username, item, can_download):
 
@@ -701,6 +760,49 @@ class PeopleRecords(RecordRows):
         events.connect("shared-file-list-response", self.on_shared_file_list)
         events.connect("shared-file-list-failed", self.on_shared_file_list_failed)
         events.connect("shared-file-list-progress", self.on_shared_file_list_progress)
+
+    # Only the lossless ones #
+
+    def _add_lossless_chip(self, header):
+        """The chip of Search over the albums. It's one choice for Following and Users like you, and it stays."""
+
+        self.lossless_chip = Gtk.ToggleButton(
+            label=_("Lossless"), valign=Gtk.Align.CENTER, visible=False,
+            active=config.sections["souldigger"]["albums_lossless_only"])
+        add_css_class(self.lossless_chip, "sd-chip")
+        self.lossless_chip.connect("toggled", self.on_lossless_only)
+        header.append(self.lossless_chip)
+
+    def on_lossless_only(self, chip):
+
+        if chip.get_active() != config.sections["souldigger"]["albums_lossless_only"]:
+            config.sections["souldigger"]["albums_lossless_only"] = chip.get_active()
+            self._fill_folders()
+
+    def _update_lossless_chip(self, has_records):
+        """The other page may have changed it."""
+
+        self.lossless_chip.set_visible(has_records)
+        self.lossless_chip.set_active(config.sections["souldigger"]["albums_lossless_only"])
+
+    @staticmethod
+    def _filter_records(records):
+        """Only the lossless copies, with the chip on. The ones we don't know the format of stay."""
+
+        if not config.sections["souldigger"]["albums_lossless_only"]:
+            return records
+
+        lossless = ([item for item in copies if item.get("is_lossless") is not False] for copies in records)
+        return [copies for copies in lossless if copies]
+
+    def _show_no_lossless(self, num_hidden):
+
+        self.folders_state.show_empty(
+            _("No lossless records"),
+            ngettext("There's %s in another format.", "There are %s in other formats.", num_hidden)
+            % humanize(num_hidden),
+            icon_name="sd-music-note-symbolic", button_label=_("Show them all"),
+            callback=lambda *_args: self.lossless_chip.set_active(False))
 
     def _add_folder_list(self, parent):
 
@@ -802,7 +904,8 @@ class PeopleRecords(RecordRows):
                     name, disc = album, ""
 
                 records.append(({"folder": folder_path, "files": files, "audio_files": audio_files, "album": album,
-                                 "locked": is_locked}, (name, disc, artist)))
+                                 "locked": is_locked, "is_lossless": are_audio_files_lossless(audio_files)},
+                                (name, disc, artist)))
 
         # People keep the same record more than once, each time with another name: its copies go together
         for (item, (_name, disc, _artist)), (artist, title, year, key) in zip(
@@ -813,6 +916,7 @@ class PeopleRecords(RecordRows):
 
             if disc:
                 item["title"] += f" · {disc}"
+                item["disc"] = disc
 
             artist_key = _normalize(artist) if artist else None
             own_name = own_artists.get(artist_key, artist)
@@ -1064,6 +1168,11 @@ class PeopleRecords(RecordRows):
         number = Gtk.Label(label=ngettext("%s version", "%s versions", len(copies)) % humanize(len(copies)), xalign=0)
         add_css_class(number, "sd-t2")
         content.append(number)
+        # The best one's, that is the first
+        quality = sdlayout.full_text_when_cut(Gtk.Label(
+            label=self._get_quality_text(copies[0]), xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        self._mark_quality(quality, copies[0].get("is_lossless"))
+        content.append(quality)
         button = Gtk.Button(child=content, hexpand=True)
         add_css_class(button, "flat")
         add_css_class(button, "sd-discover-copies")
@@ -1366,6 +1475,7 @@ class DiscoverPage(PeopleRecords):
             self.view_buttons[view] = (button, label, count)
             group = group or button
 
+        self._add_lossless_chip(self.albums_header)
         self.albums_header.append(sdlayout.shrinkable(tabs))
 
         self._add_folder_list(right)
@@ -2491,7 +2601,8 @@ class DiscoverPage(PeopleRecords):
 
         if row is None:
             comparison = self.comparisons.get(self.selected_username)
-            self.record_songs.show_record(None, has_records=bool(comparison and comparison[self.view]))
+            self.record_songs.show_record(None, has_records=bool(
+                comparison and self._filter_records(comparison["records"][self.view])))
         else:
             self.on_record_selected(self.folder_list, row)
 
@@ -2501,6 +2612,8 @@ class DiscoverPage(PeopleRecords):
             self.folder_list.remove(row)
 
         username = self.selected_username
+        self._update_lossless_chip(bool(self.comparisons.get(username) and any(
+            self.comparisons[username]["records"].values())))
 
         # When the list on the left says why it's empty (looking for people, nobody found, not connected), this box says
         # nothing more, as in Rooms
@@ -2530,7 +2643,7 @@ class DiscoverPage(PeopleRecords):
 
         self.view_tabs.set_visible(True)
 
-        records = comparison["records"]
+        records = {view: self._filter_records(copies) for view, copies in comparison["records"].items()}
 
         for view, (_button, label, count) in self.view_buttons.items():
             # "You both have it 29" counts records. "Records you don't have": their name is already on top, and it's
@@ -2539,7 +2652,7 @@ class DiscoverPage(PeopleRecords):
             count.set_text(humanize(len(records[view])))
             count.set_visible(bool(records[view]))
 
-        items = comparison[self.view]
+        items = [item for copies in records[self.view] for item in copies]
         folders = {item["folder"] for item in items}
 
         if records[self.view] and self._selected_folder not in folders:
@@ -2560,7 +2673,9 @@ class DiscoverPage(PeopleRecords):
         self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
 
         if not items:
-            if self.view == "only":
+            if comparison[self.view]:
+                self._show_no_lossless(len(comparison["records"][self.view]))
+            elif self.view == "only":
                 self.folders_state.show_empty(
                     _("Nothing new"), _("You already have all their records."), "sd-sparkle-symbolic")
             else:

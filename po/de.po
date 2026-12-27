@@ -23152,3 +23152,18 @@ msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · Freigegebene Ordner öffnen"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No lossless records"
+msgstr "Keine verlustfreien Alben"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "There's %s in another format."
+msgid_plural "There are %s in other formats."
+msgstr[0] "Es gibt %s in einem anderen Format."
+msgstr[1] "Es gibt %s in anderen Formaten."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show them all"
+msgstr "Alle anzeigen"

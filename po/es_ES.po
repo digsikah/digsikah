@@ -22133,3 +22133,18 @@ msgstr "No había ninguna copia: el historial y los deseos empiezan de nuevo. Tu
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · abrir Carpetas compartidas"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No lossless records"
+msgstr "Ningún álbum sin pérdida"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "There's %s in another format."
+msgid_plural "There are %s in other formats."
+msgstr[0] "Hay %s en otro formato."
+msgstr[1] "Hay %s en otros formatos."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show them all"
+msgstr "Mostrarlos todos"

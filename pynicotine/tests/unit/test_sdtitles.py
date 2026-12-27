@@ -25,6 +25,7 @@ class TitlesTest(TestCase):
             ("@@abc\\Music\\Miles Davis\\Kind of Blue", "Miles Davis — Kind of Blue"),
             ("music\\Karnivool - Themata", "Karnivool — Themata"),
             ("music\\Pink Floyd\\The Wall\\CD2", "Pink Floyd — The Wall · CD2"),
+            ("music\\Janet Jackson\\Runaway (1995)\\12 Vinyl 01", "Janet Jackson — Runaway (1995) · 12 Vinyl 01"),
         ):
             self.assertEqual(get_folder_title(folder_path), title)
 

@@ -58,6 +58,7 @@ class RecordSongs:
         self.song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(self.song_list, "sd-discover-folders")
         add_css_class(self.song_list, "sd-discover-records")
+        add_css_class(self.song_list, "sd-record-songs")
         self.state = StateView("sd-music-note-symbolic")
         self.song_list.set_placeholder(self.state.widget)
         self.scrolled = Gtk.ScrolledWindow(child=self.song_list, vexpand=True,

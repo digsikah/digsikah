@@ -193,6 +193,34 @@ def main():
             del page.libraries["friend"], page.comparisons["friend"]
             return kept
 
+        def keep_only_lossless():
+            """The chip leaves the FLAC and what's mostly FLAC, says how many of all, and gives them back"""
+
+            page = window.sd_users.following_page
+
+            def get_shown():
+                return [row.sd_item["title"] for row in page._get_rows()  # pylint: disable=protected-access
+                        if hasattr(row, "sd_item")]
+
+            def share(records):
+                page._keep_list("friend", [  # pylint: disable=protected-access
+                    (f"Music\\Someone - {title}", [slskmessages.SharedFile(
+                        1, f"{number} - Song.{extension}", 5, extension, slskmessages.FileAttributes())
+                        for number, extension in enumerate(extensions)])
+                    for title, extensions in records], [], lambda _username: page.refresh())
+
+            share([("Flac", ["flac"]), ("Mp3", ["mp3"]), ("Mostly", ["flac", "flac", "mp3"])])
+            results = [get_shown(), page.num_albums_label.get_text()]
+            page.lossless_chip.set_active(True)
+            results += [get_shown(), page.num_albums_label.get_text(),
+                        config.sections["souldigger"]["albums_lossless_only"]]
+            share([("Mp3", ["mp3"])])
+            results += [get_shown(), page.lossless_chip.get_visible()]
+            page.lossless_chip.set_active(False)
+            results.append(get_shown())
+            del page.libraries["friend"], page.comparisons["friend"]
+            return results
+
         def see_who_in_the_header():
             """With no room for who they are, it's all in the header of the card, that is kept up to date as well"""
 
@@ -348,6 +376,7 @@ def main():
         # What these steps leave, instead of what's on screen
         outcomes = {
             "who-in-the-header": see_who_in_the_header,
+            "only-lossless": keep_only_lossless,
             "kept-folders": go_through_kept_folders,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
@@ -434,6 +463,7 @@ def main():
             ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
                 window.sd_users.following_page._rows["friend"])),
             ("who-in-the-header", lambda: None),
+            ("only-lossless", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),

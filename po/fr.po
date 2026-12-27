@@ -22722,3 +22722,18 @@ msgstr "Il n'y avait pas de sauvegarde : l'historique et les souhaits repartent 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ouvrir Dossiers partagés"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No lossless records"
+msgstr "Aucun album sans perte"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "There's %s in another format."
+msgid_plural "There are %s in other formats."
+msgstr[0] "Il y en a %s dans un autre format."
+msgstr[1] "Il y en a %s dans d'autres formats."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show them all"
+msgstr "Tout afficher"

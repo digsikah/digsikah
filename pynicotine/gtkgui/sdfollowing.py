@@ -21,7 +21,9 @@ from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import PeopleRecords
 from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sddiscover import add_person_card
+from pynicotine.gtkgui.sddiscover import are_audio_files_lossless
 from pynicotine.gtkgui.sddiscover import artist_and_album
+from pynicotine.gtkgui.sddiscover import has_lossless_songs
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlistdetail import ListCard
@@ -124,7 +126,10 @@ class FollowingPage(PeopleRecords):
         title.set_hexpand(False)
         self.num_albums_label = Gtk.Label()
         add_css_class(self.num_albums_label, "sd-t2")
+        self.num_albums_label.set_hexpand(True)
+        self.num_albums_label.set_xalign(0)
         self.albums_header.append(self.num_albums_label)
+        self._add_lossless_chip(self.albums_header)
         right.append(self.albums_header)
         self._add_folder_list(right)
 
@@ -433,13 +438,18 @@ class FollowingPage(PeopleRecords):
 
         return {"folder": folder_path, "artist": artist, "album": album or folder_path.rpartition("\\")[2],
                 "locked": is_locked, "audio_files": audio_files, "files": files, "num_files": num_files,
-                "quality": quality or None, "reason": None, "copies_key": folder_path}
+                "quality": quality or None, "reason": None, "copies_key": folder_path,
+                "is_lossless": are_audio_files_lossless(audio_files)}
 
     @staticmethod
-    def _quality_text(folder):
+    def _get_downloaded_quality(folder):
+        """The text of its quality, or None, and whether it's lossless."""
 
-        quality = get_album_quality([(path, unpack_quality(text)) for path, text in folder["qualities"]])
-        return format_album_quality(quality) if quality.num_known else None
+        files = [(path, unpack_quality(text)) for path, text in folder["qualities"]]
+        quality = get_album_quality(files)
+        songs = [(path, getattr(attributes, "bitrate", None)) for path, attributes in files
+                 if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
+        return format_album_quality(quality) if quality.num_known else None, has_lossless_songs(songs)
 
     def _get_groups(self, username):
         """{group: [[the copies of a record], …]}, {folder path: (grey line, whether there's something to download)}."""
@@ -486,8 +496,12 @@ class FollowingPage(PeopleRecords):
             if folder_path in facts:
                 continue
 
-            item = items.pop(folder_path, None) or self._item(
-                folder_path, [], folder["num_files"], quality=self._quality_text(folder), size=folder["size"])
+            item = items.pop(folder_path, None)
+
+            if item is None:
+                quality, is_lossless = self._get_downloaded_quality(folder)
+                item = self._item(folder_path, [], folder["num_files"], quality=quality, size=folder["size"])
+                item["is_lossless"] = is_lossless
 
             if folder_path not in files:
                 item["no_songs"] = no_songs if comparison is None else (_("They no longer share this folder"),)
@@ -529,7 +543,8 @@ class FollowingPage(PeopleRecords):
         library = self.libraries.get(username, ())
 
         return (
-            username, self._two_line_rows, frozenset(self._collapsed_groups), frozenset(self._open_copies),
+            username, self._two_line_rows, self.lossless_chip.get_active(),
+            frozenset(self._collapsed_groups), frozenset(self._open_copies),
             id(library), self._failed_offline.get(username, False),
             describe_empty_list(username) if library else None,
             [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
@@ -557,12 +572,23 @@ class FollowingPage(PeopleRecords):
             self._clear_folder_rows()
             self._drawn_folders = None
             self.num_albums_label.set_text("")
+            self._update_lossless_chip(False)
             return False
 
         groups, facts = self._get_groups(username)
+        num_records = sum(len(records) for records in groups.values())
+        groups = {group: self._filter_records(records) for group, records in groups.items()}
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
-        self.num_albums_label.set_text(humanize(len(records)) if records else "")
+        self._update_lossless_chip(bool(num_records))
+
+        if not num_records:
+            self.num_albums_label.set_text("")
+        elif len(records) == num_records:
+            self.num_albums_label.set_text(humanize(num_records))
+        else:
+            self.num_albums_label.set_text(_("%(num)s of %(total)s") % {
+                "num": humanize(len(records)), "total": humanize(num_records)})
 
         if records and self._selected_folder not in folders:
             # The first one opens by itself, so its songs are already there. One you had folded stays folded
@@ -600,7 +626,10 @@ class FollowingPage(PeopleRecords):
                 self._append_records(username, groups[group], num_left, facts)
                 num_left = max(0, num_left - len(groups[group]))
 
-        self._add_list_state(username, bool(records))
+        if num_records and not records and self.libraries.get(username):
+            self._show_no_lossless(num_records)
+        else:
+            self._add_list_state(username, bool(records))
 
         if len(records) > MAX_FOLDERS:
             self._append_more_row(username)

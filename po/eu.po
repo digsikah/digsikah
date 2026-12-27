@@ -20202,3 +20202,18 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No lossless records"
+msgstr "Ez dago galerarik gabeko albumik"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "There's %s in another format."
+msgid_plural "There are %s in other formats."
+msgstr[0] "%s dago beste formatu batean."
+msgstr[1] "%s daude beste formatu batzuetan."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show them all"
+msgstr "Erakutsi guztiak"

@@ -17586,3 +17586,18 @@ msgstr "There was no backup, so your history and wishes start again. Your folder
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · open Shared folders"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "No lossless records"
+msgstr "No lossless albums"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "There's %s in another format."
+msgid_plural "There are %s in other formats."
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show them all"
+msgstr ""

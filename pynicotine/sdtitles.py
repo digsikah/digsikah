@@ -8,15 +8,16 @@ import re
 
 from collections import Counter
 
+from pynicotine.sdcollection import DISC_FORMATS
 from pynicotine.sdsongs import get_song_title
 from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.sdtastes import is_artist_name
 
 # A folder that only says which disc of a record it is: "CD2", "Disc 1", "Disk 3", "CD 01", "Vol. 2", "Part 1",
-# "Side A"
+# "Side A", "12 Vinyl 01"
 DISC_FOLDER_PATTERN = re.compile(
-    r"^\s*+[\[(]?\s*+(cd|disc|disk|disco|disque|vol(ume)?|part|side|lp|ep)\s*+\.?\s*+[-_]?\s*+"
+    rf"^\s*+[\[(]?\s*+({DISC_FORMATS}|disc|disk|disco|disque|vol(ume)?|part|side|lp|ep)\s*+\.?\s*+[-_]?\s*+"
     r"([0-9]{1,3}|[a-d]|[ivx]{1,4})\s*+[\])]?\s*+$",
     re.IGNORECASE)
 

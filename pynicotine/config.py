@@ -378,6 +378,7 @@ class Config:
                 "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
                 "discover_recent": [],  # Artists searched in the last rounds of Discover (they wait)
+                "albums_lossless_only": False,  # The Lossless chip over someone's albums
                 "discover_countries": [],  # The countries picked on Discover's Country chip
                 "likes_names": {},  # "Parov Stelar" for "parov stelar": the server keeps likes in lower case
                 "room_history": {},  # Room name: [last time you were there, last user, last message]

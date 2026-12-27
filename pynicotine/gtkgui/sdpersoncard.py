@@ -15,6 +15,22 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
+HEADER_HEIGHT = 48  # px at 100 %
+LINE_MARGIN = 12
+
+
+def allocate_column_line(line, pos_x, height):
+    """The line between two columns starts under the line of their headers and ends before the edge of the card, so they
+    never cross."""
+
+    scale = get_ui_scale()
+    margin = round(LINE_MARGIN * scale)
+    pos_y = round(HEADER_HEIGHT * scale) + margin
+    line.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
+    line.allocate(1, max(1, height - pos_y - margin), -1,
+                  Gsk.Transform().translate(Graphene.Point().init(pos_x, pos_y)))
+
+
 class PersonColumns(Gtk.Widget):
     """person and main side by side with a line between them or, narrower than STACKED_WIDTH, person over main.
 
@@ -120,7 +136,10 @@ class PersonColumns(Gtk.Widget):
         else:
             person_width = self._get_person_width()
             self._allocate(self.person, 0, 0, person_width, height)
-            self._allocate(self.line, person_width, 0, 1, height)
+
+            if self.line.get_visible():
+                allocate_column_line(self.line, person_width, height)
+
             self._allocate(self.main, person_width + 1, 0, width - person_width - 1, height)
 
     def _on_stacked(self):
@@ -204,9 +223,10 @@ class AlbumColumns(Gtk.Widget):
 
         self.albums.allocate(albums_width, height, -1, None)
 
-        for child, pos_x, child_width in ((self.line, albums_width, 1), (self.songs, albums_width + 1, songs_width)):
-            child.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
-            child.allocate(child_width, height, -1, Gsk.Transform().translate(Graphene.Point().init(pos_x, 0)))
+        allocate_column_line(self.line, albums_width, height)
+        self.songs.measure(Gtk.Orientation.HORIZONTAL, -1)  # GTK warns about a size given without asking
+        self.songs.allocate(songs_width, height, -1,
+                            Gsk.Transform().translate(Graphene.Point().init(albums_width + 1, 0)))
 
     def do_dispose(self):
 
