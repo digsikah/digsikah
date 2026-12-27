@@ -3,6 +3,7 @@
 
 import gc
 import os
+import time
 import weakref
 
 from unittest import TestCase
@@ -106,6 +107,12 @@ class ReleaseTest(TestCase):
         release_page(scrolled)
         self.assertNotIn(view, LIVE_COLUMN_VIEWS)
         del view, scrolled
-        self.settle()
+
+        # GTK lets go of a list some frames later, more of them on a busy computer
+        end_time = time.monotonic() + 5
+
+        while any(reference() for reference in references) and time.monotonic() < end_time:
+            self.settle()
+            time.sleep(0.02)
 
         self.assertEqual([reference() for reference in references], [None] * 4)
