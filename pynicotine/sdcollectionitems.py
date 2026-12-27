@@ -349,7 +349,8 @@ def arrange_items(items, grouping, is_flat=False):
             sections[genre] = []
 
     # Those of a small genre side by side, under its name; at the end, those without any
-    items = sorted(items, key=lambda item: (not item.genre, fold(item.genre)[0]) if item.genre in small else (False, ""))
+    items = sorted(
+        items, key=lambda item: (not item.genre, fold(item.genre)[0]) if item.genre in small else (False, ""))
 
     for item in items:
         sections.setdefault(None if item.genre in small else item.genre, []).append(item)
