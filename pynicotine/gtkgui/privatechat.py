@@ -769,12 +769,14 @@ class PrivateChat:
 
     def _sd_on_header_more_clicked(self, button):
 
-        self.popup_menu_user_tab.update_model()
-        self.popup_menu_user_tab.toggle_user_items()
-
-        # The same as with a right click on the conversation in the list
         menu = Gio.Menu()
-        menu.append_section(None, self.popup_menu_user_tab.model)
+
+        if not self.sd_is_person_beside():
+            # What their card has, with its own ···, while it isn't on screen: the same menu as in the list
+            self.popup_menu_user_tab.update_model()
+            self.popup_menu_user_tab.toggle_user_items()
+            menu.append_section(None, self.popup_menu_user_tab.model)
+
         menu.append_section(None, self.window.sd_chrome.chat_sidebar.create_conversation_section(self.username))
 
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False,
