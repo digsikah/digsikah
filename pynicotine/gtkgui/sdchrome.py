@@ -614,6 +614,11 @@ class SouldiggerChrome:
             self._push_place(self._main_place(page))
             self.update_back_button()
 
+    @staticmethod
+    def is_place_in(place, page, view_id):
+        """Whether it's that view of a section with views (sd_get_place_state)."""
+        return place[0] == "main" and place[1] is page and bool(place[3]) and place[3][0] == view_id
+
     def forget_current_place(self):
         """You came back by yourself to the last place you were (someone's card at full width, made small again)."""
 
@@ -864,6 +869,9 @@ class SouldiggerChrome:
 
         if page_id == "userbrowse" and state is not None:
             view_id, username = state
+
+            if view_id == "discover" and isinstance(username, tuple):
+                return self.window.sd_users.discover_page.albums_view.get_place_label(username)
 
             # Someone's folders or, in Following, whose profile
             return username or {"discover": _("Discover"), "banned": _("Banned users")}.get(view_id, _("Following"))

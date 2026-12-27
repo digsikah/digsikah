@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Discover, a page of Social: people with similar tastes.
+"""Discover, a page of Social: the albums you don't have by your artists (sddiscoveralbums) and, from there, the people
+with similar tastes who have them.
 
-They come from three places:
+The people come from three places:
 - Background searches of your artists: who shares them, added up from one round to the next.
 - Soulseek's "Likes" list: the server's similar users, for everyone.
 - Their library: when you pick someone, we ask for their list (without opening a Browse tab) and compare it with
@@ -1061,6 +1062,15 @@ class DiscoverPage(PeopleRecords):
         self._create_toolbar()
         self._create_body()
 
+        # What you see first: the albums. The people are one click away
+        from pynicotine.gtkgui.sddiscoveralbums import AlbumsView  # pylint: disable=import-outside-toplevel
+        self.albums_view = AlbumsView(self)
+        self.albums_view.widget.set_margin_start(12)
+        self.albums_view.widget.set_margin_end(12)
+        self.albums_view.widget.set_margin_bottom(12)
+        self.content.append(self.albums_view.widget)
+        self.show_people(False)
+
         for event_name, callback in (
             ("similar-users", self.on_similar_users),
             ("item-similar-users", self.on_item_similar_users),
@@ -1209,25 +1219,26 @@ class DiscoverPage(PeopleRecords):
         # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
         left = self.people_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
-        views = self.window.sd_users.create_title_views("discover")
-        header, title = sdlayout.card_header(left, None)
-        add_css_class(header, "sd-template-header")
-        title.set_visible(False)
-        header.prepend(views.widget)
-        header.append(Gtk.Box(hexpand=True))
-        header.append(self.refresh_button)
-        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
-        artists_row.append(self.artists_button)
-        artists_row.append(Gtk.Box(hexpand=True))
+        self.people_header, _title = sdlayout.card_header(left, _("Users like you"))
+        add_css_class(self.people_header, "sd-template-header")
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back"),
+                                 valign=Gtk.Align.CENTER)
+
+        for css_class in ("sd-back-arrow", "flat", "sd-icon-button"):
+            add_css_class(back_button, css_class)
+
+        back_button.connect("clicked", lambda *_args: self.albums_view.go_up())
+        self.people_header.prepend(back_button)
+        self.artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
 
         # The same country picker as the filters of Search, as a chip: only the people of these countries
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
         self.country_picker = CountryPicker(self.on_countries_picked, get_counts=self._get_people_countries,
                                             chip=True)
         self.country_picker.set_codes(config.sections["souldigger"]["discover_countries"])
-        artists_row.append(self.country_picker.widget)
-        left.append(artists_row)
-        left.append(self.artists_area)
+        left.append(self.artists_row)
+        self.artists_place = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        left.append(self.artists_place)
         left.append(Gtk.Separator())
 
         # As in Banned users: a click picks someone; double click or Enter opens them
@@ -1280,7 +1291,67 @@ class DiscoverPage(PeopleRecords):
         self.view_buttons["only"][0].set_active(True)
         self._show_person(None)
 
+    # The albums, or the people they come from #
+
+    def show_people(self, is_shown):
+        """The artists searched, the countries and "Look again" are the same in both, so they go with you."""
+
+        for widget in (self.artists_button, self.country_picker.widget, self.refresh_button, self.artists_area):
+            if (parent := widget.get_parent()) is not None:
+                parent.remove(widget)
+
+        if is_shown:
+            self.artists_row.append(self.artists_button)
+            self.artists_row.append(self.country_picker.widget)
+            self.people_header.append(self.refresh_button)
+            self.artists_place.append(self.artists_area)
+        else:
+            for widget in (self.artists_button, self.country_picker.widget, self.refresh_button):
+                self.albums_view.controls.append(widget)
+
+            self.albums_view.tastes_place.append(self.artists_area)
+
+        self.country_picker.widget.set_halign(Gtk.Align.END if is_shown else Gtk.Align.FILL)
+        self.country_picker.widget.set_hexpand(is_shown)
+        self.artists_area.set_margin_start(16 if is_shown else 0)
+        self.artists_area.set_margin_end(16 if is_shown else 0)
+        was_shown = self.body.get_visible()
+        self.albums_view.widget.set_visible(not is_shown)
+        self.body.set_visible(is_shown)
+
+        if is_shown and not was_shown and self.container.get_mapped():
+            self._on_people_shown()
+
+    def lacks_tastes(self):
+        """There's nothing to search with: the box that asks for a few artists shows."""
+        return not config.sections["interests"]["likes"]
+
+    def get_status(self, username):
+        return self._get_status(username)
+
+    def is_connected(self, username):
+        return self._is_connected(username)
+
+    def is_searching(self):
+        return self._is_searching()
+
+    def is_in_countries(self, username):
+        return self._is_in_countries(username)
+
+    def ask_statuses(self, usernames):
+        """Of those who have an album, who may not be in the list of people."""
+
+        for username in usernames:
+            if self._get_status(username) is None and username not in self._asked_people:
+                self._asked_people.add(username)
+                core.send_message_to_server(GetUserStatus(username))
+
     def _on_list_came(self, username):
+
+        library = self.libraries.get(username)
+
+        if library:
+            self.albums_view.finder.look_at(username, library["public"])
 
         row = self._rows.get(username)
 
@@ -1547,6 +1618,13 @@ class DiscoverPage(PeopleRecords):
         elif not self.similar_users:
             self.on_refresh()
 
+        self.albums_view.refresh(is_entering=self.albums_view.level == "home")
+
+        if self.body.get_visible():
+            self._on_people_shown()
+
+    def _on_people_shown(self):
+
         self._update_people_empty()
 
         if self.selected_username is not None:
@@ -1631,7 +1709,7 @@ class DiscoverPage(PeopleRecords):
         """The page is never half empty: the first person of the list who's connected opens by itself, until you pick
         someone. Only when nobody is, the first one."""
 
-        if not self.container.get_mapped() or not self._rows:
+        if not self.container.get_mapped() or not self.body.get_visible() or not self._rows:
             return
 
         selected = self.selected_username
@@ -1817,6 +1895,8 @@ class DiscoverPage(PeopleRecords):
         self._num_searched = 0
         self._search_next_like()
         self._update_artists()
+        self.albums_view.finder.start()
+        self.albums_view.queue_refresh()
 
     def _forget_offline(self):
         """Each round asks again about the people of earlier ones: who was offline an hour ago may be back."""
@@ -2094,6 +2174,7 @@ class DiscoverPage(PeopleRecords):
     def on_countries_picked(self, codes):
         config.sections["souldigger"]["discover_countries"] = codes
         self._fill_people()
+        self.albums_view.refresh(is_entering=True)
 
     def _get_people_countries(self):
         """How many of the people found are from each country (the ones we know)."""

@@ -20,6 +20,12 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        (7, [
+            (_("Discover starts with albums"),
+             _("It shows albums you don't have by the artists you do, with their songs and who has them, ready to "
+               "download. They come from users with your tastes, one click away. The first time takes a few "
+               "minutes; after that, what was found is still there.")),
+        ]),
         (6, [
             (_("Social: Chat and Users"),
              _("Chat has your conversations and the rooms, and opens where you left it. Users has the ones you "

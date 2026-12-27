@@ -42,7 +42,8 @@ class GuidedTour:
                "same album.")),
             (self._people_tabs, None, _("Social"),
              _("At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you "
-               "follow, with what's new in their folders, and Discover, which finds users with your tastes.")),
+               "follow, with what's new in their folders, and Discover, which finds albums you don't "
+               "have by your artists.")),
             (self._myshares_tab, None, _("My shares"),
              _("The most important one: what you share, the locks for your gems and who has access to them. "
                "Access requests arrive here too.")),

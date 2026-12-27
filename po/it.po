@@ -18504,19 +18504,8 @@ msgid "What's saved, and how"
 msgstr "Cosa si salva, e come"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last "
-"folders you saw of each user are kept for 30 days, so you can see them when "
-"they're offline. Discover also keeps, for 30 days, which of your artists "
-"each user shares. Your Soulseek password is saved without encryption in the "
-"settings file: keep your Windows account safe."
-msgstr ""
-"Le chat si salvano se non lo disattivi (Impostazioni › Strumenti). Le "
-"ultime cartelle che hai visto di ogni utente si conservano 30 giorni, così "
-"puoi vederle quando non è connesso. Scopri conserva anche, per 30 giorni, "
-"quali dei tuoi artisti condivide ogni utente. La tua password di Soulseek "
-"si salva senza cifratura nel file delle impostazioni: proteggi il tuo "
-"account di Windows."
+msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. Discover also keeps, for 30 days, which of your artists each user shares, and their albums you don't have. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
+msgstr "Le chat si salvano se non lo disattivi (Impostazioni › Strumenti). Le ultime cartelle che hai visto di ogni utente si conservano 30 giorni, così puoi vederle quando non è connesso. Scopri conserva anche, per 30 giorni, quali dei tuoi artisti condivide ogni utente e i loro album che non hai. La tua password di Soulseek si salva senza cifratura nel file delle impostazioni: proteggi il tuo account di Windows."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -22447,8 +22436,8 @@ msgstr[0] "Soulseek dice che condivide %s file, ma l'elenco che ti ha inviato è
 msgstr[1] "Soulseek dice che condivide %s file, ma l'elenco che ti ha inviato è vuoto."
 
 #: pynicotine/gtkgui/sdtour.py
-msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds users with your tastes."
-msgstr "In alto, Chat e Utenti. In Chat ci sono le tue conversazioni e i canali. In Utenti, quelli che segui, con le novità delle loro cartelle, e Scopri, che trova utenti con i tuoi gusti."
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds albums you don't have by your artists."
+msgstr "In alto, Chat e Utenti. In Chat ci sono le tue conversazioni e i canali. In Utenti, quelli che segui, con le novità delle loro cartelle, e Scopri, che trova album dei tuoi artisti che non hai."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
@@ -22529,3 +22518,109 @@ msgstr "Il numero su Social conta anche i messaggi di persone che non conosci, e
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Ordina per"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "%(num)s you don't have"
+msgid_plural "%(num)s you don't have"
+msgstr[0] "%(num)s che non hai"
+msgstr[1] "%(num)s che non hai"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "You have %(num)s album"
+msgid_plural "You have %(num)s albums"
+msgstr[0] "Hai %(num)s album"
+msgstr[1] "Hai %(num)s album"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "More by the artists you have"
+msgstr "Altro degli artisti che hai"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Still looking…"
+msgstr "Ancora in cerca…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "Found in the folders of %s user like you"
+msgid_plural "Found in the folders of %s users like you"
+msgstr[0] "Trovato nelle cartelle di %s utente come te"
+msgstr[1] "Trovato nelle cartelle di %s utenti come te"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Reading your music…"
+msgstr "Lettura della tua musica…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "To know which artists you have."
+msgstr "Per sapere quali artisti hai."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "No artists yet"
+msgstr "Ancora nessun artista"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Share your music, or add a few artists you like, and we'll look for their albums."
+msgstr "Condividi la tua musica, o aggiungi qualche artista che ti piace, e cercheremo i suoi album."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "When you're connected, you'll see here albums you don't have by your artists."
+msgstr "Quando ti connetti, vedrai qui album dei tuoi artisti che non hai."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Looking for albums…"
+msgstr "Ricerca di album…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "First we find users who share your artists, and then we look in their folders. It can take a few minutes: you can go on with something else."
+msgstr "Prima troviamo utenti che condividono i tuoi artisti e poi guardiamo nelle loro cartelle. Può richiedere qualche minuto: intanto puoi fare altro."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "No albums found yet"
+msgstr "Ancora nessun album trovato"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "The connected users like you have nothing new by your artists. Look again in a while: others will be connected."
+msgstr "Gli utenti come te connessi non hanno niente di nuovo dei tuoi artisti. Riprova tra un po': ce ne saranno altri."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "See the users like you"
+msgstr "Vedi gli utenti come te"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Users like you"
+msgstr "Utenti come te"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Albums you don't have"
+msgstr "Album che non hai"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Nobody who has it is connected now. It will start when they are."
+msgstr "Ora non è connesso nessuno che ce l'ha. Inizierà quando lo sarà."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Who has it"
+msgstr "Chi ce l'ha"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "Download it from %s"
+msgstr "Scaricalo da %s"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Albums in Discover"
+msgstr "Gli album in Scopri"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you open Discover, we look in the folders of up to 10 users with your tastes, one after the other, to find albums you don't have. They may see that you looked, as when you open their folders yourself."
+msgstr "Quando apri Scopri, guardiamo nelle cartelle di al massimo 10 utenti con i tuoi gusti, uno dopo l'altro, per trovare album che non hai. Possono vedere che hai guardato, come quando apri tu le loro cartelle."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Discover starts with albums"
+msgstr "Scopri parte dagli album"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "It shows albums you don't have by the artists you do, with their songs and who has them, ready to download. They come from users with your tastes, one click away. The first time takes a few minutes; after that, what was found is still there."
+msgstr "Mostra album che non hai degli artisti che hai, con i brani e chi li ha, pronti da scaricare. Vengono da utenti con i tuoi gusti, a un clic. La prima volta richiede qualche minuto; poi quello che è stato trovato resta lì."

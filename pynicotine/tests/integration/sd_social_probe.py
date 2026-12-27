@@ -145,6 +145,7 @@ def main():
         def show_three_columns():
             window.widget.set_default_size(round(1800 * get_ui_scale()), 720)
             choose("discover")
+            window.sd_users.discover_page.albums_view.show("people")
             window.sd_users.discover_page.record_songs.widget.set_visible(True)
             # As with someone's records in it
             window.sd_users.discover_page.person_main.set_size_request(440, -1)
@@ -311,7 +312,8 @@ def main():
             ("discover", lambda: choose("discover")),
             ("discover-again", lambda: choose("discover")),
             # Choosing someone, and ← to go back to the list
-            ("discover-person", sidebar.narrow.show_detail),
+            ("discover-person", lambda: (window.sd_users.discover_page.albums_view.show("people"),
+                                         sidebar.narrow.show_detail())),
             ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             ("rooms", lambda: choose("rooms")),
             ("rooms-search", lambda: search("jazz")),

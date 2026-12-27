@@ -134,7 +134,11 @@ def get_topics():
                "see, and they change when your folders change. The ones you add yourself stay. Discover also "
                "searches the other artists you share, a few each time, and those aren't added to your “Likes”. "
                "With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
-               "either. You have them all in your profile, under Edit profile."))
+               "either. You have them all in your profile, under Edit profile.")),
+            (_("Albums in Discover"),
+             _("When you open Discover, we look in the folders of up to 10 users with your tastes, one after the "
+               "other, to find albums you don't have. They may see that you looked, as when you open their folders "
+               "yourself."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
@@ -160,7 +164,7 @@ def get_topics():
             (_("What's saved, and how"),
              _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
                "are kept for 30 days, so you can see them when they're offline. Discover also keeps, for 30 days, "
-               "which of your artists each user shares. Your Soulseek password is saved "
+               "which of your artists each user shares, and their albums you don't have. Your Soulseek password is saved "
                "without encryption in the settings file: keep your Windows account safe.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
         ])

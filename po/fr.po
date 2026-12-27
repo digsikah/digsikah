@@ -18585,19 +18585,8 @@ msgid "What's saved, and how"
 msgstr "Ce qui est enregistré, et comment"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid ""
-"Chats are saved unless you turn that off (Settings › Tools). The last "
-"folders you saw of each user are kept for 30 days, so you can see them when "
-"they're offline. Discover also keeps, for 30 days, which of your artists "
-"each user shares. Your Soulseek password is saved without encryption in the "
-"settings file: keep your Windows account safe."
-msgstr ""
-"Les discussions sont enregistrées sauf si vous le désactivez (Paramètres › "
-"Outils). Les derniers dossiers que vous avez vus de chaque utilisateur sont "
-"gardés 30 jours, pour que vous puissiez les voir quand il n'est pas "
-"connecté. Découvrir garde aussi, 30 jours, lesquels de vos artistes chaque "
-"utilisateur partage. Votre mot de passe Soulseek est enregistré sans "
-"chiffrement dans le fichier de paramètres : protégez votre compte Windows."
+msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. Discover also keeps, for 30 days, which of your artists each user shares, and their albums you don't have. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
+msgstr "Les discussions sont enregistrées sauf si vous le désactivez (Paramètres › Outils). Les derniers dossiers que vous avez vus de chaque utilisateur sont gardés 30 jours, pour que vous puissiez les voir quand il n'est pas connecté. Découvrir garde aussi, 30 jours, lesquels de vos artistes chaque utilisateur partage, et leurs albums que vous n'avez pas. Votre mot de passe Soulseek est enregistré sans chiffrement dans le fichier de paramètres : protégez votre compte Windows."
 
 #: pynicotine/sdlegal.py
 msgid ""
@@ -22539,8 +22528,8 @@ msgstr[0] "Soulseek indique %s fichier partagé, mais la liste reçue est vide."
 msgstr[1] "Soulseek indique %s fichiers partagés, mais la liste reçue est vide."
 
 #: pynicotine/gtkgui/sdtour.py
-msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds users with your tastes."
-msgstr "En haut, Discussion et Utilisateurs. Dans Discussion, vos conversations et les salons. Dans Utilisateurs, ceux que vous suivez, avec les nouveautés de leurs dossiers, et Découvrir, qui trouve des utilisateurs avec vos goûts."
+msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders, and Discover, which finds albums you don't have by your artists."
+msgstr "En haut, Discussion et Utilisateurs. Dans Discussion, vos conversations et les salons. Dans Utilisateurs, ceux que vous suivez, avec les nouveautés de leurs dossiers, et Découvrir, qui trouve des albums de vos artistes que vous n'avez pas."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
@@ -22621,3 +22610,109 @@ msgstr "Le nombre affiché sur Social compte aussi les messages de personnes que
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Trier par"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "%(num)s you don't have"
+msgid_plural "%(num)s you don't have"
+msgstr[0] "%(num)s que vous n'avez pas"
+msgstr[1] "%(num)s que vous n'avez pas"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "You have %(num)s album"
+msgid_plural "You have %(num)s albums"
+msgstr[0] "Vous avez %(num)s album"
+msgstr[1] "Vous avez %(num)s albums"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "More by the artists you have"
+msgstr "Plus des artistes que vous avez"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Still looking…"
+msgstr "Recherche en cours…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "Found in the folders of %s user like you"
+msgid_plural "Found in the folders of %s users like you"
+msgstr[0] "Trouvé dans les dossiers de %s utilisateur comme vous"
+msgstr[1] "Trouvé dans les dossiers de %s utilisateurs comme vous"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Reading your music…"
+msgstr "Lecture de votre musique…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "To know which artists you have."
+msgstr "Pour savoir quels artistes vous avez."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "No artists yet"
+msgstr "Pas encore d'artistes"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Share your music, or add a few artists you like, and we'll look for their albums."
+msgstr "Partagez votre musique, ou ajoutez quelques artistes que vous aimez, et nous chercherons leurs albums."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "When you're connected, you'll see here albums you don't have by your artists."
+msgstr "Une fois connecté, vous verrez ici des albums de vos artistes que vous n'avez pas."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Looking for albums…"
+msgstr "Recherche d'albums…"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "First we find users who share your artists, and then we look in their folders. It can take a few minutes: you can go on with something else."
+msgstr "D'abord, nous trouvons des utilisateurs qui partagent vos artistes, puis nous regardons leurs dossiers. Cela peut prendre quelques minutes : vous pouvez faire autre chose."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "No albums found yet"
+msgstr "Aucun album trouvé pour l'instant"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "The connected users like you have nothing new by your artists. Look again in a while: others will be connected."
+msgstr "Les utilisateurs comme vous qui sont connectés n'ont rien de nouveau de vos artistes. Réessayez dans un moment : il y en aura d'autres."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "See the users like you"
+msgstr "Voir les utilisateurs comme vous"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Users like you"
+msgstr "Utilisateurs comme vous"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Albums you don't have"
+msgstr "Albums que vous n'avez pas"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Nobody who has it is connected now. It will start when they are."
+msgstr "Aucun de ceux qui l'ont n'est connecté. Il commencera quand ils le seront."
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+msgid "Who has it"
+msgstr "Qui l'a"
+
+#: pynicotine/gtkgui/sddiscoveralbums.py
+#, python-format
+msgid "Download it from %s"
+msgstr "Le télécharger de %s"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Albums in Discover"
+msgstr "Les albums dans Découvrir"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you open Discover, we look in the folders of up to 10 users with your tastes, one after the other, to find albums you don't have. They may see that you looked, as when you open their folders yourself."
+msgstr "Quand vous ouvrez Découvrir, nous regardons les dossiers de 10 utilisateurs au plus avec vos goûts, l'un après l'autre, pour trouver des albums que vous n'avez pas. Ils peuvent voir que vous avez regardé, comme quand vous ouvrez vous-même leurs dossiers."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Discover starts with albums"
+msgstr "Découvrir commence par les albums"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "It shows albums you don't have by the artists you do, with their songs and who has them, ready to download. They come from users with your tastes, one click away. The first time takes a few minutes; after that, what was found is still there."
+msgstr "Il montre des albums que vous n'avez pas des artistes que vous avez, avec leurs morceaux et qui les a, prêts à télécharger. Ils viennent d'utilisateurs avec vos goûts, à un clic. La première fois prend quelques minutes ; ensuite, ce qui a été trouvé reste là."

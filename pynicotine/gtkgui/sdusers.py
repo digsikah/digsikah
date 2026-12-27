@@ -385,7 +385,7 @@ class UsersView:
         return TitleViews((
             ("following", "sd-users-symbolic", _("Following"), None),
             ("discover", "sd-sparkle-symbolic", _("Discover"),
-             _("People with similar tastes"))
+             _("Albums you don't have"))
         ), current, lambda key: self.window.sd_chrome.chat_sidebar.show_view(key))
 
     def hide_own_profile(self):
