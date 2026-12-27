@@ -22705,3 +22705,21 @@ msgstr "Les discussions sont enregistrées sauf si vous le désactivez (Paramèt
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "À la connexion, les 10 artistes que vous partagez le plus deviennent vos « J'aime » Soulseek, visibles par tous, et changent quand vos dossiers changent. Ceux que vous ajoutez restent. « Utilisateurs comme vous », dans Social, cherche aussi les autres artistes que vous partagez, quelques-uns à chaque fois, et ceux-là ne s'ajoutent pas à vos « J'aime ». Avec le ✕ d’un artiste, la recherche d’utilisateurs à partir de lui s’arrête et il n’est plus un « J'aime ». Vous les avez tous dans votre profil, sous « Modifier le profil »."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Une partie de vos données est endommagée"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "L'historique, les souhaits et les cadenas viennent de la sauvegarde du %s. Vérifiez que vos dossiers sont comme vous le voulez."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "Il n'y avait pas de sauvegarde : l'historique et les souhaits repartent de zéro. Vos dossiers sont verrouillés jusqu'à ce que vous décidiez qui peut les télécharger."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · ouvrir Dossiers partagés"

@@ -14,6 +14,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
+from pynicotine.sddates import format_date
 from pynicotine.sdtitles import get_folder_title
 from pynicotine.utils import humanize
 
@@ -65,6 +66,7 @@ class Activity:
             ("access-request-added", self._access_request_added),
             ("folder-download-finished", self._folder_download_finished),
             ("message-user", self._message_user),
+            ("souldigger-data-recovered", self._data_recovered),
             ("souldigger-file-checked", self._file_checked),
             ("souldigger-folder-error", self._folder_error),
             ("souldigger-wish-downloaded", self._wish_downloaded),
@@ -281,6 +283,27 @@ class Activity:
         if not is_do_not_disturb():
             title, text = self.get_folder_error_text(folder_path, is_full)
             core.notifications.show_notification(text, title=title, target=make_target("downloads"))
+
+    @staticmethod
+    def get_data_recovered_text(backup_time):
+        """The title and what to do. The same words in the notice and in the bell."""
+
+        title = _("Some of your data was damaged")
+
+        if backup_time:
+            return title, _("We've used the backup from %s for your history, wishes and locked folders. Check that "
+                            "your folders are as you want them.") % format_date(backup_time)
+
+        return title, _("There was no backup, so your history and wishes start again. Your folders are locked until "
+                        "you decide who can download them.")
+
+    def _data_recovered(self, backup_time):
+
+        self.add("data", backup_time=backup_time)
+
+        if not is_do_not_disturb():
+            title, text = self.get_data_recovered_text(backup_time)
+            core.notifications.show_notification(text, title=title, target=make_target("shares"))
 
     def _folder_download_finished(self, folder_path, num_songs, is_album, title, is_wish=False):
 

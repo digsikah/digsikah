@@ -38,6 +38,7 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
 
 DATABASE_FILE_NAME = "souldigger.db"
+DAMAGED_FILE_SUFFIX = ".damaged"             # The database that couldn't be read any more, next to the new one
 BACKUP_FILE_PREFIX = "souldigger-"
 BACKUP_FILE_SUFFIX = ".db"
 BACKUP_INTERVAL = 7 * 24 * 60 * 60           # Once a week
@@ -417,6 +418,23 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             self._connection = None
             connection.close()
             raise
+
+    @staticmethod
+    def is_damage(error) -> bool:
+        """The file itself is broken (a power cut, a bad disk). Not that it's busy, or from a newer version."""
+
+        error_code = getattr(error, "sqlite_errorcode", None)
+        return error_code is not None and error_code & 0xff in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}
+
+    def check(self) -> None:
+        """Reads the whole file. Raises sqlite3.DatabaseError if some part of it is broken."""
+
+        result = self._check_open().execute("PRAGMA quick_check(1)").fetchone()[0]
+
+        if result != "ok":
+            error = sqlite3.DatabaseError(result)
+            error.sqlite_errorcode = sqlite3.SQLITE_CORRUPT
+            raise error
 
     def close(self) -> None:
 
@@ -1990,13 +2008,76 @@ class Digsikah:
         folder_path = folder_path.replace("${NICOTINE_DATA_HOME}", config.data_folder_path)
         return os.path.normpath(os.path.expandvars(folder_path))
 
+    @staticmethod
+    def _open_checked(database: SouldiggerDatabase) -> None:
+        """After a power cut the whole file is read: an error found later would close the program."""
+
+        file_path_encoded = encode_path(database.file_path)
+        was_left_open = os.path.exists(encode_path(f"{database.file_path}-wal"))
+
+        if os.path.isfile(file_path_encoded) and not os.path.getsize(file_path_encoded) and not was_left_open:
+            # SQLite would take an empty file as a new database, and your locks would be gone without a word
+            error = sqlite3.DatabaseError("the file is empty")
+            error.sqlite_errorcode = sqlite3.SQLITE_CORRUPT
+            raise error
+
+        database.open()
+
+        if was_left_open:
+            try:
+                database.check()
+
+            except sqlite3.Error:
+                database.close()
+                raise
+
+    def _recover_database(self, database: SouldiggerDatabase) -> None:
+        """The database is broken, and with it Digsikah couldn't open again. The broken file is put aside, and the
+        newest backup that can be read takes its place."""
+
+        for suffix in ("", "-wal", "-shm"):
+            file_path = encode_path(database.file_path + suffix)
+
+            if os.path.exists(file_path):
+                os.replace(file_path, encode_path(database.file_path + DAMAGED_FILE_SUFFIX + suffix))
+
+        database.open()
+        backup_time = None
+
+        for backup_file_path in reversed(database.list_backups(self.get_backup_folder())):
+            try:
+                database.restore(backup_file_path)
+                database.check()
+                backup_time = int(os.path.getmtime(encode_path(backup_file_path)))
+                break
+
+            except (sqlite3.Error, DatabaseError, OSError) as error:
+                log.add_debug("Cannot use the backup %s: %s", (backup_file_path, error))
+
+        if backup_time is None:
+            # We don't know which folders had a lock: better all of them than none
+            for _virtual_name, folder_path, *_unused in config.sections["transfers"]["shared"]:
+                database.set_path_mode(folder_path, PathMode.LOCKED)
+
+        # Once the window is there
+        events.schedule(delay=3, callback=events.emit, callback_args=("souldigger-data-recovered", backup_time))
+
     def _start(self) -> None:
 
         file_path = os.path.join(config.data_folder_path, DATABASE_FILE_NAME)
         self.db = SouldiggerDatabase(file_path)
 
         try:
-            self.db.open()
+            try:
+                self._open_checked(self.db)
+
+            except sqlite3.DatabaseError as error:
+                if not self.db.is_damage(error):
+                    raise
+
+                log.add(_("Cannot open the Digsikah database %(path)s: %(error)s"),
+                        {"path": file_path, "error": error})
+                self._recover_database(self.db)
 
         except (sqlite3.Error, DatabaseError, OSError) as error:
             log.add(_("Cannot open the Digsikah database %(path)s: %(error)s"),

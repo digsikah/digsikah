@@ -23135,3 +23135,21 @@ msgstr "Chats werden gespeichert, wenn du es nicht ausschaltest (Einstellungen �
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Beim Verbinden werden die 10 Künstler, die du am meisten teilst, zu deinen Soulseek-„Gefällt mir“, die alle sehen können. Sie ändern sich mit deinen Ordnern. Selbst hinzugefügte bleiben. „Benutzer wie du“ in Social sucht auch die anderen Künstler, die du teilst, jedes Mal ein paar, und die kommen nicht zu deinen „Gefällt mir“ dazu. Mit dem ✕ eines Künstlers wird nicht mehr über ihn nach Benutzern gesucht, und er ist auch kein „Gefällt mir“ mehr. Du findest sie alle in deinem Profil unter „Profil bearbeiten“."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Ein Teil deiner Daten war beschädigt"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Verlauf, Wünsche und gesperrte Ordner stammen aus der Sicherung vom %s. Prüfe, ob deine Ordner so sind, wie du sie willst."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner sind gesperrt, bis du entscheidest, wer sie herunterladen darf."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · Freigegebene Ordner öffnen"
