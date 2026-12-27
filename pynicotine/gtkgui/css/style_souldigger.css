@@ -106,6 +106,11 @@
     --sd-accent-off: rgba(0, 0, 0, 0.2169);        /* AccentFillColorDisabled */
     --sd-onA-off: #ffffff;                         /* TextOnAccentFillColorDisabled */
 
+    /* The circle of your initial. Opaque and with the hue of the accent, so it stands out over the row of tabs, a
+       hovered or pressed button and the account menu alike: as a grey it was the very grey of the row of tabs */
+    --sd-me-disc: oklch(from var(--sd-accent) 0.775 calc(c * 0.95) h);
+    --sd-me-letter: color-mix(in srgb, var(--sd-accent) 40%, var(--sd-t00));
+
     /* Shadows */
     --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.14);
     --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
@@ -193,6 +198,9 @@
         --sd-onA-press: rgba(0, 0, 0, 0.50);
         --sd-accent-off: rgba(255, 255, 255, 0.1581);
         --sd-onA-off: rgba(255, 255, 255, 0.5302);
+
+        --sd-me-disc: color-mix(in srgb, var(--sd-accent) 40%, #202020);
+        --sd-me-letter: color-mix(in srgb, var(--sd-accent) 35%, var(--sd-t00));
 
         --sd-e1: 0 8px 16px rgba(0, 0, 0, 0.26);
         --sd-e2: 0 32px 64px rgba(0, 0, 0, 0.37), 0 2px 21px rgba(0, 0, 0, 0.32);
@@ -2322,9 +2330,8 @@ label.sd-me-initial {
     border-radius: 11px;
     font-size: var(--sd-fs-small);
     font-weight: 600;
-    color: var(--sd-accent);
-    background-color: var(--sd-l1);
-    box-shadow: inset 0 0 0 1px var(--sd-l2);
+    color: var(--sd-me-letter);
+    background-color: var(--sd-me-disc);
 }
 .sd-me-dot {
     min-width: 8px;
@@ -2946,9 +2953,8 @@ label.sd-me-header-initial {
     border-radius: 20px;
     font-size: var(--sd-fs-body);
     font-weight: 600;
-    color: var(--sd-accent);
-    background-color: var(--sd-l1);
-    box-shadow: inset 0 0 0 1px var(--sd-l2);
+    color: var(--sd-me-letter);
+    background-color: var(--sd-me-disc);
 }
 label.sd-me-header-name { font-weight: 600; }
 /* Your picture in the avatar and the account card, round, from the same square copy as your profile */
