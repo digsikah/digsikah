@@ -192,7 +192,7 @@ class DetailsCover(Gtk.Grid):
             self.albums.setdefault(path if is_of_songs else os.path.dirname(path), path)
 
         self.tile = Cover(COVER_SIZE)
-        self.tile.icon.set_from_icon_name(icon_name)
+        self.tile.set_icon_name(icon_name)
         self.tile.icon.set_visible(not self.albums)  # it would flash before each cover
         self.attach(self.tile, 0, 0, 1, 1)
         self.choose(seed)

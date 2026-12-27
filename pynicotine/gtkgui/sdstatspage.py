@@ -411,6 +411,13 @@ class CoverPicture(Gtk.Widget):
             Graphene.Rect().init((width - image_width) / 2, (height - image_height) / 2, image_width, image_height))
 
 
+SMALLEST_ICON_SIZE = 32   # that of the style, in the covers up to 128
+LARGE_ICONS = {           # the same drawings with a finer line, that isn't thick when they grow
+    "sd-fl-album-symbolic": "sd-cover-album-symbolic",
+    "sd-music-note-symbolic": "sd-cover-song-symbolic"
+}
+
+
 class Cover(Gtk.Widget):
     """The cover of an album, square, or a grey tile with a disc when it has none."""
 
@@ -427,12 +434,14 @@ class Cover(Gtk.Widget):
         self.key = None
         self.picture = None
         self.icon = None  # what shows without a cover: a disc, or an initial
+        self._icon_name = "sd-fl-album-symbolic"
         self._initial = ""
         add_css_class(self, "sd-stats-backdrop" if is_backdrop else "sd-stats-cover")
 
         if not is_backdrop:
             self.icon = self._create_disc()
             self.icon.set_parent(self)
+            self._update_icon()
 
     @staticmethod
     def get_fade_key(key, is_backdrop=False):
@@ -458,10 +467,27 @@ class Cover(Gtk.Widget):
             self.icon.set_visible(is_visible)
 
         self.icon.set_parent(self)
+        self._update_icon()
+
+    def set_icon_name(self, icon_name):
+        """The disc of an album, or what it is instead."""
+
+        self._icon_name = icon_name
+        self._update_icon()
+
+    def _update_icon(self):
+        """In a large cover, a quarter of its width: at the size of the others it's lost in the middle."""
+
+        if isinstance(self.icon, Gtk.Image):
+            size = self.size // 16 * 4
+            is_large = size > SMALLEST_ICON_SIZE
+            self.icon.set_from_icon_name(LARGE_ICONS.get(self._icon_name, self._icon_name) if is_large
+                                         else self._icon_name)
+            self.icon.set_pixel_size(round(size * get_ui_scale()) if is_large else -1)
 
     @staticmethod
     def _create_disc():
-        return Gtk.Image(icon_name="sd-fl-album-symbolic", halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        return Gtk.Image(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
 
     def show_album(self, key, album, loader):
 
@@ -492,6 +518,7 @@ class Cover(Gtk.Widget):
 
         if size != self.size:
             self.size = size
+            self._update_icon()
             self.queue_resize()
 
     def _set_texture(self, texture):

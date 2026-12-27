@@ -3747,8 +3747,12 @@ class MyShares:
         for folder_path in folder_paths:
             song_paths += self.shared_songs.get(folder_path)
 
-        icon_name = "sd-fl-album-symbolic" if file_paths and song_paths else (
-            "sd-document-symbolic" if file_paths else "sd-folder-symbolic")
+        if file_paths and song_paths:
+            # As in "My collection": an album, or songs on their own
+            icon_name = "sd-fl-album-symbolic" if folder_paths else "sd-music-note-symbolic"
+        else:
+            icon_name = "sd-document-symbolic" if file_paths else "sd-folder-symbolic"
+
         section = self._details_section()
         section.set_spacing(12)
         self.details_cover = DetailsCover(song_paths, icon_name, self.requested_items.covers,
