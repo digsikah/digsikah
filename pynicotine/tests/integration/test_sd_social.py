@@ -63,8 +63,8 @@ WIDE = {
     # The people of the room that show and the ones left out; nobody once you're not connected
     "hidden-people": [["laia"], ["pol"]],
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
-    "ban": [True] * 6,
-    "no-ban": [False] * 6,
+    "ban": [True] * 8,
+    "no-ban": [False] * 8,
     # Conversations and Following: the list, who's in it, and whether nobody is open because who was isn't in it
     "following": ["following", ["friend", "other"], True],
     "pick-in-following": ["following", ["friend", "other"], False],

@@ -693,7 +693,11 @@ class UserPopupMenu(PopupMenu):
 
     def _toggle_souldigger_user_items(self):
 
+        from pynicotine.gtkgui.sdusers import get_ban_text  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
+
+        if _("Ban…") in self.items:
+            self.update_item_label(_("Ban…"), _("Remove ban") if get_ban_text(self.username) else _("Ban…"))
 
         if _("Follow") in self.items:
             self.update_item_label(_("Follow"), _("Stop following") if is_following(self.username) else _("Follow"))
@@ -735,6 +739,13 @@ class UserPopupMenu(PopupMenu):
         action.set_state(state)
 
     def on_sd_ban(self, *_args):
+        """Ban… or Remove ban, as the item says."""
+
+        from pynicotine.gtkgui.sdusers import get_ban_text  # pylint: disable=import-outside-toplevel
+
+        if get_ban_text(self.username):
+            core.network_filter.remove_ban(self.username)
+            return
 
         from pynicotine.gtkgui.dialogs.ban import show_ban_dialog  # pylint: disable=import-outside-toplevel
         show_ban_dialog(self.application, self.username)

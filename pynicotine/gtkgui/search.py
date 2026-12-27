@@ -265,11 +265,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         for event_name, callback in (
             ("add-search", self.add_search),
             ("add-wish", self.add_wish),
+            ("ban-user", self.update_ban),
             ("clear-download", self._sd_download_cleared),
             ("clear-wish-filters", self.update_wish_filters),
             ("file-search-response", self._sd_on_response),
             ("folder-contents-failed", self._sd_whole_folder_failed),
             ("folder-contents-response", self._sd_whole_folder_response),
+            ("ignore-user", self.update_ban),
             ("quit", self.quit),
             ("remove-search", self.remove_search),
             ("remove-wish", self.remove_wish),
@@ -279,6 +281,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("server-disconnect", self._sd_keep_interrupted_searches),
             ("server-login", self._sd_send_offline_searches),
             ("show-search", self.show_search),
+            ("unban-user", self.update_ban),
+            ("unignore-user", self.update_ban),
             ("update-download", self._sd_download_updated),
             ("update-wish-filters", self.update_wish_filters)
         ):
@@ -291,6 +295,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_responses.clear()
         self.sd_responding_page = None
         self.freeze()
+
+    def update_ban(self, username, *_args):
+        """What they share goes grey, or back, in place: the results don't move under the pointer."""
+
+        for page in self.pages.values():
+            if page.sd_people.pop(username, None) is not None:
+                page.tree_view.update_cells()
 
     # Whole folders, and what is marked as already asked for #
 
