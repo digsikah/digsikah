@@ -441,6 +441,8 @@ class ColumnTreeView:
         self._frozen = False
         self._resort_timer_id = None
         self._last_resort_time = 0
+        self._resort_idle_id = None
+        self.sort_round = 0  # Goes up each time the whole list is sorted again
         self._descending_column_ids = set()
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
@@ -470,7 +472,7 @@ class ColumnTreeView:
         self._pending_removals = {}
         self._row_to_show = None
         self._removal_idle_id = None
-        self.root_store = self.tree_model = None
+        self.root_store = self.tree_model = self._tree_handler_id = None
         self._create_stores()
 
         self.widget = Gtk.ColumnView(
@@ -589,6 +591,10 @@ class ColumnTreeView:
             GLib.source_remove(self._resort_timer_id)
             self._resort_timer_id = None
 
+        if self._resort_idle_id is not None:
+            GLib.source_remove(self._resort_idle_id)
+            self._resort_idle_id = None
+
         if self._keep_top_timer_id is not None:
             GLib.source_remove(self._keep_top_timer_id)
             self._keep_top_timer_id = None
@@ -626,7 +632,11 @@ class ColumnTreeView:
         self.widget.insert_action_group("columns", None)
         self.widget.sd_select_row_at = None
         self.sort_model.set_model(None)
-        self.tree_model = None
+
+        if self.tree_model is not None:
+            self.tree_model.disconnect(self._tree_handler_id)
+            self.tree_model = None
+
         self._filter.set_filter_func(None)
         columns = self.widget.get_columns()
 
@@ -1690,7 +1700,33 @@ class ColumnTreeView:
 
         self._resort_timer_id = None
         self._last_resort_time = time.monotonic()
+        self.sort_round += 1
         self._sorter.changed(Gtk.SorterChange.DIFFERENT)
+        return False
+
+    def _on_tree_items_changed(self, tree_model, position, _num_removed, num_added):
+        """GTK looks for the place of the rows of a group that opens as if the list was in order. While it waits to be
+        sorted again it may not be, and they would show far from their group: sort it before it's drawn."""
+
+        if not num_added or not position or self._resort_timer_id is None or self._resort_idle_id is not None:
+            return
+
+        tree_row = tree_model.get_row(position - 1)
+
+        if tree_row is None or not tree_row.get_expanded() or tree_row.get_children().get_n_items() != num_added:
+            # Rows that arrive, not a group that opens
+            return
+
+        self._resort_idle_id = GLib.idle_add(self._resort_now, priority=GLib.PRIORITY_HIGH)
+
+    def _resort_now(self):
+
+        self._resort_idle_id = None
+
+        if self._resort_timer_id is not None:
+            GLib.source_remove(self._resort_timer_id)
+            self._resort()
+
         return False
 
     def freeze(self):
@@ -1699,6 +1735,7 @@ class ColumnTreeView:
 
     def unfreeze(self):
         self._frozen = False
+        self.sort_round += 1
         self.sort_model.set_sorter(self._row_sorter)
 
     def set_compact_hidden(self, column_ids, hidden):
@@ -1914,9 +1951,13 @@ class ColumnTreeView:
 
     def _create_stores(self):
 
+        if self.tree_model is not None:
+            self.tree_model.disconnect(self._tree_handler_id)
+
         self.root_store = Gio.ListStore(item_type=Row)
         self.tree_model = Gtk.TreeListModel.new(
             self.root_store, passthrough=False, autoexpand=False, create_func=self._create_child_model)
+        self._tree_handler_id = self.tree_model.connect("items-changed", self._on_tree_items_changed)
 
     def create_model(self):
 

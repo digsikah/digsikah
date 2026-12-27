@@ -883,17 +883,15 @@ class Transfers:
         return (key_a > key_b) - (key_a < key_b)
 
     def _get_finished_sort_key(self, row):
-        """(0, when it finished) for a finished album or file, (1, 0) for the rest. Kept a few seconds on the
-        row: sorting asks it many times in a row."""
+        """(0, when it finished) for a finished album or file, (1, 0) for the rest. Kept on the row until the whole list
+        is sorted again: GTK looks for the place of the files of an album that opens as if the list was in order, so a
+        key that changed on its own would show them far from their album."""
 
-        now = time.monotonic()
+        sort_round = self.tree_view.sort_round
         cached = getattr(row, "sd_finished_key", None)
         transfer = self.tree_view.get_row_value(row, "transfer_data")
-        status = getattr(transfer, "status", None)
 
-        # The kept key is only good while the status is the same, or a row sorted again right after finishing would keep
-        # "not finished" and stay out of order until something else moved
-        if cached is not None and now - cached[0] < 5 and cached[2] == status:
+        if cached is not None and cached[0] == sort_round:
             return cached[1]
 
         key = (1, 0)
@@ -907,7 +905,7 @@ class Transfers:
 
             key = (0, finished_at or 0)
 
-        row.sd_finished_key = (now, key, status)
+        row.sd_finished_key = (sort_round, key)
         return key
 
     def get_album_column_overrides(self):
