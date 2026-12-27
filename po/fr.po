@@ -7505,19 +7505,9 @@ msgstr ""
 msgid "Your activity"
 msgstr "Votre activité"
 
-#: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files uploaded"
-msgstr "Fichiers envoyés"
-
-#: pynicotine/gtkgui/sdprofile.py:956 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files downloaded"
-msgstr "Fichiers téléchargés"
-
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
-msgid "Denied requests"
-msgstr "Demandes refusées"
+msgid "Denied files"
+msgstr "Fichiers refusés"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "In total"
@@ -7734,18 +7724,6 @@ msgstr ""
 msgid "Albums"
 msgstr "Albums"
 
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data sent"
-msgstr "Données envoyées"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data received"
-msgstr "Données reçues"
-
-#: pynicotine/gtkgui/sdprofile.py:1395
-msgid "Different people"
-msgstr "Utilisateurs différents"
-
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
 msgstr "Chez qui vous téléchargez le plus"
@@ -7754,8 +7732,8 @@ msgstr "Chez qui vous téléchargez le plus"
 #, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
-msgstr[0] "%(num)s refusée"
-msgstr[1] "%(num)s refusées"
+msgstr[0] "%(num)s refusé"
+msgstr[1] "%(num)s refusés"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
 msgid "In red, people who were denied a file because they don't share."
@@ -15646,6 +15624,20 @@ msgstr "Cette recherche ne va qu'aux utilisateurs que vous suivez."
 msgid "Search everyone"
 msgstr "Chercher chez tout le monde"
 
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] "%(num)s sur %(total)s fichier"
+msgstr[1] "%(num)s sur %(total)s fichiers"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
+msgstr[0] "%(num)s sur %(total)s terminé"
+msgstr[1] "%(num)s sur %(total)s terminés"
+
 #~ msgid "Chat History"
 #~ msgstr "Historique de discussions"
 
@@ -20210,7 +20202,7 @@ msgstr "Cherchez un artiste, un album ou une chanson"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
-msgstr "Cherchez un utilisateur ou un fichier"
+msgstr "Utilisateur ou fichier"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"

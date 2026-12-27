@@ -131,8 +131,20 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
     def test_numbers_of_history_follow_its_search(self):
-        """Different people and denied requests, with everyone and with only one."""
-        self.assertEqual([numbers[2:] for numbers in self.results["history_numbers"]], [["2", "2"], ["1", "1"]])
+        """Users and denied files, with everyone and with only one."""
+        self.assertEqual([numbers.split(" · ")[2:] for numbers in self.results["history_numbers"]],
+                         [["2 users", "2 denied"], ["1 user", "1 denied"]])
+
+    def test_albums_of_history(self):
+
+        steps = self.results["history_albums"]
+        self.assertEqual(steps["folded"], [[3, 3, False]])
+        self.assertEqual(steps["opened"], 4)
+        # Searched by a song, only that one; without the search, it's open as it was left
+        self.assertEqual(steps["searched"], [[1, 3, True]])
+        self.assertEqual(steps["cleared"], [[3, 3, True]])
+        # Some of its files weren't sent
+        self.assertEqual(steps["result"], "2 of 3 done")
 
     def test_likes_doesnt_repeat_the_artists_on_the_right(self):
         """Is there a section, and does it have the like that isn't an artist of yours."""

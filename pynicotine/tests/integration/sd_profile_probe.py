@@ -94,9 +94,32 @@ def main():
                 database.add_transfer("up", "leecher2", "Music\\Album\\02.flac", "denied", reason="no_share")
                 period = own.period
                 own.show("history", direction="up")
-                results["history_numbers"] = [[label.get_label() for label in own._history_values]]
+                results["history_numbers"] = [own.history_numbers.get_label()]
                 own.show("history", history_user="leecher", direction="up")
-                results["history_numbers"].append([label.get_label() for label in own._history_values])
+                results["history_numbers"].append(own.history_numbers.get_label())
+
+                # An album is one row, that opens
+                for number, result in enumerate(("done", "done", "cancelled")):
+                    database.add_transfer("down", "anna", f"@@a\\Portishead\\Dummy\\{number}.flac", result, size=100)
+
+                own.history_user = None
+                own.history_filter = ""
+                own.show("history", direction="down")
+                history = own.history_list
+
+                def get_albums():
+                    return [[len(item.rows), item.num_files, tree_row.get_expanded()]
+                            for _index, item, tree_row in history._get_groups()]
+
+                albums = results["history_albums"] = {"folded": get_albums()}
+                history.on_activate(history.view, 0)
+                albums["opened"] = history.tree_model.get_n_items()
+                albums["result"] = history._describe(history.store.get_item(0))[0]
+                own.on_history_filter_changed(Gtk.Entry(text="2.flac"))
+                albums["searched"] = get_albums()
+                own.on_history_filter_changed(Gtk.Entry(text=""))
+                albums["cleared"] = get_albums()
+                own.show("history", direction="up")
                 own.period = period
                 own.open_page("profile")
 

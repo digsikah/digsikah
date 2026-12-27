@@ -29,6 +29,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui.sdhistorylist import HistoryList
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.columnview import format_quality
@@ -64,6 +65,7 @@ from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdstats import clean_genre
+from pynicotine.sdstats import DONE_RESULTS
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.sdstats import count_by
@@ -89,7 +91,6 @@ from pynicotine.sddates import format_when
 from pynicotine.utils import human_percent
 
 DAY = 24 * 60 * 60
-DONE_RESULTS = {"done"}
 
 
 def _children(box):
@@ -907,8 +908,7 @@ class OwnProfileView:
         self.history_user = None  # who History was opened for: only them, until the text of its search is changed
         self.crumb_box = None
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
-        self._history_rows = []
-        self._history_values = []   # the labels of the numbers over the list
+        self.history_list = self.history_numbers = None
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
@@ -917,7 +917,7 @@ class OwnProfileView:
         self._before_person = (self.direction, self.period)
         self.edit_form = None
         self._preview_timer = None
-        self.history_only_refused = False  # "Denied requests" opens History with only those
+        self.history_only_refused = False  # "Denied files" opens History with only those
 
         # The same EDGE from the window as the boxes of every section
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=EDGE, margin_end=EDGE,
@@ -2618,38 +2618,11 @@ class OwnProfileView:
     def _fill_history(self):
 
         clear_box(self.history_box)
-        data = self.data
-        is_up = (self.direction == "up")
-
-        tiles = Gtk.Box(spacing=12, homogeneous=True)
-        self._history_values = []
-
-        for title in (
-            _("Files uploaded") if is_up else _("Files downloaded"),
-            _("Data sent") if is_up else _("Data received"),
-            _("Different people"),
-            _("Denied requests") if is_up else _("Albums")
-        ):
-            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            add_css_class(tile, "sd-card")
-            add_css_class(tile, "sd-profile-tile")
-            tile.append(new_label(title, css_classes=("sd-t2",)))
-            value_label = new_label(css_classes=("sd-profile-tile-value",))
-            self._history_values.append(value_label)
-            tile.append(value_label)
-            tiles.append(tile)
-
-        self._update_history_values()
-        self.history_box.append(tiles)
-
-        # "Who downloads most from you" is on Statistics only, not twice
-        body = Gtk.Box(spacing=12, vexpand=True)
-        body.append(self._build_history_list(data, is_up))
-        self.history_box.append(body)
+        self.history_box.append(self._build_history_list(self.data, self.direction == "up"))
 
     def _update_history_values(self):
-        """The numbers over the list count who or what it's searched by. "Only denied" doesn't change them: one of them
-        is already how many were denied, and the others would be zero."""
+        """The numbers beside the title count who or what it's searched by. "Only denied" doesn't change them: one of
+        them is already how many were denied, and the others would be zero."""
 
         data = self.data
 
@@ -2657,27 +2630,41 @@ class OwnProfileView:
             data = HistoryData([row for row in data.rows if self._matches_history_search(row)], self.direction,
                                self.data.tags)
 
-        for label, value in zip(self._history_values, (
-            humanize(data.num_files), human_size(data.num_bytes), humanize(data.num_people),
-            humanize(data.num_refused if self.direction == "up" else data.num_albums)
-        )):
-            label.set_label(value)
+        parts = [
+            ngettext("%(num)s file", "%(num)s files", data.num_files) % {"num": humanize(data.num_files)},
+            human_size(data.num_bytes),
+            ngettext("%(num)s user", "%(num)s users", data.num_people) % {"num": humanize(data.num_people)}
+        ]
+
+        if self.direction == "up":
+            parts.append(ngettext("%(num)s denied", "%(num)s denied", data.num_refused) % {
+                "num": humanize(data.num_refused)})
+        else:
+            parts.append(ngettext("%(num)s album", "%(num)s albums", data.num_albums) % {
+                "num": humanize(data.num_albums)})
+
+        self.history_numbers.set_label(" · ".join(parts))
 
     def _build_history_list(self, data, is_up):
 
         card = _card(spacing=0)
         card.set_hexpand(True)
+        card.set_vexpand(True)
         add_css_class(card, "sd-profile-history")
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
         header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
-                                css_classes=("sd-box-title",), hexpand=True))
-        # "Search…" as every field of the program, 240 px as the other fields inside a box
-        search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter)
-        add_css_class(search_entry, "sd-panel-search")
-        search_entry.set_size_request(240, -1)
+                                css_classes=("sd-box-title",), ellipsize=False))
+        self.history_numbers = full_text_when_cut(new_label(css_classes=("sd-t2",), hexpand=True))
+        header.append(self.history_numbers)
 
-        # "Denied requests" on your profile opens here with only those; a toggle shows everything again
+        # As wide as what it says, like the field of "My collection"
+        search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter,
+                                       max_width_chars=1)
+        add_css_class(search_entry, "sd-panel-search")
+        search_entry.set_size_request(200, -1)
+
+        # "Denied files" on Statistics opens here with only those; a toggle shows everything again
         refused_button = Gtk.ToggleButton(label=_("Only denied"), active=self.history_only_refused and is_up,
                                           valign=Gtk.Align.CENTER, visible=is_up)
         add_css_class(refused_button, "sd-history-refused")
@@ -2685,55 +2672,35 @@ class OwnProfileView:
         header.append(search_entry)
         card.append(header)
 
-        rows = data.rows
-        store = Gtk.StringList()
-        self._history_rows = rows
+        self.history_list = HistoryList(
+            self.users_view.window.application, data.rows, is_up, describe_result, format_when,
+            self._history_file_text, self._setup_history_name)
+        search_entry.connect("search-changed", self.on_history_filter_changed)
+        refused_button.connect("toggled", self.on_history_refused_toggled)
+        self._update_history_list()
+        self._update_history_values()
 
-        for index in range(len(rows)):
-            store.append(str(index))
-
-        string_filter = Gtk.CustomFilter.new(self._filter_history_row)
-        filter_model = Gtk.FilterListModel(model=store, filter=string_filter)
-        search_entry.connect("search-changed", self.on_history_filter_changed, string_filter)
-        refused_button.connect("toggled", self.on_history_refused_toggled, string_filter)
-
-        selection = Gtk.NoSelection(model=filter_model)
-        view = Gtk.ColumnView(model=selection, show_column_separators=False, show_row_separators=False,
-                              reorderable=False, vexpand=True)
-        add_css_class(view, "sd-profile-history-view")
-        add_css_class(view, "sd-unsorted")
-
-        for title, key, expand in (
-            (_("When"), "when", False),
-            (_("User"), "user", False),
-            (_("File"), "file", True),
-            (_("Size"), "size", False),
-            (_("Result"), "result", False)
-        ):
-            factory = Gtk.SignalListItemFactory()
-            factory.connect("setup", self._setup_history_cell, key)
-            factory.connect("bind", self._bind_history_cell, key)
-            column = Gtk.ColumnViewColumn(title=title, factory=factory, expand=expand, resizable=True)
-
-            if key == "when":
-                column.set_fixed_width(130)
-            elif key == "user":
-                column.set_fixed_width(140)
-
-            view.append_column(column)
-
-        scroll = Gtk.ScrolledWindow(child=view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
-        card.append(scroll)
-
-        if not rows:
+        if data.rows:
+            card.append(self.history_list)
+        else:
             # The empty state of every other box (icon, title, what will be here), not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
             self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"),
                                 _("Downloads and uploads will show up here as they happen."))
             card.append(empty)
-            scroll.set_visible(False)
 
         return card
+
+    def _setup_history_name(self, label):
+        _show_ban_in_name(label)
+        self._ban_signs.append(label)
+
+    def _update_history_list(self):
+
+        only_refused = self.history_only_refused and self.direction == "up"
+        self.history_list.update(
+            is_shown=lambda row: not only_refused or row["result"] in REFUSED_RESULTS,
+            matches=self._matches_history_search, is_searching=bool(self.history_filter.strip()))
 
     def _matches_history_search(self, row):
 
@@ -2743,75 +2710,19 @@ class OwnProfileView:
         text = self.history_filter.strip().lower()
         return not text or text in row["username"].lower() or text in row["virtual_path"].lower()
 
-    def _filter_history_row(self, item):
-
-        row = self._history_rows[int(item.get_string())]
-
-        if self.history_only_refused and self.direction == "up" and row["result"] not in REFUSED_RESULTS:
-            return False
-
-        return self._matches_history_search(row)
-
-    def on_history_refused_toggled(self, button, string_filter):
+    def on_history_refused_toggled(self, button):
         self.history_only_refused = button.get_active()
-        string_filter.changed(Gtk.FilterChange.DIFFERENT)
+        self._update_history_list()
 
-    def on_history_filter_changed(self, entry, string_filter):
+    def on_history_filter_changed(self, entry):
 
         if entry.get_text() != self.history_filter:
             # Typed: it searches in all the names and files again
             self.history_user = None
 
         self.history_filter = entry.get_text()
-        string_filter.changed(Gtk.FilterChange.DIFFERENT)
+        self._update_history_list()
         self._update_history_values()
-
-    def _setup_history_cell(self, _factory, list_item, key):
-
-        # No extra margin: the cell's own padding puts the text under its column title
-        label = new_label()
-        label.sd_username = None
-        list_item.set_child(label)
-
-        if key == "user":
-            _show_ban_in_name(label)
-            self._ban_signs.append(label)
-
-        # The person's menu on any cell of the row, as in every list with names
-        add_person_menu(label, self.users_view.window.application, lambda: label.sd_username)
-
-    def _bind_history_cell(self, _factory, list_item, key):
-
-        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
-
-        label = list_item.get_child()
-        row = self._history_rows[int(list_item.get_item().get_string())]
-        label.sd_username = row["username"]
-
-        for css_class in ("sd-ok", "sd-red", "sd-accent", "sd-t2"):
-            remove_css_class(label, css_class)
-
-        label.set_tooltip_text(None)
-
-        if key == "when":
-            label.set_label(format_when(row["finished_at"]))
-            add_css_class(label, "sd-t2")
-
-        elif key == "user":
-            label.set_label(row["username"])
-            update_banned_name(label, row["username"])
-
-        elif key == "file":
-            label.set_label(self._history_file_text(row["virtual_path"]))
-            label.set_tooltip_text(row["virtual_path"])
-
-        elif key == "size":
-            label.set_label(human_size(row["size"]) if row["size"] else "—")
-
-        else:
-            text, colour = describe_result(row)
-            label.set_label(text)
-            add_css_class(label, {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"))
 
     @staticmethod
     def _history_file_text(virtual_path):

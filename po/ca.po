@@ -7400,19 +7400,9 @@ msgstr ""
 msgid "Your activity"
 msgstr "La teva activitat"
 
-#: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files uploaded"
-msgstr "Fitxers pujats"
-
-#: pynicotine/gtkgui/sdprofile.py:956 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files downloaded"
-msgstr "Fitxers baixats"
-
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
-msgid "Denied requests"
-msgstr "Peticions denegades"
+msgid "Denied files"
+msgstr "Fitxers denegats"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "In total"
@@ -7626,18 +7616,6 @@ msgstr ""
 msgid "Albums"
 msgstr "Àlbums"
 
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data sent"
-msgstr "Dades enviades"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data received"
-msgstr "Dades rebudes"
-
-#: pynicotine/gtkgui/sdprofile.py:1395
-msgid "Different people"
-msgstr "Usuaris diferents"
-
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
 msgstr "A qui més baixes"
@@ -7646,8 +7624,8 @@ msgstr "A qui més baixes"
 #, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
-msgstr[0] "%(num)s denegada"
-msgstr[1] "%(num)s denegades"
+msgstr[0] "%(num)s denegat"
+msgstr[1] "%(num)s denegats"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
 msgid "In red, people who were denied a file because they don't share."
@@ -15432,6 +15410,20 @@ msgstr "Aquesta cerca només va als usuaris que segueixes."
 
 msgid "Search everyone"
 msgstr "Cerca a tothom"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] "%(num)s de %(total)s fitxer"
+msgstr[1] "%(num)s de %(total)s fitxers"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
+msgstr[0] "%(num)s de %(total)s fet"
+msgstr[1] "%(num)s de %(total)s fets"
 
 #~ msgid "Chat History"
 #~ msgstr "Historial de xat"

@@ -991,6 +991,14 @@ def remove_css_class(widget, css_class):
     widget.get_style_context().remove_class(css_class)  # pylint: disable=no-member
 
 
+def set_css_class(widget, css_class, is_set):
+
+    if is_set:
+        add_css_class(widget, css_class)
+    else:
+        remove_css_class(widget, css_class)
+
+
 def load_css(css_provider, data):
 
     try:

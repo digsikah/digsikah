@@ -7448,19 +7448,9 @@ msgstr ""
 msgid "Your activity"
 msgstr "Zure jarduera"
 
-#: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files uploaded"
-msgstr "Igotako fitxategiak"
-
-#: pynicotine/gtkgui/sdprofile.py:956 pynicotine/gtkgui/sdprofile.py:1393
-#: pynicotine/gtkgui/sdprofile.py:1694
-msgid "Files downloaded"
-msgstr "Deskargatutako fitxategiak"
-
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
-msgid "Denied requests"
-msgstr "Ukatutako eskaerak"
+msgid "Denied files"
+msgstr "Ukatutako fitxategiak"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "In total"
@@ -7673,18 +7663,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofile.py:1389
 msgid "Albums"
 msgstr "Albumak"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data sent"
-msgstr "Bidalitako datuak"
-
-#: pynicotine/gtkgui/sdprofile.py:1394 pynicotine/gtkgui/sdprofile.py:1695
-msgid "Data received"
-msgstr "Jasotako datuak"
-
-#: pynicotine/gtkgui/sdprofile.py:1395
-msgid "Different people"
-msgstr "Erabiltzaile desberdinak"
 
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
@@ -15523,6 +15501,20 @@ msgstr "Bilaketa hau jarraitzen dituzun erabiltzaileei bakarrik doakie."
 msgid "Search everyone"
 msgstr "Bilatu denengan"
 
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s file"
+msgid_plural "%(num)s of %(total)s files"
+msgstr[0] "%(total)s fitxategitik %(num)s"
+msgstr[1] "%(total)s fitxategitik %(num)s"
+
+#: pynicotine/gtkgui/sdhistorylist.py
+#, python-format
+msgid "%(num)s of %(total)s done"
+msgid_plural "%(num)s of %(total)s done"
+msgstr[0] "%(total)s-(e)tik %(num)s eginda"
+msgstr[1] "%(total)s-(e)tik %(num)s eginda"
+
 #~ msgid "Chat History"
 #~ msgstr "Txat-historia"
 
@@ -17685,7 +17677,7 @@ msgstr "Bilatu artista, album edo abesti bat"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
-msgstr "Bilatu erabiltzaile edo fitxategi bat"
+msgstr "Erabiltzailea edo fitxategia"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"

@@ -1084,9 +1084,9 @@ def popup_menu_at(widget, model, pos_x=None, pos_y=None):
     popover.popup()
 
 
-def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab_name=None):
+def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab_name=None, first_section=None):
     """The person's menu, the same everywhere, at the pointer over any widget, e.g. a name in a list that has no menu
-    of its own (History, Statistics, Home...)."""
+    of its own (History, Statistics, Home...). first_section: a Gio.Menu about the row itself, over the person's."""
 
     if not username:
         return
@@ -1100,7 +1100,14 @@ def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab
     menu.set_user(username)
     menu.toggle_user_items()
 
-    popup_menu_at(widget, menu.model, pos_x, pos_y)
+    model = menu.model
+
+    if first_section is not None:
+        model = Gio.Menu()
+        model.append_section(None, first_section)
+        model.append_section(None, menu.model)
+
+    popup_menu_at(widget, model, pos_x, pos_y)
 
 
 def add_context_click(widget, callback):

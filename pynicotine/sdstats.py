@@ -30,6 +30,7 @@ YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
 
+DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
 # What is known of a request that was refused
 REFUSED_FILTERS = {"username", "country"}
