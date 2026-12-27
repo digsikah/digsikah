@@ -61,7 +61,7 @@ class WheelAndFocusTest(TestCase):
                 scroll = [controller for controller in side.observe_controllers()
                           if isinstance(controller, Gtk.EventControllerScroll)
                           and controller.get_propagation_phase() == Gtk.PropagationPhase.CAPTURE]
-                is_stopped = scroll[0].emit("scroll", 0.0, 1.0)
+                is_stopped = True in [controller.emit("scroll", 0.0, 1.0) for controller in scroll]
 
                 self.assertEqual(is_stopped, is_page_scrolled)
                 self.assertEqual(page.get_vadjustment().get_value() > 0, is_page_scrolled)

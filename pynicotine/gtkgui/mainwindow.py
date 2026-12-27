@@ -36,6 +36,7 @@ from pynicotine.gtkgui.uploads import Uploads
 from pynicotine.gtkgui.userbrowse import UserBrowses
 from pynicotine.gtkgui.userinfo import UserInfos
 from pynicotine.gtkgui.widgets import sdkeyboard
+from pynicotine.gtkgui.widgets import sdoverscroll
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
@@ -82,6 +83,7 @@ class MainWindow(Window):
             install_accessible_names()
             install_popover_rules()
             sdkeyboard.install()
+            sdoverscroll.install()
         self.auto_away = False
         self.away_timer_id = None
         self.sd_idle_timer_id = None

@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdoverscroll import notice_wheel
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.theme import get_grab_cursor
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -830,6 +831,7 @@ def _place(widget, left, top, width, height):
 
 def _scroll_page(page, controller, delta_y):
 
+    notice_wheel(page, delta_y)
     adjustment = page.get_vadjustment()
     # The same step as GTK's
     step = 1 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else adjustment.get_page_size() ** (2 / 3)
