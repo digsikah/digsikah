@@ -3789,7 +3789,12 @@ listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { back
 .sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
-.sd-stats-album.sd-on > .sd-stats-cover { outline: 2px solid var(--sd-accent); outline-offset: 0; }
+/* The chosen album has no frame: the others being paler says it. With the keyboard, the ring goes on the cover, inside it
+   because the list would cut it, with a dark line so that it's seen on any image */
+listview.sd-stats-shelf > row:focus:focus-visible { outline: none; }
+listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
+listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-cover > picture { outline: 1px solid var(--sd-win); outline-offset: -3px; }
+listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-album.sd-dim { opacity: .7; }
 
 /* The strips of facts: a line between them, as the numbers of your profile */
 .sd-stats-fact { min-height: 64px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
