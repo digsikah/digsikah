@@ -167,6 +167,9 @@ class CollectionCell(Gtk.Button):
         self.cover_box = overlay = Gtk.Overlay()
         self.cell.remove(cover)
         self.cell.prepend(overlay)
+        # The gap to the texts goes under the box: inside it, the ▶ would be lower than its margin
+        overlay.set_margin_bottom(cover.get_margin_bottom())
+        cover.set_margin_bottom(0)
         overlay.set_child(cover)
         self.play_mark = Gtk.Image(icon_name="sd-play-filled-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.END,
                                    can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
@@ -206,7 +209,7 @@ class CollectionCell(Gtk.Button):
         artist = get_artist_text(item)
         self.play_mark.set_visible(item.is_song)
         self.update_playing()
-        self.cell.cover.icon.set_from_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
+        self.cell.cover.set_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
         # A genre can be cut; a year can't
         self.cell.labels[2].set_ellipsize(
             Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)

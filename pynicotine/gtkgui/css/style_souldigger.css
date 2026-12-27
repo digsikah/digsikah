@@ -3781,7 +3781,7 @@ listview.sd-stats-shelf { background: none; padding: 0; }
 listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none; border-radius: 4px; }
 listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
 .sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
-.sd-stats-cover image { -gtk-icon-size: 32px; }
+.sd-stats-cover image { -gtk-icon-size: 32px; color: var(--sd-td); }
 .sd-stats-cover label.sd-cover-initial { font-size: var(--sd-fs-title); font-weight: 600; }
 listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); background-color: var(--sd-tile-hover); }
 .sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
@@ -3829,7 +3829,7 @@ image.sd-cover-play { min-width: 32px; min-height: 32px; margin: 8px; border-rad
 button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play,
 button.sd-dash-album.sd-playing image.sd-cover-play { opacity: 1; }
 button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: var(--sd-accent); }
-box.sd-album-songs { padding: 4px 0; }
+box.sd-album-songs, list.sd-album-songs { padding: 4px 0; }
 label.sd-album-disc { padding: 12px 0 4px 0; }
 button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }

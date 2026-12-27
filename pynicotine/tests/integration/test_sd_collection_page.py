@@ -66,6 +66,10 @@ class CollectionPageTest(TestCase):
             # The title of its section, with the margin of the page over it
             self.assertIn(top, (8, True))
 
+        self.assertEqual(results["play_margins"][0], 8)
+        self.assertLessEqual(abs(results["play_margins"][1] - 8), 1)
+        self.assertAlmostEqual(results["icon"][0], results["icon"][1] / 4, delta=4)
+
         self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
         self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
         self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))

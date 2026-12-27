@@ -216,7 +216,7 @@ class RequestedCard(Gtk.Button):
             self.cover.show_album(path, item, self.covers)
 
         elif not item.is_folder:
-            self.cover.icon.set_from_icon_name("sd-document-symbolic")
+            self.cover.set_icon_name("sd-document-symbolic")
 
         else:
-            self.cover.icon.set_from_icon_name("sd-folder-symbolic")
+            self.cover.set_icon_name("sd-folder-symbolic")

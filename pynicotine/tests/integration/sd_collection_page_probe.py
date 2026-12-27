@@ -153,6 +153,16 @@ def main():
             results["clicked"].append([
                 get_marked(), is_at_the_end or round(top_row.compute_bounds(page.scrolled)[1].get_y())])
 
+        # The ▶ of a song is as far from one side as from the other, and without a cover its icon grows with it
+        cell = next(iter(page._get_rows())).cells[0]  # pylint: disable=protected-access
+        cell.play_mark.set_visible(True)
+        yield 100
+        cover, bounds = cell.cell.cover, cell.play_mark.compute_bounds(cell.cell.cover)[1]
+        results["play_margins"] = [cover.get_width() - bounds.get_x() - bounds.get_width(),
+                                   cover.get_height() - bounds.get_y() - bounds.get_height()]
+        results["icon"] = [cover.icon.get_pixel_size(), cover.get_width()]
+        cell.play_mark.set_visible(False)
+
         # What a cover says first is what they are sorted by
         results["texts"] = {}
 
