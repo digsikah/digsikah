@@ -52,6 +52,13 @@ class ProfileTest(TestCase):
     def test_long_profile_is_not_cut(self):
         self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
 
+    def test_show_more_and_less(self):
+        """A long text opens and folds, and stays as you left it when the card is built again."""
+
+        short, whole = ["Show more", False], ["Show less", True]
+        expected = [short, whole, whole, short, short]
+        self.assertEqual(self.results["long_text"], {"someone": expected, "own": expected})
+
     def test_who_you_are_goes_over_your_music_when_there_is_no_room(self):
         self.assertEqual(self.results["columns"], {"1000": [False, 117], "960": [False, 109], "633": [True, 110]})
 
