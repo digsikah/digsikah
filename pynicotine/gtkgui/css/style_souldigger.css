@@ -3738,12 +3738,14 @@ button.sd-maintab:checked {
 notebook > header > tabs > tab:checked { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
 
 /* The chosen piece of a selector slides to the one you pick (widgets/sdselector.py): its fill doesn't fade in, as the one
-   that slides has it from the start. The room of the semibold name keeps the pieces in their place */
+   that slides has it from the start. The room of the name in both weights keeps the pieces in their place and the name whole */
 .sd-selector-bar > button.sd-view-tab:checked,
 .sd-segmented > button:checked,
 .sd-title-views > button:checked,
 .sd-view-strip > button:checked { transition: color var(--sd-fast) linear; }
-.sd-selector-room { font-weight: 600; opacity: 0; }
+.sd-selector-room { opacity: 0; }
+.sd-selector-room.sd-semibold { font-weight: 600; }
+.sd-selector-room.sd-normal { font-weight: 400; }
 
 /* Dropdown arrow: when pressed it moves down a little and comes back (AnimatedChevronDownSmall of ComboBox and
    DropDownButton: 7.5 of 48 units down in 150 ms; released, it comes back in 300 ms, without Windows' upward bounce) */

@@ -44,7 +44,7 @@ class SelectorBar(Gtk.Box):
     def append(self, child):  # pylint: disable=arguments-differ
 
         super().append(child)
-        _reserve_semibold_room(child)
+        _reserve_name_room(child)
         child.connect("notify::active", self._on_active_changed)
 
         if child.get_active():
@@ -227,9 +227,10 @@ def _call_once(callback):
     return GLib.SOURCE_REMOVE
 
 
-def _reserve_semibold_room(button):
-    """The name of the chosen piece is in semibold, which is wider: each one always has the room of its semibold name,
-    so the pieces don't move when you go from one to another."""
+def _reserve_name_room(button):
+    """The name of the chosen piece is in semibold, which usually is wider: each one always has the room that its name
+    needs in both weights, so it's never cut and the pieces don't move when you go from one to another. With the widths
+    of the letters rounded to whole pixels, as Windows does, the normal weight can be the wide one."""
 
     content = button.get_child()
     label = content if isinstance(content, Gtk.Label) else content.get_first_child()
@@ -237,13 +238,10 @@ def _reserve_semibold_room(button):
     if not isinstance(label, Gtk.Label):
         return
 
-    room_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.PRESENTATION)
-    room_label.add_css_class("sd-selector-room")
-
-    for name in ("label", "ellipsize", "max-width-chars"):
-        label.bind_property(name, room_label, name, GObject.BindingFlags.SYNC_CREATE)
-
-    overlay = Gtk.Overlay(child=room_label)
+    overlay = Gtk.Overlay(child=_new_room_label(label, "sd-semibold"))
+    normal_label = _new_room_label(label, "sd-normal")
+    overlay.add_overlay(normal_label)
+    overlay.set_measure_overlay(normal_label, True)
 
     if content is label:
         button.set_child(overlay)
@@ -253,3 +251,16 @@ def _reserve_semibold_room(button):
 
     overlay.add_overlay(label)
     label.bind_property("visible", overlay, "visible", GObject.BindingFlags.SYNC_CREATE)
+
+
+def _new_room_label(label, weight_class):
+    """The same name in one of the weights. Nobody sees it: it only takes the room."""
+
+    room_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.PRESENTATION, can_target=False)
+    room_label.add_css_class("sd-selector-room")
+    room_label.add_css_class(weight_class)
+
+    for name in ("label", "ellipsize", "max-width-chars"):
+        label.bind_property(name, room_label, name, GObject.BindingFlags.SYNC_CREATE)
+
+    return room_label

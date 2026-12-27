@@ -76,8 +76,19 @@ class SelectorsTest(TestCase):
         self.assertEqual(results["dividers_after"], DIVIDERS["Four"])
         self.assertFalse(results["slides_without_animations"])
 
+    def _check_names(self, results):
+        """The names are whole and the pieces as wide, whichever is chosen and whichever weight is the wide one."""
+
+        for weight, cut_names in results["cut_names"].items():
+            with self.subTest(wide_weight=weight):
+                self.assertEqual(cut_names, [[], []])
+                self.assertEqual(*results["widths"][weight])
+
     def test_dark(self):
-        self._check_slide(self._check_dividers(is_dark=True))
+
+        results = self._check_dividers(is_dark=True)
+        self._check_slide(results)
+        self._check_names(results)
 
     def test_light(self):
         self._check_dividers(is_dark=False)

@@ -16,6 +16,13 @@ KINDS = {
     "options-of-a-dialog": (["sd-segmented"], ["sd-view-tab"])
 }
 PIECES = ("One", "Two", "Three", "Four")
+DECADES = ("2020–2029", "2010–2019", "2000–2009", "1990–1999")
+
+# Fonts where one weight is wider than the other: with whole pixels, in Windows either can be
+WIDE_WEIGHTS = {
+    "normal": ("button:not(:checked) .decade", ".sd-selector-room.sd-normal"),
+    "semibold": ("button:checked .decade", ".sd-selector-room.sd-semibold")
+}
 
 
 def main():
@@ -28,6 +35,7 @@ def main():
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from gi.repository import Pango  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
 
@@ -73,6 +81,32 @@ def main():
 
         return dividers
 
+    def create_decades(weight, chosen):
+        """Names that are cut when there isn't room for them, as the ones of the collection."""
+
+        bar = SelectorBar(css_classes=["sd-segmented", f"wide-{weight}"], halign=Gtk.Align.START)
+
+        for number, text in enumerate(DECADES):
+            label = Gtk.Label(label=text, ellipsize=Pango.EllipsizeMode.END, css_classes=["decade"])
+            bar.append(Gtk.ToggleButton(child=label, active=number == chosen))
+
+        return bar
+
+    def get_cut_names(bar):
+
+        names = []
+
+        for piece in list(bar):
+            label = piece.get_child().get_last_child()
+
+            if label.get_layout().is_ellipsized():
+                names.append(label.get_label())
+
+        return names
+
+    def get_widths(bar):
+        return [piece.get_width() for piece in list(bar)]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)
@@ -91,6 +125,18 @@ def main():
         for bar in selectors.values():
             box.append(bar)
 
+        provider = Gtk.CssProvider()
+        provider.load_from_string("".join(
+            f".wide-{weight} {selector} {{ font-size: 1.1em; }}"
+            for weight, selectors in WIDE_WEIGHTS.items() for selector in selectors))
+        Gtk.StyleContext.add_provider_for_display(
+            window.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 10)
+        decades = {weight: [create_decades(weight, chosen) for chosen in (0, 1)] for weight in WIDE_WEIGHTS}
+
+        for bars in decades.values():
+            for bar in bars:
+                box.append(bar)
+
         window.present()
 
         results = {}
@@ -102,6 +148,9 @@ def main():
         def record():
 
             results["dividers"] = {name: get_dividers(window, bar) for name, bar in selectors.items()}
+
+            results["cut_names"] = {weight: [get_cut_names(bar) for bar in bars] for weight, bars in decades.items()}
+            results["widths"] = {weight: [get_widths(bar) for bar in bars] for weight, bars in decades.items()}
 
             # From the first piece to the last, writing down the left edge of the one that slides in every frame
             bar = selectors["views-One"]
