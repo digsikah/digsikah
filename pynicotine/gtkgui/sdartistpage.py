@@ -35,7 +35,7 @@ from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdfind import fold
 from pynicotine.utils import humanize
 
-LEFT_WIDTH = 288
+LEFT_WIDTH = 290  # as the card of an album: its cover, 16 px at each side and its border
 MARGIN = 16
 GAP = 12
 MAX_COLUMNS = 4

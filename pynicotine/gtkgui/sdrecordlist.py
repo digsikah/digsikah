@@ -45,8 +45,8 @@ class WidgetEntry(RecordEntry):
 
 class FolderEntry(RecordEntry):
     """A record. title: its name; name: the one its row shows, when it's another; indent: px at its start, for a version
-    of the record over it; place: where the folder is, for names that repeat; line: a grey line under the name; is_asked:
-    you've just clicked Download."""
+    of the record over it; place: where the folder is, for names that repeat; line: a grey line under the name;
+    is_asked: you've just clicked Download."""
 
     __gtype_name__ = "DigsikahFolderEntry"
 

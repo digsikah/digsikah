@@ -353,7 +353,8 @@ def main():
 
         labels = get_labels(shares.details_content)
         results["several-locked-inside"] = [
-            shares.details_title.get_text(), "2 folders" in labels, "Everyone can download it, except what has a lock inside." in labels,
+            shares.details_title.get_text(), "2 folders" in labels,
+            "Everyone can download it, except what has a lock inside." in labels,
             "1 with a lock inside" in labels]
         shares.file_selection.unselect_all()
         database.remove_path_rule(locked_inside_path)

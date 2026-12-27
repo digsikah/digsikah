@@ -37,7 +37,6 @@ from pynicotine.gtkgui.sddetails import create_album_row
 from pynicotine.gtkgui.sddetails import create_song_row
 from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_song
-from pynicotine.gtkgui.sddetails import read_title
 from pynicotine.gtkgui.sdrequestcard import BackgroundReader
 from pynicotine.gtkgui.sdrequestcard import RequestedCard
 from pynicotine.gtkgui.sdrequestcard import RequestedItems
@@ -658,8 +657,8 @@ class MyShares:
         self._update_action_bar()
 
     def _update_pane_count(self):
-        """With no room for the pane, the button that opens it is in the header. The requests that wait are beside "With a
-        lock"; while the tree is folded away, on the button that opens it, and in that list on the one of the pane."""
+        """With no room for the pane, the button that opens it is in the header. The requests that wait are beside "With
+        a lock"; while the tree is folded away, on the button that opens it, and in that list on the one of the pane."""
 
         num_requests = self.num_pending_requests
         self.details_button.set_visible(self.details_holder.sd_hidden_by_width)

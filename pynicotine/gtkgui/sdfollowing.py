@@ -791,7 +791,8 @@ class FollowingPage(PeopleRecords):
             id(library), self._failed_offline.get(username, False),
             describe_empty_list(username) if library else None,
             [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
-                        item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"), facts.get(item["folder"])) for item in copies]
+                        item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"),
+                        facts.get(item["folder"])) for item in copies]
                       for copies in records])
              for group, records in groups.items()])
 

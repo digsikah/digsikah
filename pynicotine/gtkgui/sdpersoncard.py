@@ -163,9 +163,9 @@ class PersonColumns(Gtk.Widget):
 
 class AlbumColumns(Gtk.Widget):
     """albums and the songs of the one you pick, side by side with a line between them. The songs take what they need
-    and the albums, that are many more, the rest. Narrower than BOTH_WIDTH they take turns: the albums and, once you open
-    one, its songs. The songs never set how narrow the window can be. on_change() runs, after the widget has its place,
-    when what shows changes."""
+    and the albums, that are many more, the rest. Narrower than BOTH_WIDTH they take turns: the albums and, once you
+    open one, its songs. The songs never set how narrow the window can be. on_change() runs, after the widget has its
+    place, when what shows changes."""
 
     __gtype_name__ = "DigsikahAlbumColumns"
 

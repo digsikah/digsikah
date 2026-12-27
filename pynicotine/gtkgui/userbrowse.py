@@ -393,8 +393,8 @@ class UserBrowses(IconNotebook):
         chrome.remember_current_place()
 
     def sd_leave_subview(self, stay=False):
-        """Out of the songs that took the place of the albums, or out of Banned users, to where you were or to your users
-        (always to your users with Esc); in a narrow window, first to its list."""
+        """Out of the songs that took the place of the albums, or out of Banned users, to where you were or to your
+        users (always to your users with Esc); in a narrow window, first to its list."""
 
         chrome = self.window.sd_chrome
         users_view = getattr(self.window, "sd_users", None)

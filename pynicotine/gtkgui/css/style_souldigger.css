@@ -3914,7 +3914,7 @@ box.sd-stats-customize { padding: 12px; }
 listview.sd-collection-list { background: none; padding: 0; }
 listview.sd-collection-list > row { padding: 0; margin: 0; background: none; border-radius: 0; }
 listview.sd-collection-list > row:hover, listview.sd-collection-list > row:active { background: none; }
-box.sd-collection-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+box.sd-collection-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 button.sd-collection-place { padding: 0 12px; min-height: 32px; font-weight: normal; color: var(--sd-t2); }
 /* Where you are: gray, as every choice inside a box; green is for the sections above it */
 button.sd-collection-place.sd-current { background-color: var(--sd-tile-hover); color: var(--sd-t0); font-weight: 600; }

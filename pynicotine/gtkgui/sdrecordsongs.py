@@ -134,7 +134,8 @@ class RecordSongs:
             ([_("You have it")] if is_all_owned and is_marked else []) + [self._get_facts(songs)]))
 
         for file_data, is_owned in zip(songs[:MAX_SONGS], owned):
-            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"], is_all_owned, can_download))
+            self.song_list.append(
+                self._create_song_row(file_data, is_owned, item["locked"], is_all_owned, can_download))
 
         num_left = len(songs) - MAX_SONGS
 

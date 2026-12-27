@@ -87,7 +87,8 @@ WIDE = {
     # A 1366 px window has no room for the column of who they are
     "who-in-the-header": [True, False, "friend", True],
     "users-like-you": [True, False, True, "discover", "following"],
-    "only-lossless": [["Flac", "Mostly", "Mp3"], "3 albums", ["Flac", "Mostly"], "2 of 3 albums", True, [], True, ["Mp3"]],
+    "only-lossless": [["Flac", "Mostly", "Mp3"], "3 albums", ["Flac", "Mostly"], "2 of 3 albums", True, [], True,
+                      ["Mp3"]],
     # Coming back leaves the rows of their folders and doesn't look at them yet; a refresh leaves them too, and only
     # turns on the button you had clicked; with a new list, new rows
     "kept-folders": [True, False, True, True, 3, False],
