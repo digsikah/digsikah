@@ -83,3 +83,19 @@ class ConfigTest(TestCase):
         self.assertFalse(columns["length"]["visible"])
 
         del columns["length"]
+
+    def test_room_flags_are_shown_once(self):
+        """The flags of the people in a room used to be hidden in each room: they come back, only once."""
+
+        rooms = config.sections["columns"]["chat_room"]
+        rooms["nicotine"] = {"country": {"visible": False, "width": 0}, "user": {"visible": True, "width": 282}}
+        config.sections["transfers"]["sd_room_flags_shown"] = False
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertEqual(rooms["nicotine"], {"user": {"visible": True, "width": 282}})
+
+        # Hidden by the person
+        rooms["nicotine"]["country"] = {"visible": False, "width": 0}
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertFalse(rooms["nicotine"]["country"]["visible"])
+
+        del rooms["nicotine"]

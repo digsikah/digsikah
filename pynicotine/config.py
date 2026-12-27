@@ -245,6 +245,7 @@ class Config:
                 "sd_share_downloads": True,  # Share what you download
                 "sd_share_downloads_done": False,
                 "sd_length_column_shown": False,  # Only read when migrating
+                "sd_room_flags_shown": False,  # Only read when migrating
                 "sd_check_files": True,  # Check files when they finish
                 "sd_stuck_queue_hours": 6,  # Warn when the queue doesn't move; 0 = never
                 "sd_download_layout": "origin",  # "origin" (as in SoulseekQt), "flat" or "user"
@@ -964,6 +965,14 @@ class Config:
                     length_column.pop("width", None)
 
             self.sections["transfers"]["sd_length_column_shown"] = True
+
+        # The flags of the people in a room, the same: their column used to be hidden, and it was saved for each room
+        if not self.sections["transfers"]["sd_room_flags_shown"]:
+            for room_columns in self.sections["columns"]["chat_room"].values():
+                if isinstance(room_columns, dict):
+                    room_columns.pop("country", None)
+
+            self.sections["transfers"]["sd_room_flags_shown"] = True
 
         # Migrate accidentally inverted CTCP option (3.4.0)
         if self.sections["server"].get("ctcpmsgs", False):
