@@ -27,6 +27,7 @@ BAR_FIELD_WIDTH = 480      # The main field of a bar, as the AutoSuggestBox of W
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
 STRETCH_TOLERANCE = 8
 ARROW_GAP = 12             # From the text of a drop-down to its ˅, 8 and what the letters leave
+ARROW_EDGE = 10            # From the box of the ˅ to the edge of its button: 12 from what is seen of it
 BUTTON_PADDING = 24
 TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
@@ -364,7 +365,15 @@ def get_arrow_problems(widget):
     text_end = start.x + label.get_layout_offsets()[0] + text.x + text.width
     gap = (get_edges(arrow, widget)[0] - text_end) / get_ui_scale()
 
-    return [("arrow-air", f"{gap:.0f} px before the ˅: {label.get_text()}")] if gap > ARROW_GAP else []
+    problems = [("arrow-air", f"{gap:.0f} px before the ˅: {label.get_text()}")] if gap > ARROW_GAP else []
+
+    # The buttons of 24 px have less padding
+    edge = (get_edges(widget)[2] - get_edges(arrow, widget)[2]) / get_ui_scale()
+
+    if get_size(widget)[1] == 32 and abs(edge - ARROW_EDGE) > 1.5:
+        problems.append(("arrow-edge", f"{edge:.0f} px after the ˅: {label.get_text()}"))
+
+    return problems
 
 
 def get_type_problems(root, label):
