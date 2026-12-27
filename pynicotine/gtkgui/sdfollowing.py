@@ -96,6 +96,8 @@ class FollowingPage(PeopleRecords):
         self._order = {}                 # username: their place in the list
         self._groups = {}                # username: the title over their row
         self._filling = False
+        self._drawn_folders = None       # what the rows of the folders say, to build them again only when it changes
+        self._drawn_library = None       # the list they come from, kept so that its id() isn't given to another one
 
         self.container = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.container, "sd-discover")
@@ -311,12 +313,26 @@ class FollowingPage(PeopleRecords):
         # What you share may have changed since the last time
         self.own_library = None
 
-        if self.selected_username is not None:
+        if self.selected_username is None:
+            self.users.refresh_list()
+        else:
+            # It comes back as you left it, and what may have changed is looked at after the first frame: before it,
+            # the piece of the selector had to wait for it to move
             self.person_views.take_profile(self.selected_username)
+            after_first_frame(self.container, self._refresh_after_map)
+
+        after_first_frame(self.container, self.users.person_profile.return_focus)
+
+    def _refresh_after_map(self):
+
+        if not self.container.get_mapped():
+            # You've already left, and coming back asks for it again
+            return
+
+        if self.selected_username is not None:
             self._ask_for_list(self.selected_username)
 
-        self.refresh()
-        after_first_frame(self.container, self.users.person_profile.return_focus)
+        self.users.refresh_list()
 
     def _select_first_if_none(self):
         """The first one opens by itself, so the right side is never empty."""
@@ -498,16 +514,44 @@ class FollowingPage(PeopleRecords):
         else:
             self.on_record_selected(self.folder_list, row)
 
-    def _fill_folder_rows(self):
+    def _clear_folder_rows(self):
 
         while (row := self.folder_list.get_row_at_index(0)) is not None:
             self.folder_list.remove(row)
+
+    def _get_folders_to_draw(self, username, groups, facts):
+        """Everything the rows show or depend on. Building 200 rows takes long enough to stop what's moving, and
+        nearly always they would be the same."""
+
+        library = self.libraries.get(username, ())
+
+        return (
+            username, self._two_line_rows, frozenset(self._collapsed_groups), frozenset(self._open_copies),
+            id(library), self._failed_offline.get(username, False),
+            describe_empty_list(username) if library else None,
+            [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
+                        item.get("num_files"), item.get("no_songs"), facts.get(item["folder"])) for item in copies]
+                      for copies in records])
+             for group, records in groups.items()])
+
+    def _enable_download_buttons(self):
+        """A click turns one off until the next refresh, as what you asked for may not have come."""
+
+        for row in self._get_rows():
+            button = row.get_child().get_last_child() if hasattr(row, "sd_item") else None
+
+            if isinstance(button, Gtk.Button):
+                button.set_sensitive(True)
+
+    def _fill_folder_rows(self):
 
         username = self.selected_username
         self.folders_state.widget.set_visible(username is not None)
 
         if username is None:
             # The list says why it's empty
+            self._clear_folder_rows()
+            self._drawn_folders = None
             return False
 
         groups, facts = self._get_groups(username)
@@ -525,6 +569,15 @@ class FollowingPage(PeopleRecords):
                 if len(first) > 1:
                     self._open_copies.add(first[0]["copies_key"])
 
+        to_draw = self._get_folders_to_draw(username, groups, facts)
+
+        if to_draw == self._drawn_folders:
+            self._enable_download_buttons()
+            return bool(records)
+
+        self._clear_folder_rows()
+        self._drawn_folders = to_draw
+        self._drawn_library = self.libraries.get(username)
         names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
                  for copies in records for item in copies]
         self._repeated_names = {name for name, count in Counter(names).items() if count > 1}

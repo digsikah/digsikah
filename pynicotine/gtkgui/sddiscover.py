@@ -1313,8 +1313,9 @@ class DiscoverPage(PeopleRecords):
             content.append(count)
             button = Gtk.ToggleButton(child=content, group=group)
             add_css_class(button, "sd-view-tab")
-            button.connect("toggled", self.on_view_toggled, view)
             tabs.append(button)
+            # After append(), so the piece is already on its way when the rows are built
+            button.connect("notify::active", self.on_view_toggled, view)
             self.view_buttons[view] = (button, label, count)
             group = group or button
 
@@ -2540,10 +2541,10 @@ class DiscoverPage(PeopleRecords):
             self._append_records(username, group, MAX_FOLDERS - shown)
             shown += len(group)
 
-    def on_view_toggled(self, button, view):
+    def on_view_toggled(self, button, _pspec, view):
+        if button.get_active():
+            self.view_tabs.call_when_there(lambda: self._show_view(view))
 
-        if not button.get_active():
-            return
-
+    def _show_view(self, view):
         self.view = view
         self._fill_folders()

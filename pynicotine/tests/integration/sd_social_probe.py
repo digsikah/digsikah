@@ -127,6 +127,36 @@ def main():
             page.libraries["friend"] = {}
             opened_folders.append(page.get_open_folder())
 
+        def go_through_kept_folders():
+            """The rows of the folders stay as they were while nothing in them changes: building them again held the
+            piece of Chat | Users until it was done"""
+
+            page = window.sd_users.following_page
+
+            def share(num_folders):
+                page._keep_list("friend", [  # pylint: disable=protected-access
+                    (f"Music\\Someone - Record {number}", [slskmessages.SharedFile(
+                        1, "01 - Song.mp3", 5, "mp3", slskmessages.FileAttributes())])
+                    for number in range(num_folders)], [], lambda _username: page.refresh())
+
+            def get_records():
+                return [row for row in page._get_rows()  # pylint: disable=protected-access
+                        if hasattr(row, "sd_item")]
+
+            share(2)
+            rows = get_records()
+            button = rows[0].get_child().get_last_child()
+            button.set_sensitive(False)
+            choose("chats")
+            choose("users")
+            kept = [get_records() == rows, button.get_sensitive()]
+            page.refresh()
+            kept += [get_records() == rows, button.get_sensitive()]
+            share(3)
+            kept += [len(get_records()), rows[0] in get_records()]
+            del page.libraries["friend"], page.comparisons["friend"]
+            return kept
+
         def answer_automatic_message():
             search("")
             events.emit("message-user", MessageUser(
@@ -271,6 +301,7 @@ def main():
 
         # What these steps leave, instead of what's on screen
         outcomes = {
+            "kept-folders": go_through_kept_folders,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
             "no-reply-needed": get_unanswered,
@@ -354,6 +385,7 @@ def main():
             ("following", follow),
             ("pick-in-following", lambda: window.sd_users.following_page.people_list.select_row(
                 window.sd_users.following_page._rows["friend"])),
+            ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
             # Folders opens at the record you're looking at, and back leaves the keyboard on its button
