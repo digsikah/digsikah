@@ -60,7 +60,7 @@ from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
-from pynicotine.sdcollectionitems import get_other_artist
+from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sddates import format_long_month_year
 from pynicotine.sdfind import fold
@@ -2059,9 +2059,8 @@ class AlbumPage:
 
         num_songs = len(self.album.file_paths)
         duration = sum(song.duration or 0 for song in self.songs)
-        duration_label = new_label(format_duration(duration) if duration else "", css_classes=("sd-t2", "sd-small"),
-                                   ellipsize=False)
-        box = self.own_profile.create_dash_box(count_text(num_songs, SONGS), (duration_label,))
+        box = self.own_profile.create_dash_box(
+            count_text(num_songs, SONGS), note=format_duration(duration) if duration else "")
         song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         add_css_class(song_list, "sd-rows")
         add_css_class(song_list, "sd-album-songs")
@@ -2076,8 +2075,9 @@ class AlbumPage:
         discs = [list(songs) for _disc, songs in groupby(
             self.songs, key=lambda song: (song.disc, os.path.dirname(song.file_path)))]
 
-        artists = {song.file_path: get_other_artist(song, self.album) for song in self.songs}
-        has_artists = any(artists.values())
+        artists = {song.file_path: get_song_artists(song, self.album) for song in self.songs}
+        # A column of their own when most songs have one; a few would float in it, far from their title
+        has_artists = 2 * sum(bool(artist) for artist, _guests in artists.values()) > len(artists)
 
         for index, songs in enumerate(discs):
             if len(discs) > 1:
@@ -2087,7 +2087,7 @@ class AlbumPage:
                                                 focusable=False, can_target=False))
 
             for song in songs:
-                song_list.append(self._build_song(song, artists[song.file_path], has_artists))
+                song_list.append(self._build_song(song, *artists[song.file_path], has_artists))
 
         if self.selected_path in self.song_rows:
             song_list.select_row(self.song_rows[self.selected_path])
@@ -2096,7 +2096,7 @@ class AlbumPage:
         song_list.connect("row-activated", self.on_song_activated)
         return box
 
-    def _build_song(self, song, artist, has_artists):
+    def _build_song(self, song, artist, guests, has_artists):
 
         content = Gtk.Box(spacing=12)
         number = new_label(str(song.number or ""), css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
@@ -2106,6 +2106,14 @@ class AlbumPage:
         # After the title, however long it is: a cut one leaves it its place
         title = Gtk.Box(spacing=8, hexpand=True)
         title.append(full_text_when_cut(new_label(song.title)))
+        credits_text = _("with %s") % guests if guests else artist
+
+        if credits_text and not (artist and has_artists):
+            title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
+
+            for label in title:
+                label.set_valign(Gtk.Align.BASELINE_CENTER)
+
         speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)
         title.append(speaker)
         content.append(title)
@@ -2125,7 +2133,7 @@ class AlbumPage:
         row = Gtk.ListBoxRow(child=content)
         row.sd_speaker = speaker
         row.sd_file_path = song.file_path
-        set_name(row, song.title)
+        set_name(row, ", ".join(filter(None, (song.title, credits_text))))
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
         self.song_rows[song.file_path] = row
         return row

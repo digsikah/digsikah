@@ -20,6 +20,12 @@ from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
 
 YEARS, GENRES, ARTISTS, RECENT = GROUPINGS = ("years", "genres", "artists", "recent")
+_NAME_SEPARATOR = re.compile(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", re.IGNORECASE)
+_FEATURING = re.compile(r"\s*[\[(]?(?<!\w)(?:feat|ft|featuring)\b\.?\s*", re.IGNORECASE)
+_JOINER = re.compile(r"\s*[,;/+&]\s*|\s+[\[(]?(?:feat|ft|featuring)\b\.?\s*"
+                     r"|\s+[\[(]?(?:with|vs|versus|and|x|y|i|e|et|und|con|amb|avec|mit)\b\.?\s+")
+_JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
+_TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
 
 
@@ -71,26 +77,76 @@ def format_artist(artist):
 
 def _split_names(artist):
     """Each of the names in "Mak & Sak, Xana" or "A feat. B"."""
-
-    names = re.split(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", artist or "", flags=re.IGNORECASE)
-    return [name for name in names if name]
+    return [name for name in _NAME_SEPARATOR.split(artist or "") if name]
 
 
 def _get_names(artist):
     return {fold(name)[0] for name in _split_names(artist)}
 
 
-def get_other_artist(song, album):
-    """The artist of a song of an album when it says something new, or "": not the one of the album, nor a guest that is
-    already in the title. In a compilation, always."""
+def split_guests(artist, main_artist):
+    """Who is in a song with its main artist: "Quinto" for "Malifeta & Quinto", if the main one is Malifeta. "" if
+    there's nobody else, None if the main one isn't there. The main one has to be there whole, and what is left isn't
+    taken apart: "Amadou & Mariam" is one guest as well as two."""
+
+    folded, positions = fold(artist or "")
+    main_name = fold(main_artist or "")[0].strip()
+
+    for match in re.finditer(re.escape(main_name), folded) if main_name else ():
+        before, after = folded[:match.start()], folded[match.end():]
+        left, right = _JOINER_AT_END.search(before), _JOINER.match(after)
+
+        if (before.strip() and not left) or (after.strip() and not right):
+            # Inside a longer name
+            continue
+
+        ends = (0, left.start() if left else 0), (match.end() + right.end() if right else len(folded), len(folded))
+        guests = []
+
+        for start, end in ends:
+            text = artist[positions[start]:positions[end - 1] + 1] if start < end else ""
+            text = _FEATURING.sub(", ", text).strip(" ,;")
+
+            for opening, closing in ("()", "[]"):
+                if text.count(closing) > text.count(opening):
+                    text = text.replace(closing, "")
+
+            if text:
+                guests.append(text)
+
+        return ", ".join(guests)
+
+    return None
+
+
+def get_song_artists(song, album):
+    """(artist, guests) of a song of an album, each one "" unless it says something new. The artist, whole, when it
+    isn't the one of the album: in a compilation, always. The guests, without the artist of the album or whoever is
+    already in the title: "Lluitaré (feat. Xana)"."""
 
     if album.is_compilation or not album.artist:
-        return song.artist or ""
+        return song.artist or "", ""
+
+    def is_in(name, text):
+        return re.search(rf"(?<!\w){re.escape(fold(name)[0])}(?!\w)", text)
 
     title = fold(song.title)[0]
-    is_new = any(not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", title)
-                 for name in _get_names(song.artist) - _get_names(album.artist))
-    return song.artist if is_new else ""
+    guests = split_guests(song.artist, album.artist)
+
+    if guests is None:
+        is_new = any(not is_in(name, title) for name in _get_names(song.artist) - _get_names(album.artist))
+        return song.artist if is_new else "", ""
+
+    # Where a title says who is in the song. "Quinto", by Malifeta and Quinto, doesn't
+    credits_match = _TITLE_CREDITS.search(title)
+    title_credits = title[credits_match.start():] if credits_match else ""
+
+    if guests and is_in(guests, title_credits):
+        return "", ""
+
+    names = [name for name in _NAME_SEPARATOR.split(guests) if name]
+    new_names = [name for name in names if not is_in(name, title_credits)]
+    return "", guests if len(new_names) == len(names) else ", ".join(new_names)
 
 
 def _most_common(values):
@@ -210,7 +266,8 @@ def find_artist_music(artist, albums, songs, song_artists):
 
     def is_by_artist(text):
         if text not in known:
-            known[text] = bool(names) and names <= _get_names(format_artist(text))
+            known[text] = bool(names) and (
+                names <= _get_names(format_artist(text)) or split_guests(text, artist) is not None)
 
         return known[text]
 

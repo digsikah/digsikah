@@ -20194,6 +20194,11 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
 
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "Gonbidatua: %s"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Ez dituzun albumak"

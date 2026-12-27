@@ -22125,6 +22125,11 @@ msgstr "No había ninguna copia: el historial y los deseos empiezan de nuevo. Tu
 msgid "%s · open Shared Folders"
 msgstr "%s · abrir Carpetas compartidas"
 
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "with %s"
+msgstr "con %s"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Álbumes que no tienes"

@@ -1911,8 +1911,9 @@ class OwnProfileView:
     # The boxes on the right #
 
     @staticmethod
-    def create_dash_box(title, controls=()):
-        """A card with its 48 px header, as those of Statistics: the title and, at the right, its controls."""
+    def create_dash_box(title, controls=(), note=""):
+        """A card with its 48 px header, as those of Statistics: the title, what is said of it in gray ("34 min") and,
+        at the right, its controls."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-card")
@@ -1922,12 +1923,26 @@ class OwnProfileView:
         add_css_class(header, "sd-dash-header")
         header.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
 
+        if note:
+            OwnProfileView.add_header_note(header, note)
+
         for control in controls:
             control.set_valign(Gtk.Align.CENTER)
             header.append(control)
 
         box.append(header)
         return box
+
+    @staticmethod
+    def add_header_note(header, note):
+        """Beside the title, not at the other end."""
+
+        title_label = header.get_first_child()
+        title_label.set_hexpand(False)
+        title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
+        note_label = full_text_when_cut(new_label(note, css_classes=("sd-t2", "sd-small"), hexpand=True))
+        header.insert_child_after(note_label, title_label)
+        return note_label
 
     @staticmethod
     def create_link(text, callback):
@@ -2230,9 +2245,6 @@ class OwnProfileView:
     def _add_collection_numbers(self, header, summary):
         """Beside the title, how large it is and who sees it: by default, only you."""
 
-        title_label = header.get_first_child()
-        title_label.set_hexpand(False)
-        title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
         numbers = []
 
         # Not there while the tags are read
@@ -2249,9 +2261,7 @@ class OwnProfileView:
                 "num": humanize(summary["files"])})
 
         numbers.append(human_size(summary["bytes"]))
-        numbers_label = full_text_when_cut(new_label(" · ".join(numbers), css_classes=("sd-t2", "sd-small"),
-                                                     hexpand=True))
-        header.insert_child_after(numbers_label, title_label)
+        numbers_label = self.add_header_note(header, " · ".join(numbers))
         visibility = config.sections["souldigger"]["profile_collection_visible"]
 
         if visibility == "nobody":

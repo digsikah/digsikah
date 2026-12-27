@@ -16,8 +16,9 @@ from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
-from pynicotine.sdcollectionitems import get_other_artist
+from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import pick_artist
+from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdstats import FileTags
 
 
@@ -43,19 +44,44 @@ def get_titles(sections):
 
 class CollectionItemsTest(TestCase):
 
-    def test_artist_of_a_song_only_when_it_says_something_new(self):
+    def test_artists_of_a_song_only_when_they_say_something_new(self):
 
         def get(artist, title, album_artist="Mak & Sak", is_compilation=False):
-            return get_other_artist(SimpleNamespace(artist=artist, title=title),
+            return get_song_artists(SimpleNamespace(artist=artist, title=title),
                                     SimpleNamespace(artist=album_artist, is_compilation=is_compilation))
 
-        self.assertEqual(get("Mak & Sak", "Indecent (feat. Xana)"), "")
-        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré (feat. Xana)"), "")
-        self.assertEqual(get("mak & sak feat. XANA", "Lluitaré (feat. Xana)"), "")
-        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré"), "Mak & Sak, Xana")
-        self.assertEqual(get("Ana", "Lluitaré (feat. Xana)"), "Ana")
-        self.assertEqual(get(None, "Lluitaré"), "")
-        self.assertEqual(get("Moby", "Moby - Porcelain", "", is_compilation=True), "Moby")
+        nothing = ("", "")
+        self.assertEqual(get("Mak & Sak", "Indecent (feat. Xana)"), nothing)
+        self.assertEqual(get("Sak & Mak", "Indecent"), nothing)
+        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré (feat. Xana)"), nothing)
+        self.assertEqual(get("mak & sak feat. XANA", "Lluitaré (feat. Xana)"), nothing)
+        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré"), ("", "Xana"))
+        self.assertEqual(get("Mak & Sak, Xana & Ana", "Lluitaré (feat. Xana)"), ("", "Ana"))
+        self.assertEqual(get("Mak & Sak, Xana", "Xana"), ("", "Xana"))
+        self.assertEqual(get("Mak & Sak, Xana", "Lluitaré - Xana Remix"), nothing)
+        self.assertEqual(get("Ana", "Lluitaré (feat. Xana)"), ("Ana", ""))
+        self.assertEqual(get("Mak & Ana", "Lluitaré"), ("Mak & Ana", ""))
+        self.assertEqual(get(None, "Lluitaré"), nothing)
+        self.assertEqual(get("Moby", "Moby - Porcelain", "", is_compilation=True), ("Moby", ""))
+        self.assertEqual(get("Moby & Ana", "Porcelain", "Moby", is_compilation=True), ("Moby & Ana", ""))
+
+    def test_guests_are_what_is_left_without_the_main_artist(self):
+
+        for artist, expected in (
+            ("Malifeta", ""), ("MALIFETA & Toni S. ZOO", "Toni S. ZOO"), ("Malifeta, Quinto", "Quinto"),
+            ("Malifeta feat. Quinto", "Quinto"), ("Malifeta ft Quinto", "Quinto"),
+            ("Malifeta (feat. Quinto)", "Quinto"),
+            ("Malifeta x Quinto", "Quinto"), ("Malifeta / Quinto", "Quinto"), ("Malifeta/Quinto", "Quinto"),
+            ("Malifeta; Quinto", "Quinto"), ("Malifeta & Amadou & Mariam", "Amadou & Mariam"),
+            ("Quinto & Malifeta", "Quinto"), ("Ana, Malifeta & Quinto", "Ana, Quinto"),
+            ("Malifeta & Ana (feat. Quinto)", "Ana, Quinto"), ("Màlifeta & Ègara (Trio)", "Ègara (Trio)"),
+            ("Malifetam & Quinto", None), ("Los Malifeta", None), ("Quinto", None), ("", None), (None, None)
+        ):
+            self.assertEqual(split_guests(artist, "Malifeta"), expected, artist)
+
+        self.assertEqual(split_guests("Amadou & Mariam feat. Manu Chao", "Amadou & Mariam"), "Manu Chao")
+        self.assertIsNone(split_guests("AC/DC", "DC Talk"))
+        self.assertIsNone(split_guests("Quinto", ""))
 
     def test_artist_of_a_page(self):
 
@@ -74,7 +100,7 @@ class CollectionItemsTest(TestCase):
             "/m/own/1.flac": FileTags("Dub", "Björk", "Own", None, 1995),
             "/m/both/1.flac": FileTags("Dub", "Bjork & Ana", "Both", None, 2001),
             "/m/mix/1.flac": FileTags("Dub", "Ana", "Mix", None, 2010),
-            "/m/mix/2 - Hello.flac": FileTags("Dub", "BJÖRK feat. Ana", "Mix", None, 2010),
+            "/m/mix/2 - Hello.flac": FileTags("Dub", "BJÖRK x Ana", "Mix", None, 2010),
             "/m/mix/3 - Loose.flac": FileTags("Dub", "Björk", "Mix", None, 2010),
             "/m/mix/4.flac": FileTags("Dub", None, "Mix", None, 2010),
             "/m/Loose.flac": FileTags("Dub", "Björk", None, None, 1990),
@@ -91,7 +117,7 @@ class CollectionItemsTest(TestCase):
 
         # The latest first; the loose song isn't there again for being in the compilation too
         self.assertEqual(find("Björk"), (["Both", "Own"], [("Hello", "Mix"), ("Loose", "Loose")]))
-        self.assertEqual(find("Björk & Ana"), (["Both"], [("Hello", "Mix")]))
+        self.assertEqual(find("Björk & Ana"), (["Both"], []))
         self.assertEqual(find("Nobody"), ([], []))
         self.assertEqual(find(""), ([], []))
 
