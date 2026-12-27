@@ -1252,9 +1252,9 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """How many users downloaded a file of yours, or something inside a folder."""
         return len(self.get_people_who_downloaded(path))
 
-    def get_people_who_downloaded(self, path: str) -> list[tuple[str, int, set[str]]]:
+    def get_people_who_downloaded(self, path: str) -> list[tuple[str, int, dict[str, int]]]:
         """Who downloaded a file of yours, or something inside a folder, the latest first: [(username, when the last
-        one, the files)]."""
+        one, {path of a file: when})]."""
 
         key = self.normalize_path(path)
         people = {}
@@ -1265,11 +1265,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             file_key = self.normalize_path(row["local_path"])
 
             if self.is_inside(file_key, key):
-                last_at, file_keys = people.get(row["username"], (0, set()))
-                file_keys.add(file_key)
-                people[row["username"]] = (max(last_at, row["last_at"] or 0), file_keys)
+                files = people.setdefault(row["username"], {})
+                file_path, file_last_at = files.get(file_key, (row["local_path"], 0))
+                files[file_key] = (file_path, max(file_last_at, row["last_at"] or 0))
 
-        return sorted(((username, last_at, file_keys) for username, (last_at, file_keys) in people.items()),
+        return sorted(((username, max(last_at for _path, last_at in files.values()), dict(files.values()))
+                       for username, files in people.items()),
                       key=lambda person: (-person[1], person[0].lower()))
 
     def get_transfers(self, direction: str | None = None, username: str | None = None,

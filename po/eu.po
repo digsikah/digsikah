@@ -18831,6 +18831,13 @@ msgid_plural "And %s more songs"
 msgstr[0] "Eta beste abesti %s"
 msgstr[1] "Eta beste %s abesti"
 
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "And %s more file"
+msgid_plural "And %s more files"
+msgstr[0] "Eta beste fitxategi %s"
+msgstr[1] "Eta beste %s fitxategi"
+
 #: pynicotine/gtkgui/widgets/sdnote.py
 #, python-format
 msgid "%s file added to Downloads"

@@ -16337,6 +16337,13 @@ msgid_plural "And %s more songs"
 msgstr[0] "And %s more song"
 msgstr[1] "And %s more songs"
 
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "And %s more file"
+msgid_plural "And %s more files"
+msgstr[0] "And %s more file"
+msgstr[1] "And %s more files"
+
 #: pynicotine/gtkgui/sdnews.py
 msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."
 msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, over your folders, shows everything you've locked in one list. The field at the top looks in everything you share, songs too."

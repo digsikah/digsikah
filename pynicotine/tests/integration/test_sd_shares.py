@@ -156,6 +156,11 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["downloaders"], [
             [None, "downloaders"], True, True, [None, "details"], [None, "details"]])
 
+    def test_folder_says_which_songs_each_one_downloaded(self):
+
+        songs = [f"0{number} - Song {number}" for number in range(1, 7)]
+        self.assertEqual(self.results["downloaded"], [songs[:3] + ["And 3 more songs"], songs + ["Show less"]])
+
     def test_open_to_everyone_has_nobody_to_add(self):
         self.assertEqual(self.results["public"], ["Everyone", []])
 
