@@ -21370,6 +21370,10 @@ msgstr "Sense any"
 msgid "No genre"
 msgstr "Sense gènere"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "Mostra-ho a la teva col·lecció"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Altres gèneres"

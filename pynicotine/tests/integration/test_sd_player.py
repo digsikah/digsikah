@@ -23,6 +23,7 @@ class PlayerTest(TestCase):
         from gi.repository import GLib  # pylint: disable=import-outside-toplevel
         from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TITLE_NARROW_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import TITLE_PADDING  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TITLE_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TitleRow  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
@@ -34,7 +35,7 @@ class PlayerTest(TestCase):
 
             for title in ("Time", "A very long title of a symphony with all its movements, " * 4):
                 with self.subTest(window_width=window_width, title=title[:10]):
-                    label = Gtk.Label(label=title, xalign=0, ellipsize=3, max_width_chars=1)
+                    label = Gtk.Label(label=title, xalign=0, ellipsize=3)
                     song_bar = Gtk.Scale(hexpand=True, draw_value=False)
                     window = Gtk.Window(default_width=int(window_width * scale), default_height=100,
                                         child=TitleRow(label, song_bar))
@@ -47,7 +48,14 @@ class PlayerTest(TestCase):
 
                     _is_ok, bounds = song_bar.compute_bounds(window.get_child())
                     places.add((bounds.get_x(), bounds.get_width()))
-                    self.assertEqual(label.get_width(), int(title_width * scale))
+                    room = int(title_width * scale) + 2 * round(TITLE_PADDING * scale)
+
+                    if title == "Time":
+                        # What is clicked is as wide as the text
+                        self.assertLess(label.get_width(), room / 2)
+                    else:
+                        self.assertEqual(label.get_width(), room)
+
                     self.assertGreater(bounds.get_width(), 0)
                     window.destroy()
 

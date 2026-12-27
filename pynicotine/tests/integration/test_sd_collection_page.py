@@ -80,7 +80,7 @@ class CollectionPageTest(TestCase):
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
 
-        self.assertEqual(results["speaker"], [[False, False], [True, True], [False, True]])
+        self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
         song = results["song"]
         self.assertTrue(song["is_chosen"])
         self.assertEqual(song["selected_path"], song["path"])
@@ -136,3 +136,7 @@ class CollectionPageTest(TestCase):
         self.assertGreater(results["steady"]["large genres"][1], 3)
 
         self.assertEqual(results["small_genres"], ["Other genres", ["Small 138", "Small 139"], " · 2005"])
+
+        self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],
+                                              ["album", "songs", "", True, []]])
+        self.assertEqual(results["bars_moving"], [True, False])

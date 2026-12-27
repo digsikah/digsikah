@@ -187,15 +187,17 @@ def main():
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
 
-        # The song that is playing: the speaker comes after its title, and only while it sounds
+        # The song that is playing: the bars come after its title. The animations are off here: they are still
         (song_path, row), = album_page.song_rows.items()
         get_playing = page.get_playing
-        results["speaker"] = []
+        results["bars"] = []
 
         for playing in ((None, False), (song_path, True), (song_path, False)):
             page.get_playing = lambda playing=playing: playing
             album_page._update_playing()  # pylint: disable=protected-access
-            results["speaker"].append((row.sd_speaker.get_visible(), row.has_css_class("sd-playing")))
+            yield 100
+            results["bars"].append((row.sd_bars.get_visible(), row.sd_bars.is_moving(),
+                                    row.has_css_class("sd-playing")))
 
         page.get_playing = get_playing
 
@@ -420,6 +422,36 @@ def main():
         results["small_genres"] = [
             page.places[-1].title, [child.get_label() for child in row.names_grid if isinstance(child, Gtk.Label)][:2],
             row.cells[0].cell.labels[2].get_label()]
+
+        # From the player to what is playing: a loose one, even if a search leaves it out, and one of an album
+        results["playing"] = []
+        page.search_entry.set_text("nothing like this")
+        yield 400
+
+        for item in (loose_song, page.items["albums"][200]):
+            page.get_playing = lambda item=item: (item.file_paths[0], True)
+            window.sd_users.show_in_collection(item.file_paths[0])
+            yield 900
+            cells = [cell for row in page._get_rows() if row.get_mapped()  # pylint: disable=protected-access
+                     for cell in row.cells if cell.item is item]
+            results["playing"].append((
+                profile.page_id, page.kind, page.query, page.album is item,
+                [(cell.playing_mark.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
+
+        # Off the screen nothing moves
+        profile.show("collection")
+        yield 500
+        bars = next(cell.bars for row in page._get_rows()  # pylint: disable=protected-access
+                    for cell in row.cells if cell.item is loose_song and cell.get_mapped())
+        page.get_playing = lambda: (loose_song.file_paths[0], True)
+        page._update_playing()  # pylint: disable=protected-access
+        results["bars_moving"] = [bars.is_moving()]
+        profile.show("profile")
+        yield 600
+        results["bars_moving"].append(bars.is_moving())
+        profile.show("collection")
+        page.kind_buttons["albums"].set_active(True)
+        yield 500
 
         Gtk.Settings.get_default().props.gtk_enable_animations = False
         page.jump_to(page.places[0])

@@ -17177,6 +17177,10 @@ msgstr ""
 msgid "No genre"
 msgstr ""
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr ""
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr ""
