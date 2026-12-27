@@ -202,10 +202,10 @@ def main():
             results["period"].append(own.period_dropdown.get_selected())
             own.set_period("30")
 
-            # The line of the profile that leads to Statistics, and back
+            # The box of the profile that leads to Statistics, and back
             own.show("profile")
-            line = own.profile_box.get_last_child().get_last_child()
-            line.get_last_child().emit("clicked")
+            box = own.profile_box.get_last_child().get_last_child()
+            box.get_first_child().get_last_child().emit("clicked")
             results["statistics_link"] = [own.page_id]
             own.go_back()
             results["statistics_link"].append(own.page_id)
@@ -299,21 +299,16 @@ def main():
             player.file_path, player.queue, player.goes_on = None, (), False
 
         def check_likes(own):
-            """Likes leaves out the artists that "The artists you have most" already shows, and goes when empty."""
-
-            from pynicotine.gtkgui import sdprofile  # pylint: disable=import-outside-toplevel
+            """Likes shows them all, and says what goes there when there are none."""
 
             results["likes"] = []
-            get_own_top_artists = sdprofile.get_own_top_artists
-            sdprofile.get_own_top_artists = lambda *_args: [("Portishead", 10), ("Burial", 5)]
 
             for likes in (["portishead", "techno"], ["portishead"], []):
                 config.sections["interests"]["likes"] = likes
                 own.refresh()
                 texts = get_texts(own.profile_box)
-                results["likes"].append(["Likes" in texts, "Techno" in texts or "techno" in texts])
-
-            sdprofile.get_own_top_artists = get_own_top_artists
+                results["likes"].append(
+                    ["Likes" in texts, len({"portishead", "techno"} & {text.lower() for text in texts})])
 
         def get_texts(widget):
 

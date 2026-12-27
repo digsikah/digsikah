@@ -23,6 +23,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdprofiletext import get_city
 from pynicotine.sdprofiletext import get_profile_wishes
+from pynicotine.sdprofiletext import get_recommended
 from pynicotine.sdprofiletext import get_rules
 from pynicotine.sdprofiletext import get_sections
 from pynicotine.sdprofiletext import join_sections
@@ -409,12 +410,13 @@ class ProfileEditor:
         self.fields = []
         self.likes = []
         self.rule_fields = []
-        self.sections_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        self.sections_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self._build_about()
         self._build_old_sections()
         self._build_rules()
         self._build_likes()
         self._build_wishes()
+        self._build_recommended()
 
     # Saving #
 
@@ -681,6 +683,18 @@ class ProfileEditor:
         link.set_halign(Gtk.Align.START)
         add_css_class(link, "sd-dash-link-start")
         section.append(link)
+
+    def _build_recommended(self):
+        """The albums you recommend, until there are some: then they're on the right, by their cover."""
+
+        self.recommended_tag = VisibilityTag(self.own_profile, "profile_recommended_visible")
+        self.recommended_section = self._add_section(_("Albums I recommend"))
+        self.recommended_section.get_first_child().append(self.recommended_tag.widget)
+        self.recommended_section.append(self.own_profile.create_add_recommended())
+
+    def update_recommended(self):
+        self.recommended_section.set_visible(not get_recommended())
+        self.recommended_tag.update()
 
     def on_change_picture(self, *_args):
         self.own_profile.on_choose_picture()

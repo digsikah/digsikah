@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The fun facts of Statistics, told as short stories: three at a time, others each day, and more with a button."""
+"""The fun facts of Statistics, told as short stories: three at a time, others each day. In Statistics side by side,
+with a button for more, and on your profile the same ones, one under the other."""
 
 import os
 
@@ -72,14 +73,15 @@ class Story(NamedTuple):
     folder_paths: tuple = ()          # what a click opens; without them, the profile of the user
 
 
-class StoryStrip:
+class Stories:
+    """What there is to tell and how each one looks."""
 
     NUM_SHOWN = 3
-    MIN_TILE_WIDTH = 340
     MAX_FLAGS = 9
     MIN_COUNTRIES = 3
     MIN_VISIT_FILES = 2
     MIN_DAYS = 3
+    MIN_FANS = 3
     ART_SIZE = 40
 
     def __init__(self, own_profile, covers):
@@ -91,17 +93,8 @@ class StoryStrip:
         self.today = date.today()
         self.is_up = True
         self.is_reading = False
-        self.strip = FactStrip(self.MIN_TILE_WIDTH)
         self.stories = []
         self._num_turns = 0  # how many times others were asked for
-        self._ban_marks = []
-
-        self.more_button = Gtk.Button(
-            icon_name="sd-fl-arrow-sync-circle-symbolic", tooltip_text=_("Show others"), visible=False)
-        self.more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Show others")])
-        add_css_class(self.more_button, "flat")
-        add_css_class(self.more_button, "sd-pane-icon-button")
-        self.more_button.connect("clicked", self._on_more)
 
     # What to tell #
 
@@ -119,10 +112,14 @@ class StoryStrip:
 
     def get_stories(self):
 
+        if not self.transfers:
+            return []
+
         # The two that can be about the same user, far enough not to be seen together
         found = (
             self._tell_farthest_song() if self.is_up else self._tell_countries(),
             self._tell_most_faithful(),
+            self._tell_most_wanted() if self.is_up else None,
             self._tell_same_day() if self.is_up else None,
             self._tell_night(),
             self._tell_biggest_visit(),
@@ -272,6 +269,19 @@ class StoryStrip:
                 else _("%(user)s has given you music on %(days)s"))
         return Story(text % {"user": bold(username, 26), "days": bold(days)}, username=username)
 
+    def _tell_most_wanted(self):
+        """The artist that most users came for, however many files each one took."""
+
+        counts = [count for count in count_by(self.transfers, "artist") if count.key is not None]
+        count = max(counts, key=lambda count: len(count.usernames), default=None)
+
+        if count is None or len(count.usernames) < self.MIN_FANS:
+            return None
+
+        return Story(_("What they want most is %(artist)s: %(users)s have taken their songs") % {
+            "artist": bold(count.key, 34), "users": bold(format_users(len(count.usernames)))
+        }, icon_name="sd-music-note-symbolic")
+
     # How it looks #
 
     def fill(self, statistics, transfers, today, is_up, is_reading):
@@ -283,24 +293,6 @@ class StoryStrip:
         self.is_up = is_up
         self.is_reading = is_reading
         self.stories = self.get_stories()
-        self.more_button.set_visible(len(self.stories) > self.NUM_SHOWN)
-        self._show()
-
-    def _show(self):
-
-        marks = self.own_profile.stats_ban_marks
-
-        for mark in self._ban_marks:
-            marks.remove(mark)
-
-        self._ban_marks = []
-        self.strip.set_facts([self._create_tile(story) for story in self.shown])
-
-    def _on_more(self, *_args):
-
-        self._num_turns += 1
-        self._show()
-        fade_in(self.strip, ("statistics", "stories", self._num_turns))
 
     def _create_art(self, story):
 
@@ -345,7 +337,7 @@ class StoryStrip:
 
         return box
 
-    def _create_tile(self, story):
+    def _create_tile(self, story, has_click=True):
 
         content = Gtk.Box(spacing=12)
         content.append(self._create_art(story))
@@ -364,10 +356,14 @@ class StoryStrip:
         own_profile = self.own_profile
         on_click = click_text = None
 
-        if story.folder_paths:
+        if not has_click:
+            pass
+        elif story.folder_paths:
             on_click, click_text = lambda: own_profile.show_folder(story.folder_paths), _("Open the folder")
         elif story.username is not None:
             on_click, click_text = lambda: own_profile.show_user(story.username), _("Open their profile")
+
+        if story.username is not None and not story.folder_paths:
             self._add_ban_mark(content, story.username)
 
         tooltip = " · ".join(text for text in (self._format_day(story.day), click_text) if text)
@@ -388,8 +384,11 @@ class StoryStrip:
         add_css_class(mark, "sd-banned-mark")
         update_banned_mark(mark, username)
         content.append(mark)
-        self._ban_marks.append(mark)
-        self.own_profile.stats_ban_marks.append(mark)
+        self._keep_ban_mark(mark)
+
+    def _keep_ban_mark(self, mark):
+        """For your profile to change it in place."""
+        raise NotImplementedError
 
     def _popup_menu(self, tile, story, pos_x, pos_y):
 
@@ -414,3 +413,82 @@ class StoryStrip:
             return format_short_day(day)
 
         return format_month(moment.year * 12 + moment.month - 1)
+
+
+class StoryStrip(Stories):
+    """Side by side, in Statistics."""
+
+    MIN_TILE_WIDTH = 340
+
+    def __init__(self, own_profile, covers):
+
+        super().__init__(own_profile, covers)
+        self.strip = FactStrip(self.MIN_TILE_WIDTH)
+        self._ban_marks = []
+
+        self.more_button = Gtk.Button(
+            icon_name="sd-fl-arrow-sync-circle-symbolic", tooltip_text=_("Show others"), visible=False)
+        self.more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Show others")])
+        add_css_class(self.more_button, "flat")
+        add_css_class(self.more_button, "sd-pane-icon-button")
+        self.more_button.connect("clicked", self._on_more)
+
+    def fill(self, statistics, transfers, today, is_up, is_reading):
+
+        super().fill(statistics, transfers, today, is_up, is_reading)
+        self.more_button.set_visible(len(self.stories) > self.NUM_SHOWN)
+        self._show()
+
+    def _show(self):
+
+        marks = self.own_profile.stats_ban_marks
+
+        for mark in self._ban_marks:
+            marks.remove(mark)
+
+        self._ban_marks = []
+        self.strip.set_facts([self._create_tile(story) for story in self.shown])
+
+    def _keep_ban_mark(self, mark):
+        self._ban_marks.append(mark)
+        self.own_profile.stats_ban_marks.append(mark)
+
+    def _on_more(self, *_args):
+
+        self._num_turns += 1
+        self._show()
+        fade_in(self.strip, ("statistics", "stories", self._num_turns))
+
+
+class StoryList(Stories):
+    """One under the other, on your profile: as many of the three of today as there's room for."""
+
+    ROW_HEIGHT = 52
+
+    def __init__(self, own_profile, covers, has_click=True):
+
+        super().__init__(own_profile, covers)
+        self.has_click = has_click
+        self.num_rows = 0
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(self.widget, "sd-story-list")
+        self.title = Gtk.Label(xalign=0)
+
+        for css_class in ("sd-story-list-title", "sd-t2", "sd-small"):
+            add_css_class(self.title, css_class)
+
+        self.widget.append(self.title)
+
+    def show_more(self):
+        """False when there are no more for today."""
+
+        if self.num_rows >= len(self.shown):
+            return False
+
+        self.widget.append(self._create_tile(self.shown[self.num_rows], self.has_click))
+        self.num_rows += 1
+        self.title.set_label(ngettext("Today's fun fact", "Today's fun facts", self.num_rows))
+        return True
+
+    def _keep_ban_mark(self, mark):
+        self.own_profile.keep_ban_sign(mark)

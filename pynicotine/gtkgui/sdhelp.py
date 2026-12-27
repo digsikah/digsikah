@@ -265,7 +265,7 @@ def get_topics():
                 "say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in "
                 "the pane on the right; to remove it, leave it empty.")),
              (_("Your music as covers"),
-              _("“All your collection”, in your profile, shows what you share by years, genres or artists. It's a "
+              _("“Show collection”, in your profile, shows what you share by years, genres or artists. It's a "
                 "place to look and listen: the files are managed in Shared folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "

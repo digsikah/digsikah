@@ -16850,15 +16850,6 @@ msgid "Show statistics"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "What they want most: %s"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Choose up to five: others will see them on your profile."
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Public summary"
 msgstr ""
 
@@ -16867,19 +16858,8 @@ msgid "The latest ones you added"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s user downloaded from you in the last 30 days"
-msgid_plural "%(num)s users downloaded from you in the last 30 days"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Only you can see these statistics"
 msgstr ""
@@ -17281,7 +17261,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
@@ -17794,3 +17774,36 @@ msgstr "Save to be left without a picture."
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Save to leave the artist without a picture."
 msgstr "Save to leave the artist without a picture."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show collection"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your statistics"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(users)s and %(countries)s in 30 days"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s in 30 days"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five."
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What they want most is %(artist)s: %(users)s have taken their songs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Today's fun fact"
+msgid_plural "Today's fun facts"
+msgstr[0] ""
+msgstr[1] ""

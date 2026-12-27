@@ -20204,10 +20204,6 @@ msgid "On Digsikah since today"
 msgstr "Bei Digsikah seit heute"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "All your collection"
-msgstr "Ganze Sammlung"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your collection"
 msgstr "Deine Sammlung"
 
@@ -22198,15 +22194,6 @@ msgid "Show statistics"
 msgstr "Statistiken anzeigen"
 
 #: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "What they want most: %s"
-msgstr "Am gefragtesten: %s"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Choose up to five: others will see them on your profile."
-msgstr "Wähle bis zu fünf: Andere sehen sie in deinem Profil."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Public summary"
 msgstr "Öffentliche Übersicht"
 
@@ -22215,19 +22202,8 @@ msgid "The latest ones you added"
 msgstr "Zuletzt von dir hinzugefügt"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr "Künstler, von denen du am meisten hast"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Gefällt ihnen"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s user downloaded from you in the last 30 days"
-msgid_plural "%(num)s users downloaded from you in the last 30 days"
-msgstr[0] "In 30 Tagen lud %(num)s Benutzer bei dir"
-msgstr[1] "In 30 Tagen luden %(num)s Benutzer bei dir"
 
 msgid "Only you can see these statistics"
 msgstr "Diese Statistiken siehst nur du"
@@ -22807,8 +22783,8 @@ msgid "Your music as covers"
 msgstr "Deine Musik als Cover"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "„Ganze Sammlung“ in deinem Profil zeigt, was du freigibst, nach Jahren, Genres oder Künstlern. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“."
+msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "„Sammlung anzeigen“ in deinem Profil zeigt, was du freigibst, nach Jahren, Genres oder Künstlern. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23316,3 +23292,36 @@ msgstr "Speichere, um kein Bild mehr zu haben."
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Save to leave the artist without a picture."
 msgstr "Speichere, damit der Künstler kein Bild mehr hat."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show collection"
+msgstr "Sammlung anzeigen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your statistics"
+msgstr "Deine Statistiken"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(users)s and %(countries)s in 30 days"
+msgstr "%(users)s und %(countries)s in 30 Tagen"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s in 30 days"
+msgstr "%s in 30 Tagen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five."
+msgstr "Wähle bis zu fünf."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What they want most is %(artist)s: %(users)s have taken their songs"
+msgstr "Am gefragtesten ist %(artist)s: %(users)s haben Songs davon geholt"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Today's fun fact"
+msgid_plural "Today's fun facts"
+msgstr[0] "Fakt des Tages"
+msgstr[1] "Fakten des Tages"

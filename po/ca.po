@@ -18870,10 +18870,6 @@ msgid "On Digsikah since today"
 msgstr "A Digsikah des d'avui"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "All your collection"
-msgstr "Tota la col·lecció"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your collection"
 msgstr "La teva col·lecció"
 
@@ -20879,15 +20875,6 @@ msgid "Show statistics"
 msgstr "Mostra les estadístiques"
 
 #: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "What they want most: %s"
-msgstr "El que més volen: %s"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Choose up to five: others will see them on your profile."
-msgstr "Tria'n fins a cinc: els altres els veuran al teu perfil."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Public summary"
 msgstr "Resum públic"
 
@@ -20896,19 +20883,8 @@ msgid "The latest ones you added"
 msgstr "Els últims que hi has afegit"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr "Els artistes que més tens"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Li agrada"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s user downloaded from you in the last 30 days"
-msgid_plural "%(num)s users downloaded from you in the last 30 days"
-msgstr[0] "%(num)s usuari t'ha baixat fitxers en 30 dies"
-msgstr[1] "%(num)s usuaris t'han baixat fitxers en 30 dies"
 
 msgid "Only you can see these statistics"
 msgstr "Aquestes estadístiques només les veus tu"
@@ -21488,8 +21464,8 @@ msgid "Your music as covers"
 msgstr "La teva música en caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Tota la col·lecció», al teu perfil, ensenya el que comparteixes per anys, gèneres o artistes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
+msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostra la col·lecció», al teu perfil, ensenya el que comparteixes per anys, gèneres o artistes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -21997,3 +21973,36 @@ msgstr "Desa per quedar-te sense foto."
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Save to leave the artist without a picture."
 msgstr "Desa per deixar l'artista sense foto."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show collection"
+msgstr "Mostra la col·lecció"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your statistics"
+msgstr "Les teves estadístiques"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(users)s and %(countries)s in 30 days"
+msgstr "%(users)s i %(countries)s en 30 dies"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s in 30 days"
+msgstr "%s en 30 dies"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five."
+msgstr "Tria'n fins a cinc."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What they want most is %(artist)s: %(users)s have taken their songs"
+msgstr "El que més volen és %(artist)s: %(users)s se n'han endut cançons"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Today's fun fact"
+msgid_plural "Today's fun facts"
+msgstr[0] "La curiositat d'avui"
+msgstr[1] "Les curiositats d'avui"

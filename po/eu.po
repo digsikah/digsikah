@@ -17245,10 +17245,6 @@ msgid "On Digsikah since today"
 msgstr "Digsikah-en gaurtik"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "All your collection"
-msgstr "Bilduma osoa"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Your collection"
 msgstr "Zure bilduma"
 
@@ -19247,15 +19243,6 @@ msgid "Show statistics"
 msgstr "Erakutsi estatistikak"
 
 #: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "What they want most: %s"
-msgstr "Gehien nahi dutena: %s"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Choose up to five: others will see them on your profile."
-msgstr "Aukeratu bost gehienez: besteek zure profilean ikusiko dituzte."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Public summary"
 msgstr "Laburpen publikoa"
 
@@ -19264,19 +19251,8 @@ msgid "The latest ones you added"
 msgstr "Gehitu dituzun azkenak"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The artists you have most"
-msgstr "Gehien dituzun artistak"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Gustuko du"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s user downloaded from you in the last 30 days"
-msgid_plural "%(num)s users downloaded from you in the last 30 days"
-msgstr[0] "Erabiltzaile %(num)sek deskargatu du zugandik 30 egunean"
-msgstr[1] "%(num)s erabiltzailek deskargatu dute zugandik 30 egunean"
 
 msgid "Only you can see these statistics"
 msgstr "Estatistika hauek zuk bakarrik ikusten dituzu"
@@ -19856,8 +19832,8 @@ msgid "Your music as covers"
 msgstr "Zure musika azaletan"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“All your collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Bilduma osoa», zure profilean, partekatzen duzuna urte, genero edo artisten arabera erakusten du. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
+msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Erakutsi bilduma», zure profilean, partekatzen duzuna urte, genero edo artisten arabera erakusten du. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -20365,3 +20341,36 @@ msgstr "Gorde argazkirik gabe geratzeko."
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Save to leave the artist without a picture."
 msgstr "Gorde artista argazkirik gabe uzteko."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show collection"
+msgstr "Erakutsi bilduma"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your statistics"
+msgstr "Zure estatistikak"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(users)s and %(countries)s in 30 days"
+msgstr "%(users)s eta %(countries)s 30 egunean"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s in 30 days"
+msgstr "%s 30 egunean"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose up to five."
+msgstr "Aukeratu bost gehienez."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "What they want most is %(artist)s: %(users)s have taken their songs"
+msgstr "Gehien nahi dutena %(artist)s da: %(users)s etorri dira haren abestien bila"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Today's fun fact"
+msgid_plural "Today's fun facts"
+msgstr[0] "Gaurko bitxikeria"
+msgstr[1] "Gaurko bitxikeriak"
