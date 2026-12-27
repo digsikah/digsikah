@@ -199,7 +199,16 @@ class _Cell:
 
             if self.end_image is not None:
                 # Small icon after the text, e.g. the lock of a locked folder
-                end_icon_name = row.values[view.column_index[column_data["end_icon_column"]]]
+                if column_data.get("end_icon_callback"):
+                    # (icon, CSS class, what a screen reader says) or (None, None, None)
+                    end_icon_name, end_icon_class, end_icon_label = column_data["end_icon_callback"](view, row)
+
+                    if end_icon_name:
+                        add_css_class(self.end_image, end_icon_class)
+                        self.end_image.update_property([Gtk.AccessibleProperty.LABEL], [end_icon_label])
+                else:
+                    end_icon_name = row.values[view.column_index[column_data["end_icon_column"]]]
+
                 self.end_image.set_visible(bool(end_icon_name))
                 self.end_image.set_from_icon_name(end_icon_name or None)
 
@@ -1315,7 +1324,8 @@ class ColumnTreeView:
 
             if (column_data.get("start_icon") or column_data.get("start_icon_column")
                     or column_data.get("start_icon_callback")
-                    or column_data.get("end_icon_column") or column_data.get("tag_callback")):
+                    or column_data.get("end_icon_column") or column_data.get("end_icon_callback")
+                    or column_data.get("tag_callback")):
                 # "🗀 Name 🔒", as in the folder trees
                 box = Gtk.Box(spacing=8)
 
@@ -1332,7 +1342,7 @@ class ColumnTreeView:
                 label.set_hexpand(False)
                 box.append(label_holder)
 
-                if column_data.get("end_icon_column"):
+                if column_data.get("end_icon_column") or column_data.get("end_icon_callback"):
                     cell.end_image = Gtk.Image(visible=False)
                     add_css_class(cell.end_image, "sd-cell-end-icon")
                     box.append(cell.end_image)
@@ -1846,6 +1856,13 @@ class ColumnTreeView:
         for row in self.iterators.values():
             for cell in tuple(row.cells):
                 cell.update()
+
+    @staticmethod
+    def update_row_cells(iterator):
+        """Draw one row again after something changed that isn't one of its values."""
+
+        for cell in tuple(iterator.cells):
+            cell.update()
 
     def set_show_expanders(self, show):
         # Expanders only show for rows with children

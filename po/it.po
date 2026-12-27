@@ -10105,11 +10105,11 @@ msgstr "Clic destro per toglierla"
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Digsikah can check it and mark it "
-"“FLAC checked” or “Suspicious FLAC”."
+"with a ✓ or as “Suspicious FLAC”."
 msgstr ""
 "Quello che dice il programma dell'altro utente sul file. Un FLAC può essere "
 "un MP3 travestito: quando il download finisce, Digsikah può controllarlo e "
-"segnarlo come «FLAC verificato» o «FLAC sospetto»."
+"segnarlo con una ✓ o come «FLAC sospetto»."
 
 #: pynicotine/gtkgui/search.py:1550
 msgid "Queue · Speed"
@@ -10442,9 +10442,73 @@ msgstr "FLAC sospetto"
 msgid "Broken file"
 msgstr "File danneggiato"
 
-#: pynicotine/gtkgui/transfers.py:1095
-msgid "Finished · FLAC checked"
-msgstr "Completato · FLAC verificato"
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s suspicious FLAC"
+msgid_plural "%(num)s suspicious FLACs"
+msgstr[0] "%(num)s FLAC sospetto"
+msgstr[1] "%(num)s FLAC sospetti"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s broken file"
+msgid_plural "%(num)s broken files"
+msgstr[0] "%(num)s file danneggiato"
+msgstr[1] "%(num)s file danneggiati"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs"
+msgstr "Controlla i FLAC"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs again"
+msgstr "Ricontrolla i FLAC"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Stop checking"
+msgstr "Interrompi il controllo"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(finished)s of %(total)s checked"
+msgstr "Controllati %(finished)s di %(total)s"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer"
+msgstr "Controllato, senza risposta chiara"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer: it may come from an MP3, or be a real FLAC."
+msgstr "Controllato, senza risposta chiara: può venire da un MP3 o essere un vero FLAC."
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s FLAC checked"
+msgid_plural "%(num)s FLACs checked"
+msgstr[0] "%(num)s FLAC controllato"
+msgstr[1] "%(num)s FLAC controllati"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "no sign of an MP3"
+msgstr "nessun segno di MP3"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s without a clear answer"
+msgstr "%(num)s senza risposta chiara"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s couldn't be checked"
+msgstr "%(num)s impossibili da controllare"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
+msgstr "Verificato: nessun segno che venga da un MP3. Se l'MP3 era buono (256 o 320 kbps), non sempre si nota."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked"
+msgstr "Verificato"
 
 #: pynicotine/gtkgui/transfers.py:1289
 #, python-format
@@ -19055,8 +19119,8 @@ msgstr "Lo stesso album da diversi utenti"
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
 msgstr "Compare in una sola riga, con quanti utenti ce l'hanno e chi te lo darà prima. Apri la riga per scegliere un utente. Quando lo scarichi, sceglie la copia di qualità migliore e poi quella che arriva prima. Se cambia l'edizione o il numero di tracce, resta a parte. Puoi disattivarlo in Impostazioni › Ricerca."
 
-msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
-msgstr "Con il componente aggiuntivo FLAC Detective (Impostazioni › Strumenti › Componenti aggiuntivi), fa questo controllo da solo alla fine di ogni download, se «Controlla i file quando finiscono» è attivo in Impostazioni › Download. Senza il componente, controlla solo che nessun file sia troncato."
+msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
+msgstr "Con il componente aggiuntivo FLAC Detective (Impostazioni › Strumenti › Componenti aggiuntivi), fa questo controllo da solo alla fine di ogni download, se «Controlla i file quando finiscono» è attivo in Impostazioni › Download. Senza il componente, controlla solo che nessun file sia troncato. Controlla anche i FLAC che hai già: clic destro su di essi, in Download o in Cartelle condivise."
 
 msgid "If another program is using the port"
 msgstr "Se un altro programma usa la porta"

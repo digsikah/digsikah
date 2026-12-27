@@ -94,6 +94,7 @@ class Downloads(Transfers):
             ("clear-download", self.clear_transfer),
             ("clear-downloads", self.clear_transfers),
             ("souldigger-file-checked", self.file_checked),
+            ("souldigger-check-changed", self.check_changed),
             ("download-large-folder", self.download_large_folder),
             ("folder-download-finished", self.folder_download_finished),
             ("ignore-user", self.update_ban),
@@ -408,6 +409,15 @@ class Downloads(Transfers):
 
         if transfer is not None:
             self.update_model(transfer)
+            self.update_checked_rows(transfer)
+
+    def check_changed(self):
+        """FLACs chosen in a menu: one starts, ends or is stopped."""
+
+        self.sd_waiting_checks = core.filechecker.get_waiting_downloads()
+
+        if self.tree_view is not None and self.transfer_list:
+            self.tree_view.update_cells()
 
     def destroy(self):
 

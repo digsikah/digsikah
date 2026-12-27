@@ -586,6 +586,7 @@ popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd
 popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-checkmark-circle { background-image: -gtk-icontheme("sd-fl-checkmark-circle-symbolic"); }
 popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("sd-chevron-down-symbolic"); }
@@ -1934,8 +1935,10 @@ columnview.sd-browse-tree > listview > row:selected {
 }
 image.sd-cell-start-icon { color: var(--sd-t0); }
 image.sd-cell-start-icon.sd-red { color: var(--sd-red); }
+image.sd-cell-start-icon.sd-warn { color: var(--sd-warn); }
 image.sd-cell-start-icon.sd-cell-flag { -gtk-icon-size: 20px; }  /* As the flags of the country lists, 20 × 14 */
 image.sd-cell-end-icon { color: var(--sd-accent); -gtk-icon-size: 12px; }
+image.sd-cell-end-icon.sd-cell-checked { color: var(--sd-t2); }
 .sd-browse-files columnview, .sd-browse-files columnview > listview { background: transparent; }
 columnview.sd-browse-tree expander { -gtk-icon-size: 12px; color: var(--sd-t2); min-width: 16px; }
 

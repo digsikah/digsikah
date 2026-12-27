@@ -208,5 +208,8 @@ class FolderWatcher:
                 database.move_path(old_path, new_path)
                 log.add(_("Moved locks and access from %(old)s to %(new)s"), {"old": old_path, "new": new_path})
 
+                if core.filechecker is not None:
+                    core.filechecker.forget_places()
+
         self._snapshot = new_snapshot
         core.shares.rescan_shares()

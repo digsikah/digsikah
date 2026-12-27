@@ -387,7 +387,9 @@ def get_topics():
                  (_("Digsikah"),
                   _("With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically "
                     "when each download finishes, if “Check the files when they finish” is on in Settings › "
-                    "Downloads. Without the add-on, it only checks that no file is cut off."))
+                    "Downloads. Without the add-on, it only checks that no file is cut off. "
+                    "It also checks the FLACs you already have: right-click them in Downloads or in Shared "
+                    "folders."))
              ])
          ]),
         ("tags", _("Tags and covers"),

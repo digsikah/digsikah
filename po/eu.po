@@ -10151,11 +10151,11 @@ msgstr "Eskuineko klik kentzeko"
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Digsikah can check it and mark it "
-"“FLAC checked” or “Suspicious FLAC”."
+"with a ✓ or as “Suspicious FLAC”."
 msgstr ""
 "Beste erabiltzailearen programak fitxategiari buruz dioena. FLAC bat "
 "mozorrotutako MP3 bat izan daiteke: deskarga amaitzean, Digsikah-ek "
-"egiaztatu eta «FLAC egiaztatua» edo «FLAC susmagarria» marka dezake."
+"egiaztatu eta ✓ batekin edo «FLAC susmagarria» gisa marka dezake."
 
 #: pynicotine/gtkgui/search.py:1550
 msgid "Queue · Speed"
@@ -10489,9 +10489,73 @@ msgstr "FLAC susmagarria"
 msgid "Broken file"
 msgstr "Fitxategi hondatua"
 
-#: pynicotine/gtkgui/transfers.py:1095
-msgid "Finished · FLAC checked"
-msgstr "Amaituta · FLAC egiaztatua"
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s suspicious FLAC"
+msgid_plural "%(num)s suspicious FLACs"
+msgstr[0] "FLAC susmagarri %(num)s"
+msgstr[1] "%(num)s FLAC susmagarri"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(num)s broken file"
+msgid_plural "%(num)s broken files"
+msgstr[0] "Hondatutako fitxategi %(num)s"
+msgstr[1] "Hondatutako %(num)s fitxategi"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs"
+msgstr "Egiaztatu FLACak"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Check the FLACs again"
+msgstr "Egiaztatu FLACak berriro"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Stop checking"
+msgstr "Gelditu egiaztapena"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(finished)s of %(total)s checked"
+msgstr "%(finished)s/%(total)s egiaztatuta"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer"
+msgstr "Egiaztatua, erantzun argirik gabe"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "Checked, without a clear answer: it may come from an MP3, or be a real FLAC."
+msgstr "Egiaztatua, erantzun argirik gabe: MP3 batetik etor daiteke, edo benetako FLACa izan."
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s FLAC checked"
+msgid_plural "%(num)s FLACs checked"
+msgstr[0] "FLAC %(num)s egiaztatuta"
+msgstr[1] "%(num)s FLAC egiaztatuta"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+msgid "no sign of an MP3"
+msgstr "MP3 zantzurik ez"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s without a clear answer"
+msgstr "%(num)s erantzun argirik gabe"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
+msgid "%(num)s couldn't be checked"
+msgstr "%(num)s ezin izan dira egiaztatu"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked: no sign that it comes from an MP3. If the MP3 was a good one (256 or 320 kbps), it doesn't always show."
+msgstr "Egiaztatua: ez dago MP3 batetik datorren zantzurik. MP3a ona bazen (256 edo 320 kbps), ez da beti nabaritzen."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Checked"
+msgstr "Egiaztatua"
 
 #: pynicotine/gtkgui/transfers.py:1289
 #, python-format
@@ -16621,8 +16685,8 @@ msgstr "Album bera hainbat erabiltzailerena"
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
 msgstr "Errenkada bakarrean agertzen da, zenbat erabiltzailek duten eta nork emango dizun lehenago. Ireki errenkada erabiltzaile bat aukeratzeko. Deskargatzean, kalitate handieneko kopia aukeratzen du eta, gero, lehenago iristen dena. Edizioa edo pista kopurua aldatzen bada, aparte geratzen da. Ezarpenak › Bilaketa atalean desaktiba dezakezu."
 
-msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
-msgstr "FLAC Detective gehigarriarekin (Ezarpenak › Tresnak › Gehigarriak), egiaztapen hau automatikoki egiten du deskarga bakoitza amaitzean, «Egiaztatu fitxategiak amaitzean» Ezarpenak › Deskargak atalean aktibatuta badago. Gehigarririk gabe, fitxategirik moztuta ez dagoela bakarrik egiaztatzen du."
+msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
+msgstr "FLAC Detective gehigarriarekin (Ezarpenak › Tresnak › Gehigarriak), egiaztapen hau automatikoki egiten du deskarga bakoitza amaitzean, «Egiaztatu fitxategiak amaitzean» Ezarpenak › Deskargak atalean aktibatuta badago. Gehigarririk gabe, fitxategirik moztuta ez dagoela bakarrik egiaztatzen du. Dagoeneko dituzun FLACak ere egiaztatzen ditu: eskuineko klika gainean, Deskargetan edo Partekatutako karpetetan."
 
 msgid "If another program is using the port"
 msgstr "Beste programa batek ataka erabiltzen badu"
