@@ -907,8 +907,18 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 
 /* The ⌄ you see is as far from its edge as the text from the other, 12 px: its drawing leaves 2 px in its 12 px box */
 dropdown > button { min-height: 32px; padding: 0 10px 0 12px; }
-dropdown > button arrow { color: var(--sd-t2); }
+/* 12 px, as WinUI; without a size it's 16 px at any scale. The pixel above levels it with the letters, which Segoe UI
+   leaves a little under the middle of the button: also in the buttons that open a menu (sd-field-arrow) */
+dropdown > button arrow { -gtk-icon-size: 12px; min-width: 12px; min-height: 12px; margin-top: 1px; color: var(--sd-t2); }
 dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
+/* What a field with a list shows is grey, like "On" and "Off" beside a switch: the name of the option leads and its value
+   follows. WinUI draws both alike. The chips keep their own colour */
+dropdown > button label,
+menubutton.sd-field-button > button label, menubutton.sd-field-button > button image,
+menubutton.sd-country-picker:not(.sd-chip) > button label, menubutton.sd-country-picker:not(.sd-chip) > button image { color: var(--sd-t2); }
+dropdown > button label:disabled,
+menubutton.sd-field-button > button label:disabled, menubutton.sd-field-button > button image:disabled,
+menubutton.sd-country-picker:not(.sd-chip) > button label:disabled, menubutton.sd-country-picker:not(.sd-chip) > button image:disabled { color: var(--sd-td); }
 /* GTK puts the chosen option inside a list row: only the whole field lights up, not a second rectangle behind the text */
 dropdown > button row, dropdown > button row.activatable:hover, dropdown > button row.activatable:active {
     background: none;
@@ -2216,7 +2226,8 @@ label.sd-settings-row-title.sd-lead-in { color: var(--sd-t2); }
     }
     100% { background-color: var(--sd-win); box-shadow: 0 0 0 8px var(--sd-win); }
 }
-label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
+label.sd-switch-state { color: var(--sd-t2); font-size: var(--sd-fs-body); }
+label.sd-switch-state:disabled { color: var(--sd-td); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
 button.sd-settings-link:focus-visible { outline-offset: -2px; }  /* the card would cut it outside */
@@ -2771,9 +2782,6 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-now { background-color: var(--sd-t0); }
 
 /* The field of a time (widgets/sdtimepicker.py), as a drop-down list, and its two columns */
-menubutton.sd-field-button.sd-time-picker > button { padding: 0 10px 0 12px; }
-menubutton.sd-time-picker image.sd-field-arrow { color: var(--sd-t2); }
-menubutton.sd-time-picker:disabled image.sd-field-arrow { color: var(--sd-td); }
 popover.sd-time-flyout > contents { padding: 4px; }
 list.sd-time-list { background-color: transparent; }
 list.sd-time-list > row { min-width: 32px; min-height: 32px; padding: 0; margin: 0; border-radius: 4px; }
@@ -3762,7 +3770,7 @@ popover.sd-wishes-flyout.sd-country-flyout list.sd-wish-ideas > row { padding: 0
 popover.sd-artists-flyout > contents { padding: 16px; }
 popover.sd-country-flyout entry { padding: 0 8px; }
 popover.sd-country-flyout entry > image { -gtk-icon-size: 12px; }
-menubutton.sd-country-picker > button { padding: 0 8px; }
+menubutton.sd-country-picker > button { padding: 0 12px; }
 /* As a chip (Discover): one frame, on the button inside, 24 px as the other chips; filled with the accent when it
    filters, as a chip that is on */
 menubutton.sd-chip.sd-country-picker { padding: 0; min-height: 0; box-shadow: none; background: none; }
@@ -3792,10 +3800,12 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
 .sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }
 
 /* Download the folder: a field that opens a menu, with the arrow of the drop-downs, and the box with the files */
-menubutton.sd-field-button > button { min-height: 32px; padding: 0 8px; font-weight: normal; }
+menubutton.sd-field-button > button { min-height: 32px; padding: 0 12px; font-weight: normal; }
 menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
-menubutton > button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
-menubutton.sd-lock-button > button { padding: 0 10px 0 12px; }
+/* The ⌄ of a button that opens a menu is where a drop-down has it: 8 px after the text and 12 from the edge. Its drawing
+   leaves 2 px at each side of its 12 px box, so the box goes 2 px into the 8 of the row and the 12 of the button */
+button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; margin: 1px -2px 0 -2px; }
+menubutton.sd-lock-button > button { padding: 0 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
 /* The one that selects everything, like those of the rows under it */

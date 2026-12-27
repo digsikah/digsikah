@@ -323,7 +323,7 @@ class VisibilityTag:
         content = Gtk.Box(spacing=4)
         content.append(self.icon)
         content.append(self.label)
-        arrow = Gtk.Image(icon_name="sd-chevron-down-symbolic", margin_start=4)
+        arrow = Gtk.Image(icon_name="sd-chevron-down-symbolic", margin_start=2)  # 8 px with what the drawing leaves
         add_css_class(arrow, "sd-visibility-arrow")
         content.append(arrow)
         self.widget = Gtk.MenuButton(child=content, always_show_arrow=False, valign=Gtk.Align.CENTER)

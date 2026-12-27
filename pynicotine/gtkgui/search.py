@@ -499,7 +499,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         add_css_class(self.sd_more_changed_icon, "sd-search-more-changed")
         more_content.append(self.sd_more_label)
         more_content.append(self.sd_more_changed_icon)
-        more_content.append(Gtk.Image(icon_name="pan-down-symbolic"))
+        more_content.append(
+            Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"], margin_start=4))
         self.pages_button.set_child(more_content)
         self.pages_button.set_tooltip_text(_("More open searches"))
         self.pages_button.set_visible(False)
@@ -798,6 +799,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         add_css_class(globe, "sd-scope-icon")
         add_css_class(globe, "sd-scope-narrow")
         scope_box.prepend(globe)
+        scope_box.set_spacing(8)
+        # A drop-down like the others, with their ⌄ and their grey text
+        scope_arrow = scope_box.get_last_child()
+        scope_arrow.set_from_icon_name("sd-chevron-down-symbolic")
+        add_css_class(scope_arrow, "sd-field-arrow")
+        add_css_class(window.search_mode_button, "sd-field-button")
+        add_css_class(window.search_mode_button, "sd-chevron-menu")
         self.sd_scope_icon = globe
 
         entry = window.search_entry

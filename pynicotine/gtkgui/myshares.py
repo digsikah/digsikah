@@ -437,7 +437,7 @@ class MyShares:
         self.root_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
         self.root_label.set_max_width_chars(24)
         self.root_label.set_width_chars(10)
-        root_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic"))
+        root_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
         # Opening a shared folder in File Explorer and stopping sharing it are on the right click of the tree and of the
         # path
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
@@ -1056,7 +1056,7 @@ class MyShares:
         self.selection_label = _label(css_classes=("heading",), ellipsize=False)
         # One drop-down with the three levels of the lock, and the people and groups of what you chose in a panel of its
         # own, as "Manage access" in OneDrive
-        lock_content = Gtk.Box(spacing=6)
+        lock_content = Gtk.Box(spacing=8)
         self.lock_icon = Gtk.Image(icon_name="sd-lock-symbolic")
         self.lock_state_label = _label(_("Lock"), ellipsize=False)
         lock_content.append(self.lock_icon)
