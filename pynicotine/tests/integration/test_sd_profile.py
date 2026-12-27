@@ -107,6 +107,7 @@ class ProfileTest(TestCase):
         self.assertEqual(editing["private"], ["Hi", 1])
         self.assertEqual(editing["joined"], ["Hi\nHouse lover", []])
         self.assertEqual(editing["escape"], "Hi\nHouse lover")
+        self.assertEqual(editing["escape_page"], [True, False, "edit", False])
         self.assertEqual(editing["left"], ["Changed", False])
         self.assertEqual(editing["undo"], ["Hi\nHouse lover", "Hi\nHouse lover"])
         self.assertEqual(editing["city"], [True, "following", True])

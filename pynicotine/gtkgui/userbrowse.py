@@ -1297,6 +1297,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         place = Gtk.Box()
         add_css_class(place, "sd-dash-header")
+        add_css_class(place, "sd-plain-header")  # like that of the folder, on the same line
         return place
 
     def _on_tree_hidden(self, is_hidden):

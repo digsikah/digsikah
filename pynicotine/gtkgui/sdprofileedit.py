@@ -68,6 +68,19 @@ def _is_mouse_pressed(widget):
     return bool(modifiers & Gdk.ModifierType.BUTTON1_MASK)
 
 
+def is_in_open_field(widget):
+
+    while widget is not None:
+        field = getattr(widget, "sd_inline_field", None)
+
+        if field is not None:
+            return field.is_open()
+
+        widget = widget.get_parent()
+
+    return False
+
+
 class InlineField:
     """A text that is read, and becomes a field in the same place with a click or Enter. Without a text there's only
     "+ add_text". on_save(text) is called when you leave it with another text."""
@@ -93,6 +106,7 @@ class InlineField:
         self.button = None
         self._close_timer = None
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.widget.sd_inline_field = self
         focus_controller = Gtk.EventControllerFocus()
         focus_controller.connect("leave", self._on_focus_leave)
         self.widget.add_controller(focus_controller)

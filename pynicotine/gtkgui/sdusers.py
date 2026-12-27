@@ -397,6 +397,10 @@ class UsersView:
 
     def on_own_profile_escape(self, *_args):
 
+        if self.own_profile.is_writing():
+            # Esc leaves the text as it was, or closes the menu of the field: it's the field that answers
+            return False
+
         if self.own_profile.page_id == "stats" and self.own_profile.stats_page.on_escape():
             # First, the card being dragged or the filters of Statistics
             return True

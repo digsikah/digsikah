@@ -1438,6 +1438,7 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
     border: none;
     border-radius: 0;
     box-shadow: none;
+    background-color: transparent;  /* The box already has it: with Mica it's a veil, and two showed almost white */
 }
 .sd-notice-host > .sd-own-minimum, .sd-own-minimum.sd-notice-strip {
     margin: 0;

@@ -83,6 +83,7 @@ from pynicotine.gtkgui.sdprofileedit import SeenByOthersFlyout
 from pynicotine.gtkgui.sdprofileedit import VisibilityTag
 from pynicotine.gtkgui.sdprofileedit import create_flyout_button
 from pynicotine.gtkgui.sdprofileedit import get_visibility_text
+from pynicotine.gtkgui.sdprofileedit import is_in_open_field
 from pynicotine.gtkgui.sdprofileedit import remove_cover_button
 from pynicotine.gtkgui.sdprofileedit import save_settings
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -2653,6 +2654,13 @@ class OwnProfileView:
     def on_history_refused_toggled(self, button):
         self.history_only_refused = button.get_active()
         self._update_history_list()
+
+    def is_writing(self):
+        """The focus is in a field that is open in "Edit profile"."""
+
+        root = self.widget.get_root()
+        focus = root.get_focus() if root is not None else None
+        return self.page_id == "edit" and focus is not None and is_in_open_field(focus)
 
     def clear_search(self):
         """Esc: first what you searched for, then the page. The name that History was opened with isn't a search."""

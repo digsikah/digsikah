@@ -464,7 +464,10 @@ def main():
             about = own.editor.about
             about.open()
             about.entry.get_buffer().set_text("Changed")
+            # The page has an Esc of its own, that goes back, and gets the key before the field
+            seen["escape_page"] = [own.is_writing(), own.users_view.on_own_profile_escape(), own.page_id]
             about.close(is_saved=False)
+            seen["escape_page"].append(own.is_writing())
             seen["escape"] = unescape(userinfo["descr"])
             about.open()
             about.entry.get_buffer().set_text("Changed")
