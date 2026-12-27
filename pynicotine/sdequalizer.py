@@ -1,0 +1,543 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The equalizer of the player: how much louder or softer the low, the middle and the high sounds are.
+
+On Windows, a song that goes through it is decoded by Media Foundation (IMFSourceReader) and sounds through XAudio2,
+whose effect of four bands does the work. Both come with Windows. The usual player (sdaudio.py) can't be given an effect
+without a component of our own installed, so this one only plays while the equalizer is on."""
+
+import sys
+import threading
+
+from collections import deque
+
+from pynicotine.logfacility import log
+
+# Where each band is, in Hz: bass, mids, vocals, treble
+BANDS = (90, 500, 2500, 9000)
+BANDWIDTH = 2.0         # octaves, the widest there is: it's to change the tone, not to correct a note
+MAX_GAIN = 12           # dB
+PRESETS = {
+    "bass": (6, 1, 0, 0),
+    "flat": (0, 0, 0, 0),
+    "treble": (0, 0, 1, 6),
+    "voice": (-3, 1, 4, 1)
+}
+CUSTOM = "custom"
+
+
+def clean_gains(gains):
+    """Four numbers, whatever the configuration says."""
+
+    try:
+        gains = tuple(max(-MAX_GAIN, min(MAX_GAIN, float(gain))) for gain in gains)
+    except (TypeError, ValueError):
+        gains = ()
+
+    return gains if len(gains) == len(BANDS) else (0.0,) * len(BANDS)
+
+
+def get_gains(preset, custom_gains):
+    return PRESETS[preset] if preset in PRESETS else clean_gains(custom_gains)
+
+
+def get_level(decibels):
+    return 10 ** (decibels / 20)
+
+
+def get_headroom(gains):
+    """How much softer it all goes, so that the band that goes up the most fits: over the top, it would crackle."""
+    return get_level(-max(0, *gains))
+
+
+class _Windows:
+    """What there is in the DLLs, and how it's called. It raises OSError where it's missing."""
+
+    # pylint: disable=invalid-name
+
+    def __init__(self):
+
+        import ctypes  # pylint: disable=import-outside-toplevel
+        from uuid import UUID  # pylint: disable=import-outside-toplevel
+
+        self.ctypes = ctypes
+        self.mfplat = ctypes.WinDLL("mfplat.dll")
+        self.mfreadwrite = ctypes.WinDLL("mfreadwrite.dll")
+        self.ole32 = ctypes.WinDLL("ole32.dll")
+        self.xaudio2 = ctypes.WinDLL("xaudio2_9.dll")
+
+        class Guid(ctypes.Structure):
+            _fields_ = [("data", ctypes.c_ubyte * 16)]
+
+        def guid(text):
+            return Guid.from_buffer_copy(UUID(text).bytes_le)
+
+        self.MAJOR_TYPE = guid("48eba18e-f8c9-4687-bf11-0a74c9f96a8f")
+        self.SUBTYPE = guid("f7e34c9a-42e8-4714-b74b-cb29d72c35e5")
+        self.NUM_CHANNELS = guid("37e48bf5-645e-4c5b-89de-ada9e29b696a")
+        self.SAMPLE_RATE = guid("5faeeae7-0290-4c31-9e8a-c534f68d9dba")
+        self.AUDIO = guid("73647561-0000-0010-8000-00aa00389b71")
+        self.FLOAT = guid("00000003-0000-0010-8000-00aa00389b71")
+        self.DURATION = guid("6c990d33-bb8e-477a-8598-0d5d96fcd88a")
+        self.EQUALIZER = guid("f5e01117-d6c4-485a-a3f5-695196f3dbfa")
+        self.NO_GUID = Guid()
+
+        class PropVariant(ctypes.Structure):
+            _fields_ = [("vt", ctypes.c_ushort), ("reserved", ctypes.c_ushort * 3), ("value", ctypes.c_longlong),
+                        ("padding", ctypes.c_void_p)]
+
+        # The headers of XAudio2 leave no gaps between the fields
+        class WaveFormat(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("tag", ctypes.c_ushort), ("channels", ctypes.c_ushort), ("rate", ctypes.c_uint32),
+                        ("bytes_per_second", ctypes.c_uint32), ("block", ctypes.c_ushort), ("bits", ctypes.c_ushort),
+                        ("extra", ctypes.c_ushort)]
+
+        class Buffer(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("flags", ctypes.c_uint32), ("num_bytes", ctypes.c_uint32), ("data", ctypes.c_void_p),
+                        ("play_begin", ctypes.c_uint32), ("play_length", ctypes.c_uint32),
+                        ("loop_begin", ctypes.c_uint32), ("loop_length", ctypes.c_uint32),
+                        ("loop_count", ctypes.c_uint32), ("context", ctypes.c_void_p)]
+
+        class VoiceState(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("context", ctypes.c_void_p), ("num_queued", ctypes.c_uint32),
+                        ("num_played", ctypes.c_uint64)]
+
+        class Effect(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("effect", ctypes.c_void_p), ("is_on", ctypes.c_int), ("channels", ctypes.c_uint32)]
+
+        class Effects(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("count", ctypes.c_uint32), ("effects", ctypes.POINTER(Effect))]
+
+        class Send(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("flags", ctypes.c_uint32), ("voice", ctypes.c_void_p)]
+
+        class Sends(ctypes.Structure):
+            _layout_ = "ms"
+            _pack_ = 1
+            _fields_ = [("count", ctypes.c_uint32), ("sends", ctypes.POINTER(Send))]
+
+        self.PropVariant, self.WaveFormat, self.Buffer, self.VoiceState = PropVariant, WaveFormat, Buffer, VoiceState
+        self.Effect, self.Effects, self.Send, self.Sends = Effect, Effects, Send, Sends
+        self.Gains = ctypes.c_float * (3 * len(BANDS))
+
+    def call(self, pointer, index, *args, result=None):
+        """The method of this index of a COM object or a voice. args: ctypes values, or references to them.
+        result: ctypes type of what it returns, an HRESULT otherwise (which raises OSError if it's an error)."""
+
+        ctypes = self.ctypes
+        types = [ctypes.c_void_p if type(arg).__name__ == "CArgObject" or arg is None else type(arg) for arg in args]
+        table = ctypes.cast(pointer, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+        function = ctypes.WINFUNCTYPE(result or ctypes.c_long, ctypes.c_void_p, *types)(table[index])
+        value = function(pointer, *args)
+
+        if result is None:
+            self.check(value)
+
+        return value
+
+    @staticmethod
+    def check(value):
+        if value < 0:
+            raise OSError(f"error 0x{value & 0xFFFFFFFF:08X}")
+
+    def release(self, pointer):
+        if pointer:
+            self.call(pointer, 2, result=self.ctypes.c_ulong)
+
+
+class _Song(threading.Thread):
+    """A file that sounds through the equalizer. It has a thread to itself, that decodes a little ahead of the sound;
+    the others only leave here what they want, and read where it is."""
+
+    AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
+    WAIT = 0.03
+    UNITS = 10_000_000   # of 100 ns, in a second
+    FIRST_AUDIO, WHOLE_FILE, ALL_STREAMS = 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFE
+    MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
+
+    # Methods of the voices of XAudio2
+    SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
+
+    def __init__(self, windows, file_path, gains, volume):
+
+        super().__init__(name="DigsikahEqualizer", daemon=True)
+        self.windows = windows
+        self.file_path = file_path
+        self.gains = gains
+        self.volume = volume
+        self.is_wanted = False     # to sound: otherwise it's paused
+        self.seek_to = None
+        self.state = "loading"     # as the ones of sdaudio
+        self.position = 0
+        self.duration = None
+        self._must_end = False
+        self._wake = threading.Event()
+        self._reader = self._engine = self._effect = None
+        self._master = self._submix = self._voice = None
+        self._format = None
+        self._buffers = deque()    # they must stay in memory until they have sounded
+        self._start_time = None    # of the first sample that this voice was given
+        self._num_given = 0        # samples, since then
+        self._is_read = False
+        self._is_sounding = False
+        self._applied = None
+
+    def set(self, **values):
+
+        for name, value in values.items():
+            setattr(self, name, value)
+
+        self._wake.set()
+
+    def end(self):
+        self._must_end = True
+        self._wake.set()
+
+    def run(self):
+
+        windows = self.windows
+        windows.ole32.CoInitializeEx(None, 0)
+        has_started = False
+
+        try:
+            windows.check(windows.mfplat.MFStartup(0x20070, 1))
+            has_started = True
+            self._open_file()
+            self._open_sound()
+
+            while not self._must_end:
+                self._step()
+                self._wake.wait(self.WAIT)
+                self._wake.clear()
+
+        except Exception as error:  # pylint: disable=broad-except
+            log.add_debug("Player: the equalizer can't play %s: %s", (self.file_path, error))
+            self.state = "failed"
+
+        finally:
+            self._close()
+
+            if has_started:
+                windows.mfplat.MFShutdown()
+
+            windows.ole32.CoUninitialize()
+
+    # Opening #
+
+    def _open_file(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        reader, media_type = ctypes.c_void_p(), ctypes.c_void_p()
+        windows.check(windows.mfreadwrite.MFCreateSourceReaderFromURL(
+            ctypes.c_wchar_p(self.file_path), None, ctypes.byref(reader)))
+        self._reader = reader
+        first_audio = ctypes.c_uint32(self.FIRST_AUDIO)
+
+        # A cover inside the file can be a stream too
+        windows.call(reader, 4, ctypes.c_uint32(self.ALL_STREAMS), ctypes.c_int(0))
+        windows.call(reader, 4, first_audio, ctypes.c_int(1))
+        windows.check(windows.mfplat.MFCreateMediaType(ctypes.byref(media_type)))
+
+        try:
+            windows.call(media_type, 24, ctypes.byref(windows.MAJOR_TYPE), ctypes.byref(windows.AUDIO))
+            windows.call(media_type, 24, ctypes.byref(windows.SUBTYPE), ctypes.byref(windows.FLOAT))
+            windows.call(reader, 7, first_audio, None, media_type)
+        finally:
+            windows.release(media_type)
+
+        media_type = ctypes.c_void_p()
+        windows.call(reader, 6, first_audio, ctypes.byref(media_type))
+        channels, rate = ctypes.c_uint32(), ctypes.c_uint32()
+
+        try:
+            windows.call(media_type, 7, ctypes.byref(windows.NUM_CHANNELS), ctypes.byref(channels))
+            windows.call(media_type, 7, ctypes.byref(windows.SAMPLE_RATE), ctypes.byref(rate))
+        finally:
+            windows.release(media_type)
+
+        block = 4 * channels.value
+        self._format = windows.WaveFormat(3, channels.value, rate.value, rate.value * block, block, 32, 0)
+
+        value = windows.PropVariant()
+
+        try:
+            windows.call(reader, 12, ctypes.c_uint32(self.WHOLE_FILE), ctypes.byref(windows.DURATION),
+                         ctypes.byref(value))
+            self.duration = value.value / self.UNITS
+        except OSError:
+            pass  # the tags usually say it
+
+    def _open_sound(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        engine, master, effect, submix = (ctypes.c_void_p() for _index in range(4))
+        windows.check(windows.xaudio2.XAudio2Create(ctypes.byref(engine), 0, 1))
+        self._engine = engine
+        # 11: it's music, for Windows
+        windows.call(engine, 7, ctypes.byref(master), ctypes.c_uint32(0), ctypes.c_uint32(0), ctypes.c_uint32(0),
+                     ctypes.c_wchar_p(None), None, ctypes.c_int(11))
+        self._master = master
+        windows.check(windows.xaudio2.CreateFX(
+            ctypes.byref(windows.EQUALIZER), ctypes.byref(effect), None, 0))
+        self._effect = effect
+
+        # In a step of its own, which the effect may need at another rate: XAudio2 converts what goes in and out
+        rate = max(self.MIN_RATE, min(self._format.rate, self.MAX_RATE))
+        effects = windows.Effects(1, ctypes.pointer(windows.Effect(effect, 1, 2)))
+        windows.call(engine, 6, ctypes.byref(submix), ctypes.c_uint32(2), ctypes.c_uint32(rate), ctypes.c_uint32(0),
+                     ctypes.c_uint32(0), None, ctypes.byref(effects))
+        self._submix = submix
+        self._open_voice()
+
+    def _open_voice(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        voice = ctypes.c_void_p()
+        sends = windows.Sends(1, ctypes.pointer(windows.Send(0, self._submix)))
+        windows.call(self._engine, 5, ctypes.byref(voice), ctypes.byref(self._format), ctypes.c_uint32(0),
+                     ctypes.c_float(1), None, ctypes.byref(sends), None)
+        self._voice = voice
+        self._is_sounding = self._is_read = False
+        self._start_time = None
+
+    def _close_voice(self):
+
+        if self._voice:
+            self.windows.call(self._voice, self.DESTROY, result=self.windows.ctypes.c_long)
+
+        self._voice = None
+        self._buffers.clear()
+
+    def _close(self):
+
+        try:
+            self._close_voice()
+
+            for voice in (self._submix, self._master):
+                if voice:
+                    self.windows.call(voice, self.DESTROY, result=self.windows.ctypes.c_long)
+
+            for pointer in (self._effect, self._engine, self._reader):
+                self.windows.release(pointer)
+
+        except OSError as error:
+            log.add_debug("Player: could not close the equalizer: %s", error)
+
+        self._reader = self._engine = self._effect = self._master = self._submix = None
+
+    # Playing #
+
+    def _step(self):
+
+        self._apply()
+
+        if self.seek_to is not None:
+            self._seek()
+
+        num_queued, num_played = self._get_voice_state()
+
+        while len(self._buffers) > num_queued:
+            self._buffers.popleft()
+
+        while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < self.AHEAD:
+            self._read()
+
+        if self.is_wanted != self._is_sounding:
+            self._is_sounding = self.is_wanted
+            self.windows.call(self._voice, self.START if self.is_wanted else self.STOP,
+                              self.windows.ctypes.c_uint32(0), self.windows.ctypes.c_uint32(0))
+
+        if self.seek_to is None:
+            self.position = (self._start_time or 0) + num_played / self._format.rate
+
+        if self._is_read and not self._get_voice_state()[0]:
+            self.state = "ended"
+        else:
+            self.state = "playing" if self.is_wanted else "paused"
+
+    def _apply(self):
+
+        values = self.gains, self.volume
+
+        if values == self._applied:
+            return
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, self.gains)
+                                     for value in (frequency, get_level(gain), BANDWIDTH)))
+        windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
+                     ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
+        windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(self.volume * get_headroom(self.gains)),
+                     ctypes.c_uint32(0))
+        self._applied = values
+
+    def _get_voice_state(self):
+
+        state = self.windows.VoiceState()
+        self.windows.call(self._voice, self.GET_STATE, self.windows.ctypes.byref(state),
+                          self.windows.ctypes.c_uint32(0), result=self.windows.ctypes.c_long)
+        return state.num_queued, state.num_played
+
+    def _get_time_ahead(self, num_played):
+        num_given = self._num_given if self._start_time is not None else 0
+        return (num_given - num_played) / self._format.rate
+
+    def _seek(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        self.position = seconds = self.seek_to
+        self.seek_to = None
+        self._close_voice()
+        value = windows.PropVariant(vt=20, value=int(max(0, seconds) * self.UNITS))
+        windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
+        self._open_voice()
+
+    def _read(self):
+        """Decodes one more piece of the file and leaves it in the queue of the voice."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
+        windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
+                     ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
+
+        if flags.value & 1:
+            windows.release(sample)
+            raise OSError("the file can't be read any further")
+
+        if flags.value & 2:
+            self._is_read = True
+
+        if not sample:
+            return
+
+        media_buffer = ctypes.c_void_p()
+
+        try:
+            windows.call(sample, 41, ctypes.byref(media_buffer))
+            data, num_bytes = ctypes.c_void_p(), ctypes.c_uint32()
+            windows.call(media_buffer, 3, ctypes.byref(data), None, ctypes.byref(num_bytes))
+
+            try:
+                piece = ctypes.create_string_buffer(ctypes.string_at(data, num_bytes.value), num_bytes.value)
+            finally:
+                windows.call(media_buffer, 4)
+        finally:
+            windows.release(media_buffer)
+            windows.release(sample)
+
+        if not num_bytes.value:
+            return
+
+        if self._start_time is None:
+            self._start_time = timestamp.value / self.UNITS
+            self._num_given = 0
+
+        self._num_given += num_bytes.value // self._format.block
+        self._buffers.append(piece)
+        windows.call(self._voice, self.SUBMIT, ctypes.byref(windows.Buffer(
+            num_bytes=num_bytes.value, data=ctypes.addressof(piece))), None)
+
+
+class EqualizedPlayer:
+    """With the same methods as the players of sdaudio.py."""
+
+    def __init__(self):
+
+        self._windows = _Windows()
+        self._song = None
+        self._volume = 0.7
+        self._gains = (0,) * len(BANDS)
+
+    def set_gains(self, gains):
+
+        self._gains = tuple(gains)
+
+        if self._song is not None:
+            self._song.set(gains=self._gains)
+
+    def open(self, file_path):
+
+        self.close()
+        self._song = _Song(self._windows, file_path, self._gains, self._get_level())
+        self._song.start()
+        return True
+
+    def play(self):
+        if self._song is not None:
+            self._song.set(is_wanted=True)
+
+    def pause(self):
+        if self._song is not None:
+            self._song.set(is_wanted=False)
+
+    def get_state(self):
+
+        song = self._song
+
+        if song is None:
+            return "empty"
+
+        if song.state in {"playing", "paused"}:
+            # What was asked for, at once
+            return "playing" if song.is_wanted else "paused"
+
+        return song.state
+
+    def get_position(self):
+
+        if self._song is None:
+            return None
+
+        seek_to = self._song.seek_to
+        return seek_to if seek_to is not None else self._song.position
+
+    def get_duration(self):
+        return self._song.duration if self._song is not None else None
+
+    def seek(self, seconds):
+        if self._song is not None:
+            self._song.set(seek_to=seconds, state="paused" if self._song.state == "ended" else self._song.state)
+
+    def _get_level(self):
+        # The slider is heard as a cube, as in the other player
+        return max(0.0, min(1.0, self._volume)) ** 3
+
+    def set_volume(self, volume):
+
+        self._volume = volume
+
+        if self._song is not None:
+            self._song.set(volume=self._get_level())
+
+    def close(self):
+
+        if self._song is not None:
+            self._song.end()
+            self._song = None
+
+
+def create_player():
+    """None where there's no equalizer: outside Windows, or without XAudio2."""
+
+    if sys.platform != "win32":
+        return None
+
+    try:
+        return EqualizedPlayer()
+
+    except Exception as error:  # pylint: disable=broad-except
+        log.add_debug("Player: there's no equalizer on this computer: %s", error)
+        return None

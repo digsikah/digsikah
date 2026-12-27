@@ -137,3 +137,50 @@ class PlayerTest(TestCase):
                 self.assertEqual([player._get_file(-1), player._get_file(1)], [file_paths[0], file_paths[2]])
                 player.file_path = file_paths[2]
                 self.assertIsNone(player._get_file(1))
+
+    def test_shuffled_songs_play_once_each_and_go_back(self):
+
+        from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.queue = tuple(f"{number}.flac" for number in range(20))
+        player.goes_on = False
+        player.file_path = "7.flac"
+
+        with patch.dict(config.sections["souldigger"], {"player_shuffle": True, "player_end": "stop"}):
+            player._update_order()  # pylint: disable=protected-access
+            order = player.order
+            self.assertEqual(order[0], "7.flac")
+            self.assertEqual(sorted(order), sorted(player.queue))
+            self.assertEqual(player.get_next_files(), order[1:])
+
+            # Loose songs go on, and the order stays as you go through it
+            self.assertEqual(player._get_file_after_end(), order[1])  # pylint: disable=protected-access
+            player.file_path = order[1]
+            player._update_order()  # pylint: disable=protected-access
+            self.assertEqual(player.order, order)
+            self.assertEqual(player._get_file(-1), "7.flac")  # pylint: disable=protected-access
+
+        with patch.dict(config.sections["souldigger"], {"player_shuffle": False, "player_end": "stop"}):
+            self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
+            self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
+
+    def test_the_window_is_as_large_with_the_cover_as_with_the_list(self):
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import Stage  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
+
+        stage = Stage(Cover(326), Gtk.Label(label="Title\nArtist"), Gtk.Label(label="Title"),
+                      Gtk.ScrolledWindow(child=Gtk.Label(label="Song\n" * 100)))
+        sizes = []
+
+        for is_list in (False, True):
+            stage.show_list(is_list)
+            sizes.append([stage.measure(orientation, -1)[:2]
+                          for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)])
+
+        self.assertEqual(*sizes)

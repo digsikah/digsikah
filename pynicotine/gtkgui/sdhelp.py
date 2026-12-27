@@ -491,6 +491,9 @@ def get_topics():
             ("Del", _("Remove what you've selected from the list (Transfers)")),
             ("Ctrl+Z", _("Undo what you just removed (Transfers)")),
             ("Ctrl+Space", _("Play or pause (if you have the small player on)")),
+            ("Space", _("Play or pause, in the window of the player")),
+            ("←", _("5 seconds back, in the window of the player")),
+            ("→", _("5 seconds forward, in the window of the player")),
             ("Ctrl+Shift+A", _("Switch between away and online")),
             ("Ctrl+Shift+R", _("Rescan your shares now (it usually happens automatically)")),
             ("Ctrl+Q", _("Quit Digsikah"))

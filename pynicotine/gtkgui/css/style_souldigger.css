@@ -2673,15 +2673,21 @@ button.sd-player-cover:active image.sd-player-cover-veil { background-color: rgb
 .sd-player-window .sd-player { min-height: 0; margin: 0; padding: 8px 0 0 0; border: none; border-radius: 0; background: none; }
 .sd-player-window .sd-player button.sd-player-play { min-width: 40px; min-height: 40px; border-radius: 20px; }
 .sd-player-window .sd-player button.sd-player-play image { -gtk-icon-size: 20px; }
-.sd-player-large-title { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); }
-windowhandle.sd-player-titlebar { min-height: 32px; padding: 0; background-color: var(--sd-win); }
+.sd-player-window .sd-player button.sd-player-time-button { margin-right: -4px; }
+.sd-player-window .sd-player-title, .sd-player-window .sd-album-artist label { font-size: var(--sd-fs-body); }
+.sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+windowhandle.sd-player-titlebar { min-height: 32px; padding: 0; border: none; box-shadow: none; background-color: var(--sd-win); }
 button.sd-player-pin { min-width: 46px; min-height: 32px; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: var(--sd-t0); }
 button.sd-player-pin image { -gtk-icon-size: 16px; }
 button.sd-player-pin:hover { background-color: var(--sd-hover); }
 button.sd-player-pin:active { background-color: var(--sd-press); }
 /* On, in the accent's tint: filled, they would outdo Play */
-button.sd-icon-button.sd-player-toggle:checked, button.sd-player-pin:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
-button.sd-icon-button.sd-player-toggle:checked:hover, button.sd-player-pin:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
+menubutton.sd-icon-button.sd-on > button, button.sd-icon-button.sd-player-toggle:checked, button.sd-player-pin:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
+menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-toggle:checked:hover, button.sd-player-pin:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
+popover.sd-equalizer > contents { padding: 16px; }
+popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
+.sd-gain-fill { color: var(--sd-accent); }
+.sd-gain-fill:disabled { opacity: 0.4; }
 listview.sd-player-next { background: transparent; }
 listview.sd-player-next > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
 listview.sd-player-next > row + row { min-height: 31px; border-top: 1px solid var(--sd-l1); }

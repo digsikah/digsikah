@@ -19,6 +19,7 @@ from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
 
+from pynicotine import sdaudio
 from pynicotine.config import config
 from pynicotine.gtkgui.sdcollectionpage import SONGS
 from pynicotine.gtkgui.sdcollectionpage import count_text
@@ -34,6 +35,7 @@ from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
+from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdselector import EASE
@@ -130,7 +132,8 @@ class Stage(Gtk.Widget):
         self._amount = self._start = 0  # of the list: 1, whole
         self._motion = Motion(self, DURATION, self._on_step, self._on_end)
 
-        for child in self._get_children():
+        # The last one is painted over the others: on its way, the cover passes in front of the texts
+        for child in (large_texts, small_texts, next_box, cover):
             child.set_parent(self)
 
         self._on_end()
@@ -316,8 +319,7 @@ class PlayerWindow(Window):
         body.append(self._create_tools())
         widget.set_child(body)
 
-        # Not one of the windows of the application, that closes with the last of them
-        widget.insert_action_group("app", player.window.application)
+        # It isn't given to the application, that closes with the last of its windows
         keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         keys.connect("key-pressed", self.on_key_pressed)
         widget.add_controller(keys)
@@ -391,8 +393,8 @@ class PlayerWindow(Window):
         factory.connect("bind", self._on_bind_row)
         factory.connect("unbind", self._on_unbind_row)
         self.next_files = Gtk.StringList()
-        self.next_view = Gtk.ListView(model=Gtk.SingleSelection(model=self.next_files, autoselect=False,
-                                                               can_unselect=True), factory=factory)
+        selection = Gtk.SingleSelection(model=self.next_files, autoselect=False, can_unselect=True)
+        self.next_view = Gtk.ListView(model=selection, factory=factory)
         self.next_view.connect("activate", self.on_song_activated)
         add_css_class(self.next_view, "sd-rows")
         add_css_class(self.next_view, "sd-player-next")
@@ -427,7 +429,7 @@ class PlayerWindow(Window):
             add_css_class(label, "sd-player-time")
             self._follow(source, label, "label")
 
-        duration_button = Gtk.Button(child=duration_label, focus_on_click=False, margin_end=-4)
+        duration_button = Gtk.Button(child=duration_label, focus_on_click=False)
         add_css_class(duration_button, "sd-player-time-button")
         duration_button.connect("clicked", player.on_duration_clicked)
         self._follow_name(player.duration_button, duration_button)
@@ -445,11 +447,13 @@ class PlayerWindow(Window):
         player = self.player
         box = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=4)
 
-        for source, on_clicked, css_classes in (
+        sources = (
             (player.previous_button, player.on_previous, ("sd-icon-button", "sd-player-skip")),
             (player.play_button, player.on_toggle, ("sd-player-play",)),
             (player.next_button, player.on_next, ("sd-icon-button", "sd-player-skip"))
-        ):
+        )
+
+        for source, on_clicked, css_classes in sources:
             button = Gtk.Button(valign=Gtk.Align.CENTER, focus_on_click=False)
             button.connect("clicked", on_clicked)
             self._follow(source, button, "icon-name")
@@ -486,15 +490,28 @@ class PlayerWindow(Window):
         self.view_button.connect("clicked", lambda *_args: self.show_list(not self.stage.is_list))
         self._update_view_button()
 
+        self.equalizer_popover = EqualizerPopover(player)
+        self.equalizer_popover.switch.connect("notify::active", self._update_equalizer_button)
+        self.equalizer_button = Gtk.MenuButton(icon_name="sd-equalizer-symbolic", tooltip_text=_("Equalizer"),
+                                               popover=self.equalizer_popover, direction=Gtk.ArrowType.UP,
+                                               focus_on_click=False, visible=sdaudio.has_equalizer())
+        set_name(self.equalizer_button, _("Equalizer"))
+        self._update_equalizer_button()
+
         box = Gtk.Box(spacing=4, margin_top=8, margin_bottom=12, margin_start=8, margin_end=8)
 
-        for button in (self.volume_button, self.shuffle_button, self.view_button):
+        for button in (self.volume_button, self.shuffle_button, self.view_button, self.equalizer_button):
             add_css_class(button, "sd-icon-button")
 
-        for child in (self.volume_button, volume_scale, Gtk.Box(hexpand=True), self.shuffle_button, self.view_button):
+        for child in (self.volume_button, volume_scale, Gtk.Box(hexpand=True), self.shuffle_button, self.view_button,
+                      self.equalizer_button):
             box.append(child)
 
         return box
+
+    def _update_equalizer_button(self, *_args):
+        is_on = self.equalizer_popover.switch.get_active()
+        (add_css_class if is_on else remove_css_class)(self.equalizer_button, "sd-on")
 
     def _follow(self, source, target, name):
         self._bindings.append(source.bind_property(name, target, name, GObject.BindingFlags.SYNC_CREATE))
@@ -540,6 +557,7 @@ class PlayerWindow(Window):
             self._show_cover()
 
         self._update_next()
+        self.equalizer_popover.update()
 
     def _show_cover(self):
         """The one before stays until this one is read: in an album they are the same."""
@@ -691,6 +709,9 @@ class PlayerWindow(Window):
         super().destroy()
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
+
+        if self.equalizer_popover.get_visible():
+            return False
 
         modifiers = state & Gtk.accelerator_get_default_mod_mask()
         focus_widget = self.widget.get_focus()

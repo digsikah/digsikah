@@ -399,6 +399,9 @@ class Config:
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
                 "player_shuffle": False,
+                "player_equalizer": False,
+                "player_equalizer_preset": "bass",  # One of sdequalizer.PRESETS, or "custom"
+                "player_equalizer_gains": [],  # The custom ones: decibels of bass, mids, vocals and treble
                 "player_on_top": False,  # Its window, over the ones of other programs
                 "player_window_position": [],  # Where you left it: x and y, in pixels of the screen
                 "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left

@@ -7963,13 +7963,6 @@ msgstr "Idioma"
 msgid "Digsikah restarts to apply it"
 msgstr "Digsikah se reinicia para cambiarlo"
 
-#: pynicotine/gtkgui/sdsettings.py:556
-msgid ""
-"A bar at the bottom to listen to what you already have, with no playlists or"
-" library"
-msgstr ""
-"Una barra abajo para escuchar lo que ya tienes, sin listas ni biblioteca"
-
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "Continue with the next song"
 msgstr "Continuar con la canción siguiente"
@@ -22301,3 +22294,78 @@ msgstr[1] "Las curiosidades de hoy"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Los demás pueden ver tu IP y lo que compartes. No recogemos nada sobre ti"
+
+msgid "Open the player in a window"
+msgstr "Abre el reproductor en una ventana"
+
+msgid "Close the player window"
+msgstr "Cierra la ventana del reproductor"
+
+msgid "Always on top"
+msgstr "Siempre encima"
+
+msgid "Up next"
+msgstr "A continuación"
+
+msgid "This is the last song."
+msgstr "Esta es la última canción."
+
+msgid "Shuffle"
+msgstr "Aleatorio"
+
+msgid "Show the cover"
+msgstr "Muestra la carátula"
+
+msgid "Show what's up next"
+msgstr "Muestra qué viene a continuación"
+
+msgid "Equalizer"
+msgstr "Ecualizador"
+
+msgid "More bass"
+msgstr "Más graves"
+
+msgid "More treble"
+msgstr "Más agudos"
+
+msgid "Voice"
+msgstr "Voz"
+
+msgid "Custom"
+msgstr "A mi gusto"
+
+msgid "Sound"
+msgstr "Sonido"
+
+msgid "Bass"
+msgstr "Graves"
+
+msgid "Mids"
+msgstr "Medios"
+
+msgid "Vocals"
+msgstr "Voces"
+
+msgid "Treble"
+msgstr "Agudos"
+
+msgid "This song can't go through the equalizer. It sounds as it is."
+msgstr "Esta canción no puede pasar por el ecualizador. Suena tal como es."
+
+msgid "Play or pause, in the window of the player"
+msgstr "Reproduce o pausa, en la ventana del reproductor"
+
+msgid "5 seconds back, in the window of the player"
+msgstr "5 segundos atrás, en la ventana del reproductor"
+
+msgid "5 seconds forward, in the window of the player"
+msgstr "5 segundos adelante, en la ventana del reproductor"
+
+msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
+msgstr "Una barra abajo para escuchar lo que ya tienes. La carátula lo abre en una ventana"
+
+msgid "The player, in a window"
+msgstr "El reproductor, en una ventana"
+
+msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
+msgstr "Haz clic en la carátula de la barra de abajo para verlo grande, con lo que viene a continuación, el orden aleatorio y un ecualizador. La música sigue cuando lo cierras. Activa el reproductor en Configuración › General."

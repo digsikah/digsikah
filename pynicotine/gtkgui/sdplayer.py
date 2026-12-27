@@ -23,11 +23,13 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
+from pynicotine import sdequalizer
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
+from pynicotine.sdcollectionitems import format_artist
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -112,7 +114,7 @@ def read_song_info(file_path):
     year = re.search(r"\d{4}", str(tag.year or ""))
 
     return SongInfo(
-        title=(tag.title or "").strip() or base_name.strip(), artist=(tag.artist or "").strip(),
+        title=(tag.title or "").strip() or base_name.strip(), artist=format_artist(tag.artist),
         album=(tag.album or "").strip(), year=year.group() if year else "",
         number=int(number.group(1)) if number else 0, file_format=file_format,
         duration=tag.duration if tag.duration and tag.duration > 0 else None, bitrate=tag.bitrate,
@@ -489,6 +491,8 @@ class MiniPlayer:
         self._set_position(0, self._tag_duration or 1)
         self._last_state = None
 
+        self._give_equalizer(backend)
+
         if backend.open(file_path):
             backend.set_volume(self._get_volume())
             backend.play()
@@ -613,6 +617,61 @@ class MiniPlayer:
         self._update_order()
         self.next_button.set_sensitive(self._get_file(1) is not None)
         self._tell_file()
+
+    # Equalizer #
+
+    @staticmethod
+    def get_equalizer():
+        """Whether it's on, the name of its preset, and how many decibels each band goes up or down."""
+
+        options = config.sections["souldigger"]
+        preset = options.get("player_equalizer_preset")
+
+        if preset not in sdequalizer.PRESETS:
+            preset = sdequalizer.CUSTOM
+
+        return (bool(options.get("player_equalizer")), preset,
+                sdequalizer.get_gains(preset, options.get("player_equalizer_gains")))
+
+    def set_equalizer(self, is_on=None, preset=None, gains=None):
+        """What changes of it. gains: the ones of your own, which become the preset."""
+
+        options = config.sections["souldigger"]
+
+        if is_on is not None:
+            options["player_equalizer"] = is_on
+
+        if gains is not None:
+            options["player_equalizer_gains"] = list(gains)
+            preset = sdequalizer.CUSTOM
+
+        if preset is not None:
+            options["player_equalizer_preset"] = preset
+
+        self._queue_save()
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            self._give_equalizer(backend)
+
+    def _give_equalizer(self, backend):
+
+        if not sdaudio.has_equalizer():
+            return
+
+        is_on, _preset, gains = self.get_equalizer()
+        backend.set_equalizer(is_on, gains)
+
+        # The usual player is loading the song again: as soon as it can, it goes on from where it was
+        if backend.is_landing():
+            GLib.timeout_add(30, backend.is_landing)
+
+    def is_equalizer_failing(self):
+        """It's on, but this song can't go through it."""
+
+        backend = sdaudio.get_backend()
+        return (sdaudio.has_equalizer() and self.file_path is not None and self.get_equalizer()[0]
+                and not self.is_failed and not backend.is_equalized)
 
     def _get_file_after_end(self):
 

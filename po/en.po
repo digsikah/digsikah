@@ -17812,3 +17812,78 @@ msgstr[1] ""
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr ""
+
+msgid "Open the player in a window"
+msgstr ""
+
+msgid "Close the player window"
+msgstr ""
+
+msgid "Always on top"
+msgstr ""
+
+msgid "Up next"
+msgstr ""
+
+msgid "This is the last song."
+msgstr ""
+
+msgid "Shuffle"
+msgstr ""
+
+msgid "Show the cover"
+msgstr ""
+
+msgid "Show what's up next"
+msgstr ""
+
+msgid "Equalizer"
+msgstr ""
+
+msgid "More bass"
+msgstr ""
+
+msgid "More treble"
+msgstr ""
+
+msgid "Voice"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid "Bass"
+msgstr ""
+
+msgid "Mids"
+msgstr ""
+
+msgid "Vocals"
+msgstr ""
+
+msgid "Treble"
+msgstr ""
+
+msgid "This song can't go through the equalizer. It sounds as it is."
+msgstr ""
+
+msgid "Play or pause, in the window of the player"
+msgstr ""
+
+msgid "5 seconds back, in the window of the player"
+msgstr ""
+
+msgid "5 seconds forward, in the window of the player"
+msgstr ""
+
+msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
+msgstr ""
+
+msgid "The player, in a window"
+msgstr ""
+
+msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
+msgstr ""

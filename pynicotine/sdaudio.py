@@ -14,6 +14,7 @@ import os
 import sys
 import time
 
+from pynicotine import sdequalizer
 from pynicotine.logfacility import log
 
 # get_state()
@@ -322,6 +323,155 @@ class _GStreamerPlayer:
         self._state = EMPTY
 
 
+class EqualizerSwitch:
+    """The usual player and, while the equalizer is on, the one that goes through it: with it off, everything sounds
+    exactly as without one. Changing from one to the other goes on from the same point of the song. A file that the
+    equalizer can't play goes through the usual one."""
+
+    def __init__(self, player, equalized_player):
+
+        self._player = player
+        self._equalized_player = equalized_player
+        self._current = player
+        self._is_on = False
+        self._file_path = None
+        self._volume = 0.7
+        self._landing = None  # (state, position) to reach, while the usual player loads the song again
+
+    @property
+    def is_equalized(self):
+        """What sounds now goes through the equalizer."""
+        return self._current is self._equalized_player
+
+    def set_equalizer(self, is_on, gains):
+
+        self._equalized_player.set_gains(gains)
+
+        if is_on == self._is_on:
+            return
+
+        self._is_on = is_on
+
+        if self._file_path is not None:
+            self._change_to(self._equalized_player if is_on else self._player)
+
+    def _change_to(self, player):
+
+        if player is self._current:
+            return
+
+        state = self._landing[0] if self._landing is not None else self._current.get_state()
+        position = self.get_position()
+
+        if state in {EMPTY, ENDED}:
+            return  # the next song that opens goes through the other one
+
+        self._landing = None
+        self._current.close()
+        self._current = player
+
+        if not player.open(self._file_path):
+            return
+
+        if state != PAUSED:
+            state = PLAYING
+
+        if self.is_equalized:
+            player.set_volume(self._volume)
+            player.seek(position or 0)
+            (player.pause if state == PAUSED else player.play)()
+            return
+
+        # Windows can't go to a point of a song, nor pause it, until it has loaded it: it's silent until then
+        self._landing = state, position
+        player.set_volume(0)
+        player.play()
+
+    def is_landing(self):
+        """Call it often after a change, until it's False."""
+
+        if self._landing is None:
+            return False
+
+        real_state = self._current.get_state()
+
+        if real_state == LOADING:
+            return True
+
+        state, position = self._landing
+        self._landing = None
+
+        if real_state != FAILED:
+            if position:
+                self._current.seek(position)
+
+            if state == PAUSED:
+                self._current.pause()
+
+        self._current.set_volume(self._volume)
+        return False
+
+    def open(self, file_path):
+
+        self._landing = None
+        self._current.close()
+        self._file_path = file_path
+        self._current = self._equalized_player if self._is_on else self._player
+        return self._current.open(file_path)
+
+    def play(self):
+        if self._landing is not None:
+            self._landing = PLAYING, self._landing[1]
+        else:
+            self._current.play()
+
+    def pause(self):
+        if self._landing is not None:
+            self._landing = PAUSED, self._landing[1]
+        else:
+            self._current.pause()
+
+    def get_state(self):
+
+        if self.is_landing():
+            return self._landing[0]
+
+        state = self._current.get_state()
+
+        if state == FAILED and self.is_equalized:
+            self._change_to(self._player)
+            return self.get_state()
+
+        return state
+
+    def get_position(self):
+        return self._landing[1] if self._landing is not None else self._current.get_position()
+
+    def get_duration(self):
+        return self._current.get_duration()
+
+    def describe_times(self):
+        return "equalizer" if self.is_equalized else getattr(self._player, "describe_times", str)()
+
+    def seek(self, seconds):
+        if self._landing is not None:
+            self._landing = self._landing[0], seconds
+        else:
+            self._current.seek(seconds)
+
+    def set_volume(self, volume):
+
+        self._volume = volume
+
+        if self._landing is None:
+            self._current.set_volume(volume)
+
+    def close(self):
+        self._landing = None
+        self._current.close()
+        self._file_path = None
+
+
 _BACKEND = None
 _BACKEND_TRIED = False
 
@@ -345,8 +495,15 @@ def get_backend():
         except Exception as error:  # pylint: disable=broad-except
             log.add(_("Player: it can't start on this computer: %s"), error)
 
+    if _BACKEND is not None and (equalized_player := sdequalizer.create_player()) is not None:
+        _BACKEND = EqualizerSwitch(_BACKEND, equalized_player)
+
     return _BACKEND
 
 
 def is_available():
     return get_backend() is not None
+
+
+def has_equalizer():
+    return isinstance(get_backend(), EqualizerSwitch)
