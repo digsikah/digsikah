@@ -4362,6 +4362,7 @@ class MyShares:
         icon_name = {PathMode.PUBLIC: "sd-users-symbolic", PathMode.INVISIBLE: "sd-eye-off-symbolic"}.get(
             mode, "sd-lock-symbolic")
         header = self._details_card_header(_("Who can download it"), dropdown, icon_name)
+        header.set_margin_top(16)  # as far from the line as the buttons above it
 
         if mode != PathMode.PUBLIC or inside:
             # "Everyone" says it all
@@ -4386,7 +4387,7 @@ class MyShares:
         if mode != PathMode.PUBLIC:
             if self._selected_access(paths):  # with nobody, "Give access…" is enough
                 people = self._create_access_people(paths)
-                people.set_margin_top(8)
+                people.set_margin_top(12)
                 people.set_margin_bottom(8)
                 holder = Gtk.Box()
                 people.set_hexpand(True)
@@ -4423,6 +4424,22 @@ class MyShares:
                 rows.append(button)
 
             add_part(rows)
+
+        # The same room before the line under it. A row has room of its own, and only needs a bit around its hover. A
+        # request has a colour of its own, which would touch what's around it
+        next_row = header.get_next_sibling()
+
+        if not isinstance(next_row, Gtk.Button):
+            header.set_margin_bottom(16)
+        else:
+            header.set_margin_bottom(12 if next_row.has_css_class("sd-details-request") else 8)
+
+        if next_row is not None:
+            card.get_last_child().set_margin_bottom(4)
+
+        for row in card:
+            if row.has_css_class("sd-details-request") and not isinstance(row.get_next_sibling(), Gtk.Button):
+                row.set_margin_bottom(12)
 
     @staticmethod
     def _details_card_row(icon_name, text, opens=False):
