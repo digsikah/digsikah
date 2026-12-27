@@ -24,6 +24,7 @@ from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -591,8 +592,8 @@ class SouldiggerWizard(Dialog):
         page = self._page()
         page.append(_label(_("How would you like it to look?"), "sd-wizard-title"))
 
-        theme_box = Gtk.Box(halign=Gtk.Align.START)
-        add_css_class(theme_box, "linked")
+        theme_box = self.theme_box = SelectorBar(halign=Gtk.Align.START)
+        add_css_class(theme_box, "sd-segmented")
         self.theme_buttons = {}
         group_button = None
 
@@ -604,8 +605,9 @@ class SouldiggerWizard(Dialog):
             else:
                 button.set_group(group_button)
 
-            button.connect("toggled", self.on_theme_toggled, theme_id)
             theme_box.append(button)
+            # After append(), so the piece is already on its way when the whole program is painted again
+            button.connect("notify::active", self.on_theme_toggled, theme_id)
             self.theme_buttons[theme_id] = button
 
         page.append(self._field(_("Theme"), theme_box))
@@ -663,10 +665,14 @@ class SouldiggerWizard(Dialog):
 
         self.accent_label.set_label(_("Chosen: %s") % self.accent_names.get(accent, accent))
 
-    def on_theme_toggled(self, button, theme_id):
+    def on_theme_toggled(self, button, _pspec, theme_id):
 
         if self._updating or not button.get_active():
             return
+
+        self.theme_box.call_when_there(lambda: self._set_theme(theme_id))
+
+    def _set_theme(self, theme_id):
 
         from pynicotine.gtkgui.sdsettings import _set_theme  # pylint: disable=import-private-name
         from pynicotine.gtkgui.widgets.theme import set_dark_mode

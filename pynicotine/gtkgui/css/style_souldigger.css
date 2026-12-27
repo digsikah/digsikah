@@ -1791,7 +1791,6 @@ headerbar.sd-tour-dim { filter: brightness(0.6); }
     .sd-spotlight { color: rgba(0, 0, 0, 0.55); }
     headerbar.sd-tour-dim { filter: brightness(0.45); }
 }
-.sd-wizard-page .linked > button:checked { background-color: var(--sd-accent); color: var(--sd-onA); }
 
 /* Help and data dialogs */
 .sd-help-sidebar { border-right: 1px solid var(--sd-page-l1); }
@@ -3578,9 +3577,9 @@ box.sd-title-views { margin-left: -12px; }  /* the name on the line of a title, 
 button.sd-title-view, button.sd-title-view:active, button.sd-title-view:checked { background-color: transparent; box-shadow: none; }
 button.sd-title-view:hover { background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent); box-shadow: none; }
 box:not(.sd-searching) > button.sd-title-view:checked { background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
-button.sd-title-view > box > label:first-child { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t2); }
-button.sd-title-view:hover > box > label:first-child,
-box:not(.sd-searching) > button.sd-title-view:checked > box > label:first-child { color: var(--sd-t00); }
+button.sd-title-view > box > overlay > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t2); }
+button.sd-title-view:hover > box > overlay > label,
+box:not(.sd-searching) > button.sd-title-view:checked > box > overlay > label { color: var(--sd-t00); }
 .sd-view-strip { margin: 8px 0 4px 16px; }
 box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the title (card_header) */
 /* The field that filters a list, below the header's line: 12 px of air on each side of it */
@@ -3701,7 +3700,9 @@ notebook > header > tabs > tab:checked { transition: background-size 333ms cubic
 /* The chosen piece of a selector slides to the one you pick (widgets/sdselector.py): its fill doesn't fade in, as the one
    that slides has it from the start. The room of the semibold name keeps the pieces in their place */
 .sd-selector-bar > button.sd-view-tab:checked,
-.sd-segmented > button:checked { transition: color var(--sd-fast) linear; }
+.sd-segmented > button:checked,
+.sd-title-views > button:checked,
+.sd-view-strip > button:checked { transition: color var(--sd-fast) linear; }
 .sd-selector-room { font-weight: 600; opacity: 0; }
 
 /* Dropdown arrow: when pressed it moves down a little and comes back (AnimatedChevronDownSmall of ComboBox and

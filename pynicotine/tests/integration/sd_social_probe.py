@@ -337,6 +337,16 @@ def main():
             entry.widget.set_text("yes, música")
             entry.on_send_message()
 
+        title_slides = []
+
+        def click_titles():
+            """From Conversations to Rooms and back: whether the grey slides in the title of the page you get to."""
+
+            for view, other in (("chats", "rooms"), ("rooms", "chats")):
+                sidebar.chat_views[view].buttons[other].emit("clicked")
+                title_slides.append([sidebar.get_view(), sidebar.chat_views[other].widget.is_sliding(),
+                                     sidebar.chat_views[other].buttons[other].get_active()])
+
         def list_rooms():
             choose("rooms")
             events.emit("room-list", slskmessages.RoomList(rooms=[
@@ -448,6 +458,7 @@ def main():
             "only-lossless": keep_only_lossless,
             "users-like-you": find_users_like_you,
             "kept-folders": go_through_kept_folders,
+            "title-slides": lambda: title_slides,
             "unanswered": get_unanswered,
             "only-unanswered": get_unanswered,
             "no-reply-needed": get_unanswered,
@@ -512,6 +523,7 @@ def main():
             ("users-part", lambda: choose("users")),
             ("chat-part", lambda: choose("chat")),
             ("chats-from-rooms", lambda: choose("chats")),
+            ("title-slides", click_titles),
             ("banned", window.sd_users.on_show_banned),
             ("banned-person", sidebar.narrow.show_detail),
             ("banned-list", lambda: sidebar.narrow.back_button.emit("clicked")),

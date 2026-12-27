@@ -116,6 +116,7 @@ class ChatSidebar:
         self._unread_requests = set()
         self._unanswered = {}            # username: when they wrote what you haven't answered
         self._request_names = set()
+        self.chat_views = {}            # the titles of the two lists, by the page they're on
         self._archive_view = False      # the archived conversations in place of your users
         self._found_text = None  # what the search found inside the conversations, for this text
         self._found = []
@@ -308,10 +309,16 @@ class ChatSidebar:
 
     def _create_chat_views(self, current):
 
-        return TitleViews((
+        views = self.chat_views[current] = TitleViews((
             ("chats", "sd-chat-symbolic", _("Conversations"), None),
             ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms"), None)
-        ), current, self.show_view)
+        ), current, lambda view: self._on_chat_view_clicked(current, view))
+        return views
+
+    def _on_chat_view_clicked(self, current, view):
+
+        self.show_view(view)
+        self.chat_views[view].slide_from(current)
 
     # The list of your conversations #
     def _build_users_card(self):

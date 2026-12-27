@@ -47,6 +47,7 @@ class LongRoomsListTest(TestCase):
                 self.window = SimpleNamespace(chatrooms=chatrooms)
                 self.is_compact = self._filling_rooms = False
                 self._filter_text = ""
+                self.chat_views = {}
                 self._directory_rows = {}
                 self._directory_version = 0
                 self._directory_filtered = None
