@@ -32,6 +32,8 @@ from typing import (
     cast
 )
 
+from pynicotine.sdsafety import MAX_REASON, is_possible_path, limit_text
+from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.utils import (
     UINT32_LIMIT,
     human_length
@@ -696,6 +698,9 @@ class MessageParser:
             )
             for _ in range(num_files)
         ]
+
+        # Digsikah: see sdsafety
+        files = [file for file in files if is_possible_path(file.path)]
 
         if len(files) > 1:
             files.sort(key=attrgetter("path"))
@@ -3365,6 +3370,23 @@ class SharedFileListResponse(PeerMessage):
     # Loaded from a file, and when a kept list was saved
     sd_from_disk: bool = field(default=False, repr=False)
     sd_saved_time: float | None = field(default=None, repr=False)
+    # What the files add up to, counted in the thread that reads the list
+    sd_num_files: int | None = field(default=None, repr=False)
+    sd_shared_size: int | None = field(default=None, repr=False)
+
+    def count_files(self) -> None:
+
+        num_files = shared_size = 0
+
+        for folders in (self.public_folders, self.private_folders):
+            for _folder_path, files in folders:
+                num_files += len(files)
+
+                for file_data in files:
+                    shared_size += file_data.size
+
+        self.sd_num_files = num_files
+        self.sd_shared_size = shared_size
 
     @staticmethod
     def merge_share_groups(share_groups) -> dict[str, bytes]:
@@ -3443,6 +3465,14 @@ class SharedFileListResponse(PeerMessage):
 
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
+        with pause_garbage_collection():
+            msg = cls._unpack(parser)
+            msg.count_files()
+
+        return msg
+
+    @classmethod
+    def _unpack(cls, parser: MessageParser) -> Self:
         decompressor = zlib.decompressobj()
         max_uncompressed_size = max_expanded_size(len(parser.content), 2147483648)  # 2 GiB total
         parser.content = memoryview(decompressor.decompress(parser.content, max_uncompressed_size))
@@ -3458,6 +3488,8 @@ class SharedFileListResponse(PeerMessage):
             )
             for _ in range(parser.unpack_uint32())
         ]
+        msg.public_folders = [folder for folder in msg.public_folders if is_possible_path(folder[0])]
+
         if len(msg.public_folders) > 1:
             msg.public_folders.sort(key=itemgetter(0))
 
@@ -3474,6 +3506,8 @@ class SharedFileListResponse(PeerMessage):
             )
             for _ in range(parser.unpack_uint32())
         ]
+        msg.private_folders = [folder for folder in msg.private_folders if is_possible_path(folder[0])]
+
         if len(msg.private_folders) > 1:
             msg.private_folders.sort(key=itemgetter(0))
 
@@ -3773,6 +3807,7 @@ class FolderContentsResponse(PeerMessage):
             (parser.unpack_string(), parser.unpack_files())
             for _ in range(parser.unpack_uint32())
         ]
+        msg.folders = [folder for folder in msg.folders if is_possible_path(folder[0])]
         return msg
 
 
@@ -4019,7 +4054,7 @@ class UploadDenied(PeerMessage):
     def unpack(cls, parser: MessageParser) -> Self:
         msg = cls(
             file_path=parser.unpack_string(),
-            reason=parser.unpack_string()
+            reason=limit_text(parser.unpack_string(), MAX_REASON)
         )
         return msg
 

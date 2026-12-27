@@ -1019,7 +1019,7 @@ class StatisticsPage:
         self._down_height = LIST_HEIGHT
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=4)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.board = Board(self.GROUPS, self._on_board_changed, self._on_card_hidden)
         content.append(self.board)
         self.all_hidden_label = new_label(_("All the cards are hidden. Choose which ones to show in “…” › Customize."),

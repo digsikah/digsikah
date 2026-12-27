@@ -234,6 +234,19 @@ class UPnP(BaseImplementation):
     MULTICAST_TTL = 2         # Should default to 2 according to UPnP specification
     MX_RESPONSE_DELAY = 1     # At least 1 second is sufficient according to UPnP specification
     HTTP_REQUEST_TIMEOUT = 5
+    MAX_RESPONSE_SIZE = 1048576  # 1 MiB; a router answers with a few KB
+
+    @staticmethod
+    def get_plain_xml(response_body: bytes) -> str:
+        """The answer of a router. Any device of the network can answer, and none needs to declare entities or
+        attributes, which is what makes reading XML dangerous."""
+
+        text = response_body.decode("utf-8", "replace")
+
+        if "<!DOCTYPE" in text or "<!ENTITY" in text:
+            raise ValueError("Unexpected declarations in response")
+
+        return text
 
     class Service:
         __slots__ = ("service_type", "control_url")
@@ -303,15 +316,15 @@ class UPnP(BaseImplementation):
 
                 try:
                     with urlopen(location_url, timeout=UPnP.HTTP_REQUEST_TIMEOUT) as response:
-                        response_body = response.read()
+                        response_body = response.read(UPnP.MAX_RESPONSE_SIZE)
 
                 except HTTPError as error:
                     # Received HTTP error, check what the response body says
-                    response_body = error.read()
+                    response_body = error.read(UPnP.MAX_RESPONSE_SIZE)
 
                 log.add_debug("UPnP: Device description response from %s: %s", (location_url, response_body))
 
-                xml = ElementTree.fromstring(response_body.decode("utf-8", "replace"))
+                xml = ElementTree.fromstring(UPnP.get_plain_xml(response_body))
 
                 for service in xml.findall(".//{urn:schemas-upnp-org:device-1-0}service"):
                     found_service_type = service.find(".//{urn:schemas-upnp-org:device-1-0}serviceType").text
@@ -365,6 +378,10 @@ class UPnP(BaseImplementation):
                 return
 
             locations.add(location)
+
+            if urlsplit(location).scheme.lower() not in {"http", "https"}:
+                log.add_debug("UPnP: Device location is not a web address, ignoring")
+                return
 
             service_type, control_url = UPnP.SSDP.get_service_control_url(location)
 
@@ -500,14 +517,14 @@ class UPnP(BaseImplementation):
         try:
             request = Request(control_url, data=body, headers=headers)
             with urlopen(request, timeout=self.HTTP_REQUEST_TIMEOUT) as response:
-                response_body = response.read()
+                response_body = response.read(UPnP.MAX_RESPONSE_SIZE)
 
         except HTTPError as error:
             # Received HTTP error, but response might also contain UPnP error code.
             # E.g. MikroTik routers that send UPnP error 725 (OnlyPermanentLeasesSupported).
-            response_body = error.read()
+            response_body = error.read(UPnP.MAX_RESPONSE_SIZE)
 
-        xml = ElementTree.fromstring(response_body.decode("utf-8", "replace"))
+        xml = ElementTree.fromstring(UPnP.get_plain_xml(response_body))
 
         if xml.find(".//{http://schemas.xmlsoap.org/soap/envelope/}Body") is None:
             raise PortmapError(f"Invalid response: {response_body}")
@@ -595,11 +612,11 @@ class UPnP(BaseImplementation):
         try:
             request = Request(control_url, data=body, headers=headers)
             with urlopen(request, timeout=self.HTTP_REQUEST_TIMEOUT) as response:
-                response_body = response.read()
+                response_body = response.read(UPnP.MAX_RESPONSE_SIZE)
 
         except HTTPError as error:
             # Received HTTP error, but response body might contain useful information
-            response_body = error.read()
+            response_body = error.read(UPnP.MAX_RESPONSE_SIZE)
 
         log.add_debug("UPnP: Remove port mapping response: %s", response_body)
 

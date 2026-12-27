@@ -19,6 +19,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -454,6 +455,7 @@ class IconNotebook:
         if page_args:
             # Allow for restoring page after closing it
             self.recently_removed_pages.append(page_args)
+            release_page(page)
 
         if self.parent_page is not None and self.get_n_pages() <= 0:
             if self.window.current_page_id == self.parent_page.id:

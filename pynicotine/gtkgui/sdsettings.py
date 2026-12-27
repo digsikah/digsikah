@@ -210,7 +210,7 @@ OPTION_ICONS = {
     'Someone downloads from you': "sd-fl-person-arrow-right-symbolic",
     'Wishes found': "sd-fl-star-emphasis-symbolic",
     'Private messages': "sd-fl-mail-symbolic",
-    'Check for new folders from people you follow': "sd-folder-add-symbolic",
+    'Check for new albums from people you follow': "sd-folder-add-symbolic",
     'Finished downloads': "sd-fl-album-symbolic",
     'New versions': "sd-fl-arrow-circle-up-symbolic",
     'Blocked leechers': "sd-fl-person-prohibited-symbolic",
@@ -894,8 +894,8 @@ class SouldiggerSettings:
                 "transfers", "sd_stuck_queue_hours",
                 options=[(0, _("Never"))] + [(value, _("After %s h") % value) for value in (1, 3, 6, 12, 24)]),
             Row("switch", _("Skip junk files when you download a folder"),
-                _("Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still "
-                  "downloaded"), "transfers", "enablefilters",
+                _("Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"),
+                "transfers", "enablefilters",
                 apply=core.downloads.update_download_filters),
             group(_("When a download finishes")),
             Row("switch", _("Check the files when they finish"),
@@ -1124,7 +1124,7 @@ class SouldiggerSettings:
             if is_advanced and ADVANCED not in notifications:
                 # What it finds shows up in Social, but the setting is about searching
                 notifications.append(Row(
-                    "switch", _("Check for new folders from people you follow"),
+                    "switch", _("Check for new albums from people you follow"),
                     _("Once a day, we check the lists of those who are online. What's new is in Social › "
                       "Users"), "souldigger", "follow_news"))
                 notifications.append(ADVANCED)

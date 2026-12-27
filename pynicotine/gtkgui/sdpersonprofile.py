@@ -543,7 +543,7 @@ class PersonProfileView:
 
             own_artists, _own_albums = discover_page.own_library
 
-        return own_artists | {_normalize(like) for like in config.sections["interests"]["likes"]}
+        return set(own_artists) | {_normalize(like) for like in config.sections["interests"]["likes"]}
 
     def _build_artists(self, username):
         """The artists you have in common, from what they share or, before you open their folders, from what they say

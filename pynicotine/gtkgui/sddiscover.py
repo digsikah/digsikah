@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsimilar import get_artist_pattern
 from pynicotine.sdsimilar import get_match_strength
@@ -98,6 +99,7 @@ MAX_USERS_PER_SEARCH = 1000  # enough to tell a famous artist; stopping sooner w
 MAX_ASKED_PEOPLE = 50  # people of earlier rounds we ask the server about in each one: only the connected ones show
 MAX_PEOPLE = 50
 MANY_FOLDERS = 3000  # a list with more is compared in a thread: some have half a million files
+MAX_KEPT_FILES = 1500000  # in all the lists kept, about 1 GB of memory: past it, the ones seen longest ago go
 PEOPLE_PER_ARTIST = 8  # rows that name the same artist, while there are artists left to search
 ROUND_LIFETIME = 3600  # seconds: coming back to Discover after this long looks with other artists of yours
 STATUS_WAIT = 3  # seconds waiting to know who's connected, before opening someone anyway
@@ -140,9 +142,10 @@ def artist_and_album(folder_path, artists=None):
 
 
 def _get_own_library():
-    """(artists, records) you share, from the names of your folders: the artists normalized, and count_own_records."""
+    """(artists, records) you share, from the names of your folders: {artist normalized: as you write it}, and
+    count_own_records."""
 
-    artists = set()
+    artists = {}
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
 
     from pynicotine.gtkgui.sdprofile import get_share_roots  # pylint: disable=import-outside-toplevel
@@ -157,7 +160,7 @@ def _get_own_library():
         artist, album = artist_and_album(folder_path, folder_artists)
 
         if artist:
-            artists.add(_normalize(artist))
+            artists.setdefault(_normalize(artist), artist)
 
         if album and num_songs[folder_path]:
             folders.append((album, artist, num_songs[folder_path]))
@@ -165,7 +168,8 @@ def _get_own_library():
     from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
 
     for artist, _count in get_own_top_artists(None):
-        artists.add(_normalize(artist))
+        # From the tags of your songs: better written than a folder
+        artists[_normalize(artist)] = artist
 
     return artists, count_own_records(folders)
 
@@ -390,7 +394,6 @@ def add_person_card(page, parent, beside=None):
     narrow window all of who they are is then in the header."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
 
     card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
     add_css_class(card, "sd-card")
@@ -401,14 +404,10 @@ def add_person_card(page, parent, beside=None):
         child=card, width_request=PERSON_MIN_WIDTH, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
         vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False, hexpand=True, vexpand=True)
 
-    if beside is None:
-        page.person_column = detail_width(frame)
-    else:
-        # The page has its own margin on the right
-        page.person_column = frame
-        frame.set_margin_start(12)
-
-    parent.append(page.person_column)
+    # The page has its own margin on the right
+    page.person_column = frame
+    frame.set_margin_start(12)
+    parent.append(frame)
 
     head = PersonHead()
     card.append(head.widget)
@@ -438,6 +437,11 @@ def add_person_card(page, parent, beside=None):
         shows_music = not (is_short and page.person_block.sd_shows_profile)
         columns.show_person(has_person and (not is_short or beside is None or not shows_music))
         columns.show_main(shows_music)
+
+        if beside is not None:
+            # With nobody chosen, the empty box of every other page: no line and no title of songs
+            page.album_columns.set_has_songs(has_person)
+
         head.widget.set_visible(has_person and is_short)
         reference.set_visible(has_person and not is_short)
 
@@ -458,6 +462,8 @@ def add_person_card(page, parent, beside=None):
 class RecordRows:
     """The rows of someone's folders on the right of Discover and beside a conversation: group headers you can fold and
     one row per folder. The page has view, _collapsed_groups, _repeated_names and _fill_folders()."""
+
+    _button_widths = None
 
     def _create_group_row(self, order, title, count):
 
@@ -547,7 +553,7 @@ class RecordRows:
             # In a narrow card the format and the size go under the name, in grey, and the name has the whole row
             line = " · ".join(text for text in (line, quality_text, size_text) if text)
 
-        # The name column takes the room left in the row (the card stops at DETAIL_MAX_WIDTH), so the format, the size
+        # The name column takes the room left in the row, so the format, the size
         # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
         # is cut with an ellipsis (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
@@ -620,13 +626,19 @@ class RecordRows:
             with_icon(button, "sd-lock-symbolic")
             add_css_class(button, "sd-row-request")
         else:
-            content = Gtk.Box(spacing=6)
+            content = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
             content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
             content.append(Gtk.Label(label=_("Download")))
             button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-row-download")
 
         add_css_class(button, "sd-row-button")
+
+        # As wide as the widest of the list, so the format and the size are in line in rows with and without a lock
+        if self._button_widths is None:
+            self._button_widths = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+
+        self._button_widths.add_widget(button)
 
         if can_download:
             button.connect("clicked", self.on_download_folder, username, item)
@@ -655,7 +667,8 @@ class RecordRows:
 
             results.append(core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
-                size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs))
+                size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs,
+                from_folder=True))
 
         button.set_sensitive(False)
 
@@ -681,6 +694,7 @@ class PeopleRecords(RecordRows):
         self.libraries = {}             # username: {"public": [(folder, files)], "private": [...]}, None if it failed
         self.requested = set()
         self.comparisons = {}           # username: comparison
+        self.common_artists = {}        # username: the artists you both have, also once their list isn't kept
         self._failed_offline = {}       # username: whether they were offline when their list failed
         self._list_timers = {}          # username: timer that gives up waiting for their list
         self._comparing = {}            # username: the library that a thread is comparing
@@ -801,24 +815,26 @@ class PeopleRecords(RecordRows):
                 item["title"] += f" · {disc}"
 
             artist_key = _normalize(artist) if artist else None
+            own_name = own_artists.get(artist_key, artist)
 
             # "you have it" as in Search and Browse (title and length, also what you downloaded), or the same record
             # by the same artist among your shares, with as many songs. The name of the folder alone isn't enough
             if (own_records.get(get_record_key(key), 0) >= len(item["audio_files"])
                     or self._is_owned(item["audio_files"], owned_titles)):
+                item["is_owned"] = True
                 common.append(item)
 
                 if artist:
-                    common_artists.setdefault(artist_key, artist)
+                    common_artists[artist_key] = own_name
                 continue
 
             if artist_key and artist_key in likes:
                 item["reason"] = _("You like %s") % artist
                 item["order"] = 0
             elif artist_key and artist_key in own_artists:
-                item["reason"] = _("By %s, an artist you also share") % artist
+                item["reason"] = _("By %s, an artist you also share") % own_name
                 item["order"] = 1
-                common_artists.setdefault(artist_key, artist)
+                common_artists[artist_key] = own_name
             else:
                 item["reason"] = None
                 item["order"] = 2
@@ -933,17 +949,41 @@ class PeopleRecords(RecordRows):
                 return
 
             del self._comparing[username]
+            self.libraries.pop(username, None)
             self.libraries[username] = library
             self.comparisons[username] = comparison
+            self.common_artists[username] = comparison["common_artists"]
+            self._forget_old_lists(username)
             callback(username)
 
         if len(library["public"]) + len(library["private"]) < MANY_FOLDERS:
             on_compared(self._compare(library, owned_titles))
             return
 
-        threading.Thread(
-            target=lambda: call_from_thread(on_compared, self._compare(library, owned_titles)),
-            name="DigsikahCompareList", daemon=True).start()
+        def compare():
+            with pause_garbage_collection():
+                comparison = self._compare(library, owned_titles)
+
+            call_from_thread(on_compared, comparison)
+
+        threading.Thread(target=compare, name="DigsikahCompareList", daemon=True).start()
+
+    def _forget_old_lists(self, username):
+        """Some people share a million files, and everyone you look at adds theirs. Past MAX_KEPT_FILES, the oldest
+        lists go, except the one that just came and the one you're looking at; they're asked for again if you return."""
+
+        num_files = 0
+
+        for other_name, library in reversed(list(self.libraries.items())):
+            if library is None:
+                continue
+
+            num_files += sum(len(files) for folders in library.values() for _folder_path, files in folders)
+
+            if num_files > MAX_KEPT_FILES and other_name not in {username, self.selected_username}:
+                del self.libraries[other_name]
+                self.comparisons.pop(other_name, None)
+                self.requested.discard(other_name)
 
     def _on_list_came(self, username):
         """What the page does with the list of someone besides showing it."""
@@ -2267,7 +2307,7 @@ class DiscoverPage(PeopleRecords):
         row.sd_avatar.set_status(self._get_status(username))
         row.sd_reason_is_fallback = False
 
-        common_artists = (self.comparisons.get(username) or {}).get("common_artists")
+        common_artists = self.common_artists.get(username)
         item_likes = self._item_likes.get(username)
         num_downloads = self.downloaders.get(username, 0)
         names = config.sections["souldigger"]["likes_names"]
@@ -2497,6 +2537,7 @@ class DiscoverPage(PeopleRecords):
             # what you look for here
             label.set_text(_("Records you don't have") if view == "only" else _("You both have it"))
             count.set_text(humanize(len(records[view])))
+            count.set_visible(bool(records[view]))
 
         items = comparison[self.view]
         folders = {item["folder"] for item in items}

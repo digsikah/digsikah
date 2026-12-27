@@ -8,8 +8,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
-
-from collections import Counter
+import threading
 
 from html import escape as escape_markup
 
@@ -25,7 +24,11 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdfolderindex import FolderIndex
+from pynicotine.gtkgui.sdfolderindex import get_parent_path
+from pynicotine.gtkgui.sdfolderindex import link_folders
 from pynicotine.gtkgui.sdstatus import describe_empty_list
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import sdkeyboard
@@ -58,6 +61,7 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.logfacility import log
+from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sddates import format_date
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsongs import is_song
@@ -71,6 +75,8 @@ from pynicotine.utils import natural_sort_key
 
 # The files are never narrower than this beside the folder tree; with less room the tree hides
 FILES_MIN_WIDTH = 360
+MANY_FILES = 20000  # a longer list is indexed in a thread
+MAX_OPEN_FOLDERS = 2000  # what a chip shows is opened whole up to here: past it, it takes seconds
 
 
 class UserBrowses(IconNotebook):
@@ -560,6 +566,7 @@ class UserBrowses(IconNotebook):
             self.window.change_main_page(self.window.userbrowse_page)
 
         if new_request:
+            page.forget_index()
             page.clear_model()
             page.set_indeterminate_progress()
 
@@ -705,7 +712,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # As in File Explorer: the folders inside the one you're in, before its files
         self.sd_folder_info = {}       # folder path: [files, size, length, Counter of formats, locked]
-        self.sd_folder_children = {}   # folder path: set of the folder paths right inside it
+        self.sd_folder_children = {}   # folder path: list of the folder paths right inside it
+        self._sd_index = None          # FolderIndex of their list
+        self._sd_indexing = None       # what a thread is indexing
         self.sd_back_history = []      # folders you came from, for ← and Alt+←
         self.sd_owned_folders = {}     # folder path: OWNED when you have every file right inside it
         self.sd_chip_folders = {}      # chip: the folder paths it shows
@@ -755,9 +764,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         )
         self.user_popup_menu.add_items(
             ("", None),
-            ("#" + _("_Save Shares List to Disk"), self.on_save),
-            ("#" + _("Close All Tabs…"), self.on_close_all_tabs),
-            ("#" + _("_Close Tab"), self.on_close)
+            ("#" + _("_Save Shares List to Disk"), self.on_save)
         )
 
         self.folder_popup_menu = PopupMenu(self.window.application, self.folder_tree_view.widget,
@@ -972,14 +979,62 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         return self._on_sd_back()
 
-    def sd_update_download_button(self):
-        """"Download the folder" goes over the files while there are no details beside them with theirs."""
+    def _on_sd_selection_changed(self, *_args):
+        """It changes several times while a folder opens."""
 
-        if hasattr(self, "sd_download_folder_button"):
-            has_details = self.sd_folder_page is not None and self.sd_folder_page.has_details()
-            # Not at the top of the list: it would download the whole collection
-            self.sd_download_folder_button.set_visible(
-                not has_details and "\\" in (self.active_folder_path or "").strip("\\"))
+        if hasattr(self, "sd_download_folder_button") and self._sd_button_id is None:
+            self._sd_button_id = idle_add(self._sd_update_download_button_idle)
+
+    def _sd_update_download_button_idle(self):
+
+        if "username" in self.__dict__:
+            # Not closed meanwhile
+            self._sd_button_id = None
+            self.sd_update_download_button()
+
+        return False
+
+    def _get_selected_sd_files(self):
+        """The files chosen in the folder on screen: [(file, is locked)]."""
+
+        self.select_files()
+        return [(file_data, is_locked) for file_data, is_locked in self._get_sd_files(self.active_folder_path)
+                if file_data.path in self.selected_files] if self.selected_files else []
+
+    def sd_update_download_button(self):
+        """What the button over the files does: download the ones you've chosen or, without any, the whole folder. If
+        all of it has a lock, ask for it."""
+
+        if not hasattr(self, "sd_download_folder_button"):
+            return
+
+        folder_path = self.active_folder_path or ""
+        selected_folders = self._get_selected_sd_folders()
+        selected_files = self._get_selected_sd_files()
+        has_selection = bool(selected_folders or selected_files)
+        files = selected_files if has_selection else self._get_sd_files(folder_path)
+        has_folders = selected_folders if has_selection else self.sd_folder_children.get(folder_path)
+        self.sd_is_locked_choice = not has_folders and bool(files) and all(is_locked for _file_data, is_locked in files)
+        icon_name = "sd-arrow-download-symbolic" if has_selection else "sd-folder-arrow-down-symbolic"
+
+        if self.sd_is_locked_choice:
+            text = _("Request access")
+            icon_name = "sd-lock-symbolic"
+        elif not has_selection:
+            text = _("Download the folder")
+        elif not selected_folders and all(is_song(file_data.path) for file_data, _is_locked in files):
+            text = ngettext("Download the song", "Download the %(num)s selected", len(files)) % {
+                "num": humanize(len(files))}
+        else:
+            text = _("Download the selection")
+
+        self.sd_download_folder_icon.set_from_icon_name(icon_name)
+        self.sd_download_folder_label.set_label(text)
+        self.sd_download_folder_button.set_tooltip_text(text if self.sd_compact_breadcrumb else None)
+        self.sd_download_folder_button.update_property([Gtk.AccessibleProperty.LABEL], [text])
+        self.sd_download_folder_button.set_sensitive(bool(folder_path))
+        # Not at the top of the list without anything chosen: it would download the whole collection
+        self.sd_download_folder_button.set_visible(has_selection or "\\" in folder_path.strip("\\"))
 
     def _sd_arrange_page(self):
         """Left: the search field, the chips and the folders. Right: the path, "Hide What I Have" and the files. The
@@ -1084,13 +1139,16 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if not is_own_list:
             hide_owned_button = Gtk.ToggleButton(label=_("Hide what I have"), valign=Gtk.Align.CENTER)
-            add_css_class(hide_owned_button, "sd-wish-button")
+            add_css_class(hide_owned_button, "sd-chip")
             hide_owned_button.connect("toggled", self._on_sd_hide_owned_toggled)
             path_header.append(hide_owned_button)
             self.sd_hide_owned_button = hide_owned_button
 
             download_content = Gtk.Box(spacing=8)
-            download_content.append(Gtk.Image(icon_name="sd-folder-arrow-down-symbolic"))
+            self.sd_is_locked_choice = False
+            self._sd_button_id = None
+            self.sd_download_folder_icon = Gtk.Image(icon_name="sd-folder-arrow-down-symbolic")
+            download_content.append(self.sd_download_folder_icon)
             self.sd_download_folder_label = Gtk.Label(label=_("Download the folder"))
             download_content.append(self.sd_download_folder_label)
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
@@ -1179,6 +1237,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     # Folder/File Views #
 
+    def forget_index(self):
+        """Another list is asked for: the one a thread may still be indexing isn't shown."""
+        self._sd_index = self._sd_indexing = None
+
     def clear_model(self):
 
         self.search_position = 0
@@ -1202,20 +1264,32 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if browsed_user is None or browsed_user.num_folders is None or browsed_user.shared_size is None:
             return
 
-        if self.sd_layout:
-            self._sd_index_folders(browsed_user)
-            self.sd_update_chips()
+        if self._sd_indexing is not None:
+            # Built when the thread finishes
+            return
 
         # Generate the folder tree and select first folder
-        self.create_folder_tree(browsed_user.public_folders)
+        if self.sd_layout:
+            if self._sd_index is None:
+                self._sd_index = FolderIndex(
+                    browsed_user.public_folders.items(), browsed_user.private_folders.items())
 
-        if browsed_user.private_folders:
-            self.create_folder_tree(browsed_user.private_folders, private=True)
+            self.sd_folder_info = self._sd_index.info
+            self.sd_folder_children = self._sd_index.children
+            self.sd_update_chips()
+            self._create_sd_folder_tree(browsed_user)
+        else:
+            self.create_folder_tree(browsed_user.public_folders)
+
+            if browsed_user.private_folders:
+                self.create_folder_tree(browsed_user.private_folders, private=True)
 
         self.num_folders_label.set_text(humanize(browsed_user.num_folders))
         self.share_size_label.set_text(human_size(browsed_user.shared_size))
 
-        if (self.sd_chips.current != "all" if self.sd_layout else self.expand_button.get_active()):
+        if (self.sd_layout and self.sd_chips.current != "all"
+                and len(self.sd_chip_folders[self.sd_chips.current]) <= MAX_OPEN_FOLDERS
+                or not self.sd_layout and self.expand_button.get_active()):
             # The new ones or the ones you downloaded from: they're few, and what you look for is inside
             self.folder_tree_view.expand_all_rows()
         else:
@@ -1223,6 +1297,75 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.folder_tree_view.expand_root_rows()
 
         self.select_search_match_folder()
+
+    def _create_sd_folder_tree(self, browsed_user):
+        """The folders at the top. The ones inside are added as you get to them."""
+
+        roots = self._sd_index.roots
+        children = self._sd_index.children
+        shown_folders = self.sd_chip_folders.get(self.sd_chips.current)
+
+        if self.query or shown_folders is not None:
+            tree_paths = {}  # as a set, but in order
+
+            for folders in (browsed_user.public_folders, browsed_user.private_folders):
+                for folder_path, files in folders.items():
+                    if shown_folders is not None and folder_path not in shown_folders:
+                        continue
+
+                    if self.query and self.query not in folder_path.lower() and not any(
+                            self.query in file_data.path.lower() for file_data in files):
+                        continue
+
+                    tree_paths[self._sd_index.get_tree_path(folder_path)] = None
+
+            if self.query:
+                self.search_folder_paths.extend(tree_paths)
+
+            roots, children = link_folders(tuple(tree_paths))
+
+        def get_load_children(folder_path):
+            return (lambda iterator: add_rows(children[folder_path], iterator)) if folder_path in children else None
+
+        def add_rows(folder_paths, parent_iterator=None):
+            self.folder_tree_view.add_rows(
+                folder_paths, self._get_sd_folder_row, parent_iterator, get_load_children)
+
+        add_rows(roots)
+
+    def _get_sd_folder_row(self, folder_path):
+
+        name = folder_path.rpartition("\\")[2]
+        lock_icon_name = ""
+
+        if folder_path in self._sd_index.locked:
+            # "Rarities 🔒", the lock in the accent colour
+            name = name.removesuffix(LOCKED_FOLDER_SUFFIX)
+            lock_icon_name = "sd-lock-symbolic"
+
+        # Without a name, most likely a root folder
+        return [name or "\\", folder_path, lock_icon_name]
+
+    def _get_folder_iterator(self, folder_path):
+        """The row of a folder in the tree, or None if it isn't there."""
+
+        if not self.sd_layout:
+            return self.folder_tree_view.iterators.get(folder_path)
+
+        iterator = self.folder_tree_view.get_row(folder_path)
+
+        if iterator is not None or folder_path not in self.sd_folder_info:
+            return iterator
+
+        # The folders it's in, up to one that's already in the tree
+        parent_path = get_parent_path(folder_path)
+        parent_iterator = self._get_folder_iterator(parent_path) if parent_path is not None else None
+
+        if parent_iterator is None:
+            return None
+
+        self.folder_tree_view.load_children(parent_iterator)
+        return self.folder_tree_view.get_row(folder_path)
 
     def create_folder_tree(self, folders, private=False):
 
@@ -1238,15 +1381,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             # "Album (locked)" instead of "[PRIVATE]  Album [locked]"
             private_template = _("%s (locked)")
         has_files_template = _("%s  ·")
-        shown_folders = self.sd_chip_folders.get(self.sd_chips.current) if self.sd_layout else None
 
         for folder_path, files in reversed(list(folders.items())):
             current_path = parent = None
             root_processed = False
             skip_folder = (query and query not in folder_path.lower())
-
-            if shown_folders is not None and folder_path not in shown_folders:
-                continue
 
             if skip_folder:
                 for file_data in files:
@@ -1268,35 +1407,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     parent = iterators[current_path]
                     continue
 
-                if (private and self.sd_layout and current_path.endswith(LOCKED_FOLDER_SUFFIX)
-                        and current_path[:-len(LOCKED_FOLDER_SUFFIX)] in iterators):
-                    # Locked files of a folder that also has unlocked ones: one row, not two,
-                    # with the lock because part of it is locked
-                    parent = iterators[current_path[:-len(LOCKED_FOLDER_SUFFIX)]]
-                    self.folder_tree_view.set_row_value(parent, "lock_icon_data", "sd-lock-symbolic")
-                    continue
-
                 if not subfolder:
                     # Most likely a root folder
                     subfolder = "\\"
 
-                lock_icon_name = ""
-
                 if private:
-                    if subfolder.endswith(LOCKED_FOLDER_SUFFIX):
-                        subfolder = subfolder[:-len(LOCKED_FOLDER_SUFFIX)]
+                    subfolder = private_template % subfolder.removesuffix(LOCKED_FOLDER_SUFFIX)
 
-                    if self.sd_layout:
-                        # "Rarities 🔒", the lock in the accent colour
-                        lock_icon_name = "sd-lock-symbolic"
-                    else:
-                        subfolder = private_template % subfolder
-
-                if not self.sd_layout and current_path in folders and folders[current_path]:
+                if current_path in folders and folders[current_path]:
                     subfolder = has_files_template % subfolder
 
                 parent = add_row(
-                    [subfolder, current_path, lock_icon_name], select_row=False, parent_iterator=parent
+                    [subfolder, current_path, ""], select_row=False, parent_iterator=parent
                 )
 
             if query:
@@ -1317,7 +1439,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_chips.chips["all"].set_active(True)
 
         folder_path, _separator, basename = self.queued_path.rpartition("\\")
-        iterator = self.folder_tree_view.iterators.get(folder_path)
+        iterator = self._get_folder_iterator(folder_path)
 
         if not iterator:
             return
@@ -1329,7 +1451,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_back_history.clear()
         self._update_sd_navigation_buttons()
 
-        iterator = self.file_list_view.iterators.get(basename)
+        iterator = (self.file_list_view.get_row(basename) if self.sd_layout
+                    else self.file_list_view.iterators.get(basename))
 
         if not iterator:
             self.folder_tree_view.grab_focus()
@@ -1346,8 +1469,42 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             # while only their profile is open: this page didn't ask for it, and must not show it
             return
 
-        is_empty = (not msg.public_folders and not msg.private_folders)
+        browsed_user = core.userbrowse.users[self.username]
+        self._sd_index = self._sd_indexing = None
         self.local_permission_level = msg.permission_level
+
+        if self.sd_layout and (browsed_user.num_files or 0) >= MANY_FILES:
+            self._index_in_thread(msg, browsed_user)
+            return
+
+        self._show_shared_file_list(msg)
+
+    def _index_in_thread(self, msg, browsed_user):
+
+        folders = self._sd_indexing = (
+            list(browsed_user.public_folders.items()), list(browsed_user.private_folders.items()))
+
+        def on_indexed(index):
+            if self.__dict__.get("_sd_indexing") is not folders:
+                # The tab was closed, or a newer list came
+                return
+
+            self._sd_indexing = None
+            self._sd_index = index
+            self._show_shared_file_list(msg)
+            self.userbrowses.update_sd_header()
+
+        def index_folders():
+            with pause_garbage_collection():
+                index = FolderIndex(*folders)
+
+            call_from_thread(on_indexed, index)
+
+        threading.Thread(target=index_folders, name="DigsikahIndexFolders", daemon=True).start()
+
+    def _show_shared_file_list(self, msg):
+
+        is_empty = (not msg.public_folders and not msg.private_folders)
 
         self.rebuild_model()
         self.info_bar.set_visible(False)
@@ -1699,14 +1856,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.active_folder_path = folder_path
         self._update_sd_navigation_buttons()
         self.sd_update_download_button()
-        self._on_sd_selection_changed()
 
         if not folder_path:
             return
 
         files = self._get_folder_files(browsed_user, folder_path)
-        subfolders = (sorted(self.sd_folder_children.get(folder_path, ()), key=natural_sort_key)
-                      if self.sd_layout else [])
+        subfolders = self.sd_folder_children.get(folder_path, ()) if self.sd_layout else ()
 
         if hasattr(self, "sd_files_stack"):
             self.sd_files_stack.set_visible_child_name("files" if files or subfolders else "empty")
@@ -1727,19 +1882,25 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         hide_owned = (self.sd_hide_owned and core.ownedfiles is not None
                       and self.username != config.sections["server"]["login"])
 
-        for file_data in reversed(files):
-            basename = file_data.path
-            size = file_data.size
-            file_attributes = file_data.attributes
+        shown_files = {}
 
-            if hide_owned and core.ownedfiles.check(basename, size, file_attributes) == OWNED:
+        for file_data in reversed(files):
+            if hide_owned and core.ownedfiles.check(
+                    file_data.path, file_data.size, file_data.attributes) == OWNED:
                 # "Hide What I Have"
                 continue
 
+            shown_files.setdefault(file_data.path, file_data)
+
+        def create_values(basename):
+
+            file_data = shown_files[basename]
+            size = file_data.size
+            file_attributes = file_data.attributes
             h_size = human_size(size, config.sections["ui"]["file_size_unit"])
             h_quality, bitrate, h_length, length = file_attributes.parse_quality_length(size)
 
-            self.file_list_view.add_row([
+            return [
                 get_file_type_icon_name(basename),
                 basename,
                 h_size,
@@ -1750,57 +1911,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 length,
                 file_attributes,
                 sdlayout.get_file_icon_name(basename) if self.sd_layout else "", "", ""
-            ], select_row=False)
+            ]
+
+        if self.sd_layout:
+            self.file_list_view.add_rows(sorted(shown_files, key=natural_sort_key), create_values)
+        else:
+            for basename in shown_files:
+                self.file_list_view.add_row(create_values(basename), select_row=False)
 
         self.file_list_view.unfreeze()
         self.select_search_match_files()
 
     # Folders among the files, as in File Explorer #
-
-    def _sd_index_folders(self, browsed_user):
-        """Every folder's files, size, length and formats, counting what's inside it, and the folders right
-        inside each one. Paths as in the tree: a locked folder that also has unlocked files is one."""
-
-        info = {}
-        children = {}
-
-        for folders, is_private in ((browsed_user.public_folders, False), (browsed_user.private_folders, True)):
-            for folder_path, files in folders.items():
-                if (is_private and folder_path.endswith(LOCKED_FOLDER_SUFFIX)
-                        and folder_path[:-len(LOCKED_FOLDER_SUFFIX)] in browsed_user.public_folders):
-                    folder_path = folder_path[:-len(LOCKED_FOLDER_SUFFIX)]
-
-                num_files = len(files)
-                size = length = 0
-                formats = Counter()
-
-                for file_data in files:
-                    size += file_data.size
-                    length += file_data.attributes.length or 0 if file_data.attributes else 0
-                    _name, dot, extension = file_data.path.rpartition(".")
-
-                    if dot and len(extension) <= 5:
-                        formats[extension.upper()] += 1
-
-                parts = folder_path.split("\\")
-
-                for index in range(1, len(parts) + 1):
-                    path = "\\".join(parts[:index])
-                    entry = info.setdefault(path, [0, 0, 0, Counter(), False])
-                    entry[0] += num_files
-                    entry[1] += size
-                    entry[2] += length
-                    entry[3].update(formats)
-
-                    if is_private:
-                        entry[4] = True
-
-                    if index > 1:
-                        children.setdefault("\\".join(parts[:index - 1]), set()).add(path)
-
-        self.sd_folder_info = info
-        self.sd_folder_children = children
-        self.sd_owned_folders = {}
 
     def sd_update_chips(self):
         """All · New · Downloaded from them: the folders they added lately, if you follow them, and the ones you got
@@ -1819,7 +1941,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if not self.sd_is_own:
             news = [folder_path for folder_path, _num_files, _first_seen in get_news(get_database()).get(
                 self.username, ())]
-            downloaded = self.sd_folder_page.update_downloaded()
+            downloaded = self.sd_folder_page.get_downloaded()
 
         for key, folder_paths in (("news", news), ("downloaded", downloaded)):
             self.sd_chip_folders[key] = {
@@ -1837,23 +1959,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         folder_path = self.active_folder_path
         self.rebuild_model()
-        iterator = self.folder_tree_view.iterators.get(folder_path)
+        iterator = self._get_folder_iterator(folder_path)
 
         if iterator is not None:
             self.folder_tree_view.select_row(iterator)
-
-    def _on_sd_selection_changed(self, *_args):
-
-        if self.sd_folder_page is not None:
-            self.sd_folder_page.queue_refresh()
-
-    def sd_get_selection(self):
-        """What's chosen among the files: (folder paths, [(file, is locked)])."""
-
-        self.select_files()
-        return self._get_selected_sd_folders(), [
-            (file_data, is_locked) for file_data, is_locked in self._get_sd_files(self.active_folder_path)
-            if file_data.path in self.selected_files]
 
     def _get_sd_files(self, folder_path):
         """The files right inside a folder: [(file, is locked)]."""
@@ -1868,19 +1977,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return ([(file_data, False) for file_data in browsed_user.public_folders.get(folder_path) or ()]
                 + [(file_data, True) for file_data in locked_files])
 
-    def sd_get_files_inside(self, folder_path):
-        """The files of a folder and of the ones inside it: [(file, is locked)]."""
-
-        files = []
-        waiting = [folder_path]
-
-        while waiting:
-            path = waiting.pop()
-            files += self._get_sd_files(path)
-            waiting.extend(self.sd_folder_children.get(path, ()))
-
-        return files
-
     def sd_download_folder(self, folder_path):
         """The files of a folder, or what's inside it too, with the dialog to choose. True if something was added."""
 
@@ -1889,11 +1985,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return False
 
         return show_download_note(core.userbrowse.download_folder(self.username, folder_path) or [])
-
-    def sd_download_selection(self):
-
-        self.select_files()
-        self.on_download_files()
 
     def _get_sd_folder_summary(self, folder_path):
         """"FLAC · 12 files", the format most of its files have."""
@@ -1916,16 +2007,16 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def _add_sd_folder_rows(self, browsed_user, subfolders):
 
-        is_own_list = self.sd_is_own
-        check_owned = core.ownedfiles is not None and not is_own_list
+        check_owned = core.ownedfiles is not None and not self.sd_is_own
+        folder_paths = {
+            (folder_path.rpartition("\\")[2] or "\\").removesuffix(LOCKED_FOLDER_SUFFIX): folder_path
+            for folder_path in subfolders}
 
-        for folder_path in subfolders:
+        def create_values(name):
+
+            folder_path = folder_paths[name]
             num_files, size, length, _formats, is_locked = self.sd_folder_info.get(
                 folder_path, (0, 0, 0, None, False))
-            name = folder_path.rpartition("\\")[2] or "\\"
-
-            if name.endswith(LOCKED_FOLDER_SUFFIX):
-                name = name[:-len(LOCKED_FOLDER_SUFFIX)]
 
             if check_owned:
                 # "you have it" on an album when you have every file right inside it
@@ -1941,7 +2032,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 h_length = f"{hours}:{remainder // 60:02d}:{remainder % 60:02d}" if hours else \
                     f"{remainder // 60}:{remainder % 60:02d}"
 
-            self.file_list_view.add_row([
+            return [
                 "folder-symbolic",
                 name,
                 human_size(size, config.sections["ui"]["file_size_unit"]) if num_files else "",
@@ -1954,12 +2045,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 "sd-folder-symbolic",
                 folder_path,
                 "sd-lock-symbolic" if is_locked else ""
-            ], select_row=False)
+            ]
+
+        self.file_list_view.add_rows(folder_paths, create_values)
 
     def _sd_open_folder(self, folder_path, focus_list=True):
         """Opens a folder from the list, the path or the buttons, and keeps the tree on it."""
 
-        iterator = self.folder_tree_view.iterators.get(folder_path)
+        iterator = self._get_folder_iterator(folder_path)
 
         if iterator is None:
             return
@@ -1974,7 +2067,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         while self.sd_back_history:
             folder_path = self.sd_back_history.pop()
 
-            if folder_path in self.folder_tree_view.iterators:
+            if self._get_folder_iterator(folder_path) is not None:
                 self._sd_going_back = True
 
                 try:
@@ -2030,9 +2123,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
             self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
             self.sd_download_folder_label.set_visible(not is_compact)
-            self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
-            self.sd_download_folder_button.update_property(
-                [Gtk.AccessibleProperty.LABEL], [_("Download the folder")])
+            self.sd_update_download_button()
             self.path_bar_container.set_policy(
                 Gtk.PolicyType.NEVER if is_compact else Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER)
             self.populate_path_bar(self.active_folder_path or "")
@@ -2078,6 +2169,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def get_selected_file_path(self):
         selected_folder = self.get_selected_folder_path()
+
+        if selected_folder is None:
+            return None
+
         selected_file = next(iter(self.selected_files), "")
         return f"{selected_folder}{selected_file}"
 
@@ -2089,7 +2184,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if self.search_folder_paths:
             folder_path = self.search_folder_paths[self.search_position]
-            iterator = self.folder_tree_view.iterators[folder_path]
+            iterator = self._get_folder_iterator(folder_path)
 
         self.folder_tree_view.select_row(iterator)
 
@@ -2100,6 +2195,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         result_files = []
         found_first_match = False
+
+        if self.sd_layout:
+            self.file_list_view.add_all_waiting_rows()
 
         for filepath, iterator in self.file_list_view.iterators.items():
             if self.query in filepath.lower():
@@ -2124,7 +2222,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.rebuild_model()
 
             if not self.search_folder_paths:
-                iterator = self.folder_tree_view.iterators.get(active_folder_path)
+                iterator = self._get_folder_iterator(active_folder_path)
 
                 if iterator:
                     self.folder_tree_view.select_row(iterator)
@@ -2214,7 +2312,24 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def _on_sd_download_folder_button(self, button):
 
-        if self.on_download_folder():
+        folder_path = self.active_folder_path
+        selected_files = self._get_selected_sd_files()
+
+        if self.sd_is_locked_choice:
+            from pynicotine.gtkgui.sddiscover import RecordRows  # pylint: disable=import-outside-toplevel
+
+            files = [file_data for file_data, _is_locked in self._get_sd_files(folder_path)]
+            RecordRows.on_download_folder(
+                button, self.username, {"folder": folder_path, "locked": True, "files": files},
+                files=[file_data for file_data, _is_locked in selected_files] or None)
+            return
+
+        if selected_files or self._get_selected_sd_folders():
+            is_added = self.on_download_files()
+        else:
+            is_added = self.sd_download_folder(folder_path)
+
+        if is_added:
             confirm_on_button(button, None if self.sd_compact_breadcrumb else _("Added"))
 
     def on_download_folder_recursive(self, *_args):
@@ -2311,10 +2426,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_copy_folder_path(self, *_args):
         folder_path = self.get_selected_folder_path()
+
+        if folder_path is None:
+            # The list changed with the menu open
+            return
+
         clipboard.copy_text(folder_path)
 
     def on_copy_folder_url(self, *_args):
         folder_path = self.get_selected_folder_path()
+
+        if folder_path is None:
+            # The list changed with the menu open
+            return
+
         folder_url = core.userbrowse.get_soulseek_url(self.username, folder_path)
         clipboard.copy_text(folder_url)
 
@@ -2563,7 +2688,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         browsed_user = core.userbrowse.users.get(self.username)
 
         if browsed_user is None:
-            return
+            return False
 
         selected_folders = self._get_selected_sd_folders() if include_folders else []
 
@@ -2572,7 +2697,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self._download_folders_recursive(selected_folders)
 
             if not self.selected_files:
-                return
+                return False
 
         files = self._get_folder_files(browsed_user, folder_path)
 
@@ -2580,7 +2705,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_files_stack.set_visible_child_name("files" if files else "empty")
 
         if not files:
-            return
+            return False
 
         locked_files = set(browsed_user.private_folders.get(folder_path + LOCKED_FOLDER_SUFFIX) or ())
 
@@ -2593,9 +2718,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
             results.append(core.userbrowse.download_file(
                 self.username, folder_path + LOCKED_FOLDER_SUFFIX if file_data in locked_files else folder_path,
-                file_data, download_folder_path=download_folder_path))
+                file_data, download_folder_path=download_folder_path, from_folder=len(self.selected_files) != 1))
 
-        show_download_note(results)
+        return show_download_note(results)
 
     def on_download_files_to_selected(self, selected_folder_paths, _data):
 
@@ -2780,10 +2905,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_copy_file_path(self, *_args):
         file_path = self.get_selected_file_path()
+
+        if file_path is None:
+            # The list changed with the menu open
+            return
+
         clipboard.copy_text(file_path)
 
     def on_copy_file_url(self, *_args):
         file_path = self.get_selected_file_path()
+
+        if file_path is None:
+            # The list changed with the menu open
+            return
+
         file_url = core.userbrowse.get_soulseek_url(self.username, file_path)
         clipboard.copy_text(file_url)
 
@@ -2917,7 +3052,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_path_bar_clicked(self, _button, folder_path):
 
-        iterator = self.folder_tree_view.iterators.get(folder_path)
+        iterator = self._get_folder_iterator(folder_path)
 
         if iterator:
             self.folder_tree_view.select_row(iterator)
@@ -3027,9 +3162,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         core.userbrowse.remove_user(self.username)
-
-    def on_close_all_tabs(self, *_args):
-        self.userbrowses.remove_all_pages()
 
     # Key Bindings (General) #
 

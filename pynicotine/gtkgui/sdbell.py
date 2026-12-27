@@ -90,7 +90,8 @@ class ActivityBell:
         "pm": "sd-fl-mail-symbolic",
         "version": "sd-fl-arrow-circle-up-symbolic",
         "leech": "sd-fl-person-prohibited-symbolic",
-        "disk": "sd-error-circle-symbolic"
+        "disk": "sd-error-circle-symbolic",
+        "data": "sd-error-circle-symbolic"
     }
     GROUPED_KINDS = {"leech"}
 
@@ -600,6 +601,14 @@ class ActivityBell:
                 bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
                 _("%s · open Downloads") % when,
                 lambda: window.change_main_page(window.downloads_page)
+            )
+
+        if kind == "data":
+            title, text = core.activity.get_data_recovered_text(data.get("backup_time"))
+            return (
+                bold(title) + "\n" + escape(text),
+                _("%s · open Shared Folders") % when,
+                lambda: window.change_main_page(window.myshares.page)
             )
 
         if kind == "pm":

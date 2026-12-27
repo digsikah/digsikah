@@ -805,6 +805,9 @@ class Application:
             if argument and window.sd_users is not None:
                 window.sd_users.show_user(argument)
 
+        elif place == "shares":
+            window.change_main_page(window.myshares.page)
+
         elif place == "requests":
             window.change_main_page(window.myshares.page)
             window.myshares.show_requests()

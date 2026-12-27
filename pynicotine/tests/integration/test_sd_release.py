@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import gc
+import os
+import time
+import weakref
+
+from unittest import TestCase
+from unittest import skipIf
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "Widgets need a display")
+class ReleaseTest(TestCase):
+    """What you close gives its memory back, also when something inside it knows the page it's in."""
+
+    def setUp(self):
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+
+    @staticmethod
+    def settle():
+
+        from gi.repository import GLib
+
+        for _round in range(50):
+            GLib.MainContext.default().iteration(False)
+
+        gc.collect()
+        gc.collect()
+
+    def test_a_page_whose_text_scrolls_it(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.accelerator import Accelerator
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        def create_page():
+
+            page = Gtk.ScrolledWindow()
+            box = Gtk.Box()
+            button = Gtk.Button(label="Up")
+            controller = Gtk.EventControllerKey()
+            controller.connect("key-pressed", lambda *_args: page.get_vadjustment().set_value(0))
+            box.add_controller(controller)
+            button.connect("clicked", lambda *_args: page.get_vadjustment().set_value(0))
+            Accelerator("Home", box, lambda *_args: page.get_vadjustment().set_value(0))
+            box.append(button)
+            page.set_child(box)
+            return page
+
+        page = create_page()
+        references = [weakref.ref(widget) for widget in (page, page.get_child(), page.get_child().get_first_child())]
+        release_page(page)
+        del page
+        self.settle()
+
+        self.assertEqual([reference() for reference in references], [None] * 3)
+
+    def test_a_page_shown_again_stays_whole(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        page = Gtk.Box()
+        page.append(Gtk.Label(label="Still here"))
+        window = Gtk.Window()
+        self.addCleanup(window.destroy)
+
+        release_page(page)
+        window.set_child(page)
+        self.settle()
+
+        self.assertIsNotNone(page.get_first_child())
+
+    def test_a_closed_list(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.columnview import LIVE_COLUMN_VIEWS
+        from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        window = Gtk.Window(default_width=300, default_height=300)
+        self.addCleanup(window.destroy)
+        window.present()
+
+        def create_list():
+
+            scrolled = Gtk.ScrolledWindow()
+            window.set_child(scrolled)
+            view = ColumnTreeView(window, parent=scrolled, has_tree=True, columns={
+                "name": {"column_type": "text", "title": "Name", "default_sort_type": "ascending"},
+                "id": {"data_type": str, "iterator_key": True, "column_type": "text", "title": "Id"}})
+            parent = view.add_row(["Folder", "folder"])
+            view.add_row(["File", "file"], parent_iterator=parent)
+            view.expand_all_rows()
+            return view, scrolled
+
+        view, scrolled = create_list()
+        self.settle()
+        references = [weakref.ref(item) for item in (
+            view, view.widget, view.iterators["folder"], view.iterators["file"])]
+
+        window.set_child(None)
+        view.destroy()
+        release_page(scrolled)
+        self.assertNotIn(view, LIVE_COLUMN_VIEWS)
+        del view, scrolled
+
+        # GTK lets go of a list some frames later, more of them on a busy computer
+        end_time = time.monotonic() + 5
+
+        while any(reference() for reference in references) and time.monotonic() < end_time:
+            self.settle()
+            time.sleep(0.02)
+
+        self.assertEqual([reference() for reference in references], [None] * 4)
