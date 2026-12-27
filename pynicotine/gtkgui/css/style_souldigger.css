@@ -1859,6 +1859,7 @@ button.sd-chat-new-room {
 /* The header of a box has its own tone, from edge to edge although its content has margins: the box paints it while the
    line under it shows (sdlayout.add_header_line) */
 .sd-card.sd-headed, .sd-chat-card.sd-headed { background-image: linear-gradient(to bottom, var(--sd-head) 48px, transparent 48px); }
+.sd-card.sd-headed.sd-ambient { background-image: none; }  /* The colour of the cover goes through the header */
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }
@@ -3382,15 +3383,19 @@ menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transfo
    line between its parts */
 .sd-details-cover { border-radius: 4px; }
 .sd-details-cover .sd-stats-cover { border-radius: 0; }
-.sd-details-card { border-radius: 4px; background-color: var(--sd-tile); box-shadow: inset 0 0 0 1px var(--sd-card-stroke); }
+/* What goes under the cover: light rows from side to side, with a line over each group. The hover goes 8 px beyond the text */
+.sd-details-card { border-top: 1px solid var(--sd-l1); }
 .sd-details-card .sd-details-part { border-top: 1px solid var(--sd-l1); }
-.sd-main button.sd-details-card-row { padding: 0 16px; min-height: 40px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
-.sd-main button.sd-details-card-row.sd-details-part { border-top: 1px solid var(--sd-l1); }
-.sd-main button.sd-details-card-row.sd-details-note { padding: 0; }
+.sd-main button.sd-details-card-row, .sd-main button.sd-details-song, .sd-main button.sd-details-album { padding: 0 8px; margin: 0 -8px; min-height: 40px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
 .sd-main button.sd-details-card-row.sd-details-alone { min-height: 48px; }
-.sd-main button.sd-details-card-row:hover { background-color: var(--sd-hover); }
-.sd-main button.sd-details-card-row:active { background-color: var(--sd-tile-press); }
-.sd-main button.sd-details-request { min-height: 48px; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+.sd-main button.sd-details-song { min-height: 32px; }
+.sd-main button.sd-details-song > box { border-bottom: 1px solid var(--sd-l1); }
+.sd-main button.sd-details-song:last-child > box { border-bottom-color: transparent; }
+.sd-main button.sd-details-album { min-height: 48px; }
+.sd-main button.sd-details-card-row:hover, .sd-main button.sd-details-song:hover, .sd-main button.sd-details-album:hover { background-color: var(--sd-hover); }
+.sd-main button.sd-details-card-row:active, .sd-main button.sd-details-song:active, .sd-main button.sd-details-album:active { background-color: var(--sd-press); }
+.sd-main button.sd-details-request { min-height: 48px; margin: 0; background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+.sd-main button.sd-details-request + button.sd-details-request { margin-top: 4px; }
 .sd-main button.sd-details-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
 .sd-main button.sd-details-request:active { background-color: color-mix(in srgb, var(--sd-accent) 10%, transparent); }
 /* In the 24 px file rows its 16 px leave 4 above and below */

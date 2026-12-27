@@ -47,13 +47,17 @@ class SharesTest(TestCase):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
     def test_locked_line(self):
-        """"With a lock" is over the folders only while something has one, and a click on it when chosen leaves it
-        chosen."""
+        """"With a lock" is always over the folders, as requests and access are in it, and a click on it when chosen
+        leaves it chosen."""
 
         self.assertNotIn("error", self.results)
-        self.assertTrue(self.results["no-locks"])
+        self.assertEqual(self.results["open-folder"], ["Folder", True, True, False])
+        self.assertEqual(self.results["no-locks"], [[True, True], "nothing-locked", "Access", False, True])
         self.assertEqual(self.results["views"], [[True, False], [True, True, True, True], [True, True, True, True]])
-        self.assertTrue(self.results["last-lock"])
+        self.assertEqual(self.results["last-lock"], [[True, True], "nothing-locked"])
+
+    def test_requests_are_a_number(self):
+        self.assertEqual(self.results["request-number"], [True, "1", True, "1", None])
 
     def test_item_shown_before_the_section_was_open(self):
         self.assertEqual(self.results["first-item"], [False, "music", ["Locked", "cover.jpg"]])
@@ -105,7 +109,9 @@ class SharesTest(TestCase):
     def test_folder_of_an_album_says_which_one(self):
 
         album, mixed = self.results["album"]
-        self.assertEqual(album, ["Album", "Tribe", "Chase & Status", "2017 · Drum & Bass · 3 songs · 30 min"])
+        self.assertEqual(album, ["Album", "Tribe", "Chase & Status", "2017 · Drum & Bass"])
+        self.assertEqual(self.results["album-songs"], ["Tribe", "3 songs", "30 min · 3 B"])
+        self.assertEqual(self.results["album-song-click"], [True, True])
         self.assertEqual(mixed[:2], ["Folder", "[2017] Tribe"])
         self.assertEqual(self.results["album-play"], ["Open", "Play", True])
 
@@ -130,7 +136,7 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["overview"], [[None, "details"], ["groups", "people"]])
         self.assertEqual(self.results["person"], ["person", "person"])
-        self.assertEqual(self.results["back"], [True, [None, "details"]])
+        self.assertEqual(self.results["back"], [True, [None, "details"], True])
 
     def test_properties_of_your_files(self):
         self.assertEqual(self.results["properties"], [[False, None], [True, "Music\\cover.jpg"]])
@@ -157,7 +163,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["note"], ["My own rip", []])
 
     def test_locks_inside_several_folders_are_said(self):
-        self.assertEqual(self.results["several-locked-inside"], ["2 folders selected", True, True])
+        self.assertEqual(self.results["several-locked-inside"], ["Selection", True, True, True])
 
     def test_song_says_what_it_is_and_who_downloaded_it(self):
         self.assertEqual(self.results["song"], ["Song", True, True])
@@ -181,5 +187,5 @@ class SharesTest(TestCase):
 
     def test_hidden_pane_says_how_many_requests(self):
 
-        self.assertEqual(self.results["no-room"], [False, True, True, True])
+        self.assertEqual(self.results["no-room"], [[False, True, True, True], [False, True, False, True]])
         self.assertEqual(self.results["room"], [True, False])

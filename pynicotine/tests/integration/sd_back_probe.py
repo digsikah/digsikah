@@ -241,7 +241,7 @@ def main():
                 (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
             # What has a ← of its own: Esc, Alt+Left and the mouse's back button do the same as it
             ("subview-shares", [
-                (lambda: by_tab(window.myshares_ui.page), None),
+                (lambda: (by_tab(window.myshares_ui.page), window.myshares.set_locked_only(False)), None),
                 (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
                 (chrome.on_escape_close, None),
                 (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
@@ -251,7 +251,7 @@ def main():
                 (lambda: results["subview-shares"].append(window.myshares.preview_as is None), None)]),
             # What had the focus went away and GTK left it in the divider between two panels
             ("subview-shares-divider", [
-                (lambda: by_tab(window.myshares_ui.page), None),
+                (lambda: (by_tab(window.myshares_ui.page), window.myshares.set_locked_only(False)), None),
                 (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
                 (lambda: results["subview-shares-divider"].append(find_divider(window.widget).grab_focus()), None),
                 (chrome.on_escape_in_divider, None)]),

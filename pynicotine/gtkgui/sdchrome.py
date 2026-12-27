@@ -2254,6 +2254,8 @@ class SouldiggerChrome:
             num_downloading = sum(
                 1 for transfer in core.downloads.transfers.values() if transfer.status == TransferStatus.TRANSFERRING)
 
+        num_requests = getattr(window.myshares, "num_pending_requests", 0)
+
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
             badge = self.group_badges[group_id]
             button = self.group_buttons[group_id]
@@ -2266,6 +2268,11 @@ class SouldiggerChrome:
             elif group_id == "transfers" and num_downloading:
                 # Only the files downloading right now (it can be turned off)
                 badge.set_text(humanize(num_downloading))
+                badge.set_visible(True)
+
+            elif group_id == "myshares" and num_requests:
+                # Who asks you for access is inside, in "With a lock"
+                badge.set_text(humanize(num_requests))
                 badge.set_visible(True)
             else:
                 badge.set_visible(False)
