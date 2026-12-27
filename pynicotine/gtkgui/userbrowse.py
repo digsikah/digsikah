@@ -1091,6 +1091,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(left_card, "sd-card")
+        add_css_class(left_card, "sd-side")
         # In a side panel the field stays open
         left_card.append(search_box)
         # The field of the tree ends on the same line as the path bar beside it

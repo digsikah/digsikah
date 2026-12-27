@@ -37,9 +37,9 @@ FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
 DEFAULT_FONT_SIZE = "normal"
 
 DARK_CARD = "#2b2b2b"
-# In light mode the hardest background for accent text is the window grey, not the card (links such as Learn more or 14
-# advanced options below sit on it): Turquoise was 4.24:1 there
-LIGHT_WINDOW = "#f3f3f3"
+# In light mode the hardest background for accent text is the darkest one it's written on (the titles of columns; the
+# window grey, where links such as Learn more sit, is a little lighter), not the card
+LIGHT_WINDOW = "#dde3e9"
 DARK_ON_ACCENT = "#111111"
 LIGHT_ON_ACCENT = "#ffffff"
 MIN_CONTRAST = 4.5

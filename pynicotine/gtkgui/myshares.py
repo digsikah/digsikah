@@ -933,6 +933,7 @@ class MyShares:
 
         left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(left_box, "sd-card")
+        add_css_class(left_box, "sd-side")
         self.tree_card = left_box
         self._build_tree_header(left_box)
         left_box.append(self._build_locked_line())

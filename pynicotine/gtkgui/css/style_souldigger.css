@@ -25,58 +25,66 @@
     --sd-tint: rgba(33, 124, 113, 0.12);
 
     /* Surfaces */
-    --sd-win: #f3f3f3;
-    --sd-card: #ffffff;
-    --sd-ban-ground: #ffffff;              /* Under the ⊘ of a banned user */
-    --sd-card-stroke: rgba(0, 0, 0, 0.09); /* Edge of the cards (stronger in light mode) */
-    /* Three layers in light mode, like Windows 11 File Explorer: the frame (title, tabs, status bar) one shade darker →
-       background → white cards lifted with a shadow */
-    --sd-frame: #ebebeb;
+    /* Light mode is light, not white. One scale of cool greys from the edge of the window to its middle: title and
+       status bars → row of tabs → page → side boxes → main box. White is only for what you write in or press.
+       The title bar darker than the row under it is what Windows 11 does behind tabs (Mica Alt) */
+    --sd-win: #e1e6eb;
+    --sd-card: #f1f4f7;
+    --sd-side: #ebeff3;                    /* Boxes beside the main one */
+    --sd-ban-ground: #f1f4f7;              /* Under the ⊘ of a banned user */
+    --sd-card-stroke: rgba(16, 40, 64, 0.13); /* Edge of the cards (stronger in light mode) */
+    /* The rest are veils of the same ink, so they keep their step over any of the surfaces, and over Mica */
+    --sd-roof: rgba(16, 40, 64, 0.118);    /* Title and status bars, over the page */
+    --sd-frame: rgba(16, 40, 64, 0.05);    /* Row of tabs, over the page */
+    --sd-head: rgba(16, 40, 64, 0.05);     /* The 48 px header of a box, over the box */
     --sd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
-    --sd-colhead: #efefef;                 /* Column header of the lists */
-    --sd-group: color-mix(in srgb, var(--sd-accent) 8%, white);        /* Album rows */
-    --sd-group-hover: color-mix(in srgb, var(--sd-accent) 13%, white);
-    --sd-group-line: color-mix(in srgb, var(--sd-accent) 18%, white);
+    --sd-colhead: rgba(16, 40, 64, 0.085); /* Column header of the lists */
+    --sd-group: color-mix(in srgb, var(--sd-accent) 9%, transparent);  /* Album rows */
+    --sd-group-hover: color-mix(in srgb, var(--sd-accent) 14%, transparent);
+    --sd-group-line: color-mix(in srgb, var(--sd-accent) 19%, transparent);
     --sd-fly: rgb(249, 249, 249);   /* Acrylic can't be done in GTK: opaque, so what's underneath doesn't show through */
-    --sd-row2: #fdfdfd;                    /* Album headers */
+    --sd-row2: #f7f9fa;                    /* Album headers */
     /* A block inside a card (quote, informative strip, stat tile, empty photo...). In dark it is --sd-row2, but in
-       light --sd-row2 (#fdfdfd) can't be seen on a white card: a 4 % black veil, like WinUI's SubtleFillColorSecondary,
+       light --sd-row2 can hardly be told from a card: a 4 % black veil, like WinUI's SubtleFillColorSecondary,
        is seen on the card, on the window and on Mica alike */
     --sd-inset: rgba(0, 0, 0, 0.04);
     /* A tile inside a box (numbers of a profile, rooms, people to follow, padlocks) is the same piece everywhere:
        --sd-inset with the stroke of the cards. In dark the control fill of Fluent (lighter than the box) and in light
-       the veil (darker than the box): white on a white box only showed its edge */
+       the veil (darker than the box) */
     --sd-tile: rgba(0, 0, 0, 0.04);
     --sd-tile-hover: rgba(0, 0, 0, 0.0573);
     --sd-tile-press: rgba(0, 0, 0, 0.0273);
-    --sd-status: #ebebeb;                  /* Top line of the status bar */
+    --sd-status: #ccd3d9;                  /* Top line of the status bar */
 
     /* Text */
     --sd-t00: #1b1b1b;
     --sd-t0: #1b1b1b;
-    --sd-t2: #555555;
-    --sd-t3: #666666;
+    --sd-t2: #484848;
+    --sd-t3: #4f4f4f;
     --sd-td: rgba(0, 0, 0, 0.36);          /* Disabled */
 
     /* Lines */
-    --sd-l1: #e5e5e5;
-    --sd-l2: #d9d9d9;
-    --sd-l3: #cfcfcf;
-    --sd-l4: #bdbdbd;
+    --sd-l1: #d7dde3;
+    --sd-l2: #ccd3d9;
+    --sd-l3: #c0c8cf;
+    --sd-l4: #a9b3bc;
 
     /* States */
-    --sd-ok: #0f7b0f;
+    --sd-ok: #0e710e;
     --sd-away: #b06f00;
-    --sd-warn: #9d5d00;
-    --sd-red: #c42b1c;
+    --sd-warn: #8d5400;
+    --sd-red: #b8281a;
     --sd-onred: #ffffff;
     --sd-redtint: #f6dcdc;
 
     /* WinUI state layers */
-    --sd-ctl: rgba(255, 255, 255, 0.70);           /* ControlFillColorDefault */
+    --sd-ctl: rgba(255, 255, 255, 0.85);           /* ControlFillColorDefault, a bit whiter: the boxes aren't white */
     --sd-ctl-hover: rgba(249, 249, 249, 0.50);     /* ControlFillColorSecondary */
     --sd-ctl-press: rgba(249, 249, 249, 0.30);     /* ControlFillColorTertiary */
-    --sd-ctl-stroke: rgba(0, 0, 0, 0.0578);        /* ControlStrokeColorDefault */
+    --sd-ctl-stroke: rgba(16, 40, 64, 0.12);       /* ControlStrokeColorDefault, stronger over grey */
+    --sd-composer: var(--sd-ctl);                  /* Where a message is written */
+    --sd-composer-edge: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+    --sd-chosen: color-mix(in srgb, var(--sd-accent) 20%, transparent);  /* The open conversation or user */
     --sd-ctl-stroke2: rgba(0, 0, 0, 0.1622);       /* ControlStrokeColorSecondary (vora de baix) */
     --sd-input-stroke: rgba(0, 0, 0, 0.4458);      /* ControlStrongStrokeColorDefault */
     --sd-input-active: #ffffff;                    /* ControlFillColorInputActive */
@@ -117,6 +125,12 @@
         --sd-card-stroke: rgba(0, 0, 0, 0.1);  /* WinUI's CardStrokeColorDefault: darker than the page, not lighter */
         /* Dark mode stays as it was */
         --sd-frame: #202020;
+        --sd-roof: #202020;
+        --sd-side: var(--sd-card);
+        --sd-head: transparent;
+        --sd-composer: var(--sd-hover);
+        --sd-composer-edge: none;
+        --sd-chosen: color-mix(in srgb, var(--sd-t0) 6%, transparent);
         --sd-card-shadow: none;
         --sd-colhead: color-mix(in srgb, var(--sd-t00) 3.5%, var(--sd-card));
         --sd-group: color-mix(in srgb, var(--sd-t00) 6%, var(--sd-card));
@@ -647,6 +661,11 @@ popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
     box-shadow: var(--sd-card-shadow);
+}
+/* The boxes beside the main one stay a step behind it (light mode; in dark --sd-side is --sd-card) */
+.sd-card.sd-side, .sd-card.sd-template-list, .sd-card.sd-details-pane, .sd-card.sd-chat-person, .sd-chat-card.sd-chat-people {
+    --sd-card: var(--sd-side);
+    background-color: var(--sd-side);
 }
 /* Only the outer box is lifted; a card inside another one doesn't cast its own shadow */
 .sd-card .sd-card, .sd-card .sd-list-card, .sd-list-card .sd-card, .sd-list-card .sd-list-card { box-shadow: none; }
@@ -1430,6 +1449,11 @@ windowcontrols > button.maximize { background-image: -gtk-icontheme("sd-caption-
 window.maximized windowcontrols > button.maximize { background-image: -gtk-icontheme("sd-caption-restore-symbolic"); }
 windowcontrols > button.close { background-image: -gtk-icontheme("sd-caption-close-symbolic"); }
 windowcontrols > button:backdrop { color: var(--sd-t3); }
+/* Over the darker title bar of light mode, what libadwaita fades in a window that isn't active could hardly be read:
+   the softer grey says it alone */
+@media (prefers-color-scheme: light) {
+    headerbar.sd-titlebar:backdrop > windowhandle { opacity: 1; filter: none; }
+}
 
 /* Tabs with news (new results, messages): in the accent, not in blue */
 .notebook-tab-changed,
@@ -1442,13 +1466,13 @@ windowcontrols > button:backdrop { color: var(--sd-t3); }
 headerbar.sd-titlebar {
     min-height: 40px;
     padding: 0 0 0 16px;
-    background-color: var(--sd-frame);
+    background-color: var(--sd-roof);
     box-shadow: none;
     border: none;
 }
 /* libadwaita's tweak (style_libadwaita.css, "window:not(...):not(...):not(...) headerbar.titlebar") wipes the
    background of title bars and is more specific: this selector outweighs it, so the frame reaches the title bar */
-window.sd-main:not(.sd-x):not(.sd-y):not(.sd-z) headerbar.titlebar.sd-titlebar { background-color: var(--sd-frame); }
+window.sd-main:not(.sd-x):not(.sd-y):not(.sd-z) headerbar.titlebar.sd-titlebar { background-color: var(--sd-roof); }
 headerbar.sd-titlebar windowcontrols > button { min-height: 40px; }
 /* The default theme adds 6 px above and below: 52 px instead of 40 */
 headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 40px; }
@@ -1523,7 +1547,7 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 
 /* Status bar: status on the left, what you share, speeds on the right */
 /* 26 px, 12 px --t3 text, buttons without a box that turn --t0 on hover */
-.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: var(--sd-frame); box-shadow: inset 0 1px var(--sd-l2); border-spacing: 8px; }
+.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: var(--sd-roof); box-shadow: inset 0 1px var(--sd-l2); border-spacing: 8px; }
 .sd-statusbar button, .sd-statusbar menubutton > button {
     min-height: 22px; padding: 0 4px; font-size: var(--sd-fs-list); font-weight: 400;
     color: inherit; background: transparent; box-shadow: none; border-radius: 4px;
@@ -1608,7 +1632,7 @@ list.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-down
 list.sd-discover-records > row { margin: 0 4px; border-radius: 4px; }
 list.sd-discover-records > row:hover { background-color: var(--sd-hover); }
 list.sd-discover-records > row:selected {
-    background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
+    background-color: var(--sd-chosen);
     color: inherit;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
@@ -1808,7 +1832,7 @@ list.sd-chat-list > row {
 }
 list.sd-chat-list > row:hover { background-color: var(--sd-hover); }
 list.sd-chat-list > row.sd-current {
-    background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
+    background-color: var(--sd-chosen);
     font-weight: normal;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
@@ -1830,8 +1854,11 @@ button.sd-chat-new-room {
 /* A room's header as tall as a conversation's (two lines with the picture), so nothing jumps between Messages and
    Rooms, and its bottom border is the line of the whole screen */
 /* Every box header is 48 px, and its line is the pixel under them */
-.sd-chat-header { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--sd-l1); }
+.sd-chat-header { min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--sd-l1); border-radius: 4px 4px 0 0; background-color: var(--sd-head); }
 .sd-header-line { min-height: 1px; background-color: var(--sd-l1); }
+/* The header of a box has its own tone, from edge to edge although its content has margins: the box paints it while the
+   line under it shows (sdlayout.add_header_line) */
+.sd-card.sd-headed, .sd-chat-card.sd-headed { background-image: linear-gradient(to bottom, var(--sd-head) 48px, transparent 48px); }
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }
@@ -1849,7 +1876,7 @@ button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
    📎 and 🙂 before the text, ➤ alone at the end */
 /* It starts and ends where the messages do (16 px from the edge of the box, with the 8 px around it) */
 .sd-composer { padding: 8px; }
-.sd-composer-field { min-height: 44px; background-color: var(--sd-hover); border-radius: 4px; }
+.sd-composer-field { min-height: 44px; background-color: var(--sd-composer); border-radius: 4px; box-shadow: var(--sd-composer-edge); }
 .sd-composer-field:focus-within { box-shadow: inset 0 0 0 1px var(--sd-l2); }
 .sd-composer-field entry.sd-composer-entry, .sd-composer-field entry.sd-composer-entry:focus-within,
 .sd-composer-field entry.sd-composer-entry:hover {
@@ -1956,7 +1983,7 @@ columnview.sd-browse-tree treeexpander > indent:nth-last-child(2) { min-width: 1
 list.sd-users-list { background-color: transparent; }
 list.sd-users-list > row { min-height: 36px; padding: 0 12px; font-size: var(--sd-fs-list); border-radius: 4px; }
 list.sd-users-list > row:hover { background-color: var(--sd-hover); }
-list.sd-users-list > row.sd-current { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
+list.sd-users-list > row.sd-current { background-color: var(--sd-chosen); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
 label.sd-users-name { color: var(--sd-t00); }
 label.sd-users-note { font-style: italic; }
 /* News of the people you follow */
@@ -2900,7 +2927,7 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 
 /* The toolbar of the results (quick filters, "214 results", Save as Wish) inside the results box, at its top, with a
    thin line under it, like the command bar of File Explorer */
-.sd-results-card > .sd-card-toolbar { padding: 8px 12px; box-shadow: inset 0 -1px var(--sd-l2); }
+.sd-results-card > .sd-card-toolbar { padding: 8px 12px; background-color: var(--sd-head); border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px var(--sd-l2); }
 .sd-results-card > scrolledwindow { margin: 0; border: none; box-shadow: none; border-radius: 0; }
 
 /* The messages of a conversation: the picture, name and time of each person and their messages from the left edge, as in
@@ -3014,7 +3041,7 @@ list.sd-discover-people { background-color: transparent; }
 list.sd-discover-people > row { margin: 2px 4px; border-radius: 4px; }
 list.sd-discover-people > row:hover { background-color: var(--sd-hover); }
 list.sd-discover-people > row:selected {
-    background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
+    background-color: var(--sd-chosen);
     color: inherit;
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
@@ -3168,15 +3195,18 @@ label.sd-profile-edit-error { color: var(--sd-red); }
    were worked out at :root. Popovers are windows of their own, opaque: they keep their colours. */
 window.sd-mica {
     --sd-win: transparent;
-    --sd-card: rgba(255, 255, 255, 0.92);  /* Almost opaque, so the box stands out from Mica */
+    /* The same steps as without Mica, as veils: LayerFillColorDefault (50 % white) for the boxes, over a page that is
+       a shade darker than Mica */
+    --sd-page: rgba(16, 40, 64, 0.066);
+    --sd-card: rgba(255, 255, 255, 0.55);
+    --sd-side: rgba(255, 255, 255, 0.36);
     --sd-row2: rgba(255, 255, 255, 0.50);
-    --sd-frame: rgba(0, 0, 0, 0.055);      /* The frame a shade darker than Mica */
     --window-bg-color: transparent;
     --headerbar-bg-color: transparent;
     --sidebar-bg-color: transparent;
     --view-bg-color: var(--sd-card);
     --card-bg-color: var(--sd-card);
-    background-color: transparent;
+    background-color: var(--sd-page);
     /* Windows draws the edge, the round corners and the shadow (DWMWA_WINDOW_CORNER_PREFERENCE) */
     box-shadow: none;
     outline: none;
@@ -3187,6 +3217,9 @@ window.sd-mica {
         --sd-row2: rgba(255, 255, 255, 0.0326);
         --sd-inset: rgba(255, 255, 255, 0.0326);
         --sd-frame: transparent;
+        --sd-roof: transparent;
+        --sd-page: transparent;
+        --sd-side: var(--sd-card);
     }
 }
 window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
@@ -3249,7 +3282,8 @@ grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 
 .sd-dash-box { padding: 0; }
 /* The same 48 px and line under it as the chat and the rooms */
-box.sd-dash-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+box.sd-dash-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+box.sd-dash-header.sd-plain-header { background-color: transparent; }  /* One toned header per box */
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
 button.sd-dash-link.sd-dash-link-start { margin-left: -4px; }  /* Under a text: its letters start where those do */
 button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }
@@ -3750,7 +3784,7 @@ window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width
 
 /* ===== Statistics: a board of cards that can be moved, hidden and clicked ===== */
 label.sd-board-group { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-box.sd-board-header { min-height: 49px; padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+box.sd-board-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 .sd-board-card menubutton.sd-board-menu > button { color: var(--sd-t2); }
 /* What is being dragged is over the page, with the shadow of a flyout */
 .sd-board-card.sd-lifted { box-shadow: 0 8px 16px rgba(0, 0, 0, .28), 0 2px 4px rgba(0, 0, 0, .28); }

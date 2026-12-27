@@ -339,7 +339,7 @@ def update_souldigger_css():
 
 
 # The same values as --sd-ok, --sd-warn and --sd-red in style_souldigger.css
-SOULDIGGER_LIGHT_COLORS = {"ok": "#0f7b0f", "warn": "#9d5d00", "red": "#c42b1c", "t2": "#555555", "t3": "#666666"}
+SOULDIGGER_LIGHT_COLORS = {"ok": "#0e710e", "warn": "#8d5400", "red": "#b8281a", "t2": "#484848", "t3": "#4f4f4f"}
 SOULDIGGER_DARK_COLORS = {"ok": "#6ccb5f", "warn": "#fce100", "red": "#ff8a80", "t2": "#ababab", "t3": "#959595"}
 
 
