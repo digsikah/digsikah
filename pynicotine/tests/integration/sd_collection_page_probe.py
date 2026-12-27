@@ -120,6 +120,19 @@ def main():
             row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
             results["texts"][grouping] = [label.get_label() for label in row.cells[0].cell.labels]
 
+        # An album: its cover has a fixed size, and the ones under the songs are as high as they are wide
+        page.show_album(page.items["albums"][0])
+        yield 800
+        album_page = page.album_page
+        album_cover = album_page.box.get_first_child()
+
+        while album_cover is not None and not isinstance(album_cover, sdcollectionpage.Cover):
+            album_cover = album_cover.get_first_child()
+
+        results["album_covers"] = [
+            (cover.get_width(), cover.get_height())
+            for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

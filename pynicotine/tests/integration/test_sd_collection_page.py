@@ -60,3 +60,9 @@ class CollectionPageTest(TestCase):
         self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
         self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
         self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))
+
+        self.assertEqual(len(results["album_covers"]), 6)
+
+        for width, height in results["album_covers"]:
+            self.assertGreater(width, 100)
+            self.assertLessEqual(abs(width - height), 1)
