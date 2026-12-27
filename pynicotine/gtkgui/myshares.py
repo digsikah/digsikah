@@ -28,7 +28,6 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sdcollectionpage import format_duration
 from pynicotine.gtkgui.sdcollectionpage import get_artist_text
-from pynicotine.gtkgui.sddetails import AmbientCard
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import FolderAlbums
 from pynicotine.gtkgui.sddetails import FolderContents
@@ -3347,7 +3346,7 @@ class MyShares:
 
         self.groups_list = GroupsList(self.window, changed_callback=self._groups_changed, real_name_func=_real_name,
                                       created_callback=self.show_groups)
-        card = AmbientCard(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-details-pane")
 
@@ -3500,7 +3499,6 @@ class MyShares:
         self.details_back_button.set_visible(self.is_pane_alone)
 
         if not paths:
-            self.details_card.set_colour(None)
             self.details_lock = self.details_cover = self.details_check_line = None
             self.locks_tip.close()
 
@@ -3975,18 +3973,9 @@ class MyShares:
         section.set_spacing(16)
         top = Gtk.Box(spacing=16)
         section.append(top)
-        # The colour of the cover is only for what has a cover of its own: of four together it would be anyone's
-        has_colour = album is not None or (len(paths) == 1 and bool(song_paths) and not folder_paths)
-
-        def on_cover(cover, texture):
-            if self.details_cover in {None, cover}:
-                self.details_card.set_colour(texture if has_colour else None)
-
-        self.details_cover = None
-        cover = DetailsCover(song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths,
-                             seed=self.cover_seed, on_cover=on_cover)
-        self.details_cover = cover
-        top.append(cover)
+        self.details_cover = DetailsCover(
+            song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed)
+        top.append(self.details_cover)
         lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         top.append(lines)
 

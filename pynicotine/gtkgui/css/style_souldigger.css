@@ -1864,7 +1864,6 @@ button.sd-chat-new-room {
 /* The header of a box has its own tone, from edge to edge although its content has margins: the box paints it while the
    line under it shows (sdlayout.add_header_line) */
 .sd-card.sd-headed, .sd-chat-card.sd-headed { background-image: linear-gradient(to bottom, var(--sd-head) 48px, transparent 48px); }
-.sd-card.sd-headed.sd-ambient { background-image: none; }  /* The colour of the cover goes through the header */
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }
