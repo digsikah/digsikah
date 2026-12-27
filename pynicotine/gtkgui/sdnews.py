@@ -20,6 +20,11 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        (9, [
+            (_("The player, in a window"),
+             _("Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an "
+               "equalizer. The music goes on when you close it. Turn the player on in Settings › General.")),
+        ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
             (_("Shared folders: each folder with its cover"),

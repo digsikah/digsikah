@@ -8022,14 +8022,6 @@ msgstr "Sprache"
 msgid "Digsikah restarts to apply it"
 msgstr "Digsikah startet dafür neu"
 
-#: pynicotine/gtkgui/sdsettings.py:556
-msgid ""
-"A bar at the bottom to listen to what you already have, with no playlists or"
-" library"
-msgstr ""
-"Eine Leiste unten zum Anhören, was du schon hast, ohne Playlists und "
-"Bibliothek"
-
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "Continue with the next song"
 msgstr "Mit dem nächsten Song weitermachen"
@@ -22688,6 +22680,10 @@ msgstr "Ohne Jahr"
 msgid "No genre"
 msgstr "Kein Genre"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "In deiner Sammlung anzeigen"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Andere Genres"
@@ -23315,3 +23311,78 @@ msgstr[1] "Fakten des Tages"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Andere können deine IP und deine Freigaben sehen. Wir sammeln nichts über dich"
+
+msgid "Open the player in a window"
+msgstr "Player in einem Fenster öffnen"
+
+msgid "Close the player window"
+msgstr "Player-Fenster schließen"
+
+msgid "Always on top"
+msgstr "Immer im Vordergrund"
+
+msgid "Up next"
+msgstr "Als Nächstes"
+
+msgid "This is the last song."
+msgstr "Das ist der letzte Song."
+
+msgid "Shuffle"
+msgstr "Zufallswiedergabe"
+
+msgid "Show the cover"
+msgstr "Cover anzeigen"
+
+msgid "Show what's up next"
+msgstr "Zeigen, was als Nächstes kommt"
+
+msgid "Equalizer"
+msgstr "Equalizer"
+
+msgid "More bass"
+msgstr "Mehr Bässe"
+
+msgid "More treble"
+msgstr "Mehr Höhen"
+
+msgid "Voice"
+msgstr "Stimme"
+
+msgid "Custom"
+msgstr "Eigene Einstellung"
+
+msgid "Sound"
+msgstr "Klang"
+
+msgid "Bass"
+msgstr "Bässe"
+
+msgid "Mids"
+msgstr "Mitten"
+
+msgid "Vocals"
+msgstr "Stimmen"
+
+msgid "Treble"
+msgstr "Höhen"
+
+msgid "This song can't go through the equalizer. It sounds as it is."
+msgstr "Dieser Song kann nicht über den Equalizer laufen. Er klingt, wie er ist."
+
+msgid "Play or pause, in the window of the player"
+msgstr "Abspielen oder anhalten, im Player-Fenster"
+
+msgid "5 seconds back, in the window of the player"
+msgstr "5 Sekunden zurück, im Player-Fenster"
+
+msgid "5 seconds forward, in the window of the player"
+msgstr "5 Sekunden vor, im Player-Fenster"
+
+msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
+msgstr "Eine Leiste unten, um zu hören, was du schon hast. Das Cover öffnet ihn in einem Fenster"
+
+msgid "The player, in a window"
+msgstr "Der Player, in einem Fenster"
+
+msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
+msgstr "Klicke auf das Cover in der Leiste unten, um ihn groß zu sehen, mit den nächsten Songs, Zufallswiedergabe und einem Equalizer. Die Musik läuft weiter, wenn du ihn schließt. Schalte den Player unter Einstellungen › Allgemein ein."

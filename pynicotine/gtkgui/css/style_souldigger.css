@@ -2643,6 +2643,10 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player button.sd-player-skip { border-radius: 16px; }
 .sd-player button.sd-player-skip:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 .sd-player button.sd-player-play image { -gtk-icon-size: 16px; }
+/* The song is a button that goes to it: the grey is around the text, which stays where it was */
+.sd-player button.sd-player-song { min-height: 0; min-width: 0; padding: 2px 8px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+.sd-player button.sd-player-song:hover { background-color: var(--sd-hover); }
+.sd-player button.sd-player-song:active { background-color: var(--sd-press); }
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
 .sd-player-details { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 /* Segoe UI leaves more room above the digits than below: 1 px up, they are level with the song's bar */
@@ -2659,6 +2663,38 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player-volume-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 .sd-player-separator { min-width: 1px; }
 .sd-player-details.sd-player-error { color: var(--sd-t0); }
+/* Its cover opens the player in a window: under the pointer it's darker, with the arrows that say so */
+button.sd-player-cover { min-width: 32px; min-height: 32px; padding: 0; border: none; border-radius: 4px; background: none; box-shadow: none; }
+image.sd-player-cover-veil { border-radius: 4px; background-color: rgba(0, 0, 0, 0.55); color: #ffffff; opacity: 0; }
+button.sd-player-cover:hover image.sd-player-cover-veil, button.sd-player-cover:focus-visible image.sd-player-cover-veil { opacity: 1; }
+button.sd-player-cover:active image.sd-player-cover-veil { background-color: rgba(0, 0, 0, 0.7); }
+
+/* The player in its window: the same pieces, larger, on the background of the window */
+.sd-player-window .sd-player { min-height: 0; margin: 0; padding: 8px 0 0 0; border: none; border-radius: 0; background: none; }
+.sd-player-window .sd-player button.sd-player-play { min-width: 40px; min-height: 40px; border-radius: 20px; }
+.sd-player-window .sd-player button.sd-player-play image { -gtk-icon-size: 20px; }
+.sd-player-window .sd-player button.sd-player-time-button { margin-right: -4px; }
+.sd-player-window .sd-player-title, .sd-player-window .sd-album-artist label { font-size: var(--sd-fs-body); }
+.sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+windowhandle.sd-player-titlebar { min-height: 32px; padding: 0; border: none; box-shadow: none; background-color: var(--sd-win); }
+button.sd-player-pin { min-width: 46px; min-height: 32px; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: var(--sd-t0); }
+button.sd-player-pin image { -gtk-icon-size: 16px; }
+button.sd-player-pin:hover { background-color: var(--sd-hover); }
+button.sd-player-pin:active { background-color: var(--sd-press); }
+/* On, in the accent's tint: filled, they would outdo Play */
+menubutton.sd-icon-button.sd-on > button, button.sd-icon-button.sd-player-toggle:checked, button.sd-player-pin:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
+menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-toggle:checked:hover, button.sd-player-pin:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
+popover.sd-equalizer > contents { padding: 16px; }
+popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
+.sd-gain-fill { color: var(--sd-accent); }
+.sd-gain-fill:disabled { opacity: 0.4; }
+listview.sd-player-next { background: transparent; }
+listview.sd-player-next > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
+listview.sd-player-next > row + row { min-height: 31px; border-top: 1px solid var(--sd-l1); }
+listview.sd-player-next.sd-player-loose > row { min-height: 48px; }
+listview.sd-player-next.sd-player-loose > row + row { min-height: 47px; }
+listview.sd-player-next > row:selected { background-position: 4px center; }
+listview.sd-player-next > row:focus-visible { outline-offset: -2px; }
 /* The keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top and bottom and
    only two loose vertical lines were left. The same for the tabs inside a section, whose capsule is tight around them */
 button.sd-maintab:focus-visible,
@@ -3994,8 +4030,14 @@ button.sd-collection-letter { min-width: 40px; min-height: 32px; padding: 0; fon
 /* What plays when you click it says so, over its cover */
 image.sd-cover-play { min-width: 32px; min-height: 32px; margin: 8px; border-radius: 16px; color: var(--sd-onA);
     background-color: var(--sd-accent); opacity: 0; }
-button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play,
-button.sd-dash-album.sd-playing image.sd-cover-play { opacity: 1; }
+button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play { opacity: 1; }
+/* What is playing, to be found while the page goes by: bars that move where the button goes, and a ring outside of the
+   cover, that is seen over any color */
+box.sd-cover-playing { min-width: 32px; min-height: 32px; margin: 8px; border-radius: 16px; color: var(--sd-onA);
+    background-color: var(--sd-accent); }
+button.sd-dash-album.sd-plays:hover box.sd-cover-playing,
+button.sd-dash-album.sd-plays:focus-visible box.sd-cover-playing { opacity: 0; }
+button.sd-dash-album.sd-playing .sd-cover-box { border-radius: 4px; outline: 3px solid var(--sd-accent); outline-offset: 2px; }
 button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: var(--sd-accent); }
 box.sd-album-songs, list.sd-album-songs { padding: 4px 0; }
 label.sd-album-disc { padding: 12px 0 4px 0; }
@@ -4010,7 +4052,7 @@ list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0;
 list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; border-top: 1px solid var(--sd-l1); }
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
-list.sd-album-songs > row.sd-playing label, list.sd-album-songs > row.sd-playing image { color: var(--sd-accent); }
+list.sd-album-songs > row.sd-playing label, list.sd-album-songs > row.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 button.sd-album-song.sd-artist-missing { min-height: 44px; }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }

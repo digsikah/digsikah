@@ -7940,13 +7940,6 @@ msgstr "Idioma"
 msgid "Digsikah restarts to apply it"
 msgstr "Digsikah es reinicia per canviar-lo"
 
-#: pynicotine/gtkgui/sdsettings.py:556
-msgid ""
-"A bar at the bottom to listen to what you already have, with no playlists or"
-" library"
-msgstr ""
-"Una barra a baix per escoltar el que ja tens, sense llistes ni biblioteca"
-
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "Continue with the next song"
 msgstr "Continua amb la cançó següent"
@@ -21370,6 +21363,10 @@ msgstr "Sense any"
 msgid "No genre"
 msgstr "Sense gènere"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "Mostra-ho a la teva col·lecció"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Altres gèneres"
@@ -21997,3 +21994,78 @@ msgstr[1] "Les curiositats d'avui"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Els altres poden veure la teva IP i el que comparteixes. No recollim res sobre tu"
+
+msgid "Open the player in a window"
+msgstr "Obre el reproductor en una finestra"
+
+msgid "Close the player window"
+msgstr "Tanca la finestra del reproductor"
+
+msgid "Always on top"
+msgstr "Sempre a sobre"
+
+msgid "Up next"
+msgstr "A continuació"
+
+msgid "This is the last song."
+msgstr "Aquesta és l'última cançó."
+
+msgid "Shuffle"
+msgstr "Aleatori"
+
+msgid "Show the cover"
+msgstr "Mostra la caràtula"
+
+msgid "Show what's up next"
+msgstr "Mostra què ve a continuació"
+
+msgid "Equalizer"
+msgstr "Equalitzador"
+
+msgid "More bass"
+msgstr "Més greus"
+
+msgid "More treble"
+msgstr "Més aguts"
+
+msgid "Voice"
+msgstr "Veu"
+
+msgid "Custom"
+msgstr "Al meu gust"
+
+msgid "Sound"
+msgstr "So"
+
+msgid "Bass"
+msgstr "Greus"
+
+msgid "Mids"
+msgstr "Mitjans"
+
+msgid "Vocals"
+msgstr "Veus"
+
+msgid "Treble"
+msgstr "Aguts"
+
+msgid "This song can't go through the equalizer. It sounds as it is."
+msgstr "Aquesta cançó no pot passar per l'equalitzador. Sona tal com és."
+
+msgid "Play or pause, in the window of the player"
+msgstr "Reprodueix o posa en pausa, a la finestra del reproductor"
+
+msgid "5 seconds back, in the window of the player"
+msgstr "5 segons enrere, a la finestra del reproductor"
+
+msgid "5 seconds forward, in the window of the player"
+msgstr "5 segons endavant, a la finestra del reproductor"
+
+msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
+msgstr "Una barra a sota per escoltar el que ja tens. La caràtula l'obre en una finestra"
+
+msgid "The player, in a window"
+msgstr "El reproductor, en una finestra"
+
+msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
+msgstr "Clica la caràtula de la barra de sota per veure'l gran, amb el que ve a continuació, l'ordre aleatori i un equalitzador. La música continua quan el tanques. Activa el reproductor a Configuració › General."

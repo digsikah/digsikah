@@ -23,6 +23,7 @@ class PlayerTest(TestCase):
         from gi.repository import GLib  # pylint: disable=import-outside-toplevel
         from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TITLE_NARROW_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import TITLE_PADDING  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TITLE_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdplayer import TitleRow  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
@@ -34,7 +35,7 @@ class PlayerTest(TestCase):
 
             for title in ("Time", "A very long title of a symphony with all its movements, " * 4):
                 with self.subTest(window_width=window_width, title=title[:10]):
-                    label = Gtk.Label(label=title, xalign=0, ellipsize=3, max_width_chars=1)
+                    label = Gtk.Label(label=title, xalign=0, ellipsize=3)
                     song_bar = Gtk.Scale(hexpand=True, draw_value=False)
                     window = Gtk.Window(default_width=int(window_width * scale), default_height=100,
                                         child=TitleRow(label, song_bar))
@@ -47,7 +48,14 @@ class PlayerTest(TestCase):
 
                     _is_ok, bounds = song_bar.compute_bounds(window.get_child())
                     places.add((bounds.get_x(), bounds.get_width()))
-                    self.assertEqual(label.get_width(), int(title_width * scale))
+                    room = int(title_width * scale) + 2 * round(TITLE_PADDING * scale)
+
+                    if title == "Time":
+                        # What is clicked is as wide as the text
+                        self.assertLess(label.get_width(), room / 2)
+                    else:
+                        self.assertEqual(label.get_width(), room)
+
                     self.assertGreater(bounds.get_width(), 0)
                     window.destroy()
 
@@ -129,3 +137,76 @@ class PlayerTest(TestCase):
                 self.assertEqual([player._get_file(-1), player._get_file(1)], [file_paths[0], file_paths[2]])
                 player.file_path = file_paths[2]
                 self.assertIsNone(player._get_file(1))
+
+    def test_shuffled_songs_play_once_each_and_go_back(self):
+
+        from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.queue = tuple(f"{number}.flac" for number in range(20))
+        player.goes_on = False
+        player.file_path = "7.flac"
+
+        with patch.dict(config.sections["souldigger"], {"player_shuffle": True, "player_end": "stop"}):
+            player._update_order()  # pylint: disable=protected-access
+            order = player.order
+            self.assertEqual(order[0], "7.flac")
+            self.assertEqual(sorted(order), sorted(player.queue))
+            self.assertEqual(player.get_next_files(), order[1:])
+
+            # Loose songs go on, and the order stays as you go through it
+            self.assertEqual(player._get_file_after_end(), order[1])  # pylint: disable=protected-access
+            player.file_path = order[1]
+            player._update_order()  # pylint: disable=protected-access
+            self.assertEqual(player.order, order)
+            self.assertEqual(player._get_file(-1), "7.flac")  # pylint: disable=protected-access
+
+        with patch.dict(config.sections["souldigger"], {"player_shuffle": False, "player_end": "stop"}):
+            self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
+            self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
+
+    def test_the_window_is_as_large_with_the_cover_as_with_the_list(self):
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import Stage  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
+
+        stage = Stage(Cover(326), Gtk.Label(label="Title\nArtist"), Gtk.Label(label="Title"),
+                      Gtk.ScrolledWindow(child=Gtk.Label(label="Song\n" * 100)))
+        sizes = []
+
+        for is_list in (False, True):
+            stage.show_list(is_list)
+            sizes.append([stage.measure(orientation, -1)[:2]
+                          for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)])
+
+        self.assertEqual(sizes[0], sizes[1])
+
+    def test_media_keys(self):
+        """Play and Pause ask for one thing: pressed twice, they don't undo it."""
+
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.toggle, player.on_next, player.on_previous = Mock(), Mock(), Mock()
+
+        player.file_path = None
+        player.on_media_key("play")
+        player.toggle.assert_not_called()
+
+        player.file_path = "1.flac"
+
+        for button, is_playing, num_toggles in (
+            ("play", True, 0), ("pause", True, 1), ("pause", False, 1), ("play", False, 2)
+        ):
+            player.is_playing = is_playing
+            player.on_media_key(button)
+            self.assertEqual(player.toggle.call_count, num_toggles)
+
+        player.on_media_key("next")
+        player.on_media_key("previous")
+        player.on_next.assert_called_once()
+        player.on_previous.assert_called_once()

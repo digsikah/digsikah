@@ -712,7 +712,7 @@ class SouldiggerSettings:
                    options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
             *([group(_("Player")),
                Row("switch", _("Small player"),
-                   _("A bar at the bottom to listen to what you already have, with no playlists or library"),
+                   _("A bar at the bottom to listen to what you already have. Its cover opens it in a window"),
                    "souldigger", "player_enabled", apply=self._apply_player),
                # What "Open file" does with a song in Downloads, Uploads and Shared folders
                Row("choice", _("Open songs with"),

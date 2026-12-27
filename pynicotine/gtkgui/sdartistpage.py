@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
@@ -388,15 +389,16 @@ class ArtistPage:
         # Where it is; of a loose one, who else made it
         place = item.title if not item.is_song else song.artist if item.sort_name != fold(self.artist)[0] else ""
         content.append(create_two_lines(title, " · ".join(part for part in (place, str(item.year or "")) if part)))
-        speaker = Gtk.Image(icon_name="sd-speaker-symbolic", pixel_size=16, visible=False)
-        content.append(speaker)
+        bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(bars, "sd-playing-bars")
+        content.append(bars)
         duration_label = new_label(format_time(read_song.duration) if read_song.duration else "",
                                    css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
         duration_sizes.add_widget(duration_label)
         content.append(duration_label)
 
         row = Gtk.ListBoxRow(child=content)
-        row.sd_speaker = speaker
+        row.sd_bars = bars
         row.sd_file_path = song.file_path
         set_name(row, title)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
@@ -468,7 +470,8 @@ class ArtistPage:
 
         for file_path, row in self.song_rows.items():
             is_open = file_path == playing_path
-            row.sd_speaker.set_visible(is_open and is_playing)
+            row.sd_bars.set_visible(is_open)
+            row.sd_bars.set_playing(is_open and is_playing)
             set_css_class(row, "sd-playing", is_open)
 
         for cell in self.album_cells:

@@ -3,13 +3,17 @@
 
 """The small player.
 
-A thin bar above the status bar to listen to what you already have (finished downloads and your shares) before
-deciding if it's worth it. No playlists, queue or library: at most, it goes on with the folder. Off by default
-(Settings › General › Player)."""
+A thin bar above the status bar to listen to what you already have (finished downloads and your shares). It goes through
+the album, the loose songs of your collection or the folder, in order or shuffled, and its cover opens the same player
+in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › General › Player)."""
 
 import os
+import random
+import re
 import sys
 import time
+
+from typing import NamedTuple
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -19,10 +23,14 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
+from pynicotine import sdequalizer
+from pynicotine import sdmediakeys
 from pynicotine.config import config
+from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
+from pynicotine.sdcollectionitems import format_artist
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -32,11 +40,13 @@ BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
 TITLE_WIDTH = 280  # the column of the title...
 TITLE_NARROW_WIDTH = 230  # ...in a narrow window, where the song's bar needs the room...
+TITLE_PADDING = 8       # of the button that the title is, outside of its column
 TITLE_MIN_WIDTH = 72  # ...and the least, in the smallest one: below that the bar was only its thumb
 POSITION_MIN_WIDTH = 100
 MIN_WIDTH = 620  # what is left of the smallest window: with less, the player would make it wider
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
+COVER_WIDTH = 32
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
 
@@ -59,20 +69,35 @@ def format_time(seconds):
     return f"{minutes}:{seconds:02d}"
 
 
-def describe_file(file_path):
-    """"Title" and "Artist · Album · FLAC" (or "MP3 320"), from the tags; the file name if there are none.
-    Also the length of the song from the file, in case the player can't tell it."""
+class SongInfo(NamedTuple):
+    """What a file says of itself. Empty what it doesn't say, but for the title, which is then its name."""
 
-    title = artist = album = None
-    bitrate = duration = None
+    title: str
+    artist: str = ""
+    album: str = ""
+    year: str = ""
+    number: int = 0
+    file_format: str = ""
+    duration: "float | None" = None
+    bitrate: "float | None" = None
+    sample_rate: "int | None" = None
+    bit_depth: "int | None" = None
+
+    @property
+    def details(self):
+        """"Artist · Album · FLAC", or "MP3 320"."""
+        return " · ".join(part for part in (self.artist, self.album, self.file_format) if part)
+
+
+def read_song_info(file_path):
+
+    tag = None
 
     try:
         from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
         from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
 
         tag = TinyTag.get(encode_path(file_path), tags=True, duration=True, image=False)
-        title, artist, album, bitrate = tag.title, tag.artist, tag.album, tag.bitrate
-        duration = tag.duration
 
     except Exception as error:  # pylint: disable=broad-except
         log.add_debug("Player: no tags in %s: %s", (file_path, error))
@@ -80,11 +105,21 @@ def describe_file(file_path):
     base_name, extension = os.path.splitext(os.path.basename(file_path))
     file_format = extension.lstrip(".").upper()
 
-    if file_format in {"MP3", "OGG", "OPUS", "M4A", "AAC", "WMA"} and bitrate:
-        file_format = f"{file_format} {int(round(bitrate))}"
+    if tag is None:
+        return SongInfo(base_name.strip(), file_format=file_format)
 
-    details = " · ".join(part for part in (artist, album, file_format) if part)
-    return (title or base_name).strip(), details, (duration if duration and duration > 0 else None)
+    if file_format in {"MP3", "OGG", "OPUS", "M4A", "AAC", "WMA"} and tag.bitrate:
+        file_format = f"{file_format} {int(round(tag.bitrate))}"
+
+    number = re.match(r"\s*(\d+)", str(tag.track or ""))
+    year = re.search(r"\d{4}", str(tag.year or ""))
+
+    return SongInfo(
+        title=(tag.title or "").strip() or base_name.strip(), artist=format_artist(tag.artist),
+        album=(tag.album or "").strip(), year=year.group() if year else "",
+        number=int(number.group(1)) if number else 0, file_format=file_format,
+        duration=tag.duration if tag.duration and tag.duration > 0 else None, bitrate=tag.bitrate,
+        sample_rate=tag.samplerate, bit_depth=tag.bitdepth)
 
 
 def get_playable_download(selected_transfers, even_if_off=False):
@@ -96,7 +131,6 @@ def get_playable_download(selected_transfers, even_if_off=False):
     if not is_usable or len(selected_transfers) != 1:
         return None
 
-    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
 
     transfer = next(iter(selected_transfers))
@@ -112,8 +146,8 @@ def get_playable_download(selected_transfers, even_if_off=False):
     return file_path
 
 
-def find_in_folder(file_path, step):
-    """The next song of the same folder, or with step -1 the previous one, in name order."""
+def get_folder_songs(file_path):
+    """Those of the folder of this one, in name order."""
 
     folder_path = os.path.dirname(file_path)
 
@@ -121,13 +155,22 @@ def find_in_folder(file_path, step):
         names = sorted((name for name in os.listdir(folder_path) if sdaudio.is_audio_file(name)),
                        key=str.casefold)
     except OSError:
-        return None
+        return []
 
+    return [os.path.join(folder_path, name) for name in names]
+
+
+def find_in_folder(file_path, step):
+    """The next song of the same folder, or with step -1 the previous one, in name order."""
+
+    songs = get_folder_songs(file_path)
     current = os.path.basename(file_path).casefold()
 
-    for name in names if step > 0 else reversed(names):
-        if name.casefold() > current if step > 0 else name.casefold() < current:
-            return os.path.join(folder_path, name)
+    for song_path in songs if step > 0 else reversed(songs):
+        name = os.path.basename(song_path).casefold()
+
+        if name > current if step > 0 else name < current:
+            return song_path
 
     return None
 
@@ -156,7 +199,7 @@ class TitleRow(Gtk.Widget):
         rest_min, rest_natural, _baseline, _natural_baseline = self.rest.measure(orientation, -1)
 
         if orientation == Gtk.Orientation.HORIZONTAL:
-            title_width = int(TITLE_MIN_WIDTH * get_ui_scale())
+            title_width = int((TITLE_MIN_WIDTH + TITLE_PADDING) * get_ui_scale())
             return title_width + rest_min, title_width + rest_natural, -1, -1
 
         return max(title_min, rest_min), max(title_natural, rest_natural), -1, -1
@@ -164,11 +207,14 @@ class TitleRow(Gtk.Widget):
     def do_size_allocate(self, width, height, _baseline):
 
         scale = get_ui_scale()
+        padding = round(TITLE_PADDING * scale)
+        width -= padding
         title_width = int(max(TITLE_NARROW_WIDTH * scale, min(TITLE_WIDTH * scale, width * 0.3)))
         title_width = min(title_width, max(0, width - self.rest.measure(Gtk.Orientation.HORIZONTAL, -1)[0]))
+        natural_width = self.title.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+        self.title.allocate(min(natural_width, title_width + 2 * padding), height, -1, None)
         position = Graphene.Point()
-        position.x, position.y = title_width, 0
-        self.title.allocate(title_width, height, -1, None)
+        position.x, position.y = title_width + padding, 0
         self.rest.allocate(width - title_width, height, -1, Gsk.Transform().translate(position))
 
     def do_dispose(self):
@@ -181,7 +227,31 @@ class TitleRow(Gtk.Widget):
         Gtk.Widget.do_dispose(self)
 
 
+class CoverButton(Gtk.Button):
+    """The cover of the song in the bar, which opens the player in its window. Under the pointer it says so."""
+
+    __gtype_name__ = "DigsikahPlayerCoverButton"
+
+    def __init__(self):
+
+        from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
+
+        super().__init__(valign=Gtk.Align.CENTER, margin_start=TITLE_PADDING)
+        self.cover = Cover(COVER_WIDTH)
+        self.cover.set_icon_name("sd-music-note-symbolic")
+        add_css_class(self.cover, "sd-small-cover")
+        veil = Gtk.Image(icon_name="sd-expand-symbolic", pixel_size=16, can_target=False)
+        add_css_class(veil, "sd-player-cover-veil")
+        overlay = Gtk.Overlay(child=self.cover)
+        overlay.add_overlay(veil)
+        self.set_child(overlay)
+        add_css_class(self, "sd-player-cover")
+
+
 class MiniPlayer:
+
+    order = ()  # the songs as they are shuffled
+    media_keys = None
 
     def __init__(self, window, status_bar):
 
@@ -190,6 +260,12 @@ class MiniPlayer:
         self.queue = ()           # the songs that Previous and Next go through: an album, or a list of loose songs
         self.goes_on = False      # it's an album: it plays whole, whatever the option about the end of a song says
         self.is_playing = False
+        self.info = None          # SongInfo of the one in the player
+        self.is_failed = False
+        self.covers = None
+        self._cover_data = None   # of the song, as PNG, for the controls of Windows
+        self._are_keys_tried = False
+        self.window_view = None   # the player in its window, made the first time
         self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
         self._save_id = None
@@ -223,13 +299,21 @@ class MiniPlayer:
             add_css_class(button, "sd-icon-button")
             add_css_class(button, "sd-player-skip")
 
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        self.cover_button = CoverButton()
+        self.cover_button.connect("clicked", self.on_cover_clicked)
+        self._update_cover_button(False)
+
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.title_label = Gtk.Label(xalign=0, ellipsize=3)
         add_css_class(self.title_label, "sd-player-title")
-        self.details_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        self.details_label = Gtk.Label(xalign=0, ellipsize=3)
         add_css_class(self.details_label, "sd-player-details")
         text_box.append(self.title_label)
         text_box.append(self.details_label)
+        # As wide as its text, not as the column: that is what is clicked
+        self.title_button = Gtk.Button(child=text_box, valign=Gtk.Align.CENTER)
+        add_css_class(self.title_button, "sd-player-song")
+        self.title_button.connect("clicked", self.on_show_song)
 
         # The times next to the bar, and the line between the song and its controls: with a long title, it and the
         # time looked like one text
@@ -305,9 +389,10 @@ class MiniPlayer:
 
         self.open_separator = separator
         # 4 of the 16 px at the sides are inside what gets cut: the keyboard ring of the first and last buttons fits
-        self.content = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
+        self.content = Gtk.Box(spacing=12 - TITLE_PADDING, margin_start=4, margin_end=4)
         self.content.append(buttons)
-        self.content.append(TitleRow(text_box, controls))
+        self.content.append(self.cover_button)
+        self.content.append(TitleRow(self.title_button, controls))
         self.player_bar.append(AdaptiveWidth(self.content, MIN_WIDTH, self.on_width))
 
         self._status_bar = status_bar
@@ -326,13 +411,16 @@ class MiniPlayer:
 
     def on_width(self, width):
         """In the smallest windows there's no room for everything: opening it with another player is what is used the
-        least."""
+        least, and then the cover."""
 
-        for widget in (self.open_separator, self.open_button):
+        for widget in (self.cover_button, self.open_separator, self.open_button):
             widget.set_visible(True)
 
-        if self.content.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > width:
-            for widget in (self.open_separator, self.open_button):
+        for widgets in ((self.open_separator, self.open_button), (self.cover_button,)):
+            if self.content.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= width:
+                break
+
+            for widget in widgets:
                 widget.set_visible(False)
 
         return GLib.SOURCE_REMOVE
@@ -385,15 +473,24 @@ class MiniPlayer:
         if backend is None or not file_path:
             return
 
+        self._start_media_keys()
+
+        if file_path != self.file_path:
+            self._cover_data = None
+
         self.file_path = file_path
         self.queue = tuple(queue)
         self.goes_on = bool(queue) and goes_on
+        self._update_order()
         self.next_button.set_sensitive(self._get_file(1) is not None)
         self._cancel_seek()
         self._times_logged = False
-        title, details, self._tag_duration = describe_file(file_path)
+        self.is_failed = False
+        self.info = read_song_info(file_path)
+        title, details, self._tag_duration = self.info.title, self.info.details, self.info.duration
+        self._show_cover()
         self.title_label.set_text(title)
-        self.title_label.set_tooltip_text(title)
+        self._update_title_button()
         self.details_label.set_text(details)
         self.details_label.set_tooltip_text(file_path)
         self.position_label.set_text(format_time(0))
@@ -401,6 +498,8 @@ class MiniPlayer:
         self._show_duration()
         self._set_position(0, self._tag_duration or 1)
         self._last_state = None
+
+        self._give_equalizer(backend)
 
         if backend.open(file_path):
             backend.set_volume(self._get_volume())
@@ -414,22 +513,237 @@ class MiniPlayer:
 
         self._tell_file()
 
+    def _show_cover(self):
+
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import LooseSong
+
+        cover = self.cover_button.cover
+
+        if self.file_path is None:
+            cover.clear()
+            return
+
+        if self.covers is None:
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdstatsdata import CoverLoader
+            self.covers = CoverLoader(max_covers=100)
+
+        file_path = self.file_path
+        song = LooseSong(self.info.title, self.info.artist, (os.path.dirname(file_path),), file_path)
+
+        def on_read(textures):
+            """The one before stays until this one is read: in an album they are the same."""
+
+            if file_path != self.file_path:
+                return
+
+            if textures:
+                cover.show_texture(file_path, textures[0])
+            else:
+                cover.clear()
+
+            if self.media_keys is not None:
+                self._cover_data = textures[0].save_to_png_bytes().get_data() if textures else None
+                self._update_media_keys()
+
+        self.covers.get(file_path, song, on_read)
+
+    def is_in_collection(self):
+        file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
+        return bool(file_paths) and self.file_path in file_paths
+
+    def _update_title_button(self):
+        """It goes to the song in your collection, if it's there; if not, it's only a text."""
+
+        is_shared = self.is_in_collection()
+        self.title_button.set_can_target(is_shared)
+        self.title_button.set_focusable(is_shared)
+        self.title_button.set_tooltip_text(_("Show in your collection") if is_shared else None)
+
+    # Media keys #
+
+    def _start_media_keys(self):
+        """With the first song: until then, they are for the other programs."""
+
+        if self._are_keys_tried:
+            return
+
+        self._are_keys_tried = True
+
+        if sys.platform != "win32":
+            return
+
+        surface = self.window.get_surface()
+
+        # The key is told from a thread of Windows
+        self.media_keys = sdmediakeys.create_media_keys(
+            surface.get_handle() if surface is not None else None,
+            lambda button: GLib.idle_add(self.on_media_key, button))
+
+    def _update_media_keys(self):
+
+        if self.media_keys is None:
+            return
+
+        try:
+            if self.file_path is None:
+                self.media_keys.show_state(False)
+                return
+
+            self.media_keys.show_state(True, self.is_playing, self._get_file(1) is not None)
+            self.media_keys.show_song(self.info.title, self.info.artist, self._cover_data)
+
+        except OSError as error:
+            log.add_debug("Player: media keys: %s", error)
+
+    def on_media_key(self, button):
+
+        if self.file_path is None:
+            return GLib.SOURCE_REMOVE
+
+        if button == "next":
+            self.on_next()
+
+        elif button == "previous":
+            self.on_previous()
+
+        elif (button == "play") != self.is_playing:
+            self.toggle()
+
+        return GLib.SOURCE_REMOVE
+
     def _tell_file(self):
+
+        self._update_media_keys()
+
         for callback in self.file_callbacks:
             callback()
 
     def _get_file(self, step):
         """The next song, or with step -1 the previous one: of its album or list, and without one, of its folder."""
 
-        if self.file_path not in self.queue:
+        if self.is_shuffled() and self.file_path in self.order:
+            songs = self.order
+        elif self.file_path in self.queue:
+            songs = self.queue
+        else:
             return find_in_folder(self.file_path, step)
 
-        index = self.queue.index(self.file_path) + step
-        return self.queue[index] if 0 <= index < len(self.queue) else None
+        index = songs.index(self.file_path) + step
+        return songs[index] if 0 <= index < len(songs) else None
+
+    def get_next_files(self):
+        """The songs that come after this one, as Next goes through them."""
+
+        if self.file_path is None:
+            return ()
+
+        songs = self.order if self.is_shuffled() and self.file_path in self.order else self.queue
+
+        if self.file_path not in songs:
+            songs = get_folder_songs(self.file_path)
+
+        if self.file_path not in songs:
+            return ()
+
+        return tuple(songs[songs.index(self.file_path) + 1:])
+
+    # Shuffle #
+
+    @staticmethod
+    def is_shuffled():
+        return bool(config.sections["souldigger"].get("player_shuffle"))
+
+    def _update_order(self):
+        """The same songs keep the order they were given: Previous goes back to what you heard. The one that plays goes
+        first when they are shuffled, so that all the others come after it."""
+
+        if not self.is_shuffled():
+            self.order = ()
+            return
+
+        songs = self.queue if self.file_path in self.queue else get_folder_songs(self.file_path)
+
+        if self.file_path in self.order and len(self.order) == len(songs) and set(self.order) == set(songs):
+            return
+
+        others = [song_path for song_path in songs if song_path != self.file_path]
+        random.shuffle(others)
+        self.order = (self.file_path, *others)
+
+    def set_shuffled(self, is_shuffled):
+
+        config.sections["souldigger"]["player_shuffle"] = is_shuffled
+        self._queue_save()
+
+        if self.file_path is None:
+            return
+
+        self.order = ()
+        self._update_order()
+        self.next_button.set_sensitive(self._get_file(1) is not None)
+        self._tell_file()
+
+    # Equalizer #
+
+    @staticmethod
+    def get_equalizer():
+        """Whether it's on, the name of its preset, and how many decibels each band goes up or down."""
+
+        options = config.sections["souldigger"]
+        preset = options.get("player_equalizer_preset")
+
+        if preset not in sdequalizer.PRESETS:
+            preset = sdequalizer.CUSTOM
+
+        return (bool(options.get("player_equalizer")), preset,
+                sdequalizer.get_gains(preset, options.get("player_equalizer_gains")))
+
+    def set_equalizer(self, is_on=None, preset=None, gains=None):
+        """What changes of it. gains: the ones of your own, which become the preset."""
+
+        options = config.sections["souldigger"]
+
+        if is_on is not None:
+            options["player_equalizer"] = is_on
+
+        if gains is not None:
+            options["player_equalizer_gains"] = list(gains)
+            preset = sdequalizer.CUSTOM
+
+        if preset is not None:
+            options["player_equalizer_preset"] = preset
+
+        self._queue_save()
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            self._give_equalizer(backend)
+
+    def _give_equalizer(self, backend):
+
+        if not sdaudio.has_equalizer():
+            return
+
+        is_on, _preset, gains = self.get_equalizer()
+        backend.set_equalizer(is_on, gains)
+
+        # The usual player is loading the song again: as soon as it can, it goes on from where it was
+        if backend.is_landing():
+            GLib.timeout_add(30, backend.is_landing)
+
+    def is_equalizer_failing(self):
+        """It's on, but this song can't go through it."""
+
+        backend = sdaudio.get_backend()
+        return (sdaudio.has_equalizer() and self.file_path is not None and self.get_equalizer()[0]
+                and not self.is_failed and not backend.is_equalized)
 
     def _get_file_after_end(self):
 
-        if self.goes_on or config.sections["souldigger"].get("player_end") == "next":
+        # Shuffled songs are to listen to for a while: they go on
+        if self.goes_on or self.is_shuffled() or config.sections["souldigger"].get("player_end") == "next":
             return self._get_file(1)
 
         return None
@@ -480,10 +794,13 @@ class MiniPlayer:
             backend.close()
 
         self._cancel_seek()
-        self.file_path = None
-        self.queue = ()
+        self.file_path = self.info = None
+        self.queue = self.order = ()
         self.goes_on = self.is_playing = False
         self._set_bar_visible(False)
+
+        if self.window_view is not None:
+            self.window_view.close()
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
@@ -494,6 +811,14 @@ class MiniPlayer:
     def destroy(self):
 
         self.close()
+
+        if self.media_keys is not None:
+            self.media_keys.close()
+            self.media_keys = None
+
+        if self.window_view is not None:
+            self.window_view.destroy()
+            self.window_view = None
 
         if self._save_id is not None:
             GLib.source_remove(self._save_id)
@@ -537,6 +862,10 @@ class MiniPlayer:
         self.play_button.set_sensitive(state != sdaudio.FAILED)
         self.position_scale.set_sensitive(state != sdaudio.FAILED)
 
+        if (state == sdaudio.FAILED) != self.is_failed:
+            self.is_failed = not self.is_failed
+            self._tell_file()
+
         if state == sdaudio.FAILED:
             self.details_label.set_text(_("Digsikah can't play this file. Try your usual player."))
             add_css_class(self.details_label, "sd-player-error")
@@ -562,7 +891,33 @@ class MiniPlayer:
         self.position_label.set_text(format_time(position))
         return True
 
+    # In its window #
+
+    def _update_cover_button(self, is_open):
+
+        label = _("Close the player window") if is_open else _("Open the player in a window")
+        self.cover_button.set_tooltip_text(label)
+        self.cover_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+    def on_cover_clicked(self, *_args):
+
+        if self.file_path is None:
+            return
+
+        if self.window_view is None:
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
+            self.window_view = PlayerWindow(self, self._update_cover_button)
+
+        if self.window_view.is_visible():
+            self.window_view.close()
+        else:
+            self.window_view.present()
+
     # Signals #
+
+    def on_show_song(self, *_args):
+        self.window.sd_users.show_in_collection(self.file_path)
 
     def on_toggle(self, *_args):
         self.toggle()
@@ -576,6 +931,15 @@ class MiniPlayer:
         position = backend.get_position() if backend is not None else None
         previous_path = None if position and position > RESTART_AFTER else self._get_file(-1)
         self.play_file(previous_path or self.file_path, self.queue, self.goes_on)
+
+    def skip(self, seconds):
+        """Forward or back from where the song is."""
+
+        if self._duration and not self.is_failed:
+            value = max(0, min(self.position_scale.get_value() + seconds, self._duration))
+
+            if not self.on_seek(None, None, value):
+                self._set_position(value, self._duration)
 
     def on_next(self, *_args):
 
@@ -650,7 +1014,6 @@ class MiniPlayer:
         log.add_debug(text)
 
         try:
-            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             core.privacy.error_log.write(time.strftime("[%Y-%m-%d %H:%M:%S] ") + text)
         except Exception:  # pylint: disable=broad-except
             pass
@@ -731,8 +1094,7 @@ class MiniPlayer:
         self._update_duration_button()
         self._show_duration()
 
-        if self._save_id is None:
-            self._save_id = GLib.timeout_add_seconds(2, self._save_volume)
+        self._queue_save()
 
     def _get_volume(self):
         return 0.0 if self.muted else self.volume_scale.get_value() / 100
@@ -772,10 +1134,13 @@ class MiniPlayer:
 
         config.sections["souldigger"]["player_volume"] = int(scale.get_value())
 
-        if self._save_id is None:
-            self._save_id = GLib.timeout_add_seconds(2, self._save_volume)
+        self._queue_save()
 
-    def _save_volume(self):
+    def _queue_save(self):
+        if self._save_id is None:
+            self._save_id = GLib.timeout_add_seconds(2, self._save)
+
+    def _save(self):
         self._save_id = None
         config.write_configuration()
         return False

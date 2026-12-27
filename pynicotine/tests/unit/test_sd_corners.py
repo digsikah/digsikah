@@ -36,11 +36,13 @@ SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selecto
 # Circles and pieces with round ends: the radius is half the height, or more
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
+    "box.sd-cover-playing",  # and the bars of what is playing
     "button.sd-artist-picture",
     "button.sd-pill", "button.sd-play", "switch", "switch > slider", "switch.sd-dense", "scale > trough > slider",
     "scale.sd-color-value > trough", "button.sd-new-results", ".sd-wish-state", ".sd-bell-dot", ".sd-unseen-dot",
     "button.sd-swatch", ".sd-group-chip", ".sd-group-chip button.sd-group-chip-remove", "label.sd-me-initial",
     ".sd-me-dot", ".sd-player button.sd-player-play", ".sd-player button.sd-player-skip",
+    ".sd-player-window .sd-player button.sd-player-play",
     "button.sd-chat-arrow", ".sd-chat-arrow-count",
     ".sd-skeleton-bar.sd-skeleton-circle", "label.sd-subtab-count", "label.sd-me-header-initial",
     "box.sd-me-picture", "button.sd-me-item .sd-me-status-dot",

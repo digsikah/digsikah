@@ -7984,14 +7984,6 @@ msgstr "Hizkuntza"
 msgid "Digsikah restarts to apply it"
 msgstr "Digsikah berrabiarazi egiten da aplikatzeko"
 
-#: pynicotine/gtkgui/sdsettings.py:556
-msgid ""
-"A bar at the bottom to listen to what you already have, with no playlists or"
-" library"
-msgstr ""
-"Behean barra bat, dagoeneko duzuna entzuteko, zerrendarik eta liburutegirik "
-"gabe"
-
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "Continue with the next song"
 msgstr "Jarraitu hurrengo abestiarekin"
@@ -19735,6 +19727,10 @@ msgstr "Urterik gabe"
 msgid "No genre"
 msgstr "Generorik gabe"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show in your collection"
+msgstr "Erakutsi zure bilduman"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Other genres"
 msgstr "Beste genero batzuk"
@@ -20362,3 +20358,78 @@ msgstr[1] "Gaurko bitxikeriak"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Besteek zure IPa eta partekatzen duzuna ikus ditzakete. Ez dugu zuri buruzko ezer biltzen"
+
+msgid "Open the player in a window"
+msgstr "Ireki erreproduzitzailea leiho batean"
+
+msgid "Close the player window"
+msgstr "Itxi erreproduzitzailearen leihoa"
+
+msgid "Always on top"
+msgstr "Beti gainean"
+
+msgid "Up next"
+msgstr "Ondoren"
+
+msgid "This is the last song."
+msgstr "Hau da azken abestia."
+
+msgid "Shuffle"
+msgstr "Ausaz"
+
+msgid "Show the cover"
+msgstr "Erakutsi azala"
+
+msgid "Show what's up next"
+msgstr "Erakutsi zer datorren ondoren"
+
+msgid "Equalizer"
+msgstr "Ekualizadorea"
+
+msgid "More bass"
+msgstr "Baxu gehiago"
+
+msgid "More treble"
+msgstr "Altu gehiago"
+
+msgid "Voice"
+msgstr "Ahotsa"
+
+msgid "Custom"
+msgstr "Nire gustura"
+
+msgid "Sound"
+msgstr "Soinua"
+
+msgid "Bass"
+msgstr "Baxuak"
+
+msgid "Mids"
+msgstr "Ertainak"
+
+msgid "Vocals"
+msgstr "Ahotsak"
+
+msgid "Treble"
+msgstr "Altuak"
+
+msgid "This song can't go through the equalizer. It sounds as it is."
+msgstr "Abesti hau ezin da ekualizadoretik pasatu. Dagoen bezala entzuten da."
+
+msgid "Play or pause, in the window of the player"
+msgstr "Erreproduzitu edo pausatu, erreproduzitzailearen leihoan"
+
+msgid "5 seconds back, in the window of the player"
+msgstr "5 segundo atzera, erreproduzitzailearen leihoan"
+
+msgid "5 seconds forward, in the window of the player"
+msgstr "5 segundo aurrera, erreproduzitzailearen leihoan"
+
+msgid "A bar at the bottom to listen to what you already have. Its cover opens it in a window"
+msgstr "Barra bat behean, daukazuna entzuteko. Azalak leiho batean irekitzen du"
+
+msgid "The player, in a window"
+msgstr "Erreproduzitzailea, leiho batean"
+
+msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
+msgstr "Egin klik beheko barrako azalean handi ikusteko, ondoren datorrena, ausazko ordena eta ekualizadorea barne. Musikak jarraitzen du ixten duzunean. Aktibatu erreproduzitzailea hemen: Ezarpenak › Orokorra."
