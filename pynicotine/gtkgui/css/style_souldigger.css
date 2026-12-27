@@ -2507,6 +2507,15 @@ button.sd-chip.sd-view-chip:checked:active {
     color: var(--sd-t00);
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
+/* A filter beside the main button of the page ("Hide what I have", next to "Download the folder"): as high as it, and
+   on it takes the soft tint of a chosen piece, so the full accent stays on one button only */
+button.sd-quiet-toggle:checked {
+    color: var(--sd-t00);
+    background-color: var(--sd-piece);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 30%, var(--sd-ctl-stroke));
+}
+button.sd-quiet-toggle:checked:hover  { background-color: color-mix(in srgb, var(--sd-piece) 90%, transparent); }
+button.sd-quiet-toggle:checked:active { background-color: color-mix(in srgb, var(--sd-piece) 80%, transparent); }
 button.sd-chip.sd-view-chip:checked > .sd-t2, button.sd-chip.sd-view-chip:checked > box > .sd-t2 { color: var(--sd-t2); }
 
 /* One vertical line on the left, 20 px from the edge (25 at 125 %): the logo, the icon of the first top tab, the fields

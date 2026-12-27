@@ -1060,6 +1060,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         has_selection = bool(selected_folders or selected_files)
         files = selected_files if has_selection else self._get_sd_files(folder_path)
         has_folders = selected_folders if has_selection else self.sd_folder_children.get(folder_path)
+        # The main button of the page while there's something here to get. It stays grey with every file already yours,
+        # and in a folder of folders: that's someone's whole discography
+        is_main = bool(selected_folders) or any(
+            core.ownedfiles is None
+            or core.ownedfiles.check(file_data.path, file_data.size, file_data.attributes) != OWNED
+            for file_data, _is_locked in files)
         self.sd_is_locked_choice = not has_folders and bool(files) and all(is_locked for _file_data, is_locked in files)
         icon_name = "sd-arrow-download-symbolic" if has_selection else "sd-folder-arrow-down-symbolic"
 
@@ -1078,7 +1084,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_download_folder_label.set_label(text)
         self.sd_download_folder_button.set_tooltip_text(text if self.sd_compact_breadcrumb else None)
         self.sd_download_folder_button.update_property([Gtk.AccessibleProperty.LABEL], [text])
-        self.sd_download_folder_button.set_sensitive(bool(folder_path))
+        self.sd_download_folder_button.set_sensitive(bool(files or has_folders))
+        (add_css_class if is_main else remove_css_class)(self.sd_download_folder_button, "suggested-action")
         # Not at the top of the list without anything chosen: it would download the whole collection
         self.sd_download_folder_button.set_visible(has_selection or "\\" in folder_path.strip("\\"))
 
@@ -1196,7 +1203,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if not is_own_list:
             hide_owned_button = Gtk.ToggleButton(label=_("Hide what I have"), valign=Gtk.Align.CENTER)
-            add_css_class(hide_owned_button, "sd-chip")
+            # As high as the button beside it, not a chip
+            add_css_class(hide_owned_button, "sd-quiet-toggle")
             hide_owned_button.connect("toggled", self._on_sd_hide_owned_toggled)
             path_header.append(hide_owned_button)
             self.sd_hide_owned_button = hide_owned_button
@@ -1822,9 +1830,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if not folder_path:
             return
-
-        if hasattr(self, "sd_download_folder_button"):
-            self.sd_download_folder_button.set_sensitive(bool(folder_path))
 
         folder_path_split = folder_path.split("\\")
 

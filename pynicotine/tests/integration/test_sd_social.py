@@ -103,7 +103,9 @@ WIDE = {
                             ["Music\\Other", "Music\\Someone - Record"], "folders", None],
     # The button over the files says what it downloads. At the top of the list there's none
     "download-button": ["Download the folder", "Download the song", "Download the 2 selected",
-                        "Download the selection", "Download the folder", "Request access", None],
+                        "Download the selection", "Download the folder", "Request access", None,
+                        # [accent, can be clicked]: files to get, a folder of folders, an empty one, all yours
+                        [True, True], [False, True], [False, False], [False, True]],
     "back-from-folders": "albums",
     # Only whom you've written with; a search finds whom you follow too, each one once
     "conversations": ["chats", ["someone", "other"], "someone"],

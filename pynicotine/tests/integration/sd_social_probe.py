@@ -9,6 +9,8 @@ import os
 import sys
 import time
 
+from types import SimpleNamespace
+
 
 def main():
 
@@ -34,6 +36,7 @@ def main():
         original_init(self, *args, **kwargs)
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdowned import OWNED  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
         window = self
@@ -176,6 +179,25 @@ def main():
                 page.set_active_folder(folder_path)
                 selection.unselect_all()
                 add_text()
+
+            # The accent only where there's something here to get, and nothing to click in an empty folder
+            browsed_user.public_folders["Music\\Someone\\Empty"] = []
+            page._sd_index = None  # pylint: disable=protected-access
+            page.rebuild_model()
+            button = page.sd_download_folder_button
+
+            for folder_path in ("Music\\Someone\\Record", "Music\\Someone", "Music\\Someone\\Empty"):
+                page.set_active_folder(folder_path)
+                selection.unselect_all()
+                page.sd_update_download_button()
+                texts.append([button.has_css_class("suggested-action"), button.get_sensitive()])
+
+            owned_files = core.ownedfiles
+            core.ownedfiles = SimpleNamespace(check=lambda *_args, **_kwargs: OWNED)
+            page.set_active_folder("Music\\Someone\\Record")
+            page.sd_update_download_button()
+            texts.append([button.has_css_class("suggested-action"), button.get_sensitive()])
+            core.ownedfiles = owned_files
 
             return texts
 
