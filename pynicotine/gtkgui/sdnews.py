@@ -21,15 +21,15 @@ def get_news():
 
     return [
         (7, [
-            (_("Discover starts with albums"),
-             _("It shows albums you don't have by the artists you do, with their songs and who has them, ready to "
-               "download. They come from users with your tastes, one click away. The first time takes a few "
-               "minutes; after that, what was found is still there.")),
+            (_("Discover, inside your music"),
+             _("Open an album in “My collection”: under its cover you'll see others by the same artist that you don't "
+               "have. Click one to search for it. Discover is no longer a page of its own, and to find users with your "
+               "tastes there's “Users like you”, in Social › Users.")),
         ]),
         (6, [
             (_("Social: Chat and Users"),
              _("Chat has your conversations and the rooms, and opens where you left it. Users has the ones you "
-               "follow, with their new albums first, and Discover. “Folders” now opens only the folders of that "
+               "follow, with their new albums first. “Folders” now opens only the folders of that "
                "person, with nothing else around, on the one you were looking at.")),
             (_("New messages stay in sight"),
              _("The number on Social also counts messages from people you don't know, and is still there after you "

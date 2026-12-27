@@ -492,8 +492,7 @@ class ChatSidebar:
         """Each part opens in the view where you left it. A click on the one you're in goes to its list from someone's
         folders or from the banned users."""
 
-        users_view = self.window.sd_users
-        self.show_view(self.last_chat_view if section_id == "chat" else users_view.last_view_id)
+        self.show_view(self.last_chat_view if section_id == "chat" else "following")
 
     def show_view(self, view):
         """In a narrow window, its list, to choose someone."""

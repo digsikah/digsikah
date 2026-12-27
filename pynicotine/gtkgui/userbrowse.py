@@ -334,10 +334,6 @@ class UserBrowses(IconNotebook):
         if username is None and users_view.view_id == "following":
             username = users_view.following_page.selected_username
 
-        if username is None and users_view.view_id == "discover" and users_view.discover_page is not None:
-            # An artist, an album or the users like you
-            username = users_view.discover_page.albums_view.get_place()
-
         return (users_view.view_id, username)
 
     def sd_show_place_state(self, state):
@@ -352,10 +348,6 @@ class UserBrowses(IconNotebook):
 
         if view_id == "following" and username is not None:
             users_view.following_page.show_person(username)
-
-        if view_id == "discover":
-            # With someone's folders open over it, it's their name
-            users_view.discover_page.albums_view.show(*(username if isinstance(username, tuple) else ("home",)))
 
         self.window.sd_chrome.chat_sidebar.refresh()
 
@@ -380,13 +372,10 @@ class UserBrowses(IconNotebook):
         if chrome.chat_sidebar.leave_subview(stay):
             return True
 
-        if stay and chrome.chat_sidebar.get_current_key() == ("nav", "discover"):
-            return self.window.sd_users.discover_page.albums_view.go_up()
-
         if (chrome.back_stack and not stay) or chrome.chat_sidebar.get_current_key() != ("nav", "banned"):
             return False
 
-        self.window.sd_users.leave_banned()
+        self.window.sd_users.leave_subpage()
         return True
 
     def sd_local_back(self):

@@ -22,6 +22,7 @@ from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sddiscover import add_person_card
 from pynicotine.gtkgui.sddiscover import artist_and_album
 from pynicotine.gtkgui.sdlayout import after_first_frame
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlistdetail import ListCard
 from pynicotine.gtkgui.sdlistdetail import picture_row_box
 from pynicotine.gtkgui.sdpersoncard import music_header
@@ -97,8 +98,12 @@ class FollowingPage(PeopleRecords):
 
         self.container = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.container, "sd-discover")
-        self.list_card = ListCard(None, trailing=users_view.more_button,
-                                  views=users_view.create_title_views("following"))
+        self.list_card = ListCard(_("Following"), trailing=users_view.more_button)
+        self.similar_button = with_icon(Gtk.Button(
+            label=_("Users like you"), tooltip_text=_("Find users with your tastes"), valign=Gtk.Align.CENTER),
+            "sd-fl-people-search-symbolic")
+        self.similar_button.connect("clicked", lambda *_args: users_view.show_discover())
+        self.list_card.header.insert_child_after(self.similar_button, self.list_card.title)
         self.people_card = self.list_card.widget
         self.people_list = self.list_card.list
         self.people_list.set_sort_func(lambda row, other_row: (
@@ -198,6 +203,8 @@ class FollowingPage(PeopleRecords):
     def _update_empty(self, shown, following, query):
 
         self.list_card.show_state(not shown)
+        # With nobody in the list, that button is the big one under the text
+        self.similar_button.set_visible(bool(following))
 
         if shown:
             return
@@ -209,8 +216,8 @@ class FollowingPage(PeopleRecords):
         else:
             self.list_card.state.show_empty(
                 _("You don't follow anyone yet"),
-                _("In Discover you'll find users with tastes like yours."),
-                icon_name="sd-users-symbolic", button_label=_("Discover"), callback=self.users.show_discover,
+                _("You can start with users who have tastes like yours."),
+                icon_name="sd-users-symbolic", button_label=_("Users like you"), callback=self.users.show_discover,
                 primary=True)
 
     def _set_group_title(self, row, before):
