@@ -22118,3 +22118,14 @@ msgstr "Los chats se guardan si no lo desactivas (Configuración › Herramienta
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Al conectarte, los 10 artistas que más compartes pasan a ser tus «Me gusta» de Soulseek, que todo el mundo puede ver, y cambian cuando cambian tus carpetas. Los que añades tú se quedan. «Usuarios como tú», en Social, también busca los demás artistas que compartes, unos cuantos cada vez, y estos no se añaden a los «Me gusta». Con la ✕ de un artista, deja de buscar usuarios a partir de él y también deja de ser un «Me gusta». Los tienes todos en tu perfil, en «Editar el perfil»."
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Download the song"
+msgid_plural "Download the %(num)s selected"
+msgstr[0] "Descargar la canción"
+msgstr[1] "Descargar las %(num)s elegidas"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Download the selection"
+msgstr "Descargar la selección"

@@ -3452,7 +3452,6 @@ button.sd-icon-button.sd-header-back { margin-left: -8px; }
 /* Their folders go from edge to edge of the card, without boxes of their own */
 .sd-chat-person-folders .sd-card { border: none; border-radius: 0; box-shadow: none; background: none; }
 .sd-chat-person-folders .sd-myshares-paned > separator { min-width: 1px; background: var(--sd-l1); }
-box.sd-folder-details { box-shadow: inset 1px 0 var(--sd-l1); }
 entry.sd-note-entry { font-size: var(--sd-fs-list); }
 
 /* The layout of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header, the view chips 12 px under
