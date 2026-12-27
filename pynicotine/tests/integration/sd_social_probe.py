@@ -173,7 +173,14 @@ def main():
                 (core.network_filter.ban_user if is_banned else core.network_filter.unban_user)(username)
 
         def get_ban_marks():
-            """A banned user in the list of users and in a room, where the ⊘ takes the place of the status"""
+            """A banned user in the list of users, in a room, where the ⊘ takes the place of the status, in their menu,
+            which offers to remove the ban, and in Uploads"""
+
+            from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+            menu = UserPopupMenu(window.application, username="other", tab_name="transfers")
+            menu.update_model()
+            menu.toggle_user_items()
+            menu_label = menu.items["Ban…"].get_attribute_value("label").get_string()
 
             row = next(row for (_kind, name), (row, _label) in sidebar._rows.items() if name == "other")
             people = window.chatrooms.pages["Jazz"].users_list_view
@@ -181,7 +188,9 @@ def main():
             return [row.sd_preview_label.get_text() == "Banned by you", row.sd_avatar.is_banned,
                     row.sd_avatar.ban_icon.get_visible(), row.sd_name_label.has_css_class("sd-banned-name"),
                     people.get_row_value(iterator, "status") == "sd-prohibited-small-symbolic",
-                    not people.get_row_value(iterator, "is_unignored_data")]
+                    not people.get_row_value(iterator, "is_unignored_data"),
+                    menu_label == "Remove ban",
+                    window.uploads.get_username_text("other").endswith("Banned by you")]
 
         def follow():
             """Someone you haven't written to and someone you have; then the link of your profile"""

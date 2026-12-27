@@ -9093,10 +9093,8 @@ msgid "Banned: %s."
 msgstr "Banned users"
 
 #: pynicotine/gtkgui/sdusers.py:1066
-#, fuzzy
-#| msgid "Remove Row"
 msgid "Remove ban"
-msgstr "Remove row"
+msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:1070
 msgid ""

@@ -90,17 +90,21 @@ class Downloads(Transfers):
             ("abort-download", self.abort_transfer),
             ("abort-downloads", self.abort_transfers),
             ("add-buddy", self.update_buddy),
+            ("ban-user", self.update_ban),
             ("clear-download", self.clear_transfer),
             ("clear-downloads", self.clear_transfers),
             ("souldigger-file-checked", self.file_checked),
             ("download-large-folder", self.download_large_folder),
             ("folder-download-finished", self.folder_download_finished),
+            ("ignore-user", self.update_ban),
             ("remove-buddy", self.update_buddy),
             # Before the list is saved: what you took off it doesn't come back next time
             ("schedule-quit", self.finish_pending_clear),
             ("set-connection-stats", self.set_connection_stats),
             ("shares-ready", self.update_own_minimum_banner),
             ("start", self.start),
+            ("unban-user", self.update_ban),
+            ("unignore-user", self.update_ban),
             ("update-download", self.update_model),
             ("update-download-limits", self.update_limits)
         ):

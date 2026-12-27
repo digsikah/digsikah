@@ -2132,6 +2132,19 @@ class Transfers:
         # Multiply first to avoid decimals
         return (100 * current_byte_offset) // size
 
+    def get_username_text(self, username):
+        """"for jooooove23", and that you banned them, as in the other lists."""
+
+        text = elide_before_name((_("for %s") if self.type == "upload" else _("from %s")) % username, username)
+
+        if core.network_filter.is_user_banned(username) or core.network_filter.is_user_ignored(username):
+            text += "   ·   " + _("Banned by you")
+
+        return text
+
+    def update_ban(self, *_args):
+        self.update_model()
+
     def update_parent_row(self, iterator, child_transfers, username=None, user_folder_path=None):
 
         speed = 0.0
@@ -2267,8 +2280,7 @@ class Transfers:
 
         if self.sd_albums and user_folder_path:
             # "from Profete" in Downloads as "for jooooove23" in Uploads
-            username_text = elide_before_name(
-                (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username, transfer.username)
+            username_text = self.get_username_text(transfer.username)
 
             if len(child_transfers) == 1 and self.tree_view.flatten_single_child_groups:
                 # One song alone is shown as the song, with the user and its folder in grey. If it was an open album
@@ -2457,8 +2469,7 @@ class Transfers:
                         album_quality = self.get_quality_text(transfer)
                         album_title = self.get_album_markup(
                             # In Uploads the user is the one who downloads it from you
-                            elide_before_name(
-                                (_("for %s") if self.type == "upload" else _("from %s")) % username, username),
+                            self.get_username_text(username),
                             # The quality goes in its own column, not in grey after the name
                             original_folder_path, None)
 
