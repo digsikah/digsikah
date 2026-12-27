@@ -23016,3 +23016,10 @@ msgstr "Erneut herunterladen"
 #: pynicotine/gtkgui/sdfolderpage.py
 msgid "Downloaded on"
 msgstr "Zuletzt heruntergeladen"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Soulseek says they share %s file, but the list they sent you is empty."
+msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
+msgstr[0] "Laut Soulseek ist %s Datei freigegeben, aber die gesendete Liste ist leer."
+msgstr[1] "Laut Soulseek sind %s Dateien freigegeben, aber die gesendete Liste ist leer."

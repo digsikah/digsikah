@@ -21699,3 +21699,10 @@ msgstr "Torna-ho a baixar"
 #: pynicotine/gtkgui/sdfolderpage.py
 msgid "Downloaded on"
 msgstr "Última baixada"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Soulseek says they share %s file, but the list they sent you is empty."
+msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
+msgstr[0] "Soulseek diu que comparteix %s fitxer, però la llista que t'ha enviat és buida."
+msgstr[1] "Soulseek diu que comparteix %s fitxers, però la llista que t'ha enviat és buida."

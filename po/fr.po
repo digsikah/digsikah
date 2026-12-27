@@ -22586,3 +22586,10 @@ msgstr "Télécharger à nouveau"
 #: pynicotine/gtkgui/sdfolderpage.py
 msgid "Downloaded on"
 msgstr "Dernier téléchargement"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Soulseek says they share %s file, but the list they sent you is empty."
+msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
+msgstr[0] "Soulseek indique %s fichier partagé, mais la liste reçue est vide."
+msgstr[1] "Soulseek indique %s fichiers partagés, mais la liste reçue est vide."

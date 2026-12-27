@@ -20063,3 +20063,10 @@ msgstr "Deskargatu berriro"
 #: pynicotine/gtkgui/sdfolderpage.py
 msgid "Downloaded on"
 msgstr "Azken deskarga"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Soulseek says they share %s file, but the list they sent you is empty."
+msgid_plural "Soulseek says they share %s files, but the list they sent you is empty."
+msgstr[0] "Soulseek-en arabera fitxategi %s partekatzen du, baina bidali dizun zerrenda hutsik dago."
+msgstr[1] "Soulseek-en arabera %s fitxategi partekatzen ditu, baina bidali dizun zerrenda hutsik dago."

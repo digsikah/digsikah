@@ -1583,12 +1583,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_page_stack.set_visible_child_name("state" if is_empty else "list")
 
             if is_empty:
-                # What you can do about it, too
-                self.sd_state.show_empty(
-                    _("Their list is empty"),
-                    _("Either they aren't sharing anything, or they share it only with some people."),
-                    button_label=_("Send them a message"),
-                    callback=lambda: core.privatechat.show_user(self.username))
+                watched_user = core.users.watched.get(self.username)
+                num_files = (watched_user.stats.num_files or 0) if watched_user is not None else 0
+
+                if num_files:
+                    # Their profile says how many, from the server: without this, it looked like something had failed
+                    text = ngettext("Soulseek says they share %s file, but the list they sent you is empty.",
+                                    "Soulseek says they share %s files, but the list they sent you is empty.",
+                                    num_files) % humanize(num_files)
+                else:
+                    text = _("Either they aren't sharing anything, or they share it only with some people.")
+
+                # Message is in the header of the page
+                self.sd_state.show_empty(_("Their list is empty"), text, button_label=_("Try again"),
+                                         callback=self.on_refresh)
 
         if msg.sd_saved_time is not None and not is_empty:
             saved_day = format_date(msg.sd_saved_time)
