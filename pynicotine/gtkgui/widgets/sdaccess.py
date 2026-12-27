@@ -111,7 +111,9 @@ def get_high_contrast_css(colors):
     --sd-accent: {highlight}; --sd-onA: {highlight_text}; --sd-tint: transparent;
     --sd-win: {window}; --sd-card: {window}; --sd-card-stroke: {text}; --sd-fly: {window};
     --sd-row2: {window}; --sd-status: {text}; --sd-side: {window}; --sd-roof: {window};
-    --sd-frame: {window}; --sd-head: transparent; --sd-chosen: {highlight};
+    --sd-frame: {window}; --sd-head: transparent; --sd-chosen: {highlight}; --sd-frame-line: {text};
+    --sd-piece: {highlight}; --sd-wash: {highlight}; --sd-row-chosen: {highlight};
+    --sd-row-chosen-hover: {highlight}; --sd-page-l1: {text}; --sd-page-l2: {text};
     --sd-t00: {text}; --sd-t0: {text}; --sd-t2: {text}; --sd-t3: {text}; --sd-td: {gray};
     --sd-l1: {text}; --sd-l2: {text}; --sd-l3: {text}; --sd-l4: {text};
     --sd-ok: {text}; --sd-away: {text}; --sd-warn: {text}; --sd-red: {text}; --sd-redtint: {window};

@@ -22,7 +22,7 @@
     /* Accent (the code overrides it) */
     --sd-accent: #217c71;
     --sd-onA: #ffffff;
-    --sd-tint: rgba(33, 124, 113, 0.12);
+    --sd-tint: color-mix(in srgb, var(--sd-wash) 22%, transparent);
 
     /* Surfaces */
     /* Light mode is light, not white. One scale of cool greys from the edge of the window to its middle: title and
@@ -36,6 +36,7 @@
     /* The rest are veils of the same ink, so they keep their step over any of the surfaces, and over Mica */
     --sd-roof: rgba(16, 40, 64, 0.118);    /* Title and status bars, over the page */
     --sd-frame: rgba(16, 40, 64, 0.05);    /* Row of tabs, over the page */
+    --sd-frame-line: #a3aeb9;              /* Lines between the bars: over their tones, --sd-l2 couldn't be seen */
     --sd-head: rgba(16, 40, 64, 0.05);     /* The 48 px header of a box, over the box */
     --sd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
     --sd-colhead: rgba(16, 40, 64, 0.085); /* Column header of the lists */
@@ -68,6 +69,9 @@
     --sd-l2: #ccd3d9;
     --sd-l3: #c0c8cf;
     --sd-l4: #a9b3bc;
+    /* The first two when they are straight on the page, which is darker than the boxes */
+    --sd-page-l1: #c2cad1;
+    --sd-page-l2: #b9c2ca;
 
     /* States */
     --sd-ok: #0e710e;
@@ -84,7 +88,14 @@
     --sd-ctl-stroke: rgba(16, 40, 64, 0.12);       /* ControlStrokeColorDefault, stronger over grey */
     --sd-composer: var(--sd-ctl);                  /* Where a message is written */
     --sd-composer-edge: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
-    --sd-chosen: color-mix(in srgb, var(--sd-accent) 20%, transparent);  /* The open conversation or user */
+    /* What is chosen is told by the accent, as in dark mode. The accent itself is darkened to be read as text, and a veil
+       of it over a light surface turns grey: these are its hue with a lightness of their own, so every accent stands
+       out the same, and as much as in dark mode */
+    --sd-piece: oklch(from var(--sd-accent) 0.775 calc(c * 0.95) h);       /* The chosen piece of a selector */
+    --sd-wash: oklch(from var(--sd-accent) 0.72 calc(c * 1.15) h);         /* The one its veils are made of */
+    --sd-row-chosen: color-mix(in srgb, var(--sd-wash) 32%, transparent);  /* A selected row */
+    --sd-row-chosen-hover: color-mix(in srgb, var(--sd-wash) 44%, transparent);
+    --sd-chosen: var(--sd-row-chosen);                                     /* The open conversation or user */
     --sd-ctl-stroke2: rgba(0, 0, 0, 0.1622);       /* ControlStrokeColorSecondary (vora de baix) */
     --sd-input-stroke: rgba(0, 0, 0, 0.4458);      /* ControlStrongStrokeColorDefault */
     --sd-input-active: #ffffff;                    /* ControlFillColorInputActive */
@@ -126,10 +137,15 @@
         /* Dark mode stays as it was */
         --sd-frame: #202020;
         --sd-roof: #202020;
+        --sd-frame-line: var(--sd-l2);
         --sd-side: var(--sd-card);
         --sd-head: transparent;
         --sd-composer: var(--sd-hover);
         --sd-composer-edge: none;
+        --sd-piece: color-mix(in srgb, var(--sd-accent) 22%, var(--sd-ctl));
+        --sd-wash: var(--sd-accent);
+        --sd-row-chosen: color-mix(in srgb, var(--sd-accent) 20%, transparent);
+        --sd-row-chosen-hover: color-mix(in srgb, var(--sd-accent) 28%, transparent);
         --sd-chosen: color-mix(in srgb, var(--sd-t0) 6%, transparent);
         --sd-card-shadow: none;
         --sd-colhead: color-mix(in srgb, var(--sd-t00) 3.5%, var(--sd-card));
@@ -151,6 +167,8 @@
         --sd-l2: #3a3a3a;
         --sd-l3: #444444;
         --sd-l4: #4a4a4a;
+        --sd-page-l1: var(--sd-l1);
+        --sd-page-l2: var(--sd-l2);
 
         --sd-ok: #6ccb5f;
         --sd-away: #e5a50a;
@@ -1487,7 +1505,7 @@ headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 
     padding: 2px 12px 0 12px;
     margin-bottom: 12px;
     background-color: var(--sd-frame);
-    box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2);
+    box-shadow: inset 0 1px var(--sd-frame-line), inset 0 -1px var(--sd-frame-line);
 }
 button.sd-maintab {
     padding: 8px 16px 12px 16px;
@@ -1547,7 +1565,7 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
 
 /* Status bar: status on the left, what you share, speeds on the right */
 /* 26 px, 12 px --t3 text, buttons without a box that turn --t0 on hover */
-.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: var(--sd-roof); box-shadow: inset 0 1px var(--sd-l2); border-spacing: 8px; }
+.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: var(--sd-roof); box-shadow: inset 0 1px var(--sd-frame-line); border-spacing: 8px; }
 .sd-statusbar button, .sd-statusbar menubutton > button {
     min-height: 22px; padding: 0 4px; font-size: var(--sd-fs-list); font-weight: 400;
     color: inherit; background: transparent; box-shadow: none; border-radius: 4px;
@@ -1734,7 +1752,7 @@ list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-ac
 .sd-settings-card > separator { background-color: var(--sd-l1); min-height: 1px; }
 
 /* First-run assistant */
-.sd-wizard-sidebar { background-color: var(--sd-win); border-right: 1px solid var(--sd-l1); padding: 24px 16px 16px 16px; }
+.sd-wizard-sidebar { background-color: var(--sd-win); border-right: 1px solid var(--sd-page-l1); padding: 24px 16px 16px 16px; }
 .sd-wizard-step { padding: 8px 12px; border-radius: 4px; color: var(--sd-t2); }  /* The other steps in grey */
 button.sd-wizard-inline-link { padding-left: 0; padding-right: 0; }
 .sd-wizard-step.sd-wizard-step-current { background-color: var(--sd-sel); color: var(--sd-t00); font-weight: 600; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
@@ -1744,7 +1762,7 @@ label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-s
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
 .sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 4px; padding: 12px 16px; }
-.sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-l1); }
+.sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-page-l1); }
 .sd-souldigger-mark { color: var(--sd-accent); }
 button.sd-swatch-turquesa { background-color: #2a9d8f; background-image: none; }
 button.sd-swatch-taronja-vinil { background-color: #e8762b; background-image: none; }
@@ -1776,9 +1794,9 @@ headerbar.sd-tour-dim { filter: brightness(0.6); }
 .sd-wizard-page .linked > button:checked { background-color: var(--sd-accent); color: var(--sd-onA); }
 
 /* Help and data dialogs */
-.sd-help-sidebar { border-right: 1px solid var(--sd-l1); }
+.sd-help-sidebar { border-right: 1px solid var(--sd-page-l1); }
 .sd-help-heading { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
-.sd-help-item { padding: 8px 0; border-top: 1px solid var(--sd-l1); }
+.sd-help-item { padding: 8px 0; border-top: 1px solid var(--sd-page-l1); }
 /* Help is text to read through: Body (14), like Settings, not the dense size of the lists. The title of each point is
    Body Strong (14 semibold); the page and section titles stay as they were */
 .sd-help-page { font-size: var(--sd-fs-body); }
@@ -1929,7 +1947,7 @@ image.sd-tree-lock { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-tree-line { min-height: 28px; padding: 0 12px; margin: 8px 4px 2px 4px; border-radius: 4px; font-weight: 400; }
 box.sd-tree-divider { min-height: 1px; margin: 4px 16px; background-color: var(--sd-l1); }
 button.sd-tree-line:checked {
-    background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent);
+    background-color: var(--sd-row-chosen);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
     background-size: 3px 16px;
     background-position: left center;
@@ -2169,7 +2187,7 @@ listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-wishes-list > row:selected,
 list.sd-request-list > row:selected,
-treeview.view:selected { background-color: color-mix(in srgb, var(--sd-accent) 20%, transparent); }
+treeview.view:selected { background-color: var(--sd-row-chosen); }
 columnview > listview > row:selected:hover,
 listview.sd-rows > row:selected:hover, list.sd-rows > row:selected:hover,
 listview.sd-folder-tree > row:selected:hover,
@@ -2182,7 +2200,7 @@ listview.sd-rows > row:selected:focus:focus-visible, list.sd-rows > row:selected
 listview.sd-folder-tree > row:selected:focus:focus-visible,
 columnview.sd-browse-tree > listview > row:selected:focus:focus-visible,
 list.sd-wishes-list > row:selected:focus:focus-visible,
-list.sd-request-list > row:selected:focus:focus-visible { background-color: color-mix(in srgb, var(--sd-accent) 28%, transparent); }
+list.sd-request-list > row:selected:focus:focus-visible { background-color: var(--sd-row-chosen-hover); }
 /* The side navigation, grey, does the same in grey */
 list.sd-nav > row:selected:focus:focus-visible,
 list.sd-settings-sidebar > row:selected:focus:focus-visible { background-color: var(--sd-tile-hover); }
@@ -2830,7 +2848,7 @@ button.sd-maintab image { -gtk-icon-size: 16px; }
 .sd-segmented > button:hover { background-image: none; }
 /* The chosen piece is a lighter raised piece with its thin border, like WinUI's SelectorBar. The capsule gets a thin
    border too, so the group can be seen */
-.sd-segmented, .sd-selector-bar { box-shadow: inset 0 0 0 1px var(--sd-l2); }
+.sd-segmented, .sd-selector-bar { box-shadow: inset 0 0 0 1px var(--sd-page-l2); }
 .sd-selector-bar > button.sd-view-tab:checked,
 .sd-selector-bar > button.sd-view-tab:checked:hover,
 .sd-segmented > button:checked,
@@ -2896,7 +2914,7 @@ label.sd-subtab-count {
 .sd-segmented:not(.sd-selector-bar) > button:checked,
 .sd-segmented:not(.sd-selector-bar) > button:checked:hover {
     background-image: none;
-    background-color: color-mix(in srgb, var(--sd-accent) 22%, var(--sd-ctl));
+    background-color: var(--sd-piece);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--sd-accent) 30%, var(--sd-ctl-stroke)), 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 

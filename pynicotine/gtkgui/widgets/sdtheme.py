@@ -166,7 +166,8 @@ def get_css(accent=DEFAULT_ACCENT, font_size=DEFAULT_FONT_SIZE):
 
     return (
         f":root {{ --sd-accent: {light_accent}; --sd-onA: {LIGHT_ON_ACCENT}; "
-        f"--sd-tint: {tint(light_accent, 0.12)}; {font_vars}}}\n"
+        # A veil of the darkened accent would turn grey over the light boxes: --sd-wash is its livelier version
+        f"--sd-tint: color-mix(in srgb, var(--sd-wash) 22%, transparent); {font_vars}}}\n"
         f"@media (prefers-color-scheme: dark) {{ :root {{ --sd-accent: {dark_accent}; "
         f"--sd-onA: {DARK_ON_ACCENT}; --sd-tint: {tint(dark_accent, 0.16)}; }} }}\n"
     )
