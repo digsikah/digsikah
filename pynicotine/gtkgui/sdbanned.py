@@ -28,7 +28,7 @@ class BannedPage:
         self.rows = {}                   # username: list row
         self._filling = False
 
-        self.container = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
+        self.container = Gtk.Box(hexpand=True, vexpand=True)
 
         back_button = self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic",
                                                     tooltip_text=_("Back to your users"))

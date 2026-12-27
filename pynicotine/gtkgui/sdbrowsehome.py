@@ -177,7 +177,7 @@ class BrowseHome:
             self.recent_list.append(self._person_row(username, format_time_ago(timestamp), on_remove=self.on_forget))
 
         if not recent:
-            self.recent_list.append(self._empty_row(_("The people whose folders you browse will show up here.")))
+            self.recent_list.append(self._empty_row(_("You haven't browsed anyone's folders yet")))
 
         self.clear_button.set_visible(bool(recent))
 

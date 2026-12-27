@@ -20,7 +20,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
+    box_classes = {"sd-card", "card", "sd-list-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
                    "sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     # ★ Wishes, at the end of Search's first row, is a control of the row, not a box of the page
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}

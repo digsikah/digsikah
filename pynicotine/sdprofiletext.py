@@ -106,6 +106,7 @@ def get_collection_lines(collection=None):
 
 # "Rock (38 %)", "Rock (38%)" or "Rock (% 38)": the other user's program writes it in its own language
 GENRE_PATTERN = re.compile(r"(.+?) \((?:% ?)?<?(\d+)\s?%?\)(?:, |$)")
+MAX_GENRE_LINE = 500  # characters; Digsikah writes three genres
 
 
 def split_collection_lines(lines):
@@ -114,7 +115,7 @@ def split_collection_lines(lines):
 
     for index, line in enumerate(lines):
         _title, separator, text = line.partition(": ")
-        genres = GENRE_PATTERN.findall(text) if separator else []
+        genres = GENRE_PATTERN.findall(text) if separator and len(text) <= MAX_GENRE_LINE else []
 
         if genres and GENRE_PATTERN.sub("", text) == "":
             return lines[:index], [(name, min(100, int(percent))) for name, percent in genres], lines[index + 1:]

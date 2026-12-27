@@ -41,6 +41,30 @@ class BrowseCacheTest(TestCase):
         self.assertEqual(msg.username, "laia_m")
         self.assertEqual([folder_path for folder_path, _files in msg.public_folders], ["music\\Album"])
 
+    def test_the_lines_of_a_list(self):
+        """Read folder by folder, or whole if another program wrote it."""
+
+        file_path = sdbrowsecache.get_path("laia_m")
+        folders = {f"music\\Album {number}": [SharedFile(1, "a\n, ].flac", 5, None, FileAttributes(length=9))]
+                   for number in range(3)}
+        # pylint: disable=protected-access
+        UserBrowse._run_task_save_disk(file_path, folders, {})
+
+        with open(file_path, encoding="utf-8") as file_handle:
+            text = file_handle.read()
+
+        for new_text in (text, text.replace(",\n", ", ")):
+            with open(file_path, "w", encoding="utf-8") as file_handle:
+                file_handle.write(new_text)
+
+            msg = UserBrowse._run_task_parse_disk("laia_m", file_path)
+            self.assertEqual([folder_path for folder_path, _files in msg.public_folders], list(folders))
+            self.assertEqual(msg.public_folders[2][1][0].path, "a\n, ].flac")
+            self.assertEqual((msg.sd_num_files, msg.sd_shared_size), (3, 15))
+
+        UserBrowse._run_task_save_disk(file_path, {}, {})
+        self.assertEqual(UserBrowse._run_task_parse_disk("laia_m", file_path).public_folders, [])
+
     def test_old_lists_are_forgotten(self):
 
         file_path = sdbrowsecache.get_path("old_friend")

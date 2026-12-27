@@ -96,7 +96,7 @@ class PlayerTest(TestCase):
 
         played = []
         player = sdplayer.MiniPlayer.__new__(sdplayer.MiniPlayer)
-        player.play_file = lambda file_path, queue, goes_on: played.append((file_path, goes_on))
+        player.play_file = lambda file_path, queue=(), goes_on=True: played.append((file_path, goes_on))
         backend = Mock()
 
         with (patch.dict(config.sections["souldigger"], {"player_end": "stop"}),

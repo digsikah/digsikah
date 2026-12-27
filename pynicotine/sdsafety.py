@@ -13,7 +13,7 @@ What is added here:
   "song[U+202E]3pm.exe" can't look like "songexe.mp3"; the names Windows reserves for devices
   (CON, NUL, COM1...) get a "_" in front (utils.clean_file).
 - Programs: is_program() tells the files that Windows would run when they're opened (.exe, .scr, .bat,
-  .lnk...). Digsikah doesn't open them itself: it shows them in their folder.
+  .lnk...). Digsikah doesn't open them itself: it shows them in their folder. Downloading a folder skips them.
 - The mark of the web: on Windows every download is marked as coming from the internet, as browsers do, so
   that Windows warns (SmartScreen) before it runs a program from Soulseek, and Office opens documents in
   Protected View.
@@ -50,6 +50,9 @@ PROGRAM_EXTENSIONS = frozenset({
     "vhdx", "vxd", "website", "ws", "wsc", "wsf", "wsh", "xll", "xnk"
 })
 
+# Whole albums are shared as disk images too, so these don't count when a folder is downloaded
+DISK_IMAGE_EXTENSIONS = frozenset({"img", "iso"})
+
 # Links that are opened when clicked. The rest (file://, ms-…://, search-ms:…) are not
 SAFE_LINK_SCHEMES = frozenset({"http", "https", "mailto", "slsk"})
 
@@ -57,6 +60,11 @@ MAX_PROFILE_TEXT = 20_000            # characters; a long profile is 2,000
 MAX_PICTURE_BYTES = 16 * 1024 * 1024
 MAX_PICTURE_SIDE = 8192
 MAX_PICTURE_PIXELS = 4096 * 4096     # 64 MB once it's shown
+MAX_COVER_PIXELS = 6000 * 6000       # of the images among your music, that are shown small
+MAX_JPEG_COVER_PIXELS = 8000 * 8000  # a JPEG is read at a smaller size, so it takes less memory
+MAX_PATH_LENGTH = 4096               # characters of the path of a file someone shares
+MAX_NAME_LENGTH = 300                # of each folder or file in it; no disk takes more than 255
+MAX_REASON = 300                     # characters of why someone's program refuses a download
 MAX_SHOWN_MESSAGE = 20_000           # characters of a chat message that are shown
 
 ZONE_IDENTIFIER = "[ZoneTransfer]\r\nZoneId=3\r\n"   # 3 = internet
@@ -81,6 +89,12 @@ def get_extension(file_path):
 
 def is_program(file_path):
     return get_extension(file_path) in PROGRAM_EXTENSIONS
+
+
+def is_skipped_in_folders(file_path):
+    """A program or a shortcut has no place among the files of an album: it's only downloaded when it's picked on its
+    own."""
+    return is_program(file_path) and get_extension(file_path) not in DISK_IMAGE_EXTENSIONS
 
 
 def is_safe_link(uri):
@@ -118,6 +132,11 @@ def limit_text(text, max_length):
         return text
 
     return text[:max_length].rstrip() + "…"
+
+
+def get_cell_text(text):
+    """A name someone else chose, for a spreadsheet: "=…" would be a formula there, which can open links."""
+    return "'" + text if text and text.lstrip().startswith(("=", "+", "-", "@")) else text
 
 
 def get_picture_size(data):
@@ -198,6 +217,28 @@ def _get_jpeg_size(data):
         position += 2 + segment_length
 
     return None
+
+
+def is_safe_cover(data):
+    """The same for the cover of an album, which comes with the music. A scan can be larger than a profile picture."""
+
+    size = get_picture_size(data) if data else None
+
+    if size is None:
+        return False
+
+    width, height = size
+    max_pixels = MAX_JPEG_COVER_PIXELS if data[:2] == b"\xff\xd8" else MAX_COVER_PIXELS
+    return width > 0 and height > 0 and width * height <= max_pixels
+
+
+def is_possible_path(path):
+    """False for a path that no disk could have. Long names made on purpose take very long to look at."""
+
+    if len(path) <= MAX_NAME_LENGTH:
+        return True
+
+    return len(path) <= MAX_PATH_LENGTH and all(len(name) <= MAX_NAME_LENGTH for name in path.split("\\"))
 
 
 def is_safe_picture(data):

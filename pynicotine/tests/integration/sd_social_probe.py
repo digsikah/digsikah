@@ -127,6 +127,42 @@ def main():
             page.libraries["friend"] = {}
             opened_folders.append(page.get_open_folder())
 
+        def see_what_the_button_downloads():
+            """With nothing chosen, one song, two, and a cover too; in a folder of folders, a locked one and the top."""
+
+            def get_files(*names):
+                return [slskmessages.SharedFile(1, name, 5, name[-3:], slskmessages.FileAttributes()) for name in names]
+
+            page = window.userbrowse.pages["friend"]
+            browsed_user = core.userbrowse.users["friend"]
+            browsed_user.public_folders = {"Music\\Someone\\Record": get_files("1.mp3", "2.mp3", "cover.jpg")}
+            browsed_user.private_folders = {"Music\\Someone\\Locked": get_files("1.mp3")}
+            page.rebuild_model()
+            selection = page.file_list_view.selection
+            texts = []
+
+            def add_text():
+                page.sd_update_download_button()
+                texts.append(page.sd_download_folder_label.get_label()
+                             if page.sd_download_folder_button.get_visible() else None)
+
+            page.set_active_folder("Music\\Someone\\Record")
+
+            for positions in ((), (0,), (0, 1), (0, 1, 2)):
+                selection.unselect_all()
+
+                for position in positions:
+                    selection.select_item(position, False)
+
+                add_text()
+
+            for folder_path in ("Music\\Someone", "Music\\Someone\\Locked", "Music"):
+                page.set_active_folder(folder_path)
+                selection.unselect_all()
+                add_text()
+
+            return texts
+
         def go_through_kept_folders():
             """The rows of the folders stay as they were while nothing in them changes: building them again held the
             piece of Chat | Users until it was done"""
@@ -184,6 +220,9 @@ def main():
             choose("discover")
             window.sd_users.discover_page.record_songs.widget.set_visible(True)
             # As with someone's records in it
+            columns = window.sd_users.discover_page.album_columns
+            columns.set_has_songs(True)
+            columns.set_has_songs = lambda _has_songs: None
             window.sd_users.discover_page.person_column.set_size_request(440, -1)
 
         def make_narrower_elsewhere():
@@ -332,6 +371,7 @@ def main():
             "someone-new": get_following,
             "someone-you-follow": get_following,
             "folders-of-a-record": lambda: opened_folders,
+            "download-button": see_what_the_button_downloads,
             "back-from-folders": lambda: window.widget.get_focus() is get_folders_button(),
             "conversations": get_list,
             "search-in-both": lambda: sorted(get_list()[1]),
@@ -399,6 +439,7 @@ def main():
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
             # Folders opens at the record you're looking at, and back leaves the keyboard on its button
             ("folders-of-a-record", open_folders_of_a_record),
+            ("download-button", lambda: None),
             ("back-from-folders", window.sd_chrome.go_back),
             ("conversations", lambda: choose("chats")),
             ("search-in-both", lambda: search("e")),

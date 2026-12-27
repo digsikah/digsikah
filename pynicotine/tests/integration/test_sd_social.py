@@ -89,6 +89,9 @@ WIDE = {
     "someone-you-follow": ["following", ["friend", "other"], "friend"],
     # The record open in Following, whose folders open, and none when it's not among what they share any more
     "folders-of-a-record": ["Music\\Someone - Record", "friend", None],
+    # The button over the files says what it downloads. At the top of the list there's none
+    "download-button": ["Download the folder", "Download the song", "Download the 2 selected",
+                        "Download the selection", "Download the folder", "Request access", None],
     "back-from-folders": True,
     # Only whom you've written with; a search finds whom you follow too, each one once
     "conversations": ["chats", ["someone", "other"], "someone"],

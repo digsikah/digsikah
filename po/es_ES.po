@@ -4411,10 +4411,6 @@ msgstr "Limpiar la lista de usuarios explorados hace poco"
 msgid "Remove from list"
 msgstr "Quitar de la lista"
 
-#: pynicotine/gtkgui/sdbrowsehome.py:211
-msgid "The people whose folders you browse will show up here."
-msgstr "Aquí aparecerán los usuarios cuyas carpetas explores."
-
 #: pynicotine/gtkgui/sdchat.py:80 pynicotine/gtkgui/sdchat.py:277
 msgid "Search people"
 msgstr "Buscar usuarios"
@@ -4669,14 +4665,6 @@ msgid ""
 msgstr ""
 "Abre el perfil de alguien desde un resultado de búsqueda, el chat o los "
 "usuarios a los que sigues."
-
-#: pynicotine/gtkgui/sdchrome.py:1220
-msgid "No private conversations"
-msgstr "No tienes ninguna conversación privada"
-
-#: pynicotine/gtkgui/sdchrome.py
-msgid "Start one from a user's profile."
-msgstr "Empieza una desde el perfil de un usuario."
 
 #: pynicotine/gtkgui/sdchrome.py:1223 pynicotine/gtkgui/sdusers.py:742
 msgid "You don't follow anyone yet"
@@ -8432,8 +8420,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Saltar los archivos basura al descargar una carpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
-msgstr "Accesos directos y archivos ocultos de Windows o Mac. Portadas, .cue y .log sí se bajan"
+msgid "Hidden Windows or macOS files, not covers. Programs and shortcuts are always skipped"
+msgstr "Ocultos de Windows o Mac, no portadas. Programas y accesos directos se omiten siempre"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -8934,8 +8922,8 @@ msgstr ""
 "elegido"
 
 #: pynicotine/gtkgui/sdsettings.py:907
-msgid "Check for new folders from people you follow"
-msgstr "Buscar las carpetas nuevas de los usuarios a los que sigues"
+msgid "Check for new albums from people you follow"
+msgstr "Buscar los álbumes nuevos de los usuarios a los que sigues"
 
 #: pynicotine/gtkgui/sdsettings.py:908
 msgid ""
@@ -15538,10 +15526,6 @@ msgid "Answered requests"
 msgstr "Peticiones respondidas"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "The requests you accept or deny will show up here."
-msgstr "Las peticiones que aceptes o deniegues aparecerán aquí."
-
-#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "Show %(num)s more"
 msgid_plural "Show %(num)s more"
@@ -15565,8 +15549,8 @@ msgstr[1] "%(num)s de %(total)s archivos"
 #, python-format
 msgid "%(num)s of %(total)s done"
 msgid_plural "%(num)s of %(total)s done"
-msgstr[0] "%(num)s de %(total)s hecho"
-msgstr[1] "%(num)s de %(total)s hechos"
+msgstr[0] "%(num)s de %(total)s terminada"
+msgstr[1] "%(num)s de %(total)s terminadas"
 
 #~ msgid "Chat History"
 #~ msgstr "Historial del chat"
@@ -18636,8 +18620,8 @@ msgstr "Si otro programa usa el puerto"
 msgid "If another Soulseek program is open with the same port, Digsikah tells you in the strip at the top and connects through the next free port."
 msgstr "Si tienes abierto otro programa de Soulseek con el mismo puerto, Digsikah te lo dice en la franja de arriba y se conecta por el siguiente puerto libre."
 
-msgid "Keeping a user in your list to find them easily and see their new folders (and, if you want, when they connect). It gives them access to nothing, and nobody knows who you follow."
-msgstr "Tener a un usuario en tu lista para encontrarlo fácilmente y ver sus carpetas nuevas (y, si quieres, cuándo se conecta). No le da acceso a nada, y nadie sabe a quién sigues."
+msgid "Keeping a user in your list to find them easily and see their new albums (and, if you want, when they connect). It gives them access to nothing, and nobody knows who you follow."
+msgstr "Tener a un usuario en tu lista para encontrarlo fácilmente y ver sus álbumes nuevos (y, si quieres, cuándo se conecta). No le da acceso a nada, y nadie sabe a quién sigues."
 
 msgid "Group"
 msgstr "Grupo"
@@ -19343,22 +19327,12 @@ msgid "Nobody in this period."
 msgstr "Nadie en este periodo."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "On Soulseek, those who share can download. Choose the folder of your music and you'll see here how many albums, artists and formats you have."
-msgstr ""
-"En Soulseek, quien comparte puede descargar. Elige la carpeta de tu música y "
-"aquí verás cuántos álbumes, artistas y formatos tienes."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Reading the tags of your files…"
 msgstr "Leyendo las etiquetas de los archivos…"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your music files by format"
 msgstr "Tus archivos de música por formato"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Downloads and uploads will show up here as they happen."
-msgstr "Las descargas y las subidas aparecerán aquí a medida que pasen."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Only denied"
@@ -20656,10 +20630,10 @@ msgstr "Borrarlas todas"
 
 #: pynicotine/gtkgui/sdpersonfolders.py
 #, python-format
-msgid "%(num)s new folder"
-msgid_plural "%(num)s new folders"
-msgstr[0] "%(num)s carpeta nueva"
-msgstr[1] "%(num)s carpetas nuevas"
+msgid "%(num)s new album"
+msgid_plural "%(num)s new albums"
+msgstr[0] "%(num)s álbum nuevo"
+msgstr[1] "%(num)s álbumes nuevos"
 
 #: pynicotine/gtkgui/sdchat.py
 #, python-format
@@ -20879,17 +20853,9 @@ msgstr "Pero antes sí que hay movimientos."
 msgid "See what you share"
 msgstr "Mirar qué compartes"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "When someone downloads a file of yours, you'll see here who they are, where they are from and what they like."
-msgstr "Cuando alguien te descargue un archivo, aquí verás quién es, de dónde es y qué le gusta."
-
 #: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdtour.py
 msgid "Search for music"
 msgstr "Buscar música"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "When you download music, you'll see here which artists and genres you go for most."
-msgstr "Cuando descargues música, aquí verás qué artistas y géneros te tiran más."
 
 #: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdstatspage.py
 msgid "Artists they download most"
@@ -21895,14 +21861,6 @@ msgid "“All your collection”, in your profile, shows what you share by years
 msgstr "«Toda la colección», en tu perfil, muestra lo que compartes por años, géneros o artistas. Es un espacio para mirar y escuchar: los archivos se gestionan en Carpetas compartidas."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Online · %s"
-msgstr "Conectados · %s"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Offline · %s"
-msgstr "Desconectados · %s"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
 msgstr "Aún no has hablado con nadie"
 
@@ -21941,6 +21899,10 @@ msgstr[1] "Comparte %(num)s artistas tuyos: %(artists)s"
 msgid "All of them"
 msgstr "Todas"
 
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New records"
+msgstr "Nuevos"
+
 #: pynicotine/gtkgui/userbrowse.py
 msgid "New ones"
 msgstr "Nuevas"
@@ -21973,8 +21935,8 @@ msgid "At the top, Chat and Users. In Chat you have your conversations and the r
 msgstr "Arriba, Chat y Usuarios. En Chat tienes tus conversaciones y las salas. En Usuarios, los que sigues, con las novedades de sus carpetas, y Descubrir, que encuentra usuarios con tus gustos."
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new folders and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
-msgstr "Tus conversaciones están en Social › Chat, con los mensajes más recientes primero y, al lado, el perfil de la persona a quien escribes. Los que sigues están en Social › Usuarios: quién está conectado, quién tiene carpetas nuevas y, cuando eliges uno, sus álbumes: los nuevos, lo que le has descargado y el resto. «Carpetas» abre todo lo que comparte. Los vetados están en ··· › Usuarios vetados."
+msgid "Your conversations are in Social › Chat, the latest messages first, with the profile of the one you're writing to beside them. The ones you follow are in Social › Users: who's online, who has new albums and, when you pick one, their albums: the new ones, what you downloaded from them and the rest. “Folders” opens everything they share. The banned ones are in ··· › Banned users."
+msgstr "Tus conversaciones están en Social › Chat, con los mensajes más recientes primero y, al lado, el perfil de la persona a quien escribes. Los que sigues están en Social › Usuarios: quién está conectado, quién tiene álbumes nuevos y, cuando eliges uno, sus álbumes: los nuevos, lo que le has descargado y el resto. «Carpetas» abre todo lo que comparte. Los vetados están en ··· › Usuarios vetados."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: Chat and Users"
@@ -22114,3 +22076,60 @@ msgstr "Los chats se guardan si no lo desactivas (Configuración › Herramienta
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
 msgstr "Al conectarte, los 10 artistas que más compartes pasan a ser tus «Me gusta» de Soulseek, que todo el mundo puede ver, y cambian cuando cambian tus carpetas. Los que añades tú se quedan. «Usuarios como tú», en Social, también busca los demás artistas que compartes, unos cuantos cada vez, y estos no se añaden a los «Me gusta». Con la ✕ de un artista, deja de buscar usuarios a partir de él y también deja de ser un «Me gusta». Los tienes todos en tu perfil, en «Editar el perfil»."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Users online"
+msgstr "Conectados"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Users offline"
+msgstr "Desconectados"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Start a conversation from a user's profile"
+msgstr "Empieza una conversación desde el perfil de un usuario"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Soulseek, those who share can download."
+msgstr "En Soulseek, quien comparte puede descargar."
+
+#: pynicotine/gtkgui/sdbrowsehome.py
+msgid "You haven't browsed anyone's folders yet"
+msgstr "Aún no has mirado las carpetas de nadie"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "Download the song"
+msgid_plural "Download the %(num)s selected"
+msgstr[0] "Descargar la canción"
+msgstr[1] "Descargar las %(num)s elegidas"
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Download the selection"
+msgstr "Descargar la selección"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Skipped because it's a program"
+msgstr "Omitido porque es un programa"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Programs and shortcuts are always skipped when you download a folder, because they can be harmful. If you trust it, try again to download it anyway."
+msgstr "Los programas y los accesos directos se omiten siempre al descargar una carpeta, porque pueden ser dañinos. Si te fías, reintenta para descargarlo igualmente."
+
+#: pynicotine/sdactivity.py
+msgid "Some of your data was damaged"
+msgstr "Una parte de tus datos se ha dañado"
+
+#: pynicotine/sdactivity.py
+#, python-format
+msgid "We've used the backup from %s for your history, wishes and locked folders. Check that your folders are as you want them."
+msgstr "Hemos recuperado el historial, los deseos y los candados de la copia del %s. Comprueba que tus carpetas estén como quieres."
+
+#: pynicotine/sdactivity.py
+msgid "There was no backup, so your history and wishes start again. Your folders are locked until you decide who can download them."
+msgstr "No había ninguna copia: el historial y los deseos empiezan de nuevo. Tus carpetas tienen candado hasta que decidas quién puede descargarlas."
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · open Shared Folders"
+msgstr "%s · abrir Carpetas compartidas"

@@ -24,6 +24,7 @@ from pynicotine.sddates import format_day_month
 from pynicotine.sddates import format_month_year
 from pynicotine.sddates import format_weekday_day_month
 from pynicotine.sddb import DatabaseError
+from pynicotine.sdsafety import is_safe_cover
 from pynicotine.sdsongs import is_song
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import Period
@@ -411,6 +412,9 @@ def _read_cover(album, size=COVER_SIZE):
 
 
 def _load_image(data, size):
+
+    if not is_safe_cover(data):
+        return None
 
     try:
         loader = GdkPixbuf.PixbufLoader()

@@ -6,26 +6,30 @@ header, view chips and two-line rows, and the chosen item on the right, with its
 and the empty/waiting state. The same pieces everywhere."""
 
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
-from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 LIST_WIDTH = 360  # Side lists are 360 px
-# The box on the right is no wider than this, and what's left of a wide window stays empty beside it. The name column of
-# the folders stretches up to about 470 px (an "Artist — 1971 - Album" name fits whole) and the format, the size and
-# Download stay right after it; the buttons of the header stay near the name
-DETAIL_MAX_WIDTH = 880
-DETAIL_SLACK = 120  # up to this much more, it reaches the edge of the window (as at 1366 px)
 
 
-def detail_width(widget):
-    """The box on the right of Discover, Following and Rooms, next to the list and no wider than DETAIL_MAX_WIDTH."""
+def group_header(title, count=None):
+    """The title over a group of rows in the lists of Social, with how many there are beside it."""
 
-    return Clamp(widget, DETAIL_MAX_WIDTH, start=True, slack=DETAIL_SLACK)
+    header = Gtk.Box(spacing=8)
+    add_css_class(header, "sd-social-section")
+    header.append(Gtk.Label(label=title, xalign=0, ellipsize=Pango.EllipsizeMode.END))
+
+    if count:
+        number = Gtk.Label(label=humanize(count))
+        add_css_class(number, "sd-t2")
+        header.append(number)
+
+    return header
 
 
 class ViewChips:

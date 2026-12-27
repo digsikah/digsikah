@@ -64,6 +64,11 @@ class CentredPagesTest(TestCase):
         for file_name in CENTRED_PAGES:
             self.assertRegex(_read(file_name), r"FindPage\(\s*self\.CONTENT_WIDTH,")
 
+    def test_folders_of_someone_are_centred_too(self):
+
+        source = _read("sdfolderpage.py")
+        self.assertIn("self.widget = Clamp(card, OwnProfileView.WIDE_CONTENT_WIDTH + 2 * PAGE_MARGIN)", source)
+
     def test_clamp_centres_its_child(self):
 
         source = _read(os.path.join("widgets", "sdclamp.py"))

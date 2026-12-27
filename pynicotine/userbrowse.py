@@ -10,6 +10,7 @@ import os
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
+from threading import Thread
 
 from pynicotine import sdbrowsecache
 from pynicotine.config import config
@@ -18,6 +19,7 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.shares import PermissionLevel
 from pynicotine.sdsongs import count_songs
+from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -43,6 +45,7 @@ from pynicotine.utils import (
 class TaskType(StrEnum):
     PROCESS = "process"
     THREAD = "thread"
+    READ = "read"  # a thread too, but it doesn't wait for a long list that's being saved
 
 
 @dataclass(slots=True, eq=False)
@@ -57,9 +60,25 @@ class BrowsedUser:
 
     def clear(self) -> None:
 
+        self._let_go()
         self.num_folders = self.num_files = self.shared_size = None
-        self.public_folders.clear()
-        self.private_folders.clear()
+        # Not emptied: a thread may still be saving them
+        self.public_folders = {}
+        self.private_folders = {}
+
+    def _let_go(self) -> None:
+        """Forgetting a million files at once stops the window for a second: a thread does it, folder by folder."""
+
+        if (self.num_files or 0) < 100000:
+            return
+
+        folders = [*self.public_folders.values(), *self.private_folders.values()]
+
+        def forget():
+            while folders:
+                folders.pop()
+
+        Thread(target=forget, name="DigsikahForgetList", daemon=True).start()
 
 
 class UserBrowse:
@@ -153,7 +172,7 @@ class UserBrowse:
         if username not in self.users:
             return
 
-        del self.users[username]
+        self.users.pop(username).clear()
         core.send_message_to_network_thread(RemoveAllowedResponse(SharedFileListResponse, username))
         core.users.unwatch_user(username, context="userbrowse")
         events.emit("user-browse-remove-user", username)
@@ -221,7 +240,20 @@ class UserBrowse:
             msg.sd_from_disk = True
             events.emit_main_thread("shared-file-list-response", msg)
 
-        pool = self._create_task_pool(TaskType.PROCESS)
+        task_type = TaskType.PROCESS
+
+        try:
+            with open(encode_path(file_path), "rb") as file_handle:
+                if file_handle.read(1) == b"[":
+                    # What a process reads has to come back whole, and the window doesn't answer meanwhile: 5 seconds
+                    # with 1.8 million files. Only for the old format, which can't be read little by little
+                    task_type = TaskType.READ
+
+        except OSError:
+            # The task will tell
+            pass
+
+        pool = self._create_task_pool(task_type)
         future = pool.submit(self._run_task_parse_disk, username, file_path)
         future.add_done_callback(finish_task)
 
@@ -268,12 +300,14 @@ class UserBrowse:
                     return
 
     def download_file(
-        self, username: str, folder_path: str, file_data, download_folder_path: str | None = None
+        self, username: str, folder_path: str, file_data, download_folder_path: str | None = None,
+        from_folder: bool = False
     ) -> bool | None:
 
         return core.downloads.enqueue_download(
             username, virtual_path="\\".join([folder_path, file_data.path]),
-            folder_path=download_folder_path, size=file_data.size, file_attributes=file_data.attributes
+            folder_path=download_folder_path, size=file_data.size, file_attributes=file_data.attributes,
+            from_folder=from_folder
         )
 
     def download_folder(
@@ -323,7 +357,7 @@ class UserBrowse:
                 results.append(core.downloads.enqueue_download(
                     username, virtual_path="\\".join([folder_path, file_data.path]),
                     folder_path=destination_folder_path, size=file_data.size,
-                    file_attributes=file_data.attributes, num_folder_songs=num_songs
+                    file_attributes=file_data.attributes, num_folder_songs=num_songs, from_folder=True
                 ))
 
         return results
@@ -427,7 +461,38 @@ class UserBrowse:
         return unpacked_msg
 
     @staticmethod
-    def _run_task_parse_disk(username: str, file_path: str) -> SharedFileListResponse:
+    def _load_json(file_path_encoded: bytes) -> list:
+        """A saved list. We write a folder in each line, and they're read one by one, so other threads can go on in
+        between: Python doesn't let them while it reads a whole file of 100 MB."""
+
+        shares_list = []
+
+        with open(file_path_encoded, encoding="utf-8") as file_handle:
+            decode = json.JSONDecoder().raw_decode
+
+            try:
+                for index, line in enumerate(file_handle):
+                    folder, end = decode(line, 0 if index else 1)
+
+                    if line[end:].rstrip() not in {",", "]"}:
+                        raise ValueError("More than a folder in a line")
+
+                    shares_list.append(folder)
+
+            except ValueError:
+                # Written by another program
+                file_handle.seek(0)
+                shares_list = json.load(file_handle)
+
+        return shares_list
+
+    @classmethod
+    def _run_task_parse_disk(cls, username: str, file_path: str) -> SharedFileListResponse:
+        with pause_garbage_collection():
+            return cls._parse_disk(username, file_path)
+
+    @classmethod
+    def _parse_disk(cls, username: str, file_path: str) -> SharedFileListResponse:
 
         file_path_encoded = encode_path(file_path)
         msg = None
@@ -442,8 +507,7 @@ class UserBrowse:
 
         except Exception:
             # Try new format
-            with open(file_path_encoded, encoding="utf-8") as file_handle:
-                shares_list = json.load(file_handle)
+            shares_list = cls._load_json(file_path_encoded)
 
         bitrate_key = str(FileAttribute.BITRATE)
         length_key = str(FileAttribute.LENGTH)
@@ -518,6 +582,7 @@ class UserBrowse:
 
         msg = SharedFileListResponse(public_folders=shares_list)
         msg.username = username
+        msg.count_files()
 
         return msg
 
@@ -607,7 +672,7 @@ class UserBrowse:
             msg.sd_saved_time = saved_time
             events.emit_main_thread("shared-file-list-response", msg)
 
-        pool = self._create_task_pool(TaskType.PROCESS)
+        pool = self._create_task_pool(TaskType.READ)
         future = pool.submit(self._run_task_parse_disk, username, sdbrowsecache.get_path(username))
         future.add_done_callback(finish_task)
         return True
@@ -651,15 +716,12 @@ class UserBrowse:
         browsed_user = self.users.get(username)
         num_folders = len(msg.public_folders) + len(msg.private_folders)
         core.users.check_souldigger_marker(username, msg)
-        num_files = 0
-        shared_size = 0
 
-        for folders in (msg.public_folders, msg.private_folders):
-            for _folder_path, files in folders:
-                for file_data in files:
-                    shared_size += file_data.size
+        if msg.sd_num_files is None:
+            msg.count_files()
 
-                num_files += len(files)
+        num_files = msg.sd_num_files
+        shared_size = msg.sd_shared_size
 
         if browsed_user is not None:
             browsed_user.public_folders.update(msg.public_folders)
