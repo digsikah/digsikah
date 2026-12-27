@@ -23315,3 +23315,6 @@ msgstr[1] "Fakten des Tages"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Andere können deine IP und deine Freigaben sehen. Wir sammeln nichts über dich"
+
+msgid "You follow them. Click to stop."
+msgstr "Du folgst dieser Person. Klicken, um nicht mehr zu folgen."

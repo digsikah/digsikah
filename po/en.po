@@ -17808,3 +17808,6 @@ msgstr[1] ""
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr ""
+
+msgid "You follow them. Click to stop."
+msgstr ""

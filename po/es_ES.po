@@ -22297,3 +22297,6 @@ msgstr[1] "Las curiosidades de hoy"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Los demás pueden ver tu IP y lo que compartes. No recogemos nada sobre ti"
+
+msgid "You follow them. Click to stop."
+msgstr "Lo sigues. Haz clic para dejar de seguirlo."

@@ -21997,3 +21997,6 @@ msgstr[1] "Les curiositats d'avui"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Els altres poden veure la teva IP i el que comparteixes. No recollim res sobre tu"
+
+msgid "You follow them. Click to stop."
+msgstr "El segueixes. Clica per deixar de seguir-lo."

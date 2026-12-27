@@ -20362,3 +20362,6 @@ msgstr[1] "Gaurko bitxikeriak"
 
 msgid "Others can see your IP address and what you share. We collect nothing about you"
 msgstr "Besteek zure IPa eta partekatzen duzuna ikus ditzakete. Ez dugu zuri buruzko ezer biltzen"
+
+msgid "You follow them. Click to stop."
+msgstr "Jarraitzen duzu. Egin klik jarraitzeari uzteko."
