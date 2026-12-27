@@ -17,7 +17,8 @@ class RepliesTest(TestCase):
             with self.subTest(message=message):
                 self.assertTrue(is_closing(message))
 
-        for message in ("how can i shere ?", "ok?", "thanks, can you unlock the album", "hola", "do you have it in flac"):
+        for message in ("how can i shere ?", "ok?", "thanks, can you unlock the album", "hola",
+                        "do you have it in flac"):
             with self.subTest(message=message):
                 self.assertFalse(is_closing(message))
 

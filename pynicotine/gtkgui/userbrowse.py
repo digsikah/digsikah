@@ -26,6 +26,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdstatus import describe_empty_list
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets import ui
@@ -321,7 +322,8 @@ class UserBrowses(IconNotebook):
         return page
 
     def sd_get_place_state(self):
-        """Back returns to the same view, with the same person in Following, or to the same folders: (view, username)."""
+        """Back returns to the same view, with the same person in Following, or to the same folders:
+        (view, username)."""
 
         users_view = getattr(self.window, "sd_users", None)
         username = self.get_sd_current_username()
@@ -454,7 +456,6 @@ class UserBrowses(IconNotebook):
         self.sd_stats_label.set_text(stats_text)
 
     def on_sd_switch_page(self, _notebook, page_container, _page_num):
-
 
         for username, page in self.pages.items():
             if page.container == page_container:
@@ -1058,8 +1059,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         add_css_class(path_header, "sd-breadcrumb-bar")
         sdlayout.add_header_reference(path_header)
 
-        # In a narrow box the path is only the folder you're in: ← and ↑ go out of it, as in File Explorer. With the whole
-        # path, its parts do, and the ← of the title bar goes to where you came from
+        # In a narrow box the path is only the folder you're in: ← and ↑ go out of it, as in File Explorer. With the
+        # whole path, its parts do, and the ← of the title bar goes to where you came from
         nav_box = self.sd_nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, visible=False)
         self.sd_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                          sensitive=False)

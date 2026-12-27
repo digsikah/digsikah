@@ -6,7 +6,6 @@ have a page of their own (sdfolderpage), one button away."""
 
 from gi.repository import Gtk
 
-from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdpersoncard import corner_button

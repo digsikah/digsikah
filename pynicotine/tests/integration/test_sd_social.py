@@ -74,8 +74,8 @@ WIDE = {
     # The people of the room that show and the ones left out; nobody once you're not connected
     "hidden-people": [["laia"], ["pol"]],
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
-    "ban": [True] * 6,
-    "no-ban": [False] * 6,
+    "ban": [True] * 8,
+    "no-ban": [False] * 8,
     # Following: the list, who's in it and who is open. Someone you don't follow is the first one while they're open
     "following": ["following", ["someone", "friend", "other"], "someone"],
     "pick-in-following": ["following", ["friend", "other"], "friend"],
@@ -116,7 +116,8 @@ class SocialTest(TestCase):
 
         with open(config_path, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'socialtest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              f"[ui]\nwidth = {width}\nheight = {height}\n[souldigger]\nwindow_size_set = True\n{more_config}")
+                              f"[ui]\nwidth = {width}\nheight = {height}\n"
+                              f"[souldigger]\nwindow_size_set = True\n{more_config}")
 
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_social_probe", output_path,
                         f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],

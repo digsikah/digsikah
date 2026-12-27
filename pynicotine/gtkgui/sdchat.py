@@ -37,7 +37,6 @@ from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
-from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1299,8 +1298,8 @@ class ChatSidebar:
     # The rooms, on the left, and the one you haven't joined, on the right #
 
     def _build_rooms_card(self):
-        """The same layout as Discover. On the left, a 360 px box with its title, New room, the chips All, Been there and
-        Similar, and the list of rooms, the ones you're in on top; on the right, the conversation of the room you're
+        """The same layout as Discover. On the left, a 360 px box with its title, New room, the chips All, Been there
+        and Similar, and the list of rooms, the ones you're in on top; on the right, the conversation of the room you're
         in, or what we know about the chosen one. When the window has no room for that, one click joins."""
 
         from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
@@ -2161,7 +2160,7 @@ class ChatSidebar:
             self._activate_room(text)
             return
 
-        # The field finds, "New message" writes: the conversation with that user if you have one, otherwise their profile
+        # The field finds, "New message" writes: the conversation with that user if you have one, else their profile
         if text in self.window.privatechat.pages and self.get_view() == "chats":
             core.privatechat.show_user(text)
         else:

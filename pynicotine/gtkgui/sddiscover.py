@@ -369,8 +369,9 @@ class PersonHead:
 def add_person_card(page, parent, beside=None):
     """The card of the chosen person on the right of Discover and Banned users: the one beside a chat (sdpersoncard),
     with what the page is about in place of their folders. In a narrow window, only who they are in its header and the
-    short head of their profile, so there's room for the rest, and Profile changes one for the other. Sets page.person_block, person_views and show_person_card
-    (has_person). Returns the box beside who they are, for what the page shows. page.person_column is what shows and
+    short head of their profile, so there's room for the rest, and Profile changes one for the other. Sets
+    page.person_block, person_views and show_person_card (has_person). Returns the box beside who they are, for
+    what the page shows. page.person_column is what shows and
     hides in a narrow window (sdchatnarrow).
 
     beside: a box that goes on the right of the card, each half of the width, as a conversation and the profile."""
@@ -2400,15 +2401,15 @@ class DiscoverPage(PeopleRecords):
         self.folders_state.widget.set_visible(username is not None or self.people_list.get_row_at_index(0) is not None)
 
         if username is None:
-            self.folders_state.show_empty(_("Pick someone on the left"),
-                            _("You'll see what they have that you don't, and what you have in common."),
-                            "sd-users-symbolic")
+            self.folders_state.show_empty(
+                _("Pick someone on the left"),
+                _("You'll see what they have that you don't, and what you have in common."), "sd-users-symbolic")
             return
 
         if username not in self.libraries:
             # A list is coming, so the grey rows of Browse and Search, and the title says it once
-            self.folders_state.show_waiting(_("Asking for %s's list…") % username,
-                                                     _("A long list can take a minute."), skeleton=True)
+            self.folders_state.show_waiting(
+                _("Asking for %s's list…") % username, _("A long list can take a minute."), skeleton=True)
             return
 
         comparison = self.comparisons.get(username)
@@ -2453,8 +2454,8 @@ class DiscoverPage(PeopleRecords):
 
         if not items:
             if self.view == "only":
-                self.folders_state.show_empty(_("Nothing new"), _("You already have all their records."),
-                                "sd-sparkle-symbolic")
+                self.folders_state.show_empty(
+                    _("Nothing new"), _("You already have all their records."), "sd-sparkle-symbolic")
             else:
                 self.folders_state.show_empty(_("No albums in common"), "", "sd-heart-symbolic")
 

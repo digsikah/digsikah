@@ -29,8 +29,8 @@ def detail_width(widget):
 
 
 class ViewChips:
-    """The chips under the field of a list, that pick what it shows. chips: [(key, label, tooltip or None)]; on_chip(key)
-    runs when another one is chosen."""
+    """The chips under the field of a list, that pick what it shows. chips: [(key, label, tooltip or None)]; on_chip
+    (key) runs when another one is chosen."""
 
     def __init__(self, chips, on_chip=None):
 

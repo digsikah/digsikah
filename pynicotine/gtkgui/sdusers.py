@@ -443,8 +443,8 @@ class UsersView:
         self.show_view("banned")
 
     def leave_banned(self):
-        """← in Banned users, to the list you came from. Banned users isn't a place to go back to then: the ← of the title bar would
-        open it again."""
+        """← in Banned users, to the list you came from. Banned users isn't a place to go back to then:
+        the ← of the title bar would open it again."""
 
         chrome = self.window.sd_chrome
         chrome.show_without_remembering(lambda: self.show_view(self.last_view_id))
@@ -623,8 +623,8 @@ class UsersView:
                                        else UserStatus.OFFLINE)
 
     def get_library(self, username):
-        """{"public": [(folder path, files)], "private": the locked ones}: their list, if Following or Discover asked for
-        it to show their records. None if not."""
+        """{"public": [(folder path, files)], "private": the locked ones}: their list, if Following or Discover asked
+        for it to show their records. None if not."""
 
         for page in (self.following_page, self.discover_page):
             if page is not None and page.libraries.get(username):
