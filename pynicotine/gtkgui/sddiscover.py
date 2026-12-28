@@ -446,7 +446,7 @@ def add_person_card(page, parent, beside=None, wrap=None):
     page.person_views = PersonViews(page.window, page.person_block)
     profile_holder = page.person_views.profile_holder
 
-    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+    content = main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
 
     def on_profile_toggled():
 
