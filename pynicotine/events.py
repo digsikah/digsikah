@@ -307,6 +307,14 @@ class Events:
 
             except Exception as error:
                 from pynicotine import core
+                from pynicotine.sddb import is_storage_error
+                from pynicotine.sddb import log_storage_error
+
+                if is_storage_error(error):
+                    # The disk is full: something isn't remembered, but what you were doing goes on
+                    log_storage_error(error)
+                    continue
+
                 module_name = function.__module__.split(".", 1)[0]
 
                 if core.pluginhandler is None or not core.pluginhandler.is_plugin_loaded(module_name):

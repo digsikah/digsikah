@@ -346,6 +346,41 @@ class DatabaseError(Exception):
     pass
 
 
+# The disk is full or fails, or the file can't be written for now: nothing is wrong with the program
+_STORAGE_ERROR_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_LOCKED,
+    sqlite3.SQLITE_READONLY}
+
+
+def is_storage_error(error: BaseException) -> bool:
+    # The lowest byte is the kind of error, the rest says more of it
+    return (isinstance(error, sqlite3.OperationalError)
+            and (getattr(error, "sqlite_errorcode", None) or 0) & 0xFF in _STORAGE_ERROR_CODES)
+
+
+def try_to_save(function: Callable, *args) -> bool:
+    """For what can be lost without stopping the rest: function(*args), or a line in the log if there's no room."""
+
+    try:
+        function(*args)
+        return True
+
+    except DatabaseError as error:
+        log.add_debug("Not saved in the Digsikah database: %s", error)
+
+    except sqlite3.OperationalError as error:
+        if not is_storage_error(error):
+            raise
+
+        log_storage_error(error)
+
+    return False
+
+
+def log_storage_error(error: BaseException) -> None:
+    log.add(_("Unable to save file %(path)s: %(error)s"), {"path": DATABASE_FILE_NAME, "error": error})
+
+
 def _now() -> int:
     return int(time.time())
 
@@ -527,19 +562,20 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             self._transaction_depth += 1
 
             try:
-                yield connection
+                try:
+                    yield connection
 
-            except BaseException:
-                self._transaction_depth -= 1
+                finally:
+                    self._transaction_depth -= 1
 
                 if is_outer:
+                    connection.execute("COMMIT")
+
+            except BaseException:
+                # With the disk full, SQLite may have undone it already, and asking again would hide the error
+                if is_outer and connection.in_transaction:
                     connection.execute("ROLLBACK")
                 raise
-
-            self._transaction_depth -= 1
-
-            if is_outer:
-                connection.execute("COMMIT")
 
     def _query(self, sql: str, params=()) -> list[sqlite3.Row]:
         with self._lock:

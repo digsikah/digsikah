@@ -42,6 +42,7 @@ from pynicotine.external.tinytag import TinyTag, UnsupportedFormatError
 from pynicotine.logfacility import log
 from pynicotine.sddb import normalize_path
 from pynicotine.sddb import path_is_inside
+from pynicotine.sdembed import COPY_SUFFIX
 from pynicotine.slskmessages import (
     FolderContentsRequest,
     FolderContentsResponse,
@@ -650,7 +651,10 @@ class Scanner:
 
     @classmethod
     def is_hidden(cls, entry: DirEntry[bytes]) -> bool:
-        """Stop sharing any hidden folders/files."""
+        """Stop sharing any hidden folders/files, and the copy of a song whose tags are being changed."""
+
+        if entry.name.endswith(COPY_SUFFIX.encode()):
+            return True
 
         if sys.platform == "win32":
             return bool(entry.stat().st_file_attributes & FILE_ATTRIBUTE_HIDDEN)

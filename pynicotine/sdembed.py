@@ -523,9 +523,10 @@ def _save_song(song, is_size_kept):
     song.save(**options)
 
 
-def rewrite_song(file_path, prepare, is_size_kept=False):
+def rewrite_song(file_path, prepare, is_size_kept=False, on_ready=None):
     """Changes the tags of a song. prepare(song) looks at it and returns why there's nothing to do, or
-    (change(copy), is_right(copy)). Returns DONE or why not."""
+    (change(copy), is_right(copy)). on_ready(): right before the copy takes the place of the song, that stays as it was
+    if this fails. Returns DONE or why not."""
 
     extension = os.path.splitext(file_path)[1].lower()
 
@@ -571,6 +572,9 @@ def rewrite_song(file_path, prepare, is_size_kept=False):
 
         if _get_stamp(file_path) != stamp:
             return BUSY
+
+        if on_ready is not None:
+            on_ready()
 
         os.replace(encode_path(copy_path), encode_path(file_path))
         return DONE
