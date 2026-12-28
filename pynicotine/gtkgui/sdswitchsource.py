@@ -19,6 +19,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.i18n import elide_before_name
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import find_sources
 from pynicotine.sdsources import search_term_for
@@ -104,8 +105,10 @@ class SwitchSourceDialog(Dialog):
         box.append(card)
 
         hint = Gtk.Label(
-            label=_("When you switch, the files that are missing are asked from the new user and taken off the "
-                    "list and %s's queue. Nothing changes on its own: you choose.") % self.old_username,
+            label=elide_before_name(
+                _("When you switch, the files that are missing are asked from the new user and taken off the "
+                  "list and %s's queue. Nothing changes on its own: you choose.") % self.old_username,
+                self.old_username),
             xalign=0, wrap=True, max_width_chars=70)
         add_css_class(hint, "dim-label")
         box.append(hint)

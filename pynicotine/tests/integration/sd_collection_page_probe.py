@@ -86,6 +86,27 @@ def main():
                 "distance": abs(row.compute_bounds(page.scrolled)[1].get_y() - top) if row is not None else None})
             yield 300
 
+        # The window gets narrower and wider, once more before the last change is over: the same covers in sight
+        width = page.adaptive.width
+        columns = page.num_columns
+        results["widths"] = []
+
+        for widths in ((width * 0.6,), (width,), (width * 0.8, width * 0.5)):
+            first_item, _top = page._get_first_in_sight()  # pylint: disable=protected-access
+
+            for new_width in widths:
+                page.on_width(new_width)
+                yield 5
+
+            yield 500
+            results["widths"].append([
+                page.num_columns != columns,
+                page._get_first_in_sight()[0] in page.rows[next(  # pylint: disable=protected-access
+                    index for index, row in enumerate(page.rows) if first_item in row)]])
+
+        page.on_width(width)
+        yield 500
+
         # Leaving halfway: the list is there when you come back
         list(page.size_box)[1].set_active(True)
         yield 30
@@ -114,6 +135,20 @@ def main():
             yield 300
             cell = window.widget.get_focus()
             results["focus"].append(cell.get_ancestor(sdcollectionpage.CollectionRow).index - last_row)
+
+        # A row that the list has just made isn't drawn yet, and it keeps the focus; a field of a hidden page doesn't
+        focus = window.widget.get_focus()
+        list_row = focus.get_ancestor(sdcollectionpage.CollectionRow).get_parent()
+        list_row.set_child_visible(False)
+        window.sd_chrome._leave_hidden_focus()  # pylint: disable=protected-access
+        results["new_row"] = [focus.get_mapped(), window.widget.get_focus() is focus]
+        list_row.set_child_visible(True)
+        page.search_entry.grab_focus()
+        focus = window.widget.get_focus()
+        focus.get_parent().set_child_visible(False)
+        window.sd_chrome._leave_hidden_focus()  # pylint: disable=protected-access
+        results["hidden_field"] = [focus.get_mapped(), window.widget.get_focus() is focus]
+        focus.get_parent().set_child_visible(True)
 
         # The header marks what is in sight, all of them have their turn, and the one you click stays marked at the top
         adjustment = page.scrolled.get_vadjustment()

@@ -878,6 +878,7 @@ class UserPopupMenu(PopupMenu):
                     "%(num)s files are in %(user)s's queue. They'll get them if their program lets you send them "
                     "files: in Digsikah, if you're in one of their groups.", num_sent) % {
                     "num": humanize(num_sent), "user": username}
+                message = elide_before_name(message, username)
 
                 message = elide_before_name(message, username)
 

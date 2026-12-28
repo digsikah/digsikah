@@ -50,6 +50,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
+from pynicotine.i18n import elide_before_name
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sdowned import OWNED
@@ -619,6 +620,7 @@ class PeopleRecords(RecordRows):
         self.requested = set()
         self.comparisons = {}           # username: comparison
         self.common_artists = {}        # username: the artists you both have, also once their list isn't kept
+        self.list_dates = {}            # username: when their list was saved, if it's the copy we keep
         self._failed_offline = {}       # username: whether they were offline when their list failed
         self._list_timers = {}          # username: timer that gives up waiting for their list
         self._comparing = {}            # username: the library that a thread is comparing
@@ -868,6 +870,7 @@ class PeopleRecords(RecordRows):
             return
 
         self._stop_list_timer(username)
+        self.list_dates[username] = getattr(msg, "sd_saved_time", None)
         self._keep_list(username, msg.public_folders, getattr(msg, "private_folders", None) or [],
                         self._on_list_kept)
 

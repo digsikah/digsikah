@@ -1008,10 +1008,21 @@ class SouldiggerChrome:
 
         focus = self.window.widget.get_focus()
 
-        if focus is not None and not focus.get_mapped() and self.window.widget.get_mapped():
+        if (focus is not None and not focus.get_mapped() and self.window.widget.get_mapped()
+                and not self._is_in_shown_list(focus)):
             self.window.widget.set_focus(None)
 
         return False
+
+    @staticmethod
+    def _is_in_shown_list(widget):
+        """The row that End or Page Down has just made in a list: it's drawn from the next frame on. Without the focus,
+        the list no longer answered to any key."""
+
+        while widget is not None and not widget.get_mapped():
+            widget = widget.get_parent()
+
+        return isinstance(widget, Gtk.ListBase)
 
     def on_escape_in_divider(self, *_args):
 

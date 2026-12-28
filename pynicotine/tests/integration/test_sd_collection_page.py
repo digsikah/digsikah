@@ -52,10 +52,15 @@ class CollectionPageTest(TestCase):
         # What you were looking at stays there
         self.assertLess(results["motions"][0]["distance"], 3)
 
+        self.assertEqual(results["widths"], [[True, True], [False, True], [True, True]])
+
         self.assertEqual(results["opacity_after_leaving"], 1)
         self.assertFalse(results["held_without_animations"])
 
         self.assertEqual(results["focus"], [2, 0, 2, 0])
+
+        self.assertEqual(results["new_row"], [False, True])
+        self.assertEqual(results["hidden_field"], [False, False])
 
         self.assertEqual(results["num_out_of_sight"], 0)
         self.assertEqual(results["marked"], [results["places"], results["places"][::-1]])

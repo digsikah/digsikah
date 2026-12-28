@@ -75,8 +75,9 @@ WIDE = {
     # Part of a name goes to the first room found, without creating one with what you wrote
     "return-part-of-a-name": [[], "jazz fusion"],
     "return-another-case": ["Jazz"],
-    # The people of the room that show and the ones left out; nobody once you're not connected
-    "hidden-people": [["laia"], ["pol"]],
+    # The people of the room that show and the ones left out; nobody once you're not connected. And what the row of the
+    # room says as soon as you're in it: not that you're still entering
+    "hidden-people": [["laia"], ["pol"], "3 users"],
     # The flag before each name, and sorted by country: France, Spain and who we don't know
     "room-flags": [True, False,
                    {"laia": "nplus-flag-fr", "pol": "nplus-flag-es", "nowhere": "nplus-flag-xx"},
@@ -112,6 +113,10 @@ WIDE = {
                         # [accent, can be clicked]: files to get, a folder of folders, an empty one, all yours
                         [True, True], [False, True], [False, False], [False, True]],
     "back-from-folders": "albums",
+    # What was asked for: nothing, with the list that Users like you had; once for someone new; again to refresh; and
+    # again when what there was is the saved copy
+    "requested-lists": [["Music\\Someone - Record"], ["unknown"], "Receiving unknown's list…",
+                        ["unknown", "known"], ["known"]],
     # Only whom you've written with; a search finds whom you follow too, each one once
     "conversations": ["chats", ["someone", "other"], "someone"],
     "search-in-both": ["friend", "other", "someone"],
@@ -121,7 +126,7 @@ WIDE = {
     "automatic-messages": ["chats", ["someone", "other"], "someone"],
     "find-automatic-messages": ["locked", "taker"],
     "answer-to-an-automatic-message": ["chats", ["taker", "someone", "other"], "someone"],
-    "hidden-people-offline": [[], []]
+    "hidden-people-offline": [[], [], "3 users"]
 }
 # In a narrow window the list and what's open take turns, and choosing a view opens its list
 NARROW = {
