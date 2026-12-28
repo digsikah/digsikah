@@ -3007,7 +3007,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             open_folder(core.shares.virtual2real(folder_path))
             return
 
-    def on_file_properties(self, _action, _state, all_files=False):
+    def on_file_properties(self, _action=None, _state=None, all_files=False):
 
         data = []
         selected_size = 0

@@ -12,8 +12,12 @@ from gi.repository import GObject
 from gi.repository import Gtk
 
 
-# What GTK makes inside these is its own business
-SEALED_WIDGETS = (Gtk.ColumnView, Gtk.DropDown, Gtk.Entry, Gtk.ListView, Gtk.PopoverMenu, Gtk.SearchEntry, Gtk.TextView)
+# What GTK makes inside these is its own business. A text keeps the menu of its right click (Copy, Select All) and frees
+# it at the end: taken out before, it was freed twice, and the program closed without a word
+SEALED_WIDGETS = (
+    Gtk.ColumnView, Gtk.DropDown, Gtk.EditableLabel, Gtk.Entry, Gtk.Label, Gtk.LinkButton, Gtk.ListView,
+    Gtk.PasswordEntry, Gtk.PopoverMenu, Gtk.SearchEntry, Gtk.SpinButton, Gtk.Text, Gtk.TextView, Gtk.WindowHandle
+)
 
 
 def _take_children_out(widget):

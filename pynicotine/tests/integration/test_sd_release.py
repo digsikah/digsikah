@@ -78,6 +78,35 @@ class ReleaseTest(TestCase):
 
         self.assertIsNotNone(page.get_first_child())
 
+    def test_text_with_the_menu_of_its_right_click(self):
+        """GTK frees the menu (Copy, Select All) with its text. Taken out before, it was freed twice: the program closed
+        a while after you closed the page."""
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        window = Gtk.Window(default_width=200, default_height=200)
+        self.addCleanup(window.destroy)
+        window.present()
+
+        for widget in (Gtk.Label(label="Some text", selectable=True), Gtk.Text(text="Some text"),
+                       Gtk.LinkButton(uri="https://example.org", label="Some text")):
+            page = Gtk.Box()
+            page.append(widget)
+            window.set_child(page)
+            self.settle()
+            widget.activate_action("menu.popup", None)
+            self.settle()
+            menu = widget.get_last_child()
+            self.assertIsInstance(menu, Gtk.PopoverMenu)
+
+            window.set_child(None)
+            release_page(page)
+            self.settle()
+
+            self.assertIsNone(widget.get_parent())
+            self.assertIs(menu.get_parent(), widget)
+
     def test_a_closed_list(self):
 
         from gi.repository import Gtk

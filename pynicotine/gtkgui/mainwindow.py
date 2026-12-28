@@ -927,9 +927,16 @@ class MainWindow(Window):
                 secondary_page = notebook.get_current_page()
 
                 if secondary_page is not None:
-                    # Found a focusable widget
-                    secondary_page.focus_callback()
-                    return
+                    # The page a section starts with, as in Search and in Users, has no callback
+                    focus_callback = getattr(secondary_page, "focus_callback", None)
+
+                    if focus_callback is not None:
+                        # Found a focusable widget
+                        focus_callback()
+                        return
+
+                    if secondary_page.child_focus(Gtk.DirectionType.TAB_FORWARD):
+                        return
             else:
                 # No notebook present, attempt to focus the main content widget
                 page_container = next(iter(tab.page))
@@ -1020,8 +1027,13 @@ class MainWindow(Window):
         if secondary_page is None:
             return False
 
-        tab_label = notebook.get_tab_label(secondary_page)
-        tab_label.close_callback()
+        close_callback = notebook.get_tab_label(secondary_page).close_callback
+
+        if close_callback is None:
+            # The page a section starts with, as in Users, stays
+            return False
+
+        close_callback()
         return True
 
     def on_cycle_tabs(self, _widget, _state, backwards=False):
