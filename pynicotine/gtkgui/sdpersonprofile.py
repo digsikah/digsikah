@@ -18,6 +18,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfollowicon import FollowIcon
@@ -490,6 +491,11 @@ class PersonProfileView:
         return [sections] + [build(blocks[kind]) if blocks.get(kind) else None for kind, build in (
             ("rules", self._build_rules), ("collection", self._build_collection), ("wishes", self._build_wishes))]
 
+    def point_at_picture(self):
+        """You asked for someone who is already in front of you."""
+        # On their card or, with the card closed, in the header over their albums
+        sdhere.beat_inside(self.users_view.following_page.container, "sd-identity-picture")
+
     @staticmethod
     def _build_identity(username, line, status, picture, numbers=None):
         """Their picture, name, where they are and whether they're online, centred as in your own profile."""
@@ -501,6 +507,7 @@ class PersonProfileView:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         frame = PictureFrame(picture) if picture is not None else no_picture(username, size=PictureFrame.SIZE)[0]
         frame.set_halign(Gtk.Align.CENTER)
+        add_css_class(frame, "sd-identity-picture")
         box.append(frame)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1164,14 +1171,14 @@ class PersonProfileView:
 
     def on_follow(self, _button, username):
 
-        from pynicotine.gtkgui.sdusers import follow  # pylint: disable=import-outside-toplevel
-        follow(username)
+        from pynicotine.gtkgui.sdusers import follow_and_tell  # pylint: disable=import-outside-toplevel
+        follow_and_tell(username)
         self.users_view.queue_refresh()
 
     def on_unfollow(self, _button, username):
 
-        from pynicotine.gtkgui.sdusers import unfollow  # pylint: disable=import-outside-toplevel
-        unfollow(username)
+        from pynicotine.gtkgui.sdusers import unfollow_and_tell  # pylint: disable=import-outside-toplevel
+        unfollow_and_tell(username)
         self.users_view.queue_refresh()
 
     def on_star_clicked(self, button, username, number):

@@ -721,32 +721,31 @@ class UserPopupMenu(PopupMenu):
 
     def on_toggle_follow(self, *_args):
 
-        from pynicotine.gtkgui.sdusers import follow, is_following, unfollow  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sdusers  # pylint: disable=import-outside-toplevel
 
-        if is_following(self.username):
-            unfollow(self.username)
-            show_note(_("You no longer follow %s") % self.username)
+        if sdusers.is_following(self.username):
+            sdusers.unfollow_and_tell(self.username)
         else:
-            follow(self.username)
-            show_note(_("You now follow %s") % self.username)
+            sdusers.follow_and_tell(self.username)
 
     def on_toggle_alert(self, action, state):
 
         if self.editing:
             return
 
-        from pynicotine.gtkgui.sdusers import set_alert  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import set_alert_and_tell  # pylint: disable=import-outside-toplevel
 
-        set_alert(self.username, state.get_boolean())
+        set_alert_and_tell(self.username, state.get_boolean())
         action.set_state(state)
 
     def on_sd_ban(self, *_args):
         """Ban… or Remove ban, as the item says."""
 
         from pynicotine.gtkgui.sdusers import get_ban_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import remove_ban_and_tell  # pylint: disable=import-outside-toplevel
 
         if get_ban_text(self.username):
-            core.network_filter.remove_ban(self.username)
+            remove_ban_and_tell(self.username)
             return
 
         from pynicotine.gtkgui.dialogs.ban import show_ban_dialog  # pylint: disable=import-outside-toplevel

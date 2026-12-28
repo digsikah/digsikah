@@ -676,11 +676,54 @@ class Wishes:
         return is_new
 
     def remove(self, query):
+        """Returns what put_back() needs to undo it, or None if there was no such wish."""
 
-        if core.search.is_wish(query):
+        db = self.db
+        row = db.get_wish(query) if db is not None else None
+        search = core.search.wishlist.get(query)
+        rejected = config.sections["souldigger"]["wish_rejected"].get(query)
+        sources = self.sources.get(query)
+
+        if search is not None:
             core.search.remove_wish(query)
         else:
             self._wish_removed(query)
+
+        return (dict(row), search, rejected, sources) if row is not None else None
+
+    def put_back(self, removed):
+
+        row, search, rejected, sources = removed
+        query = row["query"]
+        db = self.db
+
+        if db is None or db.get_wish(query) is not None:
+            # Wished again in the meantime
+            return
+
+        db.put_back_wish(row)
+
+        if sources is not None:
+            self.sources[query] = sources
+
+        if rejected:
+            config.sections["souldigger"]["wish_rejected"][query] = rejected
+            config.write_configuration()
+
+        if search is not None:
+            self._syncing = True
+
+            try:
+                core.search.add_wish(query, auto_search=search.auto_search)
+                new_search = core.search.wishlist[query]
+                new_search.filter_mode = search.filter_mode
+                new_search.custom_filters = search.custom_filters
+                new_search.ignored_users = search.ignored_users
+                new_search.time_added = search.time_added
+            finally:
+                self._syncing = False
+
+        self._emit_changed(query)
 
     def discard(self, query):
         self._set_inactive(query, DISCARDED)

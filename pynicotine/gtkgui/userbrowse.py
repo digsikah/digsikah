@@ -440,7 +440,11 @@ class UserBrowses(IconNotebook):
             return
 
         if switch_page:
+            is_here = users_view.is_showing_person(username)
             users_view.open_person(username, folder_path=folder_path)
+
+            if is_here:
+                users_view.person_profile.point_at_picture()
 
     def get_sd_current_username(self):
 

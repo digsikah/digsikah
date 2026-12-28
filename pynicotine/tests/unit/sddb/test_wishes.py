@@ -523,8 +523,20 @@ class WishVersionsTest(WishesTestBase):
             self.respond(query, username, name)
             self.assertEqual(self.db.get_wish(query)["state"], PENDING)
 
-        core.wishes.remove(query)
+        rejected = config.sections["souldigger"]["wish_rejected"][query]
+        row = dict(self.db.get_wish(query))
+        removed = core.wishes.remove(query)
         self.assertNotIn(query, config.sections["souldigger"]["wish_rejected"])
+        self.assertFalse(core.search.is_wish(query))
+
+        # Undone: the same wish, with its conditions, and what wasn't it is still left out
+        core.wishes.put_back(removed)
+        self.assertEqual(dict(self.db.get_wish(query)), row)
+        self.assertEqual(config.sections["souldigger"]["wish_rejected"][query], rejected)
+        self.assertTrue(core.search.is_wish(query))
+
+        core.wishes.remove(query)
+        self.assertIsNone(core.wishes.remove(query))
 
 
 class OtherWishesTest(WishesTestBase):

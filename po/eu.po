@@ -21294,3 +21294,68 @@ msgstr "Gehitu"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Agian ez da hau: begiratu"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You now follow %s, and you'll get an alert when they come online"
+msgstr "Orain %s erabiltzaileari jarraitzen diozu, eta abisua jasoko duzu konektatzen denean"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You'll get an alert when %s comes online"
+msgstr "Abisua jasoko duzu %s konektatzen denean"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "No more alerts when %s comes online"
+msgstr "Ez duzu abisu gehiagorik jasoko %s konektatzen denean"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "%s is no longer banned"
+msgstr "%s ez dago debekatuta jada"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Recent names forgotten"
+msgstr "Azken izenak garbituta"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Wish removed"
+msgstr "Nahia kenduta"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%s is already in the group"
+msgstr "%s dagoeneko taldean dago"
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "%s is already in the room"
+msgstr "%s dagoeneko gelan dago"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+#, python-format
+msgid "“%s” is already there"
+msgstr "«%s» dagoeneko hor dago"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the search history is empty"
+msgstr "Eginda: bilaketa-historia hutsik dago"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: there are no saved filters left"
+msgstr "Eginda: ez da gordetako iragazkirik geratzen"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s has access now"
+msgstr "%s erabiltzaileak badu sarbidea orain"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Request from %s denied"
+msgstr "%s erabiltzailearen eskaera ukatuta"
+
+#: pynicotine/gtkgui/application.py
+msgid "Shared folders up to date"
+msgstr "Partekatutako karpetak eguneratuta"

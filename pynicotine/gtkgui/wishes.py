@@ -30,6 +30,7 @@ from pynicotine.sdwishes import get_kind
 from pynicotine.sdwishes import get_label
 from pynicotine.sdwishes import is_unlocked_only
 from pynicotine.sdwishes import parse_wishes_text
+from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_percent
 from pynicotine.utils import humanize
 
@@ -40,6 +41,24 @@ def get_quality_labels():
         "mp3_320": _("320 or more"),
         "flac": _("Lossless")  # FLAC, WAV, AIFF, ALAC... (any lossless file)
     }
+
+
+def search_now_and_tell(query):
+
+    if core.users.login_status == UserStatus.OFFLINE:
+        show_error_note(_("You're not connected. Connect and try again."))
+        return
+
+    core.wishes.search_now(query)
+    show_note(_("Searching…"))
+
+
+def remove_and_tell(query, flyout=None):
+
+    removed = core.wishes.remove(query)
+
+    if removed is not None:
+        show_note(_("Wish removed"), undo=lambda: core.wishes.put_back(removed), flyout=flyout)
 
 
 class WishesData:
@@ -373,9 +392,9 @@ class WishBar:
     def on_search_now(self, *_args):
 
         if self.query:
-            core.wishes.search_now(self.query)
+            search_now_and_tell(self.query)
 
     def on_remove(self, *_args):
 
         if self.query:
-            core.wishes.remove(self.query)
+            remove_and_tell(self.query)

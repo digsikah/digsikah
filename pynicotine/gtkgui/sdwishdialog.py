@@ -204,6 +204,7 @@ class WishDialog(Dialog):
             core.wishes.set_unlocked_only(self.edit_query, self.unlocked_check.get_active())
             core.wishes.set_auto_download(self.edit_query, self.auto_check.get_active())
             self.close()
+            show_note(_("Saved"))
             return
 
         query = core.wishes.add_record(

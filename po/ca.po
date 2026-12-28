@@ -22903,3 +22903,68 @@ msgstr "Afegeix-les"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Potser no és aquest: mira-ho"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You now follow %s, and you'll get an alert when they come online"
+msgstr "Ara segueixes %s i rebràs un avís quan es connecti"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You'll get an alert when %s comes online"
+msgstr "Rebràs un avís quan %s es connecti"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "No more alerts when %s comes online"
+msgstr "Ja no rebràs cap avís quan %s es connecti"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "%s is no longer banned"
+msgstr "%s ja no té cap vet"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Recent names forgotten"
+msgstr "Noms recents esborrats"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Wish removed"
+msgstr "Desig tret"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%s is already in the group"
+msgstr "%s ja és al grup"
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "%s is already in the room"
+msgstr "%s ja és a la sala"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+#, python-format
+msgid "“%s” is already there"
+msgstr "«%s» ja hi és"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the search history is empty"
+msgstr "Fet: l'historial de cerques és buit"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: there are no saved filters left"
+msgstr "Fet: ja no queda cap filtre desat"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s has access now"
+msgstr "%s ja hi té accés"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Request from %s denied"
+msgstr "Petició de %s denegada"
+
+#: pynicotine/gtkgui/application.py
+msgid "Shared folders up to date"
+msgstr "Carpetes compartides al dia"

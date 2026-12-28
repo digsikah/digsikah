@@ -642,13 +642,41 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                    private_note = COALESCE(?, private_note) WHERE username = ?""",
                 (_now(), int(notify_status), note, username))
 
-    def unfollow(self, username: str) -> None:
+    def unfollow(self, username: str) -> dict[str, list[dict]]:
+        """Returns what is deleted with it, for follow_again()."""
+
         with self.transaction() as connection:
+            deleted = {
+                table: [dict(row) for row in connection.execute(
+                    f"SELECT * FROM {table} WHERE username = ?", (username,))]
+                for table in ("people", "followed_folders", "followed_scans")
+            }
             connection.execute(
                 "UPDATE people SET following = 0, followed_at = NULL WHERE username = ?", (username,))
             # Their folders were only kept to find the new ones
             connection.execute("DELETE FROM followed_folders WHERE username = ?", (username,))
             connection.execute("DELETE FROM followed_scans WHERE username = ?", (username,))
+
+        return deleted
+
+    def follow_again(self, username: str, deleted: dict[str, list[dict]]) -> None:
+        """Undoes unfollow(): since when you follow them, and which of their folders are new."""
+
+        with self.transaction() as connection:
+            for person in deleted["people"]:
+                connection.execute("UPDATE people SET following = ?, followed_at = ? WHERE username = ?",
+                                   (person["following"], person["followed_at"], username))
+
+            for table in ("followed_folders", "followed_scans"):
+                self._insert_rows(connection, table, deleted[table])
+
+    @staticmethod
+    def _insert_rows(connection, table, rows):
+
+        for row in rows:
+            columns = ", ".join(row)
+            marks = ", ".join("?" * len(row))
+            connection.execute(f"INSERT OR REPLACE INTO {table} ({columns}) VALUES ({marks})", tuple(row.values()))
 
     def get_following(self) -> list[str]:
         return [row["username"] for row in self._query(
@@ -1619,6 +1647,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     def remove_wish(self, query: str) -> None:
         with self.transaction() as connection:
             connection.execute("DELETE FROM wishes WHERE query = ?", (query,))
+
+    def put_back_wish(self, row: dict) -> None:
+        """A wish just removed, as it was."""
+
+        with self.transaction() as connection:
+            self._insert_rows(connection, "wishes", [row])
 
     def set_wish_state(self, query: str, state: str) -> None:
 

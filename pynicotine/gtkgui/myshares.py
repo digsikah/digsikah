@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_file_in_folder
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -582,7 +583,7 @@ class MyShares:
         sdkeyboard.set_name(retry_button, _("Try again"))
         retry_button.add_css_class("flat")
         retry_button.add_css_class("sd-pane-icon-button")
-        retry_button.connect("clicked", lambda *_args: core.shares.rescan_shares())
+        retry_button.connect("clicked", self.window.application.on_rescan_shares)
         self.scan_failed_box.append(retry_button)
         sdlayout.connect_compact(self.on_compact_changed)
 
@@ -3164,6 +3165,7 @@ class MyShares:
 
         if database is not None:
             database.set_public_note(path, note)
+            show_note(_("Saved"))
 
         self.note_popover.popdown()
         self.refresh_files()
@@ -4798,6 +4800,7 @@ class MyShares:
 
         if database is not None and note != database.get_public_note(path):
             database.set_public_note(path, note)
+            show_note(_("Saved"))
 
         def refresh():
             self.refresh_files()
@@ -5790,8 +5793,25 @@ class MyShares:
             item["path"] for item in items
             if item["path"] not in self.request_item_switches or self.request_item_switches[item["path"]].get_active()
         ]
+        username = self._get_request_username(request_id)
         core.accessrequests.answer(request_id, granted_paths, duration=duration,
                                    reply=self._get_reply())
 
+        if username:
+            # The next request takes its place, and it could look like the same one
+            show_note((_("%s has access now") if granted_paths else _("Request from %s denied")) % username)
+
     def on_deny(self, _button, request_id):
+
+        username = self._get_request_username(request_id)
         core.accessrequests.deny(request_id, reply=self._get_reply())
+
+        if username:
+            show_note(_("Request from %s denied") % username)
+
+    @staticmethod
+    def _get_request_username(request_id):
+
+        database = get_database()
+        request = database.get_access_request(request_id) if database is not None else None
+        return request["username"] if request is not None else None

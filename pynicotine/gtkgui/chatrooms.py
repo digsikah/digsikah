@@ -36,6 +36,8 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
+from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.textview import TextView
@@ -2207,6 +2209,7 @@ class ChatRoom:
             return
 
         if username == private_room.owner or username in private_room.members:
+            show_note(_("%s is already in the room") % username, INFO_ICON)
             return
 
         core.chatrooms.request_add_room_member(self.room_name, username)

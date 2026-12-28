@@ -444,11 +444,9 @@ class WishesFlyout:
     def on_search_wish_now(self, *_args):
 
         # The flyout stays open
-        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
-
         if self.menu_query:
-            core.wishes.search_now(self.menu_query)
-            show_note(_("Searching…"))
+            from pynicotine.gtkgui.wishes import search_now_and_tell  # pylint: disable=import-outside-toplevel
+            search_now_and_tell(self.menu_query)
 
     def on_keep_searching(self, *_args):
 
@@ -471,11 +469,10 @@ class WishesFlyout:
 
     def on_remove_wish(self, *_args):
 
-        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
-
         # It stays open too, to remove several in a row
         if self.menu_query:
-            core.wishes.remove(self.menu_query)
+            from pynicotine.gtkgui.wishes import remove_and_tell  # pylint: disable=import-outside-toplevel
+            remove_and_tell(self.menu_query, flyout=self.popover)
 
     def on_wish_activated(self, _list_box, list_row):
 
