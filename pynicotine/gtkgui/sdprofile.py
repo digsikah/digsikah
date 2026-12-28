@@ -2766,6 +2766,7 @@ class OwnProfileView:
         card.set_hexpand(True)
         card.set_vexpand(True)
         add_css_class(card, "sd-profile-history")
+        add_css_class(card, "sd-headed")
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
         header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
@@ -2798,7 +2799,8 @@ class OwnProfileView:
         if data.rows:
             card.append(self.history_list)
         else:
-            # The empty state of every other box, not a grey line at the top
+            # The empty state of every other box, under the line that the titles of the columns draw otherwise
+            card.append(Gtk.Separator())
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
             self.fill_empty_box(empty, "sd-history-symbolic", _("Nothing in this period"), "", is_large=True)
             card.append(empty)

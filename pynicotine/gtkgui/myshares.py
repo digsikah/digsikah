@@ -64,7 +64,7 @@ from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdchecklist import CheckList
 from pynicotine.gtkgui.widgets.sdclamp import form_field
-from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import pane_text
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
@@ -658,6 +658,7 @@ class MyShares:
         self._update_pane_count()
         self.file_selection.unselect_all()
         self.refresh_files()
+        self._update_health_banner()
 
     def _mark_folder(self):
         """The folder on screen is marked in the tree; with the list of everything with a lock, or the results of a
@@ -930,6 +931,7 @@ class MyShares:
         if self.health_view is not None:
             self.set_health_view(None, refresh=False)
 
+        self._update_health_banner()
         self._set_pane_alone(False)
         self._mark_view()
         self._mark_folder()
@@ -2906,10 +2908,16 @@ class MyShares:
             text = _("All your music folders are recognized, but some could be clearer for whoever browses them.")
 
         self.health_text.set_text(text)
+        self._update_health_banner()
+
+    def _update_health_banner(self):
+        """It's about your folders: not over the list of what has a lock."""
+
         hidden = config.sections["souldigger"].get("collection_health_hidden", "")
-        has_problems = any(counts.values())
+        has_problems = bool(self.health) and any(self.health[kind] for kind in self.HEALTH_KINDS)
         self.health_banner.set_visible(
-            self.health_view is not None or (has_problems and hidden != self._health_signature()))
+            self.health_view is not None
+            or (has_problems and not self.locked_only and hidden != self._health_signature()))
 
     def on_health_hidden(self, *_args):
 
@@ -3466,7 +3474,7 @@ class MyShares:
         normalized = {database.normalize_path(path) for path in selected_paths}
 
         if self._selected_lock_mode(selected_paths) == PathMode.PUBLIC:
-            rows.append(card_text(_label(
+            rows.append(pane_text(_label(
                 _("It's open to everyone. If you add someone, it gets the “On request” lock."),
                 css_classes=("sd-t2", "sd-small"), wrap=True)))
 
@@ -3823,7 +3831,7 @@ class MyShares:
                 # The results of a search, or the folders of a notice: things from everywhere
                 self.details_title.set_text(_("Details"))
                 self.details_count.set_text("")
-                self._details_section().append(card_text(_label(
+                self._details_section().append(pane_text(_label(
                     _("Select something to see what it is and who can download it."), css_classes=("sd-t2",),
                     wrap=True)))
 
@@ -3975,7 +3983,7 @@ class MyShares:
             text = None
 
         if text is not None:
-            self._details_section().append(card_text(_label(text, css_classes=("sd-t2",), wrap=True)))
+            self._details_section().append(pane_text(_label(text, css_classes=("sd-t2",), wrap=True)))
 
     def _add_access_list(self, section_id, title, rows, are_waiting=False):
         """A list of the pane with its title and how many there are. A long one starts with the first five. What's
@@ -4578,7 +4586,7 @@ class MyShares:
 
         if mode != PathMode.PUBLIC or inside:
             # "Everyone" says it all
-            text = card_text(_label(self._get_who_text(mode), css_classes=("sd-t2", "sd-small"), wrap=True))
+            text = pane_text(_label(self._get_who_text(mode), css_classes=("sd-t2", "sd-small"), wrap=True))
             text.set_margin_start(28)  # under the title, after its icon
             header.append(text)
 
@@ -4746,7 +4754,7 @@ class MyShares:
             entry.add_controller(focus)
             header = self._details_card_header(_("Public note"))
             header.append(entry)
-            header.append(card_text(_label(
+            header.append(pane_text(_label(
                 _("Users of Digsikah will see it."), css_classes=("sd-t2", "sd-small"), wrap=True)))
             card = self._details_card()
             card.append(header)
@@ -4758,7 +4766,7 @@ class MyShares:
 
         # The whole card is what you click to edit it
         header = self._details_card_header(_("Public note"), Gtk.Image(icon_name="sd-edit-symbolic"))
-        header.append(card_text(_label(note, wrap=True)))
+        header.append(pane_text(_label(note, wrap=True)))
         button = Gtk.Button(child=header, css_classes=["sd-details-card-row", "sd-details-note"])
         sdkeyboard.set_name(button, f"{_('Edit the note')}: {note}")
         button.connect("clicked", lambda *_args: self._write_in_details("note"))
@@ -4819,7 +4827,7 @@ class MyShares:
             row.append(self._round_icon(icon_name, valign=Gtk.Align.START))
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text_box.append(_label(title))
-            text_box.append(card_text(_label(text, css_classes=("sd-t2",), wrap=True)))
+            text_box.append(pane_text(_label(text, css_classes=("sd-t2",), wrap=True)))
             row.append(text_box)
             steps.append(row)
 
@@ -5135,7 +5143,7 @@ class MyShares:
         content = self._access_section(box, _("Give access to something else"))
 
         if not rows:
-            content.append(card_text(_label(
+            content.append(pane_text(_label(
                 _("They already have everything you've locked.") if username
                 else _("The group already opens everything you've locked."),
                 css_classes=("sd-t2",), wrap=True)))
@@ -5242,7 +5250,7 @@ class MyShares:
         content = self._access_section(self.person_content, _("What they can access"))
 
         if not grants:
-            content.append(card_text(_label(
+            content.append(pane_text(_label(
                 _("Nothing with a lock yet."), css_classes=("sd-t2",), wrap=True)))
 
         for grant in sorted(grants, key=lambda grant: _real_name(grant["path"]).lower()):
@@ -5279,7 +5287,7 @@ class MyShares:
         if not grants:
             return
 
-        self.person_content.append(card_text(_label(
+        self.person_content.append(pane_text(_label(
             _("If you remove someone's access, they aren't told. What they already downloaded can't be removed from "
               "their computer, but they won't be able to download anything else."), css_classes=("sd-t2",), wrap=True)))
 
@@ -5318,7 +5326,7 @@ class MyShares:
                 remove_callback=lambda grant_id=grant["id"]: self.groups_list.on_revoke(grant_id)))
 
         if not group["grants"]:
-            content.append(card_text(_label(
+            content.append(pane_text(_label(
                 _("Nothing yet. Lock something and choose this group."), css_classes=("sd-t2",), wrap=True)))
 
         content = self._access_section(self.group_content, _("Users"))
