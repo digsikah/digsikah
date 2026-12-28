@@ -22,9 +22,11 @@ from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import add_to_list
 from pynicotine.sdartistpicture import clear_list
 from pynicotine.sdartistpicture import read_list
+from pynicotine.sdcollectionitems import ArtistTitles
 from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
+from pynicotine.sdcovers import REQUEST_LIMITS
 from pynicotine.sdcovers import Covers
 from pynicotine.sdcovers import NoConnectionError
 
@@ -178,10 +180,8 @@ class ArtistSearchTest(TestCase):
         self.assertTrue(any("ids=Q42" in url for url in fetch.urls))
 
     def test_main_one(self):
-        """When nobody chooses: large, and of someone who surely made what you have."""
+        """When nobody chooses: large."""
 
-        known = {"release-group": _releases(("Pink", "Boris", ARTIST_ID)),
-                 "/artist/": _artists(("Boris", ARTIST_ID))}
         audiodb = {"artist-mb.php": {"artists": [{
             "strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg",
             "strArtistFanart": "https://r2.theaudiodb.com/fanart.jpg"}]}}
@@ -190,23 +190,14 @@ class ArtistSearchTest(TestCase):
                    "wbgetentities": {"entities": {"Q1": {"claims": {"P18": [claim], "P373": [claim]}}}},
                    "titles=File:main.jpg": {"query": {"pages": {"1": _page("main.jpg", 12)}}}}
 
-        def find(answers, titles=("Pink",), fetch=None):
-            answers = _Internet({**known, **answers})
-            photos, _pages, is_complete = sdartistsearch.find_main_photo(
-                "Boris", list(titles), [], answers, fetch or answers)
+        def find(answers):
+            answers = _Internet(answers)
+            photos, is_complete = sdartistsearch.find_main_photo(ARTIST_ID, answers)
             return [photo.credit for photo in photos], is_complete, answers.urls
 
         found, _is_complete, urls = find({**audiodb, **commons})
         self.assertEqual(found, ["TheAudioDB"])
         self.assertFalse([url for url in urls if "wikimedia" in url or "fanart" in url])
-
-        # Where they are from, as when you search for it
-        details = Mock()
-        answers = _Internet({**known, **audiodb, "inc=url-rels": {"country": "JP"}})
-        # The most specific part first
-        answers.answers = dict(sorted(answers.answers.items(), key=lambda item: item[0] != "inc=url-rels"))
-        sdartistsearch.find_main_photo("Boris", ["Pink"], [], answers, answers, details)
-        details.assert_called_once_with({"country": "JP"})
 
         # Too small, the one of the other site
         small = {"thumb.jpg": _image(400), **audiodb, **commons}
@@ -215,9 +206,72 @@ class ArtistSearchTest(TestCase):
         self.assertFalse([url for url in urls if "Category:" in url])
         self.assertEqual(find({"thumb.jpg": _image(400), **audiodb})[:2], ([], True))
 
+        photos, is_complete = sdartistsearch.find_main_photo(ARTIST_ID, Mock(side_effect=NoConnectionError))
+        self.assertEqual((photos, is_complete), ([], False))
+
+    @staticmethod
+    def _identify(artists, fetch_slowly):
+
+        results, places = [], {}
+
+        with (patch("pynicotine.sdartistsearch.core") as core, patch("pynicotine.sdartistsearch.events") as events,
+                patch("pynicotine.sdartistsearch.sdartistplaces.save",
+                      lambda name, details, *_args: places.update({name: details.get("country")}))):
+            core.covers.add_job = lambda function, *args: function(*args)
+            core.covers.fetch_slowly = fetch_slowly
+            events.invoke_main_thread = lambda function, *args: function(*args)
+            sdartistsearch.identify(
+                [ArtistTitles(name, set(), albums, songs) for name, albums, songs in artists], results.append)
+
+        return results[0], places
+
+    def test_many_at_once(self):
+        """In as few requests as possible, only those who surely made what you have, and where they are from."""
+
+        internet = _Internet({
+            "release-group": _releases(("Pink", "Boris", ARTIST_ID), ("Bangarang", "Skrillex", OTHER_ID)),
+            "/artist/": {"artists": [{"id": ARTIST_ID, "country": "JP"}, {"id": "other", "country": "US"}]}})
+        ids, places = self._identify(
+            [("Boris", ["Pink"], []), ("Skrillex", ["Bangarang EP"], []), ("Manel", ["Pink"], []), ("—", ["Pink"], [])],
+            internet)
+        self.assertEqual(ids, {"Boris": ARTIST_ID, "Skrillex": OTHER_ID})
+        self.assertEqual(places, {"Boris": "JP"})
+        self.assertEqual(len(internet.urls), 2)
+        self.assertIn(f"arid:({ARTIST_ID} OR {OTHER_ID})", internet.urls[1])
+
         # The name isn't enough
-        self.assertEqual(find({**audiodb, "release-group": _releases()})[:2], ([], True))
-        self.assertEqual(find(audiodb, fetch=Mock(side_effect=NoConnectionError))[:2], ([], False))
+        self.assertEqual(self._identify([("Boris", ["Pink"], [])], _Internet(
+            {"release-group": _releases(), "/artist/": _artists(("Boris", ARTIST_ID))})), ({}, {}))
+        self.assertEqual(self._identify([("Boris", ["Pink"], [])], Mock(side_effect=NoConnectionError)), (None, {}))
+
+    def test_no_room_for_all(self):
+        """One with many songs doesn't hide the others, nor one that can't be asked for."""
+
+        songs = {"Many": ARTIST_ID, "Few": OTHER_ID}
+        urls = []
+
+        def fetch(url):
+
+            url = unquote(url)
+            urls.append(url)
+
+            if "/artist/" in url or "Odd" in url:
+                return None
+
+            asked = [name for name in songs if f'artist:"{name}"' in url]
+            answer = _releases(*(("Song", name, songs[name]) for name in asked[:1]))["release-groups"]
+            return json.dumps({"count": 150 if len(asked) > 1 else 1, "recordings": answer}).encode()
+
+        artists = [(name, [], ["Song"]) for name in ("Many", "Few", "Odd")]
+        self.assertEqual(self._identify(artists, fetch)[0], songs)
+
+        # Too long for one address
+        urls.clear()
+
+        with patch("pynicotine.sdartistsearch.MAX_QUERY", 60):
+            self.assertEqual(self._identify(artists[:2], fetch)[0], songs)
+
+        self.assertEqual(len([url for url in urls if "Many" in url and "Few" in url]), 0)
 
     def _search(self, fetch_slowly, fetch):
 
@@ -330,6 +384,52 @@ class ArtistSearchTest(TestCase):
                 answers[:] = [(500, None)]
                 with self.assertRaises(NoConnectionError):
                     covers.fetch("https://other.org/a", 60)
+
+    def test_no_more_than_a_site_takes_in_a_minute(self):
+
+        now = [100.0]
+        site, url = sdartistsearch.AUDIODB_SITE, sdartistsearch.AUDIODB_URL % ARTIST_ID
+        limit, num_kept = REQUEST_LIMITS[site], sdartistsearch.NUM_KEPT_REQUESTS
+
+        with patch("pynicotine.sdcovers.events"), patch("pynicotine.sdcovers.time") as time:
+            time.monotonic = lambda: now[0]
+            covers = Covers(lambda _url: b"ok")
+
+            for index in range(limit):
+                # Those that nobody chooses stop before, so there's room for yours
+                self.assertEqual(covers.get_wait_time(site, num_kept) > 0, index >= limit - num_kept)
+                self.assertEqual(covers.fetch(url), b"ok")
+                now[0] += 1
+
+            with self.assertRaises(NoConnectionError):
+                covers.fetch(url, 5)
+
+            self.assertEqual(covers.get_wait_time(site), 60 - limit)
+            self.assertEqual(covers.get_wait_time(site, num_kept), 60 - limit + num_kept)
+            self.assertEqual(covers.fetch("https://r2.theaudiodb.com/a.jpg"), b"ok")
+
+            now[0] += 60 - limit
+            self.assertEqual(covers.fetch(url), b"ok")
+            self.assertGreater(covers.get_wait_time(site), 0)
+
+    def test_yours_goes_before_a_long_job(self):
+
+        done = []
+
+        with patch("pynicotine.sdcovers.events"), patch("pynicotine.sdcovers.threading"):
+            covers = Covers()
+
+        with patch("pynicotine.sdcovers.threading"):
+            for number in (1, 2):
+                covers.add_job(done.append, number)
+
+            covers.let_others_pass()
+            self.assertEqual(done, [1, 2])
+
+            # Quitting is for the thread to see
+            covers._queue.put(None)  # pylint: disable=protected-access
+            covers.let_others_pass()
+            self.assertIsNone(covers._queue.get_nowait())  # pylint: disable=protected-access
 
 
 class PictureTest(TestCase):

@@ -79,8 +79,10 @@ class AlreadySharedTest(TestCase):
                 patch.object(shares_module, "sys", SimpleNamespace(platform="win32")), \
                 patch("pynicotine.sddb.os.path", ntpath):
             find = core.shares.find_shared_folder
-            self.assertEqual(find("d:\\music\\Jazz"), "D:\\Music")
-            self.assertEqual(find("E:\\Jazz"), "E:\\")
-            self.assertEqual(find("D:\\Music\\Hidden"[:8]), "D:\\Music")
+            # The Python of MSYS2 writes them with / while it builds the program
+            music, disk = ntpath.normpath("D:\\Music"), ntpath.normpath("E:\\")
+            self.assertEqual(find("d:\\music\\Jazz"), music)
+            self.assertEqual(find("E:\\Jazz"), disk)
+            self.assertEqual(find("D:\\Music"), music)
             self.assertIsNone(find("D:\\Music\\Hidden\\Jazz"))
             self.assertIsNone(find("D:\\Musical"))

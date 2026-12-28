@@ -20,6 +20,7 @@ import socket
 import threading
 import time
 
+from collections import deque
 from http.client import HTTPException
 from typing import NamedTuple
 from urllib.error import HTTPError
@@ -86,6 +87,8 @@ MAX_BUSY_RETRIES = 240
 MAX_QUIT_WAIT = 5  # seconds, for the song that is being changed
 
 
+# What each site takes in a minute, a little less than it says
+REQUEST_LIMITS = {"www.theaudiodb.com": 29}
 WIKIMEDIA_API_HOSTS = {"www.wikidata.org", "commons.wikimedia.org"}
 
 
@@ -462,6 +465,7 @@ class Covers:
         self._thread = None
         self._last_request_time = 0.0
         self._busy_until = {}  # site: when it can be asked again
+        self._request_times = {site: deque(maxlen=limit) for site, limit in REQUEST_LIMITS.items()}
         self._is_quitting = threading.Event()
         self._change_lock = threading.Lock()  # while a song changes and what's known of it is saved
         self._busy_files = {}      # {(kind, path): (change, tries left)}, in use when their turn came
@@ -491,6 +495,28 @@ class Covers:
             self._thread = threading.Thread(target=self._run, name="CoversThread", daemon=True)
             self._thread.start()
 
+    def let_others_pass(self):
+        """In the thread, from a long job: those that came after it are done now."""
+
+        while not self._queue.empty():
+            job = self._queue.get()
+
+            if job is None:
+                # Time to quit
+                self._queue.put(None)
+                return
+
+            self._do_job(*job)
+
+    @staticmethod
+    def _do_job(function, args):
+
+        try:
+            function(*args)
+
+        except Exception as error:  # pylint: disable=broad-except
+            log.add_debug("Covers: %s", error)
+
     def _run(self):
 
         while True:
@@ -499,13 +525,7 @@ class Covers:
             if job is None:
                 return
 
-            function, args = job
-
-            try:
-                function(*args)
-
-            except Exception as error:  # pylint: disable=broad-except
-                log.add_debug("Covers: %s", error)
+            self._do_job(*job)
 
     # When an album finishes downloading #
 
@@ -572,6 +592,19 @@ class Covers:
     def is_quitting(self):
         return self._is_quitting.is_set()
 
+    def get_wait_time(self, site, num_kept=0):
+        """Seconds until a site can be asked again. num_kept: requests of this minute that are left for others."""
+
+        now = time.monotonic()
+        wait_time = self._busy_until.get(site, 0) - now
+        times = tuple(self._request_times.get(site, ()))
+
+        if times and len(times) >= REQUEST_LIMITS[site] - num_kept:
+            # The one that has to be a minute old
+            wait_time = max(wait_time, times[num_kept - REQUEST_LIMITS[site]] + 60 - now)
+
+        return max(0, wait_time)
+
     def fetch(self, url, max_wait=0, is_wanted=lambda: True):
         """From the others, that can be asked one thing after another. None when there's no such thing. Raises
         NoConnectionError when nobody answers, or they're busy for longer than max_wait. A busy site says when to ask
@@ -583,7 +616,7 @@ class Covers:
         end_time = time.monotonic() + max_wait
 
         while True:
-            busy_until = self._busy_until.get(site, 0)
+            busy_until = time.monotonic() + self.get_wait_time(site)
 
             if busy_until > max(end_time, time.monotonic()):
                 raise NoConnectionError(f"{site} is busy")
@@ -593,6 +626,9 @@ class Covers:
 
             if self.is_quitting() or not is_wanted():
                 raise NoConnectionError("Not wanted any more")
+
+            if site in self._request_times:
+                self._request_times[site].append(time.monotonic())
 
             try:
                 return self._fetch(url)

@@ -36,7 +36,7 @@ from pynicotine.sdcovers import simplify
 from pynicotine.sdsafety import get_picture_size
 from pynicotine.sdsafety import is_safe_cover
 
-MUSICBRAINZ_URL = "https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=25"
+MUSICBRAINZ_URL = "https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=100"
 LINKS_URL = "https://musicbrainz.org/ws/2/artist/%s?inc=url-rels&fmt=json"
 WIKIDATA_SEARCH_URL = ("https://www.wikidata.org/w/api.php?action=query&list=search&format=json&srlimit=1"
                        "&srsearch=haswbstatement:P434=%s")
@@ -45,6 +45,8 @@ COMMONS_URL = ("https://commons.wikimedia.org/w/api.php?action=query&format=json
                "&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=960"
                "&gulimit=500&guprop=namespace&%s")
 AUDIODB_URL = "https://www.theaudiodb.com/api/v1/json/123/artist-mb.php?i=%s"  # 123 is the key they give to everyone
+AUDIODB_SITE = "www.theaudiodb.com"
+NUM_KEPT_REQUESTS = 2
 AUDIODB_FIELDS = ("strArtistThumb", "strArtistFanart", "strArtistFanart2", "strArtistFanart3", "strArtistFanart4")
 IMAGE_HOSTS = (".wikimedia.org", ".theaudiodb.com")
 PICTURE_PROPERTY, CATEGORY_PROPERTY = "P18", "P373"
@@ -52,8 +54,10 @@ PAGES = (("bandcamp.com", "Bandcamp"), ("instagram.com", "Instagram"), ("soundcl
          ("youtube.com", "YouTube"), ("discogs.com", "Discogs"))
 MAX_PAGES = 4
 ENTITY_PATTERN = re.compile(r"^Q\d+$")
-_TITLE_ADDITION = re.compile(r"(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))+\s*$")
+_TITLE_ADDITION = re.compile(r"(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]|\s[EL]P\b))+\s*$", re.IGNORECASE)
 MAX_TITLES = 5         # albums or songs that say who it is
+MAX_ANSWERS = 100      # what MusicBrainz gives at once
+MAX_QUERY = 4000       # characters of an address
 MAX_PHOTOS = 8
 MIN_SIDE = 300         # px; the circle is seen at 64, and the editor zooms in
 MIN_MAIN_SIDE = 500    # when nobody chooses
@@ -96,22 +100,26 @@ def _is_id(text):
 # Who it is #
 
 def _get_plain_title(title):
-    """Without what is added at the end: "Cross The Line (Special Edition)", "Coco [CD 1]". Never empty."""
+    """Without what is added at the end: "Cross The Line (Special Edition)", "Coco [CD 1]", "Shine EP". Never empty."""
 
     plain_title = _TITLE_ADDITION.sub("", title or "")
     return plain_title if simplify(plain_title) else title
 
 
-def _find_by_titles(artist, kind, field, titles, fetch):
-    """The id of the artist called this who made most of these albums ("release-group") or songs ("recording")."""
+def _get_titles_query(artist, field, titles):
 
-    titles = [_get_plain_title(title) for title in titles]
-    names = " OR ".join(f'{field}:"{escape_query(title)}"' for title in list(dict.fromkeys(titles))[:MAX_TITLES])
-    data = _load(fetch(MUSICBRAINZ_URL % (kind, quote(f'artist:"{escape_query(artist)}" AND ({names})'))))
-    wanted = {simplify(title) for title in titles}
+    titles = list(dict.fromkeys(_get_plain_title(title) for title in titles))[:MAX_TITLES]
+    names = " OR ".join(f'{field}:"{escape_query(title)}"' for title in titles)
+    return f'(artist:"{escape_query(artist)}" AND ({names}))'
+
+
+def _find_in_answer(artist, titles, items):
+    """The id of the one called this who made most of these, or None."""
+
+    wanted = {simplify(_get_plain_title(title)) for title in titles}
     counts = Counter()
 
-    for item in data.get(f"{kind}s") or []:
+    for item in items:
         if simplify(_get_plain_title(item.get("title"))) not in wanted:
             continue
 
@@ -130,21 +138,61 @@ def _find_by_titles(artist, kind, field, titles, fetch):
     return best[0][0]
 
 
-def find_artist_id(artist, albums, songs, fetch, is_strict=False):
-    """The id in MusicBrainz, or None when it isn't there or it can't be told which one it is. is_strict: the name isn't
-    enough, they made something you have."""
+def _find_by_titles(kind, field, titles, fetch):
+    """titles: {artist: albums ("release-group") or songs ("recording")}. Returns {artist: id} of those who are found.
+    They're all asked for at once, because MusicBrainz takes one request per second."""
+
+    titles = {artist: named for artist, all_titles in titles.items()
+              if simplify(artist) and (named := [title for title in all_titles if simplify(title)])}
+    groups = [list(titles)] if titles else []
+    ids = {}
+
+    while groups:
+        group = groups.pop()
+        half = len(group) // 2
+        query = quote(" OR ".join(_get_titles_query(artist, field, titles[artist]) for artist in group))
+        data = _load(fetch(MUSICBRAINZ_URL % (kind, query))) if not half or len(query) <= MAX_QUERY else {}
+
+        if not data:
+            # Too long, or one of them can't be asked for
+            groups += [group[half:], group[:half]] if half else []
+            continue
+
+        items = data.get(f"{kind}s") or []
+        found = {artist: artist_id for artist in group
+                 if (artist_id := _find_in_answer(artist, titles[artist], items)) is not None}
+        ids.update(found)
+
+        if int(data.get("count") or 0) <= MAX_ANSWERS:
+            continue
+
+        # Someone with many songs may have left no room for the others
+        if found:
+            groups += [[artist for artist in group if artist not in found]] if len(found) < len(group) else []
+        elif half:
+            groups += [group[half:], group[:half]]
+
+    return ids
+
+
+def find_artist_ids(artists, fetch):
+    """{name: id in MusicBrainz} of those who surely made something you have. artists: [ArtistTitles]"""
+
+    ids = _find_by_titles("release-group", "releasegroup", {artist.name: artist.albums for artist in artists}, fetch)
+    ids.update(_find_by_titles(
+        "recording", "recording", {artist.name: artist.songs for artist in artists if artist.name not in ids}, fetch))
+    return ids
+
+
+def find_artist_id(artist, albums, songs, fetch):
+    """The id in MusicBrainz, or None when it isn't there or it can't be told which one it is."""
 
     if not simplify(artist):
         return None
 
     for kind, field, titles in (("release-group", "releasegroup", albums), ("recording", "recording", songs)):
-        titles = [title for title in titles if simplify(title)]
-
-        if titles and (artist_id := _find_by_titles(artist, kind, field, titles, fetch)) is not None:
-            return artist_id
-
-    if is_strict:
-        return None
+        if (ids := _find_by_titles(kind, field, {artist: titles}, fetch)):
+            return ids[artist]
 
     data = _load(fetch(MUSICBRAINZ_URL % ("artist", quote(f'artist:"{escape_query(artist)}"'))))
     found = [item["id"] for item in data.get("artists") or []
@@ -349,47 +397,37 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _d
     return photos, pages, is_complete
 
 
-def find_main_photo(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _details: None):
-    """As find_photos, only the one that a site has as the picture of the artist, for when nobody chooses: large, and
-    of someone who surely made what you have."""
+def find_main_photo(artist_id, fetch):
+    """([ArtistPhoto], whether all the sites answered). Only the one that a site has as the picture of the artist, for
+    when nobody chooses: large."""
 
-    artist_id = find_artist_id(artist, albums, songs, fetch_slowly, is_strict=True)
     is_complete = True
 
     def fetch_shortly(url):
         return fetch(url, SHORT_BUSY_WAIT)
 
-    if artist_id is None:
-        return [], (), True
-
-    try:
-        # Also where they are from, which is in the same answer
-        entity_id = _find_pages(artist_id, fetch_slowly, on_details)[0]
-    except NoConnectionError:
-        # Wikidata can also be asked by the id of MusicBrainz
-        entity_id = None
-
     for find in (lambda: _find_audiodb_photos(artist_id, fetch_shortly, AUDIODB_FIELDS[:1]),
-                 lambda: _find_commons_photos(artist_id, entity_id, fetch_shortly, has_others=False)[0][:1]):
+                 lambda: _find_commons_photos(artist_id, None, fetch_shortly, has_others=False)[0][:1]):
         try:
             for found in find():
                 image = fetch_shortly(found.url) if _is_image_url(found.url) else None
 
                 if _is_photo(image, MIN_MAIN_SIDE):
-                    return [ArtistPhoto(image, found.credit)], (), True
+                    return [ArtistPhoto(image, found.credit)], True
 
         except NoConnectionError as error:
             log.add_debug("Artist photos: a site doesn't answer: %s", error)
             is_complete = False
 
-    return [], (), is_complete
+    return [], is_complete
 
 
 class _NotWantedError(Exception):
     pass
 
 
-def _search(find, artist, albums, songs, callback, is_wanted):
+def _create_fetchers(is_wanted, is_patient=False):
+    """(fetch_slowly, fetch), which raise _NotWantedError. is_patient: what you ask for meanwhile goes first."""
 
     def check():
         if not is_wanted():
@@ -405,14 +443,28 @@ def _search(find, artist, albums, songs, callback, is_wanted):
             check()
 
     def fetch_slowly(url):
+
+        if is_patient:
+            core.covers.let_others_pass()
+
         check()
         return core.covers.fetch_slowly(url)
+
+    return fetch_slowly, fetch
+
+
+def _get_status(is_found, is_complete):
+    """That there's none is only said when all of them have said so."""
+    return FOUND if is_found else NOT_FOUND if is_complete else NO_CONNECTION
+
+
+def _search(artist, albums, songs, callback, is_wanted):
 
     def save_place(details):
         events.invoke_main_thread(sdartistplaces.save, artist, details, _load, is_wanted)
 
     try:
-        photos, pages, is_complete = find(artist, albums, songs, fetch_slowly, fetch, save_place)
+        photos, pages, is_complete = find_photos(artist, albums, songs, *_create_fetchers(is_wanted), save_place)
 
     except _NotWantedError:
         return
@@ -422,17 +474,76 @@ def _search(find, artist, albums, songs, callback, is_wanted):
         log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
         photos, pages, is_complete = [], (), False
 
-    # That there's none is only said when all of them have said so
-    status = FOUND if photos else NOT_FOUND if is_complete else NO_CONNECTION
-    events.invoke_main_thread(callback, PhotoSearch(status, tuple(photos), pages))
+    events.invoke_main_thread(callback, PhotoSearch(_get_status(photos, is_complete), tuple(photos), pages))
+
+
+def _identify(artists, callback, is_wanted):
+
+    fetch_slowly, _fetch = _create_fetchers(is_wanted, is_patient=True)
+
+    try:
+        ids = find_artist_ids(artists, fetch_slowly)
+
+    except _NotWantedError:
+        return
+
+    except Exception as error:  # pylint: disable=broad-except
+        log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
+        ids = None
+
+    events.invoke_main_thread(callback, ids)
+
+    if not ids:
+        return
+
+    # Where they are from, also for all of them at once
+    try:
+        data = _load(fetch_slowly(MUSICBRAINZ_URL % ("artist", quote(f"arid:({' OR '.join(ids.values())})"))))
+
+    except (_NotWantedError, NoConnectionError):
+        return
+
+    details = {item.get("id"): item for item in data.get("artists") or []}
+
+    for artist, artist_id in ids.items():
+        if artist_id in details:
+            events.invoke_main_thread(sdartistplaces.save, artist, details[artist_id], _load, is_wanted)
+
+
+def _search_main(artist_id, callback, is_wanted):
+
+    _fetch_slowly, fetch = _create_fetchers(is_wanted)
+
+    try:
+        photos, is_complete = find_main_photo(artist_id, fetch)
+
+    except _NotWantedError:
+        return
+
+    except Exception as error:  # pylint: disable=broad-except
+        log.add_debug("Artist photos: odd answer: %s", error)
+        photos, is_complete = [], False
+
+    events.invoke_main_thread(callback, PhotoSearch(_get_status(photos, is_complete), tuple(photos)))
 
 
 def search(artist, albums, songs, callback, is_wanted=lambda: True):
     """callback(PhotoSearch), in the main thread. albums and songs: titles of what you have by them. is_wanted(): asked
     before each request, in another thread. Once it isn't, nothing else is sent and there's no callback."""
-    core.covers.add_job(_search, find_photos, artist, albums, songs, callback, is_wanted)
+    core.covers.add_job(_search, artist, albums, songs, callback, is_wanted)
 
 
-def search_main(artist, albums, songs, callback, is_wanted=lambda: True):
-    """As search(), with one photo at most: the main one."""
-    core.covers.add_job(_search, find_main_photo, artist, albums, songs, callback, is_wanted)
+def identify(artists, callback, is_wanted=lambda: True):
+    """callback({name: id} of those who surely made what you have, or None when MusicBrainz doesn't answer), in the main
+    thread. artists: [ArtistTitles], all in the same few requests."""
+    core.covers.add_job(_identify, artists, callback, is_wanted)
+
+
+def search_main(artist_id, callback, is_wanted=lambda: True):
+    """As search(), for one of identify(), and with one photo at most: the main one."""
+    core.covers.add_job(_search_main, artist_id, callback, is_wanted)
+
+
+def get_main_wait():
+    """Seconds until another main photo can be searched for. Some requests are left for when you search for one."""
+    return core.covers.get_wait_time(AUDIODB_SITE, NUM_KEPT_REQUESTS)

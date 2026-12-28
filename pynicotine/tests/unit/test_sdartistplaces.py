@@ -32,6 +32,8 @@ class ArtistPlacesTest(TestCase):
             ({"type": "Person"}, ("ES", None)),  # only where they were born
             ({"begin-area": None}, ("ES", None)),
             ({"begin-area": {"id": CITY_ID, "iso-3166-1-codes": ["ES"]}}, ("ES", None)),
+            # As it comes when many are asked for at once
+            ({"begin-area": {"id": CITY_ID, "type": "Country"}}, ("ES", None)),
             ({"begin-area": {"id": "../x"}}, ("ES", None)),
             ({"country": None}, None), ({"country": "XW"}, None), ({"country": "Spain"}, None)
         ):

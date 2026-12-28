@@ -84,7 +84,6 @@ from pynicotine.sdowned import is_lossless
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
-from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
 from pynicotine.sdsongs import count_folder_songs
 from pynicotine.sdsongs import get_album_quality

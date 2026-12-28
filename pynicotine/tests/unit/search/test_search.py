@@ -191,8 +191,6 @@ class SearchTest(TestCase):
     def test_hidden_search(self):
         """A Discover search adds no history and is gone once removed."""
 
-        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
-
         core.users.login_status = UserStatus.OFFLINE
         self.assertIsNone(core.search.do_hidden_search("Boards of Canada"))
 

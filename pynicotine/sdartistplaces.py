@@ -49,7 +49,8 @@ def read_place(details):
 
     area = details.get("begin-area")
 
-    if details.get("type") not in BAND_TYPES or not isinstance(area, dict) or area.get("iso-3166-1-codes"):
+    if details.get("type") not in BAND_TYPES or not isinstance(area, dict) or (
+            area.get("iso-3166-1-codes") or area.get("type") == "Country"):
         return country, None
 
     city_id = area.get("id")
