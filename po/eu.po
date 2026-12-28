@@ -16395,7 +16395,7 @@ msgstr "Aukeratu fitxategia…"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Checks whether your FLACs come from an MP3. Downloads 50 MB and takes up 160 MB"
-msgstr "Zure FLAC-ak MP3 batetik datozen egiaztatzen du. 50 MB deskargatzen ditu eta 160 MB hartzen ditu"
+msgstr "Zure FLACak MP3 batetik datozen egiaztatzen du. 50 MB deskargatu eta 160 MB hartzen ditu"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"
@@ -17458,7 +17458,7 @@ msgstr "Sartu bat ezkerreko «Gelak» atalean, edo sortu bat «Gela berria» era
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Once a day, we check the lists of those who are online. What's new is in Social › Users"
-msgstr "Egunean behin, konektatuta daudenen zerrenda begiratzen dugu. Berriak: Soziala › Erabiltzaileak"
+msgstr "Egunean behin, konektatuen zerrenda begiratzen dugu. Berriak: Soziala › Erabiltzaileak"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
@@ -18466,7 +18466,7 @@ msgstr "Ezagunak"
 #: pynicotine/gtkgui/sdchatstart.py
 #, python-format
 msgid "This is the beginning of your conversation with %s"
-msgstr "Hemen hasten da %s erabiltzailearekin duzun elkarrizketa"
+msgstr "Hemen hasten da zure elkarrizketa: %s"
 
 #: pynicotine/gtkgui/sdchatstart.py
 msgid "The last thing you downloaded from them"

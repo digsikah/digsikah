@@ -8795,7 +8795,7 @@ msgstr "Carpeta de les còpies"
 
 #: pynicotine/gtkgui/sdsettings.py:952
 msgid "Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud too"
-msgstr "Truc: si tries la carpeta de Google Drive, OneDrive o Dropbox, la còpia puja automàticament al núvol"
+msgstr "Truc: amb la carpeta de Google Drive, OneDrive o Dropbox, la còpia també puja al núvol"
 
 #: pynicotine/gtkgui/sdsettings.py:955
 msgid "How many backups are kept"

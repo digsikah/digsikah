@@ -7943,7 +7943,7 @@ msgstr "Avisarme también de las versiones de prueba"
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "Test versions, before anyone else. They may have bugs. They're never installed on their own"
-msgstr "Versiones de prueba, antes que nadie. Pueden tener errores. Nunca se instalan automáticamente"
+msgstr "Versiones de prueba. Pueden tener errores. Nunca se instalan automáticamente"
 
 #: pynicotine/gtkgui/sdsettings.py:589 pynicotine/gtkgui/sdwizard.py:550
 msgid "Theme"
@@ -8027,7 +8027,7 @@ msgstr "Mínimo de archivos compartidos para descargar"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
-msgstr "Quien comparta menos no puede descargarte nada. A ti te afecta pasado el margen. 0: sin mínimo"
+msgstr "Quien comparta menos no puede descargarte nada. A ti, pasado el margen. 0: sin mínimo"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8827,7 +8827,7 @@ msgstr "Carpeta de las copias"
 
 #: pynicotine/gtkgui/sdsettings.py:952
 msgid "Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud too"
-msgstr "Truco: si eliges la carpeta de Google Drive, OneDrive o Dropbox, la copia sube automáticamente a la nube"
+msgstr "Truco: con la carpeta de Google Drive, OneDrive o Dropbox, la copia también sube a la nube"
 
 #: pynicotine/gtkgui/sdsettings.py:955
 msgid "How many backups are kept"
@@ -19351,7 +19351,7 @@ msgstr "Un artista, un álbum o una canción"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
-msgstr "Buscar un usuario o un archivo"
+msgstr "Buscar usuario o archivo"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"
@@ -21106,7 +21106,7 @@ msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "No se ha abierto: solo se abren enlaces web, de correo y slsk://"
 
 msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
-msgstr "No salta ningún aviso hasta que lo desactives. Los mensajes esperan en Social y el resto en la campana"
+msgstr "Sin avisos hasta que lo desactives. Los mensajes esperan en Social; el resto, en la campana"
 
 msgid "Only some: port %s is closed. Open it on your router, or try the option below"
 msgstr "Solo algunos: el puerto %s está cerrado. Ábrelo en el router o prueba la opción de abajo"

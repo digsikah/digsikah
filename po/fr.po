@@ -4691,7 +4691,7 @@ msgstr "Ouvrir le dossier"
 
 #: pynicotine/gtkgui/sdchrome.py:1298
 msgid "Make your first search"
-msgstr "Faire une première recherche"
+msgstr "Lancer une recherche"
 
 #: pynicotine/gtkgui/sdchrome.py
 #, python-format
@@ -7991,7 +7991,7 @@ msgstr "Me prévenir aussi des versions de test"
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "Test versions, before anyone else. They may have bugs. They're never installed on their own"
-msgstr "Des versions de test, en avant-première. Elles peuvent avoir des bugs. Rien ne s'installe automatiquement"
+msgstr "Des versions de test, avec parfois des bugs. Rien ne s'installe automatiquement"
 
 #: pynicotine/gtkgui/sdsettings.py:589 pynicotine/gtkgui/sdwizard.py:550
 msgid "Theme"
@@ -8075,7 +8075,7 @@ msgstr "Minimum de fichiers partagés pour télécharger"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
-msgstr "Qui partage moins ne peut rien télécharger chez vous. Pareil pour vous, passé le délai. 0 : aucun"
+msgstr "Qui partage moins ne télécharge rien chez vous. Vous aussi, passé le délai. 0 : aucun"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8750,7 +8750,7 @@ msgstr "Quand le téléchargement d'un album est complet"
 
 #: pynicotine/gtkgui/sdsettings.py:900
 msgid "When there's a new version of Digsikah. It never installs on its own"
-msgstr "Quand une nouvelle version de Digsikah est disponible. Elle ne s'installe jamais automatiquement"
+msgstr "Quand une nouvelle version est disponible. Elle ne s'installe jamais automatiquement"
 
 #: pynicotine/gtkgui/sdsettings.py:901
 msgid "Blocked leechers"
@@ -8840,7 +8840,7 @@ msgstr "Sauvegarde"
 
 #: pynicotine/gtkgui/sdsettings.py:944
 msgid "Make a backup now"
-msgstr "Faire une sauvegarde maintenant"
+msgstr "Sauvegarder maintenant"
 
 #: pynicotine/gtkgui/sdsettings.py:948
 msgid "Make a backup every week"
@@ -9929,7 +9929,7 @@ msgstr "FLAC 24 bits"
 
 #: pynicotine/gtkgui/search.py:1352
 msgid "Save as quick filter"
-msgstr "Enregistrer comme filtre rapide"
+msgstr "Créer un filtre rapide"
 
 #: pynicotine/gtkgui/search.py:1352
 msgid "Add a chip with these filters"
@@ -22474,7 +22474,7 @@ msgstr "Tout afficher"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Search their albums"
-msgstr "Rechercher dans ses albums"
+msgstr "Rechercher un album"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search their folders"
