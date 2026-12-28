@@ -22,6 +22,7 @@ from pynicotine.gtkgui.sdpicturedialog import save_copy
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.clipboard import read_image
+from pynicotine.gtkgui.widgets.clipboard import watch_images
 from pynicotine.gtkgui.widgets.dialogs import SD_DIALOG_MARGIN
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
@@ -36,7 +37,9 @@ from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistsearch import MAX_PHOTOS
 from pynicotine.sdartistsearch import ArtistPhoto
+from pynicotine.sdartistsearch import PhotoSearch
 from pynicotine.sdcovers import NO_CONNECTION
+from pynicotine.sdcovers import NOT_FOUND
 from pynicotine.utils import open_uri
 
 DIALOG_WIDTH = 548     # the widest one of Windows
@@ -105,6 +108,7 @@ class PhotoDialog(Dialog):
         self.placements = {}    # number of the photo: how you left it in its circle
         self.chosen = None
         self.is_closed = False
+        self.is_another = False   # you didn't ask for those of the picture sites
 
         self.stack = Gtk.Stack(width_request=BODY_WIDTH, height_request=AREA_HEIGHT)
         self.stack.add_named(self._build_searching(), "searching")
@@ -142,6 +146,7 @@ class PhotoDialog(Dialog):
                          close_callback=self.on_closed, width=DIALOG_WIDTH, resizable=False)
         sd_content_dialog_finish(self)
         Accelerator("<Primary>v", self.widget, self.on_paste)
+        self.stop_watching = watch_images(self.on_copied)
 
     @staticmethod
     def _build_searching():
@@ -233,7 +238,7 @@ class PhotoDialog(Dialog):
 
         clear_box(self.web_box)
         self.web_box.append(new_label(
-            _("Look for one in the browser: copy the picture you like and paste it here."),
+            _("Look for one in the browser and copy it: it comes here by itself."),
             wrap=True))
         links = Gtk.Box(spacing=8)
 
@@ -246,7 +251,10 @@ class PhotoDialog(Dialog):
         self.help_label = _new_small_label(
             _("If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."), wrap=True)
         self.web_box.append(self.help_label)
-        title = (_("Another picture of %s") if self.photos else _("No pictures of %s found")) % self.artist
+        is_first = self.is_another and ArtistPicture(self.artist).get_source_path() is None
+        title = (_("A picture of %s") if is_first and not self.photos
+                 else _("Another picture of %s") if self.photos or self.is_another
+                 else _("No pictures of %s found")) % self.artist
         self._show_page("web", elide_before_name(title, self.artist), _("Paste the picture"))
 
     def _build_photos(self):
@@ -319,9 +327,36 @@ class PhotoDialog(Dialog):
             message=_("Check that there's free space on the disk and try again.")
         ).present()
 
+    def _can_paste(self):
+        return not self.is_closed and self.stack.get_visible_child_name() in {"photos", "web"}
+
+    def _add_photo(self, image):
+        """Before the others, and chosen. Returns whether it could be read."""
+
+        if self.photos and self.photos[0][0].image == image:
+            # Copied, and also pasted
+            return True
+
+        pixbuf = read_picture(image)
+
+        if pixbuf is None:
+            return False
+
+        self._keep_placement()
+        self.placements = {index + 1: placement for index, placement in self.placements.items()}
+        self.photos = [(ArtistPhoto(image, ""), pixbuf), *self.photos][:MAX_PHOTOS]
+        self.show_photos()
+        return True
+
+    def on_copied(self, image):
+        """In the browser, while this was waiting for it."""
+
+        if self._can_paste():
+            self._add_photo(image)
+
     def on_paste(self, *_args):
 
-        if self.stack.get_visible_child_name() not in {"photos", "web"}:
+        if not self._can_paste():
             return False
 
         artist = self.artist
@@ -331,13 +366,7 @@ class PhotoDialog(Dialog):
             if self.is_closed or artist != self.artist:
                 return
 
-            pixbuf = read_picture(image) if image else None
-
-            if pixbuf is not None:
-                self._keep_placement()
-                self.placements = {index + 1: placement for index, placement in self.placements.items()}
-                self.photos = [(ArtistPhoto(image, ""), pixbuf), *self.photos][:MAX_PHOTOS]
-                self.show_photos()
+            if image and self._add_photo(image):
                 return
 
             if self.stack.get_visible_child_name() != "web":
@@ -353,6 +382,7 @@ class PhotoDialog(Dialog):
     def on_closed(self, *_args):
         self.is_closed = True
         self.photos = []
+        self.stop_watching()
 
     def on_saved(self):
         raise NotImplementedError
@@ -364,12 +394,14 @@ class PhotoDialog(Dialog):
 class OnePhotoDialog(PhotoDialog):
     """From the page of an artist."""
 
-    def __init__(self, application, artist, found, on_done):
+    def __init__(self, application, artist, found, on_done, is_another=False):
+        """is_another: instead of those of the picture sites, one of the browser."""
 
         self.on_done = on_done
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
         super().__init__(application, (cancel_button,))
+        self.is_another = is_another
         self.show_found(artist, found)
 
     def on_saved(self):
@@ -411,6 +443,14 @@ class PhotoFinder:
         self.searching.add(artist)
         self.on_changed()
         sdartistsearch.search(artist, albums, songs, lambda found: self._on_found(artist, found))
+
+    def search_in_browser(self, artist):
+        """The shortest way to one that the picture sites don't have: the browser opens, and the picture you copy there
+        comes to the dialog."""
+
+        OnePhotoDialog(self.own_profile.users_view.window.application, artist, PhotoSearch(NOT_FOUND), self.on_changed,
+                       is_another=True).present()
+        open_uri(IMAGES_URL % quote(artist))
 
     def _on_found(self, artist, found):
 

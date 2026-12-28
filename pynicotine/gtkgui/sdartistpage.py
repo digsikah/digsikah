@@ -479,7 +479,8 @@ class ArtistPage:
 
         group = Gio.SimpleActionGroup()
 
-        for name, callback in (("search", self.on_search_picture), ("choose", self.on_choose_picture),
+        for name, callback in (("search", self.on_search_picture), ("google", self.on_google_picture),
+                               ("choose", self.on_choose_picture),
                                ("edit", self.on_edit_picture), ("remove", self.on_remove_picture)):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType("s"))
             action.connect("activate", callback)
@@ -492,7 +493,8 @@ class ArtistPage:
         items = [(_("Choose a file…"), "sdartist.choose")]
 
         if self.photo_finder.is_available():
-            items.insert(0, (_("Search for a picture…"), "sdartist.search"))
+            items[:0] = [(_("Search for a picture…"), "sdartist.search"),
+                         (_("Search on Google…"), "sdartist.google")]
 
         if ArtistPicture(artist).get_source_path() is not None:
             items.insert(0, (_("Edit the picture…"), "sdartist.edit"))
@@ -519,6 +521,9 @@ class ArtistPage:
         self.photo_finder.search(
             self.artist, [album.title for album in self.albums],
             [song.item.title for song in self.songs if song.item.is_song])
+
+    def on_google_picture(self, _action, parameter):
+        self.photo_finder.search_in_browser(parameter.get_string())
 
     def on_choose_picture(self, _action, parameter):
 

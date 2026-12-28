@@ -5,8 +5,10 @@
 share a name, so it's the one who made an album or a song you have, or the only one called that. With their id, the
 photos come from Wikimedia Commons (those of Wikipedia, with a free licence) and from TheAudioDB (made by fans).
 
-The first ones are the most known: the picture of TheAudioDB, the one of Wikidata, and then those that more pages of
-Wikipedia and its sister sites use. Logos are left out: they can't be read in a small circle.
+The first one is the most known: the picture of TheAudioDB, or the one of Wikidata if it's a much newer portrait. The
+newest one isn't always better: those of Wikipedia are often of a concert, from far away. Of the others, the newest
+first, and then those that more pages of Wikipedia and its sister sites use. Logos are left out: they can't be read in
+a small circle.
 
 MusicBrainz also knows their pages in other sites, whose pictures can't be taken by a program: they're only offered to
 be opened in the browser, where you can copy one."""
@@ -14,6 +16,7 @@ be opened in the browser, where you can copy one."""
 import html
 import json
 import re
+import time
 
 from collections import Counter
 from typing import NamedTuple
@@ -25,7 +28,6 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sdcovers import FOUND
-from pynicotine.sdcovers import MIN_SCORE
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
 from pynicotine.sdcovers import NoConnectionError
@@ -33,6 +35,7 @@ from pynicotine.sdcovers import RELEASE_ID_PATTERN
 from pynicotine.sdcovers import escape_query
 from pynicotine.sdcovers import is_cover_image
 from pynicotine.sdcovers import simplify
+from pynicotine.sdfind import fold
 from pynicotine.sdsafety import get_picture_size
 from pynicotine.sdsafety import is_safe_cover
 
@@ -42,8 +45,8 @@ WIKIDATA_SEARCH_URL = ("https://www.wikidata.org/w/api.php?action=query&list=sea
                        "&srsearch=haswbstatement:%s")
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=%s"
 COMMONS_URL = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo|globalusage"
-               "&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=960"
-               "&gulimit=500&guprop=namespace&%s")
+               "&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|DateTimeOriginal"
+               "&iiurlwidth=1280&gulimit=500&guprop=namespace&%s")
 MAX_ENTITIES = 50      # that Wikidata and Commons take in one request
 AUDIODB_URL = "https://www.theaudiodb.com/api/v1/json/123/artist-mb.php?i=%s"  # 123 is the key they give to everyone
 AUDIODB_SITE = "www.theaudiodb.com"
@@ -59,6 +62,16 @@ _TITLE_ADDITION = re.compile(r"(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]|\s[EL]P\b))+\s*$
 MAX_TITLES = 5         # albums or songs that say who it is
 MAX_ANSWERS = 100      # what MusicBrainz gives at once
 MAX_QUERY = 4000       # characters of an address
+MIN_TAGS = 3           # of the genres of someone known, when several have the same name
+NUM_TIMES_KNOWN = 3    # as many as the next one, at least
+COMMON_WORDS = {"and", "music", "other", "the"}
+PORTRAIT_SHAPE = 1.2
+MUCH_NEWER = 4         # years
+OLD_YEAR = 2013        # the last one when TheAudioDB didn't say when a picture was uploaded
+_YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
+_UPLOAD_TIME = re.compile(r"(1[3-9]\d{8})\.\w+$")
+_ARTICLE = re.compile(r"^the\s+(?=\S)", re.IGNORECASE)
+_WORD = re.compile(r"\w+")
 MAX_PHOTOS = 8
 MIN_SIDE = 300         # px; the circle is seen at 64, and the editor zooms in
 MIN_MAIN_SIDE = 500    # when nobody chooses
@@ -82,6 +95,8 @@ class PhotoSearch(NamedTuple):
 class _FoundPhoto(NamedTuple):
     url: str
     credit: str
+    year: int = 0              # when it was made, or uploaded, or 0
+    is_portrait: bool = False
 
 
 def _load(data):
@@ -176,12 +191,78 @@ def _find_by_titles(kind, field, titles, fetch):
     return ids
 
 
+def _get_name_key(name):
+    """The same for "The Black Eyed Peas" and "Black Eyed Peas"."""
+
+    words = str(name or "").split()
+    return simplify(" ".join(words[1:]) if len(words) > 1 and words[0].casefold() == "the" else name)
+
+
+def _get_words(texts):
+    return {word for text in texts for word in _WORD.findall(fold(text or "")[0]) if word not in COMMON_WORDS}
+
+
+def _pick_by_name(artist, items, genres):
+    """The only one of these called this, or the one that is known much more than the others, if they make one of these
+    genres (None: any will do). Who has the same name and isn't known at all could be yours."""
+
+    key = _get_name_key(artist)
+    found = []
+
+    for item in items:
+        names = (item.get("name"), *(alias.get("name") for alias in item.get("aliases") or []))
+
+        if _is_id(item.get("id")) and key in map(_get_name_key, names):
+            found.append((item["id"], [tag.get("name") for tag in item.get("tags") or []]))
+
+    if len(found) == 1:
+        return found[0][0]
+
+    found.sort(key=lambda item: -len(item[1]))
+
+    if not found or len(found[0][1]) < max(MIN_TAGS, NUM_TIMES_KNOWN * len(found[1][1])):
+        return None
+
+    artist_id, tags = found[0]
+    return artist_id if genres is None or _get_words(tags) & _get_words(genres) else None
+
+
+def _find_by_name(artists, fetch):
+    """artists: {name: genres, or None}. Returns {name: id}. For those whose titles MusicBrainz doesn't have, or not
+    written the same: a compilation, "Halfway Tree" and "Half Way Tree", or a remix by someone else."""
+
+    groups = [list(artists)] if artists else []
+    ids = {}
+
+    while groups:
+        group = groups.pop()
+        half = len(group) // 2
+        query = quote(" OR ".join(
+            f'{field}:"{escape_query(name)}"' for artist in group
+            for name in dict.fromkeys((artist, _ARTICLE.sub("", artist))) for field in ("artist", "alias")))
+        data = _load(fetch(MUSICBRAINZ_URL % ("artist", query))) if not half or len(query) <= MAX_QUERY else {}
+
+        if half and (not data or int(data.get("count") or 0) > MAX_ANSWERS):
+            # Too long, or a common name leaves no room for the others
+            groups += [group[half:], group[:half]]
+            continue
+
+        for artist in group:
+            if (artist_id := _pick_by_name(artist, data.get("artists") or [], artists[artist])) is not None:
+                ids[artist] = artist_id
+
+    return ids
+
+
 def find_artist_ids(artists, fetch):
-    """{name: id in MusicBrainz} of those who surely made something you have. artists: [ArtistTitles]"""
+    """{name: id in MusicBrainz} of those who surely made something you have, or else can hardly be anyone else.
+    artists: [ArtistTitles]"""
 
     ids = _find_by_titles("release-group", "releasegroup", {artist.name: artist.albums for artist in artists}, fetch)
     ids.update(_find_by_titles(
         "recording", "recording", {artist.name: artist.songs for artist in artists if artist.name not in ids}, fetch))
+    ids.update(_find_by_name(
+        {artist.name: artist.genres for artist in artists if artist.name not in ids and simplify(artist.name)}, fetch))
     return ids
 
 
@@ -195,12 +276,8 @@ def find_artist_id(artist, albums, songs, fetch):
         if (ids := _find_by_titles(kind, field, {artist: titles}, fetch)):
             return ids[artist]
 
-    data = _load(fetch(MUSICBRAINZ_URL % ("artist", quote(f'artist:"{escape_query(artist)}"'))))
-    found = [item["id"] for item in data.get("artists") or []
-             if _is_id(item.get("id")) and int(item.get("score", 0)) >= MIN_SCORE
-             and simplify(item.get("name")) == simplify(artist)]
-
-    return found[0] if len(found) == 1 else None
+    # You see who it is
+    return _find_by_name({artist: None}, fetch).get(artist)
 
 
 # Their pages #
@@ -269,12 +346,30 @@ def _get_credit(info):
     return " · ".join(filter(None, (author, licence, "Wikimedia Commons")))
 
 
+def _load_answer(data, name):
+    """Wikimedia says that it's too busy as any other answer: it isn't that there's nothing."""
+
+    answer = _load(data)
+
+    if "error" in answer and name not in answer:
+        raise NoConnectionError(f"wikimedia says {answer['error']}")
+
+    return answer.get(name) or {}
+
+
+def _get_year(text):
+    """Of "2018-10-11", "11 October 2018" or what is written there, or 0."""
+
+    years = _YEAR.findall(re.sub(r"<[^>]*>", "", str(text or "")))
+    return int(years[0]) if years else 0
+
+
 def _read_pages(data):
     """[(title, how many pages use it, _FoundPhoto)]"""
 
     pages = []
 
-    for page in ((_load(data).get("query") or {}).get("pages") or {}).values():
+    for page in (_load_answer(data, "query").get("pages") or {}).values():
         info = (page.get("imageinfo") or [{}])[0]
         width, height = info.get("width") or 0, info.get("height") or 0
 
@@ -284,7 +379,9 @@ def _read_pages(data):
             continue
 
         url = str(info.get("thumburl") or info.get("url") or "").split("?", maxsplit=1)[0]
-        pages.append((page.get("title"), len(page.get("globalusage") or []), _FoundPhoto(url, _get_credit(info))))
+        date = ((info.get("extmetadata") or {}).get("DateTimeOriginal") or {}).get("value")
+        pages.append((page.get("title"), len(page.get("globalusage") or []), _FoundPhoto(
+            url, _get_credit(info), _get_year(date), height >= PORTRAIT_SHAPE * width)))
 
     return pages
 
@@ -293,12 +390,12 @@ def _find_entities(artist_ids, fetch):
     """The ids in Wikidata of the ones with these ids in MusicBrainz."""
 
     query = quote("|".join(f"{ID_PROPERTY}={artist_id}" for artist_id in artist_ids))
-    results = (_load(fetch(WIKIDATA_SEARCH_URL % (len(artist_ids), query))).get("query") or {}).get("search") or []
+    results = _load_answer(fetch(WIKIDATA_SEARCH_URL % (len(artist_ids), query)), "query").get("search") or []
     return [title for result in results if ENTITY_PATTERN.match(title := str(result.get("title")))]
 
 
 def _get_entities(entity_ids, fetch):
-    return _load(fetch(WIKIDATA_URL % quote("|".join(entity_ids)))).get("entities") or {}
+    return _load_answer(fetch(WIKIDATA_URL % quote("|".join(entity_ids))), "entities")
 
 
 def _find_commons_photos(artist_id, entity_id, fetch):
@@ -333,11 +430,20 @@ def _find_commons_photos(artist_id, entity_id, fetch):
 
 # TheAudioDB #
 
+def _get_upload_year(url):
+    """Their files are called with the time when they were uploaded: xqqwty1533240164.jpg. 0 for the oldest ones."""
+
+    found = _UPLOAD_TIME.search(url)
+    return time.gmtime(int(found[1])).tm_year if found else 0
+
+
 def _find_audiodb_photos(artist_id, fetch, fields=AUDIODB_FIELDS):
 
     for artist in _load(fetch(AUDIODB_URL % artist_id)).get("artists") or []:
         if artist.get("strMusicBrainzID") == artist_id:
-            return [_FoundPhoto(artist[field], "TheAudioDB") for field in fields if artist.get(field)]
+            # Some of the old ones are still written with http
+            urls = [re.sub("^http:", "https:", str(artist[field])) for field in fields if artist.get(field)]
+            return [_FoundPhoto(url, "TheAudioDB", _get_upload_year(url)) for url in urls]
 
     return []
 
@@ -361,6 +467,18 @@ def _is_photo(image, min_side=MIN_SIDE):
 
     size = get_picture_size(image)
     return size is not None and min(size) >= min_side
+
+
+def _sort_photos(fans, main, others):
+    """fans: those of TheAudioDB. main: those of Wikidata. Both, with the main one first."""
+
+    first = [*fans[:1], *main[:1]]
+
+    if len(first) == 2 and main[0].is_portrait and main[0].year >= (fans[0].year or OLD_YEAR) + MUCH_NEWER:
+        first.reverse()
+
+    rest = sorted((*fans[1:], *main[1:]), key=lambda photo: -photo.year)
+    return list(dict.fromkeys((*first, *rest, *others)))
 
 
 def find_photos(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _details: None):
@@ -394,7 +512,7 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _d
         _find_commons_photos, artist_id, entity_id, lambda url: fetch(url, max_wait), default=([], []))
     photos = []
 
-    for found in dict.fromkeys((*fans[:1], *main, *fans[1:], *others)):
+    for found in _sort_photos(fans, main, others):
         if len(photos) >= MAX_PHOTOS:
             break
 

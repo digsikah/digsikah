@@ -20,7 +20,7 @@ MAX_CREDIT_SIZE = 1000
 FOUND_PATH = ""  # as the file you chose, for a picture found on the internet
 # Artists that something is remembered of, by the file_name of each one
 SKIPPED = "skipped.txt"    # you saw their photos and wanted none
-SEARCHED = "searched.txt"  # searched for without you: no need to ask again
+SEARCHED = "searched-2.txt"  # searched for without you: no need to ask again until who they are is told better
 LEFT_OUT = "left-out.txt"  # of the genres you didn't choose: only searched for if you ask
 UNSEEN = "unseen.txt"      # it has a picture that you didn't choose, and you haven't said yet that it's fine
 

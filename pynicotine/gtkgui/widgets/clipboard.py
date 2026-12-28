@@ -73,3 +73,23 @@ def read_image(callback):
         callback(texture.save_to_png_bytes().get_data() if texture is not None else None)
 
     _clipboard.read_texture_async(None, on_read)
+
+
+def watch_images(callback):
+    """callback(image), as from read_image(), each time that a picture is copied in another program. Returns what to
+    call to stop."""
+
+    def on_image(image):
+        if handler_ids and image:
+            callback(image)
+
+    def on_changed(clipboard):
+        if not clipboard.is_local() and clipboard.get_formats().contain_gtype(Gdk.Texture):
+            read_image(on_image)
+
+    def stop():
+        if handler_ids:
+            _clipboard.disconnect(handler_ids.pop())
+
+    handler_ids = [_clipboard.connect("changed", on_changed)]
+    return stop

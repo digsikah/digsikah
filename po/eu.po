@@ -20783,6 +20783,10 @@ msgid "Search for a picture…"
 msgstr "Bilatu argazki bat…"
 
 #: pynicotine/gtkgui/sdartistpage.py
+msgid "Search on Google…"
+msgstr "Bilatu Googlen…"
+
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "Choose a file…"
 msgstr "Aukeratu fitxategi bat…"
 
@@ -20827,8 +20831,8 @@ msgid "Google Images"
 msgstr "Google Irudiak"
 
 #: pynicotine/gtkgui/sdartistphotos.py
-msgid "Look for one in the browser: copy the picture you like and paste it here."
-msgstr "Bilatu bat nabigatzailean: kopiatu gustatzen zaizun argazkia eta itsatsi hemen."
+msgid "Look for one in the browser and copy it: it comes here by itself."
+msgstr "Bilatu bat nabigatzailean eta kopiatu: bere kabuz etorriko da hona."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
@@ -20838,6 +20842,11 @@ msgstr "Kopiatzen uzten ez badizu, pantaila-argazkiak ere balio du (Win + Maius 
 #, python-format
 msgid "Another picture of %s"
 msgstr "%s artistaren beste argazki bat"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "A picture of %s"
+msgstr "%s artistaren argazki bat"
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Paste the picture"

@@ -141,8 +141,34 @@ class ArtistSearchTest(TestCase):
         credit = "Ann & Co · CC BY 3.0 · Wikimedia Commons"
         self.assertEqual(photos, [
             "TheAudioDB|https://r2.theaudiodb.com/thumb.jpg", f"{credit}|https://thumb.wikimedia.org/main.jpg",
-            "TheAudioDB|https://r2.theaudiodb.com/fanart.jpg", f"{credit}|https://thumb.wikimedia.org/many.jpg",
+            "TheAudioDB|https://r2.theaudiodb.com/fanart.jpg", "TheAudioDB|https://r2.theaudiodb.com/plain.jpg",
+            f"{credit}|https://thumb.wikimedia.org/many.jpg",
             f"{credit}|https://thumb.wikimedia.org/some.jpg"])
+
+    def test_newest_first(self):
+        """After the main one, that is only another one if it's a much newer portrait."""
+        # pylint: disable=protected-access
+
+        def fan(url):
+            return sdartistsearch._FoundPhoto(url, "", sdartistsearch._get_upload_year(url))
+
+        old, new, unknown = [
+            fan(url) for url in ("a/xqqwty1395141888.jpg", "a/nwt4s91631889402.jpg", "a/pla-50db5c1aa0ad0.jpg")]
+        self.assertEqual([photo.year for photo in (old, new, unknown)], [2014, 2021, 0])
+
+        def page(width, height, date):
+            page = _page("main.jpg", 0, width, height)
+            page["imageinfo"][0]["extmetadata"]["DateTimeOriginal"] = {"value": date}
+            return sdartistsearch._read_pages(json.dumps({"query": {"pages": {"1": page}}}))[0][2]
+
+        concert = page(2000, 1500, "<span>11 October 2023</span>")
+        portrait = page(1500, 2000, "2023-10-11 20:15:02")
+        self.assertEqual((concert.year, portrait.year), (2023, 2023))
+
+        for main, expected in ((concert, [old, concert, new, unknown]), (portrait, [portrait, old, new, unknown])):
+            self.assertEqual(sdartistsearch._sort_photos([old, unknown, new], [main], []), expected)
+
+        self.assertEqual(sdartistsearch._sort_photos([new], [portrait], [old]), [new, portrait, old])
 
     def test_only_photos_of_that_artist_and_that_open(self):
 
@@ -223,6 +249,10 @@ class ArtistSearchTest(TestCase):
 
         self.assertEqual(sdartistsearch.find_main_links([ARTIST_ID], _Internet({})), {})
 
+        # Its way to say that it's too busy
+        with self.assertRaises(NoConnectionError):
+            sdartistsearch.find_main_links([ARTIST_ID], _Internet({"haswbstatement": {"error": {"code": "busy"}}}))
+
     @staticmethod
     def _identify(artists, fetch_slowly):
 
@@ -251,14 +281,38 @@ class ArtistSearchTest(TestCase):
              ("—", ["Pink"], [])], internet)
         self.assertEqual(ids, {"Boris": ARTIST_ID, "Skrillex": OTHER_ID})
         self.assertEqual(places, {"Boris": "JP"})
-        self.assertEqual(len(internet.urls), 2)
-        self.assertIn(f"arid:({ARTIST_ID} OR {OTHER_ID})", internet.urls[1])
-
-        # The name isn't enough
-        self.assertEqual(self._identify([("Boris", ["Pink"], [])], _Internet(
-            {"release-group": _releases(), "/artist/": _artists(("Boris", ARTIST_ID))})), ({}, {}))
+        self.assertEqual(len(internet.urls), 3)
+        self.assertIn('artist:"Manel" OR alias:"Manel"', internet.urls[1])
+        self.assertIn(f"arid:({ARTIST_ID} OR {OTHER_ID})", internet.urls[2])
         self.assertEqual(self._identify([("Boris", ["Pink"], [])], Mock(side_effect=NoConnectionError)),
                          (NO_CONNECTION, {}))
+
+    def test_known_by_name(self):
+        """When there's no title like yours: the only one called this, or who is known much more than the others."""
+
+        def artist(name, artist_id, *tags, alias=None):
+            return {"name": name, "id": artist_id, "tags": [{"name": tag} for tag in tags],
+                    "aliases": [{"name": alias}] if alias else []}
+
+        def find(name, genres, *items):
+            return sdartistsearch.find_artist_ids(
+                [ArtistTitles(name, genres, ["Another title"], [])], _Internet({"/artist/": {"artists": items}}))
+
+        known = artist("Black Eyed Peas", ARTIST_ID, "hip hop", "pop", "dance-pop")
+        unknown = artist("The Black Eyed Peas", OTHER_ID)
+        name = "The Black Eyed Peas"
+
+        self.assertEqual(find(name, set(), known), {name: ARTIST_ID})
+        self.assertEqual(find("BEP", set(), artist("Black Eyed Peas", ARTIST_ID, alias="BEP")), {"BEP": ARTIST_ID})
+        self.assertEqual(find("Black", set(), known), {})
+        self.assertEqual(find(name, {"Hip-Hop"}, unknown, known), {name: ARTIST_ID})
+        self.assertEqual(find(name, {"Techno", None}, unknown, known), {})
+        self.assertEqual(find(name, {"Pop"}, artist(name, OTHER_ID, "pop"), known), {name: ARTIST_ID})
+        self.assertEqual(find(name, {"Pop"}, artist(name, OTHER_ID, "pop", "rock"), known), {})
+
+        # When you see who it is, the genre doesn't matter
+        self.assertEqual(sdartistsearch.find_artist_id(
+            name, [], [], _Internet({"/artist/": {"artists": [unknown, known]}})), ARTIST_ID)
 
     def test_no_room_for_all(self):
         """One with many songs doesn't hide the others, nor one that can't be asked for."""

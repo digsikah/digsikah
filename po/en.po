@@ -18269,6 +18269,10 @@ msgid "Search for a picture…"
 msgstr "Search for a picture…"
 
 #: pynicotine/gtkgui/sdartistpage.py
+msgid "Search on Google…"
+msgstr "Search on Google…"
+
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "Choose a file…"
 msgstr "Choose a file…"
 
@@ -18313,8 +18317,8 @@ msgid "Google Images"
 msgstr "Google Images"
 
 #: pynicotine/gtkgui/sdartistphotos.py
-msgid "Look for one in the browser: copy the picture you like and paste it here."
-msgstr "Look for one in the browser: copy the picture you like and paste it here."
+msgid "Look for one in the browser and copy it: it comes here by itself."
+msgstr "Look for one in the browser and copy it: it comes here by itself."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
@@ -18324,6 +18328,11 @@ msgstr "If a page doesn't let you copy it, a screenshot of that part works too (
 #, python-format
 msgid "Another picture of %s"
 msgstr "Another picture of %s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "A picture of %s"
+msgstr "A picture of %s"
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Paste the picture"
