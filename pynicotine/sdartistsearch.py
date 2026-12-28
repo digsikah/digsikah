@@ -38,18 +38,19 @@ from pynicotine.sdsafety import is_safe_cover
 
 MUSICBRAINZ_URL = "https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=100"
 LINKS_URL = "https://musicbrainz.org/ws/2/artist/%s?inc=url-rels&fmt=json"
-WIKIDATA_SEARCH_URL = ("https://www.wikidata.org/w/api.php?action=query&list=search&format=json&srlimit=1"
-                       "&srsearch=haswbstatement:P434=%s")
+WIKIDATA_SEARCH_URL = ("https://www.wikidata.org/w/api.php?action=query&list=search&format=json&srlimit=%i"
+                       "&srsearch=haswbstatement:%s")
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=%s"
 COMMONS_URL = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo|globalusage"
                "&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=960"
                "&gulimit=500&guprop=namespace&%s")
+MAX_ENTITIES = 50      # that Wikidata and Commons take in one request
 AUDIODB_URL = "https://www.theaudiodb.com/api/v1/json/123/artist-mb.php?i=%s"  # 123 is the key they give to everyone
 AUDIODB_SITE = "www.theaudiodb.com"
 NUM_KEPT_REQUESTS = 2
 AUDIODB_FIELDS = ("strArtistThumb", "strArtistFanart", "strArtistFanart2", "strArtistFanart3", "strArtistFanart4")
 IMAGE_HOSTS = (".wikimedia.org", ".theaudiodb.com")
-PICTURE_PROPERTY, CATEGORY_PROPERTY = "P18", "P373"
+ID_PROPERTY, PICTURE_PROPERTY, CATEGORY_PROPERTY = "P434", "P18", "P373"
 PAGES = (("bandcamp.com", "Bandcamp"), ("instagram.com", "Instagram"), ("soundcloud.com", "SoundCloud"),
          ("youtube.com", "YouTube"), ("discogs.com", "Discogs"))
 MAX_PAGES = 4
@@ -288,18 +289,29 @@ def _read_pages(data):
     return pages
 
 
-def _find_commons_photos(artist_id, entity_id, fetch, has_others=True):
+def _find_entities(artist_ids, fetch):
+    """The ids in Wikidata of the ones with these ids in MusicBrainz."""
+
+    query = quote("|".join(f"{ID_PROPERTY}={artist_id}" for artist_id in artist_ids))
+    results = (_load(fetch(WIKIDATA_SEARCH_URL % (len(artist_ids), query))).get("query") or {}).get("search") or []
+    return [title for result in results if ENTITY_PATTERN.match(title := str(result.get("title")))]
+
+
+def _get_entities(entity_ids, fetch):
+    return _load(fetch(WIKIDATA_URL % quote("|".join(entity_ids)))).get("entities") or {}
+
+
+def _find_commons_photos(artist_id, entity_id, fetch):
     """entity_id: in Wikidata, or None if MusicBrainz doesn't know it. Returns ([the ones that Wikidata
     says are the artist], [others, the most used first])"""
 
     if entity_id is None:
-        results = (_load(fetch(WIKIDATA_SEARCH_URL % artist_id)).get("query") or {}).get("search") or []
-        entity_id = str(results[0].get("title")) if results else ""
+        entity_id = next(iter(_find_entities([artist_id], fetch)), None)
 
-    if not ENTITY_PATTERN.match(entity_id):
+    if entity_id is None:
         return [], []
 
-    entity = (_load(fetch(WIKIDATA_URL % entity_id)).get("entities") or {}).get(entity_id) or {}
+    entity = _get_entities([entity_id], fetch).get(entity_id) or {}
     main_titles = [f"File:{name}" for name in _get_claims(entity, PICTURE_PROPERTY)][:MAX_PHOTOS]
     main, others = [], []
 
@@ -308,7 +320,7 @@ def _find_commons_photos(artist_id, entity_id, fetch, has_others=True):
             fetch(COMMONS_URL % ("titles=" + quote("|".join(main_titles)))))}
         main = [found[title] for title in main_titles if title in found]
 
-    for category in _get_claims(entity, CATEGORY_PROPERTY)[:1] if has_others else ():
+    for category in _get_claims(entity, CATEGORY_PROPERTY)[:1]:
         pages = _read_pages(fetch(COMMONS_URL % (
             "generator=categorymembers&gcmtype=file&gcmlimit=50&gcmtitle=" + quote(f"Category:{category}"))))
 
@@ -397,29 +409,45 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _d
     return photos, pages, is_complete
 
 
-def find_main_photo(artist_id, fetch):
-    """([ArtistPhoto], whether all the sites answered). Only the one that a site has as the picture of the artist, for
-    when nobody chooses: large."""
+# Only the one that a site has as the picture of the artist, for when nobody chooses #
 
-    is_complete = True
+def _get_main_photo(found, fetch):
+    """An ArtistPhoto if it's a large one, or None."""
+
+    image = fetch(found.url, SHORT_BUSY_WAIT) if _is_image_url(found.url) else None
+    return ArtistPhoto(image, found.credit) if _is_photo(image, MIN_MAIN_SIDE) else None
+
+
+def find_main_photo(artist_id, fetch):
+    """The one of TheAudioDB, or None."""
+
+    for found in _find_audiodb_photos(artist_id, lambda url: fetch(url, SHORT_BUSY_WAIT), AUDIODB_FIELDS[:1]):
+        return _get_main_photo(found, fetch)
+
+    return None
+
+
+def find_main_links(artist_ids, fetch):
+    """{id: _FoundPhoto} of Wikimedia Commons, for as many as MAX_ENTITIES in the same three requests: they're the ones
+    that it complains about soonest."""
 
     def fetch_shortly(url):
         return fetch(url, SHORT_BUSY_WAIT)
 
-    for find in (lambda: _find_audiodb_photos(artist_id, fetch_shortly, AUDIODB_FIELDS[:1]),
-                 lambda: _find_commons_photos(artist_id, None, fetch_shortly, has_others=False)[0][:1]):
-        try:
-            for found in find():
-                image = fetch_shortly(found.url) if _is_image_url(found.url) else None
+    entity_ids = _find_entities(artist_ids, fetch_shortly)[:MAX_ENTITIES]
+    titles = {}
 
-                if _is_photo(image, MIN_MAIN_SIDE):
-                    return [ArtistPhoto(image, found.credit)], True
+    for entity in _get_entities(entity_ids, fetch_shortly).values() if entity_ids else ():
+        for artist_id in _get_claims(entity, ID_PROPERTY):
+            for name in _get_claims(entity, PICTURE_PROPERTY)[:1] if artist_id in artist_ids else ():
+                titles.setdefault(artist_id, f"File:{name}")
 
-        except NoConnectionError as error:
-            log.add_debug("Artist photos: a site doesn't answer: %s", error)
-            is_complete = False
+    if not titles:
+        return {}
 
-    return [], is_complete
+    found = {title: photo for title, _num, photo in _read_pages(
+        fetch_shortly(COMMONS_URL % ("titles=" + quote("|".join(dict.fromkeys(titles.values()))))))}
+    return {artist_id: found[title] for artist_id, title in titles.items() if title in found}
 
 
 class _NotWantedError(Exception):
@@ -477,26 +505,42 @@ def _search(artist, albums, songs, callback, is_wanted):
     events.invoke_main_thread(callback, PhotoSearch(_get_status(photos, is_complete), tuple(photos), pages))
 
 
-def _identify(artists, callback, is_wanted):
-
-    fetch_slowly, _fetch = _create_fetchers(is_wanted, is_patient=True)
+def _ask(find, callback, is_wanted):
+    """callback(what find(fetch_slowly, fetch) returns, or NO_CONNECTION)"""
 
     try:
-        ids = find_artist_ids(artists, fetch_slowly)
+        answer = find(*_create_fetchers(is_wanted, is_patient=True))
 
     except _NotWantedError:
         return
 
     except Exception as error:  # pylint: disable=broad-except
-        log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
-        ids = None
+        log.add_debug("Artist photos: a site doesn't answer: %s", error)
+        answer = NO_CONNECTION
 
-    events.invoke_main_thread(callback, ids)
+    events.invoke_main_thread(callback, answer)
 
-    if not ids:
-        return
 
-    # Where they are from, also for all of them at once
+def _identify(artists, callback, is_wanted):
+
+    ids = {}
+
+    def find(fetch_slowly, _fetch):
+        ids.update(find_artist_ids(artists, fetch_slowly))
+        return ids
+
+    _ask(find, callback, is_wanted)
+
+    if ids:
+        # After the photos that are waiting
+        core.covers.add_job(_find_places, ids, is_wanted)
+
+
+def _find_places(ids, is_wanted):
+    """Where they are from, also for all of them at once."""
+
+    fetch_slowly, _fetch = _create_fetchers(is_wanted, is_patient=True)
+
     try:
         data = _load(fetch_slowly(MUSICBRAINZ_URL % ("artist", quote(f"arid:({' OR '.join(ids.values())})"))))
 
@@ -510,38 +554,33 @@ def _identify(artists, callback, is_wanted):
             events.invoke_main_thread(sdartistplaces.save, artist, details[artist_id], _load, is_wanted)
 
 
-def _search_main(artist_id, callback, is_wanted):
-
-    _fetch_slowly, fetch = _create_fetchers(is_wanted)
-
-    try:
-        photos, is_complete = find_main_photo(artist_id, fetch)
-
-    except _NotWantedError:
-        return
-
-    except Exception as error:  # pylint: disable=broad-except
-        log.add_debug("Artist photos: odd answer: %s", error)
-        photos, is_complete = [], False
-
-    events.invoke_main_thread(callback, PhotoSearch(_get_status(photos, is_complete), tuple(photos)))
-
-
 def search(artist, albums, songs, callback, is_wanted=lambda: True):
     """callback(PhotoSearch), in the main thread. albums and songs: titles of what you have by them. is_wanted(): asked
     before each request, in another thread. Once it isn't, nothing else is sent and there's no callback."""
     core.covers.add_job(_search, artist, albums, songs, callback, is_wanted)
 
 
-def identify(artists, callback, is_wanted=lambda: True):
-    """callback({name: id} of those who surely made what you have, or None when MusicBrainz doesn't answer), in the main
-    thread. artists: [ArtistTitles], all in the same few requests."""
+# These four are for when nobody chooses. Their callbacks, in the main thread, get NO_CONNECTION when a site is busy #
+
+def identify(artists, callback, is_wanted):
+    """callback({name: id} of those who surely made what you have). artists: [ArtistTitles], all in the same few
+    requests."""
     core.covers.add_job(_identify, artists, callback, is_wanted)
 
 
-def search_main(artist_id, callback, is_wanted=lambda: True):
-    """As search(), for one of identify(), and with one photo at most: the main one."""
-    core.covers.add_job(_search_main, artist_id, callback, is_wanted)
+def search_main(artist_id, callback, is_wanted):
+    """callback(ArtistPhoto or None). Not more often than get_main_wait() says."""
+    core.covers.add_job(_ask, lambda _fetch_slowly, fetch: find_main_photo(artist_id, fetch), callback, is_wanted)
+
+
+def search_links(artist_ids, callback, is_wanted):
+    """callback({id: link}), for those without a photo in search_main()."""
+    core.covers.add_job(_ask, lambda _fetch_slowly, fetch: find_main_links(artist_ids, fetch), callback, is_wanted)
+
+
+def open_link(link, callback, is_wanted):
+    """callback(ArtistPhoto or None)"""
+    core.covers.add_job(_ask, lambda _fetch_slowly, fetch: _get_main_photo(link, fetch), callback, is_wanted)
 
 
 def get_main_wait():

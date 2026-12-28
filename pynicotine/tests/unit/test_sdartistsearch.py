@@ -180,34 +180,48 @@ class ArtistSearchTest(TestCase):
         self.assertTrue(any("ids=Q42" in url for url in fetch.urls))
 
     def test_main_one(self):
-        """When nobody chooses: large."""
+        """When nobody chooses: only the main one, and large."""
+
+        def find(answers):
+            answers = _Internet(answers)
+            photo = sdartistsearch.find_main_photo(ARTIST_ID, answers)
+            return photo and photo.credit, answers.urls
 
         audiodb = {"artist-mb.php": {"artists": [{
             "strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg",
             "strArtistFanart": "https://r2.theaudiodb.com/fanart.jpg"}]}}
-        claim = {"rank": "normal", "mainsnak": {"datavalue": {"value": "main.jpg"}}}
-        commons = {"haswbstatement": {"query": {"search": [{"title": "Q1"}]}},
-                   "wbgetentities": {"entities": {"Q1": {"claims": {"P18": [claim], "P373": [claim]}}}},
-                   "titles=File:main.jpg": {"query": {"pages": {"1": _page("main.jpg", 12)}}}}
 
-        def find(answers):
-            answers = _Internet(answers)
-            photos, is_complete = sdartistsearch.find_main_photo(ARTIST_ID, answers)
-            return [photo.credit for photo in photos], is_complete, answers.urls
+        found, urls = find(audiodb)
+        self.assertEqual((found, len(urls)), ("TheAudioDB", 2))
+        self.assertEqual(find({"thumb.jpg": _image(400), **audiodb})[0], None)
+        self.assertEqual(find({"artist-mb.php": {"artists": None}})[0], None)
 
-        found, _is_complete, urls = find({**audiodb, **commons})
-        self.assertEqual(found, ["TheAudioDB"])
-        self.assertFalse([url for url in urls if "wikimedia" in url or "fanart" in url])
+        with self.assertRaises(NoConnectionError):
+            sdartistsearch.find_main_photo(ARTIST_ID, Mock(side_effect=NoConnectionError))
 
-        # Too small, the one of the other site
-        small = {"thumb.jpg": _image(400), **audiodb, **commons}
-        found, _is_complete, urls = find(small)
-        self.assertEqual(found, ["Ann & Co · CC BY 3.0 · Wikimedia Commons"])
-        self.assertFalse([url for url in urls if "Category:" in url])
-        self.assertEqual(find({"thumb.jpg": _image(400), **audiodb})[:2], ([], True))
+    def test_main_ones_of_wikipedia(self):
+        """All in three requests, each for whom it is."""
 
-        photos, is_complete = sdartistsearch.find_main_photo(ARTIST_ID, Mock(side_effect=NoConnectionError))
-        self.assertEqual((photos, is_complete), ([], False))
+        def entity(artist_id, name):
+            return {"claims": {prop: [{"rank": "normal", "mainsnak": {"datavalue": {"value": value}}}]
+                               for prop, value in (("P434", artist_id), ("P18", name)) if value}}
+
+        internet = _Internet({
+            "haswbstatement": {"query": {"search": [{"title": title} for title in ("Q1", "Q2", "Q3", "x")]}},
+            "wbgetentities": {"entities": {
+                "Q1": entity(OTHER_ID, "Other.jpg"), "Q2": entity(ARTIST_ID, "One.jpg"), "Q3": entity("else", "No.jpg")
+            }},
+            "titles=": {"query": {"pages": {"1": _page("One.jpg"), "2": _page("Other.jpg", mime="image/svg+xml")}}}})
+        found = sdartistsearch.find_main_links([ARTIST_ID, OTHER_ID], internet)
+
+        self.assertEqual({artist_id: link.url for artist_id, link in found.items()},
+                         {ARTIST_ID: "https://thumb.wikimedia.org/One.jpg"})
+        self.assertEqual(len(internet.urls), 3)
+        self.assertIn(f"P434={ARTIST_ID}|P434={OTHER_ID}", internet.urls[0])
+        self.assertIn("ids=Q1|Q2|Q3", internet.urls[1])
+        self.assertTrue(internet.urls[2].endswith("titles=File:Other.jpg|File:One.jpg"))
+
+        self.assertEqual(sdartistsearch.find_main_links([ARTIST_ID], _Internet({})), {})
 
     @staticmethod
     def _identify(artists, fetch_slowly):
@@ -221,7 +235,8 @@ class ArtistSearchTest(TestCase):
             core.covers.fetch_slowly = fetch_slowly
             events.invoke_main_thread = lambda function, *args: function(*args)
             sdartistsearch.identify(
-                [ArtistTitles(name, set(), albums, songs) for name, albums, songs in artists], results.append)
+                [ArtistTitles(name, set(), albums, songs) for name, albums, songs in artists],
+                results.append, lambda: True)
 
         return results[0], places
 
@@ -232,8 +247,8 @@ class ArtistSearchTest(TestCase):
             "release-group": _releases(("Pink", "Boris", ARTIST_ID), ("Bangarang", "Skrillex", OTHER_ID)),
             "/artist/": {"artists": [{"id": ARTIST_ID, "country": "JP"}, {"id": "other", "country": "US"}]}})
         ids, places = self._identify(
-            [("Boris", ["Pink"], []), ("Skrillex", ["Bangarang EP"], []), ("Manel", ["Pink"], []), ("—", ["Pink"], [])],
-            internet)
+            [("Boris", ["Pink"], []), ("Skrillex", ["Bangarang EP"], []), ("Manel", ["Pink"], []),
+             ("—", ["Pink"], [])], internet)
         self.assertEqual(ids, {"Boris": ARTIST_ID, "Skrillex": OTHER_ID})
         self.assertEqual(places, {"Boris": "JP"})
         self.assertEqual(len(internet.urls), 2)
@@ -242,7 +257,8 @@ class ArtistSearchTest(TestCase):
         # The name isn't enough
         self.assertEqual(self._identify([("Boris", ["Pink"], [])], _Internet(
             {"release-group": _releases(), "/artist/": _artists(("Boris", ARTIST_ID))})), ({}, {}))
-        self.assertEqual(self._identify([("Boris", ["Pink"], [])], Mock(side_effect=NoConnectionError)), (None, {}))
+        self.assertEqual(self._identify([("Boris", ["Pink"], [])], Mock(side_effect=NoConnectionError)),
+                         (NO_CONNECTION, {}))
 
     def test_no_room_for_all(self):
         """One with many songs doesn't hide the others, nor one that can't be asked for."""

@@ -15,13 +15,10 @@ from pynicotine.sdartistpicture import SEARCHED
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import read_list
 from pynicotine.sdartistsearch import ArtistPhoto
-from pynicotine.sdartistsearch import PhotoSearch
 from pynicotine.sdcollectionitems import ArtistTitles
-from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import NO_CONNECTION
-from pynicotine.sdcovers import NOT_FOUND
 
-PHOTO = PhotoSearch(FOUND, (ArtistPhoto(b"", "Ann"),))
+PHOTO = ArtistPhoto(b"", "Ann")
 
 
 class PictureFillerTest(TestCase):
@@ -34,6 +31,8 @@ class PictureFillerTest(TestCase):
         self.config = Mock(data_folder_path=folder.name, sections={"souldigger": self.options})
         self.groups = []     # [([name], callback, is_wanted)], of which it's asked who they are
         self.asked = []      # the same, of one whose photo is asked for
+        self.others = []     # the same, of those that Wikipedia is asked about
+        self.links = []      # the same, of one whose address is known
         self.unknown = set()
         self.photo_wait = 0
         self.now = 1000.0
@@ -58,6 +57,8 @@ class PictureFillerTest(TestCase):
                  ([artist.name for artist in artists], callback, is_wanted))),
             ("pynicotine.gtkgui.sdartistauto.sdartistsearch.search_main",
              lambda artist_id, callback, is_wanted: self.asked.append((artist_id, callback, is_wanted))),
+            ("pynicotine.gtkgui.sdartistauto.sdartistsearch.search_links", lambda *args: self.others.append(args)),
+            ("pynicotine.gtkgui.sdartistauto.sdartistsearch.open_link", lambda *args: self.links.append(args)),
             ("pynicotine.gtkgui.sdartistauto.sdartistsearch.get_main_wait", lambda: self.photo_wait),
             ("pynicotine.gtkgui.sdartistauto.time", Mock(monotonic=lambda: self.now)),
             ("pynicotine.gtkgui.sdartistauto.list_artists", lambda *_args: self.artists)
@@ -119,9 +120,35 @@ class PictureFillerTest(TestCase):
         # The top of a tall photo, where the face is
         self.assertEqual(self.saved, [(ArtistPicture("Manel").file_name, True, (0, 0, 600, 600))])
 
-        self._answer(PhotoSearch(NOT_FOUND))
-        self.on_finished.assert_called_once_with(1, True)
+        # The other site
+        self._answer(None)
+        self.on_finished.assert_not_called()
+        self.assertEqual(self.others[0][0], ["Boris"])
+        self.others[0][1]({"Boris": "link"})
+        self.assertEqual(self.links[0][0], "link")
+        self.links[0][1](PHOTO)
+        self.on_finished.assert_called_once_with(2, True)
         self.assertFalse(self.filler.is_running)
+
+    def test_others_are_asked_about_together(self):
+
+        self.filler.start(self.artists)
+        self._identify()
+
+        for _artist in self.artists:
+            self.assertEqual(self.others, [])
+            self._answer(None)
+
+        names, callback, _is_wanted = self.others[0]
+        self.assertEqual(names, ["Manel", "Boris", "Mishima"])
+        self.assertEqual(self.filler.number, 1)
+        callback({"Mishima": "link"})
+        self.assertEqual(self.filler.number, 3)
+
+        # Too small
+        self.links[0][1](None)
+        self.on_finished.assert_called_once_with(0, True)
+        self.assertEqual(len(read_list(SEARCHED)), 3)
 
     def test_next_ones_while_no_photo_can_be_asked_for(self):
 
@@ -151,7 +178,8 @@ class PictureFillerTest(TestCase):
         self.assertEqual(self._get_asked(), ["Manel", "Mishima"])
         self.assertEqual(self.saved, [])
 
-        self._answer(PhotoSearch(NOT_FOUND))
+        self._answer(None)
+        self.others[0][1]({})
         self.on_finished.assert_called_once_with(0, True)
 
         # Nobody is asked about them any more
@@ -182,7 +210,7 @@ class PictureFillerTest(TestCase):
         for num_tries in range(1, sdartistauto.MAX_TRIES + 1):
             self.assertEqual(self.groups[-1][0], ["Manel", "Boris"])
             self.assertEqual(len(self.groups), num_tries)
-            self.groups[-1][1](None)
+            self.groups[-1][1](NO_CONNECTION)
 
             if self.filler.is_running:
                 waits.append(self._wait())
@@ -198,7 +226,7 @@ class PictureFillerTest(TestCase):
         with patch("pynicotine.gtkgui.sdartistauto.GROUP_SIZE", 1):
             self.filler.start(self.artists[:2])
             self._identify()
-            self._answer(PhotoSearch(NO_CONNECTION))
+            self._answer(NO_CONNECTION)
 
             # Meanwhile, who the next one is, and then nothing until the pause ends
             self.assertEqual(self.groups[-1][0], ["Boris"])

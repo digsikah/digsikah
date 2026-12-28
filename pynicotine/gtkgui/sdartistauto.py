@@ -28,8 +28,11 @@ from pynicotine.sdprofilepicture import crop_rectangle
 
 FIRST_WAIT = 15   # seconds, when a site doesn't answer; then twice as long each time
 MAX_WAIT = 900
-NAMES, PHOTOS = "names", "photos"   # what is waited for
-GROUP_SIZE = 20   # artists that MusicBrainz is asked about at once
+# What is asked, in order of preference: a picture that is known already, the one of TheAudioDB, who the next artists
+# are (while it takes no more), and which ones Wikipedia has, of those without any
+LINKS, PHOTOS, NAMES, OTHERS = KINDS = ("links", "photos", "names", "others")
+GROUP_KINDS = {NAMES, OTHERS}
+GROUP_SIZE = 20   # artists that are asked about at once
 MAX_TRIES = 5     # for one artist, until the next time
 
 
@@ -61,13 +64,12 @@ class PictureFiller:
         self.on_finished = on_finished
         self.num_total = 0
         self.num_added = 0
-        self._waiting = deque()
-        self._identified = deque()   # [(artist, id)], whose photo can be searched for
+        self._queues = {kind: deque() for kind in KINDS}   # [(artist, what is known: nothing, the id or a link)]
         self._num_done = 0
         self._is_searching = False
         self._tries = Counter()
-        self._num_failed = Counter()   # one after another, of each queue
-        self._pauses = {}         # queue: until when its sites are left alone
+        self._num_failed = Counter()   # one after another, of each kind
+        self._pauses = {}         # kind: until when its sites are left alone
         self._timer_id = None
         self._is_yours = False    # started by you, not by an artist that came
         self._num_runs = 0        # an answer for one that was stopped is not for the next one
@@ -78,7 +80,7 @@ class PictureFiller:
 
     @property
     def is_running(self):
-        return self._is_searching or bool(self._waiting) or bool(self._identified)
+        return self._is_searching or any(self._queues.values())
 
     @property
     def number(self):
@@ -91,7 +93,7 @@ class PictureFiller:
         if self.is_running:
             self._stop()
 
-        self._waiting = deque(artists)
+        self._queues[NAMES].extend((artist, None) for artist in artists)
         self.num_total = len(artists)
         self.num_added = self._num_done = 0
 
@@ -139,8 +141,10 @@ class PictureFiller:
     def _stop(self):
 
         self._num_runs += 1
-        self._waiting.clear()
-        self._identified.clear()
+
+        for queue in self._queues.values():
+            queue.clear()
+
         self._is_searching = False
         events.cancel_scheduled(self._timer_id)
         self._timer_id = None
@@ -152,118 +156,114 @@ class PictureFiller:
     def _quit(self):
         self._stop()
 
-    def _get_group(self):
+    def _take(self, kind):
         """The next ones, without those whose picture you have chosen meanwhile."""
 
-        group = []
+        items = []
+        queue = self._queues[kind]
 
-        while self._waiting and len(group) < GROUP_SIZE:
-            artist = self._waiting.popleft()
+        while queue and len(items) < (GROUP_SIZE if kind in GROUP_KINDS else 1):
+            item = queue.popleft()
 
-            if self._has_picture(artist):
+            if self._has_picture(item[0]):
                 self._num_done += 1
             else:
-                group.append(artist)
+                items.append(item)
 
-        return group
+        return items
 
     @staticmethod
     def _has_picture(artist):
         return ArtistPicture(artist.name).get_source_path() is not None
 
+    def _get_wait(self, kind):
+
+        wait_time = max(0, self._pauses.get(kind, 0) - time.monotonic())
+        return max(wait_time, sdartistsearch.get_main_wait()) if kind == PHOTOS else wait_time
+
     def _search_next(self):
-        """The photo of one, or who the next ones are while the site of the photos takes no more."""
 
         self._timer_id = None
+        waits = []
 
-        while self._identified and self._has_picture(self._identified[0][0]):
-            self._identified.popleft()
-            self._num_done += 1
+        for kind in KINDS:
+            queue = self._queues[kind]
 
-        photo_wait = max(sdartistsearch.get_main_wait(), self._get_pause(PHOTOS)) if self._identified else None
-        group = self._get_group() if photo_wait != 0 and not self._get_pause(NAMES) else []
+            if not queue or (kind == OTHERS and len(queue) < GROUP_SIZE
+                             and (self._queues[PHOTOS] or self._queues[NAMES])):
+                # The others wait to be asked about together
+                continue
 
-        if not group and not self._waiting and not self._identified:
+            if wait_time := self._get_wait(kind):
+                waits.append(wait_time)
+
+            elif items := self._take(kind):
+                self.on_progress()
+                self._ask(kind, items)
+                return
+
+        if waits:
+            self.on_progress()
+            self._timer_id = events.schedule(delay=min(waits), callback=self._search_next)
+        else:
             self._finish()
-            return
+
+    def _ask(self, kind, items):
 
         run = self._num_runs
-        self.on_progress()
+        self._is_searching = True
 
-        if group:
-            self._is_searching = True
-            sdartistsearch.identify(
-                group, lambda ids: self._on_identified(run, group, ids), is_wanted=lambda: run == self._num_runs)
+        search, asked = {
+            LINKS: (sdartistsearch.open_link, items[0][1]),
+            PHOTOS: (sdartistsearch.search_main, items[0][1]),
+            NAMES: (sdartistsearch.identify, [artist for artist, _known in items]),
+            OTHERS: (sdartistsearch.search_links, [artist_id for _artist, artist_id in items])
+        }[kind]
+        search(asked, lambda answer: self._on_answer(run, kind, items, answer), lambda: run == self._num_runs)
 
-        elif photo_wait == 0:
-            artist, artist_id = self._identified.popleft()
-            self._is_searching = True
-            sdartistsearch.search_main(
-                artist_id, lambda found: self._on_found(run, artist, artist_id, found),
-                is_wanted=lambda: run == self._num_runs)
-
-        else:
-            waits = [self._get_pause(NAMES)] if self._waiting else []
-            waits += [photo_wait] if self._identified else []
-            self._timer_id = events.schedule(delay=min(waits), callback=self._search_next)
-
-    def _get_pause(self, kind):
-        return max(0, self._pauses.get(kind, 0) - time.monotonic())
-
-    def _on_identified(self, run, group, ids):
+    def _on_answer(self, run, kind, items, answer):
 
         if run != self._num_runs:
             return
 
         self._is_searching = False
 
-        if ids is None:
-            self._try_later(NAMES, self._waiting, [(artist, artist) for artist in group])
+        if answer == NO_CONNECTION:
+            self._try_later(kind, items)
             return
 
-        self._num_failed[NAMES] = 0
+        self._num_failed[kind] = 0
 
-        for artist in group:
-            if artist.name in ids:
-                self._identified.append((artist, ids[artist.name]))
+        for artist, known in items:
+            if kind in GROUP_KINDS:
+                next_kind = PHOTOS if kind == NAMES else LINKS
+                next_known = answer.get(artist.name if kind == NAMES else known)
             else:
-                self._set_done(artist)
+                next_kind = OTHERS if kind == PHOTOS and answer is None else None
+                next_known = known
+
+            if next_kind is not None and next_known is not None:
+                self._queues[next_kind].append((artist, next_known))
+                continue
+
+            self._num_done += 1
+            add_to_list(SEARCHED, ArtistPicture(artist.name).file_name)
+
+            if (kind not in GROUP_KINDS and answer is not None and not self._has_picture(artist)
+                    and self._save(artist.name, answer)):
+                self.num_added += 1
+                self.on_added(artist.name)
 
         self._search_next()
 
-    def _on_found(self, run, artist, artist_id, found):
+    def _try_later(self, kind, items):
+        """A site is busy, or there's no internet: it's left alone for a while, and meanwhile the others are asked."""
 
-        if run != self._num_runs:
-            return
+        for item in items:
+            self._tries[item[0].name] += 1
 
-        self._is_searching = False
-
-        if found.status == NO_CONNECTION:
-            self._try_later(PHOTOS, self._identified, [(artist, (artist, artist_id))])
-            return
-
-        self._num_failed[PHOTOS] = 0
-        self._set_done(artist)
-
-        if found.photos and not self._has_picture(artist) and self._save(artist.name, found.photos[0]):
-            self.num_added += 1
-            self.on_added(artist.name)
-
-        self._search_next()
-
-    def _set_done(self, artist):
-        self._num_done += 1
-        add_to_list(SEARCHED, ArtistPicture(artist.name).file_name)
-
-    def _try_later(self, kind, queue, items):
-        """The sites are busy, or there's no internet: they're left alone for a while, and meanwhile the others are
-        asked. items: [(artist, what goes to the queue again)]"""
-
-        for artist, item in items:
-            self._tries[artist.name] += 1
-
-            if self._tries[artist.name] < MAX_TRIES:
-                queue.append(item)
+            if self._tries[item[0].name] < MAX_TRIES:
+                self._queues[kind].append(item)
             else:
                 self._num_done += 1
 
