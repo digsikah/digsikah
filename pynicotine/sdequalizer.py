@@ -415,9 +415,14 @@ class _Song(threading.Thread):
             self._num_given = 0
 
         self._num_given += num_bytes.value // self._format.block
+        self._submit(piece)
+
+    def _submit(self, piece):
+
+        windows, ctypes = self.windows, self.windows.ctypes
         self._buffers.append(piece)
         windows.call(self._voice, self.SUBMIT, ctypes.byref(windows.Buffer(
-            num_bytes=num_bytes.value, data=ctypes.addressof(piece))), None)
+            num_bytes=len(piece), data=ctypes.addressof(piece))), None)
 
 
 class EqualizedPlayer:

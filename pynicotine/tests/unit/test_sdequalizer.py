@@ -1,7 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import os
+import struct
+import sys
+
 from unittest import TestCase
+from unittest import skipUnless
 
 from pynicotine import sdaudio
 from pynicotine import sdequalizer
@@ -140,3 +145,56 @@ class EqualizerTest(TestCase):
             self.assertEqual(len(gains), len(sdequalizer.BANDS))
             # Whatever goes up the most ends where it was: it never crackles
             self.assertLessEqual(sdequalizer.get_headroom(gains) * sdequalizer.get_level(max(gains)), 1.0000001)
+
+
+class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
+    """It decodes, and keeps what would sound."""
+
+    def __init__(self, windows, file_path):
+        super().__init__(windows, file_path, (0, 0, 0, 0), 1)
+        self.pieces = []
+
+    def _open_voice(self):
+        self._start_time = None
+        self._is_read = False
+
+    def _close_voice(self):
+        self.pieces.clear()
+
+    def _submit(self, piece):
+        self.pieces.append(piece.raw)
+
+    def get_first_second(self, seconds):
+        """Where it goes on after going to a point, by what the file says and by what is heard."""
+
+        self.seek_to = seconds
+        self._seek()
+
+        while not self.pieces:
+            self._read()
+
+        level = struct.unpack_from("<f", self.pieces[0])[0]
+        return round(self._start_time, 2), round(level * 32768 / 500)
+
+
+@skipUnless(sys.platform == "win32", "It's for Windows")
+class WindowsSongTest(TestCase):
+    """Each second of the file is louder than the one before, so what is heard says where it is."""
+
+    def test_it_goes_on_from_the_point_asked_for(self):
+
+        windows = sdequalizer._Windows()  # pylint: disable=protected-access
+        windows.ole32.CoInitializeEx(None, 0)
+        windows.check(windows.mfplat.MFStartup(0x20070, 1))
+        file_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer", "seconds.flac")
+        found = {}
+
+        for seconds in (0, 10.5, 40.5):
+            song = SilentSong(windows, file_path)
+            song._open_file()  # pylint: disable=protected-access
+            found[seconds] = [song.get_first_second(seconds), song.get_first_second(20.5)]
+            windows.release(song._reader)  # pylint: disable=protected-access
+
+        print("SEEK", found)
+        self.assertEqual({seconds: [place[1] for place in places] for seconds, places in found.items()},
+                         {0: [0, 20], 10.5: [10, 20], 40.5: [40, 20]})
