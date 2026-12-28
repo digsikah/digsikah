@@ -104,7 +104,6 @@ class FollowingPage(PeopleRecords):
         self.users = users_view
         self.window = users_view.window
         self.view = "only"
-        self.visitor = None              # someone you don't follow, opened from elsewhere: first in the list
         self._rows = {}                  # username: list row
         self._order = {}                 # username: their place in the list
         self._groups = {}                # username: (the title over their row, how many there are)
@@ -418,9 +417,6 @@ class FollowingPage(PeopleRecords):
         query = fold(self.users.get_query())[0]
         is_connected = core.users.login_status != UserStatus.OFFLINE
 
-        if self.visitor in following:
-            self.visitor = None
-
         shown = [username for username in following if not query or query in fold(username)[0]]
         shown.sort(key=lambda username: (
             not self._is_online(username), -(news[username][0][2] if username in news else 0), username.lower()))
@@ -432,13 +428,6 @@ class FollowingPage(PeopleRecords):
             offline = [username for username in shown if not self._is_online(username)]
             self._groups.update(dict.fromkeys(online, (_("Users online"), len(online))))
             self._groups.update(dict.fromkeys(offline, (_("Users offline"), len(offline))))
-
-        if self.visitor is not None and not query:
-            shown.insert(0, self.visitor)
-            self._groups[self.visitor] = (_("You're looking at"), None)
-
-            if not is_connected:
-                self._groups.update(dict.fromkeys(following, (_("Following"), len(following))))
 
         self._order = {username: index for index, username in enumerate(shown)}
         self._filling = True
@@ -457,6 +446,7 @@ class FollowingPage(PeopleRecords):
         self.people_list.invalidate_headers()
         selected = self._rows.get(self.selected_username)
 
+        # Someone you don't follow is only on the right: this list is of the ones you do
         if selected is not None:
             self.people_list.select_row(selected)
         else:
@@ -464,11 +454,6 @@ class FollowingPage(PeopleRecords):
 
         self._filling = False
         self._update_empty(shown, following, query)
-
-        if self.selected_username is not None and not query and self.selected_username not in self._order:
-            # You've just stopped following them: they stay until you open someone else
-            self.visitor = self.selected_username
-            self.refresh_list()
 
         self._select_first_if_none()
 
@@ -549,10 +534,6 @@ class FollowingPage(PeopleRecords):
         if row is None or self._filling:
             return
 
-        if self.visitor is not None and row.sd_username != self.visitor:
-            self.visitor = None
-            idle_add(self.refresh_list)
-
         self._show_person(row.sd_username)
 
     def on_person_activated(self, _list_box, row):
@@ -571,7 +552,6 @@ class FollowingPage(PeopleRecords):
         if username is None:
             return
 
-        self.visitor = None if username in self.users.get_following() else username
         self.show_music("albums")
 
         if folder_path:
