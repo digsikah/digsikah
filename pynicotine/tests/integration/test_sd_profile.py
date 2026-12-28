@@ -118,6 +118,7 @@ class ProfileTest(TestCase):
         self.assertEqual(editing["left"], ["Changed", False])
         self.assertEqual(editing["undo"], ["Hi\nHouse lover", "Hi\nHouse lover"])
         self.assertEqual(editing["city"], [True, "following", True])
+        self.assertEqual(editing["unliked"], [["jazz"], False])
         self.assertEqual(editing["rules"], [["Two"], 1])
         self.assertEqual(editing["done"], [["Two", "Three"], "profile"])
 

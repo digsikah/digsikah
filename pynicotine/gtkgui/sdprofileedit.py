@@ -649,6 +649,12 @@ class ProfileEditor:
         idle_add(self._on_likes_changed)
 
     def _on_likes_changed(self):
+
+        if _is_mouse_pressed(self.likes_box):
+            # Leaving the field added what was written, and the ✕ being clicked would go away before the click
+            GLib.timeout_add(50, self._on_likes_changed)
+            return GLib.SOURCE_REMOVE
+
         self._fill_likes()
         return GLib.SOURCE_REMOVE
 
@@ -678,6 +684,8 @@ class ProfileEditor:
 
         button.set_has_tooltip(False)
         name = get_like_name(key)
+        # Still open when its ✕ is clicked right after writing: it only closes once the mouse button is up
+        self.like_field.close()
         self.like_field.button.grab_focus()
         self._change_like(key, name, is_added=False)
 

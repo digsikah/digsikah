@@ -537,6 +537,16 @@ def main():
             seen["city"] += [options["profile_city_visible"],
                              city.widget.get_first_child() == city.widget.get_last_child()]
 
+            # A like is taken away with its field still open: it closes after the click
+            likes = config.sections["interests"]["likes"]
+            old_likes, likes[:] = list(likes), ["jazz", "dub"]
+            own.on_edit_undone()
+            own.editor.like_field.open()
+            own.editor.on_remove_like(Gtk.Button(), "dub")
+            wait(100)
+            seen["unliked"] = [list(likes), own.editor.like_field.is_open()]
+            likes[:] = old_likes
+
             # A rule without a text goes away
             options["profile_rules"] = ["One", "Two"]
             own.on_edit_undone()
