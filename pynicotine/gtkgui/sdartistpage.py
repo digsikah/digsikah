@@ -656,9 +656,8 @@ class ArtistPage:
         controls = []
 
         if len(related) > RELATED_COLUMNS and not self.is_showing_related:
-            show_button = Gtk.Button(label=_("Show all %s artists") % humanize(len(related)))
-            add_css_class(show_button, "sd-link")
-            add_css_class(show_button, "sd-dash-link")
+            show_button = Gtk.Button(
+                label=_("Show all %s artists") % humanize(len(related)), valign=Gtk.Align.CENTER)
             show_button.connect("clicked", self.on_show_related)
             controls.append(show_button)
             related = related[:RELATED_COLUMNS]

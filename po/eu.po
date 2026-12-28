@@ -20487,8 +20487,8 @@ msgstr[0] "Txertatu abestian ere"
 msgstr[1] "Txertatu %(num)s abestietan ere"
 
 #: pynicotine/gtkgui/sdcoverfinder.py
-msgid "It will show on your phone or in the car. The sound doesn't change"
-msgstr "Mugikorrean edo autoan ikusiko da. Soinua ez da aldatzen"
+msgid "It will show on your phone or in the car. The sound doesn't change."
+msgstr "Mugikorrean edo autoan ikusiko da. Soinua ez da aldatzen."
 
 #: pynicotine/gtkgui/sdcoverfinder.py
 msgid "Add the cover"
@@ -20624,8 +20624,8 @@ msgid "And %s more"
 msgstr "Eta beste %s"
 
 #: pynicotine/gtkgui/sdtagsdialog.py
-msgid "The sound, the cover and the other tags aren't touched"
-msgstr "Soinua, azala eta gainerako etiketak ez dira ukitzen"
+msgid "The sound, the cover and the other tags aren't touched."
+msgstr "Soinua, azala eta gainerako etiketak ez dira ukitzen."
 
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Clean the tags"

@@ -4764,7 +4764,7 @@ msgstr "Afegeix el registre"
 #: pynicotine/gtkgui/sddata.py:139
 msgid "The last lines of what the program did. Never chats or messages."
 msgstr ""
-"Les últimes línies del que ha fet el programa. Mai els xats ni els missatges"
+"Les últimes línies del que ha fet el programa. Mai els xats ni els missatges."
 
 #: pynicotine/gtkgui/sddata.py:151
 msgid "See what will be sent"
@@ -22096,8 +22096,8 @@ msgstr[0] "Incrusta-la també a la cançó"
 msgstr[1] "Incrusta-la també a les %(num)s cançons"
 
 #: pynicotine/gtkgui/sdcoverfinder.py
-msgid "It will show on your phone or in the car. The sound doesn't change"
-msgstr "Es veurà al mòbil o al cotxe. El so no canvia"
+msgid "It will show on your phone or in the car. The sound doesn't change."
+msgstr "Es veurà al mòbil o al cotxe. El so no canvia."
 
 #: pynicotine/gtkgui/sdcoverfinder.py
 msgid "Add the cover"
@@ -22233,8 +22233,8 @@ msgid "And %s more"
 msgstr "I %s més"
 
 #: pynicotine/gtkgui/sdtagsdialog.py
-msgid "The sound, the cover and the other tags aren't touched"
-msgstr "El so, la caràtula i la resta d'etiquetes no es toquen"
+msgid "The sound, the cover and the other tags aren't touched."
+msgstr "El so, la caràtula i la resta d'etiquetes no es toquen."
 
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Clean the tags"

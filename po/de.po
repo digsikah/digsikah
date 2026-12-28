@@ -4807,7 +4807,7 @@ msgstr "Protokoll anhängen"
 msgid "The last lines of what the program did. Never chats or messages."
 msgstr ""
 "Die letzten Zeilen dessen, was das Programm getan hat. Nie Chats oder "
-"Nachrichten"
+"Nachrichten."
 
 #: pynicotine/gtkgui/sddata.py:151
 msgid "See what will be sent"
@@ -23427,8 +23427,8 @@ msgstr[0] "Auch in den Song einbetten"
 msgstr[1] "Auch in die %(num)s Songs einbetten"
 
 #: pynicotine/gtkgui/sdcoverfinder.py
-msgid "It will show on your phone or in the car. The sound doesn't change"
-msgstr "So erscheint es auf dem Handy oder im Auto. Der Klang bleibt gleich"
+msgid "It will show on your phone or in the car. The sound doesn't change."
+msgstr "So erscheint es auf dem Handy oder im Auto. Der Klang bleibt gleich."
 
 #: pynicotine/gtkgui/sdcoverfinder.py
 msgid "Add the cover"
@@ -23564,8 +23564,8 @@ msgid "And %s more"
 msgstr "Und %s weitere"
 
 #: pynicotine/gtkgui/sdtagsdialog.py
-msgid "The sound, the cover and the other tags aren't touched"
-msgstr "Klang, Cover und die übrigen Tags bleiben unberührt"
+msgid "The sound, the cover and the other tags aren't touched."
+msgstr "Klang, Cover und die übrigen Tags bleiben unberührt."
 
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Clean the tags"

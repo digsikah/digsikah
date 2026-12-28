@@ -771,9 +771,12 @@ class CollectionPage:
         add_css_class(bar, "sd-collection-header")
         self.review_label = new_label(css_classes=("sd-body-strong",), ellipsize=False)
         bar.append(self.review_label)
-        bar.append(new_label(_("Click the one you don't like to change it or remove it."), css_classes=("sd-t2",),
-                             hexpand=True))
+        hint_label = new_label(_("Click the one you don't like to change it or remove it."), css_classes=("sd-t2",),
+                               hexpand=True)
+        hint_label.set_margin_start(4)  # 12 in all, as in the header of every box
+        bar.append(hint_label)
         done_button = Gtk.Button(label=_("All fine"), valign=Gtk.Align.CENTER)
+        add_css_class(done_button, "suggested-action")
         done_button.connect("clicked", self.on_review_done)
         bar.append(done_button)
         later_button = Gtk.Button(label=_("Later"), valign=Gtk.Align.CENTER)

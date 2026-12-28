@@ -657,12 +657,12 @@ class PeopleRecords(RecordRows):
     # Only the lossless ones #
 
     def _add_lossless_chip(self, header):
-        """The chip of Search over the albums. It's one choice for Following and Users like you, and it stays."""
+        """The filter of Search, over the albums. It's one choice for Following and Users like you, and it stays."""
 
         self.lossless_chip = Gtk.ToggleButton(
             label=_("Lossless"), valign=Gtk.Align.CENTER, visible=False,
             active=config.sections["souldigger"]["albums_lossless_only"])
-        add_css_class(self.lossless_chip, "sd-chip")
+        add_css_class(self.lossless_chip, "sd-quiet-toggle")
         self.lossless_chip.connect("toggled", self.on_lossless_only)
         header.append(self.lossless_chip)
 
@@ -1269,8 +1269,8 @@ class DiscoverPage(PeopleRecords):
         self.artists_button = Gtk.MenuButton(child=content, popover=popover, valign=Gtk.Align.CENTER, tooltip_text=_(
             "The artists we use to look for users like you: remove some or add others"))
 
-        for css_class in ("sd-country-picker", "sd-chevron-menu", "sd-chip"):
-            # The same chip as the countries beside it
+        for css_class in ("sd-country-picker", "sd-chevron-menu"):
+            # The same button as the countries beside it
             add_css_class(self.artists_button, css_class)
 
         self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre"), hexpand=True,
@@ -1384,14 +1384,14 @@ class DiscoverPage(PeopleRecords):
         back_button.connect("clicked", lambda *_args: self.window.sd_users.leave_subpage())
         header.prepend(back_button)
         header.append(self.refresh_button)
-        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
+        artists_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
         artists_row.append(self.artists_button)
         artists_row.append(Gtk.Box(hexpand=True))
 
-        # The same country picker as the filters of Search, as a chip: only the people of these countries
+        # The same country picker as the filters of Search: only the people of these countries
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
-        self.country_picker = CountryPicker(self.on_countries_picked, get_counts=self._get_people_countries,
-                                            chip=True)
+        self.country_picker = CountryPicker(self.on_countries_picked, get_counts=self._get_people_countries)
+        add_css_class(self.country_picker.widget, "sd-quiet-filter")
         self.country_picker.set_codes(config.sections["souldigger"]["discover_countries"])
         artists_row.append(self.country_picker.widget)
         left.append(artists_row)

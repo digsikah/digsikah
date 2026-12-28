@@ -160,7 +160,7 @@ class FollowingPage(PeopleRecords):
         self._add_lossless_chip(tools)
         # Only what they keep locked. Not kept, unlike the other one: it's a question about who you're looking at
         self.locked_chip = Gtk.ToggleButton(valign=Gtk.Align.CENTER, visible=False)
-        add_css_class(self.locked_chip, "sd-chip")
+        add_css_class(self.locked_chip, "sd-quiet-toggle")
         self.locked_chip.connect("toggled", self.on_locked_only)
         tools.append(self.locked_chip)
         # How many are left, right after what leaves them out

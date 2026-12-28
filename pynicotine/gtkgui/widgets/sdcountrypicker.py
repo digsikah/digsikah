@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""One country picker for Search (a filter of the results) and Discover (a chip over the people).
+"""One country picker for Search (a filter of the results) and Discover (a filter of the people).
 
 A button that says what it filters ("Any country", "Spain", "Spain, France", "4 countries"), and a flyout with a
 field to find a country and the list: flag and name in the language of the program, never the code. Several
@@ -13,7 +13,6 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
-from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -47,7 +46,7 @@ class CountryPicker:
     LIST_WIDTH = 240  # Room for the names, however short what the button says is
     MAX_HEIGHT = 268  # Seven rows and a half: the cut one says there's more below
 
-    def __init__(self, on_changed, get_counts=None, chip=False, any_text=None):
+    def __init__(self, on_changed, get_counts=None, any_text=None):
 
         self.on_changed = on_changed
         self.get_counts = get_counts or dict
@@ -59,7 +58,7 @@ class CountryPicker:
         self.flag = Gtk.Image(icon_name="sd-globe-symbolic")
         content.append(self.flag)
         self.label = Gtk.Label(label=get_summary((), any_text), ellipsize=Pango.EllipsizeMode.END,
-                               max_width_chars=13 if any_text else 22, xalign=0, hexpand=not chip)
+                               max_width_chars=13 if any_text else 22, xalign=0, hexpand=True)
         content.append(self.label)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
 
@@ -67,11 +66,8 @@ class CountryPicker:
         add_css_class(self.button, "sd-country-picker")
         add_css_class(self.button, "sd-chevron-menu")
 
-        if chip:
-            add_css_class(self.button, "sd-chip")
-
         self.popover = Gtk.Popover(has_arrow=False)
-        set_flyout_gap(self.popover, FLYOUT_GAP if chip else FIELD_LIST_GAP)
+        set_flyout_gap(self.popover, FIELD_LIST_GAP)
         add_css_class(self.popover, "sd-wishes-flyout")
         add_css_class(self.popover, "sd-country-flyout")
         self.button.set_popover(self.popover)

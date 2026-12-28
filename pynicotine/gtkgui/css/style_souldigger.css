@@ -946,10 +946,10 @@ dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { 
    follows. WinUI draws both alike. The chips keep their own colour */
 dropdown > button label,
 menubutton.sd-field-button > button label, menubutton.sd-field-button > button image,
-menubutton.sd-country-picker:not(.sd-chip) > button label, menubutton.sd-country-picker:not(.sd-chip) > button image { color: var(--sd-t2); }
+menubutton.sd-country-picker > button label, menubutton.sd-country-picker > button image { color: var(--sd-t2); }
 dropdown > button label:disabled,
 menubutton.sd-field-button > button label:disabled, menubutton.sd-field-button > button image:disabled,
-menubutton.sd-country-picker:not(.sd-chip) > button label:disabled, menubutton.sd-country-picker:not(.sd-chip) > button image:disabled { color: var(--sd-td); }
+menubutton.sd-country-picker > button label:disabled, menubutton.sd-country-picker > button image:disabled { color: var(--sd-td); }
 /* GTK puts the chosen option inside a list row: only the whole field lights up, not a second rectangle behind the text */
 dropdown > button row, dropdown > button row.activatable:hover, dropdown > button row.activatable:active {
     background: none;
@@ -2133,7 +2133,7 @@ button.sd-titlebar-back:hover { background-color: var(--sd-hover); }
 .sd-settings-card > box { min-height: 48px; }
 /* Light · Dark · System side by side, the chosen one lit (B-Config) */
 .sd-segmented { padding: 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sd-l2); background-color: var(--sd-win); }
-.sd-segmented > button { min-height: 26px; padding: 0 16px; border-radius: 4px; background: none; box-shadow: none; color: var(--sd-t2); }
+.sd-segmented > button { min-height: 26px; padding: 0 12px; border-radius: 4px; background: none; box-shadow: none; color: var(--sd-t2); }
 .sd-segmented > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-segmented > button:checked { background-color: var(--sd-sel); color: var(--sd-t0); }
 /* The accent colours as circles */
@@ -2545,14 +2545,19 @@ button.sd-chip.sd-view-chip:checked:active {
     color: var(--sd-t00);
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
-/* A filter beside the main button of the page ("Hide what I have", next to "Download the folder"): as high as it, and
-   on it takes the soft tint of a chosen piece, so the full accent stays on one button only */
+/* A filter beside a button, a field or a selector ("Hide what I have", "Lossless", "Only denied"): as high as them, and
+   on it takes the soft tint of a chosen piece, so the full accent stays on one button only. The chips of 24 px are for
+   the rows where there are only chips, as over the results of Search */
+menubutton.sd-quiet-filter.sd-on > button,
 button.sd-quiet-toggle:checked {
     color: var(--sd-t00);
     background-color: var(--sd-piece);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 30%, var(--sd-ctl-stroke));
 }
+menubutton.sd-quiet-filter.sd-on > button label, menubutton.sd-quiet-filter.sd-on > button image { color: var(--sd-t00); }
+menubutton.sd-quiet-filter.sd-on > button:hover,
 button.sd-quiet-toggle:checked:hover  { background-color: color-mix(in srgb, var(--sd-piece) 90%, transparent); }
+menubutton.sd-quiet-filter.sd-on > button:active,
 button.sd-quiet-toggle:checked:active { background-color: color-mix(in srgb, var(--sd-piece) 80%, transparent); }
 button.sd-chip.sd-view-chip:checked > .sd-t2, button.sd-chip.sd-view-chip:checked > box > .sd-t2 { color: var(--sd-t2); }
 
@@ -2725,7 +2730,6 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
     padding: 2px;
     border-radius: 6px;
     border-spacing: 2px;
-    box-shadow: none;
     background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
 }
 .sd-segmented:not(.sd-selector-bar) > button { min-height: 28px; border-radius: 4px; }  /* 32 in all, as the controls beside it */
@@ -3883,17 +3887,6 @@ popover.sd-artists-flyout > contents { padding: 16px; }
 popover.sd-country-flyout entry { padding: 0 8px; }
 popover.sd-country-flyout entry > image { -gtk-icon-size: 12px; }
 menubutton.sd-country-picker > button { padding: 0 12px; }
-/* As a chip (Discover): one frame, on the button inside, 24 px as the other chips; filled with the accent when it
-   filters, as a chip that is on */
-menubutton.sd-chip.sd-country-picker { padding: 0; min-height: 0; box-shadow: none; background: none; }
-menubutton.sd-chip.sd-country-picker > button {
-    min-height: 24px; padding: 0 8px; border-radius: 4px;
-    background-color: transparent; color: var(--sd-t0); box-shadow: inset 0 0 0 1px var(--sd-l3);
-    font-size: var(--sd-fs-list);
-}
-menubutton.sd-chip.sd-country-picker > button:hover { background-color: var(--sd-hover); }
-menubutton.sd-chip.sd-country-picker.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
-menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
 
 /* The status of a person has the same shape everywhere, that of the status icons of lists and the status bar: full circle
    connected, moon away, ring disconnected. So it doesn't depend only on the colour. On a picture, the hollow part is
@@ -4049,9 +4042,9 @@ window.sd-mica .sd-map-border { color: rgba(255, 255, 255, .92); }
 label.sd-map-bubble { padding: 4px 8px; border-radius: 4px; background-color: var(--sd-fly); color: var(--sd-t0); border: 1px solid var(--sd-l2); font-size: var(--sd-fs-small); }
 
 /* What the page is filtered by, as tall as the controls beside it */
-box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4px 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t00);
+box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 4px; padding: 0 4px 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t00);
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
-box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; border-radius: 12px; }
+box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; }
 box.sd-stats-customize { padding: 12px; }
 
 /* "Your collection": the covers of what you share, and an album */
