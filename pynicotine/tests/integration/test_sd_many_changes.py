@@ -101,6 +101,22 @@ class ManyChangesTest(TestCase):
         self.settle()
         self.assertEqual(self.get_shown(), ["00398"])
 
+    def test_removing_many_leaves_the_others_open(self):
+
+        self.add(range(1000, 1003), self.view.iterators["00300"])
+        self.view.expand_row(self.view.iterators["00300"])
+        self.view.select_row(self.view.iterators["01001"], should_scroll=False)
+        self.settle()
+
+        for number in [*range(0, 100, 2), *range(200, 290, 4), 398]:
+            self.view.remove_row(self.view.iterators[f"{number:05d}"])
+
+        self.settle()
+        stay = [f"{number:05d}" for number in [*range(100, 200, 2), *range(202, 290, 4), *range(290, 398, 2)]]
+        stay[stay.index("00300") + 1:stay.index("00300") + 1] = ["01000", "01001", "01002"]
+        self.assertEqual(self.get_shown(), stay)
+        self.assertEqual(self.get_selected(), ["01001"])
+
     def test_open_rows_stay_open(self):
 
         self.add(range(1000, 1003), self.view.iterators["00100"])

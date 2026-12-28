@@ -663,15 +663,16 @@ class WishDownloadsTest(WishesTestBase):
     add = OtherWishesTest.add
     get_state = OtherWishesTest.get_state
 
-    def respond_with(self, query, username, *files, slot_available=True):
+    def respond_with(self, query, username, *files, slot_available=True, locked_files=()):
         """files: (path, size in MB)"""
 
         attributes = FileAttributes(bitrate=320)
+        public_files, private_files = ([
+            SharedFile(1, path, size * 1024 * 1024, None, attributes if path.endswith("mp3") else FileAttributes())
+            for path, size in some_files] for some_files in (files, locked_files))
         core.wishes._file_search_response(SimpleNamespace(
             token=self.token(query), username=username, slot_available=slot_available, upload_speed=100,
-            num_queued_uploads=0, private_files=[], public_files=[
-                SharedFile(1, path, size * 1024 * 1024, None, attributes if path.endswith("mp3") else FileAttributes())
-                for path, size in files]))
+            num_queued_uploads=0, public_files=public_files, private_files=private_files))
 
     def get_downloaded(self, query):
         """The paths it asks for, without the names of the users."""
@@ -743,6 +744,14 @@ class WishDownloadsTest(WishesTestBase):
             transfer.status = TransferStatus.FINISHED
             events.emit("souldigger-download-finished", "anna", transfer.virtual_path, "", 1000)
             self.assertEqual(self.get_state(query), DOWNLOADED if number == len(transfers) else FOUND)
+
+    def test_a_disc_with_a_lock(self):
+
+        query = self.add_song("Pink Floyd", "The Wall", kind=KIND_ALBUM)
+        files = [(f"Pink Floyd\\The Wall\\CD1\\0{number} - Song.mp3", 10) for number in (1, 2, 3)]
+        self.respond_with(query, "anna", *files, locked_files=[("Pink Floyd\\The Wall\\CD2\\01 - Extra.mp3", 10)])
+        self.assertEqual([source.locked for source in core.wishes.get_sources(query)], [False])
+        self.assertEqual(self.get_downloaded(query), {path for path, _size in files})
 
     def test_an_album_with_missing_songs(self):
 

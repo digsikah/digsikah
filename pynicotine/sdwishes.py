@@ -991,6 +991,7 @@ class Wishes:
         sources = self.sources.setdefault(query, {})
         added = usable = False
         unlocked_only = is_unlocked_only(row)
+        unlocked_folders = set()
 
         for files, locked in ((msg.public_files, False), (msg.private_files, True)):
             for source in self._get_folders(msg, search, files, locked, row=row):
@@ -999,6 +1000,13 @@ class Wishes:
 
                 if (query, source.username, source.folder_path) in self._failed_sources \
                         or self._is_rejected(row, source):
+                    continue
+
+                if not locked:
+                    unlocked_folders.add(source.folder_path)
+
+                elif source.folder_path in unlocked_folders:
+                    # A disc of the album has a lock, and the others don't
                     continue
 
                 if len(sources) >= self.MAX_SOURCES and (source.username, source.folder_path) not in sources:

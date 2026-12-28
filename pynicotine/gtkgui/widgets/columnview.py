@@ -2516,18 +2516,13 @@ class ColumnTreeView:
 
         for store, (parent, rows) in pending_removals.items():
             if len(rows) < self.BULK_REMOVAL:
-                # A few: one by one, so the selection and the scroll stay where they were
                 for row in rows:
                     found, position = store.find(row)
 
                     if found:
                         store.remove(position)
             else:
-                # Many: the rows that stay, in one go
-                removed = set(rows)
-                kept = [store.get_item(index) for index in range(store.get_n_items())
-                        if store.get_item(index) not in removed]
-                store.splice(0, store.get_n_items(), kept)
+                self._remove_runs(store, set(rows))
 
             if parent is not None and store.get_n_items() <= 0:
                 for cell in parent.cells:
@@ -2537,6 +2532,23 @@ class ColumnTreeView:
             self._put_back()
 
         return False
+
+    @staticmethod
+    def _remove_runs(store, removed):
+        """Many rows, each stretch of them in one go and from the end, without looking for each one. The rows that stay
+        are never put in again: GTK would take them for new ones, and close the groups that were open."""
+
+        end = None
+
+        for position in range(store.get_n_items() - 1, -2, -1):
+            is_removed = position >= 0 and store.get_item(position) in removed
+
+            if is_removed and end is None:
+                end = position
+
+            elif not is_removed and end is not None:
+                store.splice(position + 1, end - position, ())
+                end = None
 
     def _drop_pending_removals(self):
 

@@ -20,6 +20,8 @@ NO = 0
 LIKELY = 1
 SURE = 2
 
+MAX_NAME_LENGTH = 255
+
 VIDEO_EXTENSIONS = {
     "3gp", "avi", "divx", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "ogm", "ogv", "rmvb", "ts", "vob",
     "webm", "wmv"
@@ -207,7 +209,11 @@ def _get_part(text):
 
 
 def _split_path(path):
-    return [part for part in path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+    """Nothing if a name is longer than any system lets it be: only someone who wants to stop the program shares it, and
+    a dash every few letters takes longer and longer to look at."""
+
+    parts = [part for part in path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+    return parts if all(len(part) <= MAX_NAME_LENGTH for part in parts) else []
 
 
 def _match_artist(names, artist, title):
@@ -350,16 +356,17 @@ def match_album(folder_path, artist, title, name, is_album=False):
     """How sure it is that a folder is a record. name: that of its folder, without the one of a disc. is_album: a
     single with the same name isn't."""
 
-    segments = _get_segments(name)
+    parts = _split_path(folder_path)
     tokens = title_tokens(title)
+
+    if not parts or not tokens:
+        return NO
+
+    segments = _get_segments(name)
     artist_words = frozenset(_split(artist))
     full_title = frozenset(_split(title))
     name_words = set(_split(name))
-    parts = _split_path(folder_path)
     result = NO
-
-    if not tokens:
-        return NO
 
     found = [place for place in _find(segments, tokens)
              if _fits_beside(place[2], place[3], artist_words, full_title, segments[place[1]])]

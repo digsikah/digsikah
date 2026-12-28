@@ -303,6 +303,11 @@ class PersonProfileView:
                 return
 
         self._built_username = username
+
+        if self._waiting_ring is not None and self._waiting_ring.get_parent() is not None:
+            # It may be used again: what goes is taken apart
+            self._waiting_ring.get_parent().remove(self._waiting_ring)
+
         release_children(self.page_box)
         database = get_database()
         person = database.get_person(username) if database is not None else None
@@ -931,9 +936,6 @@ class PersonProfileView:
                 if self._waiting_ring is None:
                     self._waiting_ring = Spinner("sd-inline-spinner", valign=Gtk.Align.CENTER)
                     self._waiting_ring.start()
-
-                elif self._waiting_ring.get_parent() is not None:
-                    self._waiting_ring.get_parent().remove(self._waiting_ring)
 
                 row.append(self._waiting_ring)
 

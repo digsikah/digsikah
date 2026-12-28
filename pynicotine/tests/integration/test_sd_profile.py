@@ -179,5 +179,8 @@ class ProfileTest(TestCase):
         """Is there a section, and how many it has."""
         self.assertEqual(self.results["likes"], [[True, 2], [True, 1], [True, 0]])
 
+    def test_waiting_ring_comes_back(self):
+        self.assertEqual(self.results["waiting_ring"], [[True, True], False] * 2)
+
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])

@@ -39,6 +39,7 @@ def main():
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
         from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFileListResponse  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
 
         users = self.sd_users
 
@@ -230,6 +231,7 @@ def main():
             own_long_text = check_long_text(own.profile_box, own.refresh, description)
             check_reading(own, wait)
             check_someone(wait)
+            check_waiting_ring(wait)
             results["long_text"]["own"] = own_long_text
             check_recommended()
             check_editing(own, wait)
@@ -313,6 +315,26 @@ def main():
                 steps["queue"].append(player._get_file_after_end())  # pylint: disable=protected-access
 
             player.file_path, player.queue, player.goes_on = None, (), False
+
+        def check_waiting_ring(wait):
+            """Each person whose profile is on its way has it, also after someone who answered."""
+
+            person_profile = users.person_profile
+            login_status, core.users.login_status = core.users.login_status, UserStatus.ONLINE
+            results["waiting_ring"] = steps = []
+
+            for username in ("first one", "second one"):
+                person_profile.show(username)
+                wait(300)
+                ring = person_profile._waiting_ring  # pylint: disable=protected-access
+                steps.append([ring.get_mapped(), ring.get_first_child() is not None])
+
+                users.descriptions[username] = "Hello"
+                person_profile.refresh()
+                wait(300)
+                steps.append(ring.get_mapped())
+
+            core.users.login_status = login_status
 
         def check_likes(own):
             """Likes shows them all, and says what goes there when there are none."""
