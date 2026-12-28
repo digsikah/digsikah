@@ -1524,13 +1524,6 @@ msgstr ""
 " nur Buchstaben (A–Z), Zahlen und Leerzeichen enthalten."
 
 #: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr ""
-"Prüfe, ob die externen Laufwerke angeschlossen sind. Wenn du trotzdem "
-"einliest, wird das Fehlende nicht mehr freigegeben, bis es beim nächsten "
-"Einlesen gefunden wird."
-
-#: pynicotine/gtkgui
 msgid "Scan anyway"
 msgstr "Trotzdem einlesen"
 
@@ -8872,10 +8865,6 @@ msgstr "Jetzt sichern"
 #: pynicotine/gtkgui/sdsettings.py:948
 msgid "Make a backup every week"
 msgstr "Jede Woche eine Sicherung machen"
-
-#: pynicotine/gtkgui/sdsettings.py:949
-msgid "Groups, permissions, wishes, bans and notes. Your music and shared folders aren't included"
-msgstr "Gruppen, Berechtigungen, Wünsche, Sperren, Notizen. Ohne Musik und freigegebene Ordner"
 
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
@@ -22225,9 +22214,6 @@ msgstr "Downloads, Anfragen, Wünsche und Fehler kommen auch 30 Tage in die Gloc
 msgid "Gift sent to %s"
 msgstr "Geschenk an %s gesendet"
 
-msgid "It couldn't be made. Check that there's space left on the disk and try again"
-msgstr "Das hat nicht geklappt. Prüfe, ob noch Speicherplatz frei ist, und versuche es erneut"
-
 msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "Nicht geöffnet: Nur Web-, E-Mail- und slsk://-Links werden geöffnet"
 
@@ -23905,7 +23891,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] "%(num)s Datei mit Schloss"
 msgstr[1] "%(num)s Dateien mit Schloss"
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -24299,3 +24284,122 @@ msgstr "Anfrage von %s abgelehnt"
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
 msgstr "Freigegebene Ordner sind auf dem neuesten Stand"
+
+#, python-format
+msgid "Your data from %s is back"
+msgstr "Deine Daten vom %s sind wieder da"
+
+#, python-format
+msgid "The backup couldn't be restored, and nothing has changed: %s"
+msgstr "Die Sicherung konnte nicht wiederhergestellt werden, und es wurde nichts geändert: %s"
+
+#, python-format
+msgid "Cannot restore the backup: %s"
+msgstr "Die Sicherung kann nicht wiederhergestellt werden: %s"
+
+msgid "Your data was saved by a newer version of Digsikah. Install the latest one to open it."
+msgstr "Deine Daten wurden von einer neueren Version von Digsikah gespeichert. Installiere die neueste, um sie zu öffnen."
+
+msgid "Nothing has been changed or deleted."
+msgstr "Es wurde nichts geändert oder gelöscht."
+
+msgid "This version of Digsikah is too old"
+msgstr "Diese Version von Digsikah ist zu alt"
+
+msgid "See the latest version"
+msgstr "Neueste Version ansehen"
+
+msgid "Your data hasn't been backed up for a while"
+msgstr "Deine Daten wurden seit einiger Zeit nicht gesichert"
+
+#, python-format
+msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
+msgstr "Digsikah kann nicht in „%s“ schreiben. Prüfe, ob die Festplatte angeschlossen ist und Platz hat, oder wähle einen anderen Ordner."
+
+#, python-format
+msgid "%s · open Settings"
+msgstr "%s · Einstellungen öffnen"
+
+msgid "Choose a backup"
+msgstr "Sicherung wählen"
+
+msgid "Restore a backup"
+msgstr "Sicherung wiederherstellen"
+
+msgid "Restore a backup…"
+msgstr "Sicherung wiederherstellen…"
+
+#, python-format
+msgid "Restore the backup from %s?"
+msgstr "Sicherung vom %s wiederherstellen?"
+
+msgid "Restore and restart"
+msgstr "Wiederherstellen und neu starten"
+
+msgid "On this computer or on a new one. Digsikah restarts with it"
+msgstr "Auf diesem Computer oder einem neuen. Digsikah startet neu"
+
+msgid "History, groups, notes, bans and settings"
+msgstr "Verlauf, Gruppen, Notizen, Sperren und Einstellungen"
+
+msgid "History, groups, notes and bans"
+msgstr "Verlauf, Gruppen, Notizen und Sperren"
+
+msgid "This backup is from a newer version of Digsikah. Install the latest one and try again."
+msgstr "Diese Sicherung stammt von einer neueren Version von Digsikah. Installiere die neueste und versuche es erneut."
+
+msgid "This file isn't a Digsikah backup, or it's damaged. Choose one of the “.db” files in your backup folder."
+msgstr "Diese Datei ist keine Digsikah-Sicherung, oder sie ist beschädigt. Wähle eine der „.db“-Dateien im Ordner für Sicherungen."
+
+#, python-format
+msgid "We couldn't read this file: %s"
+msgstr "Wir konnten diese Datei nicht lesen: %s"
+
+msgid "It's from an earlier version, without your settings: you'll need to choose your shared folders again. The locks only work if the folders are in the same place as before."
+msgstr "Sie stammt von einer früheren Version, ohne deine Einstellungen: Du musst deine freigegebenen Ordner neu wählen. Die Schlösser wirken nur, wenn die Ordner am selben Ort sind wie vorher."
+
+msgid "It replaces what you have now, and we make a backup of that first. Your music isn't touched."
+msgstr "Sie ersetzt, was du jetzt hast. Davon machen wir vorher eine Sicherung. Deine Musik bleibt unberührt."
+
+msgid "Passwords aren't saved in backups: you'll need to type yours again."
+msgstr "Sicherungen enthalten kein Passwort: Du musst deins erneut eingeben."
+
+msgid "We couldn't make a backup of what you have now, so nothing has changed. Check the backup folder in Settings › Tools."
+msgstr "Wir konnten das, was du jetzt hast, nicht sichern, deshalb wurde nichts geändert. Prüfe den Ordner für Sicherungen unter Einstellungen › Werkzeuge."
+
+#, python-format
+msgid "Where is “%s” now?"
+msgstr "Wo ist „%s“ jetzt?"
+
+msgid "It's moved…"
+msgstr "Woanders…"
+
+msgid "Check that the external drives are plugged in. If you moved a folder, tell us where it is now and its locks go with it. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+msgstr "Prüfe, ob die externen Laufwerke angeschlossen sind. Wenn du einen Ordner verschoben hast, sag uns, wo er jetzt ist, und seine Schlösser ziehen mit. Wenn du trotzdem einliest, wird das Fehlende nicht mehr freigegeben, bis es beim nächsten Einlesen gefunden wird."
+
+msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
+msgstr "Gruppen, Schlösser, Wünsche, Verlauf, Einstellungen. Ohne Musik und Passwort"
+
+msgid "It couldn't be made. Check that the folder's disk is connected and has space"
+msgstr "Das hat nicht geklappt. Prüfe, ob die Festplatte angeschlossen ist und Platz hat"
+
+msgid "recover, copy, new computer, undo"
+msgstr "zurückholen, Kopie, neuer Computer, rückgängig"
+
+msgid "To move to another computer"
+msgstr "Um auf einen anderen Computer umzuziehen"
+
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Nimm deine letzte Sicherung mit (Einstellungen › Werkzeuge › Sicherung) und wähle „Sicherung wiederherstellen“, wenn sich das Programm zum ersten Mal öffnet. Gruppen, Schlösser, Wünsche, Verlauf und Einstellungen kommen zurück, dein Passwort und ausstehende Downloads nicht. Deine Musik kopierst du selbst."
+
+#, python-format
+msgid "%s shared folder"
+msgid_plural "%s shared folders"
+msgstr[0] "%s freigegebener Ordner"
+msgstr[1] "%s freigegebene Ordner"
+
+#, python-format
+msgid "%s folder or file with a lock"
+msgid_plural "%s folders or files with a lock"
+msgstr[0] "%s verschlossener Ordner oder verschlossene Datei"
+msgstr[1] "%s verschlossene Ordner oder Dateien"

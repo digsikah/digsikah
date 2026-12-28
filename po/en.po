@@ -1541,10 +1541,6 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-
-#: pynicotine/gtkgui
 msgid "Scan anyway"
 msgstr "Scan anyway"
 
@@ -8385,10 +8381,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:767
 msgid "Make a backup every week"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:768
-msgid "Groups, permissions, wishes, bans and notes. Your music and shared folders aren't included"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:770
@@ -18455,7 +18447,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] ""
 msgstr[1] ""
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -18515,7 +18506,6 @@ msgstr ""
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr ""
-
 
 msgid "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your downloads folder."
 msgstr "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your download folder."

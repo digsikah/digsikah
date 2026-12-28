@@ -29,7 +29,7 @@ class DamagedDatabaseTest(TestCase):
         for index in range(2000):
             core.souldigger.db.add_transfer("down", "laia_m", f"Music\\Album\\{index}.flac", "done")
 
-        shutil.rmtree(self.backup_path)
+        shutil.rmtree(self.backup_path, ignore_errors=True)
         core.souldigger.backup_now()
         core.quit()
 

@@ -212,6 +212,7 @@ EVENT_NAMES = {
     "souldigger-new-version",
     "souldigger-note",
     "souldigger-data-recovered",
+    "souldigger-backup-failed",
     "souldigger-folder-error",
     "souldigger-wish-found",
     "souldigger-follow-news",

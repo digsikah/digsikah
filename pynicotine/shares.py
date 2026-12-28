@@ -1267,11 +1267,17 @@ class Shares:
         if database is not None:
             return database.get_scan_levels()
 
-        from pynicotine.sddb import DATABASE_FILE_NAME, SouldiggerDatabase
+        from pynicotine.sddb import DATABASE_FILE_NAME, SCAN_LEVELS, SouldiggerDatabase
         file_path = os.path.join(config.data_folder_path, DATABASE_FILE_NAME)
 
         if not os.path.isfile(encode_path(file_path)):
-            return {}
+            if not config.sections["souldigger"]["database_made"]:
+                return {}
+
+            # The rules were lost, and Digsikah hasn't opened since: better every folder locked than none
+            return {
+                normalize_path(folder_path, sys.platform == "win32"): SCAN_LEVELS["locked"]
+                for shares in self.get_shared_folders() for _virtual_name, folder_path, *_unused in shares}
 
         database = SouldiggerDatabase(file_path)
 
@@ -1761,6 +1767,38 @@ class Shares:
             return False
 
         return locked_bytes + to_lock_bytes > LOCK_LIMIT * total_bytes
+
+    def move_share(self, old_folder_path: str, new_folder_path: str) -> bool:
+        """The folder is somewhere else (another disk, another letter): it stays shared with its name, and its locks and
+        accesses go with it. Taking it out and adding it again would leave what was locked open to everyone."""
+
+        new_folder_path = os.path.normpath(new_folder_path)
+        is_moved = False
+
+        for shares in self.get_shared_folders():
+            # Already shared where it is now: it must not be there twice
+            is_shared = any(folder_path == new_folder_path for _virtual_name, folder_path, *_unused in shares)
+
+            for index, (virtual_name, folder_path, *_unused) in reversed(list(enumerate(shares))):
+                if folder_path != old_folder_path:
+                    continue
+
+                if is_shared:
+                    del shares[index]
+                else:
+                    shares[index] = (virtual_name, new_folder_path)
+
+                is_moved = True
+
+        database = self._get_database()
+
+        if is_moved and database is not None:
+            database.move_path(old_folder_path, new_folder_path)
+
+        if is_moved:
+            config.write_configuration()
+
+        return is_moved
 
     def remove_share(self, virtual_name_or_folder_path: str, share_groups=None) -> bool:
 

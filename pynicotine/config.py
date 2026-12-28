@@ -187,6 +187,9 @@ class Config:
         if self.config_loaded:
             return
 
+        # Opened again in the same process (the tests do), nothing stays from the one before
+        self.sections.clear()
+
         from configparser import ConfigParser
 
         data_home_env = "${NICOTINE_DATA_HOME}"
@@ -361,6 +364,7 @@ class Config:
                 "backup_weekly": True,
                 "backup_folder": "",
                 "backup_keep": 4,
+                "database_made": False,  # There is a database: if one day it isn't there, it was lost
                 "requests_accept_groups": True,
                 "requests_accept_downloaded": False,
                 "requests_ignore_repeats": True,
@@ -816,6 +820,10 @@ class Config:
 
         load_file(self.config_file_path, self._parse_config)
 
+        # A backup you chose comes back now, before anything reads the settings or the database
+        from pynicotine import sdbackup
+        sdbackup.apply_pending(self, self._parser, self._save_config_file)
+
         # Update config values from file
         self._set_config()
 
@@ -1112,6 +1120,10 @@ class Config:
 
             if not self._parser.options(section):
                 self._parser.remove_section(section)
+
+        self._save_config_file()
+
+    def _save_config_file(self) -> None:
 
         if not self.create_config_folder():
             return

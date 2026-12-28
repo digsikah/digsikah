@@ -34,6 +34,13 @@ class Application:
     def run(self):
 
         core.init_components(isolated_mode=self.isolated_mode)
+
+        from pynicotine.sddb import is_from_newer_version
+
+        if is_from_newer_version():
+            log.add(_("Your data was saved by a newer version of Digsikah. Install the latest one to open it."))
+            return 1
+
         core.start()
 
         if self.is_fallback:
