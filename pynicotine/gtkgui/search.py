@@ -780,7 +780,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def _sd_on_page_removed(self, _notebook, page, _page_num):
 
         if page is self.sd_new_search_page:
+            # Another one is made the next time
             self.sd_new_search_page = None
+            release_page(page)
 
         # Closing the tab of the last search goes back to the start of Search, as closing the last tab of a browser
         idle_add(self._sd_after_last_tab_closed)
