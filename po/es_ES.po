@@ -22833,3 +22833,64 @@ msgid "%(num)s locked file"
 msgid_plural "%(num)s locked files"
 msgstr[0] "%(num)s archivo con candado"
 msgstr[1] "%(num)s archivos con candado"
+
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%s km"
+msgstr "%s km"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Destination: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Destino: %(country)s. Alguien se ha llevado %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Sender: %(country)s. Someone gave you %(amount)s: %(music)s"
+msgstr "Remitente: %(country)s. Alguien te ha dado %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your music has gone: %(country)s, about %(distance)s away"
+msgstr "El lugar más lejano al que ha llegado tu música: %(country)s, a unos %(distance)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your downloads have come from: %(country)s, about %(distance)s away"
+msgstr "El lugar más lejano del que has descargado música: %(country)s, a unos %(distance)s"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Approximate distance between countries"
+msgstr "Distancia aproximada entre países"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(num)s lap"
+msgid_plural "%(num)s laps"
+msgstr[0] "%(num)s vuelta"
+msgstr[1] "%(num)s vueltas"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your music has travelled about %(distance)s: more than %(laps)s around the world"
+msgstr "Tu música ha recorrido unos %(distance)s: más de %(laps)s al mundo"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your downloads have travelled about %(distance)s: more than %(laps)s around the world"
+msgstr "Lo que has descargado ha recorrido unos %(distance)s: más de %(laps)s al mundo"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "One trip for each user and day"
+msgstr "Un viaje por cada usuario y día"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The genre that has reached most countries: %(genre)s, %(countries)s"
+msgstr "El género que ha llegado a más países: %(genre)s, %(countries)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
+msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en los demás países, %(others)s"

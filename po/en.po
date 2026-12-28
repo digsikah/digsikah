@@ -18407,3 +18407,64 @@ msgid "%(num)s locked file"
 msgid_plural "%(num)s locked files"
 msgstr[0] ""
 msgstr[1] ""
+
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%s km"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Destination: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Sender: %(country)s. Someone gave you %(amount)s: %(music)s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your music has gone: %(country)s, about %(distance)s away"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your downloads have come from: %(country)s, about %(distance)s away"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Approximate distance between countries"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(num)s lap"
+msgid_plural "%(num)s laps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your music has travelled about %(distance)s: more than %(laps)s around the world"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your downloads have travelled about %(distance)s: more than %(laps)s around the world"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "One trip for each user and day"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The genre that has reached most countries: %(genre)s, %(countries)s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
+msgstr ""

@@ -13,12 +13,14 @@ from typing import NamedTuple
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_month
 from pynicotine.gtkgui.sdstatsdata import format_short_day
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdstatsdata import get_user_country
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import FactStrip
 from pynicotine.gtkgui.sdstatspage import create_strip_tile
@@ -31,7 +33,15 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.sdstats import count_by
+from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_song_title
+from pynicotine.sdtravels import EARTH_LAP
+from pynicotine.sdtravels import MIN_KILOMETRES
+from pynicotine.sdtravels import get_farthest_country
+from pynicotine.sdtravels import get_total_distance
+from pynicotine.sdtravels import get_trend
+from pynicotine.sdtravels import get_unusual_finds
+from pynicotine.sdtravels import get_widest_genre
 from pynicotine.utils import humanize
 
 # Around what stands out in a sentence, until it's written as markup
@@ -59,6 +69,16 @@ def format_countries(num_countries):
     return ngettext("%(num)s country", "%(num)s countries", num_countries) % {"num": humanize(num_countries)}
 
 
+def keep_together(text):
+    """A number and its unit, always on the same line."""
+    return text.replace(" ", "\N{NO-BREAK SPACE}")
+
+
+def format_distance(kilometres):
+    """To the nearest hundred: from one country to another it's only approximate."""
+    return keep_together(_("%s km") % humanize(int(round(kilometres, -2))))
+
+
 class Story(NamedTuple):
     """One sentence, with a picture of what it's about."""
 
@@ -69,6 +89,7 @@ class Story(NamedTuple):
     album: "tuple | None" = None      # (key, Album): its cover as the picture
     countries: tuple = ()             # a row of flags under the sentence
     day: "int | None" = None          # in the tooltip
+    note: str = ""                    # in the tooltip too: how it's counted
     search: str = ""                  # what the menu looks for
     folder_paths: tuple = ()          # what a click opens; without them, the profile of the user
 
@@ -82,6 +103,9 @@ class Stories:
     MIN_VISIT_FILES = 2
     MIN_DAYS = 3
     MIN_FANS = 3
+    MIN_GENRE_COUNTRIES = 5
+    MIN_LAPS = 2
+    MAX_FINDS = 7      # the most unusual ones, a different one each day
     ART_SIZE = 40
 
     def __init__(self, own_profile, covers):
@@ -115,16 +139,26 @@ class Stories:
         if not self.transfers:
             return []
 
-        # The two that can be about the same user, far enough not to be seen together
+        own_country = get_user_country(core.users.login_username) if core.users is not None else None
+        farthest = get_farthest_country(self.transfers, own_country) if own_country else None
+        finds = self._get_finds(own_country)
+
+        # The ones that can be about the same user or that have a row of flags, far enough not to be seen together
         found = (
             self._tell_farthest_song() if self.is_up else self._tell_countries(),
+            self._tell_find(finds, 0),
             self._tell_most_faithful(),
-            self._tell_most_wanted() if self.is_up else None,
+            self._tell_total_distance(own_country),
             self._tell_same_day() if self.is_up else None,
+            self._tell_most_wanted() if self.is_up else None,
             self._tell_night(),
+            self._tell_widest_genre() if self.is_up else None,
+            self._tell_farthest_country(farthest),
             self._tell_biggest_visit(),
             self._tell_oldest(),
-            self._tell_new_country()
+            self._tell_trend() if self.is_up else None,
+            self._tell_find(finds, 1),
+            self._tell_new_country({find.transfer.country for find in finds})
         )
         return [story for story in found if story is not None]
 
@@ -167,11 +201,11 @@ class Stories:
             _("What you've downloaded has come from %s") % bold(format_countries(len(countries))),
             icon_name="sd-arrow-download-symbolic", countries=tuple(countries))
 
-    def _tell_new_country(self):
+    def _tell_new_country(self, told_countries):
 
         transfer = self.statistics.get_country_debut(self.transfers)
 
-        if transfer is None:
+        if transfer is None or transfer.country in told_countries:
             return None
 
         text = (_("A new country: %(country)s. %(user)s took %(song)s") if self.is_up
@@ -180,6 +214,94 @@ class Stories:
             "country": bold(get_country_name(transfer.country)), "user": bold(transfer.username, 20),
             "song": bold(get_song_title(transfer.song, transfer.artist), 30)
         }, country=transfer.country, username=transfer.username, day=transfer.day)
+
+    # Where it goes. Whoever took it is never named: "someone" #
+
+    def _get_finds(self, own_country):
+        """The two unusual ones of today. Not until all the tags are read, as what is unusual depends on all the
+        others."""
+
+        if self.is_reading:
+            return []
+
+        finds = get_unusual_finds(self.transfers, self.statistics.transfers, own_country)[:self.MAX_FINDS]
+        first = self.today.toordinal()
+        return [finds[(first + index) % len(finds)] for index in range(min(2, len(finds)))]
+
+    def _tell_find(self, finds, index):
+
+        if index >= len(finds):
+            return None
+
+        find = finds[index]
+
+        if find.num_albums:
+            amount = ngettext("%(num)s album", "%(num)s albums", find.num_albums) % {"num": humanize(find.num_albums)}
+        else:
+            amount = ngettext("%(num)s song", "%(num)s songs", find.num_songs) % {"num": humanize(find.num_songs)}
+
+        what = f"{bold(find.artist, 28)} ({find.genre})" if find.artist else bold(find.genre)
+        text = (_("Destination: %(country)s. Someone took %(amount)s: %(music)s") if self.is_up
+                else _("Sender: %(country)s. Someone gave you %(amount)s: %(music)s"))
+        country = find.transfer.country
+        return Story(text % {
+            "country": bold(get_country_name(country)), "amount": keep_together(amount), "music": what
+        }, country=country, username=find.transfer.username, day=find.transfer.day)
+
+    def _tell_farthest_country(self, farthest):
+
+        if farthest is None or len(self.statistics.get_countries(self.transfers)) < self.MIN_COUNTRIES:
+            return None
+
+        country, distance = farthest
+
+        if distance < MIN_KILOMETRES:
+            return None
+
+        text = (_("The farthest your music has gone: %(country)s, about %(distance)s away") if self.is_up
+                else _("The farthest your downloads have come from: %(country)s, about %(distance)s away"))
+        return Story(text % {"country": bold(get_country_name(country)), "distance": bold(format_distance(distance))},
+                     country=country, note=_("Approximate distance between countries"))
+
+    def _tell_total_distance(self, own_country):
+
+        distance = get_total_distance(self.transfers, own_country) if own_country else 0
+        num_laps = int(distance / EARTH_LAP)
+
+        if num_laps < self.MIN_LAPS:
+            return None
+
+        laps = ngettext("%(num)s lap", "%(num)s laps", num_laps) % {"num": humanize(num_laps)}
+        text = (_("Your music has travelled about %(distance)s: more than %(laps)s around the world") if self.is_up
+                else _("Your downloads have travelled about %(distance)s: more than %(laps)s around the world"))
+        return Story(text % {"distance": bold(format_distance(distance)), "laps": bold(keep_together(laps))},
+                     icon_name="sd-globe-symbolic", note=_("One trip for each user and day"))
+
+    def _tell_widest_genre(self):
+
+        found = None if self.is_reading else get_widest_genre(self.transfers, self.MIN_GENRE_COUNTRIES)
+
+        if found is None:
+            return None
+
+        genre, countries = found
+        return Story(_("The genre that has reached most countries: %(genre)s, %(countries)s") % {
+            "genre": bold(genre), "countries": bold(format_countries(len(countries)))
+        }, icon_name="sd-music-note-symbolic", countries=tuple(countries))
+
+    def _tell_trend(self):
+        """What a country likes more than the others, once enough users have come from it."""
+
+        trend = None if self.is_reading else get_trend(self.transfers)
+
+        if trend is None:
+            return None
+
+        return Story(_("A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s") % {
+            "country": bold(get_country_name(trend.country)), "genre": bold(trend.genre),
+            "percent": bold(keep_together(format_percent(trend.num_fans, trend.num_users))),
+            "others": keep_together(format_percent(trend.num_other_fans, trend.num_other_users))
+        }, country=trend.country, note=format_users(trend.num_users))
 
     def _tell_same_day(self):
 
@@ -366,7 +488,7 @@ class Stories:
         if story.username is not None and not story.folder_paths:
             self._add_ban_mark(content, story.username)
 
-        tooltip = " · ".join(text for text in (self._format_day(story.day), click_text) if text)
+        tooltip = " · ".join(text for text in (story.note, self._format_day(story.day), click_text) if text)
         tile = create_strip_tile(content, on_click, tooltip or None)
 
         if on_click is not None:

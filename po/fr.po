@@ -23416,3 +23416,64 @@ msgid "%(num)s locked file"
 msgid_plural "%(num)s locked files"
 msgstr[0] "%(num)s fichier verrouillé"
 msgstr[1] "%(num)s fichiers verrouillés"
+
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%s km"
+msgstr "%s km"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Destination: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Destination : %(country)s. Quelqu'un a pris %(amount)s : %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Sender: %(country)s. Someone gave you %(amount)s: %(music)s"
+msgstr "Expéditeur : %(country)s. Quelqu'un vous a donné %(amount)s : %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your music has gone: %(country)s, about %(distance)s away"
+msgstr "Le plus loin où votre musique est arrivée : %(country)s, à environ %(distance)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The farthest your downloads have come from: %(country)s, about %(distance)s away"
+msgstr "Le plus loin d'où viennent vos téléchargements : %(country)s, à environ %(distance)s"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "Approximate distance between countries"
+msgstr "Distance approximative entre les pays"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "%(num)s lap"
+msgid_plural "%(num)s laps"
+msgstr[0] "%(num)s tour"
+msgstr[1] "%(num)s tours"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your music has travelled about %(distance)s: more than %(laps)s around the world"
+msgstr "Votre musique a parcouru environ %(distance)s : plus de %(laps)s du monde"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Your downloads have travelled about %(distance)s: more than %(laps)s around the world"
+msgstr "Vos téléchargements ont parcouru environ %(distance)s : plus de %(laps)s du monde"
+
+#: pynicotine/gtkgui/sdstories.py
+msgid "One trip for each user and day"
+msgstr "Un voyage par utilisateur et par jour"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The genre that has reached most countries: %(genre)s, %(countries)s"
+msgstr "Le genre qui a atteint le plus de pays : %(genre)s, %(countries)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
+msgstr "Une tendance : %(country)s. %(percent)s des utilisateurs ont pris %(genre)s ; ailleurs, %(others)s"
