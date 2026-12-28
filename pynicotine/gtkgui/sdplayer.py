@@ -785,7 +785,8 @@ class MiniPlayer:
         if state == sdaudio.FAILED:
             return
 
-        if state == sdaudio.PLAYING:
+        if state in {sdaudio.PLAYING, sdaudio.LOADING}:
+            # The button already says "Pause" while the song is being opened
             backend.pause()
         else:
             backend.play()

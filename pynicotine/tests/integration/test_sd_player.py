@@ -166,6 +166,21 @@ class PlayerTest(TestCase):
             self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
             self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
 
+    def test_the_button_does_what_it_says(self):
+        """While a song is being opened, which takes a while from a slow disk, it says "Pause"."""
+
+        from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        for state, order in ((sdaudio.LOADING, "pause"), (sdaudio.PLAYING, "pause"), (sdaudio.PAUSED, "play")):
+            with self.subTest(state=state):
+                backend = Mock(**{"get_state.return_value": state})
+
+                with patch.object(sdaudio, "get_backend", lambda backend=backend: backend):
+                    MiniPlayer.toggle(Mock(file_path="song.mp3"))
+
+                self.assertEqual([call[0] for call in backend.method_calls if call[0] in {"play", "pause"}], [order])
+
     def test_media_keys(self):
         """Play and Pause ask for one thing: pressed twice, they don't undo it."""
 
