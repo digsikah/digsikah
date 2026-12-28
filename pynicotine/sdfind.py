@@ -19,6 +19,10 @@ TITLE, KEYWORD, TEXT = range(3)
 def fold(text):
     """The text without case or accents, and the position in the original of each of its characters."""
 
+    if text.isascii():
+        # As most names: there is nothing to take apart
+        return text.lower(), range(len(text))
+
     folded = []
     positions = []
 

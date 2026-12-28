@@ -17,7 +17,6 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
 from pynicotine.gtkgui.sdcommon import call_from_thread
-from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
@@ -31,6 +30,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
+from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
@@ -136,7 +136,7 @@ class ArtistPage:
 
     def _fill(self):
 
-        clear_box(self.box)
+        release_children(self.box)
         self.album_cells = []
         self.song_rows = {}
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)

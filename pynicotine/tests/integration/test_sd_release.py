@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+# pylint: disable=protected-access
+
 import gc
 import os
 import time
@@ -116,3 +118,54 @@ class ReleaseTest(TestCase):
             time.sleep(0.02)
 
         self.assertEqual([reference() for reference in references], [None] * 4)
+
+    def test_covers_of_the_collection(self):
+        """Each time the list was made again, all its covers stayed in memory: 30 MB in a while of going around."""
+
+        from gi.repository import Gtk
+        from types import SimpleNamespace
+        from pynicotine.gtkgui.sdcollectionpage import CollectionPage
+        from pynicotine.gtkgui.sdcollectionpage import CollectionRow
+
+        class Cell(Gtk.Button):
+
+            def __init__(self):
+                super().__init__()
+                self.connect("clicked", lambda *_args: self.get_label())
+                self.menu = self.on_menu
+                click = Gtk.GestureClick()
+                click.connect("pressed", lambda *_args: self.on_menu())
+                self.add_controller(click)
+
+            def on_menu(self):
+                pass
+
+        cells = []
+
+        def create_cell(_kind, _size):
+            cell = Cell()
+            cells.append(weakref.ref(cell))
+            return cell
+
+        list_item = SimpleNamespace(set_activatable=lambda _is: None, set_focusable=lambda _is: None,
+                                    set_child=lambda _child: None)
+        CollectionPage._setup_row(SimpleNamespace(create_cell=create_cell), None, list_item)
+        row = list_item.sd_row
+        self.assertIsInstance(row, CollectionRow)
+
+        # Fewer columns, then something else, then the list is made again
+        row._set_shape(("albums", 6, 100))
+        row.cells[0].set_size = lambda _size: None
+        row.cells[1].set_size = lambda _size: None
+        row._set_shape(("albums", 2, 100))
+        self.settle()
+        self.assertEqual(sum(cell() is not None for cell in cells), 2)
+
+        row._set_shape(("songs", 3, 100))
+        self.settle()
+        self.assertEqual(sum(cell() is not None for cell in cells), 3)
+
+        row = None
+        CollectionPage._tear_down_row(None, list_item)
+        self.settle()
+        self.assertEqual(sum(cell() is not None for cell in cells), 0)

@@ -104,6 +104,14 @@ def _release(widget):
     return False
 
 
+def release_children(box):
+    """Empty a box that is about to be filled again with new widgets. One that is put back in the same turn stays."""
+
+    for child in _get_children(box):
+        box.remove(child)
+        release_page(child)
+
+
 def release_page(widget):
     """Take apart a page that's closed and won't be shown again, once everyone has finished with it."""
 
