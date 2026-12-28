@@ -10,6 +10,7 @@ import sys
 import time
 
 from types import SimpleNamespace
+from unittest.mock import patch
 
 
 def main():
@@ -130,6 +131,55 @@ def main():
             opened_folders.append(page.music_view)
             page.libraries["friend"] = {}
             opened_folders.append(page.get_open_folder())
+
+        def count_requested_lists():
+            """How many times the list of someone is asked for: opening their folders from a menu, never if Users like
+            you already has it, once if nobody has it, and again only to refresh it"""
+
+            window.sd_users.show_discover()
+            library = {"public": [("Music\\Someone - Record", [slskmessages.SharedFile(
+                1, "01 - Song.mp3", 5, "mp3", slskmessages.FileAttributes())])], "private": []}
+            discover_page = window.sd_users.discover_page
+            discover_page.libraries["known"] = library
+            login_status = core.users.login_status
+            requested = []
+
+            def send(username, message):
+                if isinstance(message, slskmessages.SharedFileListRequest):
+                    requested.append(username)
+
+            core.users.login_status = slskmessages.UserStatus.ONLINE
+            texts = []
+
+            with patch.object(type(core), "send_message_to_peer", staticmethod(send)):
+                core.userbrowse.browse_user("known")
+                texts.append([*requested, *core.userbrowse.users["known"].public_folders])
+                core.userbrowse.browse_user("unknown")
+                texts.append(requested.copy())
+
+                # All of the list is here, but it's still being read
+                window.userbrowse.pages["unknown"].set_finishing()
+                texts.append(window.userbrowse.pages["unknown"].sd_state.title.get_text())
+                window.userbrowse.pages["known"].on_refresh()
+                texts.append(requested.copy())
+
+                # The copy we keep isn't the last word: now they can send the new one
+                core.userbrowse.remove_user("known")
+                requested.clear()
+                window.sd_users.following_page.libraries.pop("known", None)
+                discover_page.libraries["known"] = library
+                discover_page.list_dates["known"] = 1.0
+                core.userbrowse.browse_user("known")
+                texts.append(requested.copy())
+
+            core.users.login_status = login_status
+
+            for username in ("known", "unknown"):
+                core.userbrowse.remove_user(username)
+
+            requested_lists.extend(texts)
+
+        requested_lists = []
 
         def open_from_a_download():
             """Someone you don't follow, from one of your downloads: the album is there before their list comes"""
@@ -371,17 +421,21 @@ def main():
             search(text)
             sidebar.search_entry.emit("activate")
 
+        entered_rooms = []
+
         def fill_room():
             """Only the ones from France show; then one of the others leaves"""
             events.emit("join-room", slskmessages.JoinRoom("Jazz", users=[
                 slskmessages.UserStats(username=username, status=2, country_code=country_code)
                 for username, country_code in (("anna", "ES"), ("pol", "ES"), ("laia", "FR"))]))
+            row = sidebar._directory_rows.get("Jazz")
+            entered_rooms.append(row.sd_line_label.get_text() if row is not None else None)
             window.chatrooms.pages["Jazz"].sd_set_filter("FR")
             events.emit("user-left-room", slskmessages.UserLeftRoom("Jazz", "anna"))
 
         def get_room_people():
             page = window.chatrooms.pages["Jazz"]
-            return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows)]
+            return [sorted(page.users_list_view.iterators), sorted(page.sd_hidden_rows), *entered_rooms]
 
         def get_room_flags():
             """Each one's flag, and the list sorted by country: by its name, with the unknown ones at the end"""
@@ -517,6 +571,7 @@ def main():
             "from-a-download": get_opened_download,
             "back-to-who-you-follow": get_following,
             "folders-of-a-record": lambda: opened_folders,
+            "requested-lists": lambda: requested_lists,
             "download-button": see_what_the_button_downloads,
             "back-from-folders": lambda: window.sd_users.following_page.music_view,
             "conversations": get_list,
@@ -594,6 +649,7 @@ def main():
             ("folders-of-a-record", open_folders_of_a_record),
             ("download-button", lambda: None),
             ("back-from-folders", lambda: window.sd_users.following_page.music_buttons["albums"].emit("clicked")),
+            ("requested-lists", count_requested_lists),
             ("conversations", lambda: choose("chats")),
             ("search-in-both", lambda: search("e")),
             ("leave-the-search", lambda: search("")),

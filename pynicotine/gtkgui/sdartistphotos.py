@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.i18n import elide_before_name
 from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistsearch import MAX_PHOTOS
@@ -223,8 +224,8 @@ class PhotoDialog(Dialog):
         self.editor.set_halign(Gtk.Align.END if num_photos > 1 else Gtk.Align.CENTER)
         self.editor.set_hexpand(True)
         self.photos_box.append(self.editor)
-        self._show_page("photos", (_("Which picture of %s do you want?") if num_photos > 1 else _("Is this %s?"))
-                        % self.artist, _("Use this one"))
+        title = (_("Which picture of %s do you want?") if num_photos > 1 else _("Is this %s?")) % self.artist
+        self._show_page("photos", elide_before_name(title, self.artist), _("Use this one"))
         self.on_chosen()
 
     def show_web(self):
@@ -244,9 +245,8 @@ class PhotoDialog(Dialog):
         self.help_label = _new_small_label(
             _("If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."), wrap=True)
         self.web_box.append(self.help_label)
-        self._show_page(
-            "web", (_("Another picture of %s") if self.photos else _("No pictures of %s found")) % self.artist,
-            _("Paste the picture"))
+        title = (_("Another picture of %s") if self.photos else _("No pictures of %s found")) % self.artist
+        self._show_page("web", elide_before_name(title, self.artist), _("Paste the picture"))
 
     def _build_photos(self):
 

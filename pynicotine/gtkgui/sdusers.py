@@ -217,6 +217,7 @@ class UsersView:
         from pynicotine.gtkgui.sdfollowing import FollowingPage  # pylint: disable=import-outside-toplevel
         self.following_page = FollowingPage(self)
         self.banned_page = BannedPage(self)
+        core.userbrowse.find_known_list = self._find_known_list
         # Not homogeneous, so the page underneath (Discover, with someone's records and songs side by side) doesn't
         # set the minimum width of the other
         self.view_stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False)
@@ -626,6 +627,26 @@ class UsersView:
                 return page.libraries[username]
 
         return None
+
+    def get_list_date(self, username):
+        """When the list of get_library() was saved, if it's the copy we keep; None if they sent it now."""
+
+        for page in (self.following_page, self.discover_page):
+            if page is not None and page.libraries.get(username):
+                return page.list_dates.get(username)
+
+        return None
+
+    def _find_known_list(self, username):
+        """Their list for their folders, from wherever they're opened, so it isn't asked for again. Not the copy we
+        keep: now they may send the new one."""
+
+        library = self.get_library(username)
+
+        if library is None or not any(library.values()) or self.get_list_date(username) is not None:
+            return None
+
+        return library["public"], library["private"]
 
     def _get_num_files(self, username):
 

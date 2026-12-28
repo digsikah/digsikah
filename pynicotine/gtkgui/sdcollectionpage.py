@@ -4,6 +4,7 @@
 """Two pages of your profile: "Your collection", all the music you share by its covers, and one of its albums. They are
 only to look and to listen: the files are managed in Shared Folders. The one of an artist is in sdartistpage."""
 
+import math
 import os
 import re
 import threading
@@ -545,6 +546,7 @@ class CollectionPage:
         self._note_timer = None
         self._is_resizing = False
         self._num_resizes = 0
+        self._held_place = None  # the cover that stays where it is, until the change of size is over
         self._num_first_rows = None  # until the new rows are painted, only the ones that will be in sight are filled
 
         options = config.sections["souldigger"]
@@ -639,7 +641,9 @@ class CollectionPage:
 
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search your collection"), valign=Gtk.Align.CENTER)
         add_css_class(self.search_entry, "sd-panel-search")
-        self.search_entry.set_size_request(200, -1)
+        # Wider if what it says doesn't fit in some language. 32: the magnifying glass and the margins
+        text_width = self.search_entry.create_pango_layout(self.search_entry.get_placeholder_text()).get_pixel_size()[0]
+        self.search_entry.set_size_request(max(200, math.ceil(text_width / get_ui_scale()) + 36), -1)
         self.search_entry.connect("search-changed", self.on_search_changed)
 
         self.choices_box = Gtk.Box(spacing=24, hexpand=True)
@@ -726,7 +730,13 @@ class CollectionPage:
             self._fit_covers(width)
 
         elif self._fit_covers(width):
+            is_shown = self._shown is not None and self.list_box.get_mapped()
+            place = self._get_held_place() if is_shown else None
             self.fill()
+
+            if is_shown and self._shown is not None:
+                self._put_in_place(*place)
+
             # In this same frame, or the page would show without covers for a moment
             after_layout(self.view, self._fill_first_rows)
 
@@ -973,6 +983,7 @@ class CollectionPage:
         if small_items:
             self._add_small_rows(small_items)
 
+        self._held_place = None
         self._stop_jump()
         self.jump_motion.finish()
         self.jumped_place = None
@@ -1683,7 +1694,7 @@ class CollectionPage:
             self.fill()
             return
 
-        first_item, top = self._get_first_in_sight()
+        first_item, top = self._get_held_place()
 
         if animations_enabled():
             self.motion.hold(*self._get_pieces())
@@ -1693,9 +1704,16 @@ class CollectionPage:
         self._is_resizing = False
         self._put_in_place(first_item, top)
 
+    def _get_held_place(self):
+        """While you drag the edge of the window, one change comes before the last one is over: it's still the cover
+        that was there when you began, not the one that each change leaves first."""
+
+        return self._held_place or self._get_first_in_sight()
+
     def _put_in_place(self, first_item, top):
         """The row of this cover, this far from the top."""
 
+        self._held_place = (first_item, top)
         index = next((index for index, row in enumerate(self.rows) if first_item in row), 0)
 
         if index:
@@ -1731,6 +1749,8 @@ class CollectionPage:
             if not is_there:
                 self._after_paint(lambda: self._settle(resize, index, top, num_tries - 1))
                 return
+
+        self._held_place = None
 
         if self.motion.is_held:
             for row in self._get_rows():

@@ -8,6 +8,7 @@ import re
 
 from pynicotine import sdsafety
 from pynicotine.core import core
+from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_clock
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -187,12 +188,12 @@ def explain_download(transfer):
             retry_time = downloads.get_queue_full_retry_time(user)
 
         if retry_time is not None:
-            return (_("%s's queue is full") % user,
+            return (elide_before_name(_("%s's queue is full") % user, user),
                     _("They don't accept more files from you right now. We'll ask again on our own at %s.")
                     % format_clock(retry_time),
                     True, False)
 
-        title = _("You're in %s's queue") % user
+        title = elide_before_name(_("You're in %s's queue") % user, user)
 
         if transfer.queue_position:
             text = _("You're number %s. It starts when your turn comes; the order is decided by who shares, "
@@ -234,7 +235,7 @@ def explain_download(transfer):
                 True, False)
 
     if status in {TransferRejectReason.TOO_MANY_FILES, TransferRejectReason.TOO_MANY_MEGABYTES}:
-        return (_("%s's queue is full") % user,
+        return (elide_before_name(_("%s's queue is full") % user, user),
                 _("They don't accept more files from you right now. Try again when some of yours have arrived."),
                 True, True)
 
@@ -265,7 +266,7 @@ def explain_download(transfer):
                 True, False)
 
     if status == TransferRejectReason.FILE_READ_ERROR:
-        return (_("%s's program can't read the file") % user,
+        return (elide_before_name(_("%s's program can't read the file") % user, user),
                 _("The problem is on their computer. We try again on our own in a while."),
                 True, True)
 

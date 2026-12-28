@@ -43,6 +43,7 @@ from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.treeview import TreeView
+from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
 from pynicotine.sddates import format_clock
 from pynicotine.sdfind import strip_accents
@@ -378,6 +379,7 @@ class ChatRooms(IconNotebook):
             return
 
         page.join_room(msg)
+        self.window.sd_chrome.chat_sidebar.update_joined_rooms()
 
         if page.container == self.get_current_page():
             self.message_entry.set_sensitive(True)
@@ -1093,7 +1095,8 @@ class ChatRoom:
             if mention_type == MentionType.USERNAME:
                 core.notifications.show_chatroom_notification(
                     room_name, text,
-                    title=_("Message by Watched User %(user)s in Room %(room)s") % {
+                    title=elide_before_name(
+                        _("Message by Watched User %(user)s in Room %(room)s"), mention_keyword, "%(user)s") % {
                         "user": mention_keyword,
                         "room": room_name
                     },
@@ -1105,7 +1108,9 @@ class ChatRoom:
             # Don't show notifications for public feed room, they're too noisy
             core.notifications.show_chatroom_notification(
                 room_name, text,
-                title=_("Message by %(user)s in Room %(room)s") % {"user": username, "room": room_name}
+                title=elide_before_name(
+                    _("Message by %(user)s in Room %(room)s"), username, "%(user)s") % {
+                    "user": username, "room": room_name}
             )
 
     def say_chat_room(self, msg):

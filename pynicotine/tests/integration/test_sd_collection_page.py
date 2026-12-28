@@ -52,6 +52,8 @@ class CollectionPageTest(TestCase):
         # What you were looking at stays there
         self.assertLess(results["motions"][0]["distance"], 3)
 
+        self.assertEqual(results["widths"], [[True, True], [False, True], [True, True]])
+
         self.assertEqual(results["opacity_after_leaving"], 1)
         self.assertFalse(results["held_without_animations"])
 

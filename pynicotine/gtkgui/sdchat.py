@@ -925,6 +925,10 @@ class ChatSidebar:
         box.append(row.sd_unread_count)
         self._set_row_compact(row, row.sd_title)
 
+    def update_joined_rooms(self):
+        """You've just entered a room: its row says so now, not when the list is next looked at."""
+        self._update_joined_rows()
+
     def _update_joined_rows(self):
         """The rooms you're in: how many people are there, and in semibold with a number the messages you haven't
         seen."""

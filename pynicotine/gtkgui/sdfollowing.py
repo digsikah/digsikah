@@ -116,7 +116,6 @@ class FollowingPage(PeopleRecords):
         self._wanted_folder = None       # the folder they were opened at, until their list says what it is
         self._folders_place = None       # the album their folders were last opened at
         self._downloading = None         # {folder path: (songs you have, songs in all)} on screen
-        self._list_dates = {}            # username: when their list was saved, if it's the copy we keep
 
         self.container = Gtk.Box(hexpand=True, vexpand=True)
         add_css_class(self.container, "sd-discover")
@@ -288,7 +287,7 @@ class FollowingPage(PeopleRecords):
 
         if library:
             # Not asked for again
-            core.userbrowse.keep_list(username, library["public"], library["private"], self._list_dates.get(username))
+            core.userbrowse.keep_list(username, library["public"], library["private"], self.list_dates.get(username))
 
         core.userbrowse.browse_user(username, path=path)
 
@@ -648,6 +647,7 @@ class FollowingPage(PeopleRecords):
 
         if browsed_user is not None and browsed_user.num_files:
             if self.libraries.get(username) is None:
+                self.list_dates[username] = browsed_user.saved_time
                 self._keep_list(username, browsed_user.public_folders.items(),
                                 browsed_user.private_folders.items(), self._on_known_list_kept)
             return
@@ -655,6 +655,7 @@ class FollowingPage(PeopleRecords):
         library = self.users.get_library(username) if self.libraries.get(username) is None else None
 
         if library is not None:
+            self.list_dates[username] = self.users.get_list_date(username)
             self._keep_list(username, library["public"], library["private"], self._on_known_list_kept)
             return
 
@@ -672,7 +673,6 @@ class FollowingPage(PeopleRecords):
             # Also one you asked for in their folders
             self.requested.add(msg.username)
 
-        self._list_dates[msg.username] = msg.sd_saved_time
         super().on_shared_file_list(msg)
 
     def _on_list_failed(self, username, is_offline):
@@ -994,5 +994,6 @@ class FollowingPage(PeopleRecords):
             state.show_empty(title, text, icon_name="sd-folder-symbolic", button_label=_("Try again"),
                              callback=lambda: self._retry_person(username))
         else:
-            state.show_waiting(_("Asking for %s's list…") % username, _("A long list can take a minute."),
+            state.show_waiting(elide_before_name(_("Asking for %s's list…") % username, username),
+                               _("A long list can take a minute."),
                                skeleton=not has_records)

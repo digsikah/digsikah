@@ -26,6 +26,14 @@ class ElideBeforeNameTest(TestCase):
             self.assertEqual(elide_before_name("per a anna", "anna"), "per a anna")
             self.assertEqual(elide_before_name("de a.b", "a.b"), "d'a.b")
 
+    def test_text_with_other_names(self):
+        """The name of a folder is written as it is."""
+
+        with patch.dict(os.environ, {"LANGUAGE": "ca"}):
+            text = elide_before_name("Cançons de %(folder)s, de %(user)s", "anna", "%(user)s")
+
+        self.assertEqual(text % {"folder": "Discos de anna", "user": "anna"}, "Cançons de Discos de anna, d'anna")
+
     def test_other_languages(self):
 
         with patch.dict(os.environ, {"LANGUAGE": "es_ES"}):

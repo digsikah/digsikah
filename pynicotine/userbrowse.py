@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ from pynicotine.slskmessages import (
     Login,
     MessageParser,
     RemoveAllowedResponse,
+    ServerDisconnect,
     SharedFile,
     SharedFileListRequest,
     SharedFileListResponse,
@@ -83,11 +85,15 @@ class BrowsedUser:
 
 
 class UserBrowse:
-    __slots__ = ("users", "user_shares_folder", "_task_pools")
+    ANSWER_TIMEOUT = 60  # seconds: after that, a list that hasn't come can be asked for again
+
+    __slots__ = ("users", "user_shares_folder", "find_known_list", "_requested", "_task_pools")
 
     def __init__(self):
 
         self.users = {}
+        self.find_known_list = None  # find_known_list(username): their list if a page already has it, for keep_list()
+        self._requested = {}         # username: when we asked for their list, while it hasn't come
         self.user_shares_folder = os.path.join(config.data_folder_path, "usershares")
         self._task_pools: dict[TaskType, ProcessPoolExecutor | ThreadPoolExecutor] = {}
 
@@ -95,6 +101,7 @@ class UserBrowse:
             ("peer-connection-closed", self._peer_connection_error),
             ("peer-connection-error", self._peer_connection_error),
             ("quit", self._quit),
+            ("server-disconnect", self._server_disconnect),
             ("server-login", self._server_login),
             ("shared-file-list-response", self._shared_file_list_response),
             ("shared-file-list-save-failed", self._shared_file_list_save_failed),
@@ -118,6 +125,9 @@ class UserBrowse:
         for username in self.users:
             core.users.watch_user(username, context="userbrowse")  # Get notified of user status
 
+    def _server_disconnect(self, _msg: ServerDisconnect) -> None:
+        self._requested.clear()
+
     def browse_user(self, username: str, path=None, new_request=False, switch_page=True) -> None:
         """Browse a user's shares."""
 
@@ -130,10 +140,18 @@ class UserBrowse:
             self.browse_local_shares(path, new_request=new_request, switch_page=switch_page)
             return
 
+        is_refresh = new_request
+
+        if not is_refresh and username not in self.users and self.find_known_list is not None:
+            known_list = self.find_known_list(username)
+
+            if known_list is not None:
+                self.keep_list(username, *known_list)
+
         new_request = self._show_user(username, path=path, new_request=new_request, switch_page=switch_page)
 
         if new_request:
-            self.request_user_shares(username)
+            self.request_user_shares(username, is_refresh=is_refresh)
 
     def browse_local_shares(
         self, path: str | None = None, permission_level: PermissionLevel | None = None,
@@ -174,6 +192,7 @@ class UserBrowse:
             return
 
         self.users.pop(username).clear()
+        self._requested.pop(username, None)
         core.send_message_to_network_thread(RemoveAllowedResponse(SharedFileListResponse, username))
         core.users.unwatch_user(username, context="userbrowse")
         events.emit("user-browse-remove-user", username)
@@ -214,12 +233,21 @@ class UserBrowse:
         self._list_failed(username)
         return True
 
-    def request_user_shares(self, username: str) -> None:
+    def request_user_shares(self, username: str, is_refresh: bool = False) -> None:
+        """Asks for their list, once: when two pages want it at the same time, both get the same answer. is_refresh: a
+        new one is wanted, whatever is on its way."""
 
         if core.users.login_status == UserStatus.OFFLINE:
             self._list_failed(username, is_offline=True)
             return
 
+        requested_time = self._requested.get(username)
+
+        if (not is_refresh and requested_time is not None
+                and time.monotonic() - requested_time < self.ANSWER_TIMEOUT):
+            return
+
+        self._requested[username] = time.monotonic()
         core.send_message_to_network_thread(
             AddAllowedResponse(msg_class=SharedFileListResponse, response_id=username)
         )
@@ -661,6 +689,7 @@ class UserBrowse:
     def _list_failed(self, username: str, is_offline: bool = False) -> None:
         """They can't be reached: show the last list we saw, if it's recent."""
 
+        self._requested.pop(username, None)
         browsed_user = self.users.get(username)
 
         if (browsed_user is None or browsed_user.public_folders or browsed_user.private_folders
@@ -734,6 +763,9 @@ class UserBrowse:
         num_folders = len(msg.public_folders) + len(msg.private_folders)
         core.users.check_souldigger_marker(username, msg)
 
+        if not msg.sd_from_disk:
+            self._requested.pop(username, None)
+
         if msg.sd_num_files is None:
             msg.count_files()
 
@@ -746,6 +778,7 @@ class UserBrowse:
             browsed_user.num_folders = num_folders
             browsed_user.num_files = num_files
             browsed_user.shared_size = shared_size
+            browsed_user.saved_time = msg.sd_saved_time
 
             local_username = core.users.login_username or config.sections["server"]["login"]
 

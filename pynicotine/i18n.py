@@ -232,11 +232,14 @@ def _takes_apostrophe(name: str) -> bool:
     return True
 
 
-def elide_before_name(text: str, name: str) -> str:
+def elide_before_name(text: str, name: str, placeholder: "str | None" = None) -> str:
     """In Catalan, "de" right before a user name becomes "d'" when the name starts with a vowel or a mute h.
-    The other languages, and names that start with a number or a sign, stay as they are."""
+    The other languages, and names that start with a number or a sign, stay as they are.
+
+    placeholder: what is where the name will go, in a text that isn't filled in yet. For the texts with the name of a
+    folder or a file too, which has to be written as it is."""
 
     if not name or not _is_catalan() or not _takes_apostrophe(name):
         return text
 
-    return re.sub(r"(?<![\w'])([Dd])e (?=" + re.escape(name) + ")", r"\1'", text)
+    return re.sub(r"(?<![\w'])([Dd])e (?=" + re.escape(placeholder or name) + ")", r"\1'", text)
