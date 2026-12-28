@@ -21697,10 +21697,6 @@ msgid "Search their folders"
 msgstr "Cerca a les seves carpetes"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "You're looking at"
-msgstr "Estàs mirant"
-
-#: pynicotine/gtkgui/sdfollowing.py
 #, python-format
 msgid "%(num)s of %(total)s song"
 msgid_plural "%(num)s of %(total)s songs"

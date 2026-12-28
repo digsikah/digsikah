@@ -20062,10 +20062,6 @@ msgid "Search their folders"
 msgstr "Bilatu bere karpetetan"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "You're looking at"
-msgstr "Ikusten ari zara"
-
-#: pynicotine/gtkgui/sdfollowing.py
 #, python-format
 msgid "%(num)s of %(total)s song"
 msgid_plural "%(num)s of %(total)s songs"
