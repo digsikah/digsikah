@@ -313,8 +313,8 @@ class FolderRow(Gtk.Box):
 
 class RecordList:
     """page has on_record_selected(entry), on_record_clicked(entry), on_record_activated(entry), on_download_folder
-    (button, username, item), on_record_menu(row, entry, pos_x, pos_y), get_quality_text(item) and create_record_entry(record). state: the StateView that shows
-    with no rows."""
+    (button, username, item), on_record_menu(row, entry, pos_x, pos_y), get_quality_text(item) and
+    create_record_entry(record). state: the StateView that shows with no rows."""
 
     def __init__(self, page, state):
 
