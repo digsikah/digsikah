@@ -7255,6 +7255,10 @@ msgid "Digsikah can't play this file. Try your usual player."
 msgstr ""
 "Digsikah ne peut pas lire ce fichier. Essayez avec votre lecteur habituel."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Ce fichier n'est plus dans son dossier."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"

@@ -18377,3 +18377,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdstatus.py
 msgid "Connect and try again."
 msgstr ""
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "This file isn't in its folder anymore."
+msgstr ""

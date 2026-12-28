@@ -7165,6 +7165,10 @@ msgstr ""
 "Digsikah non riesce a riprodurre questo file. Prova con il tuo lettore "
 "abituale."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Questo file non è più nella sua cartella."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"

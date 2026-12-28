@@ -7155,6 +7155,10 @@ msgstr ""
 "Digsikah no pot reproduir aquest fitxer. Prova-ho amb el teu reproductor "
 "habitual."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Aquest fitxer ja no és a la seva carpeta."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"

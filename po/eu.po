@@ -7199,6 +7199,10 @@ msgstr ""
 "Digsikah-ek ezin du fitxategi hau erreproduzitu. Saiatu ohiko "
 "erreproduzitzailearekin."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Fitxategi hau ez dago jada bere karpetan."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"

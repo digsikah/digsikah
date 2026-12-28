@@ -191,3 +191,25 @@ class PlayerTest(TestCase):
         player.on_media_key("previous")
         player.on_next.assert_called_once()
         player.on_previous.assert_called_once()
+
+    def test_a_song_that_is_gone_is_not_for_another_player(self):
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+
+        backend = Mock()
+        backend.get_state.return_value = sdaudio.FAILED
+
+        with tempfile.NamedTemporaryFile(suffix=".flac") as file_handle, \
+                patch.object(sdplayer.sdaudio, "get_backend", return_value=backend), \
+                patch.object(sdplayer, "add_css_class"):
+
+            for file_path, text in (
+                (file_handle.name, "Digsikah can't play this file. Try your usual player."),
+                (file_handle.name + "x", "This file isn't in its folder anymore.")
+            ):
+                player = Mock(file_path=file_path, is_failed=False, is_playing=False, _accel_label="Space")
+                sdplayer.MiniPlayer._update(player)  # pylint: disable=protected-access
+                player.details_label.set_text.assert_called_once_with(text)
