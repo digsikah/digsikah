@@ -40,6 +40,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
@@ -2204,7 +2205,7 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-dash-line-icon")
         content.append(icon)
-        content.append(readable_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
+        content.append(card_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
         box.append(content)
         return box
 

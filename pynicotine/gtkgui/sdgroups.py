@@ -12,7 +12,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.notifications import show_note
@@ -115,7 +115,7 @@ class GroupsList:
                     self.on_revoke, grant["id"]))
             opens_box.append(opens_row)
         else:
-            opens_box.append(readable_text(_label(
+            opens_box.append(card_text(_label(
                 _("Nothing yet. Lock something and choose this group."),
                 css_classes=("dim-label",), wrap=True, hexpand=True)))
 
