@@ -110,3 +110,9 @@ class SuggestionsTest(TestCase):
 
     def test_without_history_there_is_no_list(self):
         self.assertEqual(self.results["recent_after_clear"], [[], False])
+
+    def test_a_click_in_the_field_opens_the_list_when_it_ends(self):
+        self.assertFalse(self.results["recent_while_pressed"])
+        self.assertTrue(self.results["recent_after_release"])
+        self.assertFalse(self.results["recent_after_another_release"])
+        self.assertFalse(self.results["recent_after_click_on_list"])
