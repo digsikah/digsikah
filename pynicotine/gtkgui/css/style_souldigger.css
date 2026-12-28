@@ -2674,21 +2674,25 @@ button.sd-player-cover:hover image.sd-player-cover-veil, button.sd-player-cover:
 button.sd-player-cover:active image.sd-player-cover-veil { background-color: rgba(0, 0, 0, 0.7); }
 
 /* The player in its window: the same pieces, larger, on the background of the window */
-.sd-player-window .sd-player { min-height: 0; margin: 0; padding: 8px 0 0 0; border: none; border-radius: 0; background: none; }
+.sd-player-window .sd-player { min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; background: none; }
 .sd-player-window .sd-player button.sd-player-play { min-width: 40px; min-height: 40px; border-radius: 20px; }
 .sd-player-window .sd-player button.sd-player-play image { -gtk-icon-size: 20px; }
 .sd-player-window .sd-player button.sd-player-time-button { margin-right: -4px; }
 .sd-player-window .sd-player-title, .sd-player-window .sd-album-artist label { font-size: var(--sd-fs-body); }
 .sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-windowhandle.sd-player-titlebar { min-height: 32px; padding: 0; border: none; box-shadow: none; background-color: var(--sd-win); }
-button.sd-player-pin { min-width: 46px; min-height: 32px; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: var(--sd-t0); }
-button.sd-player-pin image { -gtk-icon-size: 16px; }
-button.sd-player-pin:hover { background-color: var(--sd-hover); }
-button.sd-player-pin:active { background-color: var(--sd-press); }
+.sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; }
+/* Its window buttons. Over any cover, on a dark plate of their own, so the cover isn't darkened */
+.sd-player-window-buttons { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
+window.sd-player-window:hover .sd-player-window-buttons, .sd-player-window-buttons:focus-within { opacity: 1; }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked) { background-color: rgba(32, 32, 32, 0.8); color: #ffffff; }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked):hover { background-color: rgba(64, 64, 64, 0.9); }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked):active { background-color: rgba(80, 80, 80, 0.9); }
+.sd-player-window-buttons > button.sd-player-close:not(:checked):hover { background-color: #c42b1c; color: #ffffff; }
 /* On, in the accent's tint: filled, they would outdo Play */
-menubutton.sd-icon-button.sd-on > button, button.sd-icon-button.sd-player-toggle:checked, button.sd-player-pin:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
-menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-toggle:checked:hover, button.sd-player-pin:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
+menubutton.sd-icon-button.sd-on > button, button.sd-icon-button.sd-player-toggle:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
+menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-toggle:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
 popover.sd-equalizer > contents { padding: 16px; }
+popover.sd-player-volume > contents { padding: 8px 16px 8px 8px; }
 popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
 .sd-gain-fill { color: var(--sd-accent); }
 .sd-gain-fill:disabled { opacity: 0.4; }

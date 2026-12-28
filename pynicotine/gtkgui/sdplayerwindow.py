@@ -5,7 +5,7 @@
 
 It's the same player as the bar's (sdplayer.py), seen larger: the bars of the song and of the volume share their values
 with it, and the texts and icons follow the bar's. Closing this window doesn't stop the music, and the main one can be
-minimized meanwhile. It's always as large, with the cover or with the list.
+minimized meanwhile. The list takes the place of the cover, so nothing else ever moves.
 
 It has no button in the taskbar, where Digsikah is one program with one window. That's why it can't be minimized: there
 would be no way back. The cover of the bar brings it to the front."""
@@ -18,8 +18,6 @@ from collections import deque
 
 from gi.repository import Gdk
 from gi.repository import GObject
-from gi.repository import Graphene
-from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
@@ -38,10 +36,9 @@ from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
+from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
-from pynicotine.gtkgui.widgets.sdmotion import Motion
-from pynicotine.gtkgui.widgets.sdselector import EASE
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -49,13 +46,12 @@ from pynicotine.gtkgui.widgets.window import Window
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import FileAttributes
 
-WIDTH = 360
+COVER_SIZE = 320             # as wide as the window
 MARGIN = 16
-COVER_SIZE = 326
-SMALL_COVER_SIZE = 64
 ROW_COVER_SIZE = 32
-DURATION = 0.25
+FADE_TIME = 167              # ms
 SEEK_STEP = 5                 # seconds, with the arrows
+VOLUME_STEP = 4              # with the wheel over its button
 MAX_KNOWN_SONGS = 1000
 STAYS_ON_TOP = sys.platform == "win32"  # GTK has nothing for it
 
@@ -116,120 +112,6 @@ class SongReader:
         if self._waiting:
             # Asked for while the thread was ending
             self._start()
-
-
-class Stage(Gtk.Widget):
-    """The cover with the song under it or, with the list, the cover small in its corner, the song beside it and what
-    comes next below. It's as high both ways, so that the controls never move."""
-
-    __gtype_name__ = "DigsikahPlayerStage"
-
-    def __init__(self, cover, large_texts, small_texts, next_box):
-
-        super().__init__()
-        self.cover = cover
-        self.large_texts = large_texts
-        self.small_texts = small_texts
-        self.next_box = next_box
-        self.is_list = False
-        self._amount = self._start = 0  # of the list: 1, whole
-        self._motion = Motion(self, DURATION, self._on_step, self._on_end)
-
-        # The last one is painted over the others: on its way, the cover passes in front of the texts
-        for child in (large_texts, small_texts, next_box, cover):
-            child.set_parent(self)
-
-        self._on_end()
-
-    def _get_children(self):
-        return self.cover, self.large_texts, self.small_texts, self.next_box
-
-    def show_list(self, is_list):
-
-        if is_list == self.is_list:
-            return
-
-        self.is_list = is_list
-
-        if not self.get_mapped() or not animations_enabled():
-            self._motion.stop()
-            self._on_end()
-            return
-
-        # Halfway, it goes back from where it is
-        self._start = self._amount
-        self.cover.set_size(COVER_SIZE)
-        self._motion.start(is_ready=True)
-
-    def _on_step(self, progress):
-        self._set_amount(self._start + (int(self.is_list) - self._start) * EASE(progress))
-
-    def _on_end(self):
-
-        self._set_amount(int(self.is_list))
-        self.cover.set_size(SMALL_COVER_SIZE if self.is_list else COVER_SIZE)
-
-    def _set_amount(self, amount):
-
-        self._amount = amount
-
-        # One goes before the other comes: over each other, they can't be read
-        for child, opacity in ((self.large_texts, 1 - 2 * amount), (self.small_texts, 2 * amount - 1),
-                               (self.next_box, 2 * amount - 1)):
-            opacity = max(0, min(1, opacity))
-            child.set_opacity(opacity)
-            child.set_child_visible(opacity > 0)
-
-        self.queue_allocate()
-
-    def do_get_request_mode(self):
-        return Gtk.SizeRequestMode.CONSTANT_SIZE
-
-    def do_measure(self, orientation, _for_size):
-
-        scale = get_ui_scale()
-
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            for child in self._get_children():
-                child.measure(orientation, -1)
-
-            return round(WIDTH * scale), round(WIDTH * scale), -1, -1
-
-        height = round(COVER_SIZE * scale) + self.large_texts.measure(orientation, -1)[1]
-        return height, height, -1, -1
-
-    def do_size_allocate(self, width, height, _baseline):
-
-        scale = get_ui_scale()
-        margin = round(MARGIN * scale)
-        large = round(COVER_SIZE * scale)
-        small = round(SMALL_COVER_SIZE * scale)
-        left = (width - large) // 2
-        size = self.cover.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-        shown = large + (small - large) * self._amount
-        self._allocate(self.cover, size, size, left + (margin - left) * self._amount, 0, shown / size)
-        self._allocate(self.large_texts, width - 2 * margin, height - large, margin, large)
-        text_left = margin + small + round(12 * scale)
-        self._allocate(self.small_texts, width - margin - text_left, small, text_left, 0)
-        self._allocate(self.next_box, width, height - small, 0, small)
-
-    @staticmethod
-    def _allocate(child, width, height, pos_x, pos_y, scale=1):
-
-        child.measure(Gtk.Orientation.HORIZONTAL, -1)
-        child.measure(Gtk.Orientation.VERTICAL, width)
-        position = Graphene.Point()
-        position.x, position.y = pos_x, pos_y
-        transform = Gsk.Transform().translate(position)
-        child.allocate(width, height, -1, transform.scale(scale, scale) if scale != 1 else transform)
-
-    def do_dispose(self):
-
-        for child in self._get_children():
-            if child is not None and child.get_parent() is self:
-                child.unparent()
-
-        Gtk.Widget.do_dispose(self)
 
 
 class NextRow(Gtk.Box):
@@ -312,7 +194,7 @@ class PlayerWindow(Window):
         self._bindings = []
         self._owner_handle = None  # of the hidden window that keeps this one out of the taskbar
 
-        widget = Gtk.Window(title="Digsikah", resizable=False, titlebar=self._create_title_bar())
+        widget = Gtk.Window(title="Digsikah", resizable=False, titlebar=Gtk.Box(visible=False))
         super().__init__(widget)
         widget.connect("realize", self._leave_taskbar)
         add_css_class(widget, "sd-main")
@@ -321,10 +203,10 @@ class PlayerWindow(Window):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
+        body.append(self._create_texts())
         body.append(self._create_position())
-        body.append(self._create_buttons())
-        body.append(self._create_tools())
-        widget.set_child(body)
+        body.append(self._create_controls())
+        widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
         # It isn't given to the application, that closes with the last of its windows
         keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -339,58 +221,68 @@ class PlayerWindow(Window):
 
     # What it's made of #
 
-    def _create_title_bar(self):
-
-        content = Gtk.Box()
-        logo = Gtk.Image(icon_name="sd-logo-symbolic", margin_start=MARGIN, margin_end=8)
-        add_css_class(logo, "sd-logo")
-        content.append(logo)
-        name_label = new_label("Digsikah", css_classes=("sd-small",), hexpand=True)
-        content.append(name_label)
+    def _create_window_buttons(self):
+        """Over the cover, that stays clean until the pointer is on the window or the keyboard on them."""
 
         self.pin_button = Gtk.ToggleButton(
             icon_name="sd-fl-pin-symbolic", tooltip_text=_("Always on top"), visible=STAYS_ON_TOP,
             focus_on_click=False, active=bool(config.sections["souldigger"].get("player_on_top")))
         set_name(self.pin_button, _("Always on top"))
-        add_css_class(self.pin_button, "sd-player-pin")
         self.pin_button.connect("toggled", self.on_pin_toggled)
-        content.append(self.pin_button)
-        content.append(Gtk.WindowControls(side=Gtk.PackType.END, decoration_layout=":close"))
+        close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Close"), focus_on_click=False)
+        set_name(close_button, _("Close"))
+        add_css_class(close_button, "sd-player-close")
+        close_button.connect("clicked", self.close)
 
-        title_bar = Gtk.WindowHandle(child=content)
-        add_css_class(title_bar, "sd-player-titlebar")
-        return title_bar
+        box = self.window_buttons = Gtk.Box(
+            spacing=4, halign=Gtk.Align.END, valign=Gtk.Align.START, margin_top=8, margin_end=8)
+        add_css_class(box, "sd-player-window-buttons")
+        add_css_class(box, "sd-over-cover")
+
+        for button in (self.pin_button, close_button):
+            add_css_class(button, "sd-icon-button")
+            box.append(button)
+
+        return box
 
     def _create_stage(self):
 
         self.cover = Cover(COVER_SIZE)
         self.cover.set_icon_name("sd-music-note-symbolic")
+        add_css_class(self.cover, "sd-player-large-cover")
 
-        large_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=16)
-        small_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.title_buttons, self.artist_buttons, self.info_labels = [], [], []
+        self.stage = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        # The window is moved by its cover: there's no title bar
+        self.stage.add_named(Gtk.WindowHandle(child=self.cover), "cover")
+        self.stage.add_named(self._create_next_box(), "list")
 
-        for box, title_class in ((large_texts, "sd-player-large-title"), (small_texts, "sd-player-title")):
-            for buttons, css_classes, on_clicked in ((self.title_buttons, (title_class,), self.on_title_clicked),
-                                                     (self.artist_buttons, (), self.on_artist_clicked)):
-                button = Gtk.Button(child=full_text_when_cut(new_label(css_classes=css_classes)),
-                                    halign=Gtk.Align.START, focus_on_click=False)
-                add_css_class(button, "flat")
-                add_css_class(button, "sd-album-artist")
-                button.connect("clicked", on_clicked)
-                buttons.append(button)
-                box.append(button)
+        overlay = Gtk.Overlay(child=self.stage)
+        overlay.add_overlay(self._create_window_buttons())
+        return overlay
 
-            info_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-            self.info_labels.append(info_label)
-            box.append(info_label)
+    def _create_texts(self):
 
-        self.stage = Stage(self.cover, large_texts, small_texts, self._create_next_box())
-        return self.stage
+        self.title_button, self.artist_button = (
+            Gtk.Button(child=full_text_when_cut(new_label(css_classes=css_classes)), halign=Gtk.Align.START,
+                       focus_on_click=False)
+            for css_classes in (("sd-player-large-title",), ()))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=12, margin_start=MARGIN, margin_end=MARGIN)
+
+        for button, on_clicked in ((self.title_button, self.on_title_clicked),
+                                   (self.artist_button, self.on_artist_clicked)):
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-album-artist")
+            button.connect("clicked", on_clicked)
+            box.append(button)
+
+        self.info_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        self.info_label.set_margin_top(4)
+        box.append(self.info_label)
+        return Gtk.WindowHandle(child=box)
 
     def _create_next_box(self):
 
-        header = Gtk.Box(spacing=12, margin_top=16, margin_bottom=8, margin_start=MARGIN, margin_end=MARGIN)
+        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN)
         header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
         self.count_label = new_label(css_classes=("sd-t2", "sd-small"))
         header.append(self.count_label)
@@ -415,7 +307,7 @@ class PlayerWindow(Window):
         self.next_stack.add_named(self.last_label, "last")
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(header)
+        box.append(Gtk.WindowHandle(child=header))
         box.append(self.next_stack)
         return box
 
@@ -429,7 +321,8 @@ class PlayerWindow(Window):
         ignore_wheel(self.position_scale)
         self._follow(player.position_scale, self.position_scale, "sensitive")
 
-        position_label = Gtk.Label(xalign=0, hexpand=True)
+        self.position_scale.set_hexpand(True)
+        position_label = Gtk.Label(xalign=0)
         duration_label = Gtk.Label(xalign=1)
 
         for source, label in ((player.position_label, position_label), (player.duration_label, duration_label)):
@@ -441,18 +334,28 @@ class PlayerWindow(Window):
         duration_button.connect("clicked", player.on_duration_clicked)
         self._follow_name(player.duration_button, duration_button)
 
-        times = Gtk.Box()
-        times.append(position_label)
-        times.append(duration_button)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=12, margin_start=MARGIN, margin_end=MARGIN)
+        box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
+        box.append(position_label)
         box.append(self.position_scale)
-        box.append(times)
+        box.append(duration_button)
         return box
 
-    def _create_buttons(self):
+    def _create_controls(self):
+        """All in a row, with Play in the middle of the window."""
+
+        box = Gtk.Box(homogeneous=True, margin_top=4, margin_bottom=12, margin_start=4, margin_end=4)
+
+        for button in (*self._create_sound_buttons(), *self._create_song_buttons(), *self._create_view_buttons()):
+            button.set_halign(Gtk.Align.CENTER)
+            button.set_valign(Gtk.Align.CENTER)
+            box.append(button)
+
+        return box
+
+    def _create_song_buttons(self):
 
         player = self.player
-        box = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=4)
+        buttons = []
 
         sources = (
             (player.previous_button, player.on_previous, ("sd-icon-button", "sd-player-skip")),
@@ -461,60 +364,80 @@ class PlayerWindow(Window):
         )
 
         for source, on_clicked, css_classes in sources:
-            button = Gtk.Button(valign=Gtk.Align.CENTER, focus_on_click=False)
+            button = Gtk.Button(focus_on_click=False)
             button.connect("clicked", on_clicked)
             self._follow(source, button, "icon-name")
             self._follow(source, button, "sensitive")
             self._follow_name(source, button)
-            box.append(button)
+            buttons.append(button)
 
             for css_class in css_classes:
                 add_css_class(button, css_class)
 
-            if source is player.play_button:
-                self.play_button = button
+        self.play_button = buttons[1]
+        return buttons
 
-        return box
-
-    def _create_tools(self):
+    def _create_volume_popover(self):
 
         player = self.player
-        self.volume_button = Gtk.Button(focus_on_click=False)
-        self.volume_button.connect("clicked", player.on_mute_clicked)
-        self._follow(player.volume_button, self.volume_button, "icon-name")
-        self._follow_name(player.volume_button, self.volume_button)
-        volume_scale = Gtk.Scale(width_request=96, valign=Gtk.Align.CENTER, draw_value=False, focus_on_click=False,
-                                 adjustment=player.volume_scale.get_adjustment())
-        volume_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Volume")])
+        mute_button = Gtk.Button(focus_on_click=False)
+        add_css_class(mute_button, "sd-icon-button")
+        mute_button.connect("clicked", player.on_mute_clicked)
+        self._follow(player.volume_button, mute_button, "icon-name")
+        self._follow_name(player.volume_button, mute_button)
+        scale = Gtk.Scale(width_request=160, valign=Gtk.Align.CENTER, draw_value=False, focus_on_click=False,
+                          adjustment=player.volume_scale.get_adjustment())
+        scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Volume")])
+
+        box = Gtk.Box(spacing=4)
+        box.append(mute_button)
+        box.append(scale)
+        popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.TOP, child=box)
+        add_css_class(popover, "sd-player-volume")
+        return popover
+
+    def _on_volume_scroll(self, _controller, _delta_x, delta_y):
+        adjustment = self.player.volume_scale.get_adjustment()
+        adjustment.set_value(adjustment.get_value() - delta_y * VOLUME_STEP)
+        return True
+
+    def _create_sound_buttons(self):
+
+        player = self.player
+        self.volume_popover = self._create_volume_popover()
+        volume_button = Gtk.MenuButton(tooltip_text=_("Volume"), popover=self.volume_popover, focus_on_click=False,
+                                       direction=Gtk.ArrowType.UP)
+        self._follow(player.volume_button, volume_button, "icon-name")
+        set_name(volume_button, _("Volume"))
+        add_css_class(volume_button, "sd-icon-button")
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        wheel.connect("scroll", self._on_volume_scroll)
+        volume_button.add_controller(wheel)
 
         self.shuffle_button = Gtk.ToggleButton(icon_name="sd-shuffle-symbolic", tooltip_text=_("Shuffle"),
                                                active=player.is_shuffled(), focus_on_click=False)
         set_name(self.shuffle_button, _("Shuffle"))
+        add_css_class(self.shuffle_button, "sd-icon-button")
         add_css_class(self.shuffle_button, "sd-player-toggle")
         self.shuffle_button.connect("toggled", lambda button: player.set_shuffled(button.get_active()))
+        return volume_button, self.shuffle_button
+
+    def _create_view_buttons(self):
 
         self.view_button = Gtk.Button(focus_on_click=False)
-        self.view_button.connect("clicked", lambda *_args: self.show_list(not self.stage.is_list))
+        self.view_button.connect("clicked", lambda *_args: self.show_list(not self.is_list))
+        add_css_class(self.view_button, "sd-icon-button")
         self._update_view_button()
 
-        self.equalizer_popover = EqualizerPopover(player)
+        self.equalizer_popover = EqualizerPopover(self.player)
         self.equalizer_popover.switch.connect("notify::active", self._update_equalizer_button)
         self.equalizer_button = Gtk.MenuButton(icon_name="sd-equalizer-symbolic", tooltip_text=_("Equalizer"),
                                                popover=self.equalizer_popover, direction=Gtk.ArrowType.UP,
                                                focus_on_click=False, visible=sdaudio.has_equalizer())
         set_name(self.equalizer_button, _("Equalizer"))
+        add_css_class(self.equalizer_button, "sd-icon-button")
         self._update_equalizer_button()
-
-        box = Gtk.Box(spacing=4, margin_top=8, margin_bottom=12, margin_start=8, margin_end=8)
-
-        for button in (self.volume_button, self.shuffle_button, self.view_button, self.equalizer_button):
-            add_css_class(button, "sd-icon-button")
-
-        for child in (self.volume_button, volume_scale, Gtk.Box(hexpand=True), self.shuffle_button, self.view_button,
-                      self.equalizer_button):
-            box.append(child)
-
-        return box
+        return self.view_button, self.equalizer_button
 
     def _update_equalizer_button(self, *_args):
         is_on = self.equalizer_popover.switch.get_active()
@@ -548,15 +471,13 @@ class PlayerWindow(Window):
         info_text = player.details_label.get_text() if player.is_failed else get_info_text(player.file_path, info)
         is_in_collection = player.is_in_collection()
 
-        for buttons, text, can_go in ((self.title_buttons, info.title, is_in_collection),
-                                      (self.artist_buttons, artist, is_in_collection and bool(info.artist))):
-            for button in buttons:
-                button.get_child().set_text(text)
-                button.set_can_target(can_go)
-                button.set_focusable(can_go)
+        for button, text, can_go in ((self.title_button, info.title, is_in_collection),
+                                     (self.artist_button, artist, is_in_collection and bool(info.artist))):
+            button.get_child().set_text(text)
+            button.set_can_target(can_go)
+            button.set_focusable(can_go)
 
-        for info_label in self.info_labels:
-            info_label.set_text(info_text)
+        self.info_label.set_text(info_text)
 
         self.widget.set_title(f"{info.title} · {info.artist}" if info.artist else info.title)
 
@@ -641,9 +562,15 @@ class PlayerWindow(Window):
         if file_path:
             player.play_file(file_path, player.queue, player.goes_on)
 
+    @property
+    def is_list(self):
+        return self.stage.get_visible_child_name() == "list"
+
     def show_list(self, is_list):
 
-        self.stage.show_list(is_list)
+        self.stage.set_transition_duration(FADE_TIME if animations_enabled() else 0)
+        self.stage.set_visible_child_name("list" if is_list else "cover")
+        (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
         self._update_view_button()
 
         focus_widget = self.widget.get_focus()
@@ -654,8 +581,8 @@ class PlayerWindow(Window):
     def _update_view_button(self):
         """It shows what you'll see."""
 
-        label = _("Show the cover") if self.stage.is_list else _("Show what's up next")
-        self.view_button.set_icon_name("sd-image-symbolic" if self.stage.is_list else "sd-queue-symbolic")
+        label = _("Show the cover") if self.is_list else _("Show what's up next")
+        self.view_button.set_icon_name("sd-image-symbolic" if self.is_list else "sd-queue-symbolic")
         self.view_button.set_tooltip_text(label)
         set_name(self.view_button, label)
 
@@ -723,7 +650,7 @@ class PlayerWindow(Window):
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
 
-        if self.equalizer_popover.get_visible():
+        if self.equalizer_popover.get_visible() or self.volume_popover.get_visible():
             return False
 
         modifiers = state & Gtk.accelerator_get_default_mod_mask()
@@ -740,7 +667,7 @@ class PlayerWindow(Window):
             return False
 
         if keyval == Gdk.KEY_Escape:
-            if self.stage.is_list:
+            if self.is_list:
                 self.show_list(False)
 
             return True
