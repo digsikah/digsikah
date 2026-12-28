@@ -190,6 +190,23 @@ class ArtistSearchTest(TestCase):
         self.assertEqual(self._search(known, _Internet({})), NO_CONNECTION)
         self.assertEqual(self._search(Mock(side_effect=NoConnectionError), photos), NO_CONNECTION)
 
+    def test_nothing_else_is_sent_once_stopped(self):
+
+        fetch = _Internet({"/artist/": _artists(("Manel", ARTIST_ID))})
+        callback = Mock()
+
+        for num_requests in range(3):
+            fetch.urls.clear()
+
+            with patch("pynicotine.sdartistsearch.core") as core, patch("pynicotine.sdartistsearch.events"):
+                core.covers.add_job = lambda function, *args: function(*args)
+                core.covers.fetch_slowly = core.covers.fetch = fetch
+                sdartistsearch.search("Manel", [], [], callback, lambda num=num_requests: len(fetch.urls) < num)
+
+            self.assertEqual(len(fetch.urls), num_requests)
+
+        callback.assert_not_called()
+
     def test_busy_is_asked_again_once(self):
 
         for code, num_requests in ((429, 2), (404, 1)):

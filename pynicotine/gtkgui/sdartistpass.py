@@ -13,26 +13,22 @@ from pynicotine import sdartistsearch
 from pynicotine.core import core
 from pynicotine.gtkgui.sdartistphotos import PhotoDialog
 from pynicotine.gtkgui.sdcommon import new_label
-from pynicotine.gtkgui.sdpicturedialog import save_copy
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
-from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import add_skipped
 from pynicotine.sdartistpicture import get_skipped
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcovers import NO_CONNECTION
-from pynicotine.sdprofilepicture import crop_rectangle
 from pynicotine.utils import humanize
 
 START_WIDTH = 380
-NUM_AHEAD = 2  # artists whose photos are searched for while you choose
+NUM_AHEAD = 4  # artists whose photos are searched for while you choose
 
 
 def find_artists_without_picture(albums, songs, song_artists):
@@ -124,7 +120,7 @@ class PassDialog(PhotoDialog):
         skip_button.connect("clicked", self.on_skip)
         stop_button = Gtk.Button(label=_("Stop"))
         stop_button.connect("clicked", lambda *_args: self.close())
-        super().__init__(application, _("Use this one"), (skip_button, stop_button))
+        super().__init__(application, (skip_button, stop_button))
         self._show_artist()
 
     def _show_artist(self):
@@ -139,9 +135,9 @@ class PassDialog(PhotoDialog):
         found = self.found.get(self.index)
 
         if found is None:
-            self.show_status(artist, _("Searching for pictures…"), self.main_text, is_searching=True)
+            self.show_searching(artist)
         elif found.status == NO_CONNECTION:
-            self.show_status(artist, _("Couldn't connect"), _("Try again"))
+            self.show_not_connected(artist)
         else:
             self.show_found(artist, found)
 
@@ -152,7 +148,8 @@ class PassDialog(PhotoDialog):
 
         artist = self.artists[index]
         self.searching.add(index)
-        sdartistsearch.search(artist.name, artist.albums, artist.songs, lambda found: self._on_found(index, found))
+        sdartistsearch.search(artist.name, artist.albums, artist.songs, lambda found: self._on_found(index, found),
+                              is_wanted=lambda: not self.is_closed and index >= self.index)
 
     def _on_found(self, index, found):
 
@@ -176,19 +173,7 @@ class PassDialog(PhotoDialog):
         else:
             self.close()
 
-    def on_photo(self, photo, pixbuf):
-        """Cropped on its own, with the face, at the top. It can be moved later, in the page of the artist."""
-
-        width, height = pixbuf.get_width(), pixbuf.get_height()
-        store = ArtistPicture(self.artist, photo.credit)
-        zoom, center_x, center_y = store.get_last_crop(FOUND_PATH)
-        crop = crop_rectangle(width, height, zoom, width * center_x, height * center_y)
-
-        if not save_copy(pixbuf, crop, FOUND_PATH, None, store):
-            show_error_note(_("The picture couldn't be saved"))
-            self.close()
-            return
-
+    def on_saved(self):
         self.num_added += 1
         self._go_on()
 
