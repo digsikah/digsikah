@@ -2363,14 +2363,32 @@ class SouldiggerSettings:
 
     def _get_place_state(self):
 
-        return self.pill_row.section_id if self.pill_row is not None else None
+        """The section and how far down it was."""
 
-    def _show_place_state(self, section_id):
+        if self.pill_row is None:
+            return None
+
+        section_id = self.pill_row.section_id
+        scrolled = self.section_boxes.get(section_id)
+        return section_id, scrolled.get_vadjustment().get_value() if scrolled is not None else 0
+
+    def _show_place_state(self, state):
 
         self.present()
 
-        if section_id is not None:
-            self.show_section(section_id)
+        if state is None:
+            return
+
+        section_id, position = state
+        self.show_section(section_id)
+
+        if section_id in self.section_boxes:
+            # After opening it, which goes to the top
+            idle_add(self._scroll_section, section_id, position)
+
+    def _scroll_section(self, section_id, position):
+        self.section_boxes[section_id].get_vadjustment().set_value(position)
+        return False
 
     def close(self):
 

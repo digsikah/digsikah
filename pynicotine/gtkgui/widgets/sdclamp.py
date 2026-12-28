@@ -194,6 +194,13 @@ def card_text(label):
     return card_width(tie_label_words(label, CARD_TEXT_LAST_LETTERS))
 
 
+def pane_text(label):
+    """The same in a side pane, where a line holds some 50 letters: keeping the last words together there leaves a hole
+    in the line above. Only the last one never goes alone."""
+
+    return card_width(tie_label_words(label))
+
+
 def make_texts_readable(box):
     """The same for every text that wraps already inside a box, such as the body of a dialog. Not for the whole text of
     a license, which comes with lines of its own, nor for a path, which isn't read as a sentence."""

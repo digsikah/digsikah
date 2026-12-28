@@ -42,7 +42,7 @@ def main():
             name = chrome.content_stack.get_visible_child_name() if chrome.content_stack is not None else "main"
 
             if name == "settings":
-                return ["settings", application.sd_settings._get_place_state()]  # pylint: disable=protected-access
+                return ["settings", application.sd_settings._get_place_state()[0]]  # pylint: disable=protected-access
 
             if name == "help":
                 return ["help", application.sd_help._get_place_state()]  # pylint: disable=protected-access
@@ -380,6 +380,36 @@ def main():
                 (lambda: own.show_shares("/nowhere/Album"), None),
                 (lambda: results["your-profile-folder-history"].append(list(window.myshares.back_history)), None),
                 (back, None)]),
+        ]
+
+        def click_part(part_id):
+            chrome.chat_sidebar.view_buttons[part_id].emit("clicked")
+
+        def note_view():
+            results["parts-of-social"].append(chrome.chat_sidebar.get_view())
+
+        def get_downloads_adjustment():
+            return application.sd_settings.section_boxes["downloads"].get_vadjustment()
+
+        def note_position():
+            results["settings-position"].append(get_downloads_adjustment().get_value())
+
+        scenarios += [
+            # Users opens where you left it, and a second click goes to its list
+            ("parts-of-social", [
+                (lambda: (by_tab(window.userbrowse_page), users.show_discover()), None),
+                (lambda: click_part("chat"), None),
+                (lambda: click_part("users"), None),
+                (note_view, None),
+                (lambda: click_part("users"), None),
+                (note_view, None)]),
+            # As far down as it was, not at the top
+            ("settings-position", [
+                (lambda: (by_tab(window.downloads_page), settings_section("downloads")), None),
+                (lambda: get_downloads_adjustment().set_value(200), None),
+                (users.show_own_profile, None),
+                (back, None),
+                (note_position, None)])
         ]
 
         # The links of your profile, from wherever you opened it: the section under it isn't the one they lead to

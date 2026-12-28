@@ -126,7 +126,12 @@ NUMBER_PATTERN = re.compile(r"\d+")
 
 
 def get_artist_text(item):
-    return _("Various artists") if item.is_compilation else item.artist or "—"
+    """Whose it is. A song without tags says at least the folder it's in: with nothing, all of them look the same."""
+
+    if item.is_compilation:
+        return _("Various artists")
+
+    return item.artist or (item.is_song and os.path.basename(item.folder_path)) or "—"
 
 
 def count_text(num_items, kind):

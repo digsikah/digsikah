@@ -131,6 +131,7 @@ class SharesTest(TestCase):
 
     def test_lists_that_are_yours(self):
         self.assertEqual(self.results["health"], ["untagged", False])
+        self.assertEqual(self.results["health-strip"], [False, True])
         self.assertEqual(self.results["preview"], [None, False])
 
     def test_locked_list_keeps_the_pane(self):

@@ -3945,7 +3945,7 @@ msgstr "Regles automàtiques"
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
-msgstr "Encara no has respost cap petició"
+msgstr "Encara no has contestat cap petició"
 
 #: pynicotine/gtkgui/myshares.py:2026
 msgid ""

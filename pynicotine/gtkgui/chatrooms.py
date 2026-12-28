@@ -1396,12 +1396,15 @@ class ChatRoom:
 
         hint = Gtk.Box(spacing=12, visible=True)
         add_css_class(hint, "sd-chat-notice")
-        hint.append(sdlayout.first_line_icon("sd-info-symbolic"))
+        # The text can be shorter than the button: the icon goes with the text
+        text_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
+        text_box.append(sdlayout.first_line_icon("sd-info-symbolic"))
         # As wide as the strip, like every other one
-        hint.append(Gtk.Label(
+        text_box.append(Gtk.Label(
             label=_("While you're in this room you'll get all its messages, even if you're looking at something "
                     "else. When you leave it, you'll stop getting them."),
             xalign=0, wrap=True, hexpand=True, visible=True))
+        hint.append(text_box)
         ok_button = Gtk.Button(label=_("Got it"), valign=Gtk.Align.CENTER, visible=True)
         ok_button.connect("clicked", self.on_sd_room_hint_ok)
         hint.append(ok_button)
