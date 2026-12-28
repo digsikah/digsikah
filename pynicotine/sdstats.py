@@ -4,8 +4,8 @@
 """What Statistics and your profile count: the finished transfers, with what the tags of their files say."""
 
 import os
-import sqlite3
 import re
+import sqlite3
 import time
 
 from collections import Counter
