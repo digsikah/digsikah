@@ -23060,3 +23060,15 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o fitxer amb candau"
 msgstr[1] "%s carpetes o fitxers amb candau"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle all"
+msgstr "Barreja-ho tot"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle them"
+msgstr "Barreja"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Appears on"
+msgstr "Apareix a"

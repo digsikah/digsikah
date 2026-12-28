@@ -24388,3 +24388,15 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s verschlossener Ordner oder verschlossene Datei"
 msgstr[1] "%s verschlossene Ordner oder Dateien"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle all"
+msgstr "Alles mischen"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle them"
+msgstr "Mischen"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Appears on"
+msgstr "Zu hören auf"

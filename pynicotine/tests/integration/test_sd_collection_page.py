@@ -19,6 +19,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 class CollectionPageTest(TestCase):
     """"Your collection" opens without filling rows that nobody sees, and its covers move to their new size."""
 
+    maxDiff = None
+
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
@@ -151,9 +153,16 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["back"], ["collection", "artists", True])
         self.assertFalse(artists["neighbors_shown"])
 
+        self.assertEqual(results["piles"], {
+            "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
+            "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
+            "from_player": ["House", True], "search": [4, True, False], "clicks": [0, True, 1], "by_date": [9, True],
+            "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
+            "loose": [3, 1], "appearance": ["Mix", "Back to Artist 0", True]})
+
         self.assertEqual(results["here"], {
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
-            "ring": ["sd-here-ring", 0, False], "beat": ["sd-here-beat", 0, False], "num_new_places": [1, 0],
+            "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False], "num_new_places": [1, 0],
             "was_whole": False, "has_come": True})
 
         self.assertEqual(results["after_leaving"], [1, False, False])

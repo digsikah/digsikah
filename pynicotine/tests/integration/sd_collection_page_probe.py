@@ -526,7 +526,7 @@ def main():
                      for cell in row.cells if cell.item is item]
             results["playing"].append((
                 profile.page_id, page.kind, page.query, page.album is item,
-                [(cell.playing_mark.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
+                [(cell.bars.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
 
         # A loose song, from the player: Back returns to what the list showed and to where it was, also with the page of
         # an album between them, and with what has come meanwhile
@@ -590,20 +590,20 @@ def main():
         num_places_after = len(chrome.back_stack)
         cell = page._find_cell(loose_song, next(  # pylint: disable=protected-access
             index for index, row in enumerate(page.rows) if loose_song in row))
-        here["on_arrival"] = cell.cover_box.has_css_class("sd-here-ring")
+        here["on_arrival"] = cell.has_css_class("sd-here-light")
 
-        for name, is_animated in (("ring", False), ("beat", True)):
+        for name, is_animated in (("row_still_light", False), ("row_light", True)):
             Gtk.Settings.get_default().props.gtk_enable_animations = is_animated
             value = page.scrolled.get_vadjustment().get_value()
 
             for _click in range(3):
                 window.sd_users.show_in_collection(loose_song.file_paths[0])
 
-            here[name] = [css_class for css_class in ("sd-here-beat", "sd-here-ring")
-                          if cell.cover_box.has_css_class(css_class)]
+            here[name] = [css_class for css_class in ("sd-found", "sd-here-light")
+                          if cell.has_css_class(css_class)]
             here[name].append(page.scrolled.get_vadjustment().get_value() - value)
-            yield 1100
-            here[name].append(cell.cover_box.has_css_class(here[name][0]))
+            yield 2200
+            here[name].append(cell.has_css_class(here[name][0]))
 
         here["num_new_places"] = [num_places_after - num_places, len(chrome.back_stack) - num_places_after]
         songs = page.items["songs"]
@@ -625,7 +625,7 @@ def main():
             yield 20
             cell = page._find_cell(loose_song, index)  # pylint: disable=protected-access
 
-            if cell is not None and cell.cover_box.has_css_class("sd-here-beat"):
+            if cell is not None and cell.has_css_class("sd-found"):
                 here["has_come"] = page._is_whole(cell)  # pylint: disable=protected-access
                 break
 
@@ -747,6 +747,90 @@ def main():
         page.kind_buttons["albums"].set_active(True)
         yield 500
         artists["grouping_after"] = page.grouping
+
+        # The loose songs in piles, that open and play as an album; those of a search, and by date, in a list
+        results["piles"] = piles = {}
+        old_summary = summary
+        tags = {f"/p/{number}.flac": FileTags("Dub" if number < 5 else "House", f"Artist {number % 3}", None, None, 1999)
+                for number in range(9)}
+        tags.update({f"/p/{album}/{number}.flac": FileTags(genre, artist or f"Artist {number}", album, None, 2000)
+                     for album, genre, artist in (("Own", "Dub", "Artist 0"), ("Mix", "House", None),
+                                                  ("Other mix", "Dub", None)) for number in range(4)})
+        summary = {"items": create_items(
+            [(f"/p/{album}", [path for path in tags if path.startswith(f"/p/{album}/")])
+             for album in ("Own", "Mix", "Other mix")], [path for path in tags if path.count("/") == 2], tags, {}),
+            "artists": {path: file_tags.artist for path, file_tags in tags.items()}}
+        page.get_playing = lambda: (None, False)
+        page.grouping_buttons["genres"].set_active(True)
+        page.kind_buttons["songs"].set_active(True)
+        page.refresh()
+        yield 600
+        piles["titles"] = [[item.title, len(item.file_paths)] for row in page.rows for item in row]
+        played.clear()
+        page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
+        page.shuffle_button.emit("clicked")
+        piles["num_shuffled"] = len(played.pop()[0])
+        page.open_item(page.rows[0][0])
+        yield 400
+        piles["opened"] = [profile.page_id, page.album.title, len(album_page.song_list.song_rows),
+                           profile.get_back_text()]
+        song_list = album_page.song_list
+        song_list.emit("row-activated", song_list.get_row_at_index(2))
+        file_paths, first_path = played.pop()
+        piles["played"] = [len(file_paths), file_paths.index(first_path)]
+        profile.go_back()
+        yield 300
+        piles["back"] = [profile.page_id, page.kind]
+        page.show_file("/p/8.flac")
+        yield 500
+        piles["from_player"] = [page.album.title, "/p/8.flac" in album_page.song_list.song_rows]
+        profile.go_back()
+        yield 300
+        page.search_entry.set_text("house")
+        yield 500
+        piles["search"] = [len(page.rows), page.is_song_list, page.size_box.get_visible()]
+        cell = page._get_rows().__next__().cells[0]  # pylint: disable=protected-access
+        cell.on_pressed(None, 1, 0, 0)
+        piles["clicks"] = [len(played), cell.has_css_class("sd-chosen")]
+        cell.on_pressed(None, 2, 0, 0)
+        piles["clicks"].append(len(played))
+        page.search_entry.set_text("")
+        yield 300
+        page.grouping_buttons["recent"].set_active(True)
+        yield 300
+        piles["by_date"] = [len(page.rows), page.is_song_list]
+        page.grouping_buttons["genres"].set_active(True)
+
+        # Only the compilations, each one in its genre, and all the albums again
+        page.kind_buttons["albums"].set_active(True)
+        yield 300
+        piles["various"] = []
+
+        for is_active in (True, False):
+            page.various_button.set_active(is_active)
+            yield 300
+            piles["various"].append([[place.title for place in page.places], page.num_shown])
+
+            if is_active:
+                page.show_album(page.items["albums"][0])
+                yield 300
+                profile.go_back()
+                yield 300
+                piles["various"].append(page.various_button.get_active())
+
+        # Where an artist appears: it opens at their song
+        page.show_artist("Artist 0")
+        yield 500
+        piles["appearances"] = [cell.item.title for cell in artist_page.appearance_cells]
+        piles["loose"] = [len(artist_page.song_rows), len(artist_page.albums)]
+        artist_page.appearance_cells[0].emit("clicked")
+        yield 600
+        piles["appearance"] = [page.album.title, profile.get_back_text(),
+                               album_page.song_list.song_rows["/p/Mix/0.flac"].has_css_class("sd-found")]
+        summary = old_summary
+        profile.show("collection")
+        page.refresh()
+        yield 500
 
         Gtk.Settings.get_default().props.gtk_enable_animations = False
         page.jump_to(page.places[0])

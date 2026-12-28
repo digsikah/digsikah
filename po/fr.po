@@ -23895,3 +23895,15 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s dossier ou fichier verrouillé"
 msgstr[1] "%s dossiers ou fichiers verrouillés"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle all"
+msgstr "Tout mélanger"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle them"
+msgstr "Mélanger"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Appears on"
+msgstr "Apparaît sur"

@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The songs of one of your albums, in its page and in the one of an artist of whom you only have that album."""
+"""The songs of one of your albums, in its page and in the one of an artist of whom you only have that album, and the
+loose ones, each with its own cover."""
 
 import os
 
@@ -14,6 +15,7 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
+from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -24,6 +26,11 @@ from pynicotine.sdcollectionitems import get_song_artists
 
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
+SONG_COVER_SIZE = 32
+GENRE_WIDTH = 200
+YEAR_WIDTH = 48
+DURATION_WIDTH = 48
+MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
 
 
 def update_playing_row(row, file_path, playing_path, is_playing, player):
@@ -89,7 +96,7 @@ class AlbumSongs(Gtk.ListBox):
 
         # After the title, however long it is: a cut one leaves it its place
         title = Gtk.Box(spacing=8, hexpand=True)
-        title.append(full_text_when_cut(new_label(song.title)))
+        title.append(full_text_when_cut(new_label(song.title, css_classes=("sd-body",))))
         credits_text = guests or artist
 
         if credits_text and not (artist and has_artists):
@@ -150,3 +157,114 @@ class AlbumSongs(Gtk.ListBox):
 
         for file_path, row in self.song_rows.items():
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
+
+
+class SongLine(Gtk.Box):
+    """A loose song: its cover, what it is and whose, its genre where they are all together, its year and how long it
+    is."""
+
+    __gtype_name__ = "DigsikahSongLine"
+
+    def __init__(self, is_narrow=False, has_genre=False):
+        """is_narrow: the year after the artist, without a column of its own."""
+
+        super().__init__(spacing=12)
+        self.is_narrow = is_narrow
+        self.cover = Cover(SONG_COVER_SIZE)
+        self.cover.set_icon_name("sd-music-note-symbolic")
+        self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.cover_box.append(self.cover)
+        self.append(self.cover_box)
+
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.title_label = new_label(css_classes=("sd-body",))
+        self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
+
+        for label in (self.title_label, self.artist_label):
+            self.texts.append(full_text_when_cut(label))
+
+        self.append(self.texts)
+        self.bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.bars, "sd-playing-bars")
+        self.append(self.bars)
+        self.failed_mark = FailedMark()
+        self.append(self.failed_mark)
+        self.append(Gtk.Box(hexpand=True))
+        self.genre_label, self.year_label, self.duration_label = (
+            new_label(css_classes=("sd-t2", "sd-small"), xalign=xalign, ellipsize=ellipsize)
+            for xalign, ellipsize in ((0, True), (1, False), (1, False)))
+
+        for label, width, is_shown in ((self.genre_label, GENRE_WIDTH, has_genre and not is_narrow),
+                                       (self.year_label, YEAR_WIDTH, not is_narrow),
+                                       (self.duration_label, DURATION_WIDTH, True)):
+            label.set_size_request(width, -1)
+            label.set_visible(is_shown)
+            self.append(label)
+
+        full_text_when_cut(self.genre_label)
+        self.genre_label.set_max_width_chars(1)
+        self.labels = (self.title_label, self.artist_label, self.year_label)
+
+    def show_song(self, item, artist, duration, loader):
+
+        self.cover.show_album(item.key, item, loader)
+        self.title_label.set_label(item.title)
+        year = str(item.year or "")
+        self.artist_label.set_label(" · ".join(filter(None, (artist, year if self.is_narrow else ""))))
+        self.genre_label.set_label(item.genre)
+        self.year_label.set_label(year)
+        self.show_duration(duration)
+
+    def show_duration(self, duration):
+        self.duration_label.set_label(format_time(duration) if duration else "")
+
+
+class PileSongs(Gtk.ListBox):
+    """The songs of a genre or of a decade, in its page. It's asked the same as AlbumSongs."""
+
+    __gtype_name__ = "DigsikahPileSongs"
+
+    def __init__(self, collection_page, pile, songs, is_narrow=False, is_showing_all=False):
+        """songs: [AlbumSong], or none while their durations are read."""
+
+        super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        self.collection_page = collection_page
+        self.pile = pile
+        self.song_rows = {}
+
+        for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
+            add_css_class(self, css_class)
+
+        set_name(self, _("Songs"))
+        self.num_songs = len(pile.songs) if is_showing_all else min(MAX_SONGS, len(pile.songs))
+        durations = {song.file_path: song.duration for song in songs}
+
+        for item in pile.songs[:self.num_songs]:
+            self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
+
+        self.connect("row-activated", self.on_song_activated)
+
+    def _build_row(self, item, duration, is_narrow):
+
+        artist = self.collection_page.get_item_text(item)
+        line = SongLine(is_narrow)
+        line.show_song(item, artist, duration, self.collection_page.covers)
+        row = Gtk.ListBoxRow(child=line)
+        row.sd_bars = line.bars
+        row.sd_failed_mark = line.failed_mark
+        row.sd_name = ", ".join(filter(None, (item.title, artist)))
+        row.sd_file_path = item.file_path
+        set_name(row, row.sd_name)
+        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, item, pos_x, pos_y))
+        self.song_rows[item.file_path] = row
+        return row
+
+    def _popup_song_menu(self, row, item, pos_x, pos_y):
+        self.select_row(row)
+        return self.collection_page.popup_item_menu(row, item, pos_x, pos_y)
+
+    def on_song_activated(self, _song_list, row):
+        """From this song to the end of the pile, with a double click or Enter."""
+        self.collection_page.play_album(list(self.pile.file_paths), row.sd_file_path)
+
+    update_playing = AlbumSongs.update_playing

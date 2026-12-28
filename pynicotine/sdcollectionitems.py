@@ -35,6 +35,7 @@ _JOINER = re.compile(r"\s*[,;/+&]\s*|\s+[\[(]?(?:feat|ft|featuring)\b\.?\s*"
 _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 _WORD = re.compile(r"\w+")
+MAX_COVER_SONGS = 24  # looked at, for the four covers of a pile
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
 
 
@@ -70,6 +71,44 @@ class CollectionItem(NamedTuple):
     @property
     def folder_paths(self):
         return tuple(sorted({os.path.dirname(file_path) for file_path in self.file_paths} | {self.folder_path}))
+
+
+class PileItem(NamedTuple):
+    """The loose songs of a genre or of a decade, that open and play as if they were an album. The pages ask it the same
+    as a CollectionItem."""
+
+    title: str
+    grouping: str
+    name: object             # as in Section
+    songs: tuple             # (CollectionItem, ...)
+    file_paths: tuple
+
+    artist = sort_name = genre = folder_path = ""
+    folder_paths = ()
+    is_song = False
+    is_compilation = True
+    cover_kind = "pile"
+    year = None
+
+    @property
+    def key(self):
+        return "pile", self.grouping, self.name
+
+    @property
+    def file_path(self):
+        return self.file_paths[0]
+
+    @property
+    def cover_songs(self):
+        """What its cover is made from: one song by each artist first, so that it isn't four times the same one."""
+
+        firsts, others, artists = [], [], set()
+
+        for song in self.songs:
+            (others if song.sort_name in artists else firsts).append(song)
+            artists.add(song.sort_name)
+
+        return (firsts + others)[:MAX_COVER_SONGS]
 
 
 class ArtistItem(NamedTuple):
@@ -451,6 +490,31 @@ def find_artist_music(artist, albums, songs, song_artists):
     return own_albums, sorted(titles.values(), key=lambda song: (*sort_key(song.item)[:1], song.title.casefold()))
 
 
+def find_artist_appearances(artist, albums, song_artists):
+    """[(album, [paths of their songs])]: the compilations and the albums of others where an artist is, the latest
+    first. Also with a song that you have loose too."""
+
+    names = _get_names(format_artist(artist))
+    known = {}
+
+    def is_by_artist(text):
+        if text not in known:
+            known[text] = _is_by_artist(text, names, artist)
+
+        return known[text]
+
+    found = []
+
+    for item in albums:
+        if not item.is_compilation and is_by_artist(item.artist):
+            continue
+
+        if file_paths := [path for path in item.file_paths if is_by_artist(song_artists.get(path))]:
+            found.append((item, file_paths))
+
+    return sorted(found, key=lambda appearance: (-(appearance[0].year or 0), appearance[0].title.casefold()))
+
+
 def find_artist_transfers(artist, file_paths, transfers):
     """The songs of the history that are by an artist: those you have now, and the ones with their name, wherever they
     were."""
@@ -498,10 +562,23 @@ def _by_year(item):
     return -(item.year or 0), item.is_compilation, item.sort_name, item.title.casefold()
 
 
-def arrange_items(items, grouping, is_flat=False):
+def create_piles(songs, grouping, get_title):
+    """[PileItem], one for each genre or decade. None by date, that is a list, nor when they would all be in the same
+    one. get_title: of the name of a Section."""
+
+    sections = arrange_items(songs, grouping) if grouping in {YEARS, GENRES} else []
+
+    if len(sections) < 2:
+        return []
+
+    return [PileItem(get_title(section.name, section.items), grouping, section.name, tuple(section.items),
+                     tuple(item.file_path for item in section.items)) for section in sections]
+
+
+def arrange_items(items, grouping, is_flat=False, min_genre_items=MIN_GENRE_ITEMS):
     """The sections of the page, in order. By name and by date there's only one, without a name: their letters and
     their months only tell where you are (get_mark). is_flat: the results of a search, in the same order without
-    sections."""
+    sections. min_genre_items: with fewer, a genre goes with the others."""
 
     if grouping == RECENT:
         return [Section(None, sorted(items, key=lambda item: (-item.added_at, item.title.casefold())))]
@@ -524,7 +601,7 @@ def arrange_items(items, grouping, is_flat=False):
         return [Section(name, found) for name, found in sections.items()]
 
     counts = Counter(item.genre for item in items)
-    small = {genre for genre, count in counts.items() if count < MIN_GENRE_ITEMS or not genre}
+    small = {genre for genre, count in counts.items() if count < min_genre_items or not genre}
 
     if len(small) == 1 and "" not in small:
         small = set()  # one small genre keeps its name

@@ -395,7 +395,10 @@ def _read_cover(album, size=COVER_SIZE):
         pixbuf = _read_image(picture_path, size) if picture_path is not None else None
         return (pixbuf, pixbuf) if pixbuf is not None else None
 
-    if kind == "song":
+    if kind == "pile":
+        pixbuf = _read_mosaic(album.cover_songs, size)
+
+    elif kind == "song":
         pixbuf = (_read_song_cover(album.file_path, size)
                   or _read_folder_cover(album.folder_paths, is_for_songs=True, size=size))
     else:
@@ -409,6 +412,43 @@ def _read_cover(album, size=COVER_SIZE):
     blurred = pixbuf.scale_simple(6, 6, GdkPixbuf.InterpType.BILINEAR).scale_simple(
         96, 96, GdkPixbuf.InterpType.BILINEAR)
     return pixbuf, blurred
+
+
+def _read_mosaic(songs, size):
+    """Four different covers of these songs, two by two. With fewer, only the first one: three and a hole would look
+    broken."""
+
+    covers = []
+    seen = set()
+
+    for song in songs:
+        images = _read_cover(song, size)
+        digest = hash(images[0].get_pixels()) if images else None
+
+        if not images or digest in seen:
+            continue
+
+        seen.add(digest)
+        covers.append(images[0])
+
+        if len(covers) == 4:
+            break
+
+    if len(covers) < 4:
+        return covers[0] if covers else None
+
+    half = size // 2
+    mosaic = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 2 * half, 2 * half)
+    mosaic.fill(0x000000ff)
+
+    for index, cover in enumerate(covers):
+        side = min(cover.get_width(), cover.get_height())
+        square = cover.new_subpixbuf((cover.get_width() - side) // 2, (cover.get_height() - side) // 2, side, side)
+        row, column = divmod(index, 2)
+        square.composite(mosaic, column * half, row * half, half, half, column * half, row * half, half / side,
+                         half / side, GdkPixbuf.InterpType.BILINEAR, 255)
+
+    return mosaic
 
 
 def _read_image(file_path, size):

@@ -23865,3 +23865,15 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s cartella o file con lucchetto"
 msgstr[1] "%s cartelle o file con lucchetto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle all"
+msgstr "Mescola tutto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Shuffle them"
+msgstr "Mescola"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Appears on"
+msgstr "Compare in"
