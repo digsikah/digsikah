@@ -69,7 +69,8 @@ class AlreadySharedTest(TestCase):
         hidden_paths = {"D:\\Music\\Hidden"}
 
         def stat(path):
-            return SimpleNamespace(st_file_attributes=2 if path in hidden_paths else 0)
+            # The Python of MSYS2 writes them with / while it builds the program
+            return SimpleNamespace(st_file_attributes=2 if path.replace("/", "\\") in hidden_paths else 0)
 
         self.set_shared([("Music", "D:\\Music"), ("Disk", "E:\\")])
         fake_os = SimpleNamespace(path=ntpath, sep="\\", stat=stat)
@@ -79,7 +80,6 @@ class AlreadySharedTest(TestCase):
                 patch.object(shares_module, "sys", SimpleNamespace(platform="win32")), \
                 patch("pynicotine.sddb.os.path", ntpath):
             find = core.shares.find_shared_folder
-            # The Python of MSYS2 writes them with / while it builds the program
             music, disk = ntpath.normpath("D:\\Music"), ntpath.normpath("E:\\")
             self.assertEqual(find("d:\\music\\Jazz"), music)
             self.assertEqual(find("E:\\Jazz"), disk)
