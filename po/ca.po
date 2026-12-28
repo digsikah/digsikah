@@ -22337,8 +22337,8 @@ msgid "Pictures of artists"
 msgstr "Fotos dels artistes"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Només quan en cerques una, a la pàgina d'un artista o a La teva col·lecció. Enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens a MusicBrainz, per saber qui és, i les fotos venen de Wikimedia i TheAudioDB. Veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers."
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
+msgstr "Només quan en cerques una, a la pàgina d'un artista o a La teva col·lecció. Enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens a MusicBrainz, per saber qui és, i les fotos venen de Wikimedia i TheAudioDB. Veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers. La resposta també diu d'on és, i Digsikah ho desa en aquest ordinador per a les curiositats d'Estadístiques."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -22555,3 +22555,23 @@ msgstr "Una tendència: %(country)s. S'ha endut %(genre)s el %(percent)s dels us
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
 msgstr "Les webs de fotos no responen ara mateix. Torna-ho a provar més tard."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s"
+msgstr "Sortida: %(origin)s. Arribada: %(country)s. %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Back home: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Viatge de tornada: %(country)s. Algú s'ha endut %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists they've taken are from at least %s"
+msgstr "Els artistes que t'han baixat són, pel cap baix, de %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists you've downloaded are from at least %s"
+msgstr "Els artistes que has baixat són, pel cap baix, de %s"

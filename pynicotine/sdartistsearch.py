@@ -20,6 +20,7 @@ from typing import NamedTuple
 from urllib.parse import quote
 from urllib.parse import urlsplit
 
+from pynicotine import sdartistplaces
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
@@ -154,13 +155,15 @@ def _is_in_site(host, site):
     return host == site or host.endswith("." + site)
 
 
-def _find_pages(artist_id, fetch):
-    """(the id in Wikidata or None, ((name of the site, address)))"""
+def _find_pages(artist_id, fetch, on_details):
+    """(the id in Wikidata or None, ((name of the site, address))). on_details: gets all that MusicBrainz says."""
 
     entity_id = None
     found = {}
+    details = _load(fetch(LINKS_URL % artist_id))
+    on_details(details)
 
-    for relation in _load(fetch(LINKS_URL % artist_id)).get("relations") or []:
+    for relation in details.get("relations") or []:
         url = (relation.get("url") or {}).get("resource")
 
         if not isinstance(url, str) or relation.get("ended"):
@@ -295,7 +298,7 @@ def _is_photo(image):
     return size is not None and min(size) >= MIN_SIDE
 
 
-def find_photos(artist, albums, songs, fetch_slowly, fetch):
+def find_photos(artist, albums, songs, fetch_slowly, fetch, on_details=lambda _details: None):
     """([ArtistPhoto], the most known first; their pages in other sites; whether all the sites answered). fetch_slowly:
     for MusicBrainz. fetch(address, how long to wait if it's busy). Both raise NoConnectionError."""
 
@@ -319,7 +322,7 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch):
             is_complete = False
             return default
 
-    entity_id, pages = try_to(_find_pages, artist_id, fetch_slowly, default=(None, ()))
+    entity_id, pages = try_to(_find_pages, artist_id, fetch_slowly, on_details, default=(None, ()))
     fans = try_to(_find_audiodb_photos, artist_id, lambda url: fetch(url, MAX_BUSY_WAIT), default=[])
     max_wait = SHORT_BUSY_WAIT if fans else MAX_BUSY_WAIT
     main, others = try_to(
@@ -364,8 +367,11 @@ def _search(artist, albums, songs, callback, is_wanted):
         check()
         return core.covers.fetch_slowly(url)
 
+    def save_place(details):
+        events.invoke_main_thread(sdartistplaces.save, artist, details, _load, is_wanted)
+
     try:
-        photos, pages, is_complete = find_photos(artist, albums, songs, fetch_slowly, fetch)
+        photos, pages, is_complete = find_photos(artist, albums, songs, fetch_slowly, fetch, save_place)
 
     except _NotWantedError:
         return

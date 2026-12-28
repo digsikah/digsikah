@@ -163,9 +163,11 @@ class ArtistSearchTest(TestCase):
                 link("https://evilinstagram.com/manel"), link("file://instagram.com/x"), link(None),
                 link("https://www.wikidata.org/wiki/Q42", "wikidata")]},
             "/artist/": _artists(("Manel", ARTIST_ID))})
-        photos, pages, _is_complete = sdartistsearch.find_photos("Manel", [], [], fetch, fetch)
+        all_details = []
+        photos, pages, _is_complete = sdartistsearch.find_photos("Manel", [], [], fetch, fetch, all_details.append)
 
         self.assertEqual(photos, [])
+        self.assertEqual([list(details) for details in all_details], [["relations"]])  # where they are from comes along
         self.assertEqual(pages, (
             ("Bandcamp", "https://manel.bandcamp.com/"), ("YouTube", "https://www.youtube.com/manel")))
         # Known already: Wikidata isn't asked who it is
