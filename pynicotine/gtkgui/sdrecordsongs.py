@@ -14,6 +14,7 @@ from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import get_file_icon_name
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.sdrecordlist import create_lock_mark
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -222,8 +223,12 @@ class RecordSongs:
             # In a folder without music, the extension says what each file is
             name = name.rpartition(".")[0]
 
-        row.append(full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True,
-                                                ellipsize=Pango.EllipsizeMode.END)))
+        name_box = Gtk.Box(spacing=6, hexpand=True)
+        name_box.append(full_text_when_cut(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.END)))
+        row.append(name_box)
+
+        if is_locked:
+            name_box.append(create_lock_mark())
 
         if is_owned and not is_all_owned and config.sections["searches"]["sd_mark_owned"]:
             tag = Gtk.Label(label=_("you have it"))

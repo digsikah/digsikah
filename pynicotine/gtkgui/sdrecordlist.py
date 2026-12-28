@@ -130,6 +130,15 @@ class RecordModel(GObject.Object, Gio.ListModel):
         self.items_changed(position, num_removed, num_added)
 
 
+def create_lock_mark():
+    """The lock after the name of what you have to ask for."""
+
+    lock = Gtk.Image(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER)
+    add_css_class(lock, "sd-cell-end-icon")
+    lock.update_property([Gtk.AccessibleProperty.LABEL], [_("Locked")])
+    return lock
+
+
 class FolderRow(Gtk.Box):
     """Icon, name, quality, size and the button that downloads it. In a narrow list, the quality and the size go under
     the name."""
@@ -141,7 +150,7 @@ class FolderRow(Gtk.Box):
         super().__init__(spacing=12, margin_end=12, margin_top=6, margin_bottom=6)
         self.record_list = record_list
         self.entry = None
-        self.icon = Gtk.Image(valign=Gtk.Align.START, margin_top=2)
+        self.icon = Gtk.Image(icon_name="sd-folder-symbolic", valign=Gtk.Align.START, margin_top=2)
         self.append(self.icon)
 
         # The name column takes the room left in the row, so the format, the size and the button stay next to the name.
@@ -149,10 +158,14 @@ class FolderRow(Gtk.Box):
         # under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
         # Not the path under the pointer: that's in Folders
-        self.title = sdlayout.full_text_when_cut(
-            Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1))
+        self.title = sdlayout.full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(self.title, "sd-folder-name")
-        texts.append(self.title)
+        # The lock goes after the name, as in Search and in their folders
+        name = Gtk.Box(spacing=6)
+        name.append(self.title)
+        self.lock = create_lock_mark()
+        name.append(self.lock)
+        texts.append(name)
 
         # Where it is, in grey: "Music › 2023", cut at the start if it's long, as File Explorer's paths
         self.place = self._create_grey_label(texts, max_width_chars=1)
@@ -188,8 +201,8 @@ class FolderRow(Gtk.Box):
         add_css_class(self.size, "sd-t2")
         self.append(self.size)
 
-        # The same buttons as the record rows of Search: Download shows when the pointer or the focus is on the row,
-        # "Request access" always (CSS: sd-discover-folders)
+        # Download or Request access show when the pointer or the focus is on the row (CSS: sd-discover-folders): what
+        # says it's locked is the lock, and the one you pick has its button over its songs
         content = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
         self.button_icon = Gtk.Image()
         self.button_label = Gtk.Label()
@@ -240,7 +253,7 @@ class FolderRow(Gtk.Box):
         is_narrow = self.record_list.is_narrow
         # 4 px of the row's pill and 12 inside it, the 16 of the header
         self.set_margin_start(12 + entry.indent)
-        self.icon.set_from_icon_name("sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic")
+        self.lock.set_visible(item["locked"])
 
         if item.get("disc") and entry.title.endswith(f" · {item['disc']}"):
             # Which disc it is ("CD1", "12 Vinyl 01") matters less than the record

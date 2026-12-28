@@ -1660,7 +1660,7 @@ button.sd-search-button { min-height: 32px; padding: 0 16px; }
 /* Search tabs shaped as chips */
 notebook.sd-search-tabs > header { padding: 0 8px 0 4px; box-shadow: none; }
 
-/* Buttons inside Search rows: Download on hover, Request access always */
+/* Buttons inside Search rows: Download on hover, Request access always. In a list of albums, both on hover */
 button.sd-row-button {
     min-height: 20px;
     padding: 0 8px;
@@ -1676,7 +1676,7 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-download { 
    transparent, or without libadwaita (as in Windows) the list was a lighter box inside the card */
 .sd-discover-folders { background-color: transparent; }
 .sd-discover-folders > row { padding-left: 0; padding-right: 0; }
-.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-download { opacity: 0; }
+.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-button { opacity: 0; }
 /* Discover: a record you can pick, with the pill of every list, and its songs */
 .sd-discover-records > row { margin: 0 4px; border-radius: 4px; }
 .sd-discover-records > row:hover { background-color: var(--sd-hover); }
