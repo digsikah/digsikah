@@ -23425,3 +23425,39 @@ msgstr "Gli artisti che ti hanno preso vengono da almeno %s"
 #, python-format
 msgid "The artists you've downloaded are from at least %s"
 msgstr "Gli artisti che hai scaricato vengono da almeno %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s di musica"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Dello stesso genere"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Più informazioni su ogni artista"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Con una foto grande, da dove viene, da chi l'hai scaricato e altri dello stesso genere."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Scaricato da %(num)s utente dal %(year)s"
+msgstr[1] "Scaricato da %(num)s utenti dal %(year)s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s utente ha scaricato suoi brani da te"
+msgstr[1] "%(num)s utenti hanno scaricato suoi brani da te"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Mostra tutti (%s)"

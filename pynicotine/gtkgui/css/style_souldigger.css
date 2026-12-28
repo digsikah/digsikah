@@ -4102,8 +4102,19 @@ list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-he
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
 button.sd-album-artist:hover { background-color: var(--sd-hover); }
 button.sd-album-artist:active { background-color: var(--sd-press); }
-button.sd-artist-picture { min-width: 32px; min-height: 32px; padding: 0; border: none; border-radius: 9999px; box-shadow: none;
-    background: none; }
+/* Up to the edges of its card */
+button.sd-artist-picture { min-width: 32px; min-height: 32px; padding: 0; border: none; border-radius: 0; box-shadow: none;
+    background: none; font-weight: normal; }
+button.sd-artist-picture:focus-visible { outline-offset: -4px; }
+/* White over any photo: under the name, a white one is as dark as #6a6a6a (5.4:1) */
+.sd-artist-shade { padding: 48px 16px 16px 16px;
+    background-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.58) 60%, transparent); }
+.sd-artist-shade label { color: #ffffff; }
+label.sd-artist-summary { color: var(--sd-t2); }
+.sd-artist-shade label.sd-artist-summary { color: #ffffff; }
+button.sd-artist-command { min-width: 32px; padding: 0; }
+label.sd-artist-initial { font-size: 96px; font-weight: 600; }
+.sd-artist-line { min-height: 1px; background-color: var(--sd-l1); }
 button.sd-artist-picture > * { transition: filter 83ms linear; }
 button.sd-artist-picture:hover > * { filter: brightness(1.12); }
 button.sd-artist-picture:active > * { filter: brightness(.9); }

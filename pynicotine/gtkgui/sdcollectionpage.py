@@ -10,7 +10,6 @@ import re
 import threading
 import time
 
-from itertools import groupby
 from math import inf
 from typing import NamedTuple
 
@@ -25,6 +24,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
+from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistpage import ArtistPage
@@ -35,7 +35,6 @@ from pynicotine.gtkgui.sdcoverfinder import CoverFinder
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import FailedMark
-from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -74,7 +73,6 @@ from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
-from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sddates import format_long_month_year
 from pynicotine.sdfind import fold
@@ -101,7 +99,6 @@ JUMP_WAIT_MS = 40
 JUMP_MARGIN = 12
 RING_MARGIN = 5         # around the cover of what is playing
 MAX_JUMP_TRIES = 50     # until the list has stopped, 2 seconds at most
-SONG_HEIGHT = 32
 SONGS_WAIT_MS = 150    # for the songs of an album, with the page before it still in sight
 MAX_READ_ALBUMS = 30
 READING_LINE = 1 / 3
@@ -111,7 +108,6 @@ MAX_COVERS = 150  # in memory: a few screens
 MAX_PICTURES = 300
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
 READING_NOTE_MS = 300
-ARTIST_COLUMN_WIDTH = 200
 ALBUM_COVER_SIZE = 256
 ALBUM_ARTIST_SIZE = 32
 STACKED_COVER_SIZE = 196
@@ -2374,8 +2370,7 @@ class AlbumPage:
         self.own_profile = collection_page.own_profile
         self.album = None
         self.songs = []
-        self.song_rows = {}
-        self.duration_sizes = None
+        self.song_list = None
         self.play_icon = self.play_label = None
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
         self.adaptive = AdaptiveWidth(self.box, 480, self.on_width)
@@ -2514,7 +2509,7 @@ class AlbumPage:
     def show_awaited_song(self):
         """In a long album it can be below what is in sight."""
 
-        row = self.song_rows.get(self.awaited_path)
+        row = self.song_list.song_rows.get(self.awaited_path) if self.song_list is not None else None
 
         if row is None:
             return
@@ -2649,107 +2644,18 @@ class AlbumPage:
         duration = sum(song.duration or 0 for song in self.songs)
         box = self.own_profile.create_dash_box(
             count_text(num_songs, SONGS), note=format_duration(duration) if duration else "")
-        song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
-        add_css_class(song_list, "sd-rows")
-        add_css_class(song_list, "sd-album-songs")
-        set_name(song_list, _("Songs"))
-        box.append(song_list)
-        self.song_rows = {}
+        self.song_list = AlbumSongs(self.collection_page, self.album, self.songs, is_narrow=self.is_stacked)
+        box.append(self.song_list)
 
-        if not self.songs:
-            # Their room, so that nothing moves when they come
-            song_list.set_size_request(-1, num_songs * SONG_HEIGHT)
-        self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # the artists line up before them
-        discs = [list(songs) for _disc, songs in groupby(
-            self.songs, key=lambda song: (song.disc, os.path.dirname(song.file_path)))]
+        if self.selected_path in self.song_list.song_rows:
+            self.song_list.select_row(self.song_list.song_rows[self.selected_path])
 
-        artists = {song.file_path: get_song_artists(song, self.album) for song in self.songs}
-        # A column of their own when most songs have one; a few would float in it, far from their title
-        has_artists = 2 * sum(bool(artist) for artist, _guests in artists.values()) > len(artists)
-
-        for index, songs in enumerate(discs):
-            if len(discs) > 1:
-                disc_label = new_label(_("Disc %s") % (songs[0].disc or index + 1), css_classes=("sd-list-strong",))
-                add_css_class(disc_label, "sd-album-disc")
-                song_list.append(Gtk.ListBoxRow(child=disc_label, selectable=False, activatable=False,
-                                                focusable=False, can_target=False))
-
-            for song in songs:
-                song_list.append(self._build_song(song, *artists[song.file_path], has_artists))
-
-        if self.selected_path in self.song_rows:
-            song_list.select_row(self.song_rows[self.selected_path])
-
-        song_list.connect("row-selected", self._on_song_selected)
-        song_list.connect("row-activated", self.on_song_activated)
+        self.song_list.connect("row-selected", self._on_song_selected)
         return box
-
-    def _build_song(self, song, artist, guests, has_artists):
-
-        content = Gtk.Box(spacing=12)
-        number = new_label(str(song.number or ""), css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
-        number.set_size_request(20, -1)
-        content.append(number)
-
-        # After the title, however long it is: a cut one leaves it its place
-        title = Gtk.Box(spacing=8, hexpand=True)
-        title.append(full_text_when_cut(new_label(song.title)))
-        credits_text = guests or artist
-
-        if credits_text and not (artist and has_artists):
-            # A dot and the name, which are right in any language
-            title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
-            title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
-
-        bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
-        add_css_class(bars, "sd-playing-bars")
-        title.append(bars)
-        failed_mark = FailedMark()
-        title.append(failed_mark)
-        content.append(title)
-
-        if has_artists and not self.is_stacked:
-            # In a column, so that the names line up
-            label = full_text_when_cut(new_label(artist, css_classes=("sd-t2", "sd-small")))
-            label.set_size_request(ARTIST_COLUMN_WIDTH, -1)
-            label.set_max_width_chars(1)
-            content.append(label)
-
-        duration_label = new_label(format_time(song.duration) if song.duration else "",
-                                   css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
-        self.duration_sizes.add_widget(duration_label)
-        content.append(duration_label)
-
-        row = Gtk.ListBoxRow(child=content)
-        row.sd_bars = bars
-        row.sd_failed_mark = failed_mark
-        row.sd_name = ", ".join(filter(None, (song.title, credits_text)))
-        row.sd_file_path = song.file_path
-        set_name(row, row.sd_name)
-        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
-        self.song_rows[song.file_path] = row
-        return row
-
-    def _popup_song_menu(self, row, song, pos_x, pos_y):
-
-        row.get_parent().select_row(row)
-        menu = Gio.Menu()
-        self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
-
-        if song.artist:
-            self.own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")
-
-        self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(row, menu, pos_x, pos_y)
-        return True
 
     def _on_song_selected(self, _song_list, row):
         if row is not None:
             self.selected_path = row.sd_file_path
-
-    def on_song_activated(self, _song_list, row):
-        """From this song to the end of the album. With a double click or Enter, as every list of your files."""
-        self.collection_page.play_album([song.file_path for song in self.songs], row.sd_file_path)
 
     def on_play_clicked(self, *_args):
         """The whole album, or a pause in the song of it that is in the player."""
@@ -2760,18 +2666,14 @@ class AlbumPage:
 
     def _update_playing(self):
 
-        playing_path, is_playing = self.collection_page.get_playing()
+        if self.song_list is None:
+            return
 
-        for file_path, row in self.song_rows.items():
-            is_open = file_path == playing_path
-            row.sd_bars.set_visible(is_open)
-            row.sd_bars.set_playing(is_open and is_playing)
-            set_css_class(row, "sd-playing", is_open)
-            reason = row.sd_failed_mark.update(self.collection_page.get_player(), file_path)
-            set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
+        playing_path, is_playing = self.collection_page.get_playing()
+        self.song_list.update_playing()
 
         if self.play_label is not None:
-            is_playing = is_playing and playing_path in self.song_rows
+            is_playing = is_playing and playing_path in self.song_list.song_rows
             self.play_label.set_label(_("Pause") if is_playing else _("Play"))
             self.play_icon.set_from_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
 

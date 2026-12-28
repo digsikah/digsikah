@@ -18491,6 +18491,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You'll see its files here before you download it."
+msgstr ""
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
@@ -18515,3 +18516,39 @@ msgstr ""
 #, python-format
 msgid "The artists you've downloaded are from at least %s"
 msgstr ""
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s of music"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "In the same genre"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "More about each artist"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "With a large photo, where they're from, who you got them from and others of the same genre."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Downloaded from %(num)s user since %(year)s"
+msgstr[1] "Downloaded from %(num)s users since %(year)s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s user has downloaded songs of theirs from you"
+msgstr[1] "%(num)s users have downloaded songs of theirs from you"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Show all %s artists"

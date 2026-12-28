@@ -22622,3 +22622,39 @@ msgstr "Els artistes que t'han baixat són, pel cap baix, de %s"
 #, python-format
 msgid "The artists you've downloaded are from at least %s"
 msgstr "Els artistes que has baixat són, pel cap baix, de %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s de música"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Del mateix gènere"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Més coses de cada artista"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Amb la foto gran, d'on és, de quants usuaris l'has baixat i altres del mateix gènere."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Baixat d'%(num)s usuari des del %(year)s"
+msgstr[1] "Baixat de %(num)s usuaris des del %(year)s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s usuari te n'ha baixat cançons"
+msgstr[1] "%(num)s usuaris te n'han baixat cançons"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Mostra'ls tots (%s)"

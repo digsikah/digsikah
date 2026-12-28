@@ -4,29 +4,37 @@
 """The page of an artist of "Your collection": who it is and the albums you don't have at the left, and at the right
 what you have by them, also the songs inside of compilations and of albums of others."""
 
+import random
 import threading
 
 from collections import Counter
+from datetime import date
 
 from gi.repository import Gdk
-from gi.repository import GdkPixbuf
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
-from pynicotine.gtkgui.sdartistcell import ArtistCircle
+from pynicotine.core import core
+from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
+from pynicotine.gtkgui.sdalbumsongs import update_playing_row
+from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdlayout import first_line_icon
+from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
+from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatspage import Cover
-from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
+from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
@@ -37,8 +45,14 @@ from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
+from pynicotine.sdartistplaces import get_places
 from pynicotine.sdcollectionitems import find_artist_music
+from pynicotine.sdcollectionitems import find_artist_transfers
+from pynicotine.sdcollectionitems import find_same_genre
 from pynicotine.sdfind import fold
+from pynicotine.sdfind import fold_text
+from pynicotine.sdmissing import get_search_text
+from pynicotine.search import SearchMode
 from pynicotine.utils import humanize
 
 LEFT_WIDTH = 290  # as the card of an album: its cover, 16 px at each side and its border
@@ -49,10 +63,29 @@ MIN_COLUMNS = 2
 MIN_COVER_SIZE = 140
 SONG_HEIGHT = 52
 SONG_COVER_SIZE = 32
-PICTURE_SIZE = 192
-NARROW_PICTURE_SIZE = 128  # beside the texts
-INITIAL_SIZE = 96
+PICTURE_SIZE = LEFT_WIDTH - 2  # from edge to edge of the card
+NARROW_PICTURE_SIZE = 224      # beside the texts
+INITIAL_HEIGHT = 208
+RELATED_COLUMNS = 5
+RELATED_SIZE = 104
 MAX_SONGS = 50  # the rest, with a click
+
+
+class ArtistPoster(PictureFrame):
+    """The picture, up to the edges of the card, that gives it its corners. Beside the texts, as high as them."""
+
+    __gtype_name__ = "DigsikahArtistPoster"
+
+    def __init__(self, child, width, height):
+
+        super().__init__(child, size=width)
+        self.height = height
+        self.set_halign(Gtk.Align.FILL)
+        self.remove_css_class("sd-profile-picture-frame")
+
+    def do_measure(self, orientation, _for_size):
+        size = round((self.size if orientation == Gtk.Orientation.HORIZONTAL else self.height) * get_ui_scale())
+        return size, size, -1, -1
 
 
 class ArtistPage:
@@ -65,14 +98,21 @@ class ArtistPage:
         self.albums = []
         self.songs = []              # [ArtistSong]
         self.is_showing_all = False
+        self.is_showing_related = False
         self.album_cells = []
         self.song_rows = {}
-        self.picture_button = self.add_button = self.play_icon = self.play_label = None
+        self.related_cells = []
+        self.song_list = None        # of the only album
+        self.picture_button = self.play_icon = self.play_label = None
+        self.name_box = None         # under the picture, when it isn't over it
+        self.facts_box = None
+        self.duration = 0
         self.has_picture = False
         self.is_listening = False
         self.is_stacked = False
         self.width = self.own_profile.CONTENT_WIDTH
         self._read_songs = {}        # path: AlbumSong
+        self._album_order = []       # the paths of the only album
         self._shown = None
         self._is_starting = False    # reading the order of the songs, to play them
 
@@ -112,6 +152,8 @@ class ArtistPage:
         if page.artist != self.artist:
             self.artist = page.artist
             self.is_showing_all = False
+            self.is_showing_related = False
+            self.duration = 0
             self._read_songs.clear()
             self.widget.get_vadjustment().set_value(0)
 
@@ -123,6 +165,9 @@ class ArtistPage:
             self.albums, self.songs = find_artist_music(
                 self.artist, page.items["albums"], page.items["songs"], page.song_artists)
             self._fill()
+            self._read_albums()
+        else:
+            self._update_facts()
 
         self.more_albums.show_artist(self.artist)
 
@@ -141,17 +186,25 @@ class ArtistPage:
 
         release_children(self.box)
         self.album_cells = []
+        self.related_cells = []
         self.song_rows = {}
+        self.song_list = None
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, valign=Gtk.Align.START)
         left.append(self._build_card())
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, hexpand=True, valign=Gtk.Align.START)
 
-        if self.albums:
+        if len(self.albums) == 1:
+            right.append(self._build_only_album())
+
+        elif self.albums:
             right.append(self._build_albums())
 
         if self.songs:
             right.append(self._build_songs())
+
+        if (related_box := self._build_related()) is not None:
+            right.append(related_box)
 
         if self.is_stacked:
             self.box.append(left)
@@ -168,132 +221,227 @@ class ArtistPage:
         (self.box if self.is_stacked else left).append(self.more_albums.widget)
         self._update_playing()
 
-    def _get_facts(self):
+    def _get_summary(self):
+        """The genre and the years: those of the albums; without any, those of the songs."""
 
-        # The years and the genre are those of the albums; without any, those of the songs
         items = self.albums or [song.item for song in self.songs]
+        years = [item.year for item in items if item.year]
+        genres = Counter(item.genre for item in items if item.genre).most_common(1)
+        details = [genres[0][0]] if genres else []
+
+        if years:
+            first, last = min(years), max(years)
+            details.append(str(first) if first == last else f"{first}–{last}")
+
+        return " · ".join(details)
+
+    def _get_own_paths(self):
+        return [file_path for album in self.albums for file_path in album.file_paths] + [
+            song.file_path for song in self.songs]
+
+    def _get_facts(self):
+        """[(icon, text)]. What isn't known isn't there."""
+
+        from pynicotine.gtkgui.sdcollectionpage import format_duration  # pylint: disable=import-outside-toplevel
+
+        facts = []
+        place = get_places().get(fold_text(self.artist))
+
+        if place is not None:
+            facts.append(("sd-fl-location-symbolic", ", ".join(filter(None, (
+                place.city, get_country_name(place.country))))))
+
+        file_paths = self._get_own_paths()
         counts = []
 
         if self.albums:
             counts.append(ngettext("%(num)s album", "%(num)s albums", len(self.albums)) % {
                 "num": humanize(len(self.albums))})
 
-        if self.songs:
-            text = (ngettext("%(num)s more song", "%(num)s more songs", len(self.songs)) if self.albums
-                    else ngettext("%(num)s song", "%(num)s songs", len(self.songs)))
-            counts.append(text % {"num": humanize(len(self.songs))})
+        counts.append(ngettext("%(num)s song", "%(num)s songs", len(file_paths)) % {"num": humanize(len(file_paths))})
+        facts.append(("sd-fl-album-symbolic", " · ".join(counts)))
 
-        years = [item.year for item in items if item.year]
-        genres = Counter(item.genre for item in items if item.genre).most_common(1)
-        details = []
+        if self.duration:
+            facts.append(("sd-fl-clock-symbolic", _("%s of music") % format_duration(self.duration)))
 
-        if years:
-            first, last = min(years), max(years)
-            details.append(str(first) if first == last else f"{first}–{last}")
+        source = self.own_profile.source
+        downloads, uploads = (
+            find_artist_transfers(self.artist, file_paths, source.get_statistics(direction).transfers)
+            for direction in ("down", "up"))
 
-        if genres:
-            details.append(genres[0][0])
+        if downloads:
+            num_users = len({transfer.username for transfer in downloads})
+            facts.append(("sd-arrow-download-symbolic", ngettext(
+                "Downloaded from %(num)s user since %(year)s", "Downloaded from %(num)s users since %(year)s",
+                num_users) % {"num": humanize(num_users),
+                              "year": date.fromordinal(min(transfer.day for transfer in downloads)).year}))
 
-        return [line for line in (" · ".join(counts), " · ".join(details)) if line]
+        if uploads:
+            num_users = len({transfer.username for transfer in uploads})
+            facts.append(("sd-arrow-upload-symbolic", ngettext(
+                "%(num)s user has downloaded songs of theirs from you",
+                "%(num)s users have downloaded songs of theirs from you", num_users) % {"num": humanize(num_users)}))
+
+        return facts
+
+    def _update_facts(self):
+
+        if self.facts_box is None:
+            return
+
+        release_children(self.facts_box)
+
+        for icon_name, text in self._get_facts():
+            row = Gtk.Box(spacing=GAP)
+            icon = first_line_icon(icon_name)
+            add_css_class(icon, "sd-t2")
+            row.append(icon)
+            row.append(new_label(text, css_classes=("sd-body",), wrap=True))
+            self.facts_box.append(row)
+
+    def _build_name(self):
+        """What is over the picture, or under the initial."""
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.append(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True))
+
+        if summary := self._get_summary():
+            box.append(new_label(summary, css_classes=("sd-body", "sd-artist-summary"), wrap=True))
+
+        return box
 
     def _build_card(self):
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # The corners of the card are those of the picture
+        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL if self.is_stacked else Gtk.Orientation.VERTICAL,
+                       overflow=Gtk.Overflow.HIDDEN)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-dash-box")
-        # In a narrow window, the texts beside the picture: under it, half of the card would be empty
-        align = Gtk.Align.START if self.is_stacked else Gtk.Align.CENTER
-        content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL if self.is_stacked else Gtk.Orientation.VERTICAL,
-                          spacing=MARGIN, margin_start=MARGIN, margin_end=MARGIN, margin_top=MARGIN,
-                          margin_bottom=MARGIN)
-        card.append(content)
 
-        picture_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        self.picture_button = Gtk.Button(halign=Gtk.Align.CENTER)
+        self.picture_button = Gtk.Button()
         add_css_class(self.picture_button, "flat")
         add_css_class(self.picture_button, "sd-artist-picture")
         self.picture_button.connect("clicked", self.on_picture_clicked)
-        picture_box.append(self.picture_button)
-        self.add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
-        add_css_class(self.add_button, "flat")
-        add_css_class(self.add_button, "sd-link")
-        self.add_button.connect("clicked", self.on_picture_clicked)
-        picture_box.append(self.add_button)
+        card.append(self.picture_button)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.START)
+        card.append(texts)
+        top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=MARGIN, margin_start=MARGIN, margin_end=MARGIN,
+                      margin_top=MARGIN, margin_bottom=MARGIN)
+        texts.append(top)
+        self.name_box = self._build_name()
+        top.append(self.name_box)
+        top.append(self._build_buttons())
+        line = Gtk.Box()
+        add_css_class(line, "sd-artist-line")
+        texts.append(line)
+        self.facts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=MARGIN,
+                                 margin_end=MARGIN, margin_top=MARGIN, margin_bottom=MARGIN)
+        texts.append(self.facts_box)
+        self._update_facts()
         self.update_picture()
-        content.append(picture_box)
+        return card
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        content.append(texts)
-        justify, xalign = (Gtk.Justification.LEFT, 0) if self.is_stacked else (Gtk.Justification.CENTER, 0.5)
-        lines = [new_label(self.artist, css_classes=("sd-subtitle",), wrap=True, xalign=xalign)]
-        lines += [new_label(line, css_classes=("sd-t2", "sd-small"), wrap=True, xalign=xalign)
-                  for line in self._get_facts()]
+    def _build_buttons(self):
 
-        for index, label in enumerate(lines):
-            label.set_justify(justify)
-            label.set_margin_top(4 if index else 0)
-            texts.append(label)
-
+        buttons = Gtk.Box(spacing=8)
         play_content = Gtk.Box(spacing=8)
         self.play_icon = Gtk.Image(icon_name="sd-play-filled-symbolic")
         self.play_label = Gtk.Label(label=_("Play"))
         play_content.append(self.play_icon)
         play_content.append(self.play_label)
-        play_button = Gtk.Button(child=play_content, halign=align, margin_top=16,
-                                 sensitive=bool(self.albums or self.songs))
+        play_button = Gtk.Button(child=play_content)
         add_css_class(play_button, "suggested-action")
         play_button.connect("clicked", self.on_play_clicked)
-        texts.append(play_button)
-        return card
+        buttons.append(play_button)
+
+        for icon_name, text, callback in (
+                ("sd-shuffle-symbolic", _("Shuffle"), self.on_shuffle_clicked),
+                ("sd-search-symbolic", _("Search for “%s”") % self.artist, self.on_search_clicked)):
+            button = Gtk.Button(icon_name=icon_name, tooltip_text=text)
+            add_css_class(button, "sd-artist-command")
+            set_name(button, text)
+            button.connect("clicked", callback)
+            buttons.append(button)
+
+        return buttons
 
     def update_picture(self):
-        """The one you chose, or the initial of their name on its colour, as the people with no photo: a cover isn't the
-        artist."""
-
-        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
+        """The one you chose, with the name over it, or the initial of their name on its colour, as the people with no
+        photo: a cover isn't the artist."""
 
         if self.picture_button is None:
             return
 
-        shown_size = NARROW_PICTURE_SIZE if self.is_stacked else PICTURE_SIZE
-
-        if self.photo_finder.is_searching(self.artist):
-            spinner = Spinner(size=24, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, hexpand=True, vexpand=True)
-            spinner.start()
-            # As large as what it takes the place of, so that nothing moves
-            size = shown_size if self.has_picture else INITIAL_SIZE
-            spinner_box = Gtk.Box(width_request=size, height_request=size)
-            spinner_box.append(spinner)
-            self.picture_button.set_child(spinner_box)
-            self._set_picture_text(_("Searching for pictures…"))
-            return
+        for cell in self.related_cells:
+            # From its menu, another one may have got theirs
+            cell.cell.cover.clear()
+            cell.show_item(cell.item)
 
         store = ArtistPicture(self.artist)
-        picture_path = store.get_source_path()
-        pixbuf = None
+        is_searching = self.photo_finder.is_searching(self.artist)
+        width = NARROW_PICTURE_SIZE if self.is_stacked else PICTURE_SIZE
 
-        if picture_path is not None:
-            size = round(shown_size * get_ui_scale()) * self.box.get_scale_factor()
-
-            try:
-                pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(picture_path, size, size, True)
-            except GLib.Error:
-                # Damaged: another one can be chosen
-                pass
-
-        self.has_picture = pixbuf is not None
-        self.add_button.set_visible(not self.has_picture)
-
-        if self.has_picture:
-            picture = Gtk.Picture(paintable=Gdk.Texture.new_for_pixbuf(pixbuf), can_shrink=True,
-                                  content_fit=Gtk.ContentFit.COVER)
-            self.picture_button.set_child(PictureFrame(picture, size=shown_size))
-            self._set_picture_text(_("Change the picture…"), store.get_credit())
+        if is_searching:
+            # As large as what it takes the place of, so that nothing moves
+            content = Spinner(size=24, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            content.start()
+            self._set_picture_text(_("Searching for pictures…"))
         else:
-            circle = ArtistCircle(INITIAL_SIZE)
-            circle.set_initial(self.artist)
-            self.picture_button.set_child(circle)
-            self._set_picture_text(_("Add a picture"))
+            content = self._load_picture(store, width)
+            self.has_picture = content is not None
+
+            if self.has_picture:
+                self._set_picture_text(_("Change the picture…"), store.get_credit())
+            else:
+                content = self._create_initial()
+                self._set_picture_text(_("Add a picture"), has_tooltip=False)
+
+        has_name_over = self.has_picture and not self.is_stacked
+        # A widget that isn't a container gives its child no room: the spinner and the initial go in a box
+        poster = ArtistPoster(
+            content if self.has_picture and not is_searching else Gtk.CenterBox(center_widget=content),
+            width, width if self.has_picture or self.is_stacked else INITIAL_HEIGHT)
+
+        if not self.has_picture:
+            add_css_class(poster, f"sd-person-colour-{get_colour_index(self.artist)}")
+
+        overlay = Gtk.Overlay(child=poster)
+
+        if has_name_over:
+            shade = self._build_name()
+            shade.set_valign(Gtk.Align.END)
+            add_css_class(shade, "sd-artist-shade")
+            overlay.add_overlay(shade)
+
+        self.picture_button.set_child(overlay)
+        self.name_box.set_visible(not has_name_over)
+
+    @staticmethod
+    def _load_picture(store, width):
+        """None if there isn't any, or if it's damaged: another one can be chosen."""
+
+        picture_path = store.get_source_path()
+
+        if picture_path is None:
+            return None
+
+        try:
+            texture = Gdk.Texture.new_from_filename(picture_path)
+        except GLib.Error:
+            return None
+
+        return Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER,
+                           width_request=width)
+
+    def _create_initial(self):
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        initial = Gtk.Label(label=get_initial(self.artist))
+        add_css_class(initial, "sd-artist-initial")
+        box.append(initial)
+        box.append(new_label(_("Add a picture"), css_classes=("sd-small",), xalign=0.5))
+        return box
 
     def point_at_picture(self):
         """You asked for the artist that you are looking at."""
@@ -301,8 +449,10 @@ class ArtistPage:
         self.widget.get_child().scroll_to(self.picture_button, None)
         sdhere.beat(self.picture_button)
 
-    def _set_picture_text(self, text, credit=""):
-        self.picture_button.set_tooltip_text("\n".join(filter(None, (text, credit))))
+    def _set_picture_text(self, text, credit="", has_tooltip=True):
+        """Without a tooltip if the text can already be read inside the button."""
+
+        self.picture_button.set_tooltip_text("\n".join(filter(None, (text, credit))) if has_tooltip else None)
         set_name(self.picture_button, text)
 
     def on_picture_changed(self):
@@ -410,6 +560,126 @@ class ArtistPage:
 
         box.append(grid)
         return box
+
+    def _build_only_album(self):
+        """One cover alone would leave the page empty: its songs beside it."""
+
+        from pynicotine.gtkgui.sdcollectionpage import CollectionCell  # pylint: disable=import-outside-toplevel
+
+        album = self.albums[0]
+        box = self.own_profile.create_dash_box(_("Album"))
+        content = Gtk.Box(spacing=MARGIN, margin_start=MARGIN, margin_top=MARGIN, margin_bottom=GAP)
+        size = self._get_cover_size()
+        cell = CollectionCell(size, self.collection_page, width=size)
+        cell.set_hexpand(False)
+        cell.set_valign(Gtk.Align.START)
+        self._show_album(cell, album)
+        self.album_cells.append(cell)
+        content.append(cell)
+
+        songs = [self._read_songs[file_path] for file_path in self._album_order if file_path in self._read_songs]
+        self.song_list = AlbumSongs(self.collection_page, album, songs, is_narrow=True)
+        self.song_list.set_hexpand(True)
+        self.song_list.set_valign(Gtk.Align.START)
+        content.append(self.song_list)
+        box.append(content)
+        return box
+
+    def _read_albums(self):
+        """How long all of it is, and the songs of the only album. In a thread: the disk may be slow."""
+
+        from pynicotine.gtkgui.sdcollectionpage import get_album_songs  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcollectionpage import read_song  # pylint: disable=import-outside-toplevel
+
+        artist, albums, songs = self.artist, self.albums, self.songs
+        self._album_order = []
+
+        def on_read(found):
+
+            if self.artist != artist or self.albums is not albums:
+                return
+
+            self._read_songs.update((song.file_path, song) for song in found)
+            self.duration = sum(song.duration or 0 for song in found)
+            self._update_facts()
+
+            if len(albums) == 1:
+                own_paths = set(albums[0].file_paths)
+                self._album_order = [song.file_path for song in found if song.file_path in own_paths]
+                self._show_only_album()
+
+        def read():
+
+            found = []
+
+            for album in albums:
+                if self.artist != artist:
+                    # Already in the next one
+                    return
+
+                found += get_album_songs(album)
+
+            call_from_thread(on_read, found + [read_song(song.file_path) for song in songs])
+
+        threading.Thread(target=read, name="DigsikahArtistAlbums", daemon=True).start()
+
+    def _show_only_album(self):
+
+        if self.song_list is None:
+            return
+
+        old_list = self.song_list
+        content = old_list.get_parent()
+        self.song_list = AlbumSongs(
+            self.collection_page, old_list.album, [self._read_songs[file_path] for file_path in self._album_order],
+            is_narrow=True)
+        self.song_list.set_hexpand(True)
+        self.song_list.set_valign(Gtk.Align.START)
+        content.remove(old_list)
+        content.append(self.song_list)
+        self._update_playing()
+
+    def _build_related(self):
+        """Other artists of yours, by their genre, to go on from here. None without any."""
+
+        page = self.collection_page
+        related = find_same_genre(self.artist, page.items["artists"])
+
+        if not related:
+            return None
+
+        controls = []
+
+        if len(related) > RELATED_COLUMNS and not self.is_showing_related:
+            show_button = Gtk.Button(label=_("Show all %s artists") % humanize(len(related)))
+            add_css_class(show_button, "sd-link")
+            add_css_class(show_button, "sd-dash-link")
+            show_button.connect("clicked", self.on_show_related)
+            controls.append(show_button)
+            related = related[:RELATED_COLUMNS]
+
+        box = self.own_profile.create_dash_box(_("In the same genre"), controls)
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=MARGIN, margin_start=MARGIN,
+                        margin_end=MARGIN, margin_top=MARGIN, margin_bottom=MARGIN)
+
+        for index in range(max(RELATED_COLUMNS, len(related))):
+            row, column = divmod(index, RELATED_COLUMNS)
+
+            if index >= len(related):
+                grid.attach(Gtk.Box(hexpand=True), column, row, 1, 1)
+                continue
+
+            cell = ArtistCell(page, RELATED_SIZE)
+            cell.show_item(related[index])
+            self.related_cells.append(cell)
+            grid.attach(cell, column, row, 1, 1)
+
+        box.append(grid)
+        return box
+
+    def on_show_related(self, *_args):
+        self.is_showing_related = True
+        self._fill()
 
     def _show_album(self, cell, album):
         """The artist only when there are others too."""
@@ -551,10 +821,18 @@ class ArtistPage:
             self.collection_page.get_player().toggle()
             return
 
-        if self._is_starting:
-            return
+        if not self._is_starting:
+            self._play(self.albums, self.songs)
 
-        self._play(self.albums, self.songs)
+    def on_shuffle_clicked(self, *_args):
+        """All of it, in any order, this time only: the mode of the player stays as you have it."""
+
+        file_paths = self._get_own_paths()
+        random.shuffle(file_paths)
+        self.collection_page.play_album(file_paths, can_pause=False)
+
+    def on_search_clicked(self, *_args):
+        core.search.do_search(get_search_text(self.artist), SearchMode.GLOBAL)
 
     def play_artist(self, artist):
         """From the list: all there is by them, as in their page."""
@@ -598,14 +876,12 @@ class ArtistPage:
         playing_path, is_playing = self.collection_page.get_playing()
 
         for file_path, row in self.song_rows.items():
-            is_open = file_path == playing_path
-            row.sd_bars.set_visible(is_open)
-            row.sd_bars.set_playing(is_open and is_playing)
-            set_css_class(row, "sd-playing", is_open)
-            reason = row.sd_failed_mark.update(self.collection_page.get_player(), file_path)
-            set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
+            update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
 
-        for cell in self.album_cells:
+        if self.song_list is not None:
+            self.song_list.update_playing()
+
+        for cell in (*self.album_cells, *self.related_cells):
             cell.update_playing()
 
         is_playing = is_playing and self._is_own_song(playing_path)

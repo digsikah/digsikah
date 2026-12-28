@@ -241,7 +241,7 @@ def main():
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
 
         # The song that is playing: the bars come after its title. The animations are off here: they are still
-        (song_path, row), = album_page.song_rows.items()
+        (song_path, row), = album_page.song_list.song_rows.items()
         get_playing = page.get_playing
         results["bars"] = []
 
@@ -257,7 +257,7 @@ def main():
         # A click only chooses a song; twice, or Enter, it plays from there to the end of the album
         played = []
         page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
-        (song_path, row), = album_page.song_rows.items()
+        (song_path, row), = album_page.song_list.song_rows.items()
         song_list = row.get_parent()
         song_list.select_row(row)
         results["song"] = {"path": song_path, "is_chosen": row.is_selected(), "selected_path": album_page.selected_path,
@@ -501,7 +501,7 @@ def main():
             Gtk.Settings.get_default().props.gtk_enable_animations = is_animated
             window.sd_users.show_in_collection(album_path)
             yield 200
-            row = page.album_page.song_rows[album_path]
+            row = page.album_page.song_list.song_rows[album_path]
             here[name] = [css_class for css_class in ("sd-found", "sd-here-light") if row.has_css_class(css_class)]
             sdhere.stop(row)
 
@@ -632,6 +632,14 @@ def main():
         profile.show("artist")
         yield 300
         artists["at_the_start"] = [button.get_sensitive() for button in profile.neighbor_buttons.values()]
+
+        # With one album, its songs are there too. The ones of the same genre: first a row, and all of them with a click
+        artists["only_album"] = [len(artist_page.album_cells), len(artist_page.song_list.song_rows)]
+        artists["related"] = [len(artist_page.related_cells)]
+        artist_page.on_show_related()
+        yield 100
+        artists["related"].append(len(artist_page.related_cells))
+        artists["is_related_to_itself"] = page.artist in [cell.item.name for cell in artist_page.related_cells]
         profile.go_back()
         yield 500
         artists["back"] = [profile.page_id, page.kind, page.scrolled.get_vadjustment().get_value() == value]

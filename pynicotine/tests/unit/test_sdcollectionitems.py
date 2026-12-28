@@ -17,6 +17,8 @@ from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
+from pynicotine.sdcollectionitems import find_artist_transfers
+from pynicotine.sdcollectionitems import find_same_genre
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_song_artists
 from pynicotine.sdcollectionitems import list_artists
@@ -216,6 +218,36 @@ class CollectionItemsTest(TestCase):
         albums = create_albums(("Zebra", "3", 2000, ""), ("Émile", "2", 2000, ""), ("abba", "1", 2000, ""),
                                (None, "4", 2000, ""))
         self.assertEqual(get_titles(arrange_items(albums, NAME)), [(None, ["1", "2", "3", "4"])])
+
+    def test_transfers_of_an_artist(self):
+
+        transfers = [SimpleNamespace(song=song, artist=artist) for song, artist in (
+            ("/m/1.flac", None), ("/old/2.flac", "Mak & Sak"), ("/old/3.flac", "Sak & Mak feat. Xana"),
+            ("/old/4.flac", "Makoto"), ("/old/5.flac", None), (None, "Mak & Sak"))]
+
+        # Those you have now, whatever their tags say, and the ones you no longer have. Never a folder
+        self.assertEqual([transfer.song for transfer in find_artist_transfers("Mak & Sak", ["/m/1.flac"], transfers)],
+                         ["/m/1.flac", "/old/2.flac", "/old/3.flac"])
+        self.assertEqual(find_artist_transfers("Someone", [], transfers), [])
+
+    def test_artists_of_the_same_genre(self):
+
+        file_tags = {f"/m/{number}.flac": FileTags(genre, artist, None, None, 2000) for number, (artist, genre) in
+                     enumerate((("A", "Dub"), ("B", "Dub"), ("C", "Dub"), ("C", "Dub"), ("D", "Jazz"), ("E", None)))}
+        # Not the same title twice, that would be one song
+        file_tags = {path: tags._replace(title=path) if hasattr(tags, "title") else tags
+                     for path, tags in file_tags.items()}
+        albums, songs = create_items([], list(file_tags), file_tags, {})
+        artists = create_artist_items(albums, songs, {path: tags.artist for path, tags in file_tags.items()})
+
+        def get(artist):
+            return [item.name for item in find_same_genre(artist, artists)]
+
+        self.assertEqual(get("A"), ["C", "B"])
+        self.assertEqual(get("a"), ["C", "B"])
+        self.assertEqual(get("D"), [])
+        self.assertEqual(get("E"), [])
+        self.assertEqual(get("Nobody"), [])
 
     def test_artist_items_count_as_their_pages(self):
 

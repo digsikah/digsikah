@@ -139,6 +139,9 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["neighbors"], ["Artist 29", "Only 00", "Only 01", "Only 00"])
         self.assertEqual(artists["back_text"], "Back to Your collection")
         self.assertEqual(artists["at_the_start"], [False, True])
+        self.assertEqual(artists["only_album"], [1, 1])
+        self.assertEqual(artists["related"], [5, 38])
+        self.assertFalse(artists["is_related_to_itself"])
         self.assertEqual(artists["back"], ["collection", "artists", True])
         self.assertFalse(artists["neighbors_shown"])
 

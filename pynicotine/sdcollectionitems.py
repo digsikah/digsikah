@@ -431,6 +431,37 @@ def find_artist_music(artist, albums, songs, song_artists):
     return own_albums, sorted(titles.values(), key=lambda song: (*sort_key(song.item)[:1], song.title.casefold()))
 
 
+def find_artist_transfers(artist, file_paths, transfers):
+    """The songs of the history that are by an artist: those you have now, and the ones with their name, wherever they
+    were."""
+
+    names = _get_names(format_artist(artist))
+    file_paths = set(file_paths)
+    known = {}
+
+    def is_by_artist(text):
+        if text not in known:
+            known[text] = text is not None and _is_by_artist(text, names, artist)
+
+        return known[text]
+
+    return [transfer for transfer in transfers
+            if transfer.song is not None and (transfer.song in file_paths or is_by_artist(transfer.artist))]
+
+
+def find_same_genre(artist, artists):
+    """[ArtistItem] of the others whose genre is the one of this artist, those with more music first."""
+
+    sort_name = fold(artist)[0]
+    genre = next((item.genre for item in artists if item.sort_name == sort_name), "")
+
+    if not genre:
+        return []
+
+    return sorted((item for item in artists if item.genre == genre and item.sort_name != sort_name),
+                  key=lambda item: (-item.num_albums, -item.num_songs, item.sort_name))
+
+
 def find_items(items, text):
     """Those with all the words, wherever they are, without case or accents."""
 

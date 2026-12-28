@@ -22868,7 +22868,7 @@ msgstr "El género que ha llegado a más países: %(genre)s, %(countries)s"
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
-msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en los demás países, %(others)s"
+msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en el resto, %(others)s"
 
 #: pynicotine/gtkgui/sdplayer.py
 #, python-format
@@ -22917,8 +22917,6 @@ msgstr "Elige una carpeta"
 msgid "You'll see its files here before you download it."
 msgstr "Aquí verás sus archivos antes de descargarla."
 
-msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en el resto, %(others)s"
-
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
 msgstr "Las webs de fotos no responden ahora mismo. Vuelve a probar más tarde."
@@ -22942,3 +22940,39 @@ msgstr "Los artistas que te han descargado son, como mínimo, de %s"
 #, python-format
 msgid "The artists you've downloaded are from at least %s"
 msgstr "Los artistas que has descargado son, como mínimo, de %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s de música"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Del mismo género"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Más cosas de cada artista"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Con la foto grande, de dónde es, de cuántos usuarios lo has descargado y otros del mismo género."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Descargado de %(num)s usuario desde %(year)s"
+msgstr[1] "Descargado de %(num)s usuarios desde %(year)s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s usuario te ha descargado canciones suyas"
+msgstr[1] "%(num)s usuarios te han descargado canciones suyas"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Mostrar todos (%s)"

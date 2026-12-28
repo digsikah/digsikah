@@ -21016,3 +21016,39 @@ msgstr "Hartu dizkizuten artisten jatorria: gutxienez %s"
 #, python-format
 msgid "The artists you've downloaded are from at least %s"
 msgstr "Deskargatu dituzun artisten jatorria: gutxienez %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s musika"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Genero berekoak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Artista bakoitzaz gehiago"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Argazki handiarekin, nongoa den, norengandik deskargatu duzun eta genero bereko beste batzuk."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Erabiltzaile %(num)srengandik deskargatua, %(year)s(e)tik"
+msgstr[1] "%(num)s erabiltzailerengandik deskargatua, %(year)s(e)tik"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "Erabiltzaile %(num)sek deskargatu dizkizu bere abestiak"
+msgstr[1] "%(num)s erabiltzailek deskargatu dizkizute bere abestiak"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Erakutsi denak (%s)"
