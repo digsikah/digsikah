@@ -230,6 +230,14 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["again-wizard"], [
             [1, "You already share it", ["cancel"]], [0, "You already share them", ["cancel"]]])
 
+    def test_folder_that_contains_a_shared_one(self):
+
+        self.assertEqual(self.results["contains"], [
+            "“Outer” contains one you already share",
+            "“Apart” will be shown inside “Outer”, and not apart. Its locks, access permissions and public notes stay "
+            "the same.",
+            ["_Cancel", "Add it"], [False, True], [True, False]])
+
     def test_name_for_a_group_stays_while_writing(self):
         self.assertEqual(self.results["group-writing"], ["some", "", ["somebody"]])
 

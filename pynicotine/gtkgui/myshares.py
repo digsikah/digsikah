@@ -303,15 +303,56 @@ def check_personal_documents(application, folder_paths, callback):
     ).present()
 
 
+def check_inner_shares(application, folder_paths, callback):
+    """Before sharing folders that contain others you already share, say that those will be shown inside, and not
+    apart. callback() runs once the folders can be added; if you cancel, nothing is added."""
+
+    inner_shares = [(shared_path, folder_path) for folder_path in folder_paths
+                    for _virtual_name, shared_path in core.shares.get_inner_shares(folder_path)]
+
+    if not inner_shares:
+        callback()
+        return
+
+    if len(inner_shares) == 1:
+        (shared_path, folder_path), = inner_shares
+        title = _("“%s” contains one you already share") % _get_folder_name(folder_path)
+        message = _("“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access "
+                    "permissions and public notes stay the same.") % {
+                        "folder": _get_folder_name(shared_path), "shared_folder": _get_folder_name(folder_path)}
+    else:
+        title = _("You already share folders inside")
+        message = _("These will be shown inside, and not apart: %s. Their locks, access permissions and public notes "
+                    "stay the same.") % _join_folder_names(shared_path for shared_path, _folder_path in inner_shares)
+
+    OptionDialog(
+        application=application,
+        title=title,
+        message=message,
+        buttons=[
+            ("cancel", _("_Cancel")),
+            ("ok", _("Add it") if len(folder_paths) == 1 else _("Add them"))
+        ],
+        callback=lambda *_args: callback()
+    ).present()
+
+
+def _get_folder_name(path):
+    return os.path.basename(path.rstrip("\\/")) or path
+
+
+def _join_folder_names(paths):
+
+    names = [_("“%s”") % _get_folder_name(path) for path in paths]
+    return ", ".join(names[:MAX_NAMES_IN_NOTICE]) + ("…" if len(names) > MAX_NAMES_IN_NOTICE else "")
+
+
 def tell_already_shared(application, shared_folders, num_added, show_callback=None):
     """Say which of the chosen folders weren't added, because you share them already: twice in the list, they'd also
     be twice for whoever browses your shares. shared_folders: (folder path, shared folder it's in)."""
 
     if not shared_folders:
         return
-
-    def get_name(path):
-        return os.path.basename(path.rstrip("\\/")) or path
 
     buttons = [("cancel", _("Close"))]
     folder_path, shared_path = shared_folders[0]
@@ -320,18 +361,18 @@ def tell_already_shared(application, shared_folders, num_added, show_callback=No
         title = _("You already share it")
 
         if len(folder_path) == len(shared_path):  # the same one: one inside it has a longer path
-            message = _("“%s” is already in your shared folders.") % get_name(folder_path)
+            message = _("“%s” is already in your shared folders.") % _get_folder_name(folder_path)
         else:
             message = _("“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in "
-                        "it.") % {"folder": get_name(folder_path), "shared_folder": get_name(shared_path)}
+                        "it.") % {
+                            "folder": _get_folder_name(folder_path), "shared_folder": _get_folder_name(shared_path)}
 
         if show_callback is not None:
             buttons.append(("ok", _("Show it")))
     else:
         title = _("You already share them")
-        names = [_("“%s”") % get_name(path) for path, _shared_path in shared_folders]
-        message = _("These are already in your shared folders: %s.") % (
-            ", ".join(names[:MAX_NAMES_IN_NOTICE]) + ("…" if len(names) > MAX_NAMES_IN_NOTICE else ""))
+        message = _("These are already in your shared folders: %s.") % _join_folder_names(
+            path for path, _shared_path in shared_folders)
 
     if num_added:
         message += " " + ngettext(
@@ -2041,12 +2082,15 @@ class MyShares:
             tell_already_shared(self.window.application, shared_folders, 0, self.open_folder)
             return
 
-        check_personal_documents(self.window.application, folder_paths,
-                                 lambda: self._add_shared_folders_checked(folder_paths, shared_folders))
+        def check_documents():
+            check_personal_documents(self.window.application, folder_paths,
+                                     lambda: self._add_shared_folders_checked(folder_paths, shared_folders))
+
+        check_inner_shares(self.window.application, folder_paths, check_documents)
 
     def _add_shared_folders_checked(self, folder_paths, shared_folders=()):
 
-        added_paths = [folder_path for folder_path in folder_paths if core.shares.add_share(folder_path)]
+        added_paths = [folder_path for folder_path in folder_paths if core.shares.add_containing_share(folder_path)]
         tell_already_shared(self.window.application, shared_folders, len(added_paths), self.open_folder)
 
         if not added_paths:

@@ -726,6 +726,24 @@ def main():
                 options["callback"]()
                 results["again"][-1].append(shares.current_folder == folder_paths[0])
 
+            # One that contains a folder you share: once you say yes, the one inside isn't apart any more
+            outer_path = os.path.join(parent_folder_path, "Outer")
+            apart_path = os.path.join(outer_path, "Apart")
+            os.makedirs(apart_path, exist_ok=True)
+            core.shares.add_share(apart_path)
+            results["contains"] = []
+            shares._add_shared_folders([outer_path])  # pylint: disable=protected-access
+            options = dialog.call_args.kwargs
+            results["contains"] += [
+                options["title"], options["message"], [label for _response, label in options["buttons"]]]
+
+            for answer in (None, options["callback"]):
+                if answer is not None:
+                    answer()
+
+                shared_paths = [share[1] for share in core.shares.get_shared_folders()[0]]
+                results["contains"].append([path in shared_paths for path in (outer_path, apart_path)])
+
             # The same in the assistant of the first time, where the list is right there
             from pynicotine.gtkgui.sdwizard import SouldiggerWizard  # pylint: disable=import-outside-toplevel
             wizard = SouldiggerWizard(window.application)

@@ -22902,3 +22902,30 @@ msgstr[1] "Las otras %(num)s carpetas se han añadido."
 #: pynicotine/gtkgui/myshares.py
 msgid "Show it"
 msgstr "Mostrármela"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "«%s» contiene una que ya compartes"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "«%(folder)s» saldrá dentro de «%(shared_folder)s», y ya no aparte. Los candados, los accesos y las notas públicas se quedan igual."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "Ya compartes carpetas de dentro"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "Estas saldrán dentro, y ya no aparte: %s. Los candados, los accesos y las notas públicas se quedan igual."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "Añadirla"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Añadirlas"
