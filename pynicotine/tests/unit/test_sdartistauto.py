@@ -217,6 +217,44 @@ class PictureFillerTest(TestCase):
         self.assertEqual((len(self.asked), self.saved), (1, []))
         self.assertEqual(read_list(SEARCHED), set())
 
+    def test_only_one_genre(self):
+        """Those of the others that you already had are not the ones that come."""
+
+        manel, boris, mishima = self.artists
+
+        def search_new():
+            num_groups = len(self.groups)
+
+            with patch("pynicotine.gtkgui.sdartistauto.core", covers=Mock()):
+                self.filler.search_new()
+
+            names = [names for names, *_args in self.groups[num_groups:]]
+
+            if names:
+                self.unknown = set(names[0])
+                self._identify()
+
+            return names
+
+        sdartistauto.enable_for_new([manel], self.artists)
+        self.assertTrue(self.options["artist_pictures"])
+
+        # Closed before it was their turn: it goes on with the ones you chose
+        self.assertEqual(search_new(), [["Manel"]])
+        self.artists.append(ArtistTitles("Antònia Font", set(), ["Alegria"], []))
+        self.assertEqual(search_new(), [["Antònia Font"]])
+
+        # Another genre
+        sdartistauto.enable_for_new([boris], [boris, mishima])
+        self.assertEqual(search_new(), [["Boris"]])
+        self.assertEqual(search_new(), [])
+
+        # In Settings it's for all of them
+        with patch("pynicotine.gtkgui.sdartistauto.core", covers=Mock()):
+            self.filler.option_changed()
+
+        self.assertEqual(self.groups[-1][0], ["Mishima"])
+
     def test_places_are_found_after_the_photos(self):
         """Which city they're from is asked for last: that the photos are over doesn't stop it."""
 
