@@ -22720,3 +22720,10 @@ msgstr[1] "%(num)s usuaris te n'han baixat cançons"
 #, python-format
 msgid "Show all %s artists"
 msgstr "Mostra'ls tots (%s)"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "La connexió s'ha tallat. Potser el teu últim missatge no ha arribat."
+msgstr[1] "La connexió s'ha tallat. Potser els teus %(num)s últims missatges no han arribat."

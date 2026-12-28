@@ -123,6 +123,7 @@ EVENT_NAMES = {
     # Private chat
     "clear-private-messages",
     "echo-private-message",
+    "private-messages-in-doubt",
     "message-user",
     "private-chat-completions",
     "private-chat-remove-user",

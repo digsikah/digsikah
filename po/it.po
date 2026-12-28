@@ -23523,3 +23523,10 @@ msgstr[1] "%(num)s utenti hanno scaricato suoi brani da te"
 #, python-format
 msgid "Show all %s artists"
 msgstr "Mostra tutti (%s)"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "La connessione si è interrotta. Il tuo ultimo messaggio potrebbe non essere arrivato."
+msgstr[1] "La connessione si è interrotta. I tuoi ultimi %(num)s messaggi potrebbero non essere arrivati."
