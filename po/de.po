@@ -23644,3 +23644,118 @@ msgstr "Freigegebene Ordner, mit Covern"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Show after updating"
 msgstr "Nach Updates anzeigen"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Searching for pictures…"
+msgstr "Fotos werden gesucht…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Search for a picture…"
+msgstr "Foto suchen…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Choose a file…"
+msgstr "Datei auswählen…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Edit the picture…"
+msgstr "Foto bearbeiten…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Which picture of %s do you want?"
+msgstr "Welches Foto von %s möchtest du?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Is this %s?"
+msgstr "Ist das %s?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Picture %(num)s of %(total)s"
+msgstr "Foto %(num)s von %(total)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "No pictures of %s found"
+msgstr "Kein Foto von %s gefunden"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Pictures of artists"
+msgstr "Fotos der Künstler"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Nur wenn du eins suchst, auf der Seite eines Künstlers oder unter „Deine Sammlung“. Wir senden den Namen und die Titel einiger Alben oder Songs, die du von ihm hast, an MusicBrainz, um zu wissen, wer es ist. Die Fotos kommen von Wikimedia und TheAudioDB. Sie sehen deine IP-Adresse, aber weder deinen Benutzernamen noch deine Dateien."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Another one…"
+msgstr "Ein anderes…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Google Images"
+msgstr "Google Bilder"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Look for one in the browser: copy the picture you like and paste it here."
+msgstr "Suche eins im Browser: Kopiere das Foto, das dir gefällt, und füge es hier ein."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
+msgstr "Geht das Kopieren nicht, reicht auch ein Screenshot (Win + Umschalt + S)."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Another picture of %s"
+msgstr "Ein anderes Foto von %s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Paste the picture"
+msgstr "Foto einfügen"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
+msgstr "Kein Foto zum Einfügen. Im Browser: Rechtsklick und „Bild kopieren“ wählen."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
+msgstr "Du wählst das Foto jedes Künstlers, eins nach dem anderen. Du kannst jederzeit aufhören und später weitermachen."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All genres"
+msgstr "Alle Genres"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Skip"
+msgstr "Überspringen"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Stop"
+msgstr "Beenden"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Use this one"
+msgstr "Dieses nehmen"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All your artists have a picture"
+msgstr "Alle deine Künstler haben ein Foto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures of your artists…"
+msgstr "Fotos deiner Künstler suchen…"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s artist without a picture"
+msgid_plural "%(num)s artists without a picture"
+msgstr[0] "%(num)s Künstler ohne Foto"
+msgstr[1] "%(num)s Künstler ohne Foto"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture added"
+msgid_plural "%(num)s pictures added"
+msgstr[0] "%(num)s Foto hinzugefügt"
+msgstr[1] "%(num)s Fotos hinzugefügt"
