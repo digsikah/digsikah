@@ -166,6 +166,19 @@ class EveryFrameTest(WindowTest):
         self.run_frames(0.3)
         self.assertGreater(self.num_looks, 3)
 
+    def test_rests_between_changes(self):
+        """While a song plays, its time changes twice a second: that's not 60 pictures a second."""
+
+        on_every_frame(self.box, self.look)
+        self.assert_rests()
+
+        for number in range(4):
+            self.label.set_label("a longer text" * (number % 2 + 1))
+            self.run_frames(0.5)
+
+        self.assertGreater(self.num_looks, 8)
+        self.assertLess(self.num_looks, 60)
+
     def test_until_it_says_so(self):
 
         on_every_frame(self.box, self.look)
