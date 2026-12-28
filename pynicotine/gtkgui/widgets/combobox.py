@@ -407,6 +407,25 @@ class ComboBox:
     def prepend(self, item, item_id=None):
         self.insert(position=0, item=item, item_id=item_id)
 
+    def set_items(self, items):
+        """These instead of the ones there were, all at once: GTK gets its list ready again after each change, and one
+        by one the 2000 people of a room stopped the window for more than a second."""
+
+        items = list(dict.fromkeys(items))
+        self.clear()
+
+        if GTK_API_VERSION >= 4:
+            self._model.splice(0, 0, items)
+        else:
+            for item in items:
+                self.dropdown.append_text(item)
+
+        self._ids.update(enumerate(items))
+        self._positions.update((item, position) for position, item in enumerate(items))
+
+        if self.entry and items:
+            self._button.set_sensitive(True)
+
     def get_num_items(self):
         return len(self._positions)
 
