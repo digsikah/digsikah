@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Pictures for the artists of your collection without choosing them, while you do something else: only the main one
-that a site has of each. If you want, also for the artists that come later. You see together those it added, to change the
-ones you don't like, and it never takes the place of a picture of yours."""
+that a site has of each. If you want, also for the artists that come later. You see together those it added, to change
+the ones you don't like, and it never takes the place of a picture of yours."""
 
 from collections import Counter
 from collections import deque

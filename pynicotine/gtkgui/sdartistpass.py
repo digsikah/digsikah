@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Pictures for the artists of a genre, or for all of them. sdartistauto adds them without you; here you choose them, one
-after another. While you look at the photos of one, those of the next ones are searched for. Stopped halfway, the next time it goes on with those that
-still have no picture, and those you skipped come last."""
+"""Pictures for the artists of a genre, or for all of them. sdartistauto adds them without you; here you choose them,
+one after another. While you look at the photos of one, those of the next ones are searched for. Stopped halfway, the
+next time it goes on with those that still have no picture, and those you skipped come last."""
 
 from collections import Counter
 

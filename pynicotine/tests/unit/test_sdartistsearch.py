@@ -333,7 +333,8 @@ class PictureTest(TestCase):
             for name in ("Manel", "Antònia Font", "manel"):
                 add_to_list(SKIPPED, ArtistPicture(name).file_name)
 
-            self.assertEqual(read_list(SKIPPED), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
+            self.assertEqual(read_list(SKIPPED), {
+                ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
 
     def test_added_without_you(self):
         """It waits to be seen until you change it, remove it or say that all are fine."""
