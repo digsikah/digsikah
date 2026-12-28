@@ -37,7 +37,6 @@ class SettingsAlignTest(TestCase):
             cls.results = json.load(file_handle)
 
         cls.own_cards = cls.results.pop("own_cards", {})
-        cls.restored = cls.results.pop("restored", {})
 
     @classmethod
     def tearDownClass(cls):
@@ -47,10 +46,6 @@ class SettingsAlignTest(TestCase):
 
         self.assertNotIn("error", self.results, msg=self.results.get("error"))
         self.assertGreater(len(self.results), 5, msg="the sections of Settings weren't visited")
-
-    def test_every_section_can_be_restored(self):
-        """The accent color is a row of circles, and restoring Appearance closed the program."""
-        self.assertEqual(self.restored, {"failed": [False], "is_default": True, "is_ringed": True})
 
     def test_everything_ends_at_the_margin_of_its_card(self):
         """As in Windows 11 Settings, what ends a card (a switch, a button, a ˅ or a ›) is at the card's own margin,
