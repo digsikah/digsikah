@@ -133,6 +133,11 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["back"], ["collection", "artists", True])
         self.assertFalse(artists["neighbors_shown"])
 
+        self.assertEqual(results["here"], {
+            "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
+            "ring": ["sd-here-ring", 0, False], "beat": ["sd-here-beat", 0, False], "num_new_places": [1, 0],
+            "was_whole": False, "has_come": True})
+
         self.assertEqual(results["after_leaving"], [1, False, False])
         self.assertEqual(results["jump"], [True, 1, True])
         self.assertEqual(results["moves_without_animations"], [False, False])

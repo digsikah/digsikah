@@ -24,6 +24,7 @@ from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
@@ -291,6 +292,12 @@ class ArtistPage:
             circle.set_initial(self.artist)
             self.picture_button.set_child(circle)
             self._set_picture_text(_("Add a picture"))
+
+    def point_at_picture(self):
+        """You asked for the artist that you are looking at."""
+
+        self.widget.get_child().scroll_to(self.picture_button, None)
+        sdhere.beat(self.picture_button)
 
     def _set_picture_text(self, text, credit=""):
         self.picture_button.set_tooltip_text("\n".join(filter(None, (text, credit))))

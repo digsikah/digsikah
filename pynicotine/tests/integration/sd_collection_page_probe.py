@@ -22,6 +22,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
     from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
@@ -439,6 +440,69 @@ def main():
             results["playing"].append((
                 profile.page_id, page.kind, page.query, page.album is item,
                 [(cell.playing_mark.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
+
+        # Asked for again, with it in sight: nothing moves, but it says that it's there. Click after click, once. Out of
+        # sight, the list goes to it first
+        results["here"] = here = {}
+        (album_path,), chrome = page.items["albums"][200].file_paths, window.sd_chrome
+        num_places = len(chrome.back_stack)
+
+        for name, is_animated in (("light", True), ("still_light", False)):
+            Gtk.Settings.get_default().props.gtk_enable_animations = is_animated
+            window.sd_users.show_in_collection(album_path)
+            yield 200
+            row = page.album_page.song_rows[album_path]
+            here[name] = [css_class for css_class in ("sd-found", "sd-here-light") if row.has_css_class(css_class)]
+            sdhere.stop(row)
+
+        window.sd_users.show_in_collection(loose_song.file_paths[0])
+        yield 900
+        num_places_after = len(chrome.back_stack)
+        cell = page._find_cell(loose_song, next(  # pylint: disable=protected-access
+            index for index, row in enumerate(page.rows) if loose_song in row))
+        here["on_arrival"] = cell.cover_box.has_css_class("sd-here-ring")
+
+        for name, is_animated in (("ring", False), ("beat", True)):
+            Gtk.Settings.get_default().props.gtk_enable_animations = is_animated
+            value = page.scrolled.get_vadjustment().get_value()
+
+            for _click in range(3):
+                window.sd_users.show_in_collection(loose_song.file_paths[0])
+
+            here[name] = [css_class for css_class in ("sd-here-beat", "sd-here-ring")
+                          if cell.cover_box.has_css_class(css_class)]
+            here[name].append(page.scrolled.get_vadjustment().get_value() - value)
+            yield 1100
+            here[name].append(cell.cover_box.has_css_class(here[name][0]))
+
+        here["num_new_places"] = [num_places_after - num_places, len(chrome.back_stack) - num_places_after]
+        songs = page.items["songs"]
+        page.items["songs"] = [
+            *(CollectionItem((f"/none/s{number}.flac",), "/none", f"S {number}", "Someone", False, 1970, "Jazz", 1,
+                             True, "someone", f"s {number}") for number in range(200)), loose_song]
+        page._shown = None  # pylint: disable=protected-access
+        page.fill()
+        yield 500
+        index = next(index for index, row in enumerate(page.rows) if loose_song in row)
+        page.jump(0 if index else len(page.rows) - 1)
+        yield 500
+        cell = page._find_cell(loose_song, index)  # pylint: disable=protected-access
+        here["was_whole"] = cell is not None and page._is_whole(cell)  # pylint: disable=protected-access
+        window.sd_users.show_in_collection(loose_song.file_paths[0])
+        here["has_come"] = False
+
+        for _try in range(100):
+            yield 20
+            cell = page._find_cell(loose_song, index)  # pylint: disable=protected-access
+
+            if cell is not None and cell.cover_box.has_css_class("sd-here-beat"):
+                here["has_come"] = page._is_whole(cell)  # pylint: disable=protected-access
+                break
+
+        page.items["songs"] = songs
+        page._shown = None  # pylint: disable=protected-access
+        page.fill()
+        yield 500
 
         # Once it's there, the section over the list is the one in sight, also if the list doesn't move any more
         profile.show("collection")

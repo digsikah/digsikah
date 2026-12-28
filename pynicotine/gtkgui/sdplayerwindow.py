@@ -607,7 +607,8 @@ class PlayerWindow(Window):
 
         # While the tags are being read, the covers say so
         if own_profile.collection_page.load_items():
-            self.player.window.sd_users.show_from_player(lambda page: page.show_artist(info.artist))
+            self.player.window.sd_users.show_from_player(
+                lambda page, is_here: page.show_artist(info.artist, is_here))
         else:
             self.player.window.sd_users.show_own_profile("collection")
 

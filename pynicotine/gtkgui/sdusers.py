@@ -330,10 +330,11 @@ class UsersView:
     def show_in_collection(self, file_path):
         """The page of your collection where this file is, from anywhere in the program."""
 
-        self.show_from_player(lambda page: page.show_file(file_path))
+        self.show_from_player(lambda page, is_here: page.show_file(file_path, is_here))
 
     def show_from_player(self, show):
-        """show(collection page): a page of your collection, that Back leaves for where you were, not for the covers."""
+        """show(collection page, is_here): a page of your collection, that Back leaves for where you were, not for the
+        covers. is_here: your pages are in sight already, and it may be the one you're looking at."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -343,11 +344,11 @@ class UsersView:
         own_profile = self.own_profile
 
         if chrome.is_overlay_shown("own-profile"):
-            if chrome.jump_inside(lambda: show(own_profile.collection_page)):
+            if chrome.jump_inside(lambda: show(own_profile.collection_page, True)):
                 own_profile.set_entry()
 
         elif self.show_own_widget():
-            show(own_profile.collection_page)
+            show(own_profile.collection_page, False)
             own_profile.set_entry()
 
         chrome.update_back_button()
