@@ -4,8 +4,8 @@
 """Shared folders: your folders and their locks, who has access, and access requests."""
 
 import os
-import time
 
+from datetime import date
 from random import randrange
 
 from gi.repository import Gdk
@@ -191,12 +191,25 @@ def _format_expiry(grant):
     if grant["expires_at"] is None:
         return _("Forever")
 
-    days = max(int((grant["expires_at"] - time.time()) // (24 * 60 * 60)), 0)
+    # Days of the calendar: access for 7 days says 7 from the start, and the last day says today
+    days = max((date.fromtimestamp(grant["expires_at"]) - date.today()).days, 0)
 
     if days < 1:
         return _("Expires today")
 
     return ngettext("Expires in %(days)s day", "Expires in %(days)s days", days) % {"days": humanize(days)}
+
+
+def _get_first_to_end(grants):
+    """Of access to several things, the first one that ends, if any does."""
+    return min(grants, key=lambda grant: grant["expires_at"] or float("inf"))
+
+
+def _get_last_to_end(grants):
+    """Of access to the same thing in more than one way (the folder and a song in it), what lasts longest."""
+
+    return max(grants, key=lambda grant: (
+        not grant["single_use"], grant["expires_at"] or float("inf")))
 
 
 def _real_name(path):
@@ -322,6 +335,7 @@ class MyShares:
         self._search_index = None  # what's shared, ready to look in: (path, name, folder), without case or accents
         self._num_root_files = None  # {shared folder: how many files it has}, from the last scan
         self.locked_only = False  # the flat list of everything with a lock
+        self.is_locked_from_folder = False  # opened with its line of the tree, not from another section
         # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
         # once you ask for them, and what's in them stays while the rest refreshes
         self.details_writing = {}
@@ -348,6 +362,8 @@ class MyShares:
         # ("request", id), ("person", username), ("group", id) or ("answers", None)
         self.pane_view = None
         self.is_pane_view_from_pane = False  # chosen in the pane itself: Back goes to the pane's first screen
+        self.group_member_entry = None
+        self.give_choices = {}  # {(user, group): the locked thing chosen in "Give access to something else"}
         self.is_pane_view_of_locked = False  # opened from "With a lock": closing it goes back there
         self.is_pane_view_kept = False       # you're looking at what a request asks for: it stays beside the folders
         self.is_pane_alone = False           # a window with no room for both: the pane takes the place of the folder
@@ -529,6 +545,7 @@ class MyShares:
             return
 
         self.locked_only = is_locked_only
+        self.is_locked_from_folder = False
 
         if is_locked_only:
             self._leave_preview()
@@ -577,7 +594,11 @@ class MyShares:
     def show_locked(self, *_args):
 
         self._set_pane_alone(False)
+        is_from_folder = not self.locked_only
         self.set_locked_only(True)
+
+        if is_from_folder:
+            self.is_locked_from_folder = True
 
     def sd_get_place_state(self):
         """Back returns to the same view, with the same request, user or group in the pane."""
@@ -743,6 +764,9 @@ class MyShares:
         if self.window.current_page_id == self.page.id:
             self.refresh()
 
+        from pynicotine.gtkgui.sdprofile import look_for_new_tags  # pylint: disable=import-outside-toplevel
+        look_for_new_tags(self.update_health)
+
     def _shares_scanning(self, *_args):
         self._show_scan_failed(False)
 
@@ -794,6 +818,10 @@ class MyShares:
 
         self.search_query = query
         self._leave_preview()
+
+        if self.is_pane_view_of_locked:
+            self._leave_pane_view()  # it belongs to the list that goes away
+
         self.locked_only = False
 
         if self.health_view is not None:
@@ -2081,7 +2109,27 @@ class MyShares:
         self.current_folder = folder_path
         self.refresh_files()
 
+    def _leave_list(self):
+        """Out of the results of a search, "With a lock" or the folders of the health notice, to the folder that was
+        behind."""
+
+        if self.search_query:
+            self.leave_search()
+        elif self.health_view is not None:
+            self.set_health_view(None)
+        else:
+            self.set_locked_only(False)
+
     def on_back(self, *_args):
+
+        if self._is_in_list() and self.current_folder:
+            chrome = getattr(self.window, "sd_chrome", None)
+
+            if self.locked_only and not self.is_locked_from_folder and chrome is not None and chrome.back_stack:
+                return False  # opened from another section: back goes there
+
+            self._leave_list()
+            return True
 
         while self.back_history:
             folder_path = self.back_history.pop()
@@ -2223,9 +2271,14 @@ class MyShares:
 
     def sd_local_back(self):
         """The folder you came from."""
-        return bool(self.back_history) and self.on_back()
+        return (bool(self.back_history) or self._is_in_list()) and self.on_back()
 
     def on_up(self, *_args):
+
+        if self._is_in_list():
+            # The folder behind isn't on screen: going to the one above it would skip it
+            self._leave_list()
+            return True
 
         folder_path = self.current_folder
         root_path = self._get_root_path(folder_path)
@@ -2694,14 +2747,22 @@ class MyShares:
         if GTK_API_VERSION < 4:
             return
 
-        self.health = get_collection_health(on_read=self.update_health)
+        health = get_collection_health(on_read=self.update_health)
 
-        if self.health is None:
-            # Still reading the tags, or nothing shared: nothing to say yet
+        if health is None:
+            # Still reading the tags, or nothing shared: nothing to say yet. The list on screen keeps what it had
             self.health_banner.set_visible(self.health_view is not None)
             return
 
-        counts = {kind: len(self.health[kind]) for kind in self.HEALTH_KINDS}
+        self.health = health
+        counts = {kind: len(health[kind]) for kind in self.HEALTH_KINDS}
+
+        if self.health_view is not None:
+            if counts[self.health_view]:
+                self.refresh_files()
+            else:
+                self.set_health_view(None)  # the last one is fixed: back to the folder
+
 
         for kind, (button, count_label) in self.health_buttons.items():
             count_label.set_text(humanize(counts[kind]))
@@ -3300,7 +3361,8 @@ class MyShares:
             else:
                 image = self._avatar(grant["username"])
                 name = grant["username"]
-                detail = _format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf")))
+                detail = _format_expiry(
+                    _get_last_to_end(grants) if len(selected_paths) == 1 else _get_first_to_end(grants))
 
             if num_paths < len(selected_paths):
                 detail = _("Access to %(num)s of %(total)s") % {
@@ -3887,6 +3949,9 @@ class MyShares:
             try:
                 with os.scandir(encode_path(folder_paths[0], prefix=False)) as entries:
                     for entry in entries:
+                        if entry.name.startswith(b"."):
+                            continue  # not in the list either
+
                         if entry.is_dir():
                             num_folders += 1
                         else:
@@ -4809,13 +4874,15 @@ class MyShares:
 
     def _create_person_row(self, username, grants):
 
-        paths = {_real_name(grant["path"]): grant["path"] for grant in grants}
-        names = sorted(paths, key=str.lower)
+        # By path: two albums can have a "CD1" each
+        things = sorted(((_real_name(path), path) for path in {grant["path"] for grant in grants}),
+                        key=lambda thing: (thing[0].lower(), thing[1]))
+        names = [name for name, _path in things]
         # The nearest end of access, when it ends (as the time of a request)
         expiry = None
 
         if any(grant["expires_at"] for grant in grants):
-            expiry = _format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf")))
+            expiry = _format_expiry(_get_first_to_end(grants))
 
         description = self._icon_and_label(
             "sd-lock-symbolic", self._describe_things(names), css_classes=("dim-label",), ellipsize=True)
@@ -4824,7 +4891,7 @@ class MyShares:
             # Called the same as in the requests
             description.get_last_child().set_text(self._describe_things([get_full_title(item)] + names[1:]))
 
-        self._read_requested_item({"path": paths[names[0]], "name": ""}, on_read)
+        self._read_requested_item({"path": things[0][1], "name": ""}, on_read)
         return self._create_access_row(username, description, when=expiry)
 
     def _create_group_row(self, group):
@@ -4926,6 +4993,16 @@ class MyShares:
         dropdown = create_dropdown([row["name"] for row in rows], can_shrink=True, enable_search=True,
                                    tooltip_text=_("One of your locked folders or files"), hexpand=True)
         dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+        # What you had chosen stays when the pane is filled again
+        choice_key = (username, group_id)
+        chosen_path = self.give_choices.get(choice_key)
+        dropdown.set_selected(next((index for index, row in enumerate(rows) if row["path"] == chosen_path), 0))
+
+        def on_chosen(*_args):
+            if dropdown.get_selected() != Gtk.INVALID_LIST_POSITION:
+                self.give_choices[choice_key] = rows[dropdown.get_selected()]["path"]
+
+        dropdown.connect("notify::selected", on_chosen)
         give_button = Gtk.Button(label=_("Give access"))
         add_css_class(give_button, "suggested-action")
 
@@ -5053,7 +5130,16 @@ class MyShares:
 
     def _fill_group_detail(self, group_id):
 
+        # What you were writing stays when the pane is filled again, as after a scan
+        text, position, has_focus = "", 0, False
+
+        if self.group_member_entry is not None and self.group_member_entry.sd_group_id == group_id:
+            text = self.group_member_entry.get_text()
+            position = self.group_member_entry.get_position()
+            has_focus = bool(self.group_member_entry.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN)
+
         _clear(self.group_content)
+        self.group_member_entry = None
         group = next((group for group in self.access_groups if group["id"] == group_id), None)
 
         if group is None:
@@ -5099,7 +5185,9 @@ class MyShares:
             content.append(row)
 
         line = Gtk.Box(spacing=8, margin_top=4)
-        entry = self.group_member_entry = Gtk.Entry(placeholder_text=_("Username"), hexpand=True, width_chars=8)
+        entry = self.group_member_entry = Gtk.Entry(
+            text=text, placeholder_text=_("Username"), hexpand=True, width_chars=8)
+        entry.sd_group_id = group_id
         add_button = Gtk.Button(label=_("Add"))  # "Give access" under it has the accent: only one per screen
 
         def on_add(*_args):
@@ -5107,6 +5195,7 @@ class MyShares:
             database = get_database()
 
             if username and database is not None:
+                entry.set_text("")
                 database.add_group_member(group["id"], username)
                 self.groups_list._changed()  # pylint: disable=protected-access
                 self.group_member_entry.grab_focus()  # built again, ready for the next one
@@ -5118,6 +5207,11 @@ class MyShares:
         content.append(form_field(line))
 
         self._give_more_box(self.group_content, {grant["path"] for grant in group["grants"]}, group_id=group["id"])
+
+        if has_focus:
+            entry.grab_focus()
+            entry.set_position(position)
+
         return True
 
     def _real_path(self, path):

@@ -126,6 +126,99 @@ def main():
         return {"switches_with_chevron": switch_keys, "states": states, "asks": bool(asks),
                 "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts}
 
+    def check_values(application):
+        """What restoring a section, a port or a text that's still being typed leave saved and applied."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets import dialogs  # pylint: disable=import-outside-toplevel
+
+        settings = application.sd_settings
+        rows = {row.key or row.title: row for _section_id, row in settings.all_rows}
+        notifications = config.sections["notifications"]
+        reconnections = []
+        answers = {}
+
+        class Dialog:
+            """Keeps its callback, or its message, instead of opening"""
+
+            def __init__(self, title="", message="", callback=None, **_kwargs):
+                answers[title] = (message, callback)
+
+            def present(self):
+                pass
+
+        def get_uncovered(section_rows):
+            return [row.title for row in section_rows
+                    if row.kind in {"switch", "choice", "number", "folder", "order", "time"}
+                    and row.get_default() is None]
+
+        def restore(section_id):
+            title, section_rows = next((title, rows) for identifier, title, _icon, rows in settings.sections
+                                       if identifier == section_id)
+            settings.on_restore_section(None, section_rows, title)
+            answers.pop("Restore this section")[1](None, "ok", None)
+
+        original_option, original_message = dialogs.OptionDialog, dialogs.MessageDialog
+        dialogs.OptionDialog = dialogs.MessageDialog = Dialog
+        result = {"uncovered": [title for section_id, _title, _icon, section_rows in settings.sections
+                                if section_id not in {"about", "privacy"} for title in get_uncovered(section_rows)]}
+
+        for row in rows.values():
+            if row.apply is sdsettings._reconnect:  # pylint: disable=protected-access
+                row.apply = lambda: reconnections.append(1)
+
+        # Each section goes back to the start, and nothing is applied when it already was
+        config.sections["ui"]["sd_accent"] = "cirera"
+        config.sections["ui"]["sd_theme"] = "light"
+        notifications["notification_popup_private_message"] = False
+        settings.update_values()
+        result["elsewhere"] = [value for value, button in rows["sd_accent"].swatches.items() if button.get_active()]
+        restore("appearance")
+        restore("notifications")
+        restore("connection")
+        result["restored"] = [config.sections["ui"]["sd_accent"], config.sections["ui"]["sd_theme"],
+                              notifications["notification_popup_private_message"],
+                              [value for value, button in rows["sd_accent"].swatches.items() if button.get_active()]]
+        result["reconnections"] = [len(reconnections)]
+
+        # The port is applied once, after the last click
+        port = next(row for row in rows.values() if row.kind == "number")
+
+        for _index in range(5):
+            port.widget.spin(Gtk.SpinType.STEP_FORWARD, 1)
+
+        result["reconnections"].append(len(reconnections))
+        settings._save_typed()  # pylint: disable=protected-access
+        result["reconnections"].append(len(reconnections))
+        result["port"] = config.sections["server"]["portrange"][0] - config.defaults["server"]["portrange"][0]
+
+        # A text you were still typing is saved when Digsikah quits
+        rows["autoreply"].widget.set_text("Back soon")
+        rows["interface"].widget.set_text("eth0")
+        settings._save_typed_before_quit()  # pylint: disable=protected-access
+        result["typed"] = [config.sections["server"]["autoreply"], config.sections["server"]["interface"],
+                           len(reconnections)]
+
+        # One answer for "Check now", also when it's the daily check that brings it, and none when you didn't ask
+        num_answers = []
+        core.privacy.updates.check = lambda force=False: None
+
+        for is_asked in (False, True, True):
+            answers.clear()
+
+            for _index in range(3 if is_asked else 0):
+                settings.on_check_updates()
+
+            for _index in range(2):
+                events.emit("souldigger-new-version", None, None, False)
+                num_answers.append(answers.pop("Updates", None) is not None)
+
+        result["updates"] = num_answers
+        restore("connection")
+        dialogs.OptionDialog, dialogs.MessageDialog = original_option, original_message
+        return result
+
     def get_card_icons(widget):
         if widget.has_css_class("sd-settings-row-icon"):
             return [widget.get_icon_name()]
@@ -175,6 +268,7 @@ def main():
                     application.on_preferences()
                     state["sections"] = [section[0] for section in application.sd_settings.sections]
                     results["own_cards"] = check_own_cards(application.sd_settings)
+                    results["values"] = check_values(application)
                 else:
                     section_id = state["sections"][index - 1] if index > 0 else None
 

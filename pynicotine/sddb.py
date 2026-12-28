@@ -833,17 +833,33 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             return cursor.lastrowid
 
     def revoke_grant(self, grant_id: int) -> None:
-        """Remove access: the row is deleted."""
+        """Remove access: the row is deleted, and any other one that gave the same to the same person or group (see
+        get_grants)."""
 
         with self.transaction() as connection:
-            connection.execute("DELETE FROM grants WHERE id = ?", (grant_id,))
+            connection.execute(
+                """DELETE FROM grants WHERE EXISTS (
+                       SELECT 1 FROM grants gr WHERE gr.id = ? AND gr.path = grants.path
+                          AND gr.group_id IS grants.group_id AND gr.username IS grants.username)""", (grant_id,))
 
     def get_grants(self, path: str | None = None) -> list[sqlite3.Row]:
-        """Who has access. With a path, only the grants that cover it."""
+        """Who has access now. With a path, only the grants that cover it. If the same was given twice to the same
+        person or group, only what lasts longest."""
 
-        rows = self._query(
-            """SELECT gr.*, g.name AS group_name FROM grants gr LEFT JOIN groups g ON g.id = gr.group_id
-               WHERE gr.expires_at IS NULL OR gr.expires_at > ? ORDER BY gr.granted_at""", (_now(),))
+        best_rows = {}
+
+        for row in self._query(
+                """SELECT gr.*, g.name AS group_name FROM grants gr LEFT JOIN groups g ON g.id = gr.group_id
+                   WHERE (gr.expires_at IS NULL OR gr.expires_at > ?)
+                     AND (gr.single_use = 0 OR gr.used_at IS NULL)
+                   ORDER BY gr.granted_at, gr.id""", (_now(),)):
+            key = (row["path"], row["group_id"], row["username"])
+            length = (not row["single_use"], row["expires_at"] or float("inf"))
+
+            if key not in best_rows or length > best_rows[key][0]:
+                best_rows[key] = (length, row)
+
+        rows = [row for _length, row in best_rows.values()]
 
         if path is None:
             return rows

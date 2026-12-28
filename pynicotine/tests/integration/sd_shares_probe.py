@@ -611,6 +611,86 @@ def main():
                     button.emit("clicked")
                 results["album-play"].append(played == [(song_paths[0], tuple(song_paths))])
 
+    def run_list_steps(window):
+        """The ways out of a list, and what the pane says of who has access."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import myshares as myshares_module  # pylint: disable=import-outside-toplevel
+        from pynicotine.sddb import DAY  # pylint: disable=import-outside-toplevel
+        from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
+
+        shares = window.myshares
+        database = core.souldigger.db
+        inner_path = os.path.join(music_path, "Lists", "Album")
+        hidden_path = os.path.join(inner_path, ".DS_Store")
+        os.makedirs(inner_path, exist_ok=True)
+
+        for name in ("Book.epub", ".DS_Store"):
+            with open(os.path.join(inner_path, name), "wb") as file_handle:
+                file_handle.write(b"x")
+
+        def go_in():
+            shares.open_folder(music_path)
+            shares.open_folder(os.path.dirname(inner_path))
+            shares.open_folder(inner_path)
+
+        def search():
+            shares.search_entry.set_text("cover")
+            shares.on_search_changed()
+
+        def place():
+            return [os.path.basename(shares.current_folder),
+                    bool(shares.search_query), shares.locked_only, shares.health_view]
+
+        # Back and up from a list go to the folder that was behind it, not to one you left before
+        results["leave-list"] = []
+
+        for enter in (search, lambda: shares.locked_button.emit("clicked"),
+                      lambda: shares.set_health_view("confusing")):
+            for leave in (shares.sd_local_back, shares.on_up):
+                go_in()
+                enter()
+                is_left = shares._is_in_list()  # pylint: disable=protected-access
+                results["leave-list"].append([is_left, leave(), place()])
+
+        # What was open in the pane of "With a lock" doesn't stay beside the results of a search
+        shares.show_access(("answers", None))
+        search()
+        results["pane-of-search"] = shares.pane_view
+        shares.leave_search()
+
+        # Files that aren't in the list aren't counted beside it either
+        go_in()
+        results["hidden"] = [os.path.exists(hidden_path), len(shares.file_rows),
+                             shares._get_details_facts([inner_path], [], [])[0]]  # pylint: disable=protected-access
+
+        # The same given twice to the same user is one access, the longest; what was used is none
+        now = int(myshares_module.GLib.get_real_time() / 1000000)
+        database.set_path_mode(inner_path, PathMode.LOCKED)
+        database.grant(inner_path, username="week", expires_at=now + 7 * DAY)
+        results["expiry"] = [myshares_module._format_expiry(  # pylint: disable=protected-access
+            database.get_grants(inner_path)[0])]
+        database.grant(inner_path, username="week")
+        database.grant(inner_path, username="used", single_use=True)
+        database.use_grant("used", inner_path)
+        shares.refresh()
+        results["who"] = shares._describe_who(inner_path, database)[1]  # pylint: disable=protected-access
+        results["expiry"] += [
+            myshares_module._format_expiry(grant)  # pylint: disable=protected-access
+            for grant in shares.access_people["week"]]
+
+        # What you're writing in a group stays when the pane is filled again
+        group_id = database.create_group("Writing")
+        database.set_path_mode(os.path.dirname(inner_path), PathMode.LOCKED)
+        shares.refresh()
+        shares.show_groups(group_id)
+        shares.group_member_entry.set_text("some")
+        shares.refresh_details()
+        results["group-writing"] = [shares.group_member_entry.get_text()]
+        shares.group_member_entry.set_text("somebody")
+        shares.group_member_entry.emit("activate")
+        results["group-writing"] += [shares.group_member_entry.get_text(), database.get_group_members(group_id)]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)
@@ -618,6 +698,7 @@ def main():
         def finish():
             try:
                 run_steps(self)
+                run_list_steps(self)
             except Exception as error:  # pylint: disable=broad-except
                 results["error"] = repr(error)
 

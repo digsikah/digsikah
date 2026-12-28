@@ -239,6 +239,27 @@ class AccessTest(DatabaseTestCase):
         self.db.use_grant("anna", file_path)
         self.assertEqual(self.db.check_access("anna", file_path), Access.LOCKED)
 
+        self.assertNotIn("anna", [grant["username"] for grant in self.db.get_grants(file_path)])
+
+    def test_access_given_twice_is_one(self):
+        """What lasts longest is what they have, and removing it removes the other one too."""
+
+        file_path = self.path("Rareses", "b.flac")
+        now = int(time.time())
+
+        for options in ({"expires_at": now + 700}, {"single_use": True}, {}, {"expires_at": now + 70}):
+            self.db.grant(file_path, username="anna", **options)
+
+        self.db.grant(file_path, username="berta")
+        grants = [grant for grant in self.db.get_grants(file_path) if grant["username"] in {"anna", "berta"}]
+        self.assertEqual([(grant["username"], grant["expires_at"], grant["single_use"]) for grant in grants],
+                         [("anna", None, 0), ("berta", None, 0)])
+
+        self.db.revoke_grant(grants[0]["id"])
+        self.assertEqual(self.db.check_access("anna", file_path), Access.LOCKED)
+        usernames = {grant["username"] for grant in self.db.get_grants(file_path)}
+        self.assertEqual(usernames & {"anna", "berta"}, {"berta"})
+
     def test_who_has_access(self):
 
         grants = self.db.get_grants(self.path("Maqueta", "02.flac"))

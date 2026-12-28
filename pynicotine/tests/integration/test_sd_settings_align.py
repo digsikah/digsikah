@@ -37,6 +37,7 @@ class SettingsAlignTest(TestCase):
             cls.results = json.load(file_handle)
 
         cls.own_cards = cls.results.pop("own_cards", {})
+        cls.values = cls.results.pop("values", {})
 
     @classmethod
     def tearDownClass(cls):
@@ -103,3 +104,22 @@ class SettingsAlignTest(TestCase):
                     self.assertTrue(780 <= width <= 800, msg=f"a card is {width} px wide")
                     self.assertGreaterEqual(min(start, end), 120)
                     self.assertLessEqual(abs(start - end), 8, msg="the cards aren't centred")
+
+    def test_restoring_a_section_restores_all_of_it(self):
+        """Every option has a value to go back to, but for the words you wrote, which are yours."""
+
+        self.assertEqual(self.values["uncovered"], [])
+        self.assertEqual(self.values["elsewhere"], ["cirera"])
+        self.assertEqual(self.values["restored"], ["turquesa", "system", True, ["turquesa"]])
+
+    def test_connection_is_applied_once(self):
+        """Not when it was already as it goes back to, nor at each click on the port."""
+
+        self.assertEqual(self.values["reconnections"], [0, 0, 1])
+        self.assertEqual(self.values["port"], 5)
+
+    def test_what_was_being_typed_is_saved(self):
+        self.assertEqual(self.values["typed"], ["Back soon", "eth0", 1])
+
+    def test_check_for_updates_answers_once(self):
+        self.assertEqual(self.values["updates"], [False, False, True, False, True, False])

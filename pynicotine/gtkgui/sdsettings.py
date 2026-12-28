@@ -50,6 +50,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.i18n import get_system_language
+from pynicotine.i18n import match_offered_language
 from pynicotine.slskmessages import UserStatus
 from pynicotine.sddates import format_when
 from pynicotine.utils import humanize
@@ -256,6 +258,11 @@ SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbol
                         ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
+TYPING_DELAY = 600
+# What signs in to Soulseek again waits until you have finished with it: leaving the field, Enter or this long
+RECONNECT_DELAY = 3000
+
+
 class Row:
     """One option: a title, a line that explains it, and its control."""
 
@@ -263,7 +270,7 @@ class Row:
                  key=None, options=None, minimum=0, maximum=0,
                  unit="", get=None, set=None,  # pylint: disable=redefined-builtin
                  apply=None, button=None, callback=None, sensitive=None, link=None, placeholder=None,
-                 place=None, warning=None, off_on=None, line_title=""):
+                 place=None, warning=None, off_on=None, line_title="", default=None, delay=TYPING_DELAY):
 
         self.kind = kind
         self.title = title
@@ -287,6 +294,9 @@ class Row:
         self.line_title = line_title  # of a card with more than one control (place="line", then "beside")
         self.off_on = off_on  # what a switch saves in the config when it isn't False and True
         self.warning = warning  # takes the place of the subtitle while the switch is on, if it has something to say
+        self.default = default  # a function, for what isn't in the default values of the config as it's shown here
+        self.delay = delay  # how long a field you type in waits after the last key before it's saved
+        self.timer_id = None  # what you typed and isn't saved yet
         self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
         self.found_widget = None  # what lights up when you come from the search
@@ -322,7 +332,17 @@ class Row:
         if Row.changed_callback is not None:
             Row.changed_callback()
 
+    def change_value(self, value, call_later=None):
+        """From its control. A control also moves when it's only catching up with a value that changed elsewhere, and
+        then there's nothing to save or to apply (some options sign in to Soulseek again)."""
+
+        if value != self.get_value():
+            self.set_value(value, call_later)
+
     def get_default(self):
+
+        if self.default is not None:
+            return self.default()
 
         if self.section is None or self.key is None:
             return None
@@ -384,6 +404,21 @@ def _set_watched_words(value):
 def _get_logs_folder():
     return os.path.dirname(config.sections["logging"]["privatelogsdir"].replace(
         "${NICOTINE_DATA_HOME}", config.data_folder_path))
+
+
+def _get_default_kind(kind):
+
+    if kind in {"pm", "done"}:
+        # Nicotine+'s own options, on from the start
+        return True
+
+    from pynicotine.sdactivity import KIND_DEFAULTS  # pylint: disable=import-outside-toplevel
+    return KIND_DEFAULTS[kind]
+
+
+def _get_default_language():
+    """The one of the first time: the language of Windows if it's offered."""
+    return match_offered_language(get_system_language())
 
 
 def _get_public_feed():
@@ -586,9 +621,13 @@ class SouldiggerSettings:
         from pynicotine.events import events
         events.connect("souldigger-addon-changed", self.update_addons)
         events.connect("check-port-status", self.on_check_port_status)
+        events.connect("souldigger-new-version", self.on_updates_checked)
+        events.connect("quit", self._save_typed_before_quit)
+        self.is_checking_updates = False
 
         container = Gtk.Box()
         add_css_class(container, "sd-settings")
+        container.connect("unmap", lambda *_args: self._save_typed())
 
         # Sidebar: search field and the 12 sections, 20 px from the window edge as the cards of every section. No
         # divider: the menu and the page are kept apart by space, as in Windows 11 Settings and PowerToys
@@ -712,7 +751,8 @@ class SouldiggerSettings:
                 "ui", "startup_hidden"),
             *([group(_("Language")),
                Row("choice", _("Language"), _("Digsikah restarts to apply it"), "ui", "language",
-                   options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
+                   options=languages, apply=lambda: ask_to_restart(self.application),
+                   default=_get_default_language)] if len(languages) > 1 else []),
             *([group(_("Player")),
                Row("switch", _("Small player"),
                    _("A bar at the bottom to listen to what you already have. Its cover opens it in a window"),
@@ -747,7 +787,7 @@ class SouldiggerSettings:
 
         appearance = [
             Row("choice", _("Theme"), _("Light, dark or the same as Windows"), get=_get_theme, set=_set_theme,
-                apply=self._apply_theme_and_button,
+                apply=self._apply_theme_and_button, default=lambda: config.defaults["ui"]["sd_theme"],
                 options=[("light", _("Light")), ("dark", _("Dark")), ("system", _("System"))]),
             Row("choice", _("Accent color"),
                 _("We make it lighter or darker so text is always readable"), "ui", "sd_accent", options=accent_options,
@@ -886,7 +926,7 @@ class SouldiggerSettings:
             Row("choice", _("Download limit"),
                 _("To keep part of your connection free. Without a limit, downloads go as fast as they can"),
                 get=lambda: _get_limit("download"), set=lambda value: _set_limit("download", value),
-                apply=_apply_limits, options=speeds),
+                apply=_apply_limits, options=speeds, default=lambda: 0),
             Row("choice", _("Ask before downloading a big folder"),
                 _("If it has more files than this, it asks you before starting and tells you its size"),
                 "transfers", "sd_large_folder_files",
@@ -939,7 +979,8 @@ class SouldiggerSettings:
             Row("choice", _("Upload limit"),
                 _("The maximum for all uploads together. For certain times only, see “Throttle uploads” "
                   "below"), get=lambda: _get_limit("upload"),
-                set=lambda value: _set_limit("upload", value), apply=_apply_limits, options=speeds),
+                set=lambda value: _set_limit("upload", value), apply=_apply_limits, options=speeds,
+                default=lambda: 0),
             Row("switch", _("My groups go first in the queue"),
                 _("Privileged users (those who donated to Soulseek) always go before everyone"),
                 "souldigger", "queue_order", off_on=("privileged", "levels")),
@@ -1060,7 +1101,7 @@ class SouldiggerSettings:
             # Only here, off by default
             Row("switch", _("Read all public rooms at once"),
                 _("Adds “All public rooms” to your rooms. You can read them there, but not "
-                  "reply"), get=_get_public_feed, set=_set_public_feed)
+                  "reply"), get=_get_public_feed, set=_set_public_feed, default=lambda: False)
         ]
 
         privacy = [
@@ -1105,7 +1146,7 @@ class SouldiggerSettings:
                 "notifications", "sd_dnd", apply=self._update_bell),
             # Windows' own sound, our retro ones, or none
             Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
-                set=sdsounds.set_pack, apply=sdsounds.play_sample,
+                set=sdsounds.set_pack, apply=sdsounds.play_sample, default=lambda: sdsounds.DISCREET,
                 options=[(sdsounds.DISCREET, _("Discreet (Windows 11)")), (sdsounds.RETRO, _("Retro (2000s)")),
                          (sdsounds.NONE, _("None"))]),
             Row("choice", _("Flash the icon on the taskbar"),
@@ -1146,7 +1187,8 @@ class SouldiggerSettings:
             notifications.append(Row(
                 "switch", title, subtitle,
                 get=lambda kind=kind: _get_notification_kind(kind),
-                set=lambda value, kind=kind: _set_notification_kind(kind, value)))
+                set=lambda value, kind=kind: _set_notification_kind(kind, value),
+                default=lambda kind=kind: _get_default_kind(kind)))
 
         self.port_row = Row(
             "button", _("Can others connect to you?"), _("We check that your port is open"),
@@ -1168,9 +1210,10 @@ class SouldiggerSettings:
             ADVANCED,
             Row("text", _("Connect only through"),
                 _("A network or VPN, by name. If it goes down, Digsikah disconnects. Empty: "
-                  "any"), "server", "interface", apply=_reconnect),
+                  "any"), "server", "interface", apply=_reconnect, delay=RECONNECT_DELAY),
             Row("number", _("Port"), _("Change it only if your router or your provider blocks it"),
-                get=_get_port, set=_set_port, minimum=1024, maximum=65535, apply=_reconnect)
+                get=_get_port, set=_set_port, minimum=1024, maximum=65535, apply=_reconnect,
+                default=lambda: config.defaults["server"]["portrange"][0], delay=RECONNECT_DELAY)
         ]
 
         # When the last one was made, as Windows Backup does
@@ -1731,7 +1774,7 @@ class SouldiggerSettings:
             state_label = Gtk.Label(xalign=1)
             add_css_class(state_label, "sd-switch-state")
             row.widget = Gtk.Switch(active=bool(row.get_value()), valign=Gtk.Align.CENTER)
-            row.widget.connect("notify::active", lambda switch, _param: row.set_value(switch.get_active()))
+            row.widget.connect("notify::active", lambda switch, _param: row.change_value(switch.get_active()))
             row.widget.connect("notify::active", self._on_switch_state, state_label)
             self._on_switch_state(row.widget, None, state_label)
             box.append(state_label)
@@ -1754,21 +1797,24 @@ class SouldiggerSettings:
             row.widget.set_selected(values.index(current))
             row.values = values
             row.widget.connect("notify::selected",
-                               lambda dropdown, _param: row.set_value(values[dropdown.get_selected()],
-                                                                      call_later=_call_when_closed))
+                               lambda dropdown, _param: row.change_value(values[dropdown.get_selected()],
+                                                                         call_later=_call_when_closed))
             return row.widget
 
         if row.kind == "number":
             row.widget = as_number_field(Gtk.SpinButton.new_with_range(row.minimum, row.maximum, 1))
             row.widget.set_value(row.get_value())
-            row.widget.connect("value-changed", lambda spin: row.set_value(spin.get_value_as_int()))
+            row.widget.connect("value-changed", lambda *_args: self._save_later(row))
+            self._save_when_left(row)
             ignore_wheel(row.widget)
             return row.widget
 
         if row.kind == "text":
             row.widget = Gtk.Entry(text=str(row.get_value() or ""), width_chars=28,
                                    placeholder_text=row.placeholder or "")
-            row.widget.connect("changed", self.on_text_changed, row)
+            row.widget.connect("changed", lambda *_args: self._save_later(row))
+            row.widget.connect("activate", lambda *_args: self._save_typed(row))
+            self._save_when_left(row)
 
             if row.key not in self.LONG_TEXT_KEYS:
                 return row.widget
@@ -1789,7 +1835,7 @@ class SouldiggerSettings:
             return box
 
         if row.kind == "time":
-            row.widget = TimePicker(row.title, row.get_value(), row.set_value)
+            row.widget = TimePicker(row.title, row.get_value(), row.change_value)
             return row.widget
 
         if row.kind == "folder":
@@ -2064,6 +2110,7 @@ class SouldiggerSettings:
         group_button = None
         labels = accent_labels()
         css = []
+        swatches = {}
         # A colour of one's own (#rrggbb) goes on the palette button at the end, not as one more circle
         ordered = [value for value in values
                    if value != sdtheme.WINDOWS_ACCENT and not str(value).startswith("#")]
@@ -2086,6 +2133,7 @@ class SouldiggerSettings:
 
             button.connect("toggled", self.on_swatch_toggled, row, value)
             box.append(button)
+            swatches[value] = button
             group_button = group_button or button
 
         provider = Gtk.CssProvider()
@@ -2093,6 +2141,7 @@ class SouldiggerSettings:
         Gtk.StyleContext.add_provider_for_display(  # pylint: disable=no-member
             box.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
+        row.swatches = swatches
         # Any color, with the picker, after a line
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-bar-sep")
@@ -2139,16 +2188,17 @@ class SouldiggerSettings:
 
     def _set_custom_accent(self, row, value):
 
-        # None of the circles stays ringed
-        button = row.custom_button.get_parent().get_first_child()
+        row.change_value(value)
+        self._update_swatches(row)
 
-        while button is not None:
-            if isinstance(button, Gtk.ToggleButton):
-                button.set_active(False)
+    def _update_swatches(self, row):
+        """The ring goes to the colour in use: one of the circles, or the palette button and none of them."""
 
-            button = button.get_next_sibling()
+        value = row.get_value()
 
-        row.set_value(value)
+        for swatch_value, button in row.swatches.items():
+            button.set_active(swatch_value == value)
+
         self._update_custom_swatch(row)
         self._update_accent_subtitle(row)
 
@@ -2157,7 +2207,7 @@ class SouldiggerSettings:
         if not button.get_active():
             return
 
-        row.set_value(value)
+        row.change_value(value)
         self._update_custom_swatch(row)
         self._update_accent_subtitle(row)
 
@@ -2252,20 +2302,41 @@ class SouldiggerSettings:
         """What changed elsewhere (the theme button, the share downloads switch…)."""
 
         for _section_id, row in self.all_rows:
-            if row.widget is None or row.kind == "custom":
-                continue
+            if row.timer_id is None:  # what you're typing isn't lost
+                self._update_control(row)
 
-            value = row.get_value()
+    def _update_control(self, row):
+        """The control of an option shows its value."""
 
-            if row.kind == "switch" and row.widget.get_active() != bool(value):
-                row.widget.set_active(bool(value))
+        if row.widget is None or row.kind == "custom":
+            return
 
-            elif row.kind == "label":
-                row.widget.set_label(str(value))
+        value = row.get_value()
 
-            elif row.kind == "choice" and isinstance(row.widget, Gtk.DropDown) and value in row.values:
-                # The theme, when it changed with the button of the top bar
-                row.widget.set_selected(row.values.index(value))
+        if row.kind == "switch":
+            row.widget.set_active(bool(value))
+
+        elif row.kind == "label":
+            row.widget.set_label(str(value))
+
+        elif row.kind == "choice" and row.key == "sd_accent":
+            self._update_swatches(row)
+
+        elif row.kind == "choice" and value in row.values:
+            # The theme, when it changed with the button of the top bar
+            row.widget.set_selected(row.values.index(value))
+
+        elif row.kind == "number":
+            row.widget.set_value(value)
+
+        elif row.kind == "text" and row.widget.get_text() != str(value or ""):
+            row.widget.set_text(str(value or ""))
+
+        elif row.kind == "folder":
+            self._set_folder_label(row)
+
+        elif row.kind == "time":
+            row.widget.set_time(value)
 
     # Events #
 
@@ -2461,19 +2532,43 @@ class SouldiggerSettings:
         self.on_search_changed(self.search_entry)
         return True
 
-    @staticmethod
-    def on_text_changed(entry, row):
+    # What you type is saved when you stop, not at each key #
 
-        if getattr(row, "timer_id", None):
+    @staticmethod
+    def _get_typed_value(row):
+        return row.widget.get_value_as_int() if row.kind == "number" else row.widget.get_text()
+
+    def _save_later(self, row):
+
+        if row.timer_id is not None:
             GLib.source_remove(row.timer_id)
 
-        def save():
-            row.timer_id = None
-            row.set_value(entry.get_text())
-            return False
+        row.timer_id = GLib.timeout_add(row.delay, self._save_typed, row)
 
-        # Saved when you stop typing
-        row.timer_id = GLib.timeout_add(600, save)
+    def _save_when_left(self, row):
+
+        focus_controller = Gtk.EventControllerFocus()
+        focus_controller.connect("leave", lambda *_args: self._save_typed(row))
+        row.widget.add_controller(focus_controller)
+
+    def _save_typed(self, only_row=None, call_later=None):
+        """Now, without waiting: you left the field, or Settings."""
+
+        rows = [only_row] if only_row is not None else [row for _section_id, row in self.all_rows]
+
+        for row in rows:
+            if row.timer_id is None:
+                continue
+
+            GLib.source_remove(row.timer_id)
+            row.timer_id = None
+            row.change_value(self._get_typed_value(row), call_later)
+
+        return GLib.SOURCE_REMOVE
+
+    def _save_typed_before_quit(self):
+        """Saved, but there's nothing to apply it to any more."""
+        self._save_typed(call_later=lambda _function: None)
 
     def on_change_folder(self, _button, row):
 
@@ -2502,41 +2597,7 @@ class SouldiggerSettings:
                 return
 
             for row in rows:
-                default = row.get_default()
-
-                if default is None or row.kind not in {"switch", "choice", "number", "text", "folder", "order",
-                                                       "time"}:
-                    continue
-
-                row.set_value(list(default) if row.kind == "order" else default)
-
-                if row.kind == "order":
-                    self._fill_order(row)
-                    chrome = getattr(self.application.window, "sd_chrome", None)
-
-                    if chrome is not None:
-                        chrome.update_tab_order()
-
-                if row.kind == "switch":
-                    row.widget.set_active(bool(default))
-
-                elif row.kind == "choice":
-                    values = [value for value, _label in row.options]
-
-                    if default in values:
-                        row.widget.set_selected(values.index(default))
-
-                elif row.kind == "number":
-                    row.widget.set_value(default)
-
-                elif row.kind == "text":
-                    row.widget.set_text(str(default))
-
-                elif row.kind == "folder":
-                    self._set_folder_label(row)
-
-                elif row.kind == "time":
-                    row.widget.set_time(default)
+                self._restore_row(row)
 
         OptionDialog(
             application=self.application,
@@ -2546,6 +2607,25 @@ class SouldiggerSettings:
             buttons=[("cancel", _("_Cancel")), ("ok", _("Restore"))],
             callback=on_response
         ).present()
+
+    def _restore_row(self, row):
+
+        default = row.get_default()
+
+        if default is None or row.kind not in {"switch", "choice", "number", "text", "folder", "order", "time"}:
+            return
+
+        if row.timer_id is not None:
+            # What was being typed goes too
+            GLib.source_remove(row.timer_id)
+            row.timer_id = None
+
+        if row.kind == "order":
+            self.on_order_restore(None, row)
+            return
+
+        row.change_value(default)
+        self._update_control(row)
 
     # Actions #
 
@@ -2857,26 +2937,25 @@ class SouldiggerSettings:
         if core.privacy is None:
             return
 
-        from pynicotine.events import events
-
-        def on_result(new_version, error, force):
-
-            events.disconnect("souldigger-new-version", on_result)
-
-            if not force:
-                return
-
-            from pynicotine.gtkgui.widgets.dialogs import MessageDialog
-
-            if error:
-                message = _("We couldn't ask GitHub. Check your connection and try again later.")
-            elif new_version:
-                message = _("Digsikah %s is out. It doesn't install on its own: you'll find the download page in "
-                            "the bell.") % new_version[0]
-            else:
-                message = _("You have the latest version.")
-
-            MessageDialog(application=self.application, title=_("Updates"), message=message).present()
-
-        events.connect("souldigger-new-version", on_result)
+        self.is_checking_updates = True
         core.privacy.updates.check(force=True)
+
+    def on_updates_checked(self, new_version, error, _force):
+        """Also the answer of the daily check, if you asked while it was on its way: a second one doesn't start."""
+
+        if not self.is_checking_updates:
+            return
+
+        self.is_checking_updates = False
+
+        from pynicotine.gtkgui.widgets.dialogs import MessageDialog
+
+        if error:
+            message = _("We couldn't ask GitHub. Check your connection and try again later.")
+        elif new_version:
+            message = _("Digsikah %s is out. It doesn't install on its own: you'll find the download page in "
+                        "the bell.") % new_version[0]
+        else:
+            message = _("You have the latest version.")
+
+        MessageDialog(application=self.application, title=_("Updates"), message=message).present()
