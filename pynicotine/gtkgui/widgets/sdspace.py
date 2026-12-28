@@ -19,12 +19,17 @@ SPACE_KEYS = {Gdk.KEY_space, Gdk.KEY_KP_Space}
 FOCUS_KEYS = MOVE_KEYS | {Gdk.KEY_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Up, Gdk.KEY_KP_Page_Down, Gdk.KEY_F6}
 PRESSED_WIDGETS = (Gtk.Button, Gtk.CheckButton, Gtk.Switch, Gtk.DropDown, Gtk.Expander)
 
-_state = {"toggle": None, "is_keyboard": False, "is_held": False, "typed_in": None}
+
+def _without_player():
+    return False
+
+
+_state = {"toggle": _without_player, "is_keyboard": False, "is_held": False, "typed_in": None}
 
 
 def set_player(toggle):
     """toggle(): pauses or goes on, and returns whether there was a song."""
-    _state["toggle"] = toggle
+    _state["toggle"] = toggle or _without_player
 
 
 def keep_for(widget, is_kept):
@@ -85,7 +90,7 @@ def _on_key_pressed(controller, keyval, _keycode, state):
 
     window = controller.get_widget().get_root()
 
-    if _state["toggle"] is None or not isinstance(window, Gtk.Window):
+    if not isinstance(window, Gtk.Window):
         return False
 
     if state & Gtk.accelerator_get_default_mod_mask() & ~Gdk.ModifierType.SHIFT_MASK:

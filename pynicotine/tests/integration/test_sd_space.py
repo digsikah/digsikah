@@ -1,9 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import os
+
 from unittest import TestCase
+from unittest import skipIf
 
 
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
 class SpaceTest(TestCase):
     """Space is the player's, except where it has a use of its own."""
 
