@@ -70,3 +70,20 @@ class StatisticsListTest(TestCase):
         self.list.set_rows(list(rows))
         self._wait()
         self.assertEqual(adjustment.get_value(), 200)
+
+    def test_the_chosen_row_is_whole_and_not_faded(self):
+
+        rows = self._rows([f"user{number}" for number in range(60)])
+        self.list.set_rows(rows)
+        self._wait()
+
+        for number in (30, 5, 6, 59, 0):
+            with self.subTest(row=number):
+                self.list.set_rows(rows, selected=f"user{number}")
+                self._wait()
+                cell = next(cell for cell, _item in self.list._cells  # pylint: disable=protected-access
+                            if cell.row.key == f"user{number}")
+                _is_valid, bounds = cell.compute_bounds(self.list.scrolled)
+                room = 0 if number == 59 else self.list.scrolled.HEIGHT
+                self.assertGreaterEqual(bounds.get_y(), 0)
+                self.assertLessEqual(bounds.get_y() + bounds.get_height(), self.list.scrolled.get_height() - room)

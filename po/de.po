@@ -21987,6 +21987,10 @@ msgid "Musical tastes"
 msgstr "Musikgeschmack"
 
 #: pynicotine/gtkgui/sdstatspage.py
+msgid "Of the whole period, without filters"
+msgstr "Für den ganzen Zeitraum, ohne Filter"
+
+#: pynicotine/gtkgui/sdstatspage.py
 msgid "Latest new artists"
 msgstr "Letzte neue Künstler"
 
