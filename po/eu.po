@@ -8233,8 +8233,8 @@ msgstr ""
 "gordetzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid "People in my groups can send me folders"
-msgstr "Nire taldeetako erabiltzaileek karpetak bidal diezazkidakete"
+msgid "People in your groups can send you folders"
+msgstr "Zure taldeetako erabiltzaileek karpetak bidal diezazkizukete"
 
 #: pynicotine/gtkgui/sdsettings.py:686
 msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
@@ -8349,8 +8349,8 @@ msgid "The maximum for all uploads together. For certain times only, see “Thro
 msgstr "Igoera guztien gehienekoa. Une jakin batzuetarako, ikusi «Moteldu igoerak», beherago"
 
 #: pynicotine/gtkgui/sdsettings.py:737
-msgid "My groups go first in the queue"
-msgstr "Nire taldeak lehenik ilaran"
+msgid "Your groups go first in the queue"
+msgstr "Zure taldeak lehenik ilaran"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid "Privileged users (those who donated to Soulseek) always go before everyone"

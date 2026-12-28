@@ -8189,8 +8189,8 @@ msgid "When someone sends you files or folders directly, they're saved here"
 msgstr "Quando qualcuno ti invia direttamente file o cartelle, si salvano qui"
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid "People in my groups can send me folders"
-msgstr "Gli utenti dei miei gruppi possono mandarmi cartelle"
+msgid "People in your groups can send you folders"
+msgstr "Gli utenti dei tuoi gruppi possono mandarti cartelle"
 
 #: pynicotine/gtkgui/sdsettings.py:686
 msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
@@ -8307,8 +8307,8 @@ msgid "The maximum for all uploads together. For certain times only, see “Thro
 msgstr "Il massimo per tutti gli upload insieme. Per certi momenti, vedi «Frena gli upload»"
 
 #: pynicotine/gtkgui/sdsettings.py:737
-msgid "My groups go first in the queue"
-msgstr "I miei gruppi vanno per primi nella coda"
+msgid "Your groups go first in the queue"
+msgstr "I tuoi gruppi vanno per primi nella coda"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid "Privileged users (those who donated to Soulseek) always go before everyone"

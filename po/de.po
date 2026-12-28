@@ -8261,8 +8261,8 @@ msgstr ""
 "gespeichert"
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid "People in my groups can send me folders"
-msgstr "Benutzer aus meinen Gruppen dürfen mir Ordner schicken"
+msgid "People in your groups can send you folders"
+msgstr "Benutzer aus deinen Gruppen dürfen dir Ordner schicken"
 
 #: pynicotine/gtkgui/sdsettings.py:686
 msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
@@ -8376,8 +8376,8 @@ msgid "The maximum for all uploads together. For certain times only, see “Thro
 msgstr "Das Maximum für alle Uploads zusammen. Für bestimmte Zeiten: siehe „Uploads bremsen“"
 
 #: pynicotine/gtkgui/sdsettings.py:737
-msgid "My groups go first in the queue"
-msgstr "Meine Gruppen kommen in der Warteschlange zuerst"
+msgid "Your groups go first in the queue"
+msgstr "Deine Gruppen kommen in der Warteschlange zuerst"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid "Privileged users (those who donated to Soulseek) always go before everyone"

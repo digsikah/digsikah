@@ -1689,6 +1689,8 @@ listview.sd-discover-records > row:not(.activatable) { margin: 0; }
 listview.sd-discover-records > row:not(.activatable):hover { background-color: transparent; }
 .sd-discover-records button.sd-discover-copies { min-height: 24px; padding: 4px 12px; border-radius: 4px; }
 /* The same line between songs as in the page of a record. Not up to the edges, so it doesn't touch the one beside it */
+/* As high with their download button as without it */
+.sd-discover-records.sd-record-songs > row > box { min-height: 24px; }
 .sd-discover-records.sd-record-songs > row + row {
     background-image: linear-gradient(var(--sd-l1), var(--sd-l1)); background-size: calc(100% - 24px) 1px;
     background-position: center top; background-repeat: no-repeat;
@@ -1918,7 +1920,7 @@ button.sd-chat-new-room {
 .sd-header-line { min-height: 1px; background-color: var(--sd-l1); }
 /* The header of a box has its own tone, from edge to edge although its content has margins: the box paints it while the
    line under it shows (sdlayout.add_header_line) */
-.sd-card.sd-headed, .sd-chat-card.sd-headed { background-image: linear-gradient(to bottom, var(--sd-head) 48px, transparent 48px); }
+.sd-card.sd-headed, .sd-chat-card.sd-headed, .sd-headed-part { background-image: linear-gradient(to bottom, var(--sd-head) 48px, transparent 48px); }
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }

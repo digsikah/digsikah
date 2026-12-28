@@ -476,6 +476,10 @@ def add_person_card(page, parent, beside=None, wrap=None):
         head.widget.set_visible(has_person and is_short)
         reference.set_visible(has_person and not is_short)
 
+        if beside is not None:
+            # Beside the profile, that has no header, the ones of their music have the tone of every other box
+            (add_css_class if has_person and not is_short else remove_css_class)(main, "sd-headed-part")
+
     if beside is None:
         columns = sdpersoncard.PersonColumns(profile_holder, content, is_whole=False, on_stacked=on_stacked)
     else:
