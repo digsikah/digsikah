@@ -28,9 +28,10 @@ from pynicotine.sdprofilepicture import crop_rectangle
 
 FIRST_WAIT = 15   # seconds, when a site doesn't answer; then twice as long each time
 MAX_WAIT = 900
-# What is asked, in order of preference: a picture that is known already, the one of TheAudioDB, who the next artists
-# are (while it takes no more), and which ones Wikipedia has, of those without any
-LINKS, PHOTOS, NAMES, OTHERS = KINDS = ("links", "photos", "names", "others")
+# What is asked: who the artists are, and at the same time, in order of preference, a picture that is known already,
+# the one of TheAudioDB, and which ones Wikipedia has, of those without any
+NAMES, LINKS, PHOTOS, OTHERS = KINDS = ("names", "links", "photos", "others")
+LANES = ((NAMES,), (LINKS, PHOTOS, OTHERS))
 GROUP_KINDS = {NAMES, OTHERS}
 GROUP_SIZE = 20   # artists that are asked about at once
 MAX_TRIES = 5     # for one artist, until the next time
@@ -66,7 +67,7 @@ class PictureFiller:
         self.num_added = 0
         self._queues = {kind: deque() for kind in KINDS}   # [(artist, what is known: nothing, the id or a link)]
         self._num_done = 0
-        self._is_searching = False
+        self._busy_lanes = set()
         self._tries = Counter()
         self._num_failed = Counter()   # one after another, of each kind
         self._pauses = {}         # kind: until when its sites are left alone
@@ -80,7 +81,7 @@ class PictureFiller:
 
     @property
     def is_running(self):
-        return self._is_searching or any(self._queues.values())
+        return bool(self._busy_lanes) or any(self._queues.values())
 
     @property
     def number(self):
@@ -145,7 +146,7 @@ class PictureFiller:
         for queue in self._queues.values():
             queue.clear()
 
-        self._is_searching = False
+        self._busy_lanes.clear()
         events.cancel_scheduled(self._timer_id)
         self._timer_id = None
 
@@ -183,35 +184,45 @@ class PictureFiller:
 
     def _search_next(self):
 
+        events.cancel_scheduled(self._timer_id)
         self._timer_id = None
+        waits = [wait_time for lane in LANES if lane not in self._busy_lanes and (wait_time := self._start_lane(lane))]
+
+        if not waits and not self._busy_lanes:
+            self._finish()
+            return
+
+        self.on_progress()
+
+        if waits:
+            self._timer_id = events.schedule(delay=min(waits), callback=self._search_next)
+
+    def _start_lane(self, lane):
+        """One request, or the seconds until there can be one, or None when there's nothing to ask."""
+
         waits = []
 
-        for kind in KINDS:
+        for kind in lane:
             queue = self._queues[kind]
 
-            if not queue or (kind == OTHERS and len(queue) < GROUP_SIZE
-                             and (self._queues[PHOTOS] or self._queues[NAMES])):
-                # The others wait to be asked about together
+            if kind == OTHERS and len(queue) < GROUP_SIZE and (
+                    self._queues[PHOTOS] or self._queues[NAMES] or LANES[0] in self._busy_lanes):
+                # They wait to be asked about together
                 continue
 
-            if wait_time := self._get_wait(kind):
+            if queue and (wait_time := self._get_wait(kind)):
                 waits.append(wait_time)
 
             elif items := self._take(kind):
-                self.on_progress()
+                self._busy_lanes.add(lane)
                 self._ask(kind, items)
-                return
+                return None
 
-        if waits:
-            self.on_progress()
-            self._timer_id = events.schedule(delay=min(waits), callback=self._search_next)
-        else:
-            self._finish()
+        return min(waits, default=None)
 
     def _ask(self, kind, items):
 
         run = self._num_runs
-        self._is_searching = True
 
         search, asked = {
             LINKS: (sdartistsearch.open_link, items[0][1]),
@@ -226,7 +237,7 @@ class PictureFiller:
         if run != self._num_runs:
             return
 
-        self._is_searching = False
+        self._busy_lanes.discard(LANES[kind != NAMES])
 
         if answer == NO_CONNECTION:
             self._try_later(kind, items)

@@ -455,7 +455,7 @@ class _NotWantedError(Exception):
 
 
 def _create_fetchers(is_wanted, is_patient=False):
-    """(fetch_slowly, fetch), which raise _NotWantedError. is_patient: what you ask for meanwhile goes first."""
+    """(fetch_slowly, fetch), which raise _NotWantedError. is_patient: what is asked for meanwhile goes first."""
 
     def check():
         if not is_wanted():
@@ -472,11 +472,8 @@ def _create_fetchers(is_wanted, is_patient=False):
 
     def fetch_slowly(url):
 
-        if is_patient:
-            core.covers.let_others_pass()
-
         check()
-        return core.covers.fetch_slowly(url)
+        return core.covers.fetch_slowly(url, is_patient)
 
     return fetch_slowly, fetch
 

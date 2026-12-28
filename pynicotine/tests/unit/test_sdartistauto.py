@@ -168,6 +168,21 @@ class PictureFillerTest(TestCase):
 
         self.on_finished.assert_called_once_with(3, True)
 
+    def test_photos_do_not_wait_for_the_names(self):
+
+        with patch("pynicotine.gtkgui.sdartistauto.GROUP_SIZE", 2):
+            self.filler.start(self.artists)
+            self._identify()
+            self.assertEqual((self._get_asked(), self.groups[-1][0]), (["Manel"], ["Mishima"]))
+            self._answer(PHOTO)
+            self._answer(None)
+
+            # One more may come without a photo
+            self.assertEqual((self.others, self.filler.is_running), ([], True))
+            self._identify()
+            self._answer(None)
+            self.assertEqual(self.others[0][0], ["Boris", "Mishima"])
+
     def test_yours_chosen_meanwhile(self):
 
         self.filler.start(self.artists)

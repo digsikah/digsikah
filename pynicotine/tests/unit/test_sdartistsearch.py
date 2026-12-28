@@ -266,7 +266,7 @@ class ArtistSearchTest(TestCase):
         songs = {"Many": ARTIST_ID, "Few": OTHER_ID}
         urls = []
 
-        def fetch(url):
+        def fetch(url, *_args):
 
             url = unquote(url)
             urls.append(url)
@@ -446,6 +446,36 @@ class ArtistSearchTest(TestCase):
             covers._queue.put(None)  # pylint: disable=protected-access
             covers.let_others_pass()
             self.assertIsNone(covers._queue.get_nowait())  # pylint: disable=protected-access
+
+    def test_yours_goes_while_a_busy_site_is_asked_again(self):
+
+        now = [0.0]
+        done = []
+        answers = [HTTPError("https://x", 503, "", {}, None)] * 4 + [b"ok"]
+
+        def fetch(_url):
+
+            answer = answers.pop(0)
+
+            if len(answers) == 3:
+                covers.add_job(lambda: done.append(len(answers)))
+
+            if isinstance(answer, bytes):
+                return answer
+
+            raise answer
+
+        with (patch("pynicotine.sdcovers.events"), patch("pynicotine.sdcovers.time") as time,
+                patch("pynicotine.sdcovers.threading")):
+            time.monotonic = lambda: now[0]
+            covers = Covers(fetch)
+
+            with patch.object(covers, "_is_quitting") as is_quitting:
+                is_quitting.is_set.return_value = False
+                is_quitting.wait = lambda seconds: now.__setitem__(0, now[0] + seconds)
+                self.assertEqual(covers.fetch_slowly("https://musicbrainz.org/a", True), b"ok")
+
+        self.assertEqual(done, [3])
 
 
 class PictureTest(TestCase):

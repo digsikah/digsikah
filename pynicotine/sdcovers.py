@@ -60,6 +60,7 @@ MAX_CHOICES = 8
 REQUEST_INTERVAL = 1.1
 RETRY_WAITS = (1, 1, 2, 2, 3, 3, 4, 5)  # MusicBrainz is often too busy for everyone: half of the answers are 503
 MAX_DOWN_TRIES = 3
+PATIENT_WAIT = 0.2
 DEFAULT_BUSY_WAIT = 5  # when they don't say how long
 TIMEOUT = 15
 # What comes from the internet is checked before it's used or saved. A MusicBrainz id is a UUID; an answer is never
@@ -648,12 +649,16 @@ class Covers:
                 log.add_debug("Covers: %s doesn't answer: %s", (url, error))
                 raise NoConnectionError(str(error)) from error
 
-    def fetch_slowly(self, url):
-        """None when there's no such thing. Raises NoConnectionError when nobody answers."""
+    def fetch_slowly(self, url, is_patient=False):
+        """None when there's no such thing. Raises NoConnectionError when nobody answers. is_patient: the jobs that
+        came later are done while it waits."""
 
         num_down = 0
 
         for retry_wait in (*RETRY_WAITS, None):
+            if is_patient:
+                self.let_others_pass()
+
             wait_time = self._last_request_time + REQUEST_INTERVAL - time.monotonic()
 
             if wait_time > 0:
@@ -683,7 +688,13 @@ class Covers:
                 self._last_request_time = time.monotonic()
 
             if retry_wait is not None:
-                self._is_quitting.wait(retry_wait)
+                end_time = time.monotonic() + retry_wait
+
+                while is_patient and time.monotonic() < end_time - PATIENT_WAIT and not self._is_quitting.is_set():
+                    self._is_quitting.wait(PATIENT_WAIT)
+                    self.let_others_pass()
+
+                self._is_quitting.wait(max(0, end_time - time.monotonic()))
 
         raise NoConnectionError(str(last_error))
 
