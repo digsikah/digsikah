@@ -146,6 +146,7 @@ class SharesTest(TestCase):
 
     def test_status_of_who_has_access(self):
         self.assertEqual(self.results["access-dot"], [False, True, False])
+        self.assertEqual(self.results["person-status"], ["You're not connected", "Online now", "You're not connected"])
 
     def test_properties_of_your_files(self):
         self.assertEqual(self.results["properties"], [[False, None], [True, "Music\\cover.jpg"]])

@@ -143,6 +143,18 @@ def main():
         results["access-dot"].append(avatar.dot.get_visible())
         shares.access_lists["people"].emit("row-activated", shares.access_lists["people"].get_row_at_index(0))
         results["person"] = pane()
+
+        # Under their name, in words, whatever has the focus
+        status_label = shares.person_status_label
+        results["person-status"] = [status_label.get_text()]
+        core.users.login_status = UserStatus.ONLINE
+        core.users.statuses["someone"] = UserStatus.ONLINE
+        events.emit("user-status", SimpleNamespace(username="someone", status=UserStatus.ONLINE, privileged=False))
+        results["person-status"].append(status_label.get_text())
+        core.users.statuses.clear()
+        core.users.login_status = UserStatus.OFFLINE
+        events.emit("server-disconnect", SimpleNamespace(manual_disconnect=True))
+        results["person-status"].append(status_label.get_text())
         results["back"] = [shares.sd_leave_subview(), pane(), shares.locked_only]
 
         # What you select in the list goes before what was open in the pane

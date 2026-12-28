@@ -4899,10 +4899,15 @@ class MyShares:
         for username in {avatar.username for avatar in self._avatars}:
             core.users.watch_user(username, context="myshares")
 
+        self._update_statuses()
+
     def _update_statuses(self, *_args):
 
         for avatar in self._avatars:
             avatar.set_status(core.users.statuses.get(avatar.username))
+
+        if self.pane_view is not None:
+            self._show_person_status(self.pane_view[1])
 
     def _on_user_status(self, msg):
 
@@ -4910,9 +4915,7 @@ class MyShares:
             if avatar.username == msg.username:
                 avatar.set_status(core.users.statuses.get(msg.username))
 
-        if self.pane_view == ("person", msg.username) and not (
-                self.person_header.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN):
-            self._fill_person_header(msg.username)
+        self._show_person_status(msg.username)
 
     def _avatar(self, username, large=False, valign=Gtk.Align.CENTER):
         """The same picture as in Social, in the person's colour and with their status. Someone you gave access to may
@@ -5184,12 +5187,14 @@ class MyShares:
         names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         names.append(_label(title, css_classes=("sd-body-strong",)))
 
-        if subtitle:
-            names.append(_label(subtitle, css_classes=("sd-t2",)))
+        subtitle_label = _label(subtitle, css_classes=("sd-t2",))
+        subtitle_label.set_visible(bool(subtitle))
+        names.append(subtitle_label)
 
         header.append(names)
 
         header.append(self._pane_buttons(buttons))
+        return subtitle_label
 
     @staticmethod
     def _back_button(label, callback):
@@ -5224,14 +5229,24 @@ class MyShares:
         button.connect("clicked", callback)
         return button
 
-    def _fill_person_header(self, username):
+    def _show_person_status(self, username):
+        """Also in words, under their name. Only the text changes: the buttons beside it may have the focus."""
+
+        if self.pane_view != ("person", username):
+            return
 
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
-        status_text = describe_person_status(core.users.statuses.get(username), self.window)
-        self._detail_header(self.person_header, self._avatar(username), username, status_text, (
+        text = describe_person_status(core.users.statuses.get(username), self.window)
+        self.person_status_label.set_text(text)
+        self.person_status_label.set_visible(bool(text))
+
+    def _fill_person_header(self, username):
+
+        self.person_status_label = self._detail_header(self.person_header, self._avatar(username), username, "", (
             ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
             ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
         ))
+        self._show_person_status(username)
 
     def _fill_person_detail(self, username):
 
