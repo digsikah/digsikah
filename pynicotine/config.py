@@ -396,6 +396,7 @@ class Config:
                 "covers_enabled": False,
                 "covers_embed": False,
                 "collection_grouping": "years",  # "Your collection": "years", "genres" or "recent"
+                "artist_pictures": False,  # On its own, a picture for each artist that comes
                 "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
                 "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default

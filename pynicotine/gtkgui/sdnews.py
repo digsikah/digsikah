@@ -24,6 +24,10 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (12, [
+            ("sd-person-symbolic", _("Pictures of artists, on their own"),
+             _("In “Your collection” › Artists, “Search for pictures” can add them for you."))
+        ]),
         (11, [
             ("sd-person-symbolic", _("Your artists, with their pictures"),
              _("“Your collection” has an Artists tab. Click one to see all you have by them."))

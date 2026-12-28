@@ -477,6 +477,11 @@ class CoverLoader:
             del self._covers[key]
             del self._digests[key]
 
+    def forget(self, key):
+        """It has another one."""
+        self._covers.pop(key, None)
+        self._digests.pop(key, None)
+
     def is_same_cover(self, key, other_key):
         """Whether two known covers are the same image, as those of the songs of an album."""
         return self._digests.get(key) == self._digests.get(other_key)

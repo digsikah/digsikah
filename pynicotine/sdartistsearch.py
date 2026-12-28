@@ -55,6 +55,7 @@ _TITLE_ADDITION = re.compile(r"(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))+\s*$")
 MAX_TITLES = 5         # albums or songs that say who it is
 MAX_PHOTOS = 8
 MIN_SIDE = 300         # px; the circle is seen at 64, and the editor zooms in
+MIN_MAIN_SIDE = 500    # when nobody chooses
 MAX_SHAPE = 2.4        # a wider one is a banner
 MAX_CREDIT = 60
 MAX_BUSY_WAIT = 65     # seconds, their limits are for each minute
@@ -128,8 +129,9 @@ def _find_by_titles(artist, kind, field, titles, fetch):
     return best[0][0]
 
 
-def find_artist_id(artist, albums, songs, fetch):
-    """The id in MusicBrainz, or None when it isn't there or it can't be told which one it is."""
+def find_artist_id(artist, albums, songs, fetch, is_strict=False):
+    """The id in MusicBrainz, or None when it isn't there or it can't be told which one it is. is_strict: the name isn't
+    enough, they made something you have."""
 
     if not simplify(artist):
         return None
@@ -139,6 +141,9 @@ def find_artist_id(artist, albums, songs, fetch):
 
         if titles and (artist_id := _find_by_titles(artist, kind, field, titles, fetch)) is not None:
             return artist_id
+
+    if is_strict:
+        return None
 
     data = _load(fetch(MUSICBRAINZ_URL % ("artist", quote(f'artist:"{escape_query(artist)}"'))))
     found = [item["id"] for item in data.get("artists") or []
@@ -232,7 +237,7 @@ def _read_pages(data):
     return pages
 
 
-def _find_commons_photos(artist_id, entity_id, fetch):
+def _find_commons_photos(artist_id, entity_id, fetch, has_others=True):
     """entity_id: in Wikidata, or None if MusicBrainz doesn't know it. Returns ([the ones that Wikidata
     says are the artist], [others, the most used first])"""
 
@@ -252,7 +257,7 @@ def _find_commons_photos(artist_id, entity_id, fetch):
             fetch(COMMONS_URL % ("titles=" + quote("|".join(main_titles)))))}
         main = [found[title] for title in main_titles if title in found]
 
-    for category in _get_claims(entity, CATEGORY_PROPERTY)[:1]:
+    for category in _get_claims(entity, CATEGORY_PROPERTY)[:1] if has_others else ():
         pages = _read_pages(fetch(COMMONS_URL % (
             "generator=categorymembers&gcmtype=file&gcmlimit=50&gcmtitle=" + quote(f"Category:{category}"))))
 
@@ -265,11 +270,11 @@ def _find_commons_photos(artist_id, entity_id, fetch):
 
 # TheAudioDB #
 
-def _find_audiodb_photos(artist_id, fetch):
+def _find_audiodb_photos(artist_id, fetch, fields=AUDIODB_FIELDS):
 
     for artist in _load(fetch(AUDIODB_URL % artist_id)).get("artists") or []:
         if artist.get("strMusicBrainzID") == artist_id:
-            return [_FoundPhoto(artist[field], "TheAudioDB") for field in AUDIODB_FIELDS if artist.get(field)]
+            return [_FoundPhoto(artist[field], "TheAudioDB") for field in fields if artist.get(field)]
 
     return []
 
@@ -286,13 +291,13 @@ def _is_image_url(url):
         return False
 
 
-def _is_photo(image):
+def _is_photo(image, min_side=MIN_SIDE):
 
     if not image or not is_cover_image(image) or not is_safe_cover(image):
         return False
 
     size = get_picture_size(image)
-    return size is not None and min(size) >= MIN_SIDE
+    return size is not None and min(size) >= min_side
 
 
 def find_photos(artist, albums, songs, fetch_slowly, fetch):
@@ -341,11 +346,40 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch):
     return photos, pages, is_complete
 
 
+def find_main_photo(artist, albums, songs, fetch_slowly, fetch):
+    """As find_photos, only the one that a site has as the picture of the artist, for when nobody chooses: large, and
+    of someone who surely made what you have."""
+
+    artist_id = find_artist_id(artist, albums, songs, fetch_slowly, is_strict=True)
+    is_complete = True
+
+    def fetch_shortly(url):
+        return fetch(url, SHORT_BUSY_WAIT)
+
+    if artist_id is None:
+        return [], (), True
+
+    for find in (lambda: _find_audiodb_photos(artist_id, fetch_shortly, AUDIODB_FIELDS[:1]),
+                 lambda: _find_commons_photos(artist_id, None, fetch_shortly, has_others=False)[0][:1]):
+        try:
+            for found in find():
+                image = fetch_shortly(found.url) if _is_image_url(found.url) else None
+
+                if _is_photo(image, MIN_MAIN_SIDE):
+                    return [ArtistPhoto(image, found.credit)], (), True
+
+        except NoConnectionError as error:
+            log.add_debug("Artist photos: a site doesn't answer: %s", error)
+            is_complete = False
+
+    return [], (), is_complete
+
+
 class _NotWantedError(Exception):
     pass
 
 
-def _search(artist, albums, songs, callback, is_wanted):
+def _search(find, artist, albums, songs, callback, is_wanted):
 
     def check():
         if not is_wanted():
@@ -365,7 +399,7 @@ def _search(artist, albums, songs, callback, is_wanted):
         return core.covers.fetch_slowly(url)
 
     try:
-        photos, pages, is_complete = find_photos(artist, albums, songs, fetch_slowly, fetch)
+        photos, pages, is_complete = find(artist, albums, songs, fetch_slowly, fetch)
 
     except _NotWantedError:
         return
@@ -383,4 +417,9 @@ def _search(artist, albums, songs, callback, is_wanted):
 def search(artist, albums, songs, callback, is_wanted=lambda: True):
     """callback(PhotoSearch), in the main thread. albums and songs: titles of what you have by them. is_wanted(): asked
     before each request, in another thread. Once it isn't, nothing else is sent and there's no callback."""
-    core.covers.add_job(_search, artist, albums, songs, callback, is_wanted)
+    core.covers.add_job(_search, find_photos, artist, albums, songs, callback, is_wanted)
+
+
+def search_main(artist, albums, songs, callback, is_wanted=lambda: True):
+    """As search(), with one photo at most: the main one."""
+    core.covers.add_job(_search, find_main_photo, artist, albums, songs, callback, is_wanted)

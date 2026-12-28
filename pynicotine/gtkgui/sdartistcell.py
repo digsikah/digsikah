@@ -23,6 +23,11 @@ SHORT_WIDTH = 132        # with narrower columns, one number under the name
 LARGE_INITIAL_SIZE = 96  # from here on, the initial is larger too
 
 
+def get_picture_key(name):
+    """In the CoverLoader."""
+    return "artist", fold(name)[0]
+
+
 def get_artist_counts(item, is_short=False):
     """"8 albums · 1 song". is_short: only the first one, where both would be cut."""
 
@@ -57,7 +62,7 @@ class ArtistCircle(Cover):
         """loader: a CoverLoader."""
 
         self.set_initial(name)
-        key = ("artist", fold(name)[0])
+        key = get_picture_key(name)
 
         if key != self.key:
             self.is_waiting = True
@@ -115,7 +120,7 @@ class ArtistCell(Gtk.Button):
         add_css_class(self, "flat")
         add_css_class(self, "sd-artist-cell")
         set_css_class(self, "sd-artist-cell-small", is_small)
-        self.connect("clicked", lambda *_args: self.page.open_item(self.item))
+        self.connect("clicked", lambda *_args: self.page.open_artist(self, self.item))
         add_context_click(self, lambda pos_x, pos_y: self.page.popup_item_menu(self, self.item, pos_x, pos_y))
 
     def _get_circle_size(self, size):

@@ -22337,8 +22337,8 @@ msgid "Pictures of artists"
 msgstr "Fotos dels artistes"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Només quan en cerques una, a la pàgina d'un artista o a La teva col·lecció. Enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens a MusicBrainz, per saber qui és, i les fotos venen de Wikimedia i TheAudioDB. Veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Només quan en cerques una, o per a tots els artistes si ho actives (Configuració › Baixades). Enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens a MusicBrainz, per saber qui és, i les fotos venen de Wikimedia i TheAudioDB. Veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -22368,10 +22368,6 @@ msgstr "Enganxa la foto"
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
 msgstr "No hi ha cap foto per enganxar. Al navegador, fes-hi clic dret i tria «Copia la imatge»."
-
-#: pynicotine/gtkgui/sdartistpass.py
-msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
-msgstr "Tries la foto de cada artista, d'un en un. Pots parar quan vulguis i continuar un altre dia."
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "All genres"
@@ -22555,3 +22551,90 @@ msgstr "Una tendència: %(country)s. S'ha endut %(genre)s el %(percent)s dels us
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
 msgstr "Les webs de fotos no responen ara mateix. Torna-ho a provar més tard."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Add them automatically"
+msgstr "Posa-les automàticament"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "In the background. Then you change those you don't like."
+msgstr "En segon pla. Després canvies les que no t'agradin."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Choose them yourself"
+msgstr "Tria-les tu"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "One by one. Stop whenever you like and go on another day."
+msgstr "Una per una. Para quan vulguis i continua un altre dia."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Also for the artists that come"
+msgstr "També als artistes que arribin"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Sends their name and a few titles to MusicBrainz."
+msgstr "Envia el seu nom i alguns títols a MusicBrainz."
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Remove the picture"
+msgstr "Treu la foto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Those added automatically, to change the ones you don't like"
+msgstr "Les que s'han posat automàticament, per canviar les que no t'agradin"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Click the one you don't like to change it or remove it."
+msgstr "Clica la que no t'agradi per canviar-la o treure-la."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "All fine"
+msgstr "Totes bé"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Later"
+msgstr "Més tard"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Searching for pictures: %(num)s of %(total)s"
+msgstr "Cercant fotos: %(num)s de %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No new pictures found"
+msgstr "No s'ha trobat cap foto nova"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Add pictures to the artists of your collection"
+msgstr "Posa fotos als artistes de la teva col·lecció"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Also to those that come. Sends their name and a few titles to MusicBrainz"
+msgstr "També als que arribin. Envia el seu nom i alguns títols a MusicBrainz"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "photo, image, automatic, MusicBrainz"
+msgstr "fotografia, imatge, automàtic, MusicBrainz"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of artists, on their own"
+msgstr "Fotos dels artistes, soles"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
+msgstr "A «La teva col·lecció» › Artistes, «Cerca fotos» te les pot posar totes."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s picture added automatically"
+msgid_plural "%(num)s pictures added automatically"
+msgstr[0] "%(num)s foto posada automàticament"
+msgstr[1] "%(num)s fotos posades automàticament"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Review %(num)s picture"
+msgid_plural "Review %(num)s pictures"
+msgstr[0] "Repassa %(num)s foto"
+msgstr[1] "Repassa %(num)s fotos"

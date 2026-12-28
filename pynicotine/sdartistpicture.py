@@ -17,16 +17,20 @@ EXTENSIONS = ("jpg", "png")
 CREDIT_EXTENSION = "txt"
 MAX_CREDIT_SIZE = 1000
 FOUND_PATH = ""  # as the file you chose, for a picture found on the internet
-SKIPPED_NAME = "skipped.txt"
+# Artists that something is remembered of, by the file_name of each one
+SKIPPED = "skipped.txt"    # you saw their photos and wanted none
+SEARCHED = "searched.txt"  # searched for without you: no need to ask again
+UNSEEN = "unseen.txt"      # it has a picture that you didn't choose, and you haven't said yet that it's fine
 
 
 class ArtistPicture:
     """With what the picture editor needs, as sdprofilepicture for the one of your profile."""
 
-    def __init__(self, artist, credit=""):
-        """credit: of the picture found on the internet that is about to be saved."""
+    def __init__(self, artist, credit="", is_automatic=False):
+        """credit: of the picture found on the internet that is about to be saved. is_automatic: nobody chose it."""
 
         self.credit = credit
+        self.is_automatic = is_automatic
         # Any name can be a file name this way, with its case and its accents or without them
         name = fold(artist)[0]
         self.file_name = self._get_file_name(name)
@@ -76,6 +80,11 @@ class ArtistPicture:
 
         self._remove_copies(keep=saved_path)
 
+        if self.is_automatic:
+            add_to_list(UNSEEN, self.file_name)
+        else:
+            remove_from_list(UNSEEN, self.file_name)
+
         if source_path == FOUND_PATH:
             self._save_credit()
 
@@ -84,8 +93,12 @@ class ArtistPicture:
             self._remove(self.get_saved_path(CREDIT_EXTENSION))
 
     def remove_picture(self):
+
         self._remove_copies()
         self._remove(self.get_saved_path(CREDIT_EXTENSION))
+        remove_from_list(UNSEEN, self.file_name)
+        # The same one would come back
+        add_to_list(SKIPPED, self.file_name)
 
     def _save_credit(self):
 
@@ -113,35 +126,47 @@ class ArtistPicture:
                 self._remove(path)
 
 
-# Going through many artists: those you skipped come at the end the next time #
+# What is remembered of many artists #
 
-def _get_skipped_path():
-    return encode_path(os.path.join(config.data_folder_path, FOLDER_NAME, SKIPPED_NAME))
+def _get_list_path(name):
+    return encode_path(os.path.join(config.data_folder_path, FOLDER_NAME, name))
 
 
-def get_skipped():
+def read_list(name):
     """The file_name of each one."""
 
     try:
-        with open(_get_skipped_path(), encoding="utf-8") as file_handle:
+        with open(_get_list_path(name), encoding="utf-8") as file_handle:
             return set(file_handle.read().split())
 
     except (OSError, ValueError):
         return set()
 
 
-def add_skipped(artist):
-
-    file_name = ArtistPicture(artist).file_name
-
-    if file_name in get_skipped():
-        return
+def _write_list(name, file_names, mode):
 
     try:
         os.makedirs(encode_path(os.path.join(config.data_folder_path, FOLDER_NAME)), exist_ok=True)
 
-        with open(_get_skipped_path(), "a", encoding="utf-8") as file_handle:
-            file_handle.write(f"{file_name}\n")
+        with open(_get_list_path(name), mode, encoding="utf-8") as file_handle:
+            file_handle.writelines(f"{file_name}\n" for file_name in file_names)
 
     except OSError as error:
-        log.add_debug("Cannot save which artist was skipped: %s", error)
+        log.add_debug("Cannot save %s: %s", (name, error))
+
+
+def add_to_list(name, file_name):
+    if file_name not in read_list(name):
+        _write_list(name, [file_name], "a")
+
+
+def remove_from_list(name, file_name):
+
+    file_names = read_list(name)
+
+    if file_name in file_names:
+        _write_list(name, sorted(file_names - {file_name}), "w")
+
+
+def clear_list(name):
+    _write_list(name, (), "w")

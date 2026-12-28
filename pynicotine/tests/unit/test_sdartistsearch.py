@@ -16,9 +16,12 @@ from urllib.parse import unquote
 
 from pynicotine import sdartistsearch
 from pynicotine.sdartistpicture import FOUND_PATH
+from pynicotine.sdartistpicture import SKIPPED
+from pynicotine.sdartistpicture import UNSEEN
 from pynicotine.sdartistpicture import ArtistPicture
-from pynicotine.sdartistpicture import add_skipped
-from pynicotine.sdartistpicture import get_skipped
+from pynicotine.sdartistpicture import add_to_list
+from pynicotine.sdartistpicture import clear_list
+from pynicotine.sdartistpicture import read_list
 from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
@@ -172,6 +175,40 @@ class ArtistSearchTest(TestCase):
         self.assertFalse(any("haswbstatement" in url for url in fetch.urls))
         self.assertTrue(any("ids=Q42" in url for url in fetch.urls))
 
+    def test_main_one(self):
+        """When nobody chooses: large, and of someone who surely made what you have."""
+
+        known = {"release-group": _releases(("Pink", "Boris", ARTIST_ID)),
+                 "/artist/": _artists(("Boris", ARTIST_ID))}
+        audiodb = {"artist-mb.php": {"artists": [{
+            "strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg",
+            "strArtistFanart": "https://r2.theaudiodb.com/fanart.jpg"}]}}
+        claim = {"rank": "normal", "mainsnak": {"datavalue": {"value": "main.jpg"}}}
+        commons = {"haswbstatement": {"query": {"search": [{"title": "Q1"}]}},
+                   "wbgetentities": {"entities": {"Q1": {"claims": {"P18": [claim], "P373": [claim]}}}},
+                   "titles=File:main.jpg": {"query": {"pages": {"1": _page("main.jpg", 12)}}}}
+
+        def find(answers, titles=("Pink",), fetch=None):
+            answers = _Internet({**known, **answers})
+            photos, _pages, is_complete = sdartistsearch.find_main_photo(
+                "Boris", list(titles), [], answers, fetch or answers)
+            return [photo.credit for photo in photos], is_complete, answers.urls
+
+        found, _is_complete, urls = find({**audiodb, **commons})
+        self.assertEqual(found, ["TheAudioDB"])
+        self.assertFalse([url for url in urls if "wikimedia" in url or "fanart" in url])
+
+        # Too small, the one of the other site
+        small = {"thumb.jpg": _image(400), **audiodb, **commons}
+        found, _is_complete, urls = find(small)
+        self.assertEqual(found, ["Ann & Co · CC BY 3.0 · Wikimedia Commons"])
+        self.assertFalse([url for url in urls if "Category:" in url])
+        self.assertEqual(find({"thumb.jpg": _image(400), **audiodb})[:2], ([], True))
+
+        # The name isn't enough
+        self.assertEqual(find({**audiodb, "release-group": _releases()})[:2], ([], True))
+        self.assertEqual(find(audiodb, fetch=Mock(side_effect=NoConnectionError))[:2], ([], False))
+
     def _search(self, fetch_slowly, fetch):
 
         results = []
@@ -291,12 +328,37 @@ class PictureTest(TestCase):
 
         with (tempfile.TemporaryDirectory() as folder_path,
               patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
-            self.assertEqual(get_skipped(), set())
+            self.assertEqual(read_list(SKIPPED), set())
 
             for name in ("Manel", "Antònia Font", "manel"):
-                add_skipped(name)
+                add_to_list(SKIPPED, ArtistPicture(name).file_name)
 
-            self.assertEqual(get_skipped(), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
+            self.assertEqual(read_list(SKIPPED), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
+
+    def test_added_without_you(self):
+        """It waits to be seen until you change it, remove it or say that all are fine."""
+
+        with (tempfile.TemporaryDirectory() as folder_path,
+              patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
+            for name in ("Manel", "Boris", "Mishima"):
+                store = ArtistPicture(name, "Ann", is_automatic=True)
+                store.set_picture(store.get_saved_path("jpg"), FOUND_PATH)
+
+            self.assertEqual(len(read_list(UNSEEN)), 3)
+
+            store = ArtistPicture("Manel")
+            store.set_picture(store.get_saved_path("jpg"), "/photo.jpg")
+            self.assertNotIn(store.file_name, read_list(UNSEEN))
+            self.assertEqual(read_list(SKIPPED), set())
+
+            # The one you remove doesn't come back
+            store = ArtistPicture("Boris")
+            store.remove_picture()
+            self.assertEqual(read_list(UNSEEN), {ArtistPicture("Mishima").file_name})
+            self.assertEqual(read_list(SKIPPED), {store.file_name})
+
+            clear_list(UNSEEN)
+            self.assertEqual(read_list(UNSEEN), set())
 
     def test_kept_with_the_picture(self):
 
@@ -322,4 +384,4 @@ class PictureTest(TestCase):
 
             ArtistPicture("Manel", "Ann").set_picture(path, FOUND_PATH)
             ArtistPicture("Manel").remove_picture()
-            self.assertEqual(os.listdir(os.path.dirname(path)), [])
+            self.assertEqual(os.listdir(os.path.dirname(path)), [SKIPPED])

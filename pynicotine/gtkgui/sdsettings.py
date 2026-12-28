@@ -171,6 +171,7 @@ OPTION_ICONS = {
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
     'If it has no tags, clean up the original name': "sd-fl-tag-off-symbolic",
     'Look for missing album covers': "sd-fl-image-symbolic",
+    'Add pictures to the artists of your collection': "sd-fl-library-symbolic",
     'Embed the cover in the songs': "sd-fl-image-multiple-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
     'My groups go first in the queue': "sd-fl-arrow-sort-symbolic",
@@ -965,7 +966,10 @@ class SouldiggerSettings:
             # Asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Look for missing album covers"),
                 _("On MusicBrainz, by artist and album. Saved in the folder of the album"),
-                "souldigger", "covers_enabled")
+                "souldigger", "covers_enabled"),
+            Row("switch", _("Add pictures to the artists of your collection"),
+                _("Also to those that come. Sends their name and a few titles to MusicBrainz"),
+                "souldigger", "artist_pictures", apply=self._apply_artist_pictures)
         ]
 
         if sdembed.is_available():
@@ -2638,6 +2642,14 @@ class SouldiggerSettings:
 
         if player is not None:
             player.update_enabled()
+
+    @staticmethod
+    def _apply_artist_pictures():
+
+        from pynicotine.gtkgui.sdartistauto import PictureFiller  # pylint: disable=import-outside-toplevel
+
+        if PictureFiller.current is not None:
+            PictureFiller.current.option_changed()
 
     def _apply_tray(self):
 

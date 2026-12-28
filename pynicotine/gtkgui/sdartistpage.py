@@ -318,7 +318,7 @@ class ArtistPage:
         group = Gio.SimpleActionGroup()
 
         for name, callback in (("search", self.on_search_picture), ("choose", self.on_choose_picture),
-                               ("edit", self.on_edit_picture)):
+                               ("edit", self.on_edit_picture), ("remove", self.on_remove_picture)):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType("s"))
             action.connect("activate", callback)
             group.add_action(action)
@@ -334,6 +334,7 @@ class ArtistPage:
 
         if ArtistPicture(artist).get_source_path() is not None:
             items.insert(0, (_("Edit the picture…"), "sdartist.edit"))
+            items.append((_("Remove the picture"), "sdartist.remove"))
 
         for text, action in items:
             self.own_profile.append_menu_item(menu, text, artist, action)
@@ -370,6 +371,10 @@ class ArtistPage:
 
         edit_picture(self.own_profile.users_view.window.application, self.on_picture_changed,
                      ArtistPicture(parameter.get_string()))
+
+    def on_remove_picture(self, _action, parameter):
+        ArtistPicture(parameter.get_string()).remove_picture()
+        self.on_picture_changed()
 
     def _get_num_columns(self):
 

@@ -167,6 +167,7 @@ MENU_ICONS = {
     "Search for a picture…": "sd-search-symbolic",
     "Choose a file…": "sd-fl-image-symbolic",
     "Edit the picture…": "sd-edit-symbolic",
+    "Remove the picture": "sd-remove-symbolic",
 
     # Others
     "Edit…": "sd-edit-symbolic",

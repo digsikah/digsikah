@@ -20731,8 +20731,8 @@ msgid "Pictures of artists"
 msgstr "Artisten argazkiak"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Bat bilatzen duzunean bakarrik, artista baten orrian edo Zure bilduman. Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Bat bilatzen duzunean bakarrik, edo artista guztientzat aktibatzen baduzu (Ezarpenak › Deskargak). Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -20762,10 +20762,6 @@ msgstr "Itsatsi argazkia"
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
 msgstr "Ez dago itsasteko argazkirik. Nabigatzailean, egin klik eskuinarekin eta aukeratu «Kopiatu irudia»."
-
-#: pynicotine/gtkgui/sdartistpass.py
-msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
-msgstr "Artista bakoitzaren argazkia aukeratzen duzu, banan-banan. Gelditu nahi duzunean eta jarraitu beste egun batean."
 
 #: pynicotine/gtkgui/sdartistpass.py
 msgid "All genres"
@@ -20949,3 +20945,90 @@ msgstr "Joera bat: %(country)s. Erabiltzaileen %(percent)s %(genre)s hartu du; g
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
 msgstr "Argazkien webguneek ez dute erantzuten une honetan. Saiatu berriro geroago."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Add them automatically"
+msgstr "Jarri automatikoki"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "In the background. Then you change those you don't like."
+msgstr "Atzeko planoan. Gero, gustatzen ez zaizkizunak aldatu."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Choose them yourself"
+msgstr "Aukeratu zuk"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "One by one. Stop whenever you like and go on another day."
+msgstr "Banan-banan. Gelditu nahi duzunean eta jarraitu beste egun batean."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Also for the artists that come"
+msgstr "Etorriko diren artistei ere bai"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Sends their name and a few titles to MusicBrainz."
+msgstr "Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu."
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Remove the picture"
+msgstr "Kendu argazkia"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Those added automatically, to change the ones you don't like"
+msgstr "Automatikoki jarritakoak, gustatzen ez zaizkizunak aldatzeko"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Click the one you don't like to change it or remove it."
+msgstr "Egin klik gustatzen ez zaizunean, aldatzeko edo kentzeko."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "All fine"
+msgstr "Denak ondo"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Later"
+msgstr "Geroago"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Searching for pictures: %(num)s of %(total)s"
+msgstr "Argazkiak bilatzen: %(num)s / %(total)s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No new pictures found"
+msgstr "Ez da argazki berririk aurkitu"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Add pictures to the artists of your collection"
+msgstr "Jarri argazkiak zure bildumako artistei"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Also to those that come. Sends their name and a few titles to MusicBrainz"
+msgstr "Etorriko direnei ere bai. Haien izena eta izenburu batzuk MusicBrainz-era bidaltzen ditu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "photo, image, automatic, MusicBrainz"
+msgstr "irudia, automatikoa, MusicBrainz"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of artists, on their own"
+msgstr "Artisten argazkiak, berez"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection” › Artists, “Search for pictures” can add them for you."
+msgstr "«Zure bilduma» › Artistak atalean, «Bilatu argazkiak» aukerak jar ditzake."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "%(num)s picture added automatically"
+msgid_plural "%(num)s pictures added automatically"
+msgstr[0] "Argazki %(num)s automatikoki jarrita"
+msgstr[1] "%(num)s argazki automatikoki jarrita"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Review %(num)s picture"
+msgid_plural "Review %(num)s pictures"
+msgstr[0] "Berrikusi argazki %(num)s"
+msgstr[1] "Berrikusi %(num)s argazki"

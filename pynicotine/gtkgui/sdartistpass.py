@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Pictures for the artists of a genre, or for all of them: one after another, and you choose each. While you look at
-the photos of one, those of the next ones are searched for. Stopped halfway, the next time it goes on with those that
+"""Pictures for the artists of a genre, or for all of them. sdartistauto adds them without you; here you choose them, one
+after another. While you look at the photos of one, those of the next ones are searched for. Stopped halfway, the next time it goes on with those that
 still have no picture, and those you skipped come last."""
 
 from collections import Counter
@@ -11,6 +11,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdartistsearch
 from pynicotine.core import core
+from pynicotine.gtkgui import sdartistauto
 from pynicotine.gtkgui.sdartistphotos import PhotoDialog
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.dialogs import Dialog
@@ -20,9 +21,10 @@ from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdartistpicture import SKIPPED
 from pynicotine.sdartistpicture import ArtistPicture
-from pynicotine.sdartistpicture import add_skipped
-from pynicotine.sdartistpicture import get_skipped
+from pynicotine.sdartistpicture import add_to_list
+from pynicotine.sdartistpicture import read_list
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.utils import humanize
@@ -34,7 +36,7 @@ NUM_AHEAD = 4  # artists whose photos are searched for while you choose
 def find_artists_without_picture(albums, songs, song_artists):
     """[ArtistTitles], those with more music first and those you skipped at the end."""
 
-    skipped = get_skipped()
+    skipped = read_list(SKIPPED)
     found = []
 
     for artist in list_artists(albums, songs, song_artists):
@@ -49,31 +51,44 @@ def find_artists_without_picture(albums, songs, song_artists):
 class StartDialog(Dialog):
 
     def __init__(self, application, artists, genre, callback):
-        """genre: the one chosen at first, if there is any artist of it. callback(artists)."""
+        """genre: the one chosen at first, if there is any artist of it. callback(artists, whether they're found
+        without you)."""
 
         self.artists = artists
         self.callback = callback
+        skipped = read_list(SKIPPED)
+        # You have seen the photos of the others
+        self.new_artists = [artist for artist in artists if ArtistPicture(artist.name).file_name not in skipped]
         counts = Counter(genre for artist in artists for genre in artist.genres)
         # Without any, at the end
         self.genres = [None, *sorted(counts, key=lambda genre: (not genre, -counts[genre], genre.casefold()))]
 
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        body.append(new_label(
-            _("You choose the picture of each artist, one by one. Stop whenever you like and go on another day."),
-            wrap=True))
+        self.auto_check = self._create_check(
+            _("Add them automatically"), _("In the background. Then you change those you don't like."))
+        self.choose_check = self._create_check(
+            _("Choose them yourself"), _("One by one. Stop whenever you like and go on another day."),
+            group=self.auto_check)
+        checks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        checks.append(self.auto_check)
+        checks.append(self.choose_check)
+        body.append(checks)
         field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         field.append(new_label(_("Genre"), css_classes=("sd-dialog-label",)))
-        details = [humanize(len(artists)), *(humanize(counts[genre]) for genre in self.genres[1:])]
         self.dropdown = create_dropdown(
             [_("All genres"), *(genre or _("No genre") for genre in self.genres[1:])], can_shrink=True,
-            get_details=lambda: details, halign=Gtk.Align.START)
+            get_details=self._get_details, halign=Gtk.Align.START)
         set_name(self.dropdown, _("Genre"))
         field.append(self.dropdown)
         body.append(field)
         self.count_label = new_label(css_classes=("sd-t2", "sd-small"))
         body.append(self.count_label)
+        self.new_check = self._create_check(
+            _("Also for the artists that come"), _("Sends their name and a few titles to MusicBrainz."))
+        self.new_check.set_active(True)
+        body.append(self.new_check)
 
-        start_button = Gtk.Button(label=_("Start"))
+        self.start_button = start_button = Gtk.Button(label=_("Start"))
         add_css_class(start_button, "suggested-action")
         start_button.connect("clicked", self.on_start)
         cancel_button = Gtk.Button(label=_("Cancel"))
@@ -86,22 +101,42 @@ class StartDialog(Dialog):
         sd_content_dialog_finish(self)
         self.dropdown.connect("notify::selected", self.on_genre)
         self.dropdown.set_selected(self.genres.index(genre) if genre in self.genres else 0)
-        self.on_genre()
+        self.auto_check.connect("toggled", self.on_genre)
+        self.auto_check.set_active(True)
 
-    def _get_artists(self):
-        genre = self.genres[self.dropdown.get_selected()]
-        return [artist for artist in self.artists if genre is None or genre in artist.genres]
+    @staticmethod
+    def _create_check(title, description, group=None):
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        texts.append(new_label(title, wrap=True))
+        texts.append(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
+        return Gtk.CheckButton(child=texts, group=group)
+
+    def _get_artists(self, genre=None):
+
+        artists = self.new_artists if self.auto_check.get_active() else self.artists
+        return [artist for artist in artists if genre is None or genre in artist.genres]
+
+    def _get_details(self):
+        return [humanize(len(self._get_artists(genre))) for genre in self.genres]
 
     def on_genre(self, *_args):
-        num_artists = len(self._get_artists())
+        num_artists = len(self._get_artists(self.genres[self.dropdown.get_selected()]))
+        self.new_check.set_visible(self.auto_check.get_active())
+        self.start_button.set_sensitive(num_artists > 0)
         self.count_label.set_label(ngettext(
             "%(num)s artist without a picture", "%(num)s artists without a picture", num_artists) % {
                 "num": humanize(num_artists)})
 
     def on_start(self, *_args):
-        artists = self._get_artists()
+        is_auto = self.auto_check.get_active()
+        artists = self._get_artists(self.genres[self.dropdown.get_selected()])
+
+        if is_auto:
+            sdartistauto.set_enabled(self.new_check.get_active())
+
         self.close()
-        self.callback(artists)
+        self.callback(artists, is_auto)
 
 
 class PassDialog(PhotoDialog):
@@ -190,7 +225,7 @@ class PassDialog(PhotoDialog):
         found = self.found.get(self.index)
 
         if found is None or found.status != NO_CONNECTION:
-            add_skipped(self.artist)
+            add_to_list(SKIPPED, ArtistPicture(self.artist).file_name)
 
         self._go_on()
 
@@ -212,8 +247,12 @@ def is_available():
     return core.covers is not None
 
 
-def start(application, artists, genre, on_changed):
-    """artists: from find_artists_without_picture(). on_changed(): there are new pictures."""
+def show_num_added(num_added):
+    show_note(ngettext("%(num)s picture added", "%(num)s pictures added", num_added) % {"num": humanize(num_added)})
+
+
+def start(application, artists, genre, filler, on_changed):
+    """artists: from find_artists_without_picture(). filler: a PictureFiller. on_changed(): there are new pictures."""
 
     if not artists:
         show_note(_("All your artists have a picture"))
@@ -223,8 +262,13 @@ def start(application, artists, genre, on_changed):
 
         if num_added:
             on_changed()
-            show_note(ngettext("%(num)s picture added", "%(num)s pictures added", num_added) % {
-                "num": humanize(num_added)})
+            show_num_added(num_added)
 
-    StartDialog(application, artists, genre, lambda chosen: PassDialog(application, chosen, on_done).present()
-                ).present()
+    def on_start(chosen, is_auto):
+
+        if is_auto:
+            filler.start(chosen)
+        else:
+            PassDialog(application, chosen, on_done).present()
+
+    StartDialog(application, artists, genre, on_start).present()
