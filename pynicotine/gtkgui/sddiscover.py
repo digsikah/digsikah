@@ -50,6 +50,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+from pynicotine.sdgc import let_others_go
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsimilar import get_artist_pattern
@@ -535,6 +536,9 @@ class RecordRows:
     @staticmethod
     def _get_record_name(item):
 
+        if "name" in item:
+            return item["name"]
+
         album = item.get("title") or item["album"]
 
         if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
@@ -559,6 +563,12 @@ class RecordRows:
                 [(file_data.path, file_data.attributes) for file_data in item["audio_files"]]))
 
         return ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(item.get("num_files", 0))
+
+    def _find_repeated_names(self, records):
+
+        names = [_normalize(item["album"]) if len(copies) > 1 else item.get("name_key") or _normalize(
+            self._get_record_name(item)) for copies in records for item in copies]
+        self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
 
     def _get_place(self, item, title):
         """"Music › 2023", when another record of theirs has the same name."""
@@ -651,13 +661,14 @@ class PeopleRecords(RecordRows):
 
     @staticmethod
     def _filter_records(records):
-        """Only the lossless copies, with the chip on. The ones we don't know the format of stay."""
+        """Only the lossless copies, with the chip on. The ones we don't know the format of stay. A record that stays
+        whole is the same list: its row isn't made again."""
 
         if not config.sections["souldigger"]["albums_lossless_only"]:
             return records
 
         lossless = ([item for item in copies if item.get("is_lossless") is not False] for copies in records)
-        return [copies for copies in lossless if copies]
+        return [kept if len(kept) < len(copies) else copies for kept, copies in zip(lossless, records) if kept]
 
     def _show_no_lossless(self, num_hidden):
 
@@ -737,6 +748,7 @@ class PeopleRecords(RecordRows):
 
         for is_locked, folders in ((False, library.get("public", ())), (True, library.get("private", ()))):
             for folder_path, files in folders:
+                let_others_go()
                 audio_files = [file_data for file_data in files
                                if file_data.path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
 
@@ -764,6 +776,9 @@ class PeopleRecords(RecordRows):
                 item["title"] += f" · {disc}"
                 item["disc"] = disc
 
+            # Worked out here, once: the rows are filled again and again, and some people have 300,000 records
+            item["name"] = self._get_record_name(item)
+            item["name_key"] = _normalize(item["name"])
             artist_key = _normalize(artist) if artist else None
             own_name = own_artists.get(artist_key, artist)
 
@@ -788,8 +803,8 @@ class PeopleRecords(RecordRows):
 
             only.append(item)
 
-        only.sort(key=lambda item: (item["order"], self._get_record_name(item).casefold()))
-        common.sort(key=lambda item: self._get_record_name(item).casefold())
+        only.sort(key=lambda item: (item["order"], item["name"].casefold()))
+        common.sort(key=lambda item: item["name"].casefold())
 
         records = {"only": self._get_records(only), "common": self._get_records(common)}
 
@@ -955,15 +970,19 @@ class PeopleRecords(RecordRows):
     # One row per record #
 
     @staticmethod
-    def _get_records(items):
-        """[[the copies of a record, the best and most complete first]], in the order of the list."""
+    def _get_records(items, is_one_group=False):
+        """[[the copies of a record, the best and most complete first]], in the order of the list. is_one_group: all of
+        them show together, whatever their "order"."""
 
         records = {}
 
         for item in items:
-            records.setdefault((item.get("order"), item["copies_key"]), []).append(item)
+            records.setdefault((None if is_one_group else item.get("order"), item["copies_key"]), []).append(item)
 
         for copies in records.values():
+            if len(copies) < 2:
+                continue
+
             copies.sort(key=lambda item: (
                 quality_rank(item["audio_files"][0].path.rpartition(".")[2].lower(), item["audio_files"][0].attributes),
                 len(item["audio_files"]), sum(file_data.size for file_data in item["files"])), reverse=True)
@@ -972,18 +991,28 @@ class PeopleRecords(RecordRows):
 
     def _add_records(self, entries, username, records, facts=None):
         """One row per record; the ones they have more than once unfold their copies. facts: {folder path: (grey line,
-        whether there's something to download)}."""
+        whether there's something to download)}, or None if there's nothing to say about them: then only the unfolded
+        ones have their row already, and create_record_entry() makes the others as they come into sight."""
 
+        if facts is None and not self._open_copies:
+            entries += records
+            return
+
+        is_simple = facts is None
         facts = facts or {}
 
         def add_record(item, title, **kwargs):
             line, can_download = facts.get(item["folder"], (None, None))
             entries.append(FolderEntry(
                 username, item, title, place=self._get_place(item, title),
-                can_download=self.view != "common" if can_download is None else can_download,
+                can_download=not item.get("is_owned") if can_download is None else can_download,
                 **{"line": line, **kwargs}))
 
         for copies in records:
+            if is_simple and (len(copies) == 1 or copies[0]["copies_key"] not in self._open_copies):
+                entries.append(copies)
+                continue
+
             if len(copies) == 1:
                 add_record(copies[0], self._get_record_name(copies[0]))
                 continue
@@ -996,6 +1025,17 @@ class PeopleRecords(RecordRows):
                 for item in copies:
                     # Here the name of the folder is what tells one from another
                     add_record(item, item["album"], indent=28, line=None)
+
+    def create_record_entry(self, copies):
+        """The row of a record, for the list."""
+
+        if len(copies) > 1:
+            return self._create_copies_entry(copies[0]["copies_key"], copies, is_open=False)
+
+        item = copies[0]
+        title = self._get_record_name(item)
+        return FolderEntry(self.selected_username, item, title, place=self._get_place(item, title),
+                           can_download=not item.get("is_owned"))
 
     def _create_copies_entry(self, key, copies, is_open):
 
@@ -2444,7 +2484,7 @@ class DiscoverPage(PeopleRecords):
 
     def _fill_folder_rows(self):
 
-        self.record_list.show(self._get_entries(), self._selected_folder)
+        self.record_list.show(self._get_entries(), self._selected_folder, self.selected_username)
         self.record_list.allow_asking()
 
     def _get_entries(self):  # pylint: disable=too-many-return-statements
@@ -2508,9 +2548,7 @@ class DiscoverPage(PeopleRecords):
 
         # Folders of the same name in different places would look like the same row ten times: when a name
         # repeats, its row also says where it is
-        names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
-                 for copies in records[self.view] for item in copies]
-        self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
+        self._find_repeated_names(records[self.view])
 
         if not items:
             if comparison[self.view]:

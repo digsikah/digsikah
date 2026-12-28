@@ -9,6 +9,7 @@ import itertools
 import re
 
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+from pynicotine.sdgc import let_others_go
 
 # Not an artist: compilations ("V.A", "Various Artists"...) and numbered folders such as "2. TROPICAL BASS", which
 # otherwise top The Artists I Share Most
@@ -124,6 +125,8 @@ def guess_folder_artists(music_folders, share_roots):
 
     def album_folder(path):
 
+        let_others_go()
+
         # "The Wall\CD1" and "[2013] Asymmetry\Bonus": part of the record above
         while is_inside_a_share(_parent(path)) and (
                 DISC_FOLDER_PATTERN.match(_name(path)) or is_album_name(_name(_parent(path)))):
@@ -135,6 +138,8 @@ def guess_folder_artists(music_folders, share_roots):
     albums_in = {}  # each folder (lower case): the folders inside it that lead to music
 
     for path in set(album_folders.values()):
+        let_others_go()
+
         while is_inside_a_share(path):
             parent = _parent(path)
             albums_in.setdefault(parent.casefold(), set()).add(path)
@@ -149,6 +154,7 @@ def guess_folder_artists(music_folders, share_roots):
     found = {}
 
     for folder, path in album_folders.items():
+        let_others_go()
         name = _name(path)
         own_name = _name(folders[folder])
         artist = artist_from_folder_name(name)

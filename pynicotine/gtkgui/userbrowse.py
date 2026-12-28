@@ -64,6 +64,7 @@ from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.logfacility import log
+from pynicotine.sdgc import go_first
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sddates import format_date
 from pynicotine.sdowned import OWNED
@@ -1618,7 +1619,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.userbrowses.update_sd_header()
 
         def index_folders():
-            with pause_garbage_collection():
+            with pause_garbage_collection(), go_first():
                 index = FolderIndex(*folders)
 
             call_from_thread(on_indexed, index)
