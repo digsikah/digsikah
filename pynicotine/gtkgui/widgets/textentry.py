@@ -344,13 +344,11 @@ class MessageEntry:
         if not self.is_completion_enabled():
             return
 
-        for word in sorted(completions):
-            word = str(word)
+        words = sorted(str(word) for word in completions)
+        self.completions.update(dict.fromkeys(words))
 
-            if self.enable_completion_popup:
-                self.combobox.append(word)
-
-            self.completions[word] = None
+        if self.enable_completion_popup:
+            self.combobox.set_items(words)
 
     def set_tab_completion_enabled(self, enabled):
         self.enable_tab_completion = enabled
