@@ -1119,18 +1119,17 @@ class Shares:
 
     def get_lowercase_path_index(self, virtual_path: str):
 
-        virtual_folder_path, _separator, basename = virtual_path.rpartition("\\")
         lowercase_paths = core.shares.share_dbs.get("lowercase_paths", {})
         index = None
 
-        if virtual_folder_path in lowercase_paths:
-            index = lowercase_paths[virtual_folder_path].get(basename)
+        for path in (virtual_path, *self._get_joined_virtual_paths(virtual_path, is_lowercase=True)):
+            virtual_folder_path, _separator, basename = path.rpartition("\\")
 
-        if index is None:
-            new_virtual_path = self.get_joined_virtual_path(virtual_path, is_lowercase=True)
+            if virtual_folder_path in lowercase_paths:
+                index = lowercase_paths[virtual_folder_path].get(basename)
 
-            if new_virtual_path is not None:
-                return self.get_lowercase_path_index(new_virtual_path)
+            if index is not None:
+                break
 
         return index
 
@@ -1159,9 +1158,20 @@ class Shares:
                 # Mangled path from a Soulseek NS client (all lowercase)
                 return self.file_path_index[real_path_index]
 
-        share_groups = self.get_shared_folders()
+        real_paths = [
+            real_path for path in (virtual_path, *self._get_joined_virtual_paths(virtual_path))
+            if (real_path := self._get_path_in_share(path, revert_backslash)) is not None
+        ]
 
-        for shares in share_groups:
+        if len(real_paths) > 1:
+            # Folders with the same name, one inside another
+            return next((path for path in real_paths if os.path.exists(encode_path(path))), real_paths[0])
+
+        return real_paths[0] if real_paths else "__INVALID_SHARE__" + virtual_path
+
+    def _get_path_in_share(self, virtual_path: str, revert_backslash: bool) -> str | None:
+
+        for shares in self.get_shared_folders():
             for virtual_name, folder_path, *_unused in shares:
                 if virtual_path == virtual_name:
                     return folder_path
@@ -1175,12 +1185,7 @@ class Shares:
 
                     return real_path
 
-        new_virtual_path = self.get_joined_virtual_path(virtual_path)
-
-        if new_virtual_path is not None:
-            return self._virtual2real(new_virtual_path, revert_backslash, is_lowercase_path)
-
-        return "__INVALID_SHARE__" + virtual_path
+        return None
 
     def convert_shares(self) -> None:
 
@@ -1615,31 +1620,21 @@ class Shares:
         for virtual_name, shared_path in self.get_inner_shares(folder_path):
             transfers["shared"][:] = [share for share in transfers["shared"] if share[0] != virtual_name]
             transfers["sd_joined_shares"] = [
-                share for share in transfers["sd_joined_shares"] if share[0] != virtual_name
+                share for share in transfers["sd_joined_shares"] if tuple(share[:2]) != (virtual_name, shared_path)
             ] + [(virtual_name, shared_path)]
 
         return self.add_share(folder_path)
 
-    def get_joined_virtual_path(self, virtual_path: str, is_lowercase: bool = False) -> str | None:
-        """What a path is called now, if it was in a shared folder that is now shown inside another one."""
-
-        joined_shares = config.sections["transfers"]["sd_joined_shares"]
-
-        if not joined_shares:
-            return None
+    def _get_joined_virtual_paths(self, virtual_path: str, is_lowercase: bool = False) -> list[str]:
+        """What a path may be called now, if it was in a shared folder that is now shown inside another one. More than
+        one if there were several with this name, the last one first. The name can also be of a folder shared now."""
 
         name, separator, rest = virtual_path.partition("\\")
-
-        def is_name(virtual_name):
-            return name == (virtual_name.lower() if is_lowercase else virtual_name)
-
         shares = config.sections["transfers"]["shared"]
+        paths = []
 
-        if any(is_name(virtual_name) for virtual_name, *_unused in shares):
-            return None
-
-        for joined_name, joined_path, *_unused in joined_shares:
-            if not is_name(joined_name):
+        for joined_name, joined_path, *_unused in reversed(config.sections["transfers"]["sd_joined_shares"]):
+            if name != (joined_name.lower() if is_lowercase else joined_name):
                 continue
 
             shared_path = self.find_shared_folder(joined_path)
@@ -1650,9 +1645,22 @@ class Shares:
 
                 inner_path = joined_path[len(shared_path):].strip(os.sep).replace(os.sep, "\\")
                 new_path = virtual_name + ("\\" + inner_path if inner_path else "")
-                return (new_path.lower() if is_lowercase else new_path) + separator + rest
+                paths.append((new_path.lower() if is_lowercase else new_path) + separator + rest)
+                break
 
-        return None
+        return paths
+
+    def get_current_folder_path(self, virtual_path: str) -> str:
+        """The virtual path of a folder that someone asks for, perhaps from a list they opened before."""
+
+        paths = [virtual_path, *self._get_joined_virtual_paths(virtual_path)]
+
+        for path in paths if len(paths) > 1 else ():
+            for name in ("public_streams", "buddy_streams", "trusted_streams"):
+                if path.removesuffix(LOCKED_FOLDER_SUFFIX) in self.share_dbs.get(name, {}):
+                    return path
+
+        return virtual_path
 
     def file_is_locked(self, username: str, real_path: str) -> bool:
         """Return True if a file is shared, but locked for this user: it has a lock and the user has no access to it.
@@ -2195,7 +2203,7 @@ class Shares:
         """Peer code 36."""
 
         username = msg.username
-        folder_path = self.get_joined_virtual_path(msg.folder_path) or msg.folder_path
+        folder_path = self.get_current_folder_path(msg.folder_path)
         permission_level, _reject_reason = self.check_user_permission(username, msg.addr.ip)
         stream = None
         verified_only = False
