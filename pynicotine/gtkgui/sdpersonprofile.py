@@ -22,11 +22,11 @@ from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfollowicon import FollowIcon
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdcommon import call_from_thread
-from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdprofile import _section
@@ -296,7 +296,7 @@ class PersonProfileView:
                 return
 
         self._built_username = username
-        clear_box(self.page_box)
+        release_children(self.page_box)
         database = get_database()
         person = database.get_person(username) if database is not None else None
 
