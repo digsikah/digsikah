@@ -138,6 +138,18 @@ def main():
                 window.lookup_action(action_name).activate()
                 yield
 
+        # Opening Settings again leaves the focus where it was, not one control further each time
+        focus = []
+
+        for _number in range(3):
+            window.application.on_preferences()
+            yield
+            focus.append(window.widget.get_focus())
+            window.sd_chrome.hide_settings()
+            yield
+
+        results["reopened"] = [widget is not None and widget is focus[0] for widget in focus]
+
         # Under Settings, the searches aren't on the screen: Ctrl+W leaves them alone
         show_search()
         yield

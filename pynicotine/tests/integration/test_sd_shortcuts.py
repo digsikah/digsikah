@@ -60,6 +60,11 @@ class ShortcutsTest(TestCase):
 
         self.assertEqual(self.results["covered"], [1, 1, 0])
 
+    def test_settings_keep_the_focus(self):
+        """Each time Settings opened, the focus went one control further, until the page scrolled by itself."""
+
+        self.assertEqual(self.results["reopened"], [True, True, True])
+
     def test_no_inspector(self):
         """Ctrl+Shift+I and Ctrl+Shift+D would open a window for developers, in English, that can close Digsikah."""
 

@@ -475,12 +475,11 @@ class SouldiggerChrome:
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
 
-        if self._going_back:
-            focus_widget = self.window.widget.get_focus()
+        focus_widget = self.window.widget.get_focus()
 
-            if focus_widget is not None and focus_widget.get_mapped() and focus_widget.is_ancestor(settings_widget):
-                # The stack gave the focus back to where it was: one more step would scroll the page
-                return
+        if focus_widget is not None and focus_widget.get_mapped() and focus_widget.is_ancestor(settings_widget):
+            # The stack gave the focus back to where it was: one more step each time would end up scrolling the page
+            return
 
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
