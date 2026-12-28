@@ -59,7 +59,7 @@ class _Internet:
         self.answers = answers
         self.urls = []
 
-    def __call__(self, url):
+    def __call__(self, url, *_args):
 
         self.urls.append(unquote(url))
 
@@ -80,6 +80,12 @@ class ArtistSearchTest(TestCase):
 
         self.assertEqual(sdartistsearch.find_artist_id("boris", ["PINK"], [], fetch), ARTIST_ID)
         self.assertEqual(len(fetch.urls), 1)
+
+        # Whatever the edition is, in your files or there
+        for title in ("Pink (Special Edition) [CD 1]", "Pink [2005]", "Pink"):
+            fetch.urls.clear()
+            self.assertEqual(sdartistsearch.find_artist_id("Boris", [title], [], fetch), ARTIST_ID)
+            self.assertIn('(releasegroup:"Pink")', fetch.urls[0])
 
     def test_song_tells_who_it_is(self):
 
@@ -157,9 +163,11 @@ class ArtistSearchTest(TestCase):
                 link("https://evilinstagram.com/manel"), link("file://instagram.com/x"), link(None),
                 link("https://www.wikidata.org/wiki/Q42", "wikidata")]},
             "/artist/": _artists(("Manel", ARTIST_ID))})
-        photos, pages = sdartistsearch.find_photos("Manel", [], [], fetch, fetch)
+        all_details = []
+        photos, pages, _is_complete = sdartistsearch.find_photos("Manel", [], [], fetch, fetch, all_details.append)
 
         self.assertEqual(photos, [])
+        self.assertEqual([list(details) for details in all_details], [["relations"]])  # where they are from comes along
         self.assertEqual(pages, (
             ("Bandcamp", "https://manel.bandcamp.com/"), ("YouTube", "https://www.youtube.com/manel")))
         # Known already: Wikidata isn't asked who it is
@@ -187,8 +195,28 @@ class ArtistSearchTest(TestCase):
         self.assertEqual(self._search(known, photos), FOUND)
         self.assertEqual(self._search(known, _Internet({"artist-mb.php": {"artists": None}})), NOT_FOUND)
         self.assertEqual(self._search(_Internet({}), photos), NOT_FOUND)
-        self.assertEqual(self._search(known, _Internet({})), NO_CONNECTION)
+        self.assertEqual(self._search(known, Mock(side_effect=NoConnectionError)), NO_CONNECTION)
         self.assertEqual(self._search(Mock(side_effect=NoConnectionError), photos), NO_CONNECTION)
+
+    def test_one_that_does_not_answer(self):
+        """It isn't the same as having none, and the photos of the others are still good."""
+
+        known = _Internet({"/artist/": _artists(("Manel", ARTIST_ID))})
+        thumb = {"artists": [{"strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg"}]}
+
+        for down, others, expected in (
+            ("wikidata", {"artist-mb.php": thumb}, FOUND), ("wikidata", {}, NO_CONNECTION),
+            ("artist-mb.php", {}, NO_CONNECTION), ("thumb.jpg", {"artist-mb.php": thumb}, NO_CONNECTION),
+            ("nobody", {}, NOT_FOUND)
+        ):
+            internet = _Internet(others)
+
+            def fetch(url, *_args, down=down, internet=internet):
+                if down in url:
+                    raise NoConnectionError
+                return internet(url)
+
+            self.assertEqual(self._search(known, fetch), expected, down)
 
     def test_nothing_else_is_sent_once_stopped(self):
 
@@ -207,18 +235,56 @@ class ArtistSearchTest(TestCase):
 
         callback.assert_not_called()
 
-    def test_busy_is_asked_again_once(self):
+    def test_busy_site_says_when_to_ask_again(self):
 
-        for code, num_requests in ((429, 2), (404, 1)):
-            fetch = Mock(side_effect=HTTPError("https://x", code, "", {}, None))
+        now = [100.0]
+        answers = []
 
-            with patch("pynicotine.sdcovers.events"):
-                covers = Covers(fetch)
+        def fetch(_url):
 
-            with patch.object(covers._is_quitting, "wait"):  # pylint: disable=protected-access
-                self.assertIsNone(covers.fetch("https://x"))
+            answer = answers.pop(0)
 
-            self.assertEqual(fetch.call_count, num_requests)
+            if isinstance(answer, bytes):
+                return answer
+
+            code, wait_time = answer
+            raise HTTPError("https://x", code, "", {"Retry-After": wait_time} if wait_time else {}, None)
+
+        with patch("pynicotine.sdcovers.events"), patch("pynicotine.sdcovers.time") as time:
+            time.monotonic = lambda: now[0]
+            covers = Covers(fetch)
+            quitting = patch.object(covers, "_is_quitting")
+
+            with quitting as is_quitting:
+                is_quitting.is_set.return_value = False
+                is_quitting.wait = lambda seconds: now.__setitem__(0, now[0] + seconds)
+
+                answers[:] = [(429, "20"), b"ok"]
+                self.assertEqual(covers.fetch("https://www.wikidata.org/a", 60), b"ok")
+                self.assertAlmostEqual(now[0], 120)
+
+                # Too long to wait. Until then, neither this one nor the others with the same limit are asked
+                answers[:] = [(429, "20"), b"ok", b"photo"]
+
+                for host in ("www.wikidata.org", "commons.wikimedia.org"):
+                    with self.assertRaises(NoConnectionError):
+                        covers.fetch(f"https://{host}/a", 5)
+
+                self.assertEqual(covers.fetch("https://upload.wikimedia.org/a.jpg"), b"ok")
+                self.assertEqual(answers, [b"photo"])
+
+                # Nobody wants it any more
+                with self.assertRaises(NoConnectionError):
+                    covers.fetch("https://www.wikidata.org/a", 60, lambda: False)
+
+                self.assertEqual(answers, [b"photo"])
+
+                answers[:] = [(404, None)]
+                self.assertIsNone(covers.fetch("https://other.org/a"))
+
+                answers[:] = [(500, None)]
+                with self.assertRaises(NoConnectionError):
+                    covers.fetch("https://other.org/a", 60)
 
 
 class PictureTest(TestCase):

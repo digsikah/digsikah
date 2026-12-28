@@ -22655,8 +22655,8 @@ msgid "Pictures of artists"
 msgstr "Fotos de los artistas"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Solo cuando buscas una, en la página de un artista o en Tu colección. Enviamos su nombre y los títulos de unos cuantos álbumes o canciones que tienes suyos a MusicBrainz, para saber quién es, y las fotos vienen de Wikimedia y TheAudioDB. Ven tu dirección IP, pero no tu nombre de usuario ni tus archivos."
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
+msgstr "Solo cuando buscas una, en la página de un artista o en Tu colección. Enviamos su nombre y los títulos de unos cuantos álbumes o canciones que tienes suyos a MusicBrainz, para saber quién es, y las fotos vienen de Wikimedia y TheAudioDB. Ven tu dirección IP, pero no tu nombre de usuario ni tus archivos. La respuesta también dice de dónde es, y Digsikah lo guarda en este ordenador para las curiosidades de Estadísticas."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -22916,3 +22916,29 @@ msgstr "Elige una carpeta"
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You'll see its files here before you download it."
 msgstr "Aquí verás sus archivos antes de descargarla."
+
+msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en el resto, %(others)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "The picture sites aren't answering right now. Try again later."
+msgstr "Las webs de fotos no responden ahora mismo. Vuelve a probar más tarde."
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s"
+msgstr "Salida: %(origin)s. Llegada: %(country)s. %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Back home: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Viaje de vuelta: %(country)s. Alguien se ha llevado %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists they've taken are from at least %s"
+msgstr "Los artistas que te han descargado son, como mínimo, de %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists you've downloaded are from at least %s"
+msgstr "Los artistas que has descargado son, como mínimo, de %s"

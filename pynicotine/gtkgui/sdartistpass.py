@@ -115,6 +115,7 @@ class PassDialog(PhotoDialog):
         self.num_added = 0
         self.found = {}          # index: PhotoSearch, of this artist and the next ones
         self.searching = set()
+        self.retried = set()     # what failed while you chose others is searched for again when it's their turn
 
         skip_button = Gtk.Button(label=_("Skip"))
         skip_button.connect("clicked", self.on_skip)
@@ -127,6 +128,12 @@ class PassDialog(PhotoDialog):
 
         self.count_label.set_label(_("%(num)s of %(total)s") % {
             "num": humanize(self.index + 1), "total": humanize(len(self.artists))})
+
+        found = self.found.get(self.index)
+
+        if found is not None and found.status == NO_CONNECTION and self.index not in self.retried:
+            self.retried.add(self.index)
+            del self.found[self.index]
 
         for index in range(self.index, min(self.index + NUM_AHEAD + 1, len(self.artists))):
             self._search(index)
@@ -161,6 +168,7 @@ class PassDialog(PhotoDialog):
         self.found[index] = found
 
         if index == self.index:
+            self.retried.add(index)
             self._show_artist()
 
     def _go_on(self):

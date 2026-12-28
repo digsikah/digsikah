@@ -9,6 +9,7 @@ from pynicotine.sdstats import Transfer
 from pynicotine.sdtravels import get_clear_genre
 from pynicotine.sdtravels import get_distance
 from pynicotine.sdtravels import get_farthest_country
+from pynicotine.sdtravels import get_homecomings
 from pynicotine.sdtravels import get_places
 from pynicotine.sdtravels import get_total_distance
 from pynicotine.sdtravels import get_trend
@@ -133,6 +134,24 @@ class UnusualTest(TestCase):
 
         transfers = take("ola", "NO", "Cumbia", 9) + take("ola", "NO", "Dub", 9) + take("yuki", "JP", "Dub", 9)
         self.assertEqual([find.transfer.country for find in self.get_finds(transfers)], ["NO", "JP"])
+
+
+class HomecomingTest(TestCase):
+
+    def test_back_home(self):
+
+        usual = take_many("ES", 39)
+        home = take("ana", "RO", num_songs=5, artist="INNA")
+        artists = {"INNA": "RO", "Daft Punk": "ES"}
+
+        (transfer, _num_albums, num_songs), = get_homecomings(home, usual + home, artists, "ES")
+        self.assertEqual((transfer.artist, transfer.country, num_songs), ("INNA", "RO", 5))
+
+        # Not known where they are from, few songs, few users and your own country
+        self.assertEqual(get_homecomings(home, usual + home, {}, "ES"), [])
+        self.assertEqual(get_homecomings(home[:3], usual + home, artists, "ES"), [])
+        self.assertEqual(get_homecomings(home, usual[:9] + home, artists, "ES"), [])
+        self.assertEqual(get_homecomings(home, usual + home, artists, "RO"), [])
 
 
 class TrendTest(TestCase):

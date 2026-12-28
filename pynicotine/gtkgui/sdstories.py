@@ -6,6 +6,7 @@ with a button for more, and on your profile the same ones, one under the other."
 
 import os
 
+from collections import Counter
 from datetime import date
 from html import escape
 from typing import NamedTuple
@@ -29,15 +30,21 @@ from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdfade import fade_in
+from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
+from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.sdartistplaces import get_places
+from pynicotine.sdfind import fold_text
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdtravels import EARTH_LAP
 from pynicotine.sdtravels import MIN_KILOMETRES
+from pynicotine.sdtravels import get_clear_genre
 from pynicotine.sdtravels import get_farthest_country
+from pynicotine.sdtravels import get_homecomings
 from pynicotine.sdtravels import get_total_distance
 from pynicotine.sdtravels import get_trend
 from pynicotine.sdtravels import get_unusual_finds
@@ -47,6 +54,8 @@ from pynicotine.utils import humanize
 # Around what stands out in a sentence, until it's written as markup
 BOLD_START = "\x01"
 BOLD_END = "\x02"
+
+MAX_TIED_LETTERS = 28
 
 
 def shorten(text, max_letters):
@@ -59,9 +68,15 @@ def bold(text, max_letters=40):
 
 
 def get_markup(text):
-    """Its last words are tied before there are tags: they have spaces too."""
+    """Its last words are tied before there are tags: they have spaces too. With several short sentences, one after the
+    other, the first words aren't tied: all together they could be wider than a line."""
 
-    return escape(tie_words(text), quote=False).replace(
+    tied_text = tie_words(text)
+
+    if any(len(part) > MAX_TIED_LETTERS for part in tied_text.split(" ")):
+        tied_text = LAST_WORD.sub(NO_BREAK_SPACE, text)
+
+    return escape(tied_text, quote=False).replace(
         BOLD_START, "<span weight='600'>").replace(BOLD_END, "</span>")
 
 
@@ -98,13 +113,14 @@ class Stories:
     """What there is to tell and how each one looks."""
 
     NUM_SHOWN = 3
-    MAX_FLAGS = 9
+    MAX_FLAGS = 7  # as many as fit in the narrowest one, with an arrow at the end
     MIN_COUNTRIES = 3
     MIN_VISIT_FILES = 2
     MIN_DAYS = 3
     MIN_FANS = 3
     MIN_GENRE_COUNTRIES = 5
     MIN_LAPS = 2
+    MIN_ARTIST_COUNTRIES = 5
     MAX_FINDS = 7      # the most unusual ones, a different one each day
     ART_SIZE = 40
 
@@ -117,6 +133,7 @@ class Stories:
         self.today = date.today()
         self.is_up = True
         self.is_reading = False
+        self.places = {}  # artist: ArtistPlace, of the ones that are known
         self.stories = []
         self._num_turns = 0  # how many times others were asked for
 
@@ -141,6 +158,7 @@ class Stories:
 
         own_country = get_user_country(core.users.login_username) if core.users is not None else None
         farthest = get_farthest_country(self.transfers, own_country) if own_country else None
+        self.places = self._get_artist_places()
         finds = self._get_finds(own_country)
 
         # The ones that can be about the same user or that have a row of flags, far enough not to be seen together
@@ -154,9 +172,11 @@ class Stories:
             self._tell_night(),
             self._tell_widest_genre() if self.is_up else None,
             self._tell_farthest_country(farthest),
+            self._tell_homecoming(own_country) if self.is_up else None,
             self._tell_biggest_visit(),
             self._tell_oldest(),
             self._tell_trend() if self.is_up else None,
+            self._tell_artist_countries(),
             self._tell_find(finds, 1),
             self._tell_new_country({find.transfer.country for find in finds})
         )
@@ -219,14 +239,27 @@ class Stories:
 
     def _get_finds(self, own_country):
         """The two unusual ones of today. Not until all the tags are read, as what is unusual depends on all the
-        others."""
+        others. An artist who is from there isn't unusual: that is a way back home."""
 
         if self.is_reading:
             return []
 
-        finds = get_unusual_finds(self.transfers, self.statistics.transfers, own_country)[:self.MAX_FINDS]
+        finds = [
+            find for find in get_unusual_finds(self.transfers, self.statistics.transfers, own_country)
+            if find.artist not in self.places or self.places[find.artist].country != find.transfer.country
+        ][:self.MAX_FINDS]
         first = self.today.toordinal()
         return [finds[(first + index) % len(finds)] for index in range(min(2, len(finds)))]
+
+    @staticmethod
+    def _format_amount(num_albums, num_songs):
+
+        if num_albums:
+            amount = ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)}
+        else:
+            amount = ngettext("%(num)s song", "%(num)s songs", num_songs) % {"num": humanize(num_songs)}
+
+        return keep_together(amount)
 
     def _tell_find(self, finds, index):
 
@@ -235,18 +268,59 @@ class Stories:
 
         find = finds[index]
 
-        if find.num_albums:
-            amount = ngettext("%(num)s album", "%(num)s albums", find.num_albums) % {"num": humanize(find.num_albums)}
-        else:
-            amount = ngettext("%(num)s song", "%(num)s songs", find.num_songs) % {"num": humanize(find.num_songs)}
-
+        country = find.transfer.country
+        amount = self._format_amount(find.num_albums, find.num_songs)
         what = f"{bold(find.artist, 28)} ({find.genre})" if find.artist else bold(find.genre)
+        place = self.places.get(find.artist)
+
+        if self.is_up and place is not None and place.country != country:
+            return Story(_("Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s") % {
+                "origin": bold(place.city or get_country_name(place.country)),
+                "country": bold(get_country_name(country)), "amount": amount, "music": what
+            }, country=country, username=find.transfer.username, day=find.transfer.day)
+
         text = (_("Destination: %(country)s. Someone took %(amount)s: %(music)s") if self.is_up
                 else _("Sender: %(country)s. Someone gave you %(amount)s: %(music)s"))
-        country = find.transfer.country
         return Story(text % {
-            "country": bold(get_country_name(country)), "amount": keep_together(amount), "music": what
+            "country": bold(get_country_name(country)), "amount": amount, "music": what
         }, country=country, username=find.transfer.username, day=find.transfer.day)
+
+    def _get_artist_places(self):
+
+        places = get_places()
+        artists = {transfer.artist for transfer in self.transfers if transfer.artist is not None} if places else ()
+        return {artist: places[fold_text(artist)] for artist in artists if fold_text(artist) in places}
+
+    def _tell_homecoming(self, own_country):
+
+        homecomings = get_homecomings(
+            self.transfers, self.statistics.transfers,
+            {artist: place.country for artist, place in self.places.items()}, own_country)
+
+        if not homecomings:
+            return None
+
+        transfer, num_albums, num_songs = homecomings[self.today.toordinal() % len(homecomings)]
+        genre = get_clear_genre(transfer.genre)
+        music = bold(transfer.artist, 34)
+        return Story(_("Back home: %(country)s. Someone took %(amount)s: %(music)s") % {
+            "country": bold(get_country_name(transfer.country)),
+            "amount": self._format_amount(num_albums, num_songs),
+            "music": f"{music} ({genre})" if genre else music
+        }, country=transfer.country, username=transfer.username, day=transfer.day)
+
+    def _tell_artist_countries(self):
+        """At least: only of some artists it's known where they are from."""
+
+        countries = Counter(place.country for place in self.places.values())
+
+        if len(countries) < self.MIN_ARTIST_COUNTRIES:
+            return None
+
+        text = (_("The artists they've taken are from at least %s") if self.is_up
+                else _("The artists you've downloaded are from at least %s"))
+        return Story(text % bold(format_countries(len(countries))), icon_name="sd-globe-symbolic",
+                     countries=tuple(sorted(countries, key=lambda country: (-countries[country], country))))
 
     def _tell_farthest_country(self, farthest):
 

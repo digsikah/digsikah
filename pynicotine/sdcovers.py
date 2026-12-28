@@ -25,6 +25,7 @@ from typing import NamedTuple
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import quote
+from urllib.parse import urlsplit
 from urllib.request import Request
 from urllib.request import urlopen
 
@@ -52,11 +53,13 @@ AUDIO_EXTENSIONS = {".flac", ".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".
 # Albums (release groups), not each of their editions: the first edition often has no picture of its own
 SEARCH_URL = "https://musicbrainz.org/ws/2/release-group/?query=%s&fmt=json&limit=25"
 COVER_URL = "https://coverartarchive.org/release-group/%s/front-1200"
-USER_AGENT = f"Digsikah/{__version__} ( https://github.com/digsikah/digsikah )"
+USER_AGENT = f"Digsikah/{__version__} (https://github.com/digsikah/digsikah)"
 MIN_SCORE = 90
 MAX_CHOICES = 8
 REQUEST_INTERVAL = 1.1
-RETRY_WAITS = (2, 3, 5, 8)
+RETRY_WAITS = (1, 1, 2, 2, 3, 3, 4, 5)  # MusicBrainz is often too busy for everyone: half of the answers are 503
+MAX_DOWN_TRIES = 3
+DEFAULT_BUSY_WAIT = 5  # when they don't say how long
 TIMEOUT = 15
 # What comes from the internet is checked before it's used or saved. A MusicBrainz id is a UUID; an answer is never
 # bigger than 10 MB; the file saved as cover.jpg is a JPEG or a PNG
@@ -81,6 +84,9 @@ FOUND, NOT_FOUND, NO_CONNECTION = "found", "not-found", "no-connection"
 RETRY_BUSY_INTERVAL = 30   # seconds
 MAX_BUSY_RETRIES = 240
 MAX_QUIT_WAIT = 5  # seconds, for the song that is being changed
+
+
+WIKIMEDIA_API_HOSTS = {"www.wikidata.org", "commons.wikimedia.org"}
 
 
 class NoConnectionError(Exception):
@@ -299,6 +305,15 @@ def _fetch(url):
     return data
 
 
+def get_busy_wait(headers):
+    """Seconds, from the Retry-After of a site that is busy."""
+
+    try:
+        return max(1, int(headers["Retry-After"]))
+    except (KeyError, TypeError, ValueError):
+        return DEFAULT_BUSY_WAIT
+
+
 def is_cover_image(data):
     """A JPEG or a PNG, by its first bytes (cover.jpg can be a PNG: every program opens it anyway)."""
     return data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")
@@ -446,6 +461,7 @@ class Covers:
         self._queue = queue.Queue()
         self._thread = None
         self._last_request_time = 0.0
+        self._busy_until = {}  # site: when it can be asked again
         self._is_quitting = threading.Event()
         self._change_lock = threading.Lock()  # while a song changes and what's known of it is saved
         self._busy_files = {}      # {(kind, path): (change, tries left)}, in use when their turn came
@@ -556,31 +572,50 @@ class Covers:
     def is_quitting(self):
         return self._is_quitting.is_set()
 
-    def fetch(self, url):
-        """From the others, that can be asked one thing after another. A second try when they're busy. None when there's
-        no such thing or nobody answers."""
+    def fetch(self, url, max_wait=0, is_wanted=lambda: True):
+        """From the others, that can be asked one thing after another. None when there's no such thing. Raises
+        NoConnectionError when nobody answers, or they're busy for longer than max_wait. A busy site says when to ask
+        again: until then nothing else is asked of it. is_wanted(): asked while waiting."""
 
-        for retry_wait in (1.5, None):
+        host = urlsplit(url).hostname or ""
+        # The same limit for all of them
+        site = "wikimedia" if host in WIKIMEDIA_API_HOSTS else host
+        end_time = time.monotonic() + max_wait
+
+        while True:
+            busy_until = self._busy_until.get(site, 0)
+
+            if busy_until > max(end_time, time.monotonic()):
+                raise NoConnectionError(f"{site} is busy")
+
+            while (wait_time := busy_until - time.monotonic()) > 0 and is_wanted() and not self.is_quitting():
+                self._is_quitting.wait(min(wait_time, 0.5))
+
+            if self.is_quitting() or not is_wanted():
+                raise NoConnectionError("Not wanted any more")
+
             try:
-                return None if self.is_quitting() else self._fetch(url)
+                return self._fetch(url)
 
             except HTTPError as error:
                 log.add_debug("Covers: %s says %s", (url, error))
 
-                if error.code not in {429, 503}:
+                if error.code in {400, 404, 410}:
                     return None
+
+                if error.code not in {429, 503}:
+                    raise NoConnectionError(str(error)) from error
+
+                self._busy_until[site] = time.monotonic() + get_busy_wait(error.headers)
 
             except (OSError, ValueError) as error:
                 log.add_debug("Covers: %s doesn't answer: %s", (url, error))
-                return None
-
-            if retry_wait is not None:
-                self._is_quitting.wait(retry_wait)
-
-        return None
+                raise NoConnectionError(str(error)) from error
 
     def fetch_slowly(self, url):
         """None when there's no such thing. Raises NoConnectionError when nobody answers."""
+
+        num_down = 0
 
         for retry_wait in (*RETRY_WAITS, None):
             wait_time = self._last_request_time + REQUEST_INTERVAL - time.monotonic()
@@ -602,8 +637,9 @@ class Covers:
 
             except (URLError, OSError) as error:
                 last_error = error
+                num_down += 1
 
-                if isinstance(getattr(error, "reason", None), socket.gaierror):
+                if num_down >= MAX_DOWN_TRIES or isinstance(getattr(error, "reason", None), socket.gaierror):
                     # Not even the name is found: there's no internet
                     break
 

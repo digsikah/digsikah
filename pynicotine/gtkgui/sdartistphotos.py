@@ -108,7 +108,8 @@ class PhotoDialog(Dialog):
 
         self.stack = Gtk.Stack(width_request=BODY_WIDTH, height_request=AREA_HEIGHT)
         self.stack.add_named(self._build_searching(), "searching")
-        self.stack.add_named(_new_centered_label(_("Couldn't connect")), "not-connected")
+        self.stack.add_named(
+            _new_centered_label(_("The picture sites aren't answering right now. Try again later.")), "not-connected")
         self.photos_box = Gtk.Box(spacing=AREA_GAP)
         self.editor = CropEditor(size=CROP_SIZE)
         self.stack.add_named(self.photos_box, "photos")
@@ -425,7 +426,7 @@ class PhotoFinder:
             return
 
         if found.status == NO_CONNECTION:
-            show_note(_("Couldn't connect"), icon_name=WARNING_ICON)
+            show_note(_("The picture sites aren't answering right now. Try again later."), icon_name=WARNING_ICON)
         else:
             self._ask(artist, found)
 
