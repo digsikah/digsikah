@@ -125,6 +125,16 @@ EXPECTED = {
         ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["help", "privacy", 2],
         ["can-forward", False], ["help", "privacy", 2]],
+    "collection-forward": [
+        ["main", "downloads", 0], ["own-profile", "collection", "", 1], ["own-profile", "album", "", 1],
+        ["own-profile", "artist", "", 1], ["own-profile", "album", "", 1], ["own-profile", "collection", "", 1],
+        ["own-profile", "album", "", 1], ["own-profile", "artist", "", 1], ["own-profile", "album", "", 1],
+        ["own-profile", "artist", "", 1], False, ["own-profile", "artist", "", 1]],
+    "collection-from-player": [
+        ["main", "downloads", 0], ["own-profile", "album", "", 1], ["main", "downloads", 0],
+        ["own-profile", "artist", "", 1], ["own-profile", "album", "", 1], ["own-profile", "album", "", 2],
+        ["own-profile", "album", "", 1], "two", ["own-profile", "album", "", 1],
+        ["own-profile", "artist", "", 1], ["main", "downloads", 0]],
     "statistics-denied-history": [
         # Who it was filtered by, and whether only the denied requests show
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["own-profile", "history", "someone", 1],

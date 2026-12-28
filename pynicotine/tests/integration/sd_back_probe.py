@@ -21,6 +21,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
 
     results = {}
     original_init = mainwindow.MainWindow.__init__
@@ -67,6 +68,15 @@ def main():
                 result.append("searches")  # The wishes are a flyout, not a page of Search
 
             return result
+
+        albums = [CollectionItem(
+            file_paths=(f"/music/{title}/1.flac",), folder_path=f"/music/{title}", title=title, artist="Someone",
+            is_compilation=False, year=2001, genre="Dub", added_at=0, is_song=False, sort_name="someone",
+            search_text=title) for title in ("one", "two")]
+
+        def fill_collection():
+            own.get_collection = lambda *_args: {
+                "items": (albums, []), "artists": {album.file_path: album.artist for album in albums}}
 
         def by_tab(page):
             # As choosing the section in the tab bar: nothing behind it
@@ -302,6 +312,28 @@ def main():
                 (back, None),
                 (lambda: application.sd_settings.on_privacy_help(), None),
                 (lambda: results["forward"].append(["can-forward", bool(chrome.forward_stack)]), None)]),
+            # Inside your collection, forward undoes each back too
+            ("collection-forward", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), users.show_own_profile("collection")), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: own.collection_page.show_artist("Someone"), None),
+                (back, None), (back, None),
+                (chrome.go_forward, None), (chrome.go_forward, None),
+                (back, None),
+                (lambda: own.collection_page.show_artist("Someone"), None),
+                (lambda: results["collection-forward"].append(bool(chrome.forward_stack)), None)]),
+            # What the player opens goes back to where you were, not to the covers
+            ("collection-from-player", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), users.show_in_collection(albums[0].file_path)), None),
+                (back, None),
+                (lambda: users.show_from_player(lambda page: page.show_artist("Someone")), None),
+                (lambda: own.collection_page.show_album(albums[1]), None),
+                (lambda: users.show_in_collection(albums[0].file_path), None),
+                (back, None),
+                (lambda: results["collection-from-player"].append(own.collection_page.album.title), None),
+                (back, None), (back, None)]),
             # The denied requests of Statistics, filtered by someone: only theirs, and back to Statistics as it was.
             # From the menu, History starts clean
             ("statistics-denied-history", [

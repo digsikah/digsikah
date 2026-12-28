@@ -888,6 +888,7 @@ class OwnProfileView:
         self.history_entry = None
         self.history_user = None  # who History was opened for: only them, until the text of its search is changed
         self.crumb_box = None
+        self.entry_page = None  # the album, the artist or the covers that the player opened: Back leaves from there
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
         self.history_list = self.history_numbers = None
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
@@ -1179,6 +1180,12 @@ class OwnProfileView:
 
             self.page_id = page_id
 
+            if page_id not in {"collection", "album", "artist"}:
+                self.entry_page = None
+
+            if (chrome := getattr(self.users_view.window, "sd_chrome", None)) is not None:
+                chrome.forget_forward()
+
         if history_user is not None:
             # "Show all in your history" from someone's profile: their rows, from the beginning
             self.history_filter = self.history_user = history_user
@@ -1293,13 +1300,38 @@ class OwnProfileView:
         if self.page_id == "profile":
             return False
 
+        if self._is_at_entry():
+            self.entry_page = None
+            return False
+
         self._leave_page()
         return True
+
+    # From the player #
+
+    def set_entry(self):
+        """The page that is shown now was opened from the player: Back goes to where you were."""
+        self.collection_page.trail.clear()
+        self.entry_page = self.page_id
+
+    def _is_at_entry(self):
+        return self.entry_page == self.page_id and (
+            self.page_id == "collection" or not self.collection_page.trail)
+
+    @staticmethod
+    def is_entry(state):
+        """If Back leaves from this place, a state of get_place_state()."""
+
+        if state is None:
+            return False
+
+        page_id, entry_page, trail = state[0], state[-5], state[-3]
+        return entry_page == page_id and (page_id == "collection" or not trail)
 
     def get_back_text(self):
         """What the back button says while go_back() stays inside, or None."""
 
-        if self.opened_from_person or self.page_id == "profile":
+        if self.opened_from_person or self.page_id == "profile" or self._is_at_entry():
             return None
 
         if self.page_id in {"album", "artist"}:
@@ -1364,17 +1396,18 @@ class OwnProfileView:
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
-                self.stats_return_filters, self.collection_page.artist, list(self.collection_page.trail),
+                self.stats_return_filters, self.entry_page, self.collection_page.artist, list(self.collection_page.trail),
                 self.collection_page.album, self.collection_page.is_album_from_profile)
 
     def show_place_state(self, state):
 
         (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters, self.collection_page.artist, trail,
+         self.history_user, self.history_only_refused, stats_return_filters, entry_page, self.collection_page.artist, trail,
          self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
+        self.entry_page = entry_page
 
     def show_person_history(self, username, direction):
         """Your History with only what you and this person exchanged."""

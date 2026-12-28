@@ -565,6 +565,9 @@ class SouldiggerChrome:
     def _is_settings_visible(self):
         return self.content_stack is not None and self.content_stack.get_visible_child_name() != "main"
 
+    def is_overlay_shown(self, name):
+        return self.content_stack is not None and self.content_stack.get_visible_child_name() == name
+
     def _main_place(self, page):
 
         tab = self.window.tabs.get(page.id)
@@ -794,6 +797,10 @@ class SouldiggerChrome:
                 place = self.forward_stack.pop()
 
                 if self._show_place(place):
+                    if self._is_same_overlay(place, current) and not self._is_from_outside(place):
+                        # Its own back goes there: remembered here too, it would come twice
+                        return True
+
                     if current is not None and (not self.back_stack or self.back_stack[-1] != current):
                         self.back_stack.append(current)
                     return True
@@ -804,6 +811,39 @@ class SouldiggerChrome:
             self._going_back = False
             self.update_back_button()
 
+    @staticmethod
+    def _is_same_overlay(place, other):
+        return other is not None and place[0] == other[0] == "overlay" and place[1] == other[1]
+
+    def _is_from_outside(self, place):
+        """A page of yours that the player opened over another one of yours: back from it isn't its own."""
+        users_view = getattr(self.window, "sd_users", None)
+        return place[1] == "own-profile" and users_view is not None and users_view.own_profile.is_entry(place[2])
+
+    def _remember_forward(self, place):
+
+        if place is not None:
+            self.forward_stack.append(place)
+            del self.forward_stack[:-20]
+
+    def forget_forward(self):
+        """A new jump inside one of the pages: what you had gone back from isn't "forward" any more."""
+
+        if not self._going_back:
+            self.forward_stack.clear()
+
+    def jump_inside(self, show):
+        """show() may leave the page of yours you're looking at for another one: back returns to it."""
+
+        place = self._current_place()
+        show()
+
+        if self._is_same_overlay(self._current_place(), place) and self._current_place() != place:
+            self._push_place(place)
+            return True
+
+        return False
+
     def go_back(self):
 
         # Before the page's own back changes it: forward returns here
@@ -812,8 +852,15 @@ class SouldiggerChrome:
         if self._is_settings_visible():
             # A page with pages of its own goes back inside first: History › your profile
             handler = self.settings_back_handlers.get(self.content_stack.get_visible_child_name())
+            self._going_back = True
 
-            if handler is not None and handler():
+            try:
+                has_gone_back = handler is not None and handler()
+            finally:
+                self._going_back = False
+
+            if has_gone_back:
+                self._remember_forward(current)
                 self.update_back_button()
                 return True
 
@@ -824,15 +871,12 @@ class SouldiggerChrome:
                 place = self.back_stack.pop()
 
                 if self._show_place(place):
-                    if current is not None:
-                        self.forward_stack.append(current)
-                        del self.forward_stack[:-20]
+                    self._remember_forward(current)
                     return True
 
             if self._is_settings_visible():
                 # Nothing remembered: back from Settings is the content that was under it
-                if current is not None:
-                    self.forward_stack.append(current)
+                self._remember_forward(current)
                 self.hide_settings()
                 return True
 

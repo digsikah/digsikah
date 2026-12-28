@@ -1765,9 +1765,16 @@ class CollectionPage:
         elif self.own_profile.page_id != "album":
             self.trail.clear()
             self.is_album_from_profile = self.own_profile.page_id == "profile"
+            self._forget_entry()
 
         self.album = album
         self.own_profile.show("album")
+
+    def _forget_entry(self):
+        """From the covers, Back goes to them again, whatever the player had opened before."""
+
+        if self.own_profile.entry_page != "collection":
+            self.own_profile.entry_page = None
 
     def show_artist(self, text):
         """text: the artist, as it's written in an album or in a song."""
@@ -1789,6 +1796,7 @@ class CollectionPage:
         else:
             self.trail.clear()
             self.is_album_from_profile = False
+            self._forget_entry()
 
         self.artist = artist
         self.own_profile.show("artist")
