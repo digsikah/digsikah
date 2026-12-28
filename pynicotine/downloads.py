@@ -394,7 +394,7 @@ class Downloads(Transfers):
 
     def _discard_incomplete_file(self, transfer: Transfer) -> None:
         """What we have is the beginning of another file, with another size: the rest of this one doesn't go after it.
-        Deleted now and not when the file starts to arrive, since that attempt can fail and the next one wouldn't know."""
+        Deleted now and not when the file starts to arrive: that attempt can fail, and the next one wouldn't know."""
 
         transfer.size_changed = True
         transfer.current_byte_offset = None
@@ -559,8 +559,8 @@ class Downloads(Transfers):
         info = self._read_album_staging_info(staging_folder_path)
         source = [transfer.username, transfer.virtual_path, transfer.size]
 
-        # The program can stop suddenly after keeping a file aside and before saving the list: it's downloaded again, and
-        # goes in the place of the one that was there
+        # The program can stop suddenly after keeping a file aside and before saving the list: it's downloaded again,
+        # and goes in the place of the one that was there
         basename = next(
             (basename for basename, file_source in info.get("files", {}).items() if file_source == source), None
         ) or self.get_download_basename(transfer.virtual_path, staging_folder_path, avoid_conflict=True)
@@ -2273,8 +2273,8 @@ class Downloads(Transfers):
             status = TransferStatus.USER_LOGGED_OFF
 
         elif timed_out:
-            # Nobody cancelled it: the connection died without a word (their router, their Wi-Fi…), and they may not know
-            # that the file didn't arrive. We try again by ourselves
+            # Nobody cancelled it: the connection died without a word (their router, their Wi-Fi…), and they may not
+            # know that the file didn't arrive. We try again by ourselves
             status = TransferStatus.CONNECTION_TIMEOUT
 
         else:
