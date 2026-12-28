@@ -9,6 +9,7 @@ import os
 
 from pynicotine.config import config
 from pynicotine.logfacility import log
+from pynicotine.sdartistnames import get_other_names
 from pynicotine.sdfind import fold
 from pynicotine.utils import encode_path
 
@@ -39,12 +40,32 @@ class ArtistPicture:
         if "'" in name and self.get_source_path() is None:
             self._bring_old_copy(self._get_file_name(name.replace("'", "’")))
 
+        self._bring_other_name_copy(artist)
+
     @staticmethod
     def _get_file_name(name):
         return hashlib.sha256(name.encode("utf-8", "replace")).hexdigest()[:32]
 
+    def _bring_other_name_copy(self, artist):
+        """The one chosen for "Damian “Jr. Gong” Marley", now that he is shown as "Damian Marley"."""
+
+        other_file_names = [self._get_file_name(name) for name in get_other_names(artist)]
+
+        if not other_file_names or self.get_source_path() is not None or self.file_name in read_list(SKIPPED):
+            return
+
+        for file_name in other_file_names:
+            self._bring_old_copy(file_name)
+
+            if self.get_source_path() is not None:
+                if file_name in read_list(UNSEEN):
+                    remove_from_list(UNSEEN, file_name)
+                    add_to_list(UNSEEN, self.file_name)
+
+                return
+
     def _bring_old_copy(self, old_file_name):
-        """Before, the typographic apostrophe made another file name."""
+        """What was saved under another name: before, the typographic apostrophe made another one."""
 
         for extension in (*EXTENSIONS, CREDIT_EXTENSION):
             path = self.get_saved_path(extension)
