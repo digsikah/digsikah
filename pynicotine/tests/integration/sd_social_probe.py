@@ -494,6 +494,19 @@ def main():
             page.sd_set_filter("FR")
             return [columns["country"].get_visible(), "country_code" in columns, flags, order]
 
+        def get_room_choice():
+            """You see only one country, its last person leaves and you choose everyone: that country goes from the list,
+            but not while GTK is still saying what you chose. It went on with the old list and the program closed"""
+
+            page = window.chatrooms.pages["Jazz"]
+            dropdown = page.sd_filter_dropdown
+            model = dropdown.get_model()
+            choices = list(page.sd_filter_keys)
+            dropdown.set_selected(0)
+            is_same_list = dropdown.get_model() is model
+            page.sd_set_filter("FR")
+            return ["DE" in choices, is_same_list]
+
         def change_ban(is_banned):
             for username in ("other", "laia"):
                 (core.network_filter.ban_user if is_banned else core.network_filter.unban_user)(username)
@@ -601,6 +614,7 @@ def main():
             "return-another-case": lambda: sorted(core.chatrooms.joined_rooms),
             "hidden-people": get_room_people,
             "room-flags": get_room_flags,
+            "room-choice": get_room_choice,
             "ban": get_ban_marks,
             "no-ban": get_ban_marks,
             "following": get_following,
@@ -671,6 +685,7 @@ def main():
             ("return-another-case", lambda: press_return("jazz")),
             ("hidden-people", fill_room),
             ("room-flags", lambda: None),
+            ("room-choice", lambda: window.chatrooms.pages["Jazz"].sd_set_filter("DE")),
             ("ban", lambda: (choose("chats"), change_ban(True))),
             ("no-ban", lambda: change_ban(False)),
             ("following", follow),
