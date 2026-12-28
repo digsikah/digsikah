@@ -242,9 +242,11 @@ class LockedPathsTest(TestCase):
         self.assertEqual(config.sections["transfers"]["shared"], [("Music", moved_path)])
 
         levels = core.shares.get_scan_levels()
-        self.assertEqual(levels[os.path.join(moved_path, "Artist", "Album A")], PermissionLevel.BUDDY)
-        self.assertEqual(levels[os.path.join(moved_path, "loose.mp3")], PermissionLevel.TRUSTED)
-        self.assertFalse(any(path.startswith(self.music_path) for path in levels))
+        normalize_path = core.souldigger.db.normalize_path  # On Windows, paths are saved in lower case
+        album_path = normalize_path(os.path.join(moved_path, "Artist", "Album A"))
+        self.assertEqual(levels[album_path], PermissionLevel.BUDDY)
+        self.assertEqual(levels[normalize_path(os.path.join(moved_path, "loose.mp3"))], PermissionLevel.TRUSTED)
+        self.assertFalse(any(path.startswith(normalize_path(self.music_path)) for path in levels))
 
     def test_rescan_without_the_lost_database(self):
         """Only rescanning, with the rules gone: every shared folder locked. On a first run there's nothing to lock."""

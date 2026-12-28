@@ -6,6 +6,7 @@
 import os
 import shutil
 import sqlite3
+import sys
 import tempfile
 import time
 
@@ -26,6 +27,7 @@ from pynicotine.sddb import NewerDatabaseError
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.sddb import is_from_newer_version
+from pynicotine.sddb import normalize_path
 
 
 class RestoreTestCase(TestCase):
@@ -275,7 +277,8 @@ class OtherVersionTest(RestoreTestCase):
 
             connection.execute("INSERT INTO people (username, following, private_note) VALUES ('anna', 1, 'Vinyl')")
             connection.execute("INSERT INTO groups (name, created_at) VALUES ('Friends', 1)")
-            connection.execute("INSERT INTO path_rules (path, mode, updated_at) VALUES ('/music/gems', 'locked', 1)")
+            connection.execute("INSERT INTO path_rules (path, mode, updated_at) VALUES (?, 'locked', 1)",
+                               (normalize_path("/music/gems", sys.platform == "win32"),))
             connection.execute("INSERT INTO wishes (query, created_at) VALUES ('aphex twin', 1)")
             connection.execute(f"PRAGMA user_version = {version:d}")
             connection.commit()
