@@ -7,11 +7,13 @@ import gc
 import sys
 import threading
 import time
+import weakref
 
 from unittest import TestCase
 from unittest.mock import patch
 
 from pynicotine import sdgc
+from pynicotine.sdgc import collect_what_is_left
 from pynicotine.sdgc import go_first
 from pynicotine.sdgc import let_others_go
 from pynicotine.sdgc import pause_garbage_collection
@@ -79,6 +81,63 @@ class PauseGarbageCollectionTest(TestCase):
                 pass
 
         self.assertEqual(gc.get_freeze_count(), 0)
+
+
+class Page:
+    """Like the ones of the window, it's in a circle: only the collector can let it go."""
+
+    def __init__(self):
+        self.page = self
+
+
+class CollectWhatIsLeftTest(TestCase):
+
+    def setUp(self):
+
+        gc.enable()
+        gc.collect()
+
+        patcher = patch.object(sdgc._State, "num_blocks", sys.getallocatedblocks())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def close_a_page():
+        """After a pause of the collector, which puts it among the oldest objects."""
+
+        page = weakref.ref(Page())
+
+        with pause_garbage_collection():
+            pass
+
+        return page
+
+    def test_pages_you_closed(self):
+
+        page = self.close_a_page()
+        self.assertIsNotNone(page())
+
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", -1000):
+            collect_what_is_left()
+
+        self.assertIsNone(page())
+
+    def test_nothing_new(self):
+
+        page = self.close_a_page()
+
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", sys.maxsize):
+            collect_what_is_left()
+
+        self.assertIsNotNone(page())
+
+    def test_not_while_it_is_paused(self):
+
+        page = weakref.ref(Page())
+
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", -1000), pause_garbage_collection():
+            collect_what_is_left()
+            self.assertIsNotNone(page())
 
 
 class TurnsTest(TestCase):

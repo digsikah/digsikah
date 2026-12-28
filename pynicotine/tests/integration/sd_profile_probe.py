@@ -482,8 +482,15 @@ def main():
 
             results["collection"] = [look()]
             own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "everyone"))
-            wait(200)
-            results["collection"].append(look())
+
+            for _attempt in range(20):
+                # It changes once there is nothing else to do, later in a busy computer
+                wait(200)
+
+                if all(seen := look()):
+                    break
+
+            results["collection"].append(seen)
             assert isinstance(others.selector, SelectorBar)
             others.selector.get_last_child().set_active(True)
             results["collection"].append(look())
