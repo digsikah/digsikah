@@ -23,7 +23,9 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdcollectionitems import ArtistItem  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdcollectionitems import create_artist_items  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
     from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
@@ -266,8 +268,7 @@ def main():
         song_list.emit("activate-cursor-row")
         results["song"]["played"] = played
 
-        # From one album to another and back to the covers, where that one isn't in sight and this one is. The
-        # cover goes from its place to the other
+        # From one album to another, back to it, and back to the covers. The cover goes from its place to the other
         Gtk.Settings.get_default().props.gtk_enable_animations = True
         motion = profile.page_motion
         fill = album_page._fill  # pylint: disable=protected-access
@@ -297,6 +298,8 @@ def main():
 
         yield 300
         yield from move(lambda: page.show_album(album_page.other_cells[2].item))
+        yield 300
+        yield from move(profile.go_back)
         yield 300
         yield from move(profile.go_back)
         yield 300
@@ -348,6 +351,40 @@ def main():
         results["artist"]["played"] = [(len(file_paths), first_path) for file_paths, first_path in played]
         profile.show("collection")
         yield 300
+        page.show_album(page.rows[0][0])
+        yield 800
+
+        # The page of an artist is as you left it when you come back from another one, and starts at the top when it's
+        # opened again
+        def get_artist_place():
+            return [page.artist, artist_page.is_showing_related,
+                    round(artist_page.widget.get_vadjustment().get_value())]
+
+        results["artist"]["positions"] = positions = []
+        items = page.items
+        page.items = {**items, "artists": create_artist_items(*summary["items"], {}) + [
+            ArtistItem(f"Other {number}", "Jazz", 1, 0, 1, f"other {number}", f"other {number}")
+            for number in range(9)]}
+        profile.show("collection")
+        page.show_artist(first_album.artist)
+        yield 300
+        artist_page.on_show_related()
+        yield 300
+        artist_page.widget.get_vadjustment().set_value(900)
+        yield 100
+        positions.append(get_artist_place())
+        page.show_artist("Other 1")
+        yield 300
+        positions.append(get_artist_place())
+        profile.go_back()
+        yield 500
+        positions.append(get_artist_place())
+        profile.go_back()
+        page.show_artist(first_album.artist)
+        yield 300
+        positions.append(get_artist_place())
+        page.items = items
+        profile.go_back()
         page.show_album(page.rows[0][0])
         yield 800
 
@@ -490,6 +527,49 @@ def main():
             results["playing"].append((
                 profile.page_id, page.kind, page.query, page.album is item,
                 [(cell.playing_mark.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
+
+        # A loose song, from the player: Back returns to what the list showed and to where it was, also with the page of
+        # an album between them, and with what has come meanwhile
+        def get_list_state():
+            item, top = page._get_first_in_sight(True)  # pylint: disable=protected-access
+            adjustment = page.scrolled.get_vadjustment()
+            return [profile.page_id, page.kind, page.query, page.search_entry.get_text(), item and item.title,
+                    round(top), adjustment.get_value() > 0]
+
+        results["returning"] = returning = []
+        window.sd_users.show_own_profile("collection")
+        page.kind_buttons["albums"].set_active(True)
+
+        for query, has_album, has_new in (("", False, False), ("album 1", False, False), ("", True, False),
+                                          ("", True, True)):
+            page.search_entry.set_text(query)
+            yield 400
+            page.scrolled.get_vadjustment().set_value(900)
+            yield 300
+            states = [get_list_state()]
+
+            if has_album:
+                page.show_album(page.items["albums"][3])
+                yield 300
+
+            window.sd_users.show_in_collection(loose_song.file_paths[0])
+            yield 500
+            states.append(get_list_state())
+
+            if has_new:
+                old_items, summary = summary["items"], dict(summary)
+                summary["items"] = ([album._replace(added_at=album.added_at + 1) for album in old_items[0]],
+                                    old_items[1])
+
+            for _step in range(1 + has_album):
+                window.sd_chrome.go_back()
+                yield 500
+
+            states.append(get_list_state())
+            returning.append(states)
+
+        window.sd_users.show_in_collection(page.items["albums"][200].file_paths[0])
+        yield 500
 
         # Asked for again, with it in sight: nothing moves, but it says that it's there. Click after click, once. Out of
         # sight, the list goes to it first

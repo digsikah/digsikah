@@ -1291,6 +1291,8 @@ class OwnProfileView:
         album = self._hold_album_page(page_id or self.page_id)
 
         if page_id is not None:
+            self.collection_page.keep_place()
+
             if page_id != self.page_id:
                 self._close_editor()
 
@@ -1457,7 +1459,7 @@ class OwnProfileView:
 
         if self.page_id in {"album", "artist"}:
             if self.collection_page.trail:
-                page_id, value = self.collection_page.trail[-1]
+                page_id, value, _position = self.collection_page.trail[-1]
                 return _("Back to %s") % (value if page_id == "artist" else value.title)
 
             if not self.collection_page.is_album_from_profile:
@@ -1516,7 +1518,8 @@ class OwnProfileView:
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
         stats_position = self.stats_page.get_scroll_position() if self.page_id == "stats" else 0
-        return (self.page_id, stats_position, self.history_filter, self.direction, self.period,
+        return (self.page_id, stats_position, self.collection_page.get_view(), self.collection_page.get_position(),
+                self.history_filter, self.direction, self.period,
                 self.opened_from_person, self._before_person, dict(self.stats_page.filters), self.history_user,
                 self.history_only_refused,
                 self.stats_return_filters, self.entry_page, self.collection_page.artist,
@@ -1525,11 +1528,13 @@ class OwnProfileView:
 
     def show_place_state(self, state):
 
-        (page_id, stats_position, self.history_filter, direction, self.period, self.opened_from_person,
+        (page_id, stats_position, collection_view, self.collection_page.awaited_position,
+         self.history_filter, direction, self.period, self.opened_from_person,
          self._before_person, filters, self.history_user, self.history_only_refused, stats_return_filters,
          entry_page, self.collection_page.artist,
          trail, self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
+        self.collection_page.return_to_view(collection_view)
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
         self.entry_page = entry_page
@@ -2436,7 +2441,13 @@ class OwnProfileView:
                                 tooltip_text="\n".join(part for part in (title, artist, added) if part))
             add_css_class(button, "flat")
             add_css_class(button, "sd-dash-album")
-            button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
+
+            if self.page_id == "edit":
+                # Nothing here leads away while you edit
+                button.set_can_target(False)
+                button.set_focusable(False)
+            else:
+                button.connect("clicked", lambda _button, path=folder_path: self._open_album(path))
 
             if on_remove is not None:
                 overlay = Gtk.Overlay(child=button)
