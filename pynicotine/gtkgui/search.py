@@ -45,6 +45,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
@@ -524,7 +525,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         overlay.add_overlay(self.sd_tabs_end)
         overlay.connect("get-child-position", self._sd_on_place_tabs_end)
         self.sd_add_overlay = overlay
-        overlay.add_tick_callback(self._sd_place_tabs)
+        on_every_frame(overlay, self._sd_place_tabs)
         on_new_width(overlay, self._sd_place_tabs)
 
         # Your wishes, discreet, at the end of the row (on the start page that row is otherwise empty)

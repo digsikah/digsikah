@@ -8,6 +8,7 @@ page, and opens from it; the page takes the whole width."""
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
@@ -47,7 +48,7 @@ class NavMenu:
 
         list_box.connect("row-selected", self.on_row_selected)
         list_box.connect("row-activated", lambda *_args: self.popover.popdown())
-        self.widget.add_tick_callback(self.on_tick)
+        on_every_frame(self.widget, self.on_tick)
 
     def on_tick(self, *_args):
 

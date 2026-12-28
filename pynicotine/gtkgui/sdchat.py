@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdavatar import refresh_bans
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdkeyboard import clear_on_escape
 from pynicotine.gtkgui.widgets.sdmotion import when_still
@@ -219,7 +220,7 @@ class ChatSidebar:
         self.first_row_holder = shrinkable(self.first_row)
 
         self._is_roomy = True
-        self.first_row_holder.add_tick_callback(self._on_width_tick)
+        on_every_frame(self.first_row_holder, self._on_width_tick)
         on_new_width(self.first_row_holder, lambda: self._on_width_tick(self.first_row_holder, None))
 
         self._build_users_card()

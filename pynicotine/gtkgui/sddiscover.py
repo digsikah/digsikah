@@ -30,6 +30,7 @@ from pynicotine.gtkgui import sdpersoncard
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
@@ -311,7 +312,7 @@ class PersonHead:
         self.widget.append(self.buttons)
 
         self._is_narrow = False
-        self.widget.add_tick_callback(self._on_tick)
+        on_every_frame(self.widget, self._on_tick)
         on_new_width(self.widget, lambda: self._on_tick(self.widget, None))
 
     def _on_tick(self, widget, _clock):

@@ -3,7 +3,9 @@
 
 """When the window changes, it goes from the old picture to the new one: nothing in between, and nothing to wait for."""
 
+import gc
 import time
+import weakref
 
 from unittest import SkipTest
 from unittest import TestCase
@@ -23,7 +25,9 @@ from pynicotine.gtkgui.widgets import sdminimized
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher
 from pynicotine.gtkgui.widgets.sdidle import after_layout
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
+from pynicotine.gtkgui.widgets.sdidle import wake_frames
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 
 
@@ -119,6 +123,85 @@ class LayoutTest(WindowTest):
         cancel()
         self.resize(500)
         self.assertEqual(calls, [])
+
+
+class EveryFrameTest(WindowTest):
+    """Left alone, the program doesn't wake up 60 times a second to look at a page where nothing changes."""
+
+    def setUp(self):
+
+        self.label = Gtk.Label(label="text")
+        self.box = Gtk.Box()
+        self.box.append(self.label)
+        self.show(self.box)
+        self.num_looks = 0
+        self.is_wanted = True
+
+    def look(self, _widget, _clock):
+        self.num_looks += 1
+        return self.is_wanted
+
+    def assert_rests(self):
+
+        self.run_frames(0.8)
+        self.num_looks = 0
+        self.run_frames(0.5)
+        self.assertLessEqual(self.num_looks, 1)
+
+    def test_rests_when_nothing_changes(self):
+
+        on_every_frame(self.box, self.look)
+        self.run_frames(0.3)
+        self.assertGreater(self.num_looks, 3)
+        self.assert_rests()
+
+        # Something else on the page: what looks at it may have to change it again, some frames later
+        self.label.set_label("a longer text")
+        self.run_frames(0.3)
+        self.assertGreater(self.num_looks, 3)
+        self.assert_rests()
+
+        wake_frames(self.box)
+        self.run_frames(0.3)
+        self.assertGreater(self.num_looks, 3)
+
+    def test_until_it_says_so(self):
+
+        on_every_frame(self.box, self.look)
+        self.run_frames(0.1)
+        self.is_wanted = False
+        self.run_frames(0.1)
+        self.num_looks = 0
+        self.label.set_label("a longer text")
+        self.run_frames(0.1)
+        self.assertEqual(self.num_looks, 0)
+
+        # Not even when it's shown again
+        self.window.set_child(None)
+        self.window.set_child(self.box)
+        self.run_frames(0.1)
+        self.assertEqual(self.num_looks, 0)
+
+    def test_what_is_closed_is_freed(self):
+        """GTK keeps a tick callback where nobody sees that it knows its own page: each closed chat stayed there."""
+
+        class Page:
+            def __init__(self):
+                self.widget = Gtk.Box()
+                on_every_frame(self.widget, self.look)
+
+            def look(self, *_args):
+                return self.widget.get_visible()
+
+        page = Page()
+        self.box.append(page.widget)
+        self.run_frames(0.1)
+        self.box.remove(page.widget)
+        reference = weakref.ref(page)
+        page = None
+        self.run_frames(0.1)
+        gc.collect()
+        self.assertIsNone(reference())
 
 
 class PageStackTest(WindowTest):
