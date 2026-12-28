@@ -22554,54 +22554,6 @@ msgstr "In Downloads anzeigen"
 msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
 msgstr "Den Suchtext löschen. Ist keiner da, schließen, was gerade darüber geöffnet ist: ein Menü, die Einstellungen, diese Hilfe…"
 
-#: pynicotine/sddates.py
-msgid "January %(year)s"
-msgstr "Januar %(year)s"
-
-#: pynicotine/sddates.py
-msgid "February %(year)s"
-msgstr "Februar %(year)s"
-
-#: pynicotine/sddates.py
-msgid "March %(year)s"
-msgstr "März %(year)s"
-
-#: pynicotine/sddates.py
-msgid "April %(year)s"
-msgstr "April %(year)s"
-
-#: pynicotine/sddates.py
-msgid "May %(year)s"
-msgstr "Mai %(year)s"
-
-#: pynicotine/sddates.py
-msgid "June %(year)s"
-msgstr "Juni %(year)s"
-
-#: pynicotine/sddates.py
-msgid "July %(year)s"
-msgstr "Juli %(year)s"
-
-#: pynicotine/sddates.py
-msgid "August %(year)s"
-msgstr "August %(year)s"
-
-#: pynicotine/sddates.py
-msgid "September %(year)s"
-msgstr "September %(year)s"
-
-#: pynicotine/sddates.py
-msgid "October %(year)s"
-msgstr "Oktober %(year)s"
-
-#: pynicotine/sddates.py
-msgid "November %(year)s"
-msgstr "November %(year)s"
-
-#: pynicotine/sddates.py
-msgid "December %(year)s"
-msgstr "Dezember %(year)s"
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "There are no songs in the folders you share."
 msgstr "In den Ordnern, die du freigibst, sind keine Songs."
@@ -24400,3 +24352,11 @@ msgstr "Mischen"
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
 msgstr "Zu hören auf"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This week"
+msgstr "Diese Woche"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This month"
+msgstr "Diesen Monat"

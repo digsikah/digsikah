@@ -7,8 +7,11 @@ gtkgui/sdcollectionpage."""
 
 import os
 import re
+import time
 
 from collections import Counter
+from datetime import date
+from datetime import timedelta
 from typing import NamedTuple
 
 from pynicotine.sdcollection import DISC_IN_TITLE_PATTERN
@@ -22,6 +25,7 @@ from pynicotine.sdstats import get_spellings
 from pynicotine.sdtitles import format_artist
 
 YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
+THIS_WEEK, THIS_MONTH, EARLIER = ("week", "month", "earlier")  # the sections by date
 NAME = "name"
 ARTIST_ORDERS = (NAME, GENRES, RECENT)
 _NAME_SEPARATOR = re.compile(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", re.IGNORECASE)
@@ -575,13 +579,30 @@ def create_piles(songs, grouping, get_title):
                      tuple(item.file_path for item in section.items)) for section in sections]
 
 
+def _arrange_recent(items, today):
+    """What came this week, this month and before. Older dates say little: a disk or a computer that was changed."""
+
+    starts = [time.mktime(day.timetuple()) for day in (today - timedelta(today.weekday()), today.replace(day=1))]
+    sections = {}
+
+    for item in items:
+        name = next((name for name, start in zip((THIS_WEEK, THIS_MONTH), starts) if item.added_at >= start), EARLIER)
+        sections.setdefault(name, []).append(item)
+
+    if len(sections) == 1:
+        return [Section(None, items)]
+
+    return [Section(name, found) for name, found in sections.items()]
+
+
 def arrange_items(items, grouping, is_flat=False, min_genre_items=MIN_GENRE_ITEMS):
-    """The sections of the page, in order. By name and by date there's only one, without a name: their letters and
-    their months only tell where you are (get_mark). is_flat: the results of a search, in the same order without
-    sections. min_genre_items: with fewer, a genre goes with the others."""
+    """The sections of the page, in order. By name there's only one, without a name: their letters only tell where you
+    are (get_mark). is_flat: the results of a search, in the same order without sections. min_genre_items: with fewer, a
+    genre goes with the others."""
 
     if grouping == RECENT:
-        return [Section(None, sorted(items, key=lambda item: (-item.added_at, item.title.casefold())))]
+        items = sorted(items, key=lambda item: (-item.added_at, item.title.casefold()))
+        return _arrange_recent(items, date.today()) if items and not is_flat else [Section(None, items)]
 
     if grouping == YEARS:
         items = sorted(items, key=_by_year)

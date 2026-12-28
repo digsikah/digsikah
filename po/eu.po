@@ -15611,7 +15611,7 @@ msgstr "Irakurri gabe"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Earlier"
-msgstr "Lehenagokoak"
+msgstr "Lehenago"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name. Press Enter to write to “%s”."
@@ -19618,54 +19618,6 @@ msgstr "Erakutsi deskargetan"
 msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
 msgstr "Garbitu bilaketan idatzitakoa. Ezer ez badago, itxi gainean irekita daukazuna: menu bat, Ezarpenak, laguntza hau…"
 
-#: pynicotine/sddates.py
-msgid "January %(year)s"
-msgstr "%(year)sko urtarrila"
-
-#: pynicotine/sddates.py
-msgid "February %(year)s"
-msgstr "%(year)sko otsaila"
-
-#: pynicotine/sddates.py
-msgid "March %(year)s"
-msgstr "%(year)sko martxoa"
-
-#: pynicotine/sddates.py
-msgid "April %(year)s"
-msgstr "%(year)sko apirila"
-
-#: pynicotine/sddates.py
-msgid "May %(year)s"
-msgstr "%(year)sko maiatza"
-
-#: pynicotine/sddates.py
-msgid "June %(year)s"
-msgstr "%(year)sko ekaina"
-
-#: pynicotine/sddates.py
-msgid "July %(year)s"
-msgstr "%(year)sko uztaila"
-
-#: pynicotine/sddates.py
-msgid "August %(year)s"
-msgstr "%(year)sko abuztua"
-
-#: pynicotine/sddates.py
-msgid "September %(year)s"
-msgstr "%(year)sko iraila"
-
-#: pynicotine/sddates.py
-msgid "October %(year)s"
-msgstr "%(year)sko urria"
-
-#: pynicotine/sddates.py
-msgid "November %(year)s"
-msgstr "%(year)sko azaroa"
-
-#: pynicotine/sddates.py
-msgid "December %(year)s"
-msgstr "%(year)sko abendua"
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "There are no songs in the folders you share."
 msgstr "Partekatzen dituzun karpetetan ez dago abestirik."
@@ -21464,3 +21416,11 @@ msgstr "Nahastu"
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
 msgstr "Hemen agertzen da"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This week"
+msgstr "Aste honetan"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This month"
+msgstr "Hilabete honetan"

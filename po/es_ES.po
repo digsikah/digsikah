@@ -17526,7 +17526,7 @@ msgstr "Sin leer"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Earlier"
-msgstr "Anteriores"
+msgstr "Antes"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name. Press Enter to write to “%s”."
@@ -21545,54 +21545,6 @@ msgstr "Mostrar en Descargas"
 msgid "Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, this help…"
 msgstr "Borrar lo que has escrito en la búsqueda. Si no hay nada, cerrar lo que tienes abierto encima: un menú, Configuración, esta ayuda…"
 
-#: pynicotine/sddates.py
-msgid "January %(year)s"
-msgstr "Enero de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "February %(year)s"
-msgstr "Febrero de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "March %(year)s"
-msgstr "Marzo de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "April %(year)s"
-msgstr "Abril de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "May %(year)s"
-msgstr "Mayo de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "June %(year)s"
-msgstr "Junio de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "July %(year)s"
-msgstr "Julio de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "August %(year)s"
-msgstr "Agosto de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "September %(year)s"
-msgstr "Septiembre de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "October %(year)s"
-msgstr "Octubre de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "November %(year)s"
-msgstr "Noviembre de %(year)s"
-
-#: pynicotine/sddates.py
-msgid "December %(year)s"
-msgstr "Diciembre de %(year)s"
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "There are no songs in the folders you share."
 msgstr "En las carpetas que compartes no hay canciones."
@@ -23391,3 +23343,11 @@ msgstr "Mezclar"
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
 msgstr "Aparece en"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This week"
+msgstr "Esta semana"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This month"
+msgstr "Este mes"

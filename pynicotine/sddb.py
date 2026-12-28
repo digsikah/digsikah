@@ -1325,6 +1325,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "SELECT * FROM transfer_history WHERE direction = ? AND finished_at >= ? "
             "ORDER BY finished_at DESC, id DESC", (direction, since))
 
+    def get_download_dates(self) -> dict[str, int]:
+        """When each file was downloaded here, the last time: {path: time}. It stays when its tags are changed, while the
+        dates of the file may not."""
+
+        return {row["local_path"]: row["finished_at"] for row in self._query(
+            "SELECT local_path, MAX(finished_at) AS finished_at FROM transfer_history WHERE direction = 'down' "
+            "AND result = 'done' AND local_path IS NOT NULL AND finished_at IS NOT NULL GROUP BY local_path")}
+
     def get_history_after(self, last_id: int) -> list[sqlite3.Row]:
         """What was added to the history after a row, of both directions, newest first."""
 

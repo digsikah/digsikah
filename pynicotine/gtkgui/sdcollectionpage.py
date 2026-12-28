@@ -9,10 +9,10 @@ import os
 import random
 import re
 import threading
-import time
 
 from dataclasses import dataclass
 from dataclasses import field
+from datetime import date
 from math import inf
 from typing import NamedTuple
 
@@ -77,11 +77,14 @@ from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import clear_list
 from pynicotine.sdartistpicture import read_list
 from pynicotine.sdcollectionitems import ARTIST_ORDERS
+from pynicotine.sdcollectionitems import EARLIER
 from pynicotine.sdcollectionitems import GENRES
 from pynicotine.sdcollectionitems import GROUPINGS
 from pynicotine.sdcollectionitems import MIN_GENRE_ITEMS
 from pynicotine.sdcollectionitems import NAME
 from pynicotine.sdcollectionitems import RECENT
+from pynicotine.sdcollectionitems import THIS_MONTH
+from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdcollectionitems import PileItem
@@ -92,7 +95,6 @@ from pynicotine.sdcollectionitems import create_piles
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import pick_artist
-from pynicotine.sddates import format_long_month_year
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
 from pynicotine.slskmessages import FileAttributes
@@ -1367,7 +1369,8 @@ class CollectionPage:
                     "num": humanize(len(unseen))})
 
         shown = (id(self.items[self.kind]), self.kind, self.grouping, self.query, self.num_columns, self.cover_size,
-                 self.num_small_columns, len(unseen) if self.is_reviewing else None, is_various)
+                 self.num_small_columns, len(unseen) if self.is_reviewing else None, is_various,
+                 date.today() if self.grouping == RECENT else None)
 
         if has_music and found[self.kind]:
             if shown != self._shown:
@@ -1410,7 +1413,7 @@ class CollectionPage:
             sections = [Section(None, self.get_piles())]
         else:
             sections = arrange_items(
-                items, self.grouping, is_flat=bool(self.query) or self.is_song_list,
+                items, self.grouping, is_flat=bool(self.query) or self.is_song_list and self.grouping != RECENT,
                 # Few of each: you want those of a genre, not a full row
                 min_genre_items=1 if self.various_button.get_active() else MIN_GENRE_ITEMS) if items else []
 
@@ -1440,7 +1443,7 @@ class CollectionPage:
             self.rows += [section.items[index:index + num_columns]
                           for index in range(0, len(section.items), num_columns)]
 
-        if self.grouping in {NAME, RECENT} and not self.query:
+        if self.grouping == NAME and not self.query:
             first_places = {}
 
             for index, item in enumerate(flow):
@@ -1632,17 +1635,13 @@ class CollectionPage:
         if self.grouping == YEARS:
             return f"{name}–{name + 9}" if name is not None else _("No year")
 
+        if self.grouping == RECENT:
+            return {THIS_WEEK: _("This week"), THIS_MONTH: _("This month"), EARLIER: _("Earlier")}[name]
+
         return name if name is not None else _("Other genres") if any(self.small_genres) else _("No genre")
 
     def _get_mark(self, item):
-        """Its letter, or the month it came in: there is no title in the list for them."""
-
-        if self.grouping == RECENT:
-            if not item.added_at:
-                return "—"
-
-            day = time.localtime(item.added_at)
-            return format_long_month_year(day.tm_mon - 1, day.tm_year)
+        """Its letter: there is no title in the list for them."""
 
         letter = next((char for char in item.sort_name if char.isalnum()), "").upper()
         return letter if letter.isalpha() else "0–9" if letter.isdigit() else "—"
@@ -2166,7 +2165,7 @@ class CollectionPage:
         if self._setting:
             return
 
-        title = self.shown_place.title if self.shown_place is not None and self.grouping != RECENT else None
+        title = self.shown_place.title if self.shown_place is not None else None
         self.is_various = button.get_active()
         self.fill()
         place = next((place for place in self.places if place.title == title), None)

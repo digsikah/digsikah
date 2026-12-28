@@ -17106,54 +17106,6 @@ msgstr ""
 msgid "Try other words, or save the search and we'll tell you if it turns up."
 msgstr ""
 
-#: pynicotine/sddates.py
-msgid "January %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "February %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "March %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "April %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "May %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "June %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "July %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "August %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "September %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "October %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "November %(year)s"
-msgstr ""
-
-#: pynicotine/sddates.py
-msgid "December %(year)s"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py
 msgid "There are no songs in the folders you share."
 msgstr ""
@@ -18860,3 +18812,15 @@ msgstr "Shuffle"
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
 msgstr "Appears on"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Earlier"
+msgstr "Earlier"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This week"
+msgstr "This week"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "This month"
+msgstr "This month"

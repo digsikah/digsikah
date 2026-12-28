@@ -3,13 +3,21 @@
 
 """The albums and loose songs of "Your collection", and how they are put together."""
 
+import time
+
+from datetime import date
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import Mock
+from unittest.mock import patch
 
 from pynicotine.sdcollectionitems import CollectionItem
 from pynicotine.sdcollectionitems import NAME
 from pynicotine.sdcollectionitems import GENRES
+from pynicotine.sdcollectionitems import EARLIER
 from pynicotine.sdcollectionitems import RECENT
+from pynicotine.sdcollectionitems import THIS_MONTH
+from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_artist_items
@@ -301,6 +309,20 @@ class CollectionItemsTest(TestCase):
 
         albums = create_albums(("A", "First", 2000, ""), ("A", "Last", 1990, ""))
         self.assertEqual(get_titles(arrange_items(albums, RECENT)), [(None, ["Last", "First"])])
+
+        # Sunday, 20 December 2026: the week began on Monday 14
+        today = date(2026, 12, 20)
+        days = {"Today": today, "Monday": date(2026, 12, 14), "Sunday": date(2026, 12, 13), "First day": date(2026, 12, 1),
+                "November": date(2026, 11, 30), "Unknown": None}
+        albums = [item._replace(added_at=time.mktime(days[item.title].timetuple()) if days[item.title] else 0)
+                  for item in create_albums(*(("A", title, 2000, "") for title in days))]
+
+        with patch("pynicotine.sdcollectionitems.date", Mock(today=lambda: today)):
+            self.assertEqual(get_titles(arrange_items(albums, RECENT)), [
+                (THIS_WEEK, ["Today", "Monday"]), (THIS_MONTH, ["Sunday", "First day"]),
+                (EARLIER, ["November", "Unknown"])])
+            self.assertEqual(get_titles(arrange_items(albums, RECENT, is_flat=True)), [(None, list(days))])
+            self.assertEqual(get_titles(arrange_items(albums[:2], RECENT)), [(None, ["Today", "Monday"])])
 
     def test_find(self):
 

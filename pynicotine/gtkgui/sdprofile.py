@@ -459,6 +459,7 @@ def get_collection_summary(on_read=None):
 
         try:
             known = database.get_file_tags()
+            dates.update((path, day) for path, day in database.get_download_dates().items() if path in dates)
 
             if any(file_path not in known for file_path in songs):
                 # The first time it takes a while: the rest shows meanwhile, without saying how many albums there are

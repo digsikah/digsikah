@@ -522,6 +522,16 @@ class CountriesTest(DatabaseTestCase):
         self.db.set_user_country("anna", "ES")
         self.assertEqual(self.db.get_user_countries(), {"nigel": "IE", "anna": "ES"})
 
+    def test_download_dates(self):
+
+        for direction, result, local_path, finished_at in (
+            ("down", "done", "/m/a.flac", 10), ("down", "done", "/m/a.flac", 30), ("down", "failed", "/m/b.flac", 20),
+            ("up", "done", "/m/c.flac", 20), ("down", "done", None, 20)
+        ):
+            self.db.add_transfer(direction, "u", "v", result, local_path=local_path, finished_at=finished_at)
+
+        self.assertEqual(self.db.get_download_dates(), {"/m/a.flac": 30})
+
     def test_history_users_without_country(self):
 
         self.db.add_transfer("up", "nigel", "@@a\\1.flac", "done", finished_at=100)
