@@ -115,6 +115,13 @@ def main():
 
             yield
 
+        # The tools of GTK for developers, which have keys of their own in every window
+        windows = set(Gtk.Window.list_toplevels())
+        window.widget.emit("enable-debugging", False)
+        yield
+        results["inspector"] = [
+            toplevel.get_title() for toplevel in Gtk.Window.list_toplevels() if toplevel not in windows]
+
         # The ones of the window, on the pages a section starts with: the empty Search, and Users without anyone open
         core.search.remove_all_searches()
         core.userbrowse.remove_all_users()

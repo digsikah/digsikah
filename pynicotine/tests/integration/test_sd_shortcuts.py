@@ -54,3 +54,8 @@ class ShortcutsTest(TestCase):
         """F6 and Ctrl+W were pressed on both. What they do there is in test_no_error."""
 
         self.assertEqual(self.results["starts"], {"search": True, "users": True})
+
+    def test_no_inspector(self):
+        """Ctrl+Shift+I and Ctrl+Shift+D would open a window for developers, in English, that can close Digsikah."""
+
+        self.assertEqual(self.results["inspector"], [])

@@ -6,6 +6,7 @@ import os
 import sys
 
 from gi.repository import Gdk
+from gi.repository import GObject
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.application import GTK_API_VERSION
@@ -49,6 +50,10 @@ class Window:
             from pynicotine.gtkgui.widgets import sdspace  # pylint: disable=import-outside-toplevel
             sdspace.install(self.widget)
 
+            # Ctrl+Shift+I and Ctrl+Shift+D open the inspector of GTK, for developers, which can close the program.
+            # It's still there with GTK_DEBUG=interactive
+            self.widget.connect("enable-debugging", self._on_enable_debugging)
+
         if sys.platform == "win32":
             widget.connect("realize", self._on_realize_win32)
             widget.connect("show", self._on_show_win32)
@@ -71,6 +76,11 @@ class Window:
         elif os.environ.get("GDK_BACKEND") == "broadway":
             # Workaround for GTK 4 bug where broadwayd uses a lot of CPU after hiding window
             self.widget.connect("hide", self._on_hide_broadway)
+
+    @staticmethod
+    def _on_enable_debugging(widget, _toggle):
+        GObject.signal_stop_emission_by_name(widget, "enable-debugging")
+        return True
 
     # Keys that move the focus. In Windows 11 only these show the focus frame; Esc, Enter or a
     # shortcut such as Ctrl+Q don't.
