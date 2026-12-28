@@ -108,7 +108,7 @@ class Downloads(Transfers):
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
                  "_unverified_requests", "_folder_errors", "_save_soon_id", "downloads_being_cleared",
-                 "_cleared_incomplete_sizes")
+                 "_cleared_incomplete_sizes", "_num_unavailable_shares")
 
     # Nothing else of the album is on its way: a file your filters skip never arrives
     ALBUM_DONE_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
@@ -132,6 +132,7 @@ class Downloads(Transfers):
         self._download_queue_timer_id = None
         self._retry_connection_downloads_timer_id = None
         self._retry_io_downloads_timer_id = None
+        self._num_unavailable_shares = 0
         self._queue_full_retry_times = {}  # username: when we try again
         self._holding_limited_user = None
         self._queue_full_timer_id = None
@@ -153,6 +154,7 @@ class Downloads(Transfers):
             ("place-in-queue-response", self._place_in_queue_response),
             ("set-connection-stats", self._set_connection_stats),
             ("shares-ready", self._shares_ready),
+            ("shares-unavailable", self._shares_unavailable),
             ("transfer-request", self._transfer_request),
             ("upload-denied", self._upload_denied),
             ("upload-failed", self._upload_failed),
@@ -1337,6 +1339,16 @@ class Downloads(Transfers):
 
                 if self._enqueue_transfer(download):
                     self._update_transfer(download)
+
+    def _shares_unavailable(self, unavailable_shares) -> None:
+        """A disk was unplugged, or it's back: then what it stopped goes on, without waiting for the next retry."""
+
+        num_unavailable = len(unavailable_shares)
+
+        if num_unavailable < self._num_unavailable_shares and self._retry_io_downloads_timer_id is not None:
+            self._retry_failed_io_downloads()
+
+        self._num_unavailable_shares = num_unavailable
 
     def can_send_any_files(self, username: str) -> bool:
 

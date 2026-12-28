@@ -70,6 +70,7 @@ def get_option_keywords():
         _("Connect only through"): _("VPN, interface, network, adapter"),
         _("Port"): _("router, firewall, listen, NAT, number"),
         _("Make a backup every week"): _("copy, save, restore, export"),
+        _("Restore a backup"): _("recover, copy, new computer, undo"),
         _("Backup folder"): _("cloud, OneDrive, Google Drive, Dropbox"),
         _("Save private chats"): _("log, conversations, messages"),
         _("Save an error log"): _("debug, crash, bug, problem"),

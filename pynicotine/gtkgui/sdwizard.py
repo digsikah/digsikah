@@ -280,8 +280,18 @@ class SouldiggerWizard(Dialog):
         add_css_class(other_button, "flat")
         add_css_class(other_button, "sd-wizard-inline-link")  # Its text on the same edge as the fields
         other_button.connect("clicked", self.on_import)
-        page.append(other_button)
         self.other_import_button = other_button
+
+        restore_button = Gtk.Button(label=_("Restore a backup…"), halign=Gtk.Align.START)
+        add_css_class(restore_button, "flat")
+        add_css_class(restore_button, "sd-wizard-inline-link")
+        restore_button.connect("clicked", self.on_restore_backup)
+
+        # Side by side, so that the step still fits without scrolling
+        links = Gtk.Box(spacing=24)
+        links.append(other_button)
+        links.append(restore_button)
+        page.append(links)
         return page
 
     def _show_import_card(self, is_visible):
@@ -293,6 +303,9 @@ class SouldiggerWizard(Dialog):
 
     def on_import(self, *_args):
         self.application.show_import(done_callback=self.on_imported)
+
+    def on_restore_backup(self, *_args):
+        self.application.show_restore_backup()
 
     def on_imported(self):
 

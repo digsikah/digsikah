@@ -583,8 +583,8 @@ def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], 
                           folder_exists=os.path.isdir) -> dict:
     """Writes into Digsikah's config (target = config.sections) the chosen items that live there. Only adds what's
     missing; options and folders overwrite, because they were chosen. Shared folders that don't exist on this
-    computer are left out: sharing them would stop every rescan with Shares Not Available. The Done! page names
-    them. Returns counts for the Done! page."""
+    computer are left out: they would always show as missing. The Done! page names them. Returns counts for the
+    Done! page."""
 
     server = source.sections.get("server", {})
     transfers = source.sections.get("transfers", {})

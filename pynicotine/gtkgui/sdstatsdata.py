@@ -18,6 +18,9 @@ from gi.repository import GLib
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.sdartistnames import apply_artist_names
+from pynicotine.sdartistnames import find_artist_names
+from pynicotine.sdartistnames import get_collection_names
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdcovers import find_cover_file
 from pynicotine.sdcovers import has_loose_songs
@@ -135,6 +138,7 @@ class StatisticsSource:
         self._last_id = 0
         self._read_from = None     # the database, and how many edits it had when the history was read
         self._statistics = {}
+        self._names = None  # the ones of your collection, when they were counted
         self._thread = None
         self._has_checked = False  # that no file changed since its tags were kept: once each time the program starts
         self._notify_id = None
@@ -226,9 +230,17 @@ class StatisticsSource:
 
     def get_statistics(self, direction):
 
+        names = get_collection_names()
+
+        if names is not self._names:
+            self._names = names
+            self._statistics = {}
+
         if direction not in self._statistics:
+            tags = apply_artist_names(self.tags, names)
+            tags = apply_artist_names(tags, find_artist_names(tags, preferred=names))
             self._statistics[direction] = Statistics(
-                self._rows.get(direction, []), self.tags, get_user_country, is_down=direction == "down")
+                self._rows.get(direction, []), tags, get_user_country, is_down=direction == "down")
 
         return self._statistics[direction]
 

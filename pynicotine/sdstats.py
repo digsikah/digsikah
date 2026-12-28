@@ -246,31 +246,61 @@ def count_spellings(names):
     return Counter(spellings[name.casefold()] for name in names)
 
 
+def _get_majority(names, num_files):
+    """The name more than half of the files agree on, or None."""
+
+    name, count = names.most_common(1)[0] if names else (None, 0)
+    return name if count * 2 > num_files else None
+
+
+def _count_artists(files):
+    return count_spellings(GUEST_PATTERN.sub("", tags.artist) for tags in files if tags.artist)
+
+
 def get_album_artist(files):
     """The artist of an album and whether it's a compilation, from the tags of its files. ("", False) when the tags
-    don't say it: it's never guessed."""
+    don't say it: it's never guessed. What most songs say wins: programs that fill in tags by the title of the song
+    leave the album artist of another record in one or two of them."""
 
     album_artists = Counter(tags.album_artist for tags in files if tags.album_artist)
+    num_various = sum(count for name, count in album_artists.items() if COMPILATION_WORD_PATTERN.search(name))
 
-    if any(COMPILATION_WORD_PATTERN.search(name) for name in album_artists):
+    if num_various * 2 > len(files):
         return "", True
 
     album_artists = count_spellings(name for name in album_artists.elements() if is_artist_name(name))
+    artists = _count_artists(files)
+    artist = _get_majority(album_artists, len(files)) or _get_majority(artists, len(files))
+
+    if artist:
+        return artist, False
+
+    if num_various:
+        return "", True
 
     if album_artists:
         return album_artists.most_common(1)[0][0], False
 
-    artists = count_spellings(GUEST_PATTERN.sub("", tags.artist) for tags in files if tags.artist)
-
-    if not artists:
-        return "", False
-
-    artist, num_files = artists.most_common(1)[0]
-
-    if num_files * 2 > len(files):
-        return artist, False
-
     return "", len(artists) > 1
+
+
+def get_album_owners(songs):
+    """{path: the album artist in lower case, or "" if there's none}, for the songs of a folder whose tags say the same
+    album. One that most of the songs by the same artist don't have is a mistake of its tag, not another album. Two
+    albums with the same title, by different artists, are still two."""
+
+    files = list(songs.values())
+    artist = (_get_majority(_count_artists(files), len(files)) or "").casefold()
+    own_files = [tags for tags in files if artist and GUEST_PATTERN.sub("", tags.artist or "").casefold() == artist]
+    names = Counter((tags.album_artist or "").casefold() for tags in own_files)
+    owner = _get_majority(names, len(own_files))
+    owners = {}
+
+    for path, tags in songs.items():
+        is_own = owner is not None and GUEST_PATTERN.sub("", tags.artist or "").casefold() == artist
+        owners[path] = owner if is_own else (tags.album_artist or "").casefold()
+
+    return owners
 
 
 def format_percent(count, total):
@@ -348,6 +378,7 @@ class Statistics:
         self.countries = countries = {}  # of who is in the history
         album_songs = {}
         artist_genres = {}
+        album_owners = self._get_album_owners(done, tags)
 
         for row in done:
             username = row["username"]
@@ -363,7 +394,7 @@ class Statistics:
             if file_tags.album:
                 # Two albums can have the same title: the album artist tells them apart, or else the folder. A folder
                 # name is never an album
-                owner = (file_tags.album_artist or "").casefold() or os.path.dirname(local_path)
+                owner = album_owners[local_path] or os.path.dirname(local_path)
                 album_key = (file_tags.album.casefold(), owner)
                 # Once each: a song many people took doesn't make the album its artist's
                 album_songs.setdefault(album_key, {})[local_path] = file_tags
@@ -416,6 +447,24 @@ class Statistics:
                 self.with_bits.discard(extension)
                 self.transfers = [transfer._replace(format=(extension, None))
                                   if transfer.format[0] == extension else transfer for transfer in self.transfers]
+
+    def _get_album_owners(self, rows, tags):
+        """{path: the album artist that tells its album apart from others with the same title, or ""}"""
+
+        folders = {}
+        owners = {}
+
+        for row in rows:
+            file_tags = self._get_tags(row, tags)
+
+            if file_tags.album:
+                key = (file_tags.album.casefold(), os.path.dirname(row["local_path"]))
+                folders.setdefault(key, {})[row["local_path"]] = file_tags
+
+        for songs in folders.values():
+            owners.update(get_album_owners(songs))
+
+        return owners
 
     @staticmethod
     def _get_source_folder(row):

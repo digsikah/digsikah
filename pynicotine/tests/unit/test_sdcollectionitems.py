@@ -115,6 +115,30 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(pick_artist("Björk", artists), "Björk")
         self.assertEqual(pick_artist("AC/DC", {}), "AC/DC")
 
+    def test_a_record_with_others_is_of_who_has_more_of_their_own(self):
+
+        def pick(text, alone, num_alone, folders):
+            artists = {f"/m/{alone}/{number}.mp3": alone for number in range(num_alone)}
+            artists.update({f"/m/{folder}/{number}.mp3": text for folder in folders for number in range(5)})
+            return pick_artist(text, artists)
+
+        self.assertEqual(pick("FAENNA & Trozos De Groove", "FAENNA", 2, ["Espabilá"]), "FAENNA")
+        self.assertEqual(pick("FAENNA & Trozos De Groove", "FAENNA", 2, ["Espabilá/CD1", "Espabilá/CD2"]), "FAENNA")
+
+        for joiner in (" + ", "+", " x ", " X ", " vs. ", " versus ", " feat. ", ", ", " / ", " meets ", " y ",
+                       " and "):
+            text = f"Ixindamix{joiner}La Terrorista"
+            self.assertEqual(pick(text, "Ixindamix", 2, ["A"]), "Ixindamix", joiner)
+            self.assertEqual(split_guests(text, "Ixindamix"), "La Terrorista", joiner)
+
+        self.assertEqual(pick("La Terrorista + Ixindamix", "Ixindamix", 9, ["A"]), "Ixindamix")
+        self.assertEqual(pick("Florence and The Machine", "The Machine", 9, ["A"]), "Florence and The Machine")
+        self.assertEqual(pick("AC/DC", "AC", 9, ["A"]), "AC/DC")
+        # One song says too little, and so do two beside many records
+        self.assertEqual(pick("Mak & Sak", "Mak", 1, ["A"]), "Mak & Sak")
+        self.assertEqual(pick("Chase & Status", "Chase", 2, ["A", "B"]), "Chase & Status")
+        self.assertEqual(pick("Chase & Status", "Status", 3, ["A"]), "Chase & Status")
+
     def test_music_of_an_artist(self):
 
         tags = {
