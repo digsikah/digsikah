@@ -40,6 +40,7 @@ SEGMENTED = {".sd-segmented", ".sd-selector-bar", ".sd-segmented:not(.sd-selecto
 ROUND = {
     "image.sd-cover-play",  # the ▶ over a cover
     "box.sd-cover-playing",  # and the bars of what is playing
+    "image.sd-cover-failed",  # and the sign of a song that can't be played
     "button.sd-artist-picture", ".sd-stats-cover.sd-artist-circle", ".sd-artist-ring",
     "button.sd-pill", "button.sd-play", "switch", "switch > slider", "switch.sd-dense", "scale > trough > slider",
     "scale.sd-color-value > trough", "button.sd-new-results", ".sd-wish-state", ".sd-bell-dot", ".sd-unseen-dot",
