@@ -71,11 +71,34 @@ class StatsTest(TestCase):
             # One song of a compilation: its artist isn't the album's
             ([FileTags(None, "A", "X", "Various Artists")], ("", True)),
             ([FileTags(None, "A", "X"), FileTags(None, "B", "X")], ("", True)),
+            # A stray album artist in one or two songs, that a program took from another record
+            ([FileTags(None, "A", "X")] * 20 + [FileTags(None, "A", "X", "B"), FileTags(None, "A", "X", "C")],
+             ("A", False)),
+            ([FileTags(None, "A", "X")] * 3 + [FileTags(None, "A", "X", "Various Artists")], ("A", False)),
+            # No majority: the album artist still says more than the songs
+            ([FileTags(None, "A", "X", "D"), FileTags(None, "B", "X"), FileTags(None, "C", "X")], ("D", False)),
+            ([FileTags(None, "A", "X", "V.A."), FileTags(None, "B", "X"), FileTags(None, "C", "X")], ("", True)),
             # Not known: not made up, and not called a compilation
             ([FileTags(None, None, "X")], ("", False)),
             ([FileTags(None, "A", "X"), FileTags(None, None, "X"), FileTags(None, None, "X")], ("", False))
         ):
             self.assertEqual(get_album_artist(files), expected)
+
+    def test_a_stray_album_artist_is_not_another_album(self):
+
+        tags = {f"/m/a/{number}.mp3": FileTags(None, "A", "Hits") for number in range(4)}
+        tags["/m/a/4.mp3"] = FileTags(None, "A", "Hits", "Z")
+        albums = count_albums([row(path) for path in tags], tags)
+
+        self.assertEqual([(album.artist, count.num_files) for album, count in albums], [("A", 5)])
+
+    def test_same_title_by_two_artists_in_a_folder(self):
+
+        tags = {f"/m/a/{number}.mp3": FileTags(None, "A", "Hits", "A") for number in range(4)}
+        tags.update({f"/m/a/b{number}.mp3": FileTags(None, "B", "Hits", "B") for number in range(2)})
+        albums = count_albums([row(path) for path in tags], tags)
+
+        self.assertEqual([(album.artist, count.num_files) for album, count in albums], [("A", 4), ("B", 2)])
 
     def test_a_song_taken_many_times_is_one_song(self):
 

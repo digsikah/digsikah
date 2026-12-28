@@ -10,7 +10,10 @@ import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 
+from pynicotine.sdartistpicture import UNSEEN
 from pynicotine.sdartistpicture import ArtistPicture
+from pynicotine.sdartistpicture import add_to_list
+from pynicotine.sdartistpicture import read_list
 
 
 class ArtistPictureTest(TestCase):
@@ -55,3 +58,27 @@ class ArtistPictureTest(TestCase):
             for artist in ("Gigi D'Agostino", "Gigi D’Agostino"):
                 self.assertTrue(ArtistPicture(artist).get_source_path())
                 self.assertEqual(ArtistPicture(artist).get_credit(), "Someone")
+
+    def test_the_picture_of_another_way_to_write_the_name(self):
+
+        with (tempfile.TemporaryDirectory() as folder_path,
+              patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
+
+            old_picture = ArtistPicture("Damian “Jr. Gong” Marley")
+            os.makedirs(os.path.dirname(old_picture.get_saved_path("jpg")))
+
+            with open(old_picture.get_saved_path("jpg"), "wb"):
+                pass
+
+            add_to_list(UNSEEN, old_picture.file_name)
+            self.assertIsNone(ArtistPicture("Damian Marley").get_source_path())
+
+            with patch("pynicotine.sdartistpicture.get_other_names", return_value=["damian “jr. gong” marley"]):
+                picture = ArtistPicture("Damian Marley")
+
+                self.assertEqual(picture.get_source_path(), picture.get_saved_path("jpg"))
+                self.assertEqual(read_list(UNSEEN), {picture.file_name})
+
+                # Removed, it doesn't come back
+                picture.remove_picture()
+                self.assertIsNone(ArtistPicture("Damian Marley").get_source_path())
