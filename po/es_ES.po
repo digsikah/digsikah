@@ -519,17 +519,6 @@ msgstr "_Quedarse en la bandeja"
 msgid "Quit Digsikah"
 msgstr "Salir de Digsikah"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Carpetas compartidas no disponibles"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Comprueba que los discos externos estén montados y que los permisos de las "
-"carpetas sean correctos."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1510,10 +1499,6 @@ msgid ""
 msgstr ""
 "El nombre de usuario %s no es válido; elige otro. Los nombres solo pueden "
 "contener letras (A-Z), números y espacios."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Escanear igualmente"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -11535,15 +11520,6 @@ msgstr ""
 "contraseña que desees. Si ya tienes una cuenta, introduce tus datos de "
 "acceso."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Las siguientes carpetas compartidas no están disponibles:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "¿Volver a intentar el reescaneo? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13411,12 +13387,6 @@ msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "No se pueden cambiar los candados: la base de datos de Digsikah no está "
 "disponible"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"Reescaneo detenido porque hay carpetas compartidas no disponibles: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -23210,6 +23180,25 @@ msgstr "Añadirlas"
 msgid "It may not be this one: take a look"
 msgstr "Quizá no es este: míralo"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
+msgstr "Los demás no podrán descargarlo hasta que vuelva. Los candados y los accesos son los mismos. Si lo has movido, di dónde está ahora y van con él."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "La carpeta compartida %s ahora no está disponible. Lo que había sigue compartido."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "Falta «%s»"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "Faltan %s carpetas"
+
 #: pynicotine/gtkgui/sdusers.py
 #, python-format
 msgid "You now follow %s, and you'll get an alert when they come online"
@@ -23363,9 +23352,6 @@ msgstr "¿Dónde está ahora «%s»?"
 
 msgid "It's moved…"
 msgstr "Está en otro sitio…"
-
-msgid "Check that the external drives are plugged in. If you moved a folder, tell us where it is now and its locks go with it. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Mira que los discos externos estén conectados. Si has movido una carpeta, di dónde está ahora y sus candados irán con ella. Si escaneas igualmente, lo que falta deja de compartirse hasta el próximo escaneo que lo encuentre."
 
 msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
 msgstr "Grupos, candados, deseos, historial y configuración. Ni la música ni la contraseña"

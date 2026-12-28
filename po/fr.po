@@ -529,17 +529,6 @@ msgstr "_Rester dans la zone de notification"
 msgid "Quit Digsikah"
 msgstr "Quitter Digsikah"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Dossiers partagés non disponibles"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Vérifiez que les disques externes sont montés et que les permissions des "
-"dossiers sont correctes."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1528,10 +1517,6 @@ msgstr ""
 "Le nom d'utilisateur %s est invalide, veuillez en choisir un autre. Les noms "
 "d'utilisateurs ne peuvent contenir que des lettres (A-Z), des chiffres et des"
 " espaces."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Analyser quand même"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -11586,15 +11571,6 @@ msgid ""
 " If you already have an account, fill in your existing login details."
 msgstr "Pour créer un nouveau compte Soulseek, saisissez le nom d'utilisateur et le mot de passe de votre choix. Si vous avez déjà un compte, saisissez ses données de connexion."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Les dossiers partagés suivants ne sont pas disponibles :"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Réessayer la réanalyse ? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13465,11 +13441,6 @@ msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "Impossible de modifier les verrous : la base de données de Digsikah n'est "
 "pas disponible"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr "Réanalyse interrompue en raison de dossiers partagés indisponibles : %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -23725,6 +23696,25 @@ msgstr "Les ajouter"
 msgid "It may not be this one: take a look"
 msgstr "Ce n'est peut-être pas celui-ci : à vérifier"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
+msgstr "Les autres ne pourront pas le télécharger tant qu'il n'est pas revenu. Ses verrous et ses accès restent les mêmes. Si vous l'avez déplacé, indiquez où il se trouve : ils le suivent."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "Le dossier partagé %s n'est pas disponible pour le moment. Son contenu reste dans vos partages."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "« %s » manque"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "%s dossiers manquent"
+
 #: pynicotine/gtkgui/sdusers.py
 #, python-format
 msgid "You now follow %s, and you'll get an alert when they come online"
@@ -23878,9 +23868,6 @@ msgstr "Où se trouve « %s » maintenant ?"
 
 msgid "It's moved…"
 msgstr "Il est ailleurs…"
-
-msgid "Check that the external drives are plugged in. If you moved a folder, tell us where it is now and its locks go with it. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Vérifiez que les disques externes sont branchés. Si vous avez déplacé un dossier, indiquez où il est maintenant et ses verrous le suivront. Si vous analysez quand même, ce qui manque ne sera plus partagé jusqu'à la prochaine analyse qui le trouvera."
 
 msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
 msgstr "Groupes, verrous, souhaits, historique et paramètres. Ni la musique ni le mot de passe"

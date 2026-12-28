@@ -518,17 +518,6 @@ msgstr "_Queda't a la safata"
 msgid "Quit Digsikah"
 msgstr "Surt de Digsikah"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Carpetes compartides no disponibles"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Comprova que els discs externs estiguin muntats i que els permisos de les "
-"carpetes siguin correctes."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1506,10 +1495,6 @@ msgid ""
 msgstr ""
 "El nom d'usuari %s no és vàlid; tria'n un altre. Els noms d'usuari només "
 "poden tenir lletres (A-Z), números i espais."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Escaneja igualment"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -11488,15 +11473,6 @@ msgid ""
 " If you already have an account, fill in your existing login details."
 msgstr "Per crear un compte nou de Soulseek, escriu el nom d'usuari i la contrasenya que vulguis. Si ja en tens un, escriu-ne les dades d'inici de sessió."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Els següents fitxers compartits no estan disponibles:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Vols tornar a provar el reescaneig? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13351,13 +13327,6 @@ msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "No es poden canviar els candaus: la base de dades de Digsikah no està "
 "disponible"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"S'ha interromput l'escaneig perquè hi ha carpetes compartides no "
-"disponibles: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -22892,6 +22861,25 @@ msgstr "Afegeix-les"
 msgid "It may not be this one: take a look"
 msgstr "Potser no és aquest: mira-ho"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
+msgstr "Els altres no ho podran baixar fins que torni. Els candaus i els accessos es conserven, també si l'has mogut: només cal dir on és ara."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "La carpeta compartida %s ara no està disponible. El que hi havia continua compartit."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "Falta «%s»"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "Falten %s carpetes"
+
 #: pynicotine/gtkgui/sdusers.py
 #, python-format
 msgid "You now follow %s, and you'll get an alert when they come online"
@@ -23045,9 +23033,6 @@ msgstr "On és ara «%s»?"
 
 msgid "It's moved…"
 msgstr "És en un altre lloc…"
-
-msgid "Check that the external drives are plugged in. If you moved a folder, tell us where it is now and its locks go with it. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Mira que els discos externs estiguin connectats. Si has mogut una carpeta, digues on és ara i els candaus hi van amb ella. Si escaneges igualment, el que falta es deixa de compartir fins al proper escaneig que ho trobi."
 
 msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
 msgstr "Grups, candaus, desitjos, historial i configuració. Ni la música ni la contrasenya"

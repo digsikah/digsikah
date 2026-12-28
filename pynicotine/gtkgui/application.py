@@ -528,11 +528,8 @@ class Application:
         dialog.widget.connect("close-request", self.on_confirm_quit_closed)
         dialog.present()
 
-    def on_shares_unavailable_response(self, _dialog, response_id, _data):
-        core.shares.rescan_shares(force=(response_id == "force_rescan"))
-
     def on_locate_share(self, virtual_name, old_folder_path):
-        """One at a time: the scan asks for the next one that is missing."""
+        """One at a time: after the scan, it's the turn of the next one that is missing."""
 
         from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 
@@ -546,36 +543,6 @@ class Application:
 
         FolderChooser(
             application=self, title=_("Where is “%s” now?") % virtual_name, callback=on_selected).present()
-
-    def on_shares_unavailable(self, shares):
-
-        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
-
-        def on_locate(*_args):
-            dialog.close()
-            self.on_locate_share(*shares[0])
-
-        shares_list_message = "\n".join(f"{virtual_name} · {folder_path}" for virtual_name, folder_path in shares)
-
-        dialog = OptionDialog(
-            application=self,
-            title=_("Shares Not Available"),
-            message=_("Check that the external drives are plugged in. If you moved a folder, tell us where it is now "
-                      "and its locks go with it. If you scan anyway, what is missing stops being shared until the "
-                      "next scan that finds it."),
-            long_message=shares_list_message,
-            buttons=[
-                ("cancel", _("_Cancel")),
-                ("ok", _("_Retry")),
-                ("force_rescan", _("Scan anyway"))
-            ],
-            callback=self.on_shares_unavailable_response
-        )
-        # Under the folders it's about: as a fourth answer below, the dialog was much wider than its text
-        locate_button = Gtk.Button(label=_("It's moved…"), halign=Gtk.Align.START, margin_top=4)
-        locate_button.connect("clicked", on_locate)
-        dialog.container.append(locate_button)
-        dialog.present()
 
     def on_invalid_password(self, *_args):
         self.on_fast_configure(invalid_password=True)
@@ -942,7 +909,10 @@ class Application:
         from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
 
         if self.is_rescan_asked and successful and SOULDIGGER_THEME_ENABLED:
-            self.on_note(_("Shared folders up to date"), is_error=False)
+            from pynicotine.gtkgui.myshares import get_missing_shares_text  # pylint: disable=import-outside-toplevel
+
+            missing_text = get_missing_shares_text()
+            self.on_note(missing_text or _("Shared folders up to date"), is_error=missing_text is not None)
 
         self.is_rescan_asked = False
 
@@ -1166,7 +1136,6 @@ class Application:
             ("server-disconnect", self.on_server_disconnect),
             ("setup", self.on_fast_configure),
             ("shares-ready", self.on_shares_ready),
-            ("shares-unavailable", self.on_shares_unavailable),
             ("show-notification", self._show_notification),
             ("souldigger-note", self.on_note),
             ("show-chatroom-notification", self._show_chatroom_notification),

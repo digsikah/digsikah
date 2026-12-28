@@ -26,8 +26,7 @@ class Application:
             ("confirm-quit", self.on_confirm_quit),
             ("invalid-password", self.on_invalid_password),
             ("invalid-username", self.on_invalid_username),
-            ("setup", self.on_setup),
-            ("shares-unavailable", self.on_shares_unavailable)
+            ("setup", self.on_setup)
         ):
             events.connect(event_name, callback)
 
@@ -110,26 +109,3 @@ class Application:
         log.add(_("To create a new Soulseek account, fill in your desired username and password. If you "
                   "already have an account, fill in your existing login details."))
         cli.prompt(_("Username: "), callback=self.on_setup_username_response)
-
-    def on_shares_unavailable_response(self, user_input):
-
-        user_input = user_input.lower()
-
-        if not user_input or user_input.startswith("y"):
-            core.shares.rescan_shares()
-
-        elif user_input.startswith("f"):
-            core.shares.rescan_shares(force=True)
-
-    def on_shares_unavailable(self, shares):
-
-        responses = "[Y/n/force] "
-        shares_list_message = _("The following shares are unavailable:") + "\n\n"
-
-        for virtual_name, folder_path in shares:
-            shares_list_message += f'• "{virtual_name}" {folder_path}\n'
-
-        shares_list_message += "\n" + _("Verify that external disks are mounted and folder permissions are correct.")
-
-        log.add(shares_list_message)
-        cli.prompt(_("Retry rescan? %s") % responses, callback=self.on_shares_unavailable_response)
