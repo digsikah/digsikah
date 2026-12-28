@@ -154,16 +154,16 @@ class ReadingArea(Gtk.Box):
 
         return any(child.get_visible() and child.child_focus(direction) for child in children)
 
-    def _focus_page(self):
+    def do_grab_focus(self):  # pylint: disable=arguments-differ
         """The page is taller than what you see: scrolling to it, as GTK does, would jump to its end."""
 
         viewport = self.scrolled.get_child() if self.scrolled is not None else None
 
         if not isinstance(viewport, Gtk.Viewport):
-            return self.grab_focus()
+            return Gtk.Box.do_grab_focus(self)
 
         viewport.set_scroll_to_focus(False)
-        has_focus = self.grab_focus()
+        has_focus = Gtk.Box.do_grab_focus(self)
         viewport.set_scroll_to_focus(True)
         return has_focus
 
@@ -183,14 +183,14 @@ class ReadingArea(Gtk.Box):
         if focus_child is None:
             # Coming in: first the page, or, backwards, its last link
             if forward:
-                return self._focus_page() or self._focus_children(direction)
+                return self.grab_focus() or self._focus_children(direction)
 
-            return self._focus_children(direction) or self._focus_page()
+            return self._focus_children(direction) or self.grab_focus()
 
         if focus_child.child_focus(direction) or self._focus_children(direction, after=focus_child):
             return True
 
-        return False if forward else self._focus_page()
+        return False if forward else self.grab_focus()
 
 
 def has_name(widget):

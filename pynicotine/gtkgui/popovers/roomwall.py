@@ -11,6 +11,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.widgets.popover import Popover
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdbubbles import get_links_markup
+from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -116,6 +117,7 @@ class RoomWall(Popover):
 
         message_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True,
                                   max_width_chars=36)
+        add_no_hyphens(message_label)
         message_label.set_markup(get_links_markup(" ".join(message.splitlines())))
         message_label.connect("activate-link", self.on_activate_link)
         texts.append(message_label)

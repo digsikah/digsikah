@@ -24,6 +24,7 @@ from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
 from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
 from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
 from pynicotine.gtkgui.widgets.sdlinebreaks import ZERO_WIDTH_SPACE
+from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.i18n import elide_before_name
@@ -42,6 +43,7 @@ class PlaceRow(DialogRow):
 
         self.text = ""
         self.text_label = Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True)
+        add_no_hyphens(self.text_label)
         self.text_label.connect("copy-clipboard", self.on_copy_text)
 
         for css_class in ("sd-t2", "sd-small", "sd-path"):
@@ -93,6 +95,7 @@ class FileProperties(Dialog):
         # The name of the file is the title, as in File Explorer
         self.name_label = content.sd_title_label
         self.name_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        add_no_hyphens(self.name_label)
         self.name_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.name_label.set_lines(2)
         full_text_when_cut(self.name_label)
