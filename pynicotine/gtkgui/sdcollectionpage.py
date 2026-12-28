@@ -1704,15 +1704,20 @@ class CollectionPage:
 
         self._num_resizes += 1
         resize = self._num_resizes
-        self._after_paint(lambda: self._settle(resize, index, top))
+        shown = self._shown
+        self._after_paint(lambda: self._settle(resize, shown, index, top))
 
-    def _settle(self, resize, index, top, num_tries=JUMP_TRIES):
+    def _settle(self, resize, shown, index, top, num_tries=JUMP_TRIES):
         """After the change of size: this row where the old one was, and then the covers go there. The place of the rows
         is only known once they are painted, and with the first try it can still be a few pixels off."""
 
         if resize != self._num_resizes:
             # Another one came right after
             return
+
+        if shown != self._shown:
+            # Another list, or another order, was chosen meanwhile: it starts at the top
+            index = 0
 
         row = self._find_row(index) if index else None
 
@@ -1729,7 +1734,7 @@ class CollectionPage:
                 is_there = not success or abs(adjustment.get_value() - old_value) < 1
 
             if not is_there:
-                self._after_paint(lambda: self._settle(resize, index, top, num_tries - 1))
+                self._after_paint(lambda: self._settle(resize, shown, index, top, num_tries - 1))
                 return
 
         if self.motion.is_held:

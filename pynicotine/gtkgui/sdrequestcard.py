@@ -39,11 +39,14 @@ class BackgroundReader:
         self._read = read
         self._items = {}
         self._callbacks = {}
+        self._asked = {}      # {path: how many times everything had been forgotten when it was last asked for}
+        self._num_forgotten = 0
         self._waiting = deque()
         self._thread = None
 
     def forget(self):
         self._items.clear()
+        self._num_forgotten += 1
 
     def get(self, path, *args, callback):
         """callback(item), at once if it's known."""
@@ -55,10 +58,12 @@ class BackgroundReader:
         callbacks = self._callbacks.setdefault(path, [])
         callbacks.append(callback)
 
-        if len(callbacks) > 1:
+        if self._asked.get(path) == self._num_forgotten:
             return
 
-        self._waiting.append((path, args))
+        # The first time, or it was asked for before a scan and what is being read may not be true any more
+        self._asked[path] = self._num_forgotten
+        self._waiting.append((path, args, self._num_forgotten))
         self._start()
 
     def _start(self):
@@ -70,14 +75,21 @@ class BackgroundReader:
     def _read_waiting(self):
 
         while self._waiting:
-            path, args = self._waiting.popleft()
-            idle_add(self._on_read, path, self._read(path, *args))
+            path, args, num_forgotten = self._waiting.popleft()
+            idle_add(self._on_read, path, self._read(path, *args), num_forgotten)
 
         idle_add(self._on_finished)
 
-    def _on_read(self, path, item):
+    def _on_read(self, path, item, num_forgotten):
 
-        self._items[path] = item
+        if self._asked.get(path) != num_forgotten:
+            # It's being read again
+            return GLib.SOURCE_REMOVE
+
+        del self._asked[path]
+
+        if num_forgotten == self._num_forgotten:
+            self._items[path] = item
 
         for callback in self._callbacks.pop(path, ()):
             callback(item)
