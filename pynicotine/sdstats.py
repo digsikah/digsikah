@@ -321,7 +321,7 @@ class Statistics:
         genres = get_spellings(self._get_tags(row, tags).genre for row in done)
         folder_albums = self._get_folder_albums(done, tags) if is_down else {}
         self.albums.update(folder_albums.values())
-        countries = {}
+        self.countries = countries = {}  # of who is in the history
         album_songs = {}
         artist_genres = {}
 

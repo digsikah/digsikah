@@ -122,6 +122,7 @@ class StatisticsSource:
 
     BATCH_SIZE = 50
     NOTIFY_INTERVAL = 1500  # ms
+    MAX_ONE_BY_ONE = 5000
 
     def __init__(self, on_change):
         """on_change(): more tags were read."""
@@ -131,6 +132,8 @@ class StatisticsSource:
         self.tags = {}
         self._modified_at = {}
         self._rows = {}
+        self._last_id = 0
+        self._read_from = None     # the database, and how many edits it had when the history was read
         self._statistics = {}
         self._thread = None
         self._has_checked = False  # that no file changed since its tags were kept: once each time the program starts
@@ -141,24 +144,70 @@ class StatisticsSource:
         """The history as it is now. Called when a page is opened."""
 
         database = get_database()
-        self._statistics = {}
 
         if database is None:
             self._rows = {"up": [], "down": []}
+            self._read_from = None
+            self._statistics = {}
             self.first_day = None
             return
 
-        self._rows = {direction: database.get_history(direction) for direction in ("up", "down")}
+        self._statistics = {
+            direction: statistics for direction, statistics in self._statistics.items()
+            if all(get_user_country(username) == country for username, country in statistics.countries.items())}
 
-        if not self._modified_at or self._get_unknown_paths():
-            # The tags of a transfer are kept when it finishes: what finished since the last time is already there
-            for local_path, (tags, modified_at) in database.get_file_tags().items():
+        if not self._load_rows(database):
+            # Years of history take a while, and it's the same as the last time
+            return
+
+        if (unknown_paths := self._get_unknown_paths()):
+            # The tags of a transfer are kept when it finishes: what finished since the last time is already there.
+            # The same table has your whole collection, so a few are read one by one
+            found = (database.get_tags_of_files(unknown_paths) if len(unknown_paths) < self.MAX_ONE_BY_ONE
+                     else database.get_file_tags())
+            self._statistics = {}
+
+            for local_path, (tags, modified_at) in found.items():
                 self.tags[local_path] = tags
                 self._modified_at[local_path] = modified_at
 
         first_time = database.get_first_transfer_time()
         self.first_day = date.fromtimestamp(first_time) if first_time else None
         self._read_tags(database)
+
+    def _load_rows(self, database):
+        """Only what was added since the last time, unless something else changed. Returns whether there is anything
+        new."""
+
+        read_from = (database, database.num_history_edits)
+
+        if self._read_from == read_from:
+            added = database.get_history_after(self._last_id)
+
+            if not added:
+                return False
+
+            oldest_time = added[-1]["finished_at"] or 0
+
+            if all((rows[0]["finished_at"] or 0) <= oldest_time for rows in self._rows.values() if rows):
+                for direction in {row["direction"] for row in added}:
+                    self._rows[direction] = [row for row in added if row["direction"] == direction] + \
+                        self._rows[direction]
+                    self._statistics.pop(direction, None)
+
+                self._last_id = max(row["id"] for row in added)
+                return True
+
+        self._statistics = {}
+        self._read_from = read_from
+        self._rows = {"up": [], "down": []}
+        self._last_id = 0
+
+        for row in database.get_history_after(0):
+            self._rows[row["direction"]].append(row)
+            self._last_id = max(self._last_id, row["id"])
+
+        return True
 
     @property
     def has_history(self):

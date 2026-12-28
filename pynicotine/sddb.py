@@ -389,7 +389,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     ROWS_AT_ONCE = 2000
 
-    __slots__ = ("file_path", "case_insensitive_paths", "_connection", "_lock", "_transaction_depth")
+    __slots__ = ("file_path", "case_insensitive_paths", "_connection", "_lock", "_transaction_depth",
+                 "num_history_edits")
 
     def __init__(self, file_path: str, case_insensitive_paths: bool | None = None):
 
@@ -401,6 +402,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         self._connection = None
         self._lock = threading.RLock()
         self._transaction_depth = 0
+        self.num_history_edits = 0  # how many times what the history already said was changed
 
     # Opening and closing #
 
@@ -1176,6 +1178,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         if found:
             with self.transaction() as connection:
+                self.num_history_edits += 1
                 connection.executemany(
                     "UPDATE transfer_history SET quality = ? "
                     "WHERE local_path = ? AND result = 'done' AND quality IS NULL", found)
@@ -1192,6 +1195,13 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return self._query(
             "SELECT * FROM transfer_history WHERE direction = ? AND finished_at >= ? "
             "ORDER BY finished_at DESC, id DESC", (direction, since))
+
+    def get_history_after(self, last_id: int) -> list[sqlite3.Row]:
+        """What was added to the history after a row, of both directions, newest first."""
+
+        # The plus keeps SQLite from going over the whole index of times to find a few rows
+        return self._query("SELECT * FROM transfer_history WHERE id > ? ORDER BY +finished_at DESC, id DESC",
+                           (last_id,))
 
     def get_first_transfer_time(self) -> int | None:
         """When the history begins, whatever it has."""
@@ -1262,6 +1272,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """(username, virtual path, quality) of downloads read later from their files."""
 
         with self.transaction() as connection:
+            self.num_history_edits += 1
             connection.executemany(
                 "UPDATE transfer_history SET quality = ? WHERE direction = 'down' AND username = ? "
                 "AND virtual_path = ? AND result = 'done' AND quality IS NULL",
@@ -1271,6 +1282,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """Result of checking a downloaded file, on its latest history entry."""
 
         with self.transaction() as connection:
+            self.num_history_edits += 1
             connection.execute(
                 """UPDATE transfer_history SET check_result = ? WHERE id = (
                    SELECT MAX(id) FROM transfer_history WHERE direction = 'down' AND local_path = ?)""",
