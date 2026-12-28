@@ -143,6 +143,9 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["person"], ["person", "person"])
         self.assertEqual(self.results["back"], [True, [None, "details"], True])
 
+    def test_status_of_who_has_access(self):
+        self.assertEqual(self.results["access-dot"], [False, True, False])
+
     def test_properties_of_your_files(self):
         self.assertEqual(self.results["properties"], [[False, None], [True, "Music\\cover.jpg"]])
 

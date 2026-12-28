@@ -10,6 +10,7 @@ import os
 import shutil
 import sys
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -39,6 +40,8 @@ def main():
     def run_steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sddetails import SharedSongs  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
@@ -128,6 +131,16 @@ def main():
         # Back in the pane, a row of it, and Back again
         shares.close_pane_view()
         results["overview"] = [pane(), sorted(shares.access_lists)]
+        # The dot of someone nobody else asks for shows when the server says whether they're online, and goes with it
+        avatar = next(avatar for avatar in shares._avatars  # pylint: disable=protected-access
+                      if avatar.username == "someone" and avatar.widget.get_mapped())
+        results["access-dot"] = [avatar.dot.get_visible()]
+        core.users.statuses["someone"] = UserStatus.ONLINE
+        events.emit("user-status", SimpleNamespace(username="someone", status=UserStatus.ONLINE, privileged=False))
+        results["access-dot"].append(avatar.dot.get_visible())
+        core.users.statuses.clear()
+        events.emit("server-disconnect", SimpleNamespace(manual_disconnect=True))
+        results["access-dot"].append(avatar.dot.get_visible())
         shares.access_lists["people"].emit("row-activated", shares.access_lists["people"].get_row_at_index(0))
         results["person"] = pane()
         results["back"] = [shares.sd_leave_subview(), pane(), shares.locked_only]

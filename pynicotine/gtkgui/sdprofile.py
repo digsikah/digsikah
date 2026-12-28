@@ -2776,7 +2776,7 @@ class OwnProfileView:
         # "Denied files" on Statistics opens here with only those; a toggle shows everything again
         refused_button = Gtk.ToggleButton(label=_("Only denied"), active=self.history_only_refused and is_up,
                                           valign=Gtk.Align.CENTER, visible=is_up)
-        add_css_class(refused_button, "sd-chip")
+        add_css_class(refused_button, "sd-quiet-toggle")
         header.append(refused_button)
         header.append(search_entry)
         card.append(header)

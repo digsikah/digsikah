@@ -158,7 +158,7 @@ class CoverDialog(Dialog):
 
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             box.append(new_label(text, wrap=True))
-            box.append(_new_small_label(_("It will show on your phone or in the car. The sound doesn't change"),
+            box.append(_new_small_label(_("It will show on your phone or in the car. The sound doesn't change."),
                                         wrap=True))
             return box
 
@@ -167,7 +167,7 @@ class CoverDialog(Dialog):
             "Embed it in the song too", "Embed it in the %(num)s songs too", num_songs) % {"num": num_songs})
         box.append(self.embed_check)
         # The check is 24 px tall: with the 4 px under its text, they are 4 apart, as in the other dialogs
-        note = _new_small_label(_("It will show on your phone or in the car. The sound doesn't change"), margin_top=0,
+        note = _new_small_label(_("It will show on your phone or in the car. The sound doesn't change."), margin_top=0,
                                 wrap=True)
         note.set_margin_start(24)
         box.append(note)

@@ -665,8 +665,13 @@ class PersonProfileView:
         parts, details = self._get_numbers(username)
 
         if not parts:
-            return _skeleton_value(160, Gtk.Align.CENTER if is_centered else Gtk.Align.START) \
-                if self._is_waiting(username) else None
+            if not self._is_waiting(username):
+                return None
+
+            # As high as the line that comes, with any font, so nothing under it moves then
+            place = Gtk.Overlay(child=new_label(" ", css_classes=("sd-t2",)))
+            place.add_overlay(_skeleton_value(160, Gtk.Align.CENTER if is_centered else Gtk.Align.START))
+            return place
 
         label = new_label(" · ".join(parts), css_classes=("sd-t2",), wrap=True, xalign=0.5 if is_centered else 0)
         label.set_justify(Gtk.Justification.CENTER if is_centered else Gtk.Justification.LEFT)
