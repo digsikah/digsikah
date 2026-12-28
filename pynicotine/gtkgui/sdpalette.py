@@ -48,13 +48,13 @@ class CommandPalette:
                                            propagate_natural_height=True, max_content_height=MAX_HEIGHT)
         content.append(self.scrolled)
 
-        # Under the tabs, in the middle of the window
+        # Under the tabs, in the middle of the window. Its parent is chosen each time (_place)
         self.popover = Gtk.Popover(child=content, has_arrow=False, position=Gtk.PositionType.BOTTOM)
         add_css_class(self.popover, "sd-palette-popover")
-        self.popover.set_parent(window.sd_chrome.tab_row)
 
     def destroy(self):
-        self.popover.unparent()
+        if self.popover.get_parent() is not None:
+            self.popover.unparent()
 
     # Commands #
 
@@ -157,6 +157,25 @@ class CommandPalette:
 
     # Showing #
 
+    def _place(self):
+        """Settings, Help and your own pages cover the tabs. A popover of something that isn't on the screen opens, but
+        in Windows it isn't painted: there it belongs to the box of those pages, at the same place."""
+
+        chrome = self.window.sd_chrome
+        parent = chrome.tab_row if chrome.tab_row.get_mapped() else chrome.overlay_box
+
+        if self.popover.get_parent() is not parent:
+            if self.popover.get_parent() is not None:
+                self.popover.unparent()
+
+            self.popover.set_parent(parent)
+
+        rectangle = Gdk.Rectangle()
+        rectangle.x = parent.get_width() // 2
+        rectangle.y = chrome.tab_row.get_height()
+        rectangle.width = rectangle.height = 1
+        self.popover.set_pointing_to(rectangle)
+
     def present(self):
 
         self.previous_focus = self.window.widget.get_focus()
@@ -164,12 +183,7 @@ class CommandPalette:
         self.entry.set_text("")
         self._fill("")
 
-        tab_row = self.window.sd_chrome.tab_row
-        rectangle = Gdk.Rectangle()
-        rectangle.x = tab_row.get_width() // 2
-        rectangle.y = tab_row.get_height()
-        rectangle.width = rectangle.height = 1
-        self.popover.set_pointing_to(rectangle)
+        self._place()
         self.popover.popup()
         self.entry.grab_focus()
 

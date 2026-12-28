@@ -46,3 +46,41 @@ class SpinnerTest(TestCase):
 
         self.assertTrue(spinner.get_spinning())
         self.assertEqual(found, [True])
+
+    def test_one_already_seen_stays(self):
+        """A card that's built again while you wait puts it back: it doesn't wait again to appear."""
+
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import GLib
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.sdspinner import Spinner
+
+        Gtk.init()
+        spinner = Spinner("sd-inline-spinner")
+        spinner.start()
+        box = Gtk.Box()
+        box.append(spinner)
+        window = Gtk.Window(child=box)
+        self.addCleanup(window.destroy)
+        window.present()
+
+        loop = GLib.MainLoop()
+        found = []
+
+        def build_again():
+            box.remove(spinner)
+            box.append(spinner)
+
+        def look():
+
+            snapshot = Gtk.Snapshot()
+            box.snapshot_child(spinner, snapshot)
+            found.append(snapshot.to_node() is not None)
+            loop.quit()
+
+        for delay, callback in ((1500, build_again), (1650, look)):
+            GLib.timeout_add(delay, lambda callback=callback: callback() and False)
+
+        loop.run()
+        self.assertEqual(found, [True])

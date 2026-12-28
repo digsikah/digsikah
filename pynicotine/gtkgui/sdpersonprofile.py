@@ -219,6 +219,7 @@ class PersonProfileView:
         self._note_button = None
         self._is_editing_note = False
         self._shown_follow_state = None  # (username, if you follow them) in the button: when it changes, its icon moves
+        self._waiting_ring = None  # kept while the card is built again, or it would start over each time, unseen
         self._open_about = None  # whose whole text you're reading: a new status or their numbers don't fold it
 
         # The column scrolls by itself beside their folders. Over them, it's as tall as it needs (PersonColumns)
@@ -920,9 +921,14 @@ class PersonProfileView:
 
             if waiting:
                 # The progress ring of every wait, small, next to the text
-                spinner = Spinner("sd-inline-spinner", valign=Gtk.Align.CENTER)
-                spinner.start()
-                row.append(spinner)
+                if self._waiting_ring is None:
+                    self._waiting_ring = Spinner("sd-inline-spinner", valign=Gtk.Align.CENTER)
+                    self._waiting_ring.start()
+
+                elif self._waiting_ring.get_parent() is not None:
+                    self._waiting_ring.get_parent().remove(self._waiting_ring)
+
+                row.append(self._waiting_ring)
 
             row.append(readable_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
 

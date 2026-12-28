@@ -667,6 +667,7 @@ class ChatRoom:
         room_wall_button.connect("toggled", self.on_show_room_wall)
 
         self.sd_header_count = None
+        self.sd_shared_text = ""       # "Sharing 11,212,000 files", as it was last counted
         self.sd_header_picture = None
         self.sd_people_header = None
         self.sd_filter = None  # None (everyone), "known", "followed" or a country code
@@ -1786,7 +1787,6 @@ class ChatRoom:
             self.sd_header_count.set_text(absence or "")
             return
 
-        num_users = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
         num_files = 0
 
         for username in joined_room.users:
@@ -1795,13 +1795,16 @@ class ChatRoom:
             if watched_user is not None and watched_user.stats is not None:
                 num_files += watched_user.stats.num_files or 0
 
+        self.sd_shared_text = (
+            ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files) if num_files else "")
+        self._sd_show_summary()
+
+    def _sd_show_summary(self):
+
         # Not how many are online: the server only lists those who are
-        parts = [ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}]
-
-        if num_files:
-            parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
-
-        self.sd_header_count.set_text(" · ".join(parts))
+        num_users = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
+        users_text = ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
+        self.sd_header_count.set_text(" · ".join(text for text in (users_text, self.sd_shared_text) if text))
 
     def on_sd_filter_selected(self, dropdown, *_args):
 
@@ -1868,6 +1871,9 @@ class ChatRoom:
             if absence:
                 # Not "0 users" while you aren't in it: why you aren't
                 self.sd_header_count.set_text(absence)
+            else:
+                # At once, as in the tab beside it. Their files take longer to count and come after
+                self._sd_show_summary()
 
         self._sd_queue_filter_choices()
 
