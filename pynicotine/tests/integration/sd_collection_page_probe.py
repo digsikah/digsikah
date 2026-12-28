@@ -23,6 +23,8 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollectionitems import CollectionItem  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdcollectionitems import create_items  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
     original_init = mainwindow.MainWindow.__init__
     original_show_covers = sdcollectionpage.CollectionRow._show_covers  # pylint: disable=protected-access
@@ -168,7 +170,7 @@ def main():
         # What a cover says first is what they are sorted by
         results["texts"] = {}
 
-        for grouping in ("genres", "artists"):
+        for grouping in ("recent", "genres"):
             page.grouping_buttons[grouping].set_active(True)
             yield 500
             row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
@@ -337,7 +339,7 @@ def main():
         results["escape"] = [get_list_place()]
         page.search_entry.set_text("album 1")
         yield 400
-        page.grouping_buttons["artists"].set_active(True)
+        page.grouping_buttons["genres"].set_active(True)
         yield 300
         num_found = page.num_shown
         page.show_album(page.rows[0][0])
@@ -467,6 +469,63 @@ def main():
         profile.show("collection")
         page.kind_buttons["albums"].set_active(True)
         yield 500
+
+        # The artists: those with an album first, in circles, and the others in small rows. What each list is sorted by
+        # is its own
+        results["artists"] = artists = {}
+        grouping = page.grouping
+        tags = {f"/a/{number}/1.flac": f"Artist {number:02}" for number in range(30)}
+        tags.update({f"/a/song {number}.flac": f"Only {number:02}" for number in range(9)})
+        tags["/a/together.flac"] = "Artist 03 & Only 02"
+        file_tags = {path: FileTags("Jazz", artist, path if path.endswith("/1.flac") else None, None, 2000)
+                     for path, artist in tags.items()}
+        summary = {"items": create_items([(f"/a/{number}", [f"/a/{number}/1.flac"]) for number in range(30)],
+                                         [path for path in tags if not path.endswith("/1.flac")], file_tags, {}),
+                   "artists": tags}
+        page.refresh()
+        page.kind_buttons["artists"].set_active(True)
+        yield 600
+        artists["grouping"] = [grouping, page.grouping, page.pictures_button.get_visible()]
+        artists["num_shown"] = page.num_shown
+        artists["dividers"] = [row[0].count for row in page.rows if not hasattr(row[0], "key")]
+        artists["places"] = [place.title for place in page.places]
+        page.get_playing = lambda: ("/a/together.flac", True)
+        page._update_playing()  # pylint: disable=protected-access
+        cells = [cell for row in page._get_rows() for cell in row.cells  # pylint: disable=protected-access
+                 if cell.item is not None and cell.get_child_visible()]
+        artists["playing"] = [cell.item.name for cell in cells if cell.has_css_class("sd-playing")]
+        artists["shapes"] = sorted({
+            (cell.is_small, cell.cell.cover.get_width() == cell.cell.cover.get_height(),
+             cell.cell.cover.get_width() > 40)
+            for cell in cells if cell.get_mapped()})
+        artists["texts"] = [label.get_label() for label in cells[3].cell.labels]
+
+        # From one to the next one, as in the list; Back goes to the list, where it was
+        page.jump(2)
+        yield 400
+        value = page.scrolled.get_vadjustment().get_value()
+        page.open_item(page.items["artists"][29])
+        yield 400
+        artists["neighbors"] = [page.artist]
+
+        for step in (1, 1, -1):
+            profile.neighbor_buttons[step].emit("clicked")
+            yield 300
+            artists["neighbors"].append(page.artist)
+
+        artists["back_text"] = profile.get_back_text()
+        page.artist = page.items["artists"][0].name
+        profile.show("artist")
+        yield 300
+        artists["at_the_start"] = [button.get_sensitive() for button in profile.neighbor_buttons.values()]
+        profile.go_back()
+        yield 500
+        artists["back"] = [profile.page_id, page.kind, page.scrolled.get_vadjustment().get_value() == value]
+        artists["neighbors_shown"] = profile.neighbor_box.get_visible()
+
+        page.kind_buttons["albums"].set_active(True)
+        yield 500
+        artists["grouping_after"] = page.grouping
 
         Gtk.Settings.get_default().props.gtk_enable_animations = False
         page.jump_to(page.places[0])

@@ -20,6 +20,8 @@ GLYPHS = {
     "box.sd-chat-profile-picture label.sd-profile-picture-empty",
     "label.sd-star-on, image.sd-star-on", "label.sd-star-off, image.sd-star-off",
     "label.sd-profile-initial.sd-profile-initial-large", ".sd-person-avatar",
+    ".sd-artist-circle.sd-artist-circle-small label.sd-cover-initial",
+    ".sd-artist-circle.sd-artist-circle-large label.sd-cover-initial",
     ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large",
     "box.sd-room-picture > label"
 }

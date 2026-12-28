@@ -20,7 +20,7 @@ from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdcollection import group_albums
-from pynicotine.sdcollectionitems import ARTISTS
+from pynicotine.sdcollectionitems import NAME
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
@@ -140,7 +140,7 @@ def _read_folder_contents(_folder_path, song_paths, database):
     tags = {**{path: file_tags for path, (file_tags, _modified_at) in known.items()}, **found}
     albums, _loose = group_albums({path: (tags.get(path) or NO_TAGS).album for path in song_paths})
     items, _songs = create_items(albums, [], tags, {})
-    return tuple(item for section in arrange_items(items, ARTISTS) for item in section.items)
+    return tuple(item for section in arrange_items(items, NAME) for item in section.items)
 
 
 class FolderContents(BackgroundReader):

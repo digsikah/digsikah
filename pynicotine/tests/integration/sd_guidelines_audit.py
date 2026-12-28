@@ -43,7 +43,8 @@ SENTENCE_END = (".", "!", "?", "…", ":")
 
 # Buttons that are whole rows, cards, tabs or tiles: they fill their list or grid, as in WinUI
 WIDE_BUTTON_CLASSES = {
-    "sd-settings-link", "sd-card", "sd-tile", "sd-maintab", "sd-view-tab", "sd-nav", "sd-row", "sd-chip", "sd-view-chip"
+    "sd-settings-link", "sd-card", "sd-tile", "sd-maintab", "sd-view-tab", "sd-nav", "sd-row", "sd-chip",
+    "sd-view-chip", "sd-artist-picture"
 }
 # Smaller on purpose: what is inside the status bar, a 24 px table row, a selector's own capsule or a line of text
 SMALL_BUTTON_CLASSES = {

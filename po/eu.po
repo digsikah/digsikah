@@ -19732,8 +19732,8 @@ msgid "Your music as covers"
 msgstr "Zure musika azaletan"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Erakutsi bilduma», zure profilean, partekatzen duzuna urte, genero edo artisten arabera erakusten du. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Erakutsi bilduma», zure profilean, zure albumak, artistak eta abesti solteak erakusten ditu. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -20818,3 +20818,47 @@ msgstr "Zuriune-teklak abestia pausatzen du"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Edonondik, erreproduzitzailea aktibatuta badago. Idazten ari zarela, erabili Ktrl+Zuriunea."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures"
+msgstr "Bilatu argazkiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large pictures"
+msgstr "Argazki handiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small pictures"
+msgstr "Argazki txikiak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only with loose songs"
+msgstr "Abesti solteak bakarrik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only songs"
+msgstr "Abestiak soilik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "No artist with “%s”"
+msgstr "Ez dago «%s» duen artistarik"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Erakutsi artistak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s artist."
+msgid_plural "There are %(num)s artists."
+msgstr[0] "Artista %(num)s dago."
+msgstr[1] "%(num)s artista daude."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your artists, with their pictures"
+msgstr "Zure artistak, argazkiarekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
+msgstr "«Zure bilduma» atalak Artistak fitxa du. Klikatu bat harena duzun guztia ikusteko."

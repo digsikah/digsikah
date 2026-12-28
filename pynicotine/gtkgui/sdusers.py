@@ -330,8 +330,27 @@ class UsersView:
     def show_in_collection(self, file_path):
         """The page of your collection where this file is, from anywhere in the program."""
 
-        if self.show_own_widget():
-            self.own_profile.collection_page.show_file(file_path)
+        self.show_from_player(lambda page: page.show_file(file_path))
+
+    def show_from_player(self, show):
+        """show(collection page): a page of your collection, that Back leaves for where you were, not for the covers."""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is None:
+            return
+
+        own_profile = self.own_profile
+
+        if chrome.is_overlay_shown("own-profile"):
+            if chrome.jump_inside(lambda: show(own_profile.collection_page)):
+                own_profile.set_entry()
+
+        elif self.show_own_widget():
+            show(own_profile.collection_page)
+            own_profile.set_entry()
+
+        chrome.update_back_button()
 
     def show_own_widget(self):
         """Its place in the window; whoever calls it then says which page. False if there is no place for it."""

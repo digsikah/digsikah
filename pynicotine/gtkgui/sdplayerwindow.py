@@ -606,8 +606,8 @@ class PlayerWindow(Window):
         own_profile = self.player.window.sd_users.own_profile
 
         # While the tags are being read, the covers say so
-        if own_profile.collection_page.load_items() and self.player.window.sd_users.show_own_widget():
-            own_profile.collection_page.show_artist(info.artist)
+        if own_profile.collection_page.load_items():
+            self.player.window.sd_users.show_from_player(lambda page: page.show_artist(info.artist))
         else:
             self.player.window.sd_users.show_own_profile("collection")
 

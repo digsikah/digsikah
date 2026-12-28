@@ -70,8 +70,8 @@ class CollectionPageTest(TestCase):
         self.assertLessEqual(abs(results["play_margins"][1] - 8), 1)
         self.assertAlmostEqual(results["icon"][0], results["icon"][1] / 4, delta=4)
 
-        self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album", "Someone"])
-        self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone", "Album"])
+        self.assertEqual([texts[0].split()[0] for texts in results["texts"].values()], ["Album"] * 2)
+        self.assertEqual([texts[1].split()[0] for texts in results["texts"].values()], ["Someone"] * 2)
         self.assertTrue(all(texts[2].startswith(" · ") for texts in results["texts"].values()))
 
         self.assertEqual(len(results["album_covers"]), 6)
@@ -116,6 +116,22 @@ class CollectionPageTest(TestCase):
         for width, height in artist["covers"]:
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
+
+        artists = results["artists"]
+        self.assertEqual(artists["grouping"][1], "name")
+        self.assertEqual(artists["grouping_after"], artists["grouping"][0])
+        self.assertEqual(artists["num_shown"], 39)
+        self.assertEqual(artists["dividers"], ["9 artists"])
+        self.assertEqual(artists["places"], ["A", "Only songs"])
+        self.assertEqual(artists["playing"], ["Artist 03"])
+        self.assertEqual(artists["texts"], ["Artist 03", "1 album · 1 song"])
+        self.assertIn([False, True, True], artists["shapes"])
+        self.assertTrue(all(is_round for _is_small, is_round, _is_large in artists["shapes"]))
+        self.assertEqual(artists["neighbors"], ["Artist 29", "Only 00", "Only 01", "Only 00"])
+        self.assertEqual(artists["back_text"], "Back to Your collection")
+        self.assertEqual(artists["at_the_start"], [False, True])
+        self.assertEqual(artists["back"], ["collection", "artists", True])
+        self.assertFalse(artists["neighbors_shown"])
 
         self.assertEqual(results["after_leaving"], [1, False, False])
         self.assertEqual(results["jump"], [True, 1, True])

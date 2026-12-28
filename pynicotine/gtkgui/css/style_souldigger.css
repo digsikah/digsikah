@@ -4085,13 +4085,28 @@ list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-he
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
 button.sd-album-artist:hover { background-color: var(--sd-hover); }
 button.sd-album-artist:active { background-color: var(--sd-press); }
-button.sd-artist-picture { min-width: 64px; min-height: 64px; padding: 0; border: none; border-radius: 9999px; box-shadow: none;
-    background: var(--sd-tile-hover); color: var(--sd-t2); }
-button.sd-artist-picture image { -gtk-icon-size: 28px; }
-button.sd-artist-picture:hover { color: var(--sd-t0); }
-button.sd-artist-picture:active { background: var(--sd-press); }
-button.sd-artist-picture:hover .sd-profile-picture-frame { filter: brightness(1.12); }
-button.sd-artist-picture:active .sd-profile-picture-frame { filter: brightness(.9); }
+button.sd-artist-picture { min-width: 32px; min-height: 32px; padding: 0; border: none; border-radius: 9999px; box-shadow: none;
+    background: none; }
+button.sd-artist-picture > * { transition: filter 83ms linear; }
+button.sd-artist-picture:hover > * { filter: brightness(1.12); }
+button.sd-artist-picture:active > * { filter: brightness(.9); }
+image.sd-album-artist-arrow { -gtk-icon-size: 12px; color: var(--sd-t2); }
+/* The artists: a photo, or an initial as the people without one, that is as large as its circle lets it */
+.sd-stats-cover.sd-artist-circle { border-radius: 9999px; background: none; }
+.sd-artist-circle.sd-artist-circle-small label.sd-cover-initial { font-size: 13px; }
+.sd-artist-circle.sd-artist-circle-large label.sd-cover-initial { font-size: 48px; }
+button.sd-artist-cell { padding: 0; margin: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+button.sd-artist-cell:hover, button.sd-artist-cell:active { background: none; }
+button.sd-artist-cell .sd-artist-circle { transition: filter 83ms linear; }
+button.sd-artist-cell:hover .sd-artist-circle { filter: brightness(1.12); }
+button.sd-artist-cell:active .sd-artist-circle { filter: brightness(.9); }
+button.sd-artist-cell.sd-artist-cell-small { min-height: 48px; padding: 0 8px; margin: 0 -8px; }
+button.sd-artist-cell.sd-artist-cell-small:hover { background-color: var(--sd-hover); }
+button.sd-artist-cell.sd-artist-cell-small:active { background-color: var(--sd-press); }
+.sd-artist-ring { border-radius: 9999px; }
+button.sd-artist-cell.sd-playing .sd-artist-ring { outline: 3px solid var(--sd-accent); outline-offset: 2px; }
+button.sd-artist-cell.sd-artist-cell-small.sd-playing .sd-artist-ring { outline-width: 2px; outline-offset: 1px; }
+button.sd-artist-cell.sd-playing label.sd-body { color: var(--sd-accent); }
 list.sd-album-songs image { transform: translateY(1px); }  /* level with the letters of Segoe UI */
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */

@@ -88,6 +88,12 @@ def main():
                     [MissingAlbum("Dub from the Roots", "1974", 3)])
                 return
 
+            if page_id == "artists":
+                # With one that has an album, and one that only has a song
+                collection_page = window.sd_users.own_profile.collection_page
+                collection_page.kind_buttons["artists"].set_active(True)
+                return
+
             if page_id == "collection":
                 show_collection()
 
@@ -108,7 +114,8 @@ def main():
 
             file_paths = [f"/m/{number}.flac" for number in range(1, 5)]
             tags = {file_path: FileTags("Dub", "King Tubby", "Roots", None, 1976) for file_path in file_paths}
-            items = create_items([("/m", file_paths[:2])], file_paths[2:], tags, {})
+            tags["/m/5.flac"] = FileTags("Dub", "Augustus Pablo", None, None, 1976)
+            items = create_items([("/m", file_paths[:2])], [*file_paths[2:], "/m/5.flac"], tags, {})
             window.sd_users.own_profile.get_collection = lambda *_args: {"items": items}
 
         def show_edit_profile():
@@ -337,6 +344,7 @@ def main():
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
             ("collection", lambda: show_own_profile("collection")),
+            ("artists", lambda: show_own_profile("artists")),
             ("album", lambda: show_own_profile("album")),
             ("artist", lambda: show_own_profile("artist")),
             ("profile-edit", show_edit_profile),

@@ -22163,8 +22163,8 @@ msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostra la collezione», nel tuo profilo, mostra ciò che condividi per anni, generi o artisti. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostra la collezione», nel tuo profilo, mostra i tuoi album, i tuoi artisti e i brani singoli. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23249,3 +23249,47 @@ msgstr "Spazio mette in pausa il brano"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Ovunque, con il lettore attivo. Mentre scrivi, usa Ctrl+Spazio."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures"
+msgstr "Cerca foto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large pictures"
+msgstr "Foto grandi"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small pictures"
+msgstr "Foto piccole"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only with loose songs"
+msgstr "Solo con brani singoli"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only songs"
+msgstr "Solo brani"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "No artist with “%s”"
+msgstr "Nessun artista con «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Mostra gli artisti"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s artist."
+msgid_plural "There are %(num)s artists."
+msgstr[0] "C'è %(num)s artista."
+msgstr[1] "Ci sono %(num)s artisti."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your artists, with their pictures"
+msgstr "I tuoi artisti, con la loro foto"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
+msgstr "«La tua collezione» ha una scheda Artisti. Fai clic su uno per vedere tutto ciò che ne hai."

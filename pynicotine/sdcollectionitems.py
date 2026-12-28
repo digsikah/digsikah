@@ -19,13 +19,16 @@ from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
 
-YEARS, GENRES, ARTISTS, RECENT = GROUPINGS = ("years", "genres", "artists", "recent")
+YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
+NAME = "name"
+ARTIST_ORDERS = (NAME, GENRES, RECENT)
 _NAME_SEPARATOR = re.compile(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", re.IGNORECASE)
 _FEATURING = re.compile(r"\s*[\[(]?(?<!\w)(?:feat|ft|featuring)\b\.?\s*", re.IGNORECASE)
 _JOINER = re.compile(r"\s*[,;/+&]\s*|\s+[\[(]?(?:feat|ft|featuring)\b\.?\s*"
                      r"|\s+[\[(]?(?:with|vs|versus|and|x|y|i|e|et|und|con|amb|avec|mit)\b\.?\s+")
 _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
+_WORD = re.compile(r"\w+")
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
 
 
@@ -61,6 +64,31 @@ class CollectionItem(NamedTuple):
     @property
     def folder_paths(self):
         return tuple(sorted({os.path.dirname(file_path) for file_path in self.file_paths} | {self.folder_path}))
+
+
+class ArtistItem(NamedTuple):
+    """An artist of the collection, with what their page counts."""
+
+    name: str
+    genre: str
+    num_albums: int
+    num_songs: int           # the ones that aren't in those albums
+    added_at: float          # the last thing of theirs that came
+    sort_name: str
+    search_text: str
+
+    cover_kind = "artist"
+    is_song = False
+    is_compilation = False
+    year = None
+
+    @property
+    def key(self):
+        return "artist", self.sort_name
+
+    @property
+    def title(self):
+        return self.name
 
 
 class Section(NamedTuple):
@@ -237,6 +265,61 @@ class ArtistTitles(NamedTuple):
     songs: list
 
 
+def create_artist_items(albums, songs, song_artists):
+    """[ArtistItem], by name. Their numbers are those of find_artist_music, that for hundreds of artists, one by one,
+    would take seconds: here each text is compared only with the artists that share a word with it."""
+
+    artists = {fold(artist.name)[0]: artist.name for artist in list_artists(albums, songs, song_artists)}
+    names = {key: _get_names(name) for key, name in artists.items()}
+    by_word = {}
+
+    for key in artists:
+        by_word.setdefault(_get_first_word(key), []).append(key)
+
+    known = {}
+
+    def find_in(text):
+        """The artists that are in this text."""
+
+        if text not in known:
+            words = {"", *_WORD.findall(fold(format_artist(text))[0])}
+            known[text] = [key for word in words for key in by_word.get(word, ())
+                           if _is_by_artist(text, names[key], artists[key])] if text else []
+
+        return known[text]
+
+    own_albums = {key: [] for key in artists}
+    own_songs = {key: {} for key in artists}
+
+    for item in albums:
+        owners = [] if item.is_compilation else find_in(item.artist)
+
+        for key in owners:
+            own_albums[key].append(item)
+
+        for file_path in item.file_paths:
+            song_artist = song_artists.get(file_path)
+
+            for key in find_in(song_artist):
+                if key not in owners:
+                    own_songs[key].setdefault(fold(get_song_title(file_path, song_artist))[0], item)
+
+    for item in songs:
+        for key in find_in(item.artist):
+            own_songs[key][fold(item.title)[0]] = item
+
+    found = []
+
+    for key, name in artists.items():
+        items = own_albums[key] or list(own_songs[key].values())
+        genre = _most_common(item.genre for item in items) or ""
+        added_at = max((item.added_at for item in (*own_albums[key], *own_songs[key].values())), default=0)
+        found.append(ArtistItem(name, genre, len(own_albums[key]), len(own_songs[key]), added_at, key,
+                                fold(f"{name} {genre}")[0]))
+
+    return sorted(found, key=lambda item: item.sort_name)
+
+
 def list_artists(albums, songs, song_artists):
     """[ArtistTitles], those with more music first. Each one once: who the page of an artist would be about."""
 
@@ -300,6 +383,16 @@ def pick_artist(text, song_artists, known=None):
     return text
 
 
+def _get_first_word(text):
+    found = _WORD.search(text)
+    return found.group() if found else ""
+
+
+def _is_by_artist(text, names, artist):
+    """If this artist is in what a tag says. names: from _get_names(), those of the artist."""
+    return bool(names) and (names <= _get_names(format_artist(text)) or split_guests(text, artist) is not None)
+
+
 def find_artist_music(artist, albums, songs, song_artists):
     """(albums, [ArtistSong]) by an artist, alone or with others, the latest first."""
 
@@ -308,8 +401,7 @@ def find_artist_music(artist, albums, songs, song_artists):
 
     def is_by_artist(text):
         if text not in known:
-            known[text] = bool(names) and (
-                names <= _get_names(format_artist(text)) or split_guests(text, artist) is not None)
+            known[text] = _is_by_artist(text, names, artist)
 
         return known[text]
 
@@ -356,7 +448,7 @@ def _by_year(item):
 
 
 def arrange_items(items, grouping, is_flat=False):
-    """The sections of the page, in order. By artist and by date there's only one, without a name: their letters and
+    """The sections of the page, in order. By name and by date there's only one, without a name: their letters and
     their months only tell where you are (get_mark). is_flat: the results of a search, in the same order without
     sections."""
 
@@ -368,7 +460,7 @@ def arrange_items(items, grouping, is_flat=False):
     else:
         items = sorted(items, key=_by_artist)
 
-    if is_flat or grouping == ARTISTS:
+    if is_flat or grouping == NAME:
         return [Section(None, items)]
 
     sections = {}

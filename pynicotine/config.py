@@ -395,7 +395,8 @@ class Config:
                 "tags_clean": False,
                 "covers_enabled": False,
                 "covers_embed": False,
-                "collection_grouping": "years",  # "Your collection": "years", "genres", "artists" or "recent"
+                "collection_grouping": "years",  # "Your collection": "years", "genres" or "recent"
+                "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
                 "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)

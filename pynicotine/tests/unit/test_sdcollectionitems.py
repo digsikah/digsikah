@@ -7,11 +7,12 @@ from types import SimpleNamespace
 from unittest import TestCase
 
 from pynicotine.sdcollectionitems import CollectionItem
-from pynicotine.sdcollectionitems import ARTISTS
+from pynicotine.sdcollectionitems import NAME
 from pynicotine.sdcollectionitems import GENRES
 from pynicotine.sdcollectionitems import RECENT
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdcollectionitems import find_artist_music
@@ -214,7 +215,29 @@ class CollectionItemsTest(TestCase):
 
         albums = create_albums(("Zebra", "3", 2000, ""), ("Émile", "2", 2000, ""), ("abba", "1", 2000, ""),
                                (None, "4", 2000, ""))
-        self.assertEqual(get_titles(arrange_items(albums, ARTISTS)), [(None, ["1", "2", "3", "4"])])
+        self.assertEqual(get_titles(arrange_items(albums, NAME)), [(None, ["1", "2", "3", "4"])])
+
+    def test_artist_items_count_as_their_pages(self):
+
+        tags = {"/m/1/1.flac": "A feat. B", "/m/1/2.flac": "A", "/m/2/1.flac": "Mak & Sak", "/m/3/1.flac": "C",
+                "/m/3/2.flac": "b", "/m/x.flac": "B", "/m/y.flac": "A x B", "/m/z.flac": "!!!", "/m/w.flac": "Mak",
+                "/m/v.flac": "The Band and B", "/m/u.flac": "Émile"}
+        file_tags = {path: FileTags("Dub", artist, path.split("/")[2] if path.count("/") > 2 else None, None, 2000)
+                     for path, artist in tags.items()}
+        groups = [(f"/m/{number}", [path for path in tags if path.startswith(f"/m/{number}/")])
+                  for number in range(1, 4)]
+        albums, songs = create_items(groups, [path for path in tags if path.count("/") == 2], file_tags,
+                                     {"/m/y.flac": 5})
+        items = create_artist_items(albums, songs, tags)
+        self.assertIn("B", [item.name.upper() for item in items])
+        self.assertIn("!!!", [item.name for item in items])
+
+        for item in items:
+            own_albums, own_songs = find_artist_music(item.name, albums, songs, tags)
+            self.assertEqual((item.num_albums, item.num_songs), (len(own_albums), len(own_songs)), item.name)
+
+        self.assertEqual([item.name for item in items][-1], "The Band and B")
+        self.assertEqual(max(items, key=lambda item: item.added_at).added_at, 5)
 
     def test_the_latest_first(self):
 

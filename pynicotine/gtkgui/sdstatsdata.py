@@ -18,6 +18,7 @@ from gi.repository import GLib
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdcovers import find_cover_file
 from pynicotine.sdcovers import has_loose_songs
 from pynicotine.sddates import format_day_month
@@ -298,12 +299,7 @@ def _read_folder_cover(folder_paths, is_for_songs, size):
         if file_path is None or (is_for_songs and has_loose_songs(folder_path)):
             continue
 
-        try:
-            with open(encode_path(file_path), "rb") as file_handle:
-                pixbuf = _load_image(file_handle.read(MAX_COVER_BYTES), size)
-
-        except OSError:
-            continue
+        pixbuf = _read_image(file_path, size)
 
         if pixbuf is not None:
             return pixbuf
@@ -332,6 +328,12 @@ def _read_cover(album, size=COVER_SIZE):
 
     kind = getattr(album, "cover_kind", "folder")
 
+    if kind == "artist":
+        # The picture you chose for them: a cover isn't the artist
+        picture_path = ArtistPicture(album.name).get_source_path()
+        pixbuf = _read_image(picture_path, size) if picture_path is not None else None
+        return (pixbuf, pixbuf) if pixbuf is not None else None
+
     if kind == "song":
         pixbuf = (_read_song_cover(album.file_path, size)
                   or _read_folder_cover(album.folder_paths, is_for_songs=True, size=size))
@@ -346,6 +348,16 @@ def _read_cover(album, size=COVER_SIZE):
     blurred = pixbuf.scale_simple(6, 6, GdkPixbuf.InterpType.BILINEAR).scale_simple(
         96, 96, GdkPixbuf.InterpType.BILINEAR)
     return pixbuf, blurred
+
+
+def _read_image(file_path, size):
+
+    try:
+        with open(encode_path(file_path), "rb") as file_handle:
+            return _load_image(file_handle.read(MAX_COVER_BYTES), size)
+
+    except OSError:
+        return None
 
 
 def _load_image(data, size):
