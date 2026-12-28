@@ -22036,13 +22036,6 @@ msgid_plural "%(num)s more songs"
 msgstr[0] "%(num)s canción más"
 msgstr[1] "%(num)s canciones más"
 
-#: pynicotine/gtkgui/sdmorealbums.py
-#, python-format
-msgid "%(num)s user has it"
-msgid_plural "%(num)s users have it"
-msgstr[0] "lo tiene %(num)s usuario"
-msgstr[1] "lo tienen %(num)s usuarios"
-
 #: pynicotine/gtkgui/chatrooms.py
 msgid "_Wall"
 msgstr "Mur_o"

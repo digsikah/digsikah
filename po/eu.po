@@ -20109,13 +20109,6 @@ msgid_plural "%(num)s more songs"
 msgstr[0] "beste abesti %(num)s"
 msgstr[1] "beste %(num)s abesti"
 
-#: pynicotine/gtkgui/sdmorealbums.py
-#, python-format
-msgid "%(num)s user has it"
-msgid_plural "%(num)s users have it"
-msgstr[0] "erabiltzaile %(num)s-ek du"
-msgstr[1] "%(num)s erabiltzailek dute"
-
 #: pynicotine/gtkgui/chatrooms.py
 msgid "_Wall"
 msgstr "_Horma"
