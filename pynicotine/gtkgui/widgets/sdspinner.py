@@ -3,95 +3,133 @@
 
 """The ring of what takes a moment.
 
-GtkSpinner waits 400 ms before it appears, so that quick things don't blink. But if it goes off the screen in the
-meantime (a page that moves, a list that came at once), in GTK 4.24 it never appears again, whatever is done with it.
-Here, when it goes before it was seen, a new one takes its place. One already seen comes back at once, so a page
-that is built again while you wait doesn't lose it.
+It's drawn as that of GtkSpinner, and waits the same 400 ms before it appears, so that quick things don't blink. But
+that of GTK 4.24 stays out for ever if it leaves the screen in the meantime (a page that moves, a card that is built
+again) and, on Windows, sometimes even without leaving it. Here the wait is a matter of time alone: whatever happens to
+the widget meanwhile, once it has passed the ring is there."""
 
-Whether it was seen is told by a timer and not by the clock: a window busy for a second, with a long list, hasn't
-painted anything in the meantime."""
+import math
 
 from gi.repository import GLib
+from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
-class Spinner(Gtk.Box):
+class Spinner(Gtk.Widget):
     """As GtkSpinner. css_class: "sd-state-spinner" (32 px) or "sd-inline-spinner" (16 px, beside a text)."""
 
     __gtype_name__ = "DigsikahSpinner"
 
-    APPEAR_TIME = 600  # milliseconds, a bit more than what GtkSpinner waits
+    APPEAR_TIME = 400_000  # microseconds
+    TURN_TIME = 2_000_000
+    DEFAULT_SIZE = 16
 
     def __init__(self, css_class=None, size=-1, **kwargs):
 
-        super().__init__(**kwargs)
-        self._css_class = css_class
+        super().__init__(accessible_role=Gtk.AccessibleRole.PROGRESS_BAR, **kwargs)
         self._size = size
         self._is_spinning = False
-        self._is_seen = False
-        self._seen_timer = 0  # running while it's on the screen and spinning, without a pause
-        self._ring = None
+        self._waiting_since = None
+        self._left_at = None
+        self._tick_id = 0
 
-        self._create_ring()
+        if css_class:
+            add_css_class(self, css_class)
+
         self.connect("map", self._on_map)
         self.connect("unmap", self._on_unmap)
 
-    def _restart_timer(self):
-
-        if self._seen_timer:
-            GLib.source_remove(self._seen_timer)
-            self._seen_timer = 0
-
-        self._is_seen = False
-
-        if self._is_spinning and self.get_mapped():
-            self._seen_timer = GLib.timeout_add(self.APPEAR_TIME, self._on_seen)
-
-    def _on_seen(self):
-
-        self._seen_timer = 0
-        self._is_seen = True
-        return GLib.SOURCE_REMOVE
-
     def _on_map(self, *_args):
-        self._restart_timer()
+
+        now = GLib.get_monotonic_time()
+
+        if self._left_at is not None and now - self._left_at > self.APPEAR_TIME:
+            # It comes back for something else. A card that is built again only takes it out for an instant
+            self._waiting_since = now
+
+        self._left_at = None
+        self._update_tick()
 
     def _on_unmap(self, *_args):
+        self._left_at = GLib.get_monotonic_time()
+        self._update_tick()
 
-        is_seen = self._is_seen
-        self._restart_timer()
+    def _update_tick(self):
 
-        if not is_seen:
-            self._create_ring()
+        is_moving = self._is_spinning and self.get_mapped()
 
-    def _create_ring(self):
+        if is_moving and not self._tick_id:
+            if self._waiting_since is None:
+                self._waiting_since = GLib.get_monotonic_time()
 
-        if self._ring is not None:
-            self.remove(self._ring)
+            self._tick_id = self.add_tick_callback(self._on_tick)
 
-        self._ring = Gtk.Spinner(spinning=self._is_spinning, width_request=self._size, height_request=self._size)
+        elif not is_moving and self._tick_id:
+            self.remove_tick_callback(self._tick_id)
+            self._tick_id = 0
 
-        if self._css_class:
-            add_css_class(self._ring, self._css_class)
+    def _on_tick(self, *_args):
+        self.queue_draw()
+        return GLib.SOURCE_CONTINUE
 
-        self.append(self._ring)
+    def do_measure(self, _orientation, _for_size):  # pylint: disable=arguments-differ
+        size = self._size if self._size > 0 else self.DEFAULT_SIZE
+        return size, size, -1, -1
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        now = GLib.get_monotonic_time()
+
+        if not self._is_spinning or self._waiting_since is None or now - self._waiting_since < self.APPEAR_TIME:
+            return
+
+        width, height = self.get_width(), self.get_height()
+        size = min(width, height)
+        line_width = size / 8
+        radius = (size - line_width) / 2
+
+        builder = Gsk.PathBuilder()
+        builder.add_circle(Graphene.Point().init(width / 2, height / 2), radius)
+        path = builder.to_path()
+
+        # The whole circle, faint, and a fifth of it that goes round
+        color = self.get_color()
+        track_color = color.copy()
+        track_color.alpha *= 0.2
+        snapshot.append_stroke(path, Gsk.Stroke(line_width), track_color)
+
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(width / 2, height / 2))
+        snapshot.rotate(360 * (now % self.TURN_TIME) / self.TURN_TIME)
+        snapshot.translate(Graphene.Point().init(-width / 2, -height / 2))
+        length = math.tau * radius
+        stroke = Gsk.Stroke(line_width)
+        stroke.set_line_cap(Gsk.LineCap.ROUND)
+        stroke.set_dash([length * 0.2, length * 0.8])
+        snapshot.append_stroke(path, stroke, color)
+        snapshot.restore()
 
     def get_spinning(self):
         return self._is_spinning
 
     def set_spinning(self, is_spinning):
 
-        has_changed = (is_spinning != self._is_spinning)
-        self._is_spinning = is_spinning
-        self._ring.set_spinning(is_spinning)
+        if is_spinning == self._is_spinning:
+            return
 
-        if has_changed:
-            self._restart_timer()
+        self._is_spinning = is_spinning
+        self._waiting_since = None
+        self._update_tick()
+        self.queue_draw()
 
     def start(self):
         self.set_spinning(True)
 
     def stop(self):
         self.set_spinning(False)
+
+
+Spinner.set_css_name("spinner")

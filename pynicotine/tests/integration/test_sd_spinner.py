@@ -85,8 +85,8 @@ class SpinnerTest(TestCase):
         loop.run()
         self.assertEqual(found, [True])
 
-    def test_a_busy_window_has_not_shown_it(self):
-        """With the window busy, time goes by but nothing is painted: a card built again then lost the ring forever."""
+    def test_a_card_built_again_and_again(self):
+        """What comes from someone else builds their card many times in a second, and the window is busy meanwhile."""
 
         import time
 
@@ -108,8 +108,8 @@ class SpinnerTest(TestCase):
         loop = GLib.MainLoop()
         found = []
 
-        def be_busy():
-            time.sleep(0.8)
+        def build_again():
+            time.sleep(0.1)
             box.remove(spinner)
             box.append(spinner)
 
@@ -118,10 +118,15 @@ class SpinnerTest(TestCase):
             snapshot = Gtk.Snapshot()
             box.snapshot_child(spinner, snapshot)
             found.append(snapshot.to_node() is not None)
-            loop.quit()
 
-        for delay, callback in ((50, be_busy), (2500, look)):
-            GLib.timeout_add(delay, lambda callback=callback: callback() and False)
+            if len(found) == 2:
+                loop.quit()
+
+        for delay in range(100, 1300, 200):
+            GLib.timeout_add(delay, lambda: build_again() and False)
+
+        for delay in (200, 1500):
+            GLib.timeout_add(delay, lambda: look() and False)
 
         loop.run()
-        self.assertEqual(found, [True])
+        self.assertEqual(found, [False, True])
