@@ -495,6 +495,7 @@ class CollectionRow(Gtk.Box):
 
         self.index = index
         self.is_outdated = True
+        set_css_class(self, "sd-first-row", index == 0)
         margin_top = self.page.get_top_margin() if index == 0 else 0
         self.set_size_request(-1, self.page.get_row_height(index) + margin_top)
 
@@ -1064,8 +1065,8 @@ class CollectionPage:
             return self._awaited_view
 
         self.keep_place()
-        return CollectionView(self.kind, self.grouping, self.query, self.is_reviewing, self.is_various, self.has_chosen_kind,
-                              self._before_search, self._left_place)
+        return CollectionView(self.kind, self.grouping, self.query, self.is_reviewing, self.is_various,
+                              self.has_chosen_kind, self._before_search, self._left_place)
 
     def keep_place(self):
         """Before the list goes out of sight."""
@@ -3002,8 +3003,8 @@ def format_duration(seconds):
 
 
 class AlbumPage:
-    """One of your albums: its cover and what it is, its songs, and the others you have by the artist. Or a pile of loose
-    songs, that is one more of them."""
+    """One of your albums: its cover and what it is, its songs, and the others you have by the artist.
+    Or a pile of loose songs, that is one more of them."""
 
     def __init__(self, collection_page):
 

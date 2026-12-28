@@ -4115,6 +4115,7 @@ list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-he
 /* The same rows in the list of the collection, up to the edges of the box */
 button.sd-song-cell { min-height: 51px; padding: 0 16px; margin: 0 -16px; border: none; border-top: 1px solid var(--sd-l1);
     border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
+.sd-first-row button.sd-song-cell { border-top-color: transparent; }  /* the header already has its line */
 button.sd-song-cell:hover { background-color: var(--sd-hover); }
 button.sd-song-cell:active { background-color: var(--sd-press); }
 button.sd-song-cell:focus-visible { outline-offset: -2px; }

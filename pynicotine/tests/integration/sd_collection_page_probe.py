@@ -751,7 +751,8 @@ def main():
         # The loose songs in piles, that open and play as an album; those of a search, and by date, in a list
         results["piles"] = piles = {}
         old_summary = summary
-        tags = {f"/p/{number}.flac": FileTags("Dub" if number < 5 else "House", f"Artist {number % 3}", None, None, 1999)
+        tags = {f"/p/{number}.flac": FileTags(
+            "Dub" if number < 5 else "House", f"Artist {number % 3}", None, None, 1999)
                 for number in range(9)}
         tags.update({f"/p/{album}/{number}.flac": FileTags(genre, artist or f"Artist {number}", album, None, 2000)
                      for album, genre, artist in (("Own", "Dub", "Artist 0"), ("Mix", "House", None),

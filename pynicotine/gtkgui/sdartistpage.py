@@ -192,7 +192,8 @@ class ArtistPage:
         return PagePosition(self.widget.get_vadjustment().get_value(), self.is_showing_all, self.is_showing_related)
 
     def find_cover(self, album):
-        return next((cell.cell.cover for cell in (*self.album_cells, *self.appearance_cells) if cell.item is album), None)
+        cells = (*self.album_cells, *self.appearance_cells)
+        return next((cell.cell.cover for cell in cells if cell.item is album), None)
 
     def _get_own_albums(self, _artist):
         return [(album.title, album.file_paths) for album in self.albums]

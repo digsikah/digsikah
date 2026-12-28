@@ -162,7 +162,8 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["here"], {
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
-            "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False], "num_new_places": [1, 0],
+            "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False],
+            "num_new_places": [1, 0],
             "was_whole": False, "has_come": True})
 
         self.assertEqual(results["after_leaving"], [1, False, False])
