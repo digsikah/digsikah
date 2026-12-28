@@ -20450,6 +20450,14 @@ msgstr "Canciones"
 msgid "Download record"
 msgstr "Descargar el álbum"
 
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download record to…"
+msgstr "Descargar el álbum a…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download the folder to…"
+msgstr "Descargar la carpeta a…"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
 msgstr "Elige un álbum"

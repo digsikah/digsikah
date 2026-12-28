@@ -4,6 +4,7 @@
 """The songs of a record, beside the albums of someone you follow or a user like you: what's inside the folder before
 you download it, and each song on its own. The files come with the person's list, so nothing is asked for."""
 
+from gi.repository import Graphene
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -13,7 +14,10 @@ from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import get_file_icon_name
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
+from pynicotine.gtkgui.widgets.popupmenu import popup_actions
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdowned import OWNED
@@ -26,12 +30,31 @@ MIN_WIDTH = 320  # px at 100 %; they hide when they don't fit (AlbumColumns)
 MAX_SONGS = 500  # a folder can have thousands of loose songs, and each row is built at once
 
 
-class RecordSongs:
-    """on_download(button, username, item, files) downloads files, or the whole record if files is None."""
+class SongRow(Gtk.ListBoxRow):
+    """button: the one that downloads it, or None if there's nothing to ask for."""
 
-    def __init__(self, on_download, on_back):
+    __gtype_name__ = "DigsikahSongRow"
+
+    def __init__(self, songs, file_data, **kwargs):
+
+        super().__init__(**kwargs)
+        self.songs = songs
+        self.file_data = file_data
+        self.button = None
+
+    def sd_popup_menu(self, pos_x, pos_y):
+        """The right-click menu, also with the keyboard (popup_focused_menu)."""
+        return self.songs.on_song_menu(self, pos_x, pos_y)
+
+
+class RecordSongs:
+    """on_download(button, username, item, files) downloads files, or the whole record if files is None.
+    choose_folder(callback) asks where to download something, and calls callback(folder path)."""
+
+    def __init__(self, on_download, on_back, choose_folder=None):
 
         self._on_download = on_download
+        self._choose_folder = choose_folder
         self._shown = None
         self.username = None
         self.item = None
@@ -71,6 +94,9 @@ class RecordSongs:
         add_css_class(self.song_list, "sd-discover-folders")
         add_css_class(self.song_list, "sd-discover-records")
         add_css_class(self.song_list, "sd-record-songs")
+        # On the list, so that the space around the rows answers too. The keyboard asks the row
+        add_context_click(self.song_list, self._on_context_click)
+        self.song_list.sd_popup_menu = None
         self.state = StateView("sd-music-note-symbolic")
         self.song_list.set_placeholder(self.state.widget)
         self.scrolled = Gtk.ScrolledWindow(child=self.song_list, vexpand=True,
@@ -204,8 +230,10 @@ class RecordSongs:
             add_css_class(label, "sd-t2")
             row.append(label)
 
+        list_row = SongRow(self, file_data, child=row, activatable=False)
+
         if not can_download:
-            return Gtk.ListBoxRow(child=row, activatable=False)
+            return list_row
 
         # The same button as the rows of records: it shows with the pointer or the focus on the row
         text = _("Request access") if is_locked else _("Download")
@@ -220,9 +248,41 @@ class RecordSongs:
             button.set_opacity(0)
         else:
             button.connect("clicked", self._on_download_song, file_data)
+            list_row.button = button
 
         row.append(button)
-        return Gtk.ListBoxRow(child=row, activatable=False)
+        return list_row
+
+    def on_song_menu(self, row, pos_x, pos_y):
+        """The commands of a file in their folders."""
+
+        username, item, file_data, button = self.username, self.item, row.file_data, row.button
+        download_items = []
+
+        def download_to(download_folder_path):
+            self._on_download(button, username, item, [file_data], download_folder_path)
+
+        if button is not None and button.get_sensitive():
+            if item["locked"]:
+                download_items.append((_("Request access"), lambda: button.emit("clicked"), None, None))
+            else:
+                download_items += [
+                    (_("Download _File"), lambda: button.emit("clicked"), "download_files", None),
+                    (_("Download File _To…"), lambda: self._choose_folder(download_to), None, None)]
+
+        return popup_actions(row, (download_items, [
+            (_("Copy slsk:// link"), lambda: clipboard.copy_text(core.userbrowse.get_soulseek_url(
+                username, "\\".join([item["folder"], file_data.path]))), None, None)]), pos_x, pos_y)
+
+    def _on_context_click(self, pos_x, pos_y):
+
+        row = self.song_list.get_row_at_y(int(pos_y))
+
+        if not isinstance(row, SongRow):
+            return False
+
+        success, point = self.song_list.compute_point(row, Graphene.Point().init(pos_x, pos_y))
+        return row.sd_popup_menu(*((point.x, point.y) if success else (None, None)))
 
     def _on_download_song(self, button, file_data):
         self._on_download(button, self.username, self.item, [file_data])

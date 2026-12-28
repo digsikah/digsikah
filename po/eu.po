@@ -18526,6 +18526,14 @@ msgstr "Abestiak"
 msgid "Download record"
 msgstr "Deskargatu albuma"
 
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download record to…"
+msgstr "Deskargatu albuma hona…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download the folder to…"
+msgstr "Deskargatu karpeta hona…"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
 msgstr "Aukeratu album bat"

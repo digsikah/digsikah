@@ -9,10 +9,12 @@ its copies."""
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
+from gi.repository import Graphene
 from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
@@ -217,6 +219,15 @@ class FolderRow(Gtk.Box):
         if self.entry is not None:
             self.record_list.page.on_record_clicked(self.entry)
 
+    def sd_popup_menu(self, pos_x, pos_y):
+        """The right-click menu, also with the keyboard (popup_focused_menu)."""
+
+        if self.entry is None:
+            return False
+
+        self.record_list.select(self.entry)
+        return self.record_list.page.on_record_menu(self, self.entry, pos_x, pos_y)
+
     def _on_download(self, button):
 
         self.entry.is_asked = True
@@ -302,7 +313,7 @@ class FolderRow(Gtk.Box):
 
 class RecordList:
     """page has on_record_selected(entry), on_record_clicked(entry), on_record_activated(entry), on_download_folder
-    (button, username, item), get_quality_text(item) and create_record_entry(record). state: the StateView that shows
+    (button, username, item), on_record_menu(row, entry, pos_x, pos_y), get_quality_text(item) and create_record_entry(record). state: the StateView that shows
     with no rows."""
 
     def __init__(self, page, state):
@@ -326,6 +337,9 @@ class RecordList:
         add_css_class(self.view, "sd-discover-folders")
         add_css_class(self.view, "sd-discover-records")
         set_name(self.view, _("Albums"))
+        # On the list and not on each row, so that the space around them answers too. The keyboard asks the row
+        add_context_click(self.view, self._on_context_click)
+        self.view.sd_popup_menu = None
 
         # The rows don't set the card's minimum width: they take two lines when it's narrow
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.EXTERNAL)
@@ -498,6 +512,43 @@ class RecordList:
 
         if not self._changing and entry is not None:
             self.page.on_record_selected(entry)
+
+    def select(self, entry):
+
+        for list_item in self._bound:
+            if list_item.get_item() is entry:
+                self.selection.set_selected(list_item.get_position())
+                return
+
+    def show_asked(self, entry):
+        """You asked for it from its menu: its button goes off, as if you had clicked it."""
+
+        entry.is_asked = True
+        row = self.get_row(entry.key)
+
+        if isinstance(row, FolderRow):
+            row.show_asked()
+
+    def _on_context_click(self, pos_x, pos_y):
+
+        widget = self.view.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
+
+        if widget is None or widget is self.view:
+            return False
+
+        while widget.get_parent() is not None and widget.get_parent() is not self.view:
+            if isinstance(widget, FolderRow):
+                break
+
+            widget = widget.get_parent()
+
+        row = widget if isinstance(widget, FolderRow) else widget.get_first_child()
+
+        if not isinstance(row, FolderRow):
+            return False
+
+        success, point = self.view.compute_point(row, Graphene.Point().init(pos_x, pos_y))
+        return row.sd_popup_menu(*((point.x, point.y) if success else (None, None)))
 
     def _on_activate(self, _view, position):
 
