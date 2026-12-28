@@ -22,6 +22,7 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
@@ -57,6 +58,17 @@ def _label(text="", css_class=None, wrap=True, xalign=0, **kwargs):
     if wrap:
         label.set_max_width_chars(60)
         tie_label_words(label)
+
+    if css_class:
+        add_css_class(label, css_class)
+
+    return label
+
+
+def _note_text(text="", css_class=None):
+    """The text of a box: as wide as in a card of Settings. In lines of 60 letters it left a third of the box empty."""
+
+    label = Gtk.Label(label=text, wrap=True, xalign=0)
 
     if css_class:
         add_css_class(label, css_class)
@@ -251,12 +263,13 @@ class SouldiggerWizard(Dialog):
 
         # An offer to bring the data of Nicotine+, if it's on this computer. Compact and under the form, so that the
         # step fits without scrolling
-        self.import_card = Gtk.Box(spacing=12)
+        self.import_card = Gtk.Box(spacing=24)
         add_css_class(self.import_card, "sd-wizard-note")
         import_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         import_text.append(_label(_("Coming from Nicotine+?"), "sd-wizard-field-title"))
-        import_text.append(_label(_("We found it on this computer. We can import your account, the people you "
-                                    "follow, bans, folders, pending downloads and wishes.")))
+        import_text.append(card_text(_note_text(
+            _("We found it on this computer. We can import your account, the people you follow, bans, folders, "
+              "pending downloads and wishes."))))
         import_button = Gtk.Button(label=_("Import…"), valign=Gtk.Align.CENTER)
         import_button.connect("clicked", self.on_import)
         self.import_card.append(import_text)
@@ -427,8 +440,8 @@ class SouldiggerWizard(Dialog):
         note = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(note, "sd-wizard-note")
         note.append(_label(_("This works because we all share."), "sd-wizard-field-title"))
-        self.sharing_label = _label("")
-        note.append(self.sharing_label)
+        self.sharing_label = _note_text()
+        note.append(card_text(self.sharing_label))
         page.append(note)
 
         self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -818,13 +831,13 @@ class SouldiggerWizard(Dialog):
         self.summary_label = _label("")
         page.append(self.summary_label)
 
-        port_row = Gtk.Box(spacing=12)
+        port_row = Gtk.Box(spacing=24)
         add_css_class(port_row, "sd-wizard-note")
         port_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         self.port_title_label = _label("", "sd-wizard-field-title")
-        self.port_subtitle_label = _label("", "dim-label")
+        self.port_subtitle_label = _note_text(css_class="dim-label")
         port_text.append(self.port_title_label)
-        port_text.append(self.port_subtitle_label)
+        port_text.append(card_text(self.port_subtitle_label))
         self.port_fix_button = Gtk.Button(label=_("How to fix it"), valign=Gtk.Align.CENTER, visible=False)
         self.port_fix_button.connect("clicked", self.on_fix_port)
         port_row.append(port_text)
