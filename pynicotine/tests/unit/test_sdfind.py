@@ -41,6 +41,11 @@ class FindTest(TestCase):
             self.assertEqual(sdfind.fold(text)[0], "don't - won't")
             self.assertEqual(sdfind.strip_accents(text).lower(), "don't - won't")
 
+    def test_quick_text_is_the_same(self):
+
+        for text in ("Björk — Début", "L·l à é ñ ß İstanbul", "ＡＢＣ ﬁ 가각 ガ", "Plain ASCII — Album", "Ελλάς \u0301x", "Don’t – ´x´", ""):
+            self.assertEqual(sdfind.fold_text(text), sdfind.fold(text)[0])
+
     def test_text_only_when_nothing_else_matches(self):
         self.assertEqual(self._find("te"), ["Tema", "Ajuda i dreceres de teclat"])
         self.assertEqual(self._find("te", always_text=True),

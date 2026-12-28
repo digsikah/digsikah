@@ -7,9 +7,12 @@ What is left for when there's nothing to draw may never run: while something mov
 "Searching…", a ring), a large or slow screen always has another frame to draw first. It happened on Windows with the
 results of Search. This one waits for the same moment, but not for ever."""
 
+from time import monotonic
+
 from gi.repository import GLib
 
 CHECK_INTERVAL = 40  # ms
+SETTLING_TIME = 0.5  # seconds after the last layout: what looks at it may change it again, more than once
 MAX_CHECKS = 3       # After a long task there's time for a frame between two of them, so sizes are up to date
 
 
@@ -109,6 +112,118 @@ def after_layout(widget, callback, *args):
         clock.sd_layout_queue.waiting.append(run)
 
     return cancel
+
+
+class _FrameWatch:
+    """Who looks at each frame of a window. A frame clock with a tick callback never stops: 60 frames a second, or as
+    many as the screen has, also with the program left alone for hours. This one lets it stop once nothing moves."""
+
+    def __init__(self, clock):
+
+        self.clock = clock
+        self.looks = []
+        self._is_updating = False
+        self._settled_at = 0
+
+        clock.connect("before-paint", self._on_frame)
+        clock.connect_after("layout", self.wake)
+
+    def add(self, look):
+        self.looks.append(look)
+        self.wake()
+
+    def remove(self, look):
+
+        self.looks.remove(look)
+
+        if not self.looks:
+            # Its window may be closing
+            self._stop_updating()
+
+    def _stop_updating(self):
+
+        if self._is_updating:
+            self._is_updating = False
+            self.clock.end_updating()
+
+    def wake(self, *_args):
+
+        self._settled_at = monotonic() + SETTLING_TIME
+
+        if not self._is_updating and self.looks:
+            self._is_updating = True
+            self.clock.begin_updating()
+
+    def _on_frame(self, *_args):
+
+        for look in self.looks[:]:
+            if look in self.looks:
+                look()
+
+        if monotonic() > self._settled_at:
+            self._stop_updating()
+
+
+def _get_frame_watch(widget):
+
+    clock = widget.get_frame_clock()
+
+    if clock is None:
+        return None
+
+    if not hasattr(clock, "sd_frame_watch"):
+        clock.sd_frame_watch = _FrameWatch(clock)
+
+    return clock.sd_frame_watch
+
+
+def on_every_frame(widget, callback):
+    """callback(widget, None) before each frame, until it returns False, as widget.add_tick_callback(). The difference:
+    it doesn't ask for frames while nothing changes on the screen, so the program can rest. For what looks at how the
+    page is; what moves by itself needs add_tick_callback().
+
+    Something that changes without a new layout (what's inside a hidden widget) has to call wake_frames()."""
+
+    watch = None
+    handler_ids = []
+
+    def look():
+        if callback(widget, None) is False:
+            on_unrealize()
+
+            for handler_id in handler_ids:
+                widget.disconnect(handler_id)
+
+            handler_ids.clear()
+
+    def on_realize(*_args):
+
+        nonlocal watch
+
+        watch = _get_frame_watch(widget)
+        watch.add(look)
+
+    def on_unrealize(*_args):
+
+        nonlocal watch
+
+        if watch is not None:
+            watch.remove(look)
+            watch = None
+
+    handler_ids += [widget.connect("realize", on_realize), widget.connect("unrealize", on_unrealize)]
+
+    if widget.get_realized():
+        on_realize()
+
+
+def wake_frames(widget):
+    """What on_every_frame() looks at has changed, and GTK has nothing to draw."""
+
+    watch = _get_frame_watch(widget)
+
+    if watch is not None:
+        watch.wake()
 
 
 def on_new_width(widget, callback):

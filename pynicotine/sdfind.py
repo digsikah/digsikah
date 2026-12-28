@@ -23,6 +23,10 @@ def fold(text):
     """The text without case or accents and with plain apostrophes and dashes, and the position in the original of each
     of its characters."""
 
+    if text.isascii():
+        # As most names: there is nothing to take apart
+        return text.lower(), range(len(text))
+
     folded = []
     positions = []
 
@@ -33,6 +37,22 @@ def fold(text):
                 positions.append(index)
 
     return "".join(folded), positions
+
+
+class _FoldedChars(dict):
+    """For str.translate(): what each character becomes, found out the first time."""
+
+    def __missing__(self, code):
+        self[code] = folded = fold(chr(code))[0]
+        return folded
+
+
+_FOLDED_CHARS = _FoldedChars()
+
+
+def fold_text(text):
+    """The text of fold(), when the positions aren't needed: much quicker, for hundreds of thousands of names."""
+    return text.lower() if text.isascii() else text.translate(_FOLDED_CHARS)
 
 
 def strip_accents(text):

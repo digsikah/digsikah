@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The records of someone in Following and Users like you: groups you can fold and a row per record. Some people share
-26,000 of them, so only the rows on screen exist and each one is used again for another record as you scroll."""
+300,000 of them, so only the rows on screen exist and each one is used again for another record as you scroll. What a
+row shows (its entry) isn't worked out either until it comes into sight: meanwhile there's only the record, the list of
+its copies."""
 
 from gi.repository import Gio
 from gi.repository import GLib
@@ -14,12 +16,14 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import human_size
 
 NAME_WIDTH = 420      # px at 100 %: the column of the names
 NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
+MANY_ROWS = 200
 
 
 class RecordEntry(GObject.Object):
@@ -64,6 +68,64 @@ class FolderEntry(RecordEntry):
         self.line = line
         self.can_download = can_download
         self.is_asked = False
+
+
+def _get_key(entry):
+    """The key of an entry, or the one a record will have."""
+
+    if not isinstance(entry, list):
+        return entry.key
+
+    return entry[0]["folder"] if len(entry) == 1 else ("copies", entry[0]["copies_key"])
+
+
+def _is_folder(entry):
+    return len(entry) == 1 if isinstance(entry, list) else isinstance(entry, FolderEntry)
+
+
+class RecordModel(GObject.Object, Gio.ListModel):
+    """entries: [RecordEntry or a record]. create_entry(record): its entry."""
+
+    __gtype_name__ = "DigsikahRecordModel"
+
+    def __init__(self, create_entry):
+
+        super().__init__()
+        self.create_entry = create_entry
+        self.entries = []
+
+    def do_get_item_type(self):  # pylint: disable=arguments-differ
+        return RecordEntry.__gtype__  # pylint: disable=no-member
+
+    def do_get_n_items(self):    # pylint: disable=arguments-differ
+        return len(self.entries)
+
+    def do_get_item(self, position):  # pylint: disable=arguments-differ
+
+        if position >= len(self.entries):
+            return None
+
+        entry = self.entries[position]
+
+        if isinstance(entry, list):
+            entry = self.entries[position] = self.create_entry(entry)
+
+        return entry
+
+    def splice(self, entries, position, num_removed, num_added, keep_place=True):
+        """keep_place: GTK looks among the new rows for the ones that were in sight, to stay there. Each one is made to
+        be compared, which takes seconds with hundreds of thousands."""
+
+        if not keep_place and num_removed and num_added > MANY_ROWS:
+            # Nothing stays below either: the list would go down with it
+            num_rows = len(self.entries)
+            self.entries = entries[:position]
+            self.items_changed(position, num_rows - position, 0)
+            num_removed = 0
+            num_added = len(entries) - position
+
+        self.entries = entries
+        self.items_changed(position, num_removed, num_added)
 
 
 class FolderRow(Gtk.Box):
@@ -240,23 +302,25 @@ class FolderRow(Gtk.Box):
 
 class RecordList:
     """page has on_record_selected(entry), on_record_clicked(entry), on_record_activated(entry), on_download_folder
-    (button, username, item) and get_quality_text(item). state: the StateView that shows with no rows."""
+    (button, username, item), get_quality_text(item) and create_record_entry(record). state: the StateView that shows
+    with no rows."""
 
     def __init__(self, page, state):
 
         self.page = page
-        self.entries = []
+        self.username = None  # whose records they are
         self.is_narrow = False
         self.button_widths = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self._bound = {}  # list item: its row or widget
         self._changing = False
 
-        self.model = Gio.ListStore(item_type=RecordEntry)
+        self.model = RecordModel(page.create_record_entry)
         self.selection = Gtk.SingleSelection(model=self.model, autoselect=False, can_unselect=False)
         self.selection.connect("notify::selected-item", self._on_selected)
         factory = Gtk.SignalListItemFactory()
         factory.connect("bind", self._on_bind)
         factory.connect("unbind", self._on_unbind)
+        factory.connect("teardown", self._on_teardown)
         self.view = Gtk.ListView(model=self.selection, factory=factory)
         self.view.connect("activate", self._on_activate)
         add_css_class(self.view, "sd-discover-folders")
@@ -291,7 +355,9 @@ class RecordList:
 
             widget.show_entry(entry)
 
-        list_item.set_child(widget)
+        if list_item.get_child() is not widget:
+            list_item.set_child(widget)
+
         self._bound[list_item] = widget
 
     def _on_unbind(self, _factory, list_item):
@@ -301,6 +367,17 @@ class RecordList:
         if not isinstance(widget, FolderRow):
             list_item.set_child(None)
 
+    def _on_teardown(self, _factory, list_item):
+        """The clicks of a row know the row, so it would never be freed on its own."""
+
+        row = getattr(list_item, "sd_folder_row", None)
+
+        if row is not None:
+            list_item.sd_folder_row = None
+            list_item.set_child(None)
+            self.button_widths.remove_widget(row.button)
+            release_page(row)
+
     def set_narrow(self, is_narrow):
 
         self.is_narrow = is_narrow
@@ -308,6 +385,10 @@ class RecordList:
         for widget in self._bound.values():
             if isinstance(widget, FolderRow):
                 widget.show_entry(widget.entry)
+
+    @property
+    def entries(self):
+        return self.model.entries
 
     def allow_asking(self):
         """A click turns the button off until the next refresh, as what you asked for may not have come."""
@@ -322,40 +403,73 @@ class RecordList:
 
     # Entries #
 
-    def show(self, entries, selected_folder=None):
-        """The rows that say the same stay, and so does where you were. selected_folder: the one to choose."""
+    def _says_the_same(self, old, new):
+        """Whether the row of old can stay for new. Each one is an entry or a record, that has never been in sight."""
+
+        if old is new:
+            return True
+
+        if isinstance(old, list) and isinstance(new, list):
+            return len(old) == len(new) and old[0]["folder"] == new[0]["folder"]
+
+        if _get_key(old) != _get_key(new):
+            return False
+
+        old, new = (self.page.create_record_entry(entry) if isinstance(entry, list) else entry for entry in (old, new))
+        return old.signature == new.signature
+
+    @staticmethod
+    def _keep(old, new):
+        """The same words, and maybe a newer list of theirs."""
+
+        if isinstance(old, list):
+            return new
+
+        if isinstance(old, FolderEntry):
+            old.item = new[0] if isinstance(new, list) else new.item
+
+        return old
+
+    def show(self, entries, selected_folder=None, username=None):
+        """The rows that say the same stay, and so does where you were. entries: with a RecordEntry for each row or, for
+        a record that isn't unfolded nor has anything else to say, the list of its copies. selected_folder: the one to
+        choose. username: whose they are."""
 
         old = self.entries
         start = 0
         end = 0
-        shortest = min(len(old), len(entries))
+        shortest = min(len(old), len(entries)) if username == self.username else 0
+        self.username = username
 
-        while start < shortest and old[start].signature == entries[start].signature:
+        while start < shortest and self._says_the_same(old[start], entries[start]):
             start += 1
 
-        while end < shortest - start and old[-1 - end].signature == entries[-1 - end].signature:
+        while end < shortest - start and self._says_the_same(old[-1 - end], entries[-1 - end]):
             end += 1
 
         self._changing = True
-        kept = [*zip(old[:start], entries[:start]), *(zip(old[-end:], entries[-end:]) if end else ())]
+        num_new = len(entries) - start - end
+        entries = list(entries)
 
-        for old_entry, entry in kept:
-            if isinstance(entry, FolderEntry):
-                # The same words, and maybe a newer list of theirs
-                old_entry.item = entry.item
+        for index in (*range(start), *range(-end, 0)):
+            entries[index] = self._keep(old[index], entries[index])
 
-        new = entries[start:len(entries) - end]
-        self.entries = [*old[:start], *new, *old[len(old) - end:]]
-        self.model.splice(start, len(old) - start - end, new)
-        position = next((index for index, entry in enumerate(self.entries)
-                         if isinstance(entry, FolderEntry) and entry.key == selected_folder),
-                        Gtk.INVALID_LIST_POSITION)
+        # From the top there's no place to keep, unless the keyboard is in one of the rows
+        keep_place = self.scrolled.get_vadjustment().get_value() > 0 or self.view.get_focus_child() is not None
+
+        if not keep_place and start <= self.selection.get_selected() < len(old) - end:
+            # GTK would look for it among the new rows too
+            self.selection.set_selected(Gtk.INVALID_LIST_POSITION)
+
+        self.model.splice(entries, start, len(old) - start - end, num_new, keep_place)
+        position = next((index for index, entry in enumerate(entries)
+                         if _is_folder(entry) and _get_key(entry) == selected_folder), Gtk.INVALID_LIST_POSITION)
         self.selection.set_selected(position)
         self._changing = False
         self.widget.set_visible_child_name("list" if self.entries else "state")
 
     def get_folders(self):
-        return [entry for entry in self.entries if isinstance(entry, FolderEntry)]
+        return [self.model.do_get_item(index) for index, entry in enumerate(self.entries) if _is_folder(entry)]
 
     def get_selected(self):
         return self.selection.get_selected_item()
@@ -368,8 +482,8 @@ class RecordList:
         """To a row, with the title of its group if it's the first one."""
 
         for position, entry in enumerate(self.entries):
-            if entry.key == key:
-                if position and not isinstance(self.entries[position - 1], FolderEntry):
+            if _get_key(entry) == key:
+                if position and not _is_folder(self.entries[position - 1]):
                     position -= 1
 
                 self.view.scroll_to(position, Gtk.ListScrollFlags.NONE, None)

@@ -61,6 +61,21 @@ def main():
         results["opened"] = filled_rows[:]
         results["num_in_sight"] = page.scrolled.get_height() // (page.cover_size + sdcollectionpage.TEXTS_HEIGHT) + 1
 
+        # You erase what you were searching for at the very moment that the results are painted
+        clock = page.view.get_frame_clock()
+
+        def on_after_paint(_clock):
+            clock.disconnect(handler_id)
+            page.query = ""
+            page.fill()
+
+        page.query = "album 1"
+        page.fill()
+        handler_id = clock.connect("after-paint", on_after_paint)
+        filled_rows.clear()
+        yield 1000
+        results["opened_again"] = filled_rows[:]
+
         # Smaller covers, from the middle of the list
         page.scrolled.get_vadjustment().set_value(3000)
         yield 500

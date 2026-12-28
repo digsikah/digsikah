@@ -16,6 +16,11 @@ class FakeWidget:
     def connect_after(self, signal, callback):
         assert signal == "unmap"
         self.on_unmap = callback
+        return 2
+
+    def disconnect(self, handler_id):
+        assert handler_id == 2
+        self.on_unmap = None
 
     def add_tick_callback(self, callback):
         self.on_tick = callback

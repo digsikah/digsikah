@@ -37,9 +37,7 @@ class Motion:
         self._started_at = 0
         self._last_time = None
         self._tick_id = None
-
-        # Off the screen there are no more frames, and what waits for the movement would wait for nothing
-        widget.connect_after("unmap", lambda *_args: self.stop())
+        self._unmap_id = None
 
     def is_running(self):
         return self._tick_id is not None
@@ -60,6 +58,10 @@ class Motion:
         if self._tick_id is None:
             self._tick_id = self.widget.add_tick_callback(self._on_tick)
 
+            # Off the screen there are no more frames, and what waits for the movement would wait for nothing. Only
+            # while it moves: the widget and its movement know each other, and would never be freed
+            self._unmap_id = self.widget.connect_after("unmap", lambda *_args: self.stop())
+
     def stop(self):
 
         if self._tick_id is not None:
@@ -69,6 +71,8 @@ class Motion:
     def _end(self):
 
         self._tick_id = None
+        self.widget.disconnect(self._unmap_id)
+        self._unmap_id = None
         _running.discard(self)
         self.on_end()
 

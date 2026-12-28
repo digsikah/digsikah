@@ -54,6 +54,7 @@ from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_file_in_folder
+from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
@@ -2306,7 +2307,7 @@ class MyShares:
     def _clear_crumbs(self):
 
         self.crumbs = []
-        _clear(self.crumb_box)
+        release_children(self.crumb_box)
 
     def _fit_crumbs(self):
         """The whole path while it fits. When it doesn't, the first folders go into a "…" with their menu, as in a

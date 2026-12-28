@@ -8,8 +8,12 @@ import shutil
 import tempfile
 
 from unittest import TestCase
+from unittest.mock import Mock
+from unittest.mock import patch
 
+from pynicotine import sdfollownews
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.sdfollownews import FollowNews
 
 
 class FollowNewsTest(TestCase):
@@ -126,3 +130,27 @@ class DownloadedFoldersTest(TestCase):
         self.assertEqual(folders[1]["size"], 30)
         self.assertEqual({quality for _path, quality in folders[1]["qualities"]}, {"16/44100"})
         self.assertEqual(folders[1]["finished_at"], 1002)
+
+
+class FollowNewsTimersTest(TestCase):
+
+    def test_nothing_is_left_of_a_lost_connection(self):
+        """With a connection that comes and goes, one more check was left waiting each time."""
+
+        waiting = set()
+        events = Mock(cancel_scheduled=waiting.discard)
+
+        def schedule(**_options):
+            waiting.add(len(waiting) + 1)
+            return len(waiting)
+
+        events.schedule = schedule
+
+        with patch.object(sdfollownews, "events", events):
+            news = FollowNews()
+
+            for _round in range(3):
+                news._server_login(Mock(success=True))  # pylint: disable=protected-access
+                self.assertEqual(len(waiting), 2)
+                news._server_disconnect()               # pylint: disable=protected-access
+                self.assertEqual(waiting, set())

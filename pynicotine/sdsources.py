@@ -7,6 +7,8 @@ own."""
 
 import re
 
+from pynicotine.sdgc import let_others_go
+
 LOSSLESS_EXTENSIONS = {"flac", "wav", "aif", "aiff", "ape", "wv", "alac"}
 _NOT_WORD = re.compile(r"[\W_]+")
 _BRACKETS = re.compile(r"[\(\[\{][^\)\]\}]*[\)\]\}]")
@@ -266,6 +268,7 @@ def group_copies(records):
     years = {}    # (artist in words, words): years
 
     for name, disc, artist in records:
+        let_others_go()
         title, year = split_record_name(name, artist)
         words = _folder_words(_COPY_TAG.sub(" ", title)) or _folder_words(title)
 
@@ -290,6 +293,7 @@ def group_copies(records):
     results = []
 
     for artist, title, year, words, disc in found:
+        let_others_go()
         artist_words = _folder_words(artist or "")
         known_years = years.get((artist_words, words), ())
         key_year = year or (next(iter(known_years)) if len(known_years) == 1 else "")

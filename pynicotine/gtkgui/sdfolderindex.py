@@ -6,6 +6,7 @@ thread, so nothing here can touch the widgets."""
 
 from collections import Counter
 
+from pynicotine.sdgc import let_others_go
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.utils import natural_sort_key
 
@@ -26,6 +27,8 @@ def link_folders(folder_paths):
     known = set(folder_paths)
 
     for folder_path in folder_paths:
+        let_others_go()
+
         while True:
             parent_path = get_parent_path(folder_path)
 
@@ -65,8 +68,8 @@ class FolderIndex:
             self._add_files(folder_path, files, is_private=False)
 
         public_paths = set(self.info)
-        _roots, public_children = link_folders(tuple(self.info))
-        public_paths.update(public_children)
+        self.roots, self.children = link_folders(tuple(self.info))
+        public_paths.update(self.children)
 
         for folder_path, files in private_folders:
             if folder_path.endswith(LOCKED_FOLDER_SUFFIX) and folder_path[:-len(LOCKED_FOLDER_SUFFIX)] in public_paths:
@@ -75,12 +78,15 @@ class FolderIndex:
 
             self._add_files(folder_path, files, is_private=True)
 
-        self.roots, self.children = link_folders(tuple(self.info))
+        if private_folders:
+            self.roots, self.children = link_folders(tuple(self.info))
+
         self._add_up()
         self.locked.update(folder_path for folder_path in self.info if folder_path not in public_paths)
 
     def _add_files(self, folder_path, files, is_private):
 
+        let_others_go()
         size = length = 0
         entry = self.info.get(folder_path)
 

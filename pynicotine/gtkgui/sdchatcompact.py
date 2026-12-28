@@ -9,6 +9,7 @@ room, the same for the people in it: the strip has the rooms you're in."""
 
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdidle import after_layout
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -29,7 +30,7 @@ class ChatCompact:
         self.sidebar = sidebar
         self.window = sidebar.window
         self.expand_at = 0
-        self.window.widget.add_tick_callback(self.on_tick)
+        on_every_frame(self.window.widget, self.on_tick)
         on_new_width(self.window.widget, self._on_new_width)
 
     def _get_card_holder(self):

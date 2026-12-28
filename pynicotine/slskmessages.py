@@ -32,7 +32,7 @@ from typing import (
     cast
 )
 
-from pynicotine.sdsafety import MAX_REASON, is_possible_path, limit_text
+from pynicotine.sdsafety import MAX_NAME_LENGTH, MAX_REASON, is_possible_path, limit_text
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.utils import (
     UINT32_LIMIT,
@@ -52,6 +52,7 @@ DOUBLE_UINT32_UNPACK: Callable[[memoryview, int], tuple[int]] = Struct("<II").un
 UINT16_UNPACK: Callable[[memoryview, int], tuple[int]] = Struct("<H").unpack_from
 UINT32_UNPACK: Callable[[memoryview, int], tuple[int]] = Struct("<I").unpack_from
 UINT64_UNPACK: Callable[[memoryview, int], tuple[int]] = Struct("<Q").unpack_from
+FILE_SIZE_UNPACK: Callable[[memoryview, int], tuple[int, int]] = Struct("<QI").unpack_from  # and length of extension
 
 BOOL_PACK: Callable[[bool], bytes] = Struct("?").pack
 UINT8_PACK: Callable[[int], bytes] = Struct("B").pack
@@ -75,6 +76,7 @@ OLD_SOULDIGGER_MARKER = 0x534C4447  # "SLDG", the test versions called Souldigge
 MAX_EXPANSION_RATIO = 200
 MIN_EXPANSION_LIMIT = 67108864   # 64 MiB
 MAX_RESPONSE_FILES = 100000      # files in a search response or a folder; other clients send a few hundred
+MAX_KNOWN_ATTRIBUTES = 200000   # different ones, while a list is read
 
 
 def max_expanded_size(compressed_size: int, max_size: int) -> int:
@@ -486,6 +488,7 @@ class MessageParser:
         self.allowed_ids = allowed_ids
         self.max_files = None
         self.offset = 0
+        self._known_attributes = {}
 
     def has_remaining_content(self) -> bool:
         return bool(self.content[self.offset:])
@@ -688,22 +691,64 @@ class MessageParser:
 
             self.max_files -= num_files
 
-        files = [
-            SharedFile(
-                code=self.unpack_code(),
-                path=self.unpack_string(),
-                size=self.unpack_file_size(),
-                extension=self.skip_string(),
-                attributes=self.unpack_file_attributes()
-            )
-            for _ in range(num_files)
-        ]
-
-        # Digsikah: see sdsafety
-        files = [file for file in files if is_possible_path(file.path)]
+        files = self._unpack_file_list(num_files)
 
         if len(files) > 1:
             files.sort(key=attrgetter("path"))
+
+        return files
+
+    def _unpack_file_list(self, num_files: int) -> list[SharedFile]:
+        """All in one function, without a call for each number: some people share four million files, and you wait
+        while they are read. Only the usual shape of a file is read here, and the rest as any other message."""
+
+        files = []
+        content = self.content
+        known_attributes = self._known_attributes
+
+        for _ in range(num_files):
+            start = self.offset
+            path_length, = UINT32_UNPACK(content, start + 1)
+            path_end = start + 5 + path_length
+            path = None
+
+            if content[start] and content[path_end + 7] != 255:
+                try:
+                    path = str(content[start + 5:path_end], "utf-8")
+
+                except UnicodeDecodeError:
+                    pass
+
+            if path is None:
+                file = SharedFile(
+                    code=self.unpack_code(),
+                    path=self.unpack_string(),
+                    size=self.unpack_file_size(),
+                    extension=self.skip_string(),
+                    attributes=self.unpack_file_attributes()
+                )
+            else:
+                size, extension_length = FILE_SIZE_UNPACK(content, path_end)
+                start_attributes = path_end + 12 + extension_length
+                num_attributes, = UINT32_UNPACK(content, start_attributes)
+                self.offset = end = start_attributes + 4 + num_attributes * 8
+                key = content[start_attributes:end].tobytes()
+                attributes = known_attributes.get(key)
+
+                if attributes is None:
+                    # Nearly all the files of a list have the same ones as another: they are the same object, which
+                    # nobody changes. With four million files, 300 MB less
+                    self.offset = start_attributes
+                    attributes = self.unpack_file_attributes()
+
+                    if len(known_attributes) < MAX_KNOWN_ATTRIBUTES:
+                        known_attributes[key] = attributes
+
+                file = SharedFile(content[start], path, size, None, attributes)
+
+            # Digsikah: see sdsafety
+            if len(file.path) <= MAX_NAME_LENGTH or is_possible_path(file.path):
+                files.append(file)
 
         return files
 

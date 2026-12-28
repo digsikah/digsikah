@@ -70,7 +70,9 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     and sd_hidden_by_width still says whether the column would fit beside the main content."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdidle import on_every_frame  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.sdidle import on_new_width  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdidle import wake_frames  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
 
@@ -95,6 +97,7 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
 
         # The width it has now is still the one without the other: it looks again once both are placed
         waiting["frames"] = 2
+        wake_frames(holder)
 
         if holder.sd_hidden_by_width or holder.sd_is_alone:
             return
@@ -190,7 +193,7 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
         parent = holder.get_parent()
 
         if parent is not None:
-            parent.add_tick_callback(on_tick)
+            on_every_frame(parent, on_tick)
             on_new_width(parent, lambda: waiting["frames"] or on_tick(parent, None))
             parent.connect("map", on_map)
             parent.connect("unmap", on_unmap)
@@ -207,6 +210,8 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
             last_window["width"] = widget.get_root().get_width()
 
     holder.connect("notify::parent", on_parent)
+    # Inside a hidden holder, GTK doesn't lay out anything when it's shown
+    column.connect("notify::visible", lambda *_args: wake_frames(holder))
     return holder
 
 
@@ -215,6 +220,7 @@ def wrap_when_squeezed(widget, callback, slack=32):
     window shrink further; callback(False) when there are again slack px more than the width it had then. As a
     Windows 11 SettingsCard, which wraps only when it must."""
 
+    from pynicotine.gtkgui.widgets.sdidle import on_every_frame  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.sdidle import on_new_width  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
@@ -242,7 +248,7 @@ def wrap_when_squeezed(widget, callback, slack=32):
 
         return True
 
-    widget.add_tick_callback(on_tick)
+    on_every_frame(widget, on_tick)
     on_new_width(widget, lambda: on_tick(widget, None))
 
 

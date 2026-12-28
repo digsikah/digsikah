@@ -6,7 +6,7 @@
 songs of the one you pick, or all their folders. The same layout as Discover."""
 
 import time
-from collections import Counter
+from itertools import compress
 from types import SimpleNamespace
 
 from gi.repository import GLib
@@ -19,7 +19,6 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import AUDIO_EXTENSIONS
 from pynicotine.gtkgui.sddiscover import PeopleRecords
-from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.sddiscover import add_person_card
 from pynicotine.gtkgui.sddiscover import are_audio_files_lossless
 from pynicotine.gtkgui.sddiscover import artist_and_album
@@ -41,13 +40,14 @@ from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_time_ago
-from pynicotine.sdfind import fold
+from pynicotine.sdfind import fold_text
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
@@ -322,6 +322,9 @@ class FollowingPage(PeopleRecords):
             self.show_music("albums")
             self.take_folders_away()
 
+        release_page(page.sd_folders_widget)
+        release_page(page.container)
+
     def leave_songs(self):
         """Back to the albums, where they take turns with the songs. False if there's nothing to leave."""
 
@@ -376,9 +379,9 @@ class FollowingPage(PeopleRecords):
 
     def on_search(self, entry):
 
-        self.query = fold(entry.get_text().strip())[0]
-        self._fill_folders()
+        self.query = fold_text(entry.get_text().strip())
         self.record_list.scroll_to_top()
+        self._fill_folders()
 
     def on_locked_only(self, *_args):
 
@@ -418,7 +421,8 @@ class FollowingPage(PeopleRecords):
             text = self._find_texts.get(item["folder"])
 
             if text is None:
-                text = self._find_texts[item["folder"]] = fold(f"{self._get_record_name(item)} {item['folder']}")[0]
+                text = self._find_texts[item["folder"]] = " ".join(
+                    (fold_text(self._get_record_name(item)), fold_text(item["folder"])))
 
             return self.query in text
 
@@ -447,10 +451,10 @@ class FollowingPage(PeopleRecords):
 
         following = self.users.get_following()
         news = self.users.get_news()
-        query = fold(self.users.get_query())[0]
+        query = fold_text(self.users.get_query())
         is_connected = core.users.login_status != UserStatus.OFFLINE
 
-        shown = [username for username in following if not query or query in fold(username)[0]]
+        shown = [username for username in following if not query or query in fold_text(username)]
         shown.sort(key=lambda username: (
             not self._is_online(username), -(news[username][0][2] if username in news else 0), username.lower()))
         self._groups = {}
@@ -764,14 +768,52 @@ class FollowingPage(PeopleRecords):
                  if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
         return format_album_quality(quality) if quality.num_known else None, has_lossless_songs(songs)
 
+    def _compare(self, library, owned_titles):
+        """With the groups of a long list ready: they take seconds, and this may run in a thread."""
+
+        comparison = super()._compare(library, owned_titles)
+        items = comparison["only"] + comparison["common"]
+        items.sort(key=lambda item: item["name"].casefold())
+        is_known = [not item.get("is_owned") and item["order"] < 2 for item in items]
+        comparison["items"] = {item["folder"]: item for item in items}
+        comparison["files"] = {folder_path: (folder_files, is_locked)
+                               for key, is_locked in (("private", True), ("public", False))
+                               for folder_path, folder_files in library[key]}
+        comparison["groups"] = {
+            KNOWN_ARTISTS: self._get_records(compress(items, is_known), is_one_group=True),
+            OTHERS: self._get_records(compress(items, (not known for known in is_known)), is_one_group=True)}
+        return comparison
+
+    @staticmethod
+    def _leave_out(records, folders):
+        """Without the ones that are in another group. The rest stay as the same lists."""
+
+        if not folders:
+            return records
+
+        left = []
+
+        for copies in records:
+            if len(copies) > 1:
+                kept = [item for item in copies if item["folder"] not in folders]
+                copies = kept if len(kept) < len(copies) else copies
+
+            elif copies[0]["folder"] in folders:
+                continue
+
+            if copies:
+                left.append(copies)
+
+        return left
+
     def _get_groups(self, username):
         """{group: [[the copies of a record], …]}, {folder path: (grey line, whether there's something to download)}."""
 
         library = self.libraries.get(username)
         comparison = self.comparisons.get(username) if library else None
-        items = {}
-        owned = set()
-        files = {}
+        items = comparison["items"] if comparison is not None else {}
+        files = comparison["files"] if comparison is not None else {}
+        taken = set()  # the ones of the first groups
         facts = {}
         no_songs = (_("Its songs aren't here yet"),)
 
@@ -779,12 +821,14 @@ class FollowingPage(PeopleRecords):
             # When the list isn't coming, the box on the left already says why
             no_songs += (elide_before_name(_("They come with the list of %s.") % username, username),)
 
-        if comparison is not None:
-            items = {item["folder"]: item for item in comparison["only"] + comparison["common"]}
-            owned = {item["folder"] for item in comparison["common"]}
-            files = {folder_path: (folder_files, is_locked)
-                     for key, is_locked in (("private", True), ("public", False))
-                     for folder_path, folder_files in library[key]}
+        def take(folder_path):
+
+            item = items.get(folder_path)
+
+            if item is not None:
+                taken.add(folder_path)
+
+            return item
 
         database = get_database()
         downloaded = database.get_downloaded_folders(username) if database is not None else []
@@ -793,7 +837,7 @@ class FollowingPage(PeopleRecords):
         self._downloading = self._get_downloading(username)
 
         for folder_path, (transfers, num_done, is_paused) in self._downloading.items():
-            item = self._get_downloading_item(folder_path, transfers, items.pop(folder_path, None))
+            item = self._get_downloading_item(folder_path, transfers, take(folder_path))
             num_songs = sum(is_song(name) for name, _transfer in transfers)
             line = " · ".join(text for text in (
                 ngettext("%(num)s of %(total)s song", "%(num)s of %(total)s songs", num_songs) % {
@@ -812,10 +856,10 @@ class FollowingPage(PeopleRecords):
                 continue
 
             folder_files, is_locked = files.get(folder_path, ((), False))
-            item = items.pop(folder_path, None) or self._item(folder_path, list(folder_files), num_files,
-                                                              is_locked=is_locked)
+            item = take(folder_path) or self._item(folder_path, list(folder_files), num_files,
+                                                   is_locked=is_locked)
             groups[NEW].append([item if folder_path in files else {**item, "no_songs": no_songs}])
-            facts[folder_path] = (format_time_ago(first_seen), bool(item["files"]) and folder_path not in owned)
+            facts[folder_path] = (format_time_ago(first_seen), bool(item["files"]) and not item.get("is_owned"))
 
         for folder in downloaded:
             folder_path = folder["folder"]
@@ -823,7 +867,7 @@ class FollowingPage(PeopleRecords):
             if folder_path in facts:
                 continue
 
-            item = items.pop(folder_path, None)
+            item = take(folder_path)
 
             if item is None:
                 quality, is_lossless = self._get_downloaded_quality(folder)
@@ -836,14 +880,10 @@ class FollowingPage(PeopleRecords):
             groups[DOWNLOADED].append([item])
             facts[folder_path] = (format_time_ago(folder["finished_at"]), False)
 
-        for group, group_items in (
-            (KNOWN_ARTISTS, [item for item in items.values() if item["folder"] not in owned and item["order"] < 2]),
-            (OTHERS, [item for item in items.values() if item["folder"] in owned or item["order"] == 2])
-        ):
-            group_items.sort(key=lambda item: self._get_record_name(item).casefold())
-            groups[group] = self._get_records([{**item, "order": group} for item in group_items])
+        if comparison is not None:
+            for group, records in comparison["groups"].items():
+                groups[group] = self._leave_out(records, taken)
 
-        facts.update({folder_path: (None, False) for folder_path in owned if folder_path not in facts})
         return groups, facts
 
     def _fill_folders(self):
@@ -904,10 +944,11 @@ class FollowingPage(PeopleRecords):
             frozenset(self._collapsed_groups), frozenset(self._open_copies),
             id(library), self._describe_failure(username),
             describe_empty_list(username) if library else None,
-            [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
-                        item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"),
-                        facts.get(item["folder"])) for item in copies]
-                      for copies in records])
+            [(group, records if group in {KNOWN_ARTISTS, OTHERS} else [
+                [(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
+                  item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"),
+                  facts.get(item["folder"])) for item in copies]
+                for copies in records])
              for group, records in groups.items()])
 
     def _fill_folder_rows(self):
@@ -966,9 +1007,7 @@ class FollowingPage(PeopleRecords):
 
         self._drawn_folders = to_draw
         self._drawn_library = self.libraries.get(username)
-        names = [_normalize(item["album"] if len(copies) > 1 else self._get_record_name(item))
-                 for copies in records for item in copies]
-        self._repeated_names = {name for name, count in Counter(names).items() if count > 1}
+        self._find_repeated_names(records)
         entries = []
 
         for group, title in ((DOWNLOADING, _("You're downloading it")), (NEW, _("New records")),
@@ -980,7 +1019,8 @@ class FollowingPage(PeopleRecords):
             self._add_group(entries, group, title, len(groups[group]))
 
             if group not in self._collapsed_groups:
-                self._add_records(entries, username, groups[group], facts)
+                self._add_records(entries, username, groups[group],
+                                  None if group in {KNOWN_ARTISTS, OTHERS} else facts)
 
         if num_records and not records and self.query:
             self.folders_state.show_empty(_("No album matches “%s”") % self.search_entry.get_text().strip(),
@@ -991,7 +1031,7 @@ class FollowingPage(PeopleRecords):
         else:
             self._add_list_state(entries, username, bool(records))
 
-        self.record_list.show(entries, self._selected_folder)
+        self.record_list.show(entries, self._selected_folder, username)
         self.record_list.allow_asking()
 
         if is_wanted_there:

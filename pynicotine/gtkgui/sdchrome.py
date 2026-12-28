@@ -24,6 +24,7 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.transfers import TransferStatus
@@ -128,7 +129,7 @@ class SouldiggerChrome:
 
         self._create_header_bar()
         self._create_tab_row()
-        self.window.widget.add_tick_callback(self._on_window_tick)
+        on_every_frame(self.window.widget, self._on_window_tick)
         on_new_width(self.window.widget, self._on_window_tick)
         self._align_toolbars()
         self._create_sub_switchers()

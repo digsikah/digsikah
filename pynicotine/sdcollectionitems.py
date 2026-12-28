@@ -278,9 +278,13 @@ def create_artist_items(albums, songs, song_artists):
         """The artists that are in this text."""
 
         if text not in known:
+            folded = fold(text or "")[0]
             words = {"", *_WORD.findall(fold(format_artist(text))[0])}
-            known[text] = [key for word in words for key in by_word.get(word, ())
-                           if _is_by_artist(text, names[key], artists[key])] if text else []
+            text_names = _get_names(format_artist(text))
+            # As _is_by_artist(), which only finds the ones whose name is written there
+            known[text] = [key for word in words for key in by_word.get(word, ()) if names[key] and (
+                names[key] <= text_names
+                or key.strip() in folded and split_guests(text, artists[key]) is not None)] if text else []
 
         return known[text]
 

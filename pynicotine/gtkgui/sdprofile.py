@@ -49,6 +49,7 @@ from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.sdpagemotion import PageMotion
+from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -2723,7 +2724,7 @@ class OwnProfileView:
 
     def _fill_history(self):
 
-        clear_box(self.history_box)
+        release_children(self.history_box)
         self.history_box.append(self._build_history_list(self.data, self.direction == "up"))
 
     def _update_history_values(self):

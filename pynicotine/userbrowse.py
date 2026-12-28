@@ -20,6 +20,7 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.shares import PermissionLevel
 from pynicotine.sdsongs import count_folder_songs
+from pynicotine.sdgc import let_others_go
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.slskmessages import (
     AddAllowedResponse,
@@ -646,7 +647,7 @@ class UserBrowse:
         if not os.path.isdir(folder_path_encoded):
             os.makedirs(folder_path_encoded)
 
-        with open(encode_path(file_path), "w", encoding="utf-8") as file_handle:
+        with pause_garbage_collection(), open(encode_path(file_path), "w", encoding="utf-8") as file_handle:
             # Dump every folder to the file individually to avoid large memory usage
             json_encoder = json.JSONEncoder(
                 check_circular=False, ensure_ascii=False, default=lambda x: x.serialize()
@@ -657,6 +658,8 @@ class UserBrowse:
 
             for folders, extra in ((public_folders, ()), (private_folders, (True,) if mark_locked else ())):
                 for item in folders.items():
+                    let_others_go()
+
                     if is_first_item:
                         is_first_item = False
                     else:

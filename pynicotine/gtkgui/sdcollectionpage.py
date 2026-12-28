@@ -56,6 +56,8 @@ from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
+from pynicotine.gtkgui.widgets.sdrelease import release_children
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -404,11 +406,9 @@ class CollectionRow(Gtk.Box):
             self.append(self.grid)
 
         if kind != old_kind:
-            while self.cells:
-                self.grid.remove(self.cells.pop())
+            self._drop_cells(0)
 
-        while len(self.cells) > num_columns:
-            self.grid.remove(self.cells.pop())
+        self._drop_cells(num_columns)
 
         for cell in self.cells:
             cell.set_size(cover_size)
@@ -417,6 +417,13 @@ class CollectionRow(Gtk.Box):
             cell = self.page.create_cell(kind, cover_size)
             self.cells.append(cell)
             self.grid.attach(cell, column, 0, 1, 1)
+
+    def _drop_cells(self, num_left):
+
+        while len(self.cells) > num_left:
+            cell = self.cells.pop()
+            self.grid.remove(cell)
+            release_page(cell)
 
     def _show_title(self, divider):
 
@@ -555,6 +562,7 @@ class CollectionPage:
         self._is_resizing = False
         self._num_resizes = 0
         self._held_place = None  # the cover that stays where it is, until the change of size is over
+        self._num_fills = 0
         self._num_first_rows = None  # until the new rows are painted, only the ones that will be in sight are filled
 
         options = config.sections["souldigger"]
@@ -700,6 +708,7 @@ class CollectionPage:
         factory = Gtk.SignalListItemFactory()
         factory.connect("setup", self._setup_row)
         factory.connect("bind", lambda _factory, list_item: list_item.get_child().bind(list_item.get_position()))
+        factory.connect("teardown", self._tear_down_row)
         self.view = Gtk.ListView(model=Gtk.NoSelection(model=self.model), factory=factory)
         add_css_class(self.view, "sd-collection-list")
         set_name(self.view, _("Your collection"))
@@ -728,7 +737,16 @@ class CollectionPage:
     def _setup_row(self, _factory, list_item):
         list_item.set_activatable(False)
         list_item.set_focusable(False)
-        list_item.set_child(CollectionRow(self))
+        list_item.sd_row = CollectionRow(self)
+        list_item.set_child(list_item.sd_row)
+
+    @staticmethod
+    def _tear_down_row(_factory, list_item):
+        """Its cells know themselves, for their clicks and menus: left alone, none would ever be freed. By now, GTK has
+        already taken the row out of the item."""
+
+        release_page(list_item.sd_row)
+        list_item.sd_row = None
 
     def on_width(self, width):
 
@@ -1057,7 +1075,9 @@ class CollectionPage:
             num_rows += 1
 
         self._num_first_rows = num_rows + 1
-        self._after_paint(self._fill_other_rows)
+        self._num_fills += 1
+        num_fills = self._num_fills
+        self._after_paint(lambda: self._fill_other_rows(num_fills))
 
     def call_when_painted(self, callback):
         """After the next frame, on any page of your profile."""
@@ -1101,7 +1121,11 @@ class CollectionPage:
             if not self.is_out_of_sight(row.index):
                 row.update_now()
 
-    def _fill_other_rows(self):
+    def _fill_other_rows(self, num_fills):
+
+        if num_fills != self._num_fills:
+            # The list was made again before this ran: its rows haven't been painted yet, and there would be 200
+            return
 
         self._num_first_rows = None
 
@@ -2464,7 +2488,7 @@ class AlbumPage:
     def _fill(self):
 
         self.is_filled = True
-        clear_box(self.box)
+        release_children(self.box)
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
         left.append(self._build_card())

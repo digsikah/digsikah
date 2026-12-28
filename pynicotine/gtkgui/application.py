@@ -24,6 +24,7 @@ from pynicotine.privatechat import MessageTarget
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import open_uri
+from pynicotine.gtkgui.widgets import sdturns
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 
 GTK_API_VERSION = Gtk.get_major_version()
@@ -1107,6 +1108,7 @@ class Application:
 
     def on_startup(self, *_args):
 
+        sdturns.install()
         core.init_components(isolated_mode=self.isolated_mode)
 
         for event_name, callback in (
@@ -1215,6 +1217,8 @@ class Application:
         core.quit()
 
     def on_shutdown(self, *_args):
+
+        sdturns.uninstall()
 
         if self.fast_configure is not None:
             self.fast_configure.destroy()

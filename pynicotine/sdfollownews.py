@@ -20,7 +20,7 @@ from pynicotine.slskmessages import UserStatus
 
 
 class FollowNews:
-    __slots__ = ("_timer_id", "_pending_username", "_pending_since")
+    __slots__ = ("_timer_id", "_first_timer_id", "_pending_username", "_pending_since")
 
     CHECK_EVERY = 5 * 60            # one person at most every 5 minutes
     SCAN_EVERY = 24 * 60 * 60       # each person once a day
@@ -30,7 +30,7 @@ class FollowNews:
 
     def __init__(self):
 
-        self._timer_id = None
+        self._timer_id = self._first_timer_id = None
         self._pending_username = None
         self._pending_since = 0
 
@@ -76,13 +76,14 @@ class FollowNews:
 
         # The first one a minute after connecting, when the rest has settled
         self._timer_id = events.schedule(delay=self.CHECK_EVERY, callback=self._check, repeat=True)
-        events.schedule(delay=60, callback=self._check)
+        self._first_timer_id = events.schedule(delay=60, callback=self._check)
 
     def _server_disconnect(self, *_args):
 
         if self._timer_id is not None:
             events.cancel_scheduled(self._timer_id)
-            self._timer_id = None
+            events.cancel_scheduled(self._first_timer_id)
+            self._timer_id = self._first_timer_id = None
 
         self._pending_username = None
 

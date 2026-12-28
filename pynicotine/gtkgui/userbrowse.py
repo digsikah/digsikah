@@ -47,6 +47,7 @@ from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
 from pynicotine.gtkgui.widgets.sdnote import open_file
@@ -66,6 +67,7 @@ from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
+from pynicotine.sdgc import go_first
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sddates import format_date
 from pynicotine.sdowned import OWNED
@@ -1239,7 +1241,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         add_css_class(right_card, "sd-browse-files")
         # In a narrow box the two buttons keep only their icon, as a CommandBar
         self.sd_compact_breadcrumb = False
-        right_card.add_tick_callback(self._on_sd_files_card_tick)
+        on_every_frame(right_card, self._on_sd_files_card_tick)
         on_new_width(right_card, lambda: self._on_sd_files_card_tick(right_card, None))
         # With no room for the tree, the selector is over the path
         self.sd_selector_place = self._create_selector_place()
@@ -1631,7 +1633,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.userbrowses.update_sd_header()
 
         def index_folders():
-            with pause_garbage_collection():
+            with pause_garbage_collection(), go_first():
                 index = FolderIndex(*folders)
 
             call_from_thread(on_indexed, index)
