@@ -428,6 +428,17 @@ def main():
             focus_widget = window.widget.get_focus()
             results[name].append(focus_widget is None or focus_widget.get_ancestor(Gtk.Popover) is None)
 
+        def note_palette():
+            popover = chrome.command_palette.popover
+            results["palette"].append([popover.get_mapped(), popover.get_parent().get_mapped()])
+            popover.popdown()
+
+        # Over the tabs and over a page that covers them, the palette belongs to something on the screen
+        scenarios.append(("palette", [
+            step for open_page in (starts["downloads"], users.show_own_profile, lambda: settings_section("privacy"),
+                                   starts["downloads"])
+            for step in ((open_page, None), (chrome.on_command_palette, None), (note_palette, None))]))
+
         # From the command palette, whose field has the focus: back doesn't return it there
         for page_name, open_page in (("settings", lambda: settings_section("privacy")),
                                      ("your-profile", users.show_own_profile)):

@@ -13,7 +13,7 @@ with an empty region on every window), so no change in GTK is needed.
 
 The catch: GTK draws its own shadow around the window, so the Windows window is 12 px or more bigger than what you
 see, and Windows paints Mica over that band too. Two ways to handle it (SOULDIGGER_MICA_CLIP):
-  0 (default): the GTK shadow is taken away; the band may show around the window when it isn't maximized.
+  0 (default): the GTK shadow is taken away, and in light mode the band gets the colour of the title bar.
   1: the Windows window is cut to the size you see, with round corners (SetWindowRgn): no band, but no shadow
      and the edges can't be grabbed from outside to resize.
 In a window whose content reaches the edge (Window.sd_reaches_edge, the player's) the band would be a frame around

@@ -16,6 +16,9 @@ SNIPPET_LENGTH = 160
 # Tags and what phones write have the typographic apostrophe and dashes, and a keyboard the plain ones
 _SAME_SIGNS = str.maketrans({**dict.fromkeys("’‘ʼ´", "'"), **dict.fromkeys("‐‑‒–—", "-")})
 
+# "cerca", "cerques"; "força", "forces"; "botiga", "botigues"; "platja", "platges"; and "barca", "barche" in Italian
+_PLURAL_ENDS = {"c": ("ques", "ces", "che"), "g": ("gues", "ghe"), "j": ("ges",)}
+
 TITLE, KEYWORD, TEXT = range(3)
 
 
@@ -83,9 +86,28 @@ def get_words(text):
     return _WORD.findall(fold(text)[0])
 
 
+def _get_match_length(part, word):
+    """How much of the word is what was typed, 0 if nothing. In Catalan and Italian the plural of a word in "a" changes
+    its end, so it doesn't start with the singular: "carpeta" finds "carpetes", and "cartella", "cartelle"."""
+
+    if word.startswith(part):
+        return len(part)
+
+    if len(part) < 4 or part[-1] != "a" or not word.startswith(part[:-2]):
+        return 0
+
+    stem = part[:-1]
+    plurals = {f"{stem}es", f"{stem}e"}
+
+    if stem[-1] in _PLURAL_ENDS:
+        plurals.update(stem[:-1] + end for end in _PLURAL_ENDS[stem[-1]])
+
+    return len(word) if word in plurals else 0
+
+
 def has_words(typed, words):
     """Every word typed starts one of the words."""
-    return all(any(word.startswith(part) for word in words) for part in typed)
+    return all(any(_get_match_length(part, word) for word in words) for part in typed)
 
 
 def get_marks(text, typed):
@@ -95,9 +117,9 @@ def get_marks(text, typed):
     marks = []
 
     for match in _WORD.finditer(folded):
-        lengths = [len(part) for part in typed if match.group().startswith(part)]
+        lengths = [_get_match_length(part, match.group()) for part in typed]
 
-        if lengths:
+        if any(lengths):
             start = match.start()
             marks.append((positions[start], positions[start + max(lengths) - 1] + 1))
 

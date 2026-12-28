@@ -292,6 +292,17 @@ def main():
         shares.leave_search()
         results["found-left"] = [shares.search_entry.get_text(), [row["name"] for row in shares.file_rows]]
 
+        # Started in "With a lock", it goes back there; choosing a folder meanwhile, to the folder
+        results["found-from-locked"] = []
+
+        for leave in (shares.leave_search, lambda: shares.folder_selection.set_selected(0)):
+            shares.set_locked_only(True)
+            shares.search_entry.set_text("cover")
+            shares.on_search_changed()
+            during = shares.locked_only
+            leave()
+            results["found-from-locked"].append([during, shares.locked_only, shares.locked_button.get_active()])
+
         # Each new search starts from the top, wherever the list was
         core.shares.share_dbs["public_files"] = {
             os.path.join(music_path, "Björk", f"{number:03} - Jóga.mp3"): ["Jóga.mp3", 0, None, None]

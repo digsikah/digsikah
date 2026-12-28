@@ -128,6 +128,7 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["found-open"], [True, "", True, False])
         self.assertEqual(self.results["found-left"], ["", ["Björk", "Locked", "cover.jpg"]])
         self.assertEqual(self.results["found-scrolled"], [True, 0])
+        self.assertEqual(self.results["found-from-locked"], [[False, True, True], [False, False, False]])
 
     def test_lists_that_are_yours(self):
         self.assertEqual(self.results["health"], ["untagged", False])

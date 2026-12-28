@@ -196,7 +196,9 @@ class BackTest(TestCase):
 
     def test_back_returns_to_where_you_were(self):
 
-        self.assertEqual({name for name in self.results if not name.startswith(("link-", "focus-"))}, set(EXPECTED))
+        self.assertEqual({
+            name for name in self.results if not name.startswith(("link-", "focus-", "palette"))
+        }, set(EXPECTED))
 
         for name, expected in EXPECTED.items():
             with self.subTest(jump=name):
@@ -224,6 +226,11 @@ class BackTest(TestCase):
 
                 if link_name in lists:
                     self.assertEqual(results[3], lists[link_name])
+
+    def test_command_palette_over_any_page(self):
+        """In Windows, a popover of something that isn't on the screen opens without being painted."""
+
+        self.assertEqual([result for result in self.results["palette"] if len(result) == 2], [[True, True]] * 4)
 
     def test_focus_after_the_command_palette(self):
         """Settings or your profile opened from the palette, and back: the focus isn't in the palette, already closed,
