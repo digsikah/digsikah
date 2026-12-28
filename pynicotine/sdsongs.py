@@ -9,11 +9,14 @@ import re
 from typing import NamedTuple
 
 from pynicotine.sdsources import quality_rank
+from pynicotine.sdsources import split_path
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 
 # "01 - 07 - " or "3. ". Not "7 " alone, which can be the title ("7 Rings")
 TRACK_NUMBERS_PATTERN = re.compile(r"^(?:\d{1,3}(?:\.|\s*-)\s+)+")
+
+MAX_OTHER_FORMATS = 2  # of a folder without songs, after its main one
 
 
 def is_song(file_path):
@@ -23,6 +26,13 @@ def is_song(file_path):
 
 def count_songs(file_paths):
     return sum(is_song(file_path) for file_path in file_paths)
+
+
+def count_folder_songs(file_paths):
+    """The songs of a whole folder or, when it has none (a series, a book, a program), its files."""
+
+    file_paths = list(file_paths)
+    return count_songs(file_paths) or len(file_paths)
 
 
 def get_song_title(file_path):
@@ -118,8 +128,8 @@ def summarize_songs(formats):
 
 
 def get_album_quality(files):
-    """The quality of an album from its (name, attributes): that of the format with most songs. Pictures don't count,
-    unless there's nothing else."""
+    """The quality of an album from its (name, attributes): that of the format with most songs. Other files don't count,
+    unless there are no songs."""
 
     formats = {}
 
@@ -127,8 +137,22 @@ def get_album_quality(files):
         if is_song(name):
             note_song(formats, name, attributes)
 
-    if not formats:
-        name, attributes = files[0]
-        return AlbumQuality(name, attributes, [])
+    return summarize_songs(formats) if formats else _summarize_files(files)
 
-    return summarize_songs(formats)
+
+def _summarize_files(files):
+    """The formats of a folder without songs, the one with most files first: "EPUB · PDF". The covers and the notes that
+    come with a book or a program only count when there's nothing else."""
+
+    formats = {}
+
+    for name, attributes in files:
+        formats.setdefault(split_path(name)[2], []).append((name, attributes))
+
+    main_formats = [
+        extension for extension in formats
+        if extension and extension not in FileTypes.IMAGE and extension not in FileTypes.TEXT] or list(formats)
+    main_format, *others = sorted(main_formats, key=lambda extension: (-len(formats[extension]), extension))
+    name, attributes = formats[main_format][0]
+    return AlbumQuality(
+        name, attributes, [extension.upper() for extension in others if extension][:MAX_OTHER_FORMATS])

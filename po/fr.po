@@ -18733,6 +18733,11 @@ msgstr "%(finished)s sur %(total)s · en pause"
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
+msgid "%(finished)s of %(total)s · offline"
+msgstr "%(finished)s sur %(total)s · hors ligne"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
 msgid "%(finished)s of %(total)s · stopped"
 msgstr "%(finished)s sur %(total)s · arrêté"
 
@@ -18825,6 +18830,11 @@ msgstr "Changer de source"
 
 msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
 msgstr "%(album)s. %(reason)sCes utilisateurs ont le même dossier, avec les %(num)s fichiers et la même qualité ou mieux :"
+
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
+msgstr "%(album)s. %(reason)sCes utilisateurs ont le même fichier, avec la même qualité ou mieux :"
 
 msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
 msgstr "Quand vous changez, les fichiers manquants sont demandés au nouvel utilisateur et retirés de la liste et de la file d'attente de %s. Rien ne change tout seul : c'est vous qui choisissez."

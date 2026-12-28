@@ -97,6 +97,28 @@ class TransferActionsTest(TestCase):
         self.assertEqual(self.results["download failed"], ["File not shared."])
         self.assertEqual(self.results["upload failed"], ["File not shared.", "User logged off"])
 
+    def test_album_whose_user_left(self):
+        """A download goes on when they're back; an upload has stopped."""
+
+        self.assertEqual(self.results["download user left"], "0 of 1 · offline")
+        self.assertEqual(self.results["upload user left"], "0 of 1 · stopped")
+
+    def test_row_of_who_left_is_all_grey(self):
+        """Also "from someone", which was brighter than the name of the album."""
+
+        for page in ("download", "upload"):
+            texts = "".join(self.results[f"{page} grey text"])
+            self.assertIn("away", texts)
+            self.assertNotIn("alpha", texts)
+
+    def test_switch_source_only_says_who_has_it_when_someone_does(self):
+
+        offline, waiting, one_file, two_files = self.results["switch source"]
+        self.assertEqual(offline, "The Band — Record (1999)")
+        self.assertTrue(waiting.startswith("The Band — Record (1999). ") and "These users" not in waiting, waiting)
+        self.assertIn("the same file, with", one_file)
+        self.assertIn("the same folder, with the 2 files", two_files)
+
     def test_nothing_matches(self):
         self.assertEqual(self.results["no match"], [False, True, False])
 

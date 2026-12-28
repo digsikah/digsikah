@@ -36,6 +36,7 @@ from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import describe_quality
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
@@ -84,7 +85,8 @@ from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
-from pynicotine.sdsongs import count_songs
+from pynicotine.sdsongs import count_folder_songs
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.sdsongs import note_song
 from pynicotine.sdsongs import summarize_songs
@@ -329,7 +331,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def _sd_add_whole_folder(self, username, folder_path, files, num_added):
 
         destination = core.downloads.get_folder_destination(username, folder_path)
-        num_songs = count_songs(file_data.path for file_data in files)
+        num_songs = count_folder_songs(file_data.path for file_data in files)
         num_new = [
             core.downloads.enqueue_download(
                 username, "\\".join([folder_path, file_data.path]), folder_path=destination, size=file_data.size,
@@ -3521,15 +3523,22 @@ class Search:  # pylint: disable=too-many-public-methods
         Always noted, so the switch in Settings can put them together afterwards too."""
 
         folders = {}
+        other_files = {}
 
         for file_data in result_list:
             file_path = file_data.path
+            folder_path, _separator, basename = file_path.rpartition("\\")
 
             if not sdsources.is_audio_path(file_path):
+                other_files.setdefault(folder_path, []).append((basename, file_data.attributes))
                 continue
 
-            folder_path, _separator, basename = file_path.rpartition("\\")
             note_song(folders.setdefault(folder_path, {}), basename, file_data.attributes)
+
+        for folder_path, files in other_files.items():
+            if folder_path not in folders:
+                # A series, a book… says its format, as in Downloads
+                self.sd_folder_formats[username + folder_path] = get_album_quality(files)
 
         for folder_path, formats in folders.items():
             user_folder_path = username + folder_path
@@ -4941,12 +4950,9 @@ class Search:  # pylint: disable=too-many-public-methods
         if explanation is not None:
             return explanation
 
-        # Always include bitrate in tooltip
-        size = treeview.get_row_value(iterator, "size_data")
-        h_quality, _bitrate, _h_length, _length = file_data.attributes.parse_quality_length(
-            size, always_show_bitrate=True)
-
-        return h_quality
+        return describe_quality(
+            treeview.get_row_value(iterator, "filename"), file_data.attributes,
+            treeview.get_row_value(iterator, "size_data"))
 
     def on_row_activated(self, treeview, iterator, _column):
 

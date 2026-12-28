@@ -570,7 +570,9 @@ class Download(Dialog):
             return 0
 
         _parent_iterator, child_iterators = self.parent_iterators[username + folder_path]
-        songs = [iterator for iterator in child_iterators if is_song(self.tree_view.get_row_value(iterator, "name"))]
+        songs = [
+            iterator for iterator in child_iterators if is_song(self.tree_view.get_row_value(iterator, "name"))
+        ] or child_iterators  # a folder without songs counts its files
         is_whole = all(self.tree_view.get_row_value(iterator, "selected") for iterator in songs)
         return len(songs) if is_whole else 0
 

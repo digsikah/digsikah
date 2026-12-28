@@ -32,13 +32,19 @@ def title_words(name):
 
 
 def search_term_for(folder_path):
-    """The words to search for an album: the last two folders ("Artist" and "Album"), without what's in
-    brackets ("(1998)", "[FLAC]"), which other people often leave out."""
+    """The words to search for an album: its artist, when the folders say it, and its name. Without the year, the disc
+    and what's in brackets ("[FLAC]"), nor a folder that only says how someone keeps their music ("Lossless"): other
+    people don't have them, and would never answer."""
 
-    parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+    from pynicotine.sdtastes import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdtitles import split_album_folder  # pylint: disable=import-outside-toplevel
+
+    artist, album, _disc = split_album_folder(folder_path.replace("/", "\\"))
     words = []
 
-    for part in parts[-2:]:
+    for part in (artist or "", album):
+        part = LEADING_YEAR_PATTERN.sub("", part).strip() or part
+
         for word in _NOT_WORD.split(_BRACKETS.sub(" ", part)):
             if len(word) > 1 and word.lower() not in (existing.lower() for existing in words):
                 words.append(word)

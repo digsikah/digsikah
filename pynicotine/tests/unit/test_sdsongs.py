@@ -6,6 +6,7 @@ import tempfile
 
 from unittest import TestCase
 
+from pynicotine.sdsongs import count_folder_songs
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import get_song_title
 from pynicotine.sdsongs import is_song
@@ -50,6 +51,22 @@ class SongsTest(TestCase):
         self.assertEqual(
             get_album_quality([("cover.jpg", FileAttributes()), ("2.mp3", quality)]),
             ("2.mp3", quality, [], 1, 1, quality, None))
+
+    def test_folder_without_songs(self):
+        """Its main format speaks for it, not its cover or its notes."""
+
+        def get_formats(*names):
+            quality = get_album_quality([(name, None) for name in names])
+            return quality.name, quality.others
+
+        self.assertEqual(get_formats("cover.jpg", "Book.pdf", "Book.epub"), ("Book.epub", ["PDF"]))
+        self.assertEqual(get_formats("01.mkv", "02.mkv", "02.srt", "info.nfo"), ("01.mkv", []))
+        self.assertEqual(get_formats("README.txt", "SETUP", "game.zip"), ("game.zip", []))
+        self.assertEqual(get_formats("SETUP"), ("SETUP", []))
+        self.assertEqual(get_formats("a.jpg", "b.jpg", "notes.txt"), ("a.jpg", ["TXT"]))
+
+        self.assertEqual(count_folder_songs(["1.mp3", "2.mp3", "cover.jpg"]), 2)
+        self.assertEqual(count_folder_songs(["1.mkv", "cover.jpg"]), 2)
 
     def test_one_song_does_not_speak_for_the_others(self):
         """The quality of an album is only said when that of every song of its format is known."""

@@ -70,7 +70,8 @@ class Transfer:
     file_attributes: FileAttributes = field(default_factory=FileAttributes)
     status: str | None = None
     current_byte_offset: int | None = None
-    num_folder_songs: int = 0  # in the folder it comes from, when you asked for all of it. 0 if we don't know
+    # In the folder it comes from (its files, if it has no songs), when you asked for all of it. 0 if we don't know
+    num_folder_songs: int = 0
 
     sock: socket | None = None
     file_handle: BinaryIO | None = None
