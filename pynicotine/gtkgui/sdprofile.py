@@ -1513,21 +1513,27 @@ class OwnProfileView:
 
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
-        return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
-                self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
+        stats_position = self.stats_page.get_scroll_position() if self.page_id == "stats" else 0
+        return (self.page_id, stats_position, self.history_filter, self.direction, self.period,
+                self.opened_from_person, self._before_person, dict(self.stats_page.filters), self.history_user,
+                self.history_only_refused,
                 self.stats_return_filters, self.entry_page, self.collection_page.artist,
                 list(self.collection_page.trail), self.collection_page.album,
                 self.collection_page.is_album_from_profile)
 
     def show_place_state(self, state):
 
-        (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters, entry_page, self.collection_page.artist,
+        (page_id, stats_position, self.history_filter, direction, self.period, self.opened_from_person,
+         self._before_person, filters, self.history_user, self.history_only_refused, stats_return_filters,
+         entry_page, self.collection_page.artist,
          trail, self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters
         self.entry_page = entry_page
+
+        if self.page_id == "stats":
+            self.stats_page.show_from_position(stats_position)
 
     def show_person_history(self, username, direction):
         """Your History with only what you and this person exchanged."""

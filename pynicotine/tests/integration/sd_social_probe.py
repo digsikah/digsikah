@@ -648,6 +648,10 @@ def main():
             # Choosing someone, and ← to go back to the list
             ("discover-person", sidebar.narrow.show_detail),
             ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
+            # From the chat, Users opens where you left it; from there, a click goes to the ones you follow
+            ("chat-from-discover", lambda: choose("chat")),
+            ("users-where-you-left", lambda: choose("users")),
+            ("users-to-following", lambda: choose("users")),
             ("rooms", lambda: choose("rooms")),
             ("rooms-search", lambda: search("jazz")),
             ("back-to-chat", lambda: choose("chats")),

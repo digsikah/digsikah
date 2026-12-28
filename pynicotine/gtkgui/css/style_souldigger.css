@@ -3356,6 +3356,13 @@ window.sd-mica {
     }
 }
 window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
+/* Not maximized, GTK keeps 12 px around for resizing and Mica shows there too: with the veils of the title bar it's
+   part of it, not a lighter frame. In dark there are no veils and nothing to match. Square, as Windows rounds it */
+window.csd.sd-main.sd-mica:not(.maximized):not(.fullscreen),
+window.csd.sd-main.sd-mica:not(.maximized):not(.fullscreen):backdrop {
+    border-radius: 0;
+    box-shadow: 0 0 0 12px var(--sd-roof), 0 0 0 12px var(--sd-page);
+}
 /* While it's being turned off: opaque already, but GTK's shadow waits until Windows has taken Mica away */
 window.csd.sd-mica-leaving, window.csd.sd-mica-leaving:backdrop { box-shadow: none; outline: none; }
 /* Lists already sit inside a card: with a veil of their own the veil would be doubled */

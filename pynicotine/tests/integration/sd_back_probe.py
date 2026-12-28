@@ -382,12 +382,6 @@ def main():
                 (back, None)]),
         ]
 
-        def click_part(part_id):
-            chrome.chat_sidebar.view_buttons[part_id].emit("clicked")
-
-        def note_view():
-            results["parts-of-social"].append(chrome.chat_sidebar.get_view())
-
         def get_downloads_adjustment():
             return application.sd_settings.section_boxes["downloads"].get_vadjustment()
 
@@ -395,14 +389,6 @@ def main():
             results["settings-position"].append(get_downloads_adjustment().get_value())
 
         scenarios += [
-            # Users opens where you left it, and a second click goes to its list
-            ("parts-of-social", [
-                (lambda: (by_tab(window.userbrowse_page), users.show_discover()), None),
-                (lambda: click_part("chat"), None),
-                (lambda: click_part("users"), None),
-                (note_view, None),
-                (lambda: click_part("users"), None),
-                (note_view, None)]),
             # As far down as it was, not at the top
             ("settings-position", [
                 (lambda: (by_tab(window.downloads_page), settings_section("downloads")), None),
@@ -457,6 +443,17 @@ def main():
         def note_focus(name):
             focus_widget = window.widget.get_focus()
             results[name].append(focus_widget is None or focus_widget.get_ancestor(Gtk.Popover) is None)
+
+        def note_palette():
+            popover = chrome.command_palette.popover
+            results["palette"].append([popover.get_mapped(), popover.get_parent().get_mapped()])
+            popover.popdown()
+
+        # Over the tabs and over a page that covers them, the palette belongs to something on the screen
+        scenarios.append(("palette", [
+            step for open_page in (starts["downloads"], users.show_own_profile, lambda: settings_section("privacy"),
+                                   starts["downloads"])
+            for step in ((open_page, None), (chrome.on_command_palette, None), (note_palette, None))]))
 
         # From the command palette, whose field has the focus: back doesn't return it there
         for page_name, open_page in (("settings", lambda: settings_section("privacy")),

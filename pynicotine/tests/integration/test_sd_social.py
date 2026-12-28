@@ -30,6 +30,9 @@ WIDE = {
     "row-menu": [True, 0],
     "discover": [["users"], False, False, DISCOVER, None],
     "discover-again": [["users"], False, False, DISCOVER, None],
+    "chat-from-discover": [["chat"], True, False, ["user", "someone"], ["users", ""]],
+    "users-where-you-left": [["users"], False, False, DISCOVER, None],
+    "users-to-following": [["users"], False, False, ["nav", "following"], ["following", ""]],
     # The list of people, the chosen one and ←
     "discover-person": [True, True, False],
     "discover-list": [True, True, False],

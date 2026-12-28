@@ -428,6 +428,7 @@ class MyShares:
         self._search_index = None  # what's shared, ready to look in: (path, name, folder), without case or accents
         self._num_root_files = None  # {shared folder: how many files it has}, from the last scan
         self.folder_sizes = FolderSizes()
+        self.is_search_from_locked = False  # where you were when you started to search
         self.locked_only = False  # the flat list of everything with a lock
         self.is_locked_from_folder = False  # opened with its line of the tree, not from another section
         # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
@@ -628,6 +629,7 @@ class MyShares:
     def show_files_view(self):
         """Back to the folder you were in: the tree marks it again and the list shows it."""
 
+        self.is_search_from_locked = False
         self.leave_search()
         self.set_locked_only(False)
 
@@ -915,6 +917,9 @@ class MyShares:
             self.leave_search()
             return
 
+        if not self.search_query:
+            self.is_search_from_locked = self.locked_only
+
         self.search_query = query
         self._leave_preview()
 
@@ -937,15 +942,23 @@ class MyShares:
             self.file_view.scroll_to(0, None, Gtk.ListScrollFlags.NONE, None)
 
     def leave_search(self, refresh=True):
-        """Back to the folder you were in, with the field empty, as in File Explorer."""
+        """Back to the folder you were in, or to "With a lock", with the field empty, as in File Explorer."""
 
         is_searching = bool(self.search_query)
+        is_from_locked = self.is_search_from_locked
+        self.is_search_from_locked = False
         self.search_query = ""
 
         if self.search_entry.get_text():
             self.search_entry.set_text("")
 
         if not is_searching:
+            return
+
+        if refresh and is_from_locked and self.root_paths:
+            is_locked_from_folder = self.is_locked_from_folder
+            self.set_locked_only(True)
+            self.is_locked_from_folder = is_locked_from_folder
             return
 
         self._mark_folder()
@@ -2156,6 +2169,7 @@ class MyShares:
         self.current_folder = folder_path
 
         if self.search_query:
+            self.is_search_from_locked = False
             self.leave_search()
             return
 

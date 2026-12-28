@@ -542,14 +542,14 @@ class ChatSidebar:
 
     def on_section_clicked(self, _button, section_id):
         """Each part opens in the view where you left it. A click on the one you're in goes to its list from someone's
-        folders or from the banned users."""
+        folders, from the banned users or from Users like you."""
 
         if section_id == "chat":
             view = self.last_chat_view
+        elif self.get_view() in self.CHAT_VIEWS and self.window.sd_users.view_id == "discover":
+            view = "discover"
         else:
-            users_view = getattr(self.window, "sd_users", None)
-            is_from_chat = self.get_view() in self.CHAT_VIEWS
-            view = users_view.view_id if is_from_chat and users_view is not None else "following"
+            view = "following"
 
         self.show_view(view)
 

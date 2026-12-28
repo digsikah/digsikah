@@ -431,6 +431,7 @@ class SouldiggerChrome:
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
+        self.overlay_box = None
         self.settings_escape_handlers = {}  # and its own Esc, for when the focus is out of the page
         self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own "back"
         self.settings_back_texts = {}  # and what the back button says of it, None if back leaves the page

@@ -57,6 +57,18 @@ class FindTest(TestCase):
         self.assertEqual(self._find("tema nit"), ["Tema"])
         self.assertEqual(self._find("tema guia"), [])
 
+    def test_plurals_that_change_the_end(self):
+
+        for typed, text in (("carpeta", "Carpetes compartides"), ("cerca", "Historial de cerques"),
+                            ("cartella", "Cartelle condivise"), ("força", "Les forces")):
+            self.assertTrue(sdfind.has_words(sdfind.get_words(typed), sdfind.get_words(text)))
+
+        for typed, text in (("carpeta", "Carpintero"), ("data", "Date"), ("tema", "Temps")):
+            self.assertEqual(sdfind.has_words(sdfind.get_words(typed), sdfind.get_words(text)), text == "Date")
+
+        text = "Carpetes compartides"
+        self.assertEqual([text[start:end] for start, end in sdfind.get_marks(text, ["carpeta"])], ["Carpetes"])
+
     def test_marks_and_snippet(self):
 
         text = "Color d'Èmfasi"

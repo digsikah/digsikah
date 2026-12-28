@@ -853,6 +853,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         clicks.connect("pressed", self._sd_on_field_pressed)
         entry.add_controller(clicks)
 
+        # The gesture above doesn't hear the release: the text inside the field keeps the click for itself
+        self.sd_opens_recent_on_release = False
+        releases = Gtk.EventControllerLegacy(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        releases.connect("event", self._sd_on_field_event)
+        entry.add_controller(releases)
+
         # Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
         # No tooltip: it would only say the placeholder again. Ctrl+F is in Help
@@ -951,8 +957,25 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if not self._sd_is_field_focused():
             GLib.idle_add(self._sd_select_field_idle, priority=GLib.PRIORITY_HIGH_IDLE)
 
-        if self.window.search_entry.get_icon_at_pos(int(pos_x), int(pos_y)) != Gtk.EntryIconPosition.SECONDARY:
+        # A click on the list comes through here too, as it hangs from the field: picking a search doesn't open it again
+        entry = self.window.search_entry
+        self.sd_opens_recent_on_release = (
+            0 <= pos_y <= entry.get_height()
+            and entry.get_icon_at_pos(int(pos_x), int(pos_y)) != Gtk.EntryIconPosition.SECONDARY)
+
+    def _sd_on_field_event(self, controller, *_args):
+        """The list of recent searches opens when the button is released, never while it's pressed: on Windows, a window
+        that shows up in the middle of a click can take the release, and then the field, which believes that the button
+        is still down, also gets the next click, made on "Wishes" or any other button."""
+
+        event = controller.get_current_event()  # the one of the signal can come empty
+
+        if (self.sd_opens_recent_on_release and event is not None
+                and event.get_event_type() in {Gdk.EventType.BUTTON_RELEASE, Gdk.EventType.TOUCH_END}):
+            self.sd_opens_recent_on_release = False
             GLib.idle_add(self._sd_open_recent_idle, priority=GLib.PRIORITY_HIGH_IDLE)
+
+        return False
 
     def _sd_open_recent_idle(self):
 
