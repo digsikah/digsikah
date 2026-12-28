@@ -1834,8 +1834,8 @@ class ChatRoom:
 
         users_list_view.unfreeze()
 
-        # An option without anybody goes when you choose another one. Never while GTK is still saying which one you chose:
-        # it would go on with the list that's gone, and the program closed without a word
+        # An option without anybody goes when you choose another one. Never while GTK is still saying which one you
+        # chose: it would go on with the list that's gone, and the program closed without a word
         GLib.idle_add(self._sd_update_filter_choices)
 
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):

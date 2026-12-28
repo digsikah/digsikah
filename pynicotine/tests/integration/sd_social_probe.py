@@ -495,8 +495,9 @@ def main():
             return [columns["country"].get_visible(), "country_code" in columns, flags, order]
 
         def get_room_choice():
-            """You see only one country, its last person leaves and you choose everyone: that country goes from the list,
-            but not while GTK is still saying what you chose. It went on with the old list and the program closed"""
+            """You see only one country, its last person leaves and you choose everyone: that country goes from the
+            list, but not while GTK is still saying what you chose.
+            It went on with the old list and the program closed"""
 
             page = window.chatrooms.pages["Jazz"]
             dropdown = page.sd_filter_dropdown
