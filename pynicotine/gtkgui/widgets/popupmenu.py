@@ -1126,8 +1126,6 @@ def popup_actions(widget, sections, pos_x=None, pos_y=None):
     callback, icon id or None, shortcut or None), with a line between them; the empty ones are left out. True if there
     was something to show."""
 
-    from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon  # pylint: disable=import-outside-toplevel
-
     group = Gio.SimpleActionGroup()
     model = Gio.Menu()
 
