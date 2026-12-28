@@ -91,6 +91,23 @@ class EmbedTest(TestCase):
 
                 self.assertNotEqual(sdembed.hash_sound(file_path), sound)
 
+    def test_a_link_to_a_song(self):
+        """The song it leads to changes, and the link still leads there."""
+
+        file_path = self._copy_song("mp3")
+        link_path = os.path.join(self.folder_path, "links", "song.mp3")
+        os.mkdir(os.path.dirname(link_path))
+
+        try:
+            os.symlink(file_path, link_path)
+
+        except OSError:
+            self.skipTest("Windows only lets some people create links")
+
+        self.assertEqual(sdembed.embed_cover(link_path, JPEG), sdembed.DONE)
+        self.assertTrue(os.path.islink(link_path))
+        self.assertTrue(sdembed.has_picture(file_path))
+
     def test_a_copy_that_sounds_different_is_thrown_away(self):
 
         file_path = self._copy_song("mp3")

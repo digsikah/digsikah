@@ -536,6 +536,10 @@ def rewrite_song(file_path, prepare, is_size_kept=False, on_ready=None):
     if not os.access(encode_path(file_path), os.W_OK):
         return READ_ONLY
 
+    if os.path.islink(encode_path(file_path)):
+        # The song it leads to: the copy would take the place of the link
+        file_path = os.path.realpath(file_path)
+
     copy_path = file_path + COPY_SUFFIX
 
     try:
