@@ -10,6 +10,7 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdkeyboard
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.columnview import show_focus_among_selected
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -45,6 +46,7 @@ class CheckList:
         keys.connect("key-pressed", self._on_key_pressed)
         view.add_controller(keys)
 
+        sdspace.keep_for(view, column.get_visible)
         show_focus_among_selected(view, selection)
         add_css_class(view, "sd-check-list")
         view.connect("map", lambda *_args: idle_add(self._add_header_check))

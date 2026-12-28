@@ -17838,9 +17838,6 @@ msgstr ""
 msgid "This song can't go through the equalizer. It sounds as it is."
 msgstr ""
 
-msgid "Play or pause, in the window of the player"
-msgstr ""
-
 msgid "5 seconds back, in the window of the player"
 msgstr ""
 
@@ -18316,3 +18313,7 @@ msgid "%(num)s picture added"
 msgid_plural "%(num)s pictures added"
 msgstr[0] "%(num)s picture added"
 msgstr[1] "%(num)s pictures added"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Play or pause, also while you're writing"
+msgstr "Play or pause, also while you're writing"

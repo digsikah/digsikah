@@ -133,6 +133,7 @@ class _Song(threading.Thread):
 
     AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
     WAIT = 0.03
+    MAX_TIME_ERROR = 1   # seconds
     UNITS = 10_000_000   # of 100 ns, in a second
     FIRST_AUDIO, WHOLE_FILE, ALL_STREAMS = 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFE
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
@@ -159,7 +160,9 @@ class _Song(threading.Thread):
         self._format = None
         self._buffers = deque()    # they must stay in memory until they have sounded
         self._start_time = None    # of the first sample that this voice was given
+        self._asked_time = None    # where it was asked to go
         self._num_given = 0        # samples, since then
+        self._is_started = False   # something of the file has been read
         self._is_read = False
         self._is_sounding = False
         self._applied = None
@@ -370,17 +373,24 @@ class _Song(threading.Thread):
         self.position = seconds = self.seek_to
         self.seek_to = None
         self._close_voice()
+
+        if not self._is_started:
+            # Until something is read, Windows says yes and stays at the start
+            windows.release(self._read_sample()[1])
+
         value = windows.PropVariant(vt=20, value=int(max(0, seconds) * self.UNITS))
         windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
         self._open_voice()
+        self._asked_time = seconds
 
-    def _read(self):
-        """Decodes one more piece of the file and leaves it in the queue of the voice."""
+    def _read_sample(self):
+        """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
 
         windows, ctypes = self.windows, self.windows.ctypes
         flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
         windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
                      ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
+        self._is_started = True
 
         if flags.value & 1:
             windows.release(sample)
@@ -388,6 +398,14 @@ class _Song(threading.Thread):
 
         if flags.value & 2:
             self._is_read = True
+
+        return timestamp.value / self.UNITS, sample
+
+    def _read(self):
+        """Decodes one more piece of the file and leaves it in the queue of the voice."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        seconds, sample = self._read_sample()
 
         if not sample:
             return
@@ -411,13 +429,20 @@ class _Song(threading.Thread):
             return
 
         if self._start_time is None:
-            self._start_time = timestamp.value / self.UNITS
+            # A FLAC without a table of points goes to the right place, but the time it gives is another one
+            is_wrong = self._asked_time is not None and abs(seconds - self._asked_time) > self.MAX_TIME_ERROR
+            self._start_time = self._asked_time if is_wrong else seconds
             self._num_given = 0
 
         self._num_given += num_bytes.value // self._format.block
+        self._submit(piece)
+
+    def _submit(self, piece):
+
+        windows, ctypes = self.windows, self.windows.ctypes
         self._buffers.append(piece)
         windows.call(self._voice, self.SUBMIT, ctypes.byref(windows.Buffer(
-            num_bytes=num_bytes.value, data=ctypes.addressof(piece))), None)
+            num_bytes=len(piece), data=ctypes.addressof(piece))), None)
 
 
 class EqualizedPlayer:

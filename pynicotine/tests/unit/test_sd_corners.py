@@ -18,7 +18,10 @@ FLOATING = 8
 # Windows, dialogs, menus, notices and the bar over the statistics
 FLOATING_SURFACES = {
     "popover > contents, popover > arrow", "window.dialog.csd, window.messagedialog.csd, .sd-dialog",
-    ".sd-dialog-footer", "toast", ".sd-toast", "window.sd-tray-window"
+    ".sd-dialog-footer", "toast", ".sd-toast", "window.sd-tray-window",
+    "window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right)"
+    ":not(.tiled-bottom)",
+    ".sd-player-window .sd-player-large-cover"
 }
 
 # Bars, marks and columns of a few px, with 2 px (3 px the scroll bar under the pointer)

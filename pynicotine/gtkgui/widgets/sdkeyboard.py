@@ -267,6 +267,10 @@ def _on_realize(widget, *_args):
           and not getattr(widget, "_sd_keys", False)):
         # A menu made from a model marks the row it is on by itself
         widget._sd_keys = True  # pylint: disable=protected-access
+
+        from pynicotine.gtkgui.widgets import sdspace  # pylint: disable=import-outside-toplevel
+        sdspace.install(widget)
+
         controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         controller.connect("key-pressed", _on_popover_key)
         widget.add_controller(controller)

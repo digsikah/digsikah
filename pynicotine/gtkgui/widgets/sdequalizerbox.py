@@ -15,7 +15,6 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdequalizer import CUSTOM
 from pynicotine.sdequalizer import MAX_GAIN
 
-WIDTH = 268              # and 16 at each side
 SCALE_HEIGHT = 136
 TRACK_WIDTH = 4
 
@@ -84,7 +83,7 @@ class EqualizerPopover(Gtk.Popover):
         self.dropdown.connect("notify::selected", self._on_preset_selected)
 
         self.scales = []
-        self.bands = Gtk.Box(homogeneous=True)
+        self.bands = Gtk.Box(homogeneous=True, spacing=8)
 
         for name in (_("Bass"), _("Mids"), _("Vocals"), _("Treble")):
             scale = Gtk.Scale(orientation=Gtk.Orientation.VERTICAL, inverted=True, draw_value=False, has_origin=False,
@@ -98,13 +97,14 @@ class EqualizerPopover(Gtk.Popover):
             overlay = Gtk.Overlay(child=scale, halign=Gtk.Align.CENTER)
             overlay.add_overlay(GainFill(scale))
             column.append(overlay)
-            column.append(new_label(name, css_classes=("sd-t2", "sd-small"), xalign=0.5))
+            column.append(new_label(name, css_classes=("sd-t2", "sd-small"), xalign=0.5, ellipsize=False))
             self.bands.append(column)
 
         self.failing_label = new_label(_("This song can't go through the equalizer. It sounds as it is."),
                                        css_classes=("sd-t2", "sd-small"), wrap=True)
+        self.failing_label.set_max_width_chars(28)
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=WIDTH)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         for widget in (header, self.dropdown, self.bands, self.failing_label):
             box.append(widget)

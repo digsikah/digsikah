@@ -328,6 +328,10 @@ class EqualizerSwitch:
     exactly as without one. Changing from one to the other goes on from the same point of the song. A file that the
     equalizer can't play goes through the usual one."""
 
+    SEEK_TIME = 0.3    # seconds given to Windows to get to a point, before it's asked again
+    MAX_SEEK_TIME = 2  # and in all
+    SEEK_ERROR = 2     # seconds of the song: this near is near enough
+
     def __init__(self, player, equalized_player):
 
         self._player = player
@@ -337,6 +341,7 @@ class EqualizerSwitch:
         self._file_path = None
         self._volume = 0.7
         self._landing = None  # (state, position) to reach, while the usual player loads the song again
+        self._first_seek_at = self._last_seek_at = None
 
     @property
     def is_equalized(self):
@@ -384,6 +389,7 @@ class EqualizerSwitch:
 
         # Windows can't go to a point of a song, nor pause it, until it has loaded it: it's silent until then
         self._landing = state, position
+        self._first_seek_at = self._last_seek_at = None
         player.set_volume(0)
         player.play()
 
@@ -399,17 +405,34 @@ class EqualizerSwitch:
             return True
 
         state, position = self._landing
-        self._landing = None
 
         if real_state != FAILED:
-            if position:
-                self._current.seek(position)
+            if position and not self._has_arrived(position):
+                return True
 
             if state == PAUSED:
                 self._current.pause()
 
+        self._landing = None
         self._current.set_volume(self._volume)
         return False
+
+    def _has_arrived(self, position):
+        """Windows is asked again if it didn't listen. After a while it goes on from wherever it is."""
+
+        now = time.monotonic()
+
+        if self._last_seek_at is None or now - self._last_seek_at > self.SEEK_TIME:
+            if self._first_seek_at is None:
+                self._first_seek_at = now
+
+            elif now - self._first_seek_at > self.MAX_SEEK_TIME:
+                return True
+
+            self._last_seek_at = now
+            self._current.seek(position)
+
+        return (self._current.get_position() or 0) > position - self.SEEK_ERROR
 
     def open(self, file_path):
 
@@ -456,6 +479,7 @@ class EqualizerSwitch:
     def seek(self, seconds):
         if self._landing is not None:
             self._landing = self._landing[0], seconds
+            self._first_seek_at = self._last_seek_at = None
         else:
             self._current.seek(seconds)
 

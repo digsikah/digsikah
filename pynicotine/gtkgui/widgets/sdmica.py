@@ -6,7 +6,7 @@
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
 Transparency effects is off in Windows or on battery saver. Digsikah only has to leave the background of the
-window transparent, so it shows through (CSS class "sd-mica" on the main window).
+window transparent, so it shows through (CSS class "sd-mica" on the main window and on the player's).
 
 GTK 4 on Windows already lets DWM see the alpha of each pixel (gdksurface-win32.c calls DwmEnableBlurBehindWindow
 with an empty region on every window), so no change in GTK is needed.
@@ -84,8 +84,8 @@ def _clip_wanted():
 
 
 def register(window):
-    """Called by Window when the main window is realized. Applies Mica once it's on screen (_turn_on_when_shown), and
-    whenever the setting changes."""
+    """Called by Window when the main window, or the one of the player, is realized. Applies Mica once it's on screen
+    (_turn_on_when_shown), and whenever the setting changes."""
 
     if window not in _windows:
         _windows.append(window)
@@ -203,7 +203,7 @@ def _on_active_changed(window):
 
     _turn_on_if_ready(window)
     # Back from the desktop, where the wallpaper may have changed
-    _update_flyouts(window)
+    _update_flyouts()
 
 
 def refresh():
@@ -274,7 +274,7 @@ def _leave(window):
     widget.add_css_class(LEAVING_CSS_CLASS)
     widget.remove_css_class(CSS_CLASS)
     widget.queue_draw()
-    _update_flyouts(window)
+    _update_flyouts()
 
 
 def _set_backdrop(window, wanted):
@@ -309,14 +309,15 @@ def _set_backdrop(window, wanted):
         print(f"Digsikah: Mica is not available (DwmSetWindowAttribute returned {result & 0xFFFFFFFF:#x})")
 
     _update_clip(window)
-    _update_flyouts(window)
+    _update_flyouts()
 
 
-def _update_flyouts(window):
-    """Menus and flyouts follow the wallpaper too."""
+def _update_flyouts():
+    """Menus and flyouts follow the wallpaper too. They are the same for all the windows: one that is still opening
+    without Mica doesn't take it from the flyouts of the others."""
 
     from pynicotine.gtkgui.widgets import sdflyouttint  # pylint: disable=import-outside-toplevel
-    sdflyouttint.update(window.widget.has_css_class(CSS_CLASS))
+    sdflyouttint.update(any(window.widget.has_css_class(CSS_CLASS) for window in _windows))
 
 
 def _is_docked(window):

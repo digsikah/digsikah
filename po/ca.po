@@ -21962,9 +21962,6 @@ msgstr "Aguts"
 msgid "This song can't go through the equalizer. It sounds as it is."
 msgstr "Aquesta cançó no pot passar per l'equalitzador. Sona tal com és."
 
-msgid "Play or pause, in the window of the player"
-msgstr "Reprodueix o posa en pausa, a la finestra del reproductor"
-
 msgid "5 seconds back, in the window of the player"
 msgstr "5 segons enrere, a la finestra del reproductor"
 
@@ -22440,3 +22437,7 @@ msgid "%(num)s picture added"
 msgid_plural "%(num)s pictures added"
 msgstr[0] "%(num)s foto posada"
 msgstr[1] "%(num)s fotos posades"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Play or pause, also while you're writing"
+msgstr "Reprodueix o posa en pausa, també mentre escrius"

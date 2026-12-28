@@ -27,6 +27,7 @@ from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
@@ -302,6 +303,10 @@ class MiniPlayer:
         self.cover_button = CoverButton()
         self.cover_button.connect("clicked", self.on_cover_clicked)
         self._update_cover_button(False)
+        # Whether the window is covered is only known by looking
+        pointer = Gtk.EventControllerMotion()
+        pointer.connect("enter", lambda *_args: self._update_cover_button(self._is_window_in_sight()))
+        self.cover_button.add_controller(pointer)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3)
@@ -407,6 +412,7 @@ class MiniPlayer:
         window.application.add_action(self.toggle_action)
         window.application._set_accels_for_action(  # pylint: disable=protected-access
             "app.sd-player-toggle", ["<Primary>space"])
+        sdspace.set_player(self.on_space)
         self.update_enabled()
 
     def on_width(self, width):
@@ -899,6 +905,9 @@ class MiniPlayer:
         self.cover_button.set_tooltip_text(label)
         self.cover_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
+    def _is_window_in_sight(self):
+        return self.window_view is not None and self.window_view.is_visible() and not self.window_view.is_covered()
+
     def on_cover_clicked(self, *_args):
 
         if self.file_path is None:
@@ -909,7 +918,7 @@ class MiniPlayer:
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
             self.window_view = PlayerWindow(self, self._update_cover_button)
 
-        if self.window_view.is_visible():
+        if self._is_window_in_sight():
             self.window_view.close()
         else:
             self.window_view.present()
@@ -947,6 +956,14 @@ class MiniPlayer:
 
         if next_path is not None:
             self.play_file(next_path, self.queue, self.goes_on)
+
+    def on_space(self):
+
+        if self.file_path is None or sdaudio.get_backend() is None:
+            return False
+
+        self.toggle()
+        return True
 
     def on_toggle_action(self, *_args):
 

@@ -19,7 +19,7 @@ class Window:
     DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 
     active_dialogs = []  # Class variable keeping dialog objects alive
-    sd_backdrop = False  # Mica can be put behind this window (only the main window)
+    sd_backdrop = False  # Mica can be put behind this window (the main window and the player's)
     activation_token = None
 
     def __init__(self, widget):
@@ -40,6 +40,9 @@ class Window:
 
             from pynicotine.gtkgui.widgets import sdclickaway  # pylint: disable=import-outside-toplevel
             sdclickaway.install_window(self.widget)
+
+            from pynicotine.gtkgui.widgets import sdspace  # pylint: disable=import-outside-toplevel
+            sdspace.install(self.widget)
 
         if sys.platform == "win32":
             widget.connect("realize", self._on_realize_win32)

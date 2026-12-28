@@ -108,6 +108,23 @@ class MicaTest(TestCase):
         self.assertEqual(self.windows.backdrops, [(NONE, False), (MICA, True)])
         self.assertTrue(self.has_mica())
 
+    def test_a_window_that_opens_later_leaves_the_flyouts_as_they_are(self):
+
+        from pynicotine.gtkgui.widgets import sdflyouttint
+
+        self.window.show()
+        self.wait()
+        other_window = FakeWindow()
+        self.addCleanup(other_window.widget.destroy)
+
+        with patch.object(sdflyouttint, "update") as update:
+            other_window.show()
+            self.assertFalse(other_window.widget.has_css_class("sd-mica"))
+            self.wait()
+
+        self.assertTrue(other_window.widget.has_css_class("sd-mica"))
+        self.assertEqual({call.args for call in update.call_args_list}, {(True,)})
+
     def test_waits_for_an_inactive_window(self):
 
         self.window.active = False

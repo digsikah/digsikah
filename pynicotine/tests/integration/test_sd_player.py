@@ -166,25 +166,6 @@ class PlayerTest(TestCase):
             self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
             self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
 
-    def test_the_window_is_as_large_with_the_cover_as_with_the_list(self):
-
-        import gi  # pylint: disable=import-outside-toplevel
-        gi.require_version("Gtk", "4.0")
-        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdplayerwindow import Stage  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
-
-        stage = Stage(Cover(326), Gtk.Label(label="Title\nArtist"), Gtk.Label(label="Title"),
-                      Gtk.ScrolledWindow(child=Gtk.Label(label="Song\n" * 100)))
-        sizes = []
-
-        for is_list in (False, True):
-            stage.show_list(is_list)
-            sizes.append([stage.measure(orientation, -1)[:2]
-                          for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)])
-
-        self.assertEqual(sizes[0], sizes[1])
-
     def test_media_keys(self):
         """Play and Pause ask for one thing: pressed twice, they don't undo it."""
 

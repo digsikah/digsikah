@@ -20327,9 +20327,6 @@ msgstr "Altuak"
 msgid "This song can't go through the equalizer. It sounds as it is."
 msgstr "Abesti hau ezin da ekualizadoretik pasatu. Dagoen bezala entzuten da."
 
-msgid "Play or pause, in the window of the player"
-msgstr "Erreproduzitu edo pausatu, erreproduzitzailearen leihoan"
-
 msgid "5 seconds back, in the window of the player"
 msgstr "5 segundo atzera, erreproduzitzailearen leihoan"
 
@@ -20805,3 +20802,7 @@ msgid "%(num)s picture added"
 msgid_plural "%(num)s pictures added"
 msgstr[0] "Argazki %(num)s jarrita"
 msgstr[1] "%(num)s argazki jarrita"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Play or pause, also while you're writing"
+msgstr "Erreproduzitu edo pausatu, baita idazten ari zarela ere"
