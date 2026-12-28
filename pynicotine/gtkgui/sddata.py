@@ -62,7 +62,9 @@ class DeleteDataDialog(Dialog):
             check = Gtk.CheckButton(active=checked and bool(paths), sensitive=bool(paths), valign=Gtk.Align.START)
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text.append(_label(title))
-            text.append(_label(" · ".join(details), "dim-label", "sd-small"))
+            details_label = _label(" · ".join(details), "dim-label", "sd-small")
+            details_label.set_margin_top(4)
+            text.append(details_label)
 
             # Each folder on a line of its own, cut in the middle if it doesn't fit (the whole path in the tooltip):
             # a long path wrapped badly, with a line that ended in "C:"
@@ -70,7 +72,7 @@ class DeleteDataDialog(Dialog):
                 text.append(full_text_when_cut(_label(
                     path, "dim-label", "sd-small", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE, width_chars=20,
                     max_width_chars=60)))
-            row = Gtk.Box(spacing=12)
+            row = Gtk.Box(spacing=8)
             row.append(check)
             row.append(text)
             box.append(row)

@@ -38,6 +38,11 @@ def format_date_time(timestamp=None):
     return f"{format_date(timestamp)} {format_clock(timestamp)}"
 
 
+def as_line_start(when):
+    """"Just now", "Yesterday 23:05": a moment that starts a cell or a line, instead of going inside a sentence."""
+    return when[:1].upper() + when[1:]
+
+
 def get_days_ago(timestamp, now=None):
     """0 is today and 1 yesterday, by the calendar and not by blocks of 24 hours."""
 

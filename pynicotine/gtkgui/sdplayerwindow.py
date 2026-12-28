@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -301,11 +302,11 @@ class PlayerWindow(Window):
         set_name(self.next_view, _("Up next"))
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=self.next_view, vexpand=True)
 
-        self.last_label = new_label(_("This is the last song."), css_classes=("sd-t2",), xalign=0.5, wrap=True)
-        self.last_label.set_valign(Gtk.Align.CENTER)
+        last_state = StateView("sd-music-note-symbolic")
+        last_state.show_empty(_("This is the last song"))
         self.next_stack = Gtk.Stack()
         self.next_stack.add_named(scrolled, "songs")
-        self.next_stack.add_named(self.last_label, "last")
+        self.next_stack.add_named(last_state.widget, "last")
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(Gtk.WindowHandle(child=header))

@@ -69,6 +69,7 @@ from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
@@ -4255,7 +4256,7 @@ class MyShares:
         list_box.connect("row-activated", lambda _list_box, row: core.userinfo.show_user(row.sd_username))
 
         for username, last_at, files in people[:DETAILS_MAX_DOWNLOADERS]:
-            when = format_time_ago(last_at)
+            when = as_line_start(format_time_ago(last_at))
 
             if is_folder:
                 row = self._create_access_row(username, self._create_downloaded_list(username, files), when=when,
@@ -4779,7 +4780,7 @@ class MyShares:
 
         if when:
             # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
-            top.append(_label(when[:1].upper() + when[1:], css_classes=("dim-label",)))
+            top.append(_label(as_line_start(when), css_classes=("dim-label",)))
 
         text_box.append(top)
         text_box.append(description)

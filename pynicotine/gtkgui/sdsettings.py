@@ -51,6 +51,7 @@ from pynicotine.gtkgui.widgets.theme import as_number_field
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_when
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
@@ -2774,8 +2775,7 @@ class SouldiggerSettings:
         if not last_backup_time:
             return _("You haven't made one yet")
 
-        when = format_when(last_backup_time)
-        return when[:1].upper() + when[1:]
+        return as_line_start(format_when(last_backup_time))
 
     def on_addon_button(self, _button, row):
 

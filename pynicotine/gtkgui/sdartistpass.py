@@ -60,9 +60,9 @@ class StartDialog(Dialog):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         body.append(new_label(
             _("You choose the picture of each artist, one by one. Stop whenever you like and go on another day."),
-            css_classes=("sd-body",), wrap=True))
+            wrap=True))
         field = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        field.append(new_label(_("Genre")))
+        field.append(new_label(_("Genre"), css_classes=("sd-dialog-label",)))
         details = [humanize(len(artists)), *(humanize(counts[genre]) for genre in self.genres[1:])]
         self.dropdown = create_dropdown(
             [_("All genres"), *(genre or _("No genre") for genre in self.genres[1:])], can_shrink=True,

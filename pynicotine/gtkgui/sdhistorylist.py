@@ -19,6 +19,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import set_css_class
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
+from pynicotine.sddates import as_line_start
 from pynicotine.sdhistory import get_group_title
 from pynicotine.sdhistory import group_history
 from pynicotine.sdstats import DONE_RESULTS
@@ -226,7 +227,7 @@ class HistoryList(Gtk.Box):
 
         if key == "when":
             # When and who are already on the row of the album
-            label.set_label("" if item.is_child else self.format_when(row["finished_at"]))
+            label.set_label("" if item.is_child else as_line_start(self.format_when(row["finished_at"])))
             add_css_class(label, "sd-t2")
             add_css_class(label, "sd-history-when")
 

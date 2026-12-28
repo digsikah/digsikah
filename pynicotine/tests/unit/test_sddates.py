@@ -10,6 +10,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from pynicotine.i18n import OFFERED_LANGUAGES
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_date
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_date_time
@@ -120,6 +121,13 @@ class DatesTest(TestCase):
 
         self.assertEqual(format_time_ago(now + 50, now), "just now")
         self.assertEqual(format_time_ago(None), "")
+
+    def test_a_moment_that_starts_a_line(self):
+
+        self.assertEqual(as_line_start("just now"), "Just now")
+        self.assertEqual(as_line_start("5 minutes ago"), "5 minutes ago")
+        self.assertEqual(as_line_start("—"), "—")
+        self.assertEqual(as_line_start(""), "")
 
     def test_days_go_by_the_calendar(self):
 

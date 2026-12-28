@@ -20278,8 +20278,8 @@ msgstr "Beti gainean"
 msgid "Up next"
 msgstr "Ondoren"
 
-msgid "This is the last song."
-msgstr "Hau da azken abestia."
+msgid "This is the last song"
+msgstr "Hau da azken abestia"
 
 msgid "Shuffle"
 msgstr "Ausaz"
