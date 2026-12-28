@@ -59,6 +59,11 @@ MENU_ICONS = {
     "Move after": "sd-arrow-right-symbolic",
     "Hide this card": "sd-eye-off-symbolic",
 
+    # An album of someone, as its buttons
+    "Download record": "sd-arrow-download-symbolic",
+    "Download the folder": "sd-arrow-download-symbolic",
+    "Request access": "sd-lock-symbolic",
+
     # Transfers
     "Pause": "sd-pause-symbolic",
     "Add them paused": "sd-pause-symbolic",
