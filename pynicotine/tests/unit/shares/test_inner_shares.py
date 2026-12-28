@@ -13,6 +13,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 
 
 class InnerSharesTest(TestCase):
@@ -106,7 +107,7 @@ class InnerSharesTest(TestCase):
                          shares.get_lowercase_path_index("BASS\\Drum\\Chase & Status\\Tribe\\01 Song.mp3".lower()))
 
         # And a whole folder, from a list they opened before
-        self.assertIn(shares.get_joined_virtual_path("Chase & Status\\Tribe"), shares.share_dbs["public_streams"])
+        self.assertIn(shares.get_current_folder_path("Chase & Status\\Tribe"), shares.share_dbs["public_streams"])
 
     def test_old_name_opens_nothing_once_not_shared(self):
 
@@ -129,6 +130,52 @@ class InnerSharesTest(TestCase):
         self.assertEqual(len(config.sections["transfers"]["shared"]), 1)
         self.assertEqual(core.shares.virtual2real(self.old_name), self.song_path)
         self.assertEqual(core.shares.virtual2real("BASS\\other.mp3"), os.path.join(self.bass_path, "other.mp3"))
+
+    def test_same_name_as_the_big_one(self):
+        """D:\\Music\\Music, and later D:\\Music too: what they had in their queues is still found."""
+
+        music_path = os.path.join(self.temp_path, "Music")
+        inner_path = os.path.join(music_path, "Music")
+        deepest_path = os.path.join(inner_path, "Music")
+        shares = core.shares
+        config.sections["transfers"]["shared"] = [("Music", deepest_path)]
+        os.makedirs(os.path.join(deepest_path, "Album"))
+
+        for folder_path, names in ((music_path, "a both"), (inner_path, "b both"), (deepest_path, "c Album/D")):
+            for name in names.split():
+                with open(os.path.join(folder_path, f"{name}.mp3"), "wb") as file_handle:
+                    file_handle.write(b"\0" * 10)
+
+        for folder_path in (inner_path, music_path):
+            self.assertEqual(shares.add_containing_share(folder_path), "Music")
+
+        self.scan()
+        self.assertEqual(config.sections["transfers"]["shared"], [("Music", music_path)])
+
+        for name, folder_path in (
+            ("a.mp3", music_path), ("Music\\b.mp3", inner_path), ("Music\\Music\\c.mp3", deepest_path),
+            # As they were called
+            ("b.mp3", inner_path), ("c.mp3", deepest_path), ("Music\\c.mp3", deepest_path),
+            ("Album\\D.mp3", deepest_path), ("Music\\Album\\D.mp3", deepest_path),
+            # Of two, the one that is called that now
+            ("both.mp3", music_path), ("Music\\both.mp3", inner_path)
+        ):
+            with self.subTest(name=name):
+                real_path = os.path.join(folder_path, *name.replace("Music\\", "").split("\\"))
+                name = f"Music\\{name}"
+                self.assertEqual(shares.virtual2real(name), real_path)
+                self.assertTrue(self.is_shared("anyone", name))
+                self.assertEqual(shares.file_path_index[shares.get_lowercase_path_index(name.lower())], real_path)
+                self.assertEqual(shares.virtual2real(name.lower(), is_lowercase_path=True), real_path)
+
+        # One that isn't anywhere
+        self.assertFalse(self.is_shared("anyone", "Music\\z.mp3"))
+        self.assertIsNone(shares.get_lowercase_path_index("music\\z.mp3"))
+
+        for name, current_name in (("Music\\Album", "Music\\Music\\Music\\Album"), ("Music\\Music",) * 2):
+            self.assertEqual(shares.get_current_folder_path(name), current_name)
+            self.assertEqual(shares.get_current_folder_path(name + LOCKED_FOLDER_SUFFIX),
+                             current_name + LOCKED_FOLDER_SUFFIX)
 
     def test_download_folder_stays_apart(self):
         """It has its own switch."""
