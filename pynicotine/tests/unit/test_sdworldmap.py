@@ -10,7 +10,13 @@ gi.require_version("Gtk", "4.0")
 # pylint: disable=wrong-import-position
 from gi.repository import Gdk                             # noqa: E402
 
+from pynicotine.gtkgui.widgets.sdworldmap import CLOSEST_WIDTH  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import WORLD  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_level  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_nearest_small  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import has_box  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import limit_view  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import mix      # noqa: E402
 
 
@@ -61,3 +67,41 @@ class WorldMapPointerTest(TestCase):
     def test_exactly_on_a_tiny_country(self):
         boxes = {"BE": (0, 0, 6, 4), "NL": (5, 0, 4, 4)}
         self.assertEqual(get_nearest_small((5.5, 2), boxes, exact="BE"), "BE")
+
+
+class WorldMapLevelTest(TestCase):
+
+    def test_each_green_is_as_many_times_the_one_before(self):
+
+        ranges = get_level_ranges(3125)
+        self.assertEqual(ranges, [(1, 4), (5, 24), (25, 124), (125, 624), (625, 3125)])
+        self.assertEqual([get_level(num_files, ranges) for num_files in (1, 4, 5, 124, 125, 625, 3125)],
+                         [1, 1, 2, 3, 4, 5, 5])
+
+    def test_few_files(self):
+
+        for maximum in range(1, 40):
+            ranges = get_level_ranges(maximum)
+
+            with self.subTest(maximum=maximum):
+                # The one with the most is always the strongest, and each number of files is in only one green
+                self.assertEqual(get_level(maximum, ranges), 5)
+
+                for num_files in range(1, maximum + 1):
+                    levels = [level for level, (first, last) in enumerate(ranges, start=1)
+                              if first <= num_files <= last]
+                    self.assertEqual(levels, [get_level(num_files, ranges)])
+
+
+class WorldMapViewTest(TestCase):
+
+    def test_never_out_of_the_world(self):
+
+        self.assertEqual(limit_view(-50, -50, 2000), WORLD)
+        self.assertEqual(limit_view(790, 340, 400), (400, 175, 400, 175))
+        self.assertEqual(limit_view(100, 100, 5)[2], CLOSEST_WIDTH)
+
+    def test_something_in_sight(self):
+
+        self.assertTrue(has_box((100, 100, 200, 87.5), (110, 110, 20, 20)))
+        self.assertFalse(has_box((100, 100, 200, 87.5), (290, 110, 20, 20)))

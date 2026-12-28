@@ -20957,6 +20957,68 @@ msgstr "%(user)s te ha dado música %(days)s"
 msgid "Musical tastes"
 msgstr "Gustos musicales"
 
+msgid "Less"
+msgstr "Menos"
+
+msgid "Ctrl + mouse wheel"
+msgstr "Ctrl + rueda"
+
+msgid "More files"
+msgstr "Más archivos"
+
+msgid "The whole world"
+msgstr "Todo el mundo"
+
+msgid "The first time"
+msgstr "La primera vez"
+
+msgid "Distance from you"
+msgstr "Distancia hasta ti"
+
+msgid "What they like there"
+msgstr "Qué gusta allí"
+
+#, python-format
+msgid "%s, compared with the other countries"
+msgstr "%s, comparado con los demás países"
+
+#, python-format
+msgid "%s, compared with the other countries, without the other filters"
+msgstr "%s, comparado con los demás países, sin los otros filtros"
+
+msgid "What sets them apart"
+msgstr "Lo que los distingue"
+
+msgid "More than in other countries"
+msgstr "Más que en otros países"
+
+msgid "The artist that sets them apart"
+msgstr "El artista que los distingue"
+
+#, python-format
+msgid "%(percent)s of the users; elsewhere, %(others)s"
+msgstr "%(percent)s de los usuarios; en el resto, %(others)s"
+
+msgid "Too early to tell"
+msgstr "Aún es pronto para saberlo"
+
+#, python-format
+msgid "Users so far: %(num)s of %(minimum)s"
+msgstr "Usuarios hasta ahora: %(num)s de %(minimum)s"
+
+#, python-format
+msgid "Users from other countries: %(num)s of %(minimum)s"
+msgstr "Usuarios de otros países: %(num)s de %(minimum)s"
+
+msgid "With so few users, it could be by chance"
+msgstr "Con tan pocos usuarios, podría ser casualidad"
+
+msgid "Nothing in particular"
+msgstr "Nada en especial"
+
+msgid "They take the same as the others"
+msgstr "Se descargan lo mismo que los demás"
+
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Of the whole period, without filters"
 msgstr "De todo el periodo, sin filtros"

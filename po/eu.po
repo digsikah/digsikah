@@ -19033,6 +19033,68 @@ msgstr "%(user)s erabiltzaileak %(days)setan eman dizu musika"
 msgid "Musical tastes"
 msgstr "Musika-gustuak"
 
+msgid "Less"
+msgstr "Gutxiago"
+
+msgid "Ctrl + mouse wheel"
+msgstr "Ktrl + gurpila"
+
+msgid "More files"
+msgstr "Fitxategi gehiago"
+
+msgid "The whole world"
+msgstr "Mundu osoa"
+
+msgid "The first time"
+msgstr "Lehen aldia"
+
+msgid "Distance from you"
+msgstr "Zugandik dagoen distantzia"
+
+msgid "What they like there"
+msgstr "Zer gustatzen den han"
+
+#, python-format
+msgid "%s, compared with the other countries"
+msgstr "%s, beste herrialdeekin alderatuta"
+
+#, python-format
+msgid "%s, compared with the other countries, without the other filters"
+msgstr "%s, beste herrialdeekin alderatuta, gainerako iragazkirik gabe"
+
+msgid "What sets them apart"
+msgstr "Zerk bereizten dituen"
+
+msgid "More than in other countries"
+msgstr "Beste herrialdeetan baino gehiago"
+
+msgid "The artist that sets them apart"
+msgstr "Bereizten dituen artista"
+
+#, python-format
+msgid "%(percent)s of the users; elsewhere, %(others)s"
+msgstr "Erabiltzaileen %(percent)s; besteetan, %(others)s"
+
+msgid "Too early to tell"
+msgstr "Goizegi da esateko"
+
+#, python-format
+msgid "Users so far: %(num)s of %(minimum)s"
+msgstr "Erabiltzaileak orain arte: %(num)s / %(minimum)s"
+
+#, python-format
+msgid "Users from other countries: %(num)s of %(minimum)s"
+msgstr "Beste herrialdeetako erabiltzaileak: %(num)s / %(minimum)s"
+
+msgid "With so few users, it could be by chance"
+msgstr "Hain erabiltzaile gutxirekin, kasualitatea izan liteke"
+
+msgid "Nothing in particular"
+msgstr "Ezer berezirik ez"
+
+msgid "They take the same as the others"
+msgstr "Besteen gauza berak deskargatzen dituzte"
+
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Of the whole period, without filters"
 msgstr "Aldi osokoa, iragazkirik gabe"
