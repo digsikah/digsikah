@@ -45,6 +45,12 @@ class PersonViews:
 
         self.username = username
         profile = users_view.person_profile
+        holder = profile.widget.get_parent()
+
+        if holder is not None and holder.get_mapped() and not self.owner.widget.get_mapped():
+            # A long list of someone in Users came while you were in a chat: the profile beside the chat stays, and
+            # this page takes it when it's shown again
+            return
 
         if (profile.username == username and getattr(profile, "sd_borrowed_by", None) is self.owner
                 and profile.widget.get_parent() is self.profile_holder):
