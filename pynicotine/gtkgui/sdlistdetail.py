@@ -184,9 +184,10 @@ class ListCard:
     """The left box: title, an optional button on the right of the header, view chips and the list.
 
     chips: [(key, label, tooltip or None)]; on_chip(key) runs when another one is chosen.
-    views: a TitleViews in place of the title, when the section has two lists."""
+    views: a TitleViews in place of the title, when the section has two lists.
+    has_square_pictures: the grey rows while it loads have squares, as the pictures of the rooms, not circles."""
 
-    def __init__(self, title, trailing=None, chips=None, on_chip=None, views=None):
+    def __init__(self, title, trailing=None, chips=None, on_chip=None, views=None, has_square_pictures=False):
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=False, vexpand=True, visible=True)
         add_css_class(self.widget, "sd-card")
@@ -228,7 +229,7 @@ class ListCard:
         add_css_class(self.list, "sd-template-rows")
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         self.body.append(self.list)
-        self.state = StateView(two_line_skeleton=True)
+        self.state = StateView(two_line_skeleton=True, has_square_pictures=has_square_pictures)
         self.state.widget.set_visible(False)
         self.body.append(self.state.widget)
         self.scrolled = Gtk.ScrolledWindow(child=self.body, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,

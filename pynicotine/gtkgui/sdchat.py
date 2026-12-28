@@ -1361,6 +1361,7 @@ class ChatSidebar:
         new_room.connect("clicked", self.on_new_room)
         self.rooms_card = card = ListCard(
             None, trailing=new_room, views=self._create_chat_views("rooms"), on_chip=self._on_rooms_chip,
+            has_square_pictures=True,
             chips=[("all", _("All rooms"), None),
                    ("visited", _("Been there"), _("Rooms you pinned, are in or have been in")),
                    ("similar", _("Similar"), _("Like what you share"))])

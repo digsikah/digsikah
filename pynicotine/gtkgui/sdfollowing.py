@@ -145,6 +145,7 @@ class FollowingPage(PeopleRecords):
         add_css_class(self.search_row, "sd-template-field")
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search their albums"), width_request=SEARCH_WIDTH,
                                             max_width_chars=1, width_chars=1)
+        add_css_class(self.search_entry, "sd-panel-search")
         set_name(self.search_entry, _("Search their albums"))
         self.search_entry.connect("search-changed", self.on_search)
         self.search_entry.connect("stop-search", lambda entry: entry.set_text(""))

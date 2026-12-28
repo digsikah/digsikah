@@ -1714,10 +1714,11 @@ class StatisticsPage:
 
     def _show_rows(self, kind, rows, note="", nothing_text=None):
 
-        if rows or note:
+        if rows:
             self.lists[kind].set_rows(rows, self.filters.get(kind), note)
         else:
-            self.lists[kind].show_text(self._get_nothing_text(nothing_text))
+            # On its own, the note is the text of an empty card, at the same height as in the card beside it
+            self.lists[kind].show_text(note or self._get_nothing_text(nothing_text))
 
     def _get_album_item(self, count):
 

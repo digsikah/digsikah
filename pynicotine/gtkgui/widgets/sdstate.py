@@ -58,10 +58,10 @@ def _create_skeleton():
     return box
 
 
-def _create_two_line_skeleton():
-    """The grey rows of a list of two-line rows (Social's lists, sdlistdetail.two_line_row): a 32 px circle, the name
-    and the grey line under it, with the same height and margins as the real rows (a real row takes 58 px: 2 + 8 +
-    38 + 8 + 2).
+def _create_two_line_skeleton(has_square_pictures=False):
+    """The grey rows of a list of two-line rows (Social's lists, sdlistdetail.two_line_row): a 32 px circle (people) or
+    square (rooms), the name and the grey line under it, with the same height and margins as the real rows (a real row
+    takes 58 px: 2 + 8 + 38 + 8 + 2).
 
     Six, not eight, so "Getting the list of rooms..." under them fits in the box at 1366×768."""
 
@@ -71,11 +71,14 @@ def _create_two_line_skeleton():
     for row_index in range(TWO_LINE_SKELETON_ROWS):
         row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=13, margin_bottom=13)
         add_css_class(row, f"sd-skeleton-d{row_index % 4}")
-        circle = Gtk.Box(valign=Gtk.Align.CENTER)
-        circle.set_size_request(32, 32)
-        add_css_class(circle, "sd-skeleton-bar")
-        add_css_class(circle, "sd-skeleton-circle")
-        row.append(circle)
+        picture = Gtk.Box(valign=Gtk.Align.CENTER)
+        picture.set_size_request(32, 32)
+        add_css_class(picture, "sd-skeleton-bar")
+
+        if not has_square_pictures:
+            add_css_class(picture, "sd-skeleton-circle")
+
+        row.append(picture)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
 
         for width in ((120, 96, 140, 104)[row_index % 4], (200, 168, 220, 184)[row_index % 4]):
@@ -93,7 +96,7 @@ def _create_two_line_skeleton():
 
 class StateView:
 
-    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False, is_large=False):
+    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False, is_large=False, has_square_pictures=False):
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
                               halign=Gtk.Align.CENTER, hexpand=True, vexpand=True, margin_top=32, margin_bottom=32,
@@ -113,7 +116,7 @@ class StateView:
         self.text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
         add_css_class(self.text, "sd-empty-text")
         # A list of two-line rows waits with grey rows of its own shape, not a table's
-        self.skeleton = _create_two_line_skeleton() if two_line_skeleton else _create_skeleton()
+        self.skeleton = _create_two_line_skeleton(has_square_pictures) if two_line_skeleton else _create_skeleton()
         self.button = Gtk.Button(visible=False, halign=Gtk.Align.CENTER, margin_top=4)
         self.button.connect("clicked", self._on_button_clicked)
         self._callback = None
