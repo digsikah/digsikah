@@ -13,6 +13,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from pynicotine import sdgc
+from pynicotine.sdgc import collect_only_here
 from pynicotine.sdgc import collect_what_is_left
 from pynicotine.sdgc import go_first
 from pynicotine.sdgc import let_others_go
@@ -97,7 +98,7 @@ class CollectWhatIsLeftTest(TestCase):
         gc.enable()
         gc.collect()
 
-        patcher = patch.object(sdgc._State, "num_blocks", sys.getallocatedblocks())
+        patcher = patch.object(sdgc._State, "num_blocks", 0)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -117,7 +118,7 @@ class CollectWhatIsLeftTest(TestCase):
         page = self.close_a_page()
         self.assertIsNotNone(page())
 
-        with patch.object(sdgc, "MANY_NEW_BLOCKS", -1000):
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", 0):
             collect_what_is_left()
 
         self.assertIsNone(page())
@@ -135,9 +136,77 @@ class CollectWhatIsLeftTest(TestCase):
 
         page = weakref.ref(Page())
 
-        with patch.object(sdgc, "MANY_NEW_BLOCKS", -1000), pause_garbage_collection():
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", 0), pause_garbage_collection():
             collect_what_is_left()
             self.assertIsNotNone(page())
+
+
+class CollectOnlyHereTest(TestCase):
+    """GTK can't have its widgets taken apart in another thread while it draws: the program closed without a word."""
+
+    def setUp(self):
+
+        gc.collect()
+
+        for name, value in (("is_only_here", False), ("num_blocks", 0)):
+            patcher = patch.object(sdgc._State, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        self.addCleanup(gc.enable)
+        collect_only_here()
+
+    def test_other_threads_do_not_collect(self):
+
+        threads = set()
+
+        def on_collected(_phase, _info):
+            threads.add(threading.get_ident())
+
+        def read():
+            for _round in range(20):
+                with pause_garbage_collection():
+                    pass
+
+                _lists = [[number] for number in range(20000)]
+
+        gc.callbacks.append(on_collected)
+        self.addCleanup(gc.callbacks.remove, on_collected)
+        thread = threading.Thread(target=read)
+        thread.start()
+        thread.join()
+        self.assertEqual(threads, set())
+
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", 0):
+            collect_what_is_left()
+
+        self.assertEqual(threads, {threading.get_ident()})
+
+    def test_pages_you_closed(self):
+
+        page = weakref.ref(Page())
+
+        with patch.object(sdgc, "MANY_NEW_BLOCKS", 0):
+            with pause_garbage_collection():
+                collect_what_is_left()
+                self.assertIsNotNone(page())
+
+            collect_what_is_left()
+
+        self.assertIsNone(page())
+
+    def test_long_lists_that_are_gone(self):
+
+        with patch.object(sdgc, "MANY_BLOCKS", 0):
+            with pause_garbage_collection():
+                pass
+
+            self.assertGreater(gc.get_freeze_count(), 0)
+
+        with patch.object(sdgc, "MANY_BLOCKS", sys.maxsize):
+            collect_what_is_left()
+
+        self.assertEqual(gc.get_freeze_count(), 0)
 
 
 class TurnsTest(TestCase):
