@@ -81,6 +81,8 @@ class RecordSongs:
                                         "sd-lock-symbolic")
 
         for button in (self.download_button, self.request_button):
+            # The main one of the page, as the one over the files in their folders
+            add_css_class(button, "suggested-action")
             button.set_visible(False)
             button.connect("clicked", self._on_download_record)
             header.append(button)
