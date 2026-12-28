@@ -113,8 +113,8 @@ class FakeServer(Thread):
             conn.sendall(uint32(len(response) + 4) + uint32(code) + response)
 
 
-@skipIf(not can_use_other_address(), "needs a second local address")
-class UsernameSpoofingTest(TestCase):
+class PeerConnectionTestCase(TestCase):
+    """The network thread, logged in to the small server, and a friend that listens for connections."""
 
     def setUp(self):
 
@@ -222,6 +222,10 @@ class UsernameSpoofingTest(TestCase):
         self.assertTrue(self.wait_until(accept))
         self.sockets.append(accepted[0])
         return accepted[0]
+
+
+@skipIf(not can_use_other_address(), "needs a second local address")
+class UsernameSpoofingTest(PeerConnectionTestCase):
 
     def test_other_address_gets_nothing(self):
         """The list goes to the real user, not to whoever asked for it with their username."""
