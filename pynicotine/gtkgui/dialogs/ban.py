@@ -18,6 +18,7 @@ from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
 from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
 from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 DAY = 24 * 60 * 60
@@ -163,6 +164,7 @@ class BanDialog(Dialog):
             ban_ip=self.switches["ban_ip"].get_active()
         )
         self.close()
+        show_note(_("You banned %s") % self.username)
 
     def on_cancel(self, *_args):
         self.close()

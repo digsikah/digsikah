@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -148,14 +149,62 @@ def follow(username):
 
 
 def unfollow(username):
+    """Returns what to call to undo it."""
 
     database = get_database()
-
-    if database is not None:
-        database.unfollow(username)
+    was_alerting = is_alerting(username)
+    deleted = database.unfollow(username) if database is not None else None
 
     if username in core.buddies.users:
         core.buddies.remove_buddy(username)
+
+    def undo():
+
+        if is_following(username):
+            return
+
+        follow(username)
+
+        if deleted is not None:
+            database.follow_again(username, deleted)
+
+        if was_alerting:
+            set_alert(username, True)
+
+    return undo
+
+
+# What you do about a person says the same wherever you click: their profile, a menu or the list of banned users
+
+def follow_and_tell(username):
+
+    follow(username)
+    show_note(_("You now follow %s") % username)
+
+
+def unfollow_and_tell(username):
+    show_note(_("You no longer follow %s") % username, undo=unfollow(username))
+
+
+def set_alert_and_tell(username, notify):
+
+    is_new = notify and not is_following(username)
+    set_alert(username, notify)
+
+    if is_new:
+        text = _("You now follow %s, and you'll get an alert when they come online")
+    elif notify:
+        text = _("You'll get an alert when %s comes online")
+    else:
+        text = _("No more alerts when %s comes online")
+
+    show_note(text % username)
+
+
+def remove_ban_and_tell(username):
+
+    core.network_filter.remove_ban(username)
+    show_note(_("%s is no longer banned") % username)
 
 
 def is_alerting(username):
@@ -322,11 +371,23 @@ class UsersView:
         chrome.chat_sidebar.refresh()
         chrome.chat_sidebar.narrow.show_detail()
 
+    def is_showing_person(self, username):
+        """Their profile is already in front of you."""
+
+        page = self.following_page
+        return page.selected_username == username and page.container.get_mapped()
+
     def show_own_profile(self, page_id=None, switch_page=True):
         """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
 
+        page_id = page_id or "profile"
+        is_here = self.own_profile.page_id == page_id and self.own_profile.widget.get_mapped()
+
         if switch_page and self.show_own_widget():
-            self.own_profile.open_page(page_id or "profile")
+            self.own_profile.open_page(page_id)
+
+            if is_here and page_id == "profile":
+                self.own_profile.point_at_picture()
 
     def show_in_collection(self, file_path):
         """The page of your collection where this file is, from anywhere in the program."""
@@ -454,6 +515,7 @@ class UsersView:
 
         forget_browsed()
         self.window.userbrowse.update_sd_recent_names()
+        show_note(_("Recent names forgotten"))
 
     def on_compact_changed(self, is_compact):
         """In a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and the list keeps
@@ -817,11 +879,11 @@ class UsersView:
     # Actions #
 
     def on_follow(self, _button, username):
-        follow(username)
+        follow_and_tell(username)
         self.queue_refresh()
 
     def on_unfollow(self, _button, username):
-        unfollow(username)
+        unfollow_and_tell(username)
         self.queue_refresh()
 
     def on_message(self, _button, username):
@@ -829,7 +891,7 @@ class UsersView:
 
     def on_toggle_alert(self, action, state):
 
-        set_alert(self.selected_username, state.get_boolean())
+        set_alert_and_tell(self.selected_username, state.get_boolean())
         action.set_state(state)
         self.queue_refresh()
 
@@ -897,7 +959,7 @@ class UsersView:
             self.on_ban(None, username)
 
     def on_remove_ban(self, _button, username):
-        core.network_filter.remove_ban(username)
+        remove_ban_and_tell(username)
         self.queue_refresh()
 
     def _get_user_popup(self):

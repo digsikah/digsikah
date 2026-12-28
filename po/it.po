@@ -23691,3 +23691,68 @@ msgstr "Manca «%s»"
 #, python-format
 msgid "%s folders are missing"
 msgstr "Mancano %s cartelle"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You now follow %s, and you'll get an alert when they come online"
+msgstr "Ora segui %s e riceverai un avviso quando si connette"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You'll get an alert when %s comes online"
+msgstr "Riceverai un avviso quando %s si connette"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "No more alerts when %s comes online"
+msgstr "Non riceverai più avvisi quando %s si connette"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "%s is no longer banned"
+msgstr "%s non è più bannato"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Recent names forgotten"
+msgstr "Nomi recenti cancellati"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Wish removed"
+msgstr "Desiderio tolto"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%s is already in the group"
+msgstr "%s è già nel gruppo"
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "%s is already in the room"
+msgstr "%s è già nel canale"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+#, python-format
+msgid "“%s” is already there"
+msgstr "«%s» c'è già"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the search history is empty"
+msgstr "Fatto: la cronologia delle ricerche è vuota"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: there are no saved filters left"
+msgstr "Fatto: non resta nessun filtro salvato"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s has access now"
+msgstr "%s ora ha accesso"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Request from %s denied"
+msgstr "Richiesta di %s negata"
+
+#: pynicotine/gtkgui/application.py
+msgid "Shared folders up to date"
+msgstr "Cartelle condivise aggiornate"

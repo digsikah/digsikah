@@ -83,6 +83,7 @@ class Application:
         self.room_list = None
         self.file_properties = None
         self.sd_settings = None
+        self.is_rescan_asked = False
         self.sd_tray_menu = None
         self.sd_quit_from_tray = False
         self.sd_tour = None
@@ -877,7 +878,21 @@ class Application:
         ).present()
 
     def on_rescan_shares(self, *_args):
+        self.is_rescan_asked = True
         core.shares.rescan_shares()
+
+    def on_shares_ready(self, successful):
+        """Only for the scan you ask for: the ones it does by itself are told in the status bar."""
+
+        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
+
+        if self.is_rescan_asked and successful and SOULDIGGER_THEME_ENABLED:
+            from pynicotine.gtkgui.myshares import get_missing_shares_text  # pylint: disable=import-outside-toplevel
+
+            missing_text = get_missing_shares_text()
+            self.on_note(missing_text or _("Shared folders up to date"), is_error=missing_text is not None)
+
+        self.is_rescan_asked = False
 
     def on_stop_scanner(self, *_args):
         core.shares.stop_scanner()
@@ -1098,6 +1113,7 @@ class Application:
             ("server-login", self.on_server_login),
             ("server-disconnect", self.on_server_disconnect),
             ("setup", self.on_fast_configure),
+            ("shares-ready", self.on_shares_ready),
             ("show-notification", self._show_notification),
             ("souldigger-note", self.on_note),
             ("show-chatroom-notification", self._show_chatroom_notification),

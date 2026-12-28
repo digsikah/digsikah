@@ -58,9 +58,33 @@ YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20
 ALBUM_TAG_PATTERN = re.compile(
     r"[\[({]\s*(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b[^)\]}]*|(?:19|20)\d{2}|album|"
     r"[^)\]}]*\b(?:edition|remaster(?:ed)?|reissue|deluxe|expanded|anniversary))\s*[\])}]", re.IGNORECASE)
+# "Some_Artist-The_Album-(CAT01)-WEB_FLAC-2020-GROUP": how release groups name a record, without a space. Sometimes the
+# group isn't there, and then only where it came from says it's one of theirs: "artist-the-album-web-2020"
+RELEASE_YEAR_PATTERN = re.compile(r"-(?:19|20)\d{2}(?P<group>-[^\s-]+)?$")
+RELEASE_SOURCE_PATTERN = re.compile(
+    r"^(?:\d*cd[a-z]{0,2}|web|\d*vinyl|\d*lp|dvd[a-z]?|cable|dab|sat|tape|flac)(?:_flac)?$", re.IGNORECASE)
 # "Artist\Album" without a year: the folder above counts as the artist only if it doesn't hold many albums
 # (a genre folder holds many artists; an artist rarely has this many albums shared)
 MAX_ALBUMS_PER_ARTIST = 15
+
+
+def _split_release_name(name):
+    """The parts before the year of "Some_Artist-The_Album-WEB-2020-GROUP", and whether one says where it came from:
+    (["Some_Artist", "The_Album"], True). ([], False) for any other name."""
+
+    match = RELEASE_YEAR_PATTERN.search(name)
+
+    if match is None or " " in name:
+        return [], False
+
+    parts = name[:match.start()].split("-")
+    num_parts = next((index for index, part in enumerate(parts) if RELEASE_SOURCE_PATTERN.match(part)), len(parts))
+    has_source = 0 < num_parts < len(parts)
+
+    if num_parts < 2 or not parts[0] or not (has_source or match["group"]):
+        return [], False
+
+    return parts[:num_parts], has_source
 
 
 def is_artist_name(name):
@@ -75,6 +99,9 @@ def is_artist_name(name):
         # "[VA]", "[breaks-lounge-trip-hop-nu jazz]": a label for the folder, not an artist
         return False
 
+    if _split_release_name(name)[0]:
+        return False
+
     name = LEADING_YEAR_PATTERN.sub("", name).strip()
 
     if " ".join(name.lower().replace("_", " ").split()) in NOT_ARTIST_WORDS or FORMAT_WORD_PATTERN.search(name):
@@ -85,11 +112,20 @@ def is_artist_name(name):
 
 def is_album_name(name):
     """"[2011] Cross The Line", "Asymmetry (2013)" or "CD 01": the name of a record, not of its artist."""
-    return bool(YEAR_ALBUM_PATTERN.match(name) or ALBUM_TAG_PATTERN.search(name) or DISC_FOLDER_PATTERN.match(name))
+    return bool(YEAR_ALBUM_PATTERN.match(name) or ALBUM_TAG_PATTERN.search(name) or DISC_FOLDER_PATTERN.match(name)
+                or _split_release_name(name)[0])
 
 
 def artist_from_folder_name(folder_name):
-    """"Artist - Album" → Artist, or None: a folder name alone isn't taken as an artist."""
+    """"Artist - Album" or "Some_Artist-The_Album-WEB-2020-GROUP" → the artist, or None: a folder name alone isn't
+    taken as an artist."""
+
+    parts, has_source = _split_release_name(folder_name)
+
+    if any("_" in part for part in parts) or (len(parts) == 2 and has_source):
+        # In "ghostemane-anti-icon-web-2020" the dashes are spaces too: nobody knows where the artist ends
+        artist = parts[0].replace("_", " ").strip()
+        return artist if is_artist_name(artist) else None
 
     if " - " not in folder_name:
         return None

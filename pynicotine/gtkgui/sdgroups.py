@@ -14,8 +14,10 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
+from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
+from pynicotine.gtkgui.widgets.sdnote import show_error_note
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.notifications import show_note
 from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import get_database
 
@@ -218,7 +220,7 @@ class GroupsList:
             self._changed()
 
         elif existing_id != group_id:
-            show_note(_("You already have a group called “%s”") % name, is_error=True)
+            show_error_note(_("You already have a group called “%s”") % name)
 
     def on_delete(self, _button, group_id, name, num_members):
 
@@ -262,9 +264,14 @@ class GroupsList:
         username = dialog.get_entry_value().strip()
         database = get_database()
 
-        if username and database is not None:
-            database.add_group_member(group_id, username)
-            self._changed()
+        if not username or database is None:
+            return
+
+        if not database.add_group_member(group_id, username):
+            show_note(_("%s is already in the group") % username, INFO_ICON)
+            return
+
+        self._changed()
 
     def on_remove_member(self, group_id, username):
 

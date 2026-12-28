@@ -10,13 +10,56 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 BEAT_MS = 500         # as long as their animations in the style sheet
+SMALL_WIDTH = 64
 LIGHT_MS = 2000
+FILL_MS = 250         # the lists of Users are filled 150 ms after something changes
 STILL_MS = 1000       # with the animations of Windows off
 
 
 def beat(widget):
     """A picture: it grows a little and comes back. Without animations, a wide ring for a moment."""
-    _show(widget, *(("sd-here-beat", BEAT_MS) if animations_enabled() else ("sd-here-ring", STILL_MS)))
+
+    if not animations_enabled():
+        _show(widget, "sd-here-ring", STILL_MS)
+        return
+
+    # The 6 % of a cover would be 2 px in the picture of a header
+    _show(widget, "sd-here-beat-small" if widget.get_width() < SMALL_WIDTH else "sd-here-beat", BEAT_MS)
+
+
+def beat_inside(parent, css_class):
+    """The picture with that class. Asking for a page fills it again, so it waits for the one that stays."""
+
+    def on_filled():
+        widget = _find(parent, css_class)
+
+        if widget is not None:
+            beat(widget)
+
+        return GLib.SOURCE_REMOVE
+
+    GLib.timeout_add(FILL_MS, on_filled)
+
+
+def _find(widget, css_class):
+
+    if not widget.get_mapped():
+        return None
+
+    if widget.has_css_class(css_class):
+        return widget
+
+    child = widget.get_first_child()
+
+    while child is not None:
+        found = _find(child, css_class)
+
+        if found is not None:
+            return found
+
+        child = child.get_next_sibling()
+
+    return None
 
 
 def light_up(widget):
