@@ -59,3 +59,19 @@ class ShortcutsTest(TestCase):
         """Ctrl+Shift+I and Ctrl+Shift+D would open a window for developers, in English, that can close Digsikah."""
 
         self.assertEqual(self.results["inspector"], [])
+
+    def test_areas(self):
+        """The bar of the page (0) and its content (1), in turns. With nothing in the content, it stays in the bar."""
+
+        self.assertEqual(self.results["areas"]["search"], [0, 0, 0])
+
+        for name in ("chat", "shares"):
+            self.assertEqual(self.results["areas"][name], [0, 1, 0], name)
+
+        self.assertEqual(self.results["areas"]["uploads"][0], 0)
+        self.assertNotIn(None, self.results["areas"]["uploads"])
+
+    def test_text_is_not_selected(self):
+        """Tab passes by a text that can be copied without selecting it."""
+
+        self.assertFalse(self.results["selected"])
