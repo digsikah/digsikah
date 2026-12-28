@@ -185,7 +185,7 @@ def main():
         search._sd_focus_search_idle(page)  # pylint: disable=protected-access
         page._sd_focus_first_results()  # pylint: disable=protected-access
         yield 300
-        results["recent_when_results_come"] = [recent.is_open(), recent.focus_controller.contains_focus()]
+        results["recent_when_results_come"] = [recent.is_open(), recent.field_list.contains_focus()]
         recent.on_clear()
         results["recent_after_clear"] = [config.sections["searches"]["history"], recent.open()]
 

@@ -91,3 +91,54 @@ class ClickAwayTest(TestCase):
         self.composer.grab_focus()
         self.click(self.empty)
         self.assertTrue(self.is_in(self.composer))
+
+    def open_list(self):
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdclickaway import FieldList  # pylint: disable=import-outside-toplevel
+
+        popover = Gtk.Popover(child=Gtk.Label(label="blue train"), autohide=False)
+        popover.set_parent(self.entry)
+        self.addCleanup(popover.unparent)
+        field_list = FieldList(popover, self.entry, self.entry, popover.popdown)
+        self.entry.grab_focus()
+        popover.popup()
+        self.run_pending()
+        self.assertTrue(popover.get_visible())
+        return field_list
+
+    def test_click_outside_closes_the_list_whatever_the_pointer_says(self):
+
+        for widget in (self.empty, self.composer):
+            with self.subTest(widget=widget):
+                field_list = self.open_list()
+                field_list.is_pointer_inside = True
+                self.click(widget)
+                self.assertFalse(field_list.popover.get_visible())
+                self.assertFalse(field_list.is_pointer_inside)
+
+    def test_click_in_the_field_keeps_the_list(self):
+
+        field_list = self.open_list()
+        self.click(self.entry)
+        self.assertTrue(field_list.popover.get_visible())
+
+    def test_late_pointer_event_of_a_closed_list_is_forgotten(self):
+
+        field_list = self.open_list()
+        field_list.close()
+        self.run_pending()
+        field_list.pointer_controller.emit("motion", 1, 1)
+        self.assertFalse(field_list.is_pointer_inside)
+
+    def test_the_focus_leaving_closes_the_list_unless_the_pointer_is_on_it(self):
+
+        field_list = self.open_list()
+        field_list.is_pointer_inside = True
+        self.composer.grab_focus()
+        self.run_pending()
+        self.assertTrue(field_list.popover.get_visible())
+
+        field_list.pointer_controller.emit("leave")
+        self.run_pending()
+        self.assertFalse(field_list.popover.get_visible())

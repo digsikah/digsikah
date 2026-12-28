@@ -13,6 +13,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_shortcut
+from pynicotine.gtkgui.widgets.sdclickaway import FieldList
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
@@ -59,17 +60,7 @@ class RecentSearchesFlyout:
         self.popover.set_child(box)
         self.popover.connect("closed", self.on_closed)
 
-        # Kept here because contains_pointer() stays true on Windows once the list closes under the pointer
-        self.is_pointer_inside = False
-        pointer_controller = Gtk.EventControllerMotion()
-        pointer_controller.connect("enter", self.on_pointer_move)
-        pointer_controller.connect("motion", self.on_pointer_move)
-        pointer_controller.connect("leave", self.on_pointer_leave)
-        self.popover.add_controller(pointer_controller)
-
-        self.focus_controller = Gtk.EventControllerFocus()
-        self.focus_controller.connect("leave", self.on_focus_leave)
-        self.entry.add_controller(self.focus_controller)
+        self.field_list = FieldList(self.popover, self.combobox.widget, self.entry, self.close)
 
         # Before the shortcuts of the field, which are for its suggestions
         keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -110,7 +101,6 @@ class RecentSearchesFlyout:
         self.popover.popdown()
 
     def on_closed(self, *_args):
-        self.is_pointer_inside = False
         self._restore_typed_text()
 
     def on_enter(self, *_args):
@@ -125,28 +115,13 @@ class RecentSearchesFlyout:
 
         self.typed_text = None
 
-        if (not self.entry.get_text() and self.focus_controller.contains_focus()
+        if (not self.entry.get_text() and self.field_list.contains_focus()
                 and not self.combobox.is_updating_entry()):
             # Everything deleted: the recent ones again
             self.open()
             return
 
         self.close()
-
-    def on_focus_leave(self, *_args):
-        # On Windows, a click on the list takes the focus of the window: closing now would lose the click
-        if not self.is_pointer_inside:
-            self.close()
-
-    def on_pointer_move(self, *_args):
-        self.is_pointer_inside = True
-
-    def on_pointer_leave(self, *_args):
-
-        self.is_pointer_inside = False
-
-        if not self.focus_controller.contains_focus():
-            self.close()
 
     # Rows #
 
@@ -330,7 +305,7 @@ class RecentSearchesFlyout:
 
     def _focus_field_idle(self):
 
-        if self.entry.get_mapped() and not self.focus_controller.contains_focus():
+        if self.entry.get_mapped() and not self.field_list.contains_focus():
             self.entry.grab_focus_without_selecting()
 
         return False

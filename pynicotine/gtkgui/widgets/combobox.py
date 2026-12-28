@@ -8,6 +8,7 @@ from gi.repository import Pango
 
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.sdclickaway import FieldList
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 
@@ -35,11 +36,10 @@ class ComboBox:
         self._popover = None
         self._search_entry = None
         self._list_view = None
-        self._focus_controller = None
+        self._field_list = None
         self._is_popup_visible = False
         self._is_completion_popup_enabled = True
         self._is_updating_entry = False
-        self._pointer_controller = None
         self._suggestions_model = None
         self._suggestion_position = None  # the row the arrows are on, in the filtered list
         self._typed_text = None  # what was typed, while the arrows go through the suggestions
@@ -74,9 +74,8 @@ class ComboBox:
             GLib.source_remove(self._search_delay_timer)
             self._search_delay_timer = None
 
-        if self._focus_controller is not None:
-            self.entry.remove_controller(self._focus_controller)
-            self._popover.remove_controller(self._pointer_controller)
+        if self._field_list is not None:
+            self._field_list.destroy()
 
         # The entry can still tell that its text or selection changed while it goes away (e.g. when Digsikah quits),
         # after this object has been emptied: that ended in the crash dialog
@@ -162,14 +161,8 @@ class ComboBox:
                 (entry_buffer, entry_buffer.connect_after("deleted-text", self._on_deleted_text_gtk4))
             ]
 
-            # Of the entry and not of the box around it, that takes the focus after a click outside (sdclickaway)
-            self._focus_controller = Gtk.EventControllerFocus()
-            self._focus_controller.connect("leave", self._on_focus_leave_gtk4)
-            self.entry.add_controller(self._focus_controller)
-
-            self._pointer_controller = Gtk.EventControllerMotion()
-            self._pointer_controller.connect("leave", self._on_pointer_leave_gtk4)
-            self._popover.add_controller(self._pointer_controller)
+            # The focus of the entry and not of the box around it, that takes it after a click outside (sdclickaway)
+            self._field_list = FieldList(self._popover, self.widget, self.entry, self._hide_suggestions_gtk4)
 
             self.dropdown.set_enable_search(True)
 
@@ -794,19 +787,6 @@ class ComboBox:
         self._hide_suggestions_gtk4()
 
         return is_visible
-
-    def _on_focus_leave_gtk4(self, *_args):
-
-        if self._pointer_controller.contains_pointer():
-            # On Windows, a click on the list takes the focus of the window: closing now would lose the click
-            return
-
-        self._hide_suggestions_gtk4()
-
-    def _on_pointer_leave_gtk4(self, *_args):
-        # The focus may have gone while the pointer was on the list
-        if not self._focus_controller.contains_focus():
-            self._hide_suggestions_gtk4()
 
     def _on_dropdown_map_gtk4(self, *_args):
 
