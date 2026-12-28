@@ -56,6 +56,18 @@ def tie_words(text, last_letters=0):
     return text
 
 
+def add_no_hyphens(label):
+    """A word cut at the end of a line, such as a link or the name of a file, is cut as it is: the hyphen that Pango
+    adds there reads as part of it. Returns the label."""
+
+    from gi.repository import Pango  # pylint: disable=import-outside-toplevel
+
+    attributes = Pango.AttrList()
+    attributes.insert(Pango.attr_insert_hyphens_new(False))
+    label.set_attributes(attributes)
+    return label
+
+
 def tie_path(path):
     """The lines of a path break after a separator, so the name of a folder stays whole. A name too long for that breaks
     between words, as a text does."""

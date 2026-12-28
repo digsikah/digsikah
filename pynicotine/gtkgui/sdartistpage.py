@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
@@ -255,8 +256,8 @@ class ArtistPage:
         shown_size = NARROW_PICTURE_SIZE if self.is_stacked else PICTURE_SIZE
 
         if self.photo_finder.is_searching(self.artist):
-            spinner = Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, width_request=24,
-                                  height_request=24, hexpand=True, vexpand=True)
+            spinner = Spinner(size=24, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, hexpand=True, vexpand=True)
+            spinner.start()
             # As large as what it takes the place of, so that nothing moves
             size = shown_size if self.has_picture else INITIAL_SIZE
             spinner_box = Gtk.Box(width_request=size, height_request=size)

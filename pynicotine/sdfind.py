@@ -13,16 +13,20 @@ import unicodedata
 _WORD = re.compile(r"[^\W_]+(?:·[^\W_]+)*")
 SNIPPET_LENGTH = 160
 
+# Tags and what phones write have the typographic apostrophe and dashes, and a keyboard the plain ones
+_SAME_SIGNS = str.maketrans({**dict.fromkeys("’‘ʼ´", "'"), **dict.fromkeys("‐‑‒–—", "-")})
+
 TITLE, KEYWORD, TEXT = range(3)
 
 
 def fold(text):
-    """The text without case or accents, and the position in the original of each of its characters."""
+    """The text without case or accents and with plain apostrophes and dashes, and the position in the original of each
+    of its characters."""
 
     folded = []
     positions = []
 
-    for index, char in enumerate(text):
+    for index, char in enumerate(text.translate(_SAME_SIGNS)):
         for part in unicodedata.normalize("NFKD", char.casefold()):
             if not unicodedata.combining(part):
                 folded.append(part)
@@ -32,12 +36,14 @@ def fold(text):
 
 
 def strip_accents(text):
-    """The text without accents, with its case. Quick with what has none, as most file names."""
+    """The text without accents and with plain apostrophes and dashes, with its case. Quick with what has none, as most
+    file names."""
 
     if text.isascii():
         return text
 
-    return "".join(char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char))
+    return "".join(char for char in unicodedata.normalize("NFD", text.translate(_SAME_SIGNS))
+                   if not unicodedata.combining(char))
 
 
 def get_words(text):

@@ -7155,6 +7155,10 @@ msgstr ""
 "Digsikah no pot reproduir aquest fitxer. Prova-ho amb el teu reproductor "
 "habitual."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Aquest fitxer ja no és a la seva carpeta."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"
@@ -22497,3 +22501,7 @@ msgstr "Els teus artistes, amb la seva foto"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "«La teva col·lecció» té una pestanya Artistes. Clica'n un per veure tot el que en tens."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr "Connecta't i torna-ho a provar."

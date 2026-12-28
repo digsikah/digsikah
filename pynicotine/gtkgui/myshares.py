@@ -64,6 +64,7 @@ from pynicotine.gtkgui.widgets.sdchecklist import CheckList
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -4109,7 +4110,7 @@ class MyShares:
         def add_line(text, *css_classes, max_lines=2):
             line = Gtk.Label(label=text, wrap=max_lines > 1, wrap_mode=Pango.WrapMode.WORD_CHAR, lines=max_lines,
                              ellipsize=Pango.EllipsizeMode.END, xalign=0, css_classes=css_classes)
-            lines.append(sdlayout.full_text_when_cut(line))
+            lines.append(sdlayout.full_text_when_cut(add_no_hyphens(line)))
             return line
 
         contents, quality, size = facts

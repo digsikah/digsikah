@@ -57,6 +57,71 @@ class MessagesTest(TestCase):
 
         return labels
 
+    def show(self, height=200):
+
+        window = self.gtk.Window(child=self.box, default_width=400, default_height=height)
+        self.box.get_first_child().set_hexpand(True)
+        self.addCleanup(window.destroy)
+        window.present()
+        self.wait()
+        return window
+
+    @staticmethod
+    def wait():
+
+        import time
+        from gi.repository import GLib
+
+        end = time.monotonic() + 0.4
+
+        while time.monotonic() < end:
+            GLib.MainContext.default().iteration(False)
+
+    def test_menu_is_of_the_message_clicked(self):
+
+        self.view.username_event = Mock()
+        row = self.add("anna", "look: https://example.org")
+        self.show()
+        content = row.get_last_child()
+        name = content.get_first_child().get_first_child()
+
+        def ask_menu(widget):
+            pos_x, pos_y = widget.translate_coordinates(self.view.widget, 4, 4)
+            return self.view.on_menu(pos_x, pos_y)
+
+        # The first time too: Reply, Copy and Copy Link are for this message
+        self.assertTrue(ask_menu(content.get_last_child()))
+        self.assertEqual(self.view.get_message_for_current_pos(), ("anna", "look: https://example.org"))
+        self.assertEqual(self.view.get_url_for_current_pos(), "https://example.org")
+        self.view.username_event.assert_not_called()
+
+        # On the name, or the picture, the menu of the user
+        for widget in (name, row.get_first_child()):
+            self.view.username_event.reset_mock()
+            self.assertFalse(ask_menu(widget))
+            self.assertEqual(self.view.username_event.call_args.args[2], "anna")
+
+    def test_focus_does_not_move_the_conversation(self):
+        """Closing the menu of a message brings the focus here."""
+
+        for number in range(40):
+            self.add("anna", f"message {number}", seconds=number)
+
+        window = self.show()
+        adjustment = self.view.adjustment
+        adjustment.set_value(300)
+        self.wait()
+        self.view.widget.grab_focus()
+        self.wait()
+
+        self.assertIs(window.get_focus(), self.view.widget)
+        self.assertEqual(adjustment.get_value(), 300)
+
+    def test_a_long_link_gets_no_hyphens(self):
+
+        label = self.view._create_label("a" * 400)  # pylint: disable=protected-access
+        self.assertIn("insert-hyphens", label.get_attributes().to_string())
+
     def test_name_once_in_a_group(self):
 
         first, second = self.add("someone", "hello"), self.add("someone", "are you there?", 60)

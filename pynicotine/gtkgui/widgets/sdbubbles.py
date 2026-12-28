@@ -23,13 +23,16 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import ReadingArea
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
+from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdownpicture import own_message_picture
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
@@ -64,12 +67,18 @@ def get_links_markup(text):
     return BubbleChatView._get_markup(text, None)  # pylint: disable=protected-access
 
 
-class _BubbleList(Gtk.Box):
-    """The column of messages, at the bottom of the box while they don't fill it."""
+class _BubbleList(ReadingArea):
+    """The column of messages, at the bottom of the box while they don't fill it. The focus comes here when the menu of
+    a message closes, and the conversation has to stay where you were reading, not jump to its start."""
 
-    def __init__(self):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.END, focusable=True,
+    __gtype_name__ = "DigsikahBubbleList"
+
+    def __init__(self, scrolled):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.END,
                          margin_start=SIDE_MARGIN, margin_end=SIDE_MARGIN)
+        self.set_scrolled(scrolled)
+        # A frame around all the messages would only be seen as two loose lines
+        remove_css_class(self, "sd-reading-area")
 
 
 class BubbleChatView:
@@ -89,11 +98,12 @@ class BubbleChatView:
         self.group = None
         self.pressed_bubble = None
         self.pressed_url = None
+        self.pressed_person = None
         self.found_bubble = None
         self.empty_state = None
         self.start_widget = None
 
-        self.widget = _BubbleList()
+        self.widget = _BubbleList(parent)
         add_css_class(self.widget, "sd-bubbles")
 
         # The person's card on top of the conversation, the messages at the bottom
@@ -111,10 +121,9 @@ class BubbleChatView:
         self.adjustment.connect("notify::upper", self.on_upper_changed)
         self.adjustment.connect("notify::value", self.on_value_changed)
 
-        # Which bubble is under the pointer when the menu opens (Copy, Copy Link, Reply)
-        gesture = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        gesture.connect("pressed", self.on_pressed)
-        self.widget.add_controller(gesture)
+        # Which bubble is under the pointer when the menu opens (Copy, Copy Link, Reply). The menu asks before it opens:
+        # a gesture of our own comes after it, so the menu would be the one of the message clicked before
+        self.widget.sd_select_row_at = self.on_menu
 
         self.link_callback = None
 
@@ -386,7 +395,7 @@ class BubbleChatView:
         owner = parts[0]
         is_folder = url.endswith("/")
         title = next((part for part in reversed(parts[1:]) if part), owner)
-        subtitle = (_("%s's folder") if is_folder else _("%s's file")) % owner
+        subtitle = elide_before_name((_("%s's folder") if is_folder else _("%s's file")) % owner, owner)
 
         card = Gtk.Box(spacing=12, halign=Gtk.Align.START)
         add_css_class(card, "sd-bubble-transfer")
@@ -472,6 +481,7 @@ class BubbleChatView:
     def _create_label(text, wrap=True, markup=None):
 
         label = Gtk.Label(xalign=0, wrap=wrap, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=58)
+        add_no_hyphens(label)
 
         if markup is not None:
             label.set_markup(markup)
@@ -501,6 +511,7 @@ class BubbleChatView:
             add_css_class(row, "sd-bubble-first")
             avatar = PersonAvatar(username, size="small")
             avatar.widget.set_valign(Gtk.Align.START)
+            avatar.widget.sd_person = username
             row.append(avatar.widget)
 
             if self._is_own(username, message_type):
@@ -510,6 +521,7 @@ class BubbleChatView:
             name_label = self._create_label(username, wrap=False)
             name_label.set_ellipsize(Pango.EllipsizeMode.END)
             add_css_class(name_label, "sd-bubble-name")
+            name_label.sd_person = username
             header.append(name_label)
 
             if moment is not None:
@@ -628,12 +640,15 @@ class BubbleChatView:
         open_uri(url)
         return True
 
-    def on_pressed(self, _gesture, _num_pressed, pos_x, pos_y):
+    def _find_pressed(self, pos_x, pos_y):
 
-        self.pressed_bubble = self.pressed_url = None
+        self.pressed_bubble = self.pressed_url = self.pressed_person = None
         picked = self.widget.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
 
         while picked is not None and picked is not self.widget:
+            if hasattr(picked, "sd_person"):
+                self.pressed_person = picked.sd_person
+
             if hasattr(picked, "sd_message"):
                 self.pressed_bubble = picked
                 break
@@ -644,6 +659,17 @@ class BubbleChatView:
             message = self.pressed_bubble.sd_message[1]
             match = ChatView.URL_REGEX.search(message)
             self.pressed_url = match.group() if match else None
+
+    def on_menu(self, pos_x, pos_y):
+        """On the picture or the name of someone, their menu, as everywhere, instead of the one of the message."""
+
+        self._find_pressed(pos_x, pos_y)
+
+        if not self.pressed_person or self.username_event is None:
+            return True
+
+        self.username_event(pos_x, pos_y, self.pressed_person)
+        return False
 
     def get_has_selection(self):
         return self.pressed_bubble is not None

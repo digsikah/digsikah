@@ -35,6 +35,12 @@ class FindTest(TestCase):
         self.assertEqual(self._find("leccio"), [])
         self.assertEqual(self._find("?!"), [])
 
+    def test_apostrophes_and_dashes(self):
+
+        for text in ("don’t – won´t", "Don't - WON'T"):
+            self.assertEqual(sdfind.fold(text)[0], "don't - won't")
+            self.assertEqual(sdfind.strip_accents(text).lower(), "don't - won't")
+
     def test_text_only_when_nothing_else_matches(self):
         self.assertEqual(self._find("te"), ["Tema", "Ajuda i dreceres de teclat"])
         self.assertEqual(self._find("te", always_text=True),

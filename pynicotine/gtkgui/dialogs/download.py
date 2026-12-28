@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import TreeView
@@ -267,7 +268,7 @@ class Download(Dialog):
         self.select_all_check.connect("toggled", self.on_toggle_all)
         header.prepend(self.select_all_check)
 
-        self.spinner = Gtk.Spinner(visible=False, valign=Gtk.Align.CENTER)
+        self.spinner = Spinner(visible=False, valign=Gtk.Align.CENTER)
         self.progress_label = Gtk.Label(visible=False, ellipsize=Pango.EllipsizeMode.END,
                                         label=_("Asking for the whole list…"))
         add_css_class(self.progress_label, "sd-t2")

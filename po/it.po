@@ -7165,6 +7165,10 @@ msgstr ""
 "Digsikah non riesce a riprodurre questo file. Prova con il tuo lettore "
 "abituale."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Questo file non è più nella sua cartella."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"
@@ -23293,3 +23297,7 @@ msgstr "I tuoi artisti, con la loro foto"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "«La tua collezione» ha una scheda Artisti. Fai clic su uno per vedere tutto ciò che ne hai."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr "Connettiti e riprova."

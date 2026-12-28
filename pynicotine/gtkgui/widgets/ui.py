@@ -39,8 +39,9 @@ def load(scope, path):
 
             if GTK_API_VERSION >= 4:
                 # Digsikah: margins and sizes follow the Windows scale
+                from pynicotine.gtkgui.widgets.sdspinner import Spinner
                 from pynicotine.gtkgui.widgets.theme import scale_ui_xml
-                ui_content = scale_ui_xml(ui_content)
+                ui_content = scale_ui_xml(ui_content).replace('"GtkSpinner"', f'"{Spinner.__gtype_name__}"')
 
             ui_data[path] = ui_content
 

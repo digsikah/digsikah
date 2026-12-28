@@ -91,7 +91,8 @@ class FolderArtistTest(TestCase):
 
     def test_labels_and_genres_are_not_artists(self):
 
-        for name in ("-- SALSA --", "-- CLASSICAL-ROMANTIC --", "== NEW ==", "Acid Techno", "Unsorted_Tracks", "TV"):
+        for name in ("-- SALSA --", "-- CLASSICAL-ROMANTIC --", "== NEW ==", "Acid Techno", "Unsorted_Tracks", "TV",
+                     "complete", "Soulseek Downloads", "Torrents"):
             with self.subTest(name=name):
                 self.assertFalse(is_artist_name(name))
 

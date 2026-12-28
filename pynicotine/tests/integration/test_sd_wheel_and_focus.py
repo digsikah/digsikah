@@ -5,6 +5,7 @@ import os
 
 from unittest import skipIf
 from unittest import TestCase
+from unittest.mock import patch
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
@@ -114,3 +115,25 @@ class WheelAndFocusTest(TestCase):
                 self._get_controller(widget, Gtk.EventControllerKey).emit(
                     "key-pressed", keyval, 0, Gdk.ModifierType(0))
                 self.assertEqual(self.window.get_focus_visible(), is_visible)
+
+    def test_a_window_closed_after_moving_with_the_keyboard(self):
+        """GTK hides the focus of a window three seconds after its last key, even when it was closed meanwhile: Tab and
+        Enter in a dialog closed the whole program."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.window import Window  # pylint: disable=import-outside-toplevel
+
+        widget = Gtk.Window(child=Gtk.Button(label="Yes"))
+        window = Window(widget)
+        widget.present()
+        self._wait()
+        window._sd_last_key_moves_focus = True  # pylint: disable=protected-access
+        widget.set_focus_visible(True)
+        self.assertTrue(widget.get_focus_visible())
+        window.destroy()
+
+        with patch("sys.excepthook") as on_error, patch("sys.unraisablehook") as on_unraisable:
+            widget.set_focus_visible(False)
+
+        on_error.assert_not_called()
+        on_unraisable.assert_not_called()

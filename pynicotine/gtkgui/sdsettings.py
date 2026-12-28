@@ -45,6 +45,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import as_number_field
@@ -1800,7 +1801,7 @@ class SouldiggerSettings:
 
         if row.kind == "addon":
             box = Gtk.Box(spacing=12)
-            row.spinner = Gtk.Spinner(visible=False)
+            row.spinner = Spinner(visible=False)
             row.widget = Gtk.Button()
             add_css_class(row.widget, "sd-settings-control")
             row.widget.connect("clicked", self.on_addon_button, row)

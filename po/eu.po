@@ -7199,6 +7199,10 @@ msgstr ""
 "Digsikah-ek ezin du fitxategi hau erreproduzitu. Saiatu ohiko "
 "erreproduzitzailearekin."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Fitxategi hau ez dago jada bere karpetan."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"
@@ -20862,3 +20866,7 @@ msgstr "Zure artistak, argazkiarekin"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "«Zure bilduma» atalak Artistak fitxa du. Klikatu bat harena duzun guztia ikusteko."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr "Konektatu eta saiatu berriro."

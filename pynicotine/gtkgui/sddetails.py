@@ -30,6 +30,7 @@ from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import update_file_tags
+from pynicotine.sdtitles import format_artist
 from pynicotine.utils import encode_path
 
 COVER_SIZE = 120
@@ -63,7 +64,7 @@ def read_song(file_path):
         if not (title or "").strip():
             title = os.path.splitext(os.path.basename(file_path))[0]
 
-    return ((title or os.path.basename(file_path)).strip(), (artist or "").strip(), (album or "").strip(),
+    return ((title or os.path.basename(file_path)).strip(), format_artist(artist), (album or "").strip(),
             year.group() if year else "")
 
 

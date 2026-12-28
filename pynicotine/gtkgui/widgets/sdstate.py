@@ -16,6 +16,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -106,8 +107,7 @@ class StateView:
         self.icon_name = icon_name
         self.icon = Gtk.Image(icon_name=icon_name)
         add_css_class(self.icon, "sd-empty-icon")
-        self.spinner = Gtk.Spinner(visible=False, halign=Gtk.Align.CENTER)
-        add_css_class(self.spinner, "sd-state-spinner")
+        self.spinner = Spinner("sd-state-spinner", visible=False, halign=Gtk.Align.CENTER)
         self.title = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER)
         add_css_class(self.title, "sd-empty-title")
         self.text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)

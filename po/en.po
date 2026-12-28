@@ -18373,3 +18373,11 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr ""
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "This file isn't in its folder anymore."
+msgstr ""

@@ -72,6 +72,7 @@ from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import is_audio_file
 from pynicotine.sdstats import update_file_tags
+from pynicotine.sdtitles import format_artist
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
@@ -628,7 +629,7 @@ def read_album_title(album):
             continue
 
         titles.add((tag.album or "").strip())
-        artists.add((tag.albumartist or tag.artist or "").strip())
+        artists.add(format_artist(tag.albumartist or tag.artist))
 
     folder_artist, folder_title = _artist_and_album_from_path(os.path.join(album.folder_path, "song"))
     title = titles.pop() if len(titles) == 1 else ""

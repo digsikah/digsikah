@@ -7234,6 +7234,10 @@ msgstr ""
 "Digsikah kann diese Datei nicht abspielen. Versuche es mit deinem üblichen "
 "Player."
 
+#: pynicotine/gtkgui/sdplayer.py:330
+msgid "This file isn't in its folder anymore."
+msgstr "Diese Datei ist nicht mehr in ihrem Ordner."
+
 #: pynicotine/gtkgui/sdprofile.py:240
 #, python-format
 msgid "today %s"
@@ -22598,7 +22602,7 @@ msgstr "Kleine Cover"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Search your collection"
-msgstr "Deine Sammlung durchsuchen"
+msgstr "Sammlung durchsuchen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Manage the files in Shared folders"
@@ -23816,3 +23820,7 @@ msgstr "Deine Künstler, mit Foto"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "„Deine Sammlung“ hat den Tab „Künstler“. Klicke auf einen, um alles von ihm zu sehen."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr "Verbinde dich und versuche es erneut."
