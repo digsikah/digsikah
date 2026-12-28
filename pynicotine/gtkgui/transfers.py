@@ -120,6 +120,10 @@ def _own_file_attributes(transfer):
 # "01 ", "01. ", "01 - ", "A1 " at the start of a song's name
 TRACK_NUMBER_PATTERN = re.compile(r"^\s*([a-d]?[0-9]{1,3})\s*[.\-_)]*\s+")
 
+# After the name of an album, in grey: whose it is and how many files. 70 % rather than 60 %, to keep 5:1 contrast on
+# the row of the album in both light and dark
+DETAILS_SPAN = "<span alpha='70%'>"
+
 
 @dataclass(slots=True, eq=False)
 class TransferParent:
@@ -911,12 +915,20 @@ class Transfers:
         row.sd_finished_key = (sort_round, key)
         return key
 
+    def _get_filename_text(self, view, row):
+        """The name. In a row that is off, "from someone" is as grey as the rest: an opacity of its own would replace
+        that of the grey, and be the brightest text in the row."""
+
+        text = view.get_row_value(row, "filename") or ""
+        return text if view.get_row_value(row, "is_sensitive_data") else text.replace(DETAILS_SPAN, "<span>")
+
     def get_album_column_overrides(self):
         """Columns, in order: File, Size, Quality, Status, Progress, Speed."""
 
         hidden = {"default_visible": False}
         return {
-            "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0},
+            "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
+                         "text_callback": self._get_filename_text},
             "size": {"position": 1, "width": 100},
             # As wide as in Search, with room for the ✓
             "quality": {"position": 2, "width": 170, "use_markup": True, "text_callback": self.get_quality_markup,
@@ -2101,8 +2113,7 @@ class Transfers:
                           if num_files else None)
         details = "   ·   ".join(part for part in (username, num_files_text, quality) if part)
         return (f"{escape_markup(title, quote=False)}"
-                # 70 % rather than 60 %, to keep 5:1 contrast on the grey album row in both light and dark
-                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
+                f"    {DETAILS_SPAN}{escape_markup(details, quote=False)}</span>")
 
     @staticmethod
     def get_single_file_markup(username_text, folder_path, file_transfer):
@@ -2118,7 +2129,7 @@ class Transfers:
         details = "   ·   ".join(part for part in (
             username_text, _("from the folder %s") % folder_name if folder_name else None) if part)
         return (f"{escape_markup(basename, quote=False)}"
-                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
+                f"    {DETAILS_SPAN}{escape_markup(details, quote=False)}</span>")
 
     def get_album_status(self, child_transfers, speed, total_size, current_byte_offset):
         """Album row status, as "2 of 18 · 19 % · about 9 min left"."""

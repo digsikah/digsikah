@@ -47,6 +47,25 @@ def measure_more_menu(page, button, results):
     yield
 
 
+def get_grey_texts(widget):
+    """The names, with "from someone", in the rows that are off."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    texts = []
+
+    if isinstance(widget, Gtk.Label) and widget.get_mapped() and widget.get_label() and not widget.is_sensitive():
+        texts.append(widget.get_label())
+
+    child = widget.get_first_child()
+
+    while child is not None:
+        texts.extend(get_grey_texts(child))
+        child = child.get_next_sibling()
+
+    return texts
+
+
 def get_switch_source_texts(page, transfer):
     """What "Switch source" says at the top: before anyone has it, with someone for one file, and for several."""
 
@@ -203,6 +222,7 @@ def main():
             component.transfers["away" + waiting_transfer.virtual_path] = waiting_transfer
             page.update_model(waiting_transfer)
             yield
+            results[f"{page.type} grey text"] = get_grey_texts(view.widget)
             results[f"{page.type} user left"] = page.get_album_status([waiting_transfer], 0, 10, 0)
 
             if page.type == "download":
