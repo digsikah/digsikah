@@ -35,6 +35,21 @@ def fold(text):
     return "".join(folded), positions
 
 
+def fold_text(text):
+    """The text of fold(), when the positions aren't needed: much quicker, for hundreds of thousands of names."""
+
+    if text.replace("—", "").isascii():
+        # The dash is the one of our "Artist — Album"
+        return text.lower()
+
+    text = unicodedata.normalize("NFKD", text.casefold())
+
+    for mark in {char for char in text if char > "\x7f" and unicodedata.combining(char)}:
+        text = text.replace(mark, "")
+
+    return text
+
+
 def strip_accents(text):
     """The text without accents, with its case. Quick with what has none, as most file names."""
 

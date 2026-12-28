@@ -23,6 +23,7 @@ from pynicotine.utils import human_size
 
 NAME_WIDTH = 420      # px at 100 %: the column of the names
 NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
+MANY_ROWS = 200
 
 
 class RecordEntry(GObject.Object):
@@ -111,7 +112,18 @@ class RecordModel(GObject.Object, Gio.ListModel):
 
         return entry
 
-    def splice(self, entries, position, num_removed, num_added):
+    def splice(self, entries, position, num_removed, num_added, keep_place=True):
+        """keep_place: GTK looks among the new rows for the ones that were in sight, to stay there. Each one is made to
+        be compared, which takes seconds with hundreds of thousands."""
+
+        if not keep_place and num_removed and num_added > MANY_ROWS:
+            # Nothing stays below either: the list would go down with it
+            num_rows = len(self.entries)
+            self.entries = entries[:position]
+            self.items_changed(position, num_rows - position, 0)
+            num_removed = 0
+            num_added = len(entries) - position
+
         self.entries = entries
         self.items_changed(position, num_removed, num_added)
 
@@ -343,7 +355,9 @@ class RecordList:
 
             widget.show_entry(entry)
 
-        list_item.set_child(widget)
+        if list_item.get_child() is not widget:
+            list_item.set_child(widget)
+
         self._bound[list_item] = widget
 
     def _on_unbind(self, _factory, list_item):
@@ -440,7 +454,14 @@ class RecordList:
         for index in (*range(start), *range(-end, 0)):
             entries[index] = self._keep(old[index], entries[index])
 
-        self.model.splice(entries, start, len(old) - start - end, num_new)
+        # From the top there's no place to keep, unless the keyboard is in one of the rows
+        keep_place = self.scrolled.get_vadjustment().get_value() > 0 or self.view.get_focus_child() is not None
+
+        if not keep_place and start <= self.selection.get_selected() < len(old) - end:
+            # GTK would look for it among the new rows too
+            self.selection.set_selected(Gtk.INVALID_LIST_POSITION)
+
+        self.model.splice(entries, start, len(old) - start - end, num_new, keep_place)
         position = next((index for index, entry in enumerate(entries)
                          if _is_folder(entry) and _get_key(entry) == selected_folder), Gtk.INVALID_LIST_POSITION)
         self.selection.set_selected(position)

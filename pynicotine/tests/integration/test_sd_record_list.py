@@ -64,6 +64,52 @@ class RecordListTest(TestCase):
         self.assertLess(len(self.created), 1000)
         window.destroy()
 
+    def test_searching_makes_only_the_rows_in_sight(self):
+
+        box = self.gtk.Box(orientation=self.gtk.Orientation.VERTICAL)
+        search_entry = self.gtk.Entry()
+        self.list.widget.set_vexpand(True)
+        box.append(search_entry)
+        box.append(self.list.widget)
+        window = self.gtk.Window(child=box, default_width=600, default_height=500)
+        window.present()
+        search_entry.grab_focus()
+        records = [self.get_record(number) for number in range(20_000)]
+        self.list.show(records, "Album 000001", "anna")
+        self.settle()
+        self.created.clear()
+
+        for shown in (records[1::2], records):
+            self.list.show(shown, "Album 000001", "anna")
+            self.settle()
+
+            self.assertEqual(self.list.model.get_n_items(), len(shown))
+            self.assertEqual(self.list.get_selected().key, "Album 000001")
+            self.assertEqual(self.list.scrolled.get_vadjustment().get_value(), 0)
+
+        self.assertLess(len(self.created), 2000)
+        window.destroy()
+
+    def test_your_place_stays_when_it_changes(self):
+
+        window = self.gtk.Window(child=self.list.widget, default_width=600, default_height=500)
+        window.present()
+        records = [self.get_record(number) for number in range(2000)]
+        self.list.show(records, username="anna")
+        self.settle()
+        self.list.scroll_to("Album 001000")
+        self.settle()
+        place = self.list.scrolled.get_vadjustment().get_value()
+        self.assertGreater(place, 0)
+
+        for number in (5, 1995):
+            records[number] = self.get_record(number, locked=True)
+
+        self.list.show(records, username="anna")
+        self.settle()
+        self.assertAlmostEqual(self.list.scrolled.get_vadjustment().get_value(), place, delta=100)
+        window.destroy()
+
     def test_what_stays_is_the_same_row(self):
 
         records = [self.get_record(number) for number in range(10)]

@@ -46,7 +46,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_time_ago
-from pynicotine.sdfind import fold
+from pynicotine.sdfind import fold_text
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
@@ -372,9 +372,9 @@ class FollowingPage(PeopleRecords):
 
     def on_search(self, entry):
 
-        self.query = fold(entry.get_text().strip())[0]
-        self._fill_folders()
+        self.query = fold_text(entry.get_text().strip())
         self.record_list.scroll_to_top()
+        self._fill_folders()
 
     def _filter_records(self, records):
 
@@ -388,7 +388,8 @@ class FollowingPage(PeopleRecords):
             text = self._find_texts.get(item["folder"])
 
             if text is None:
-                text = self._find_texts[item["folder"]] = fold(f"{self._get_record_name(item)} {item['folder']}")[0]
+                text = self._find_texts[item["folder"]] = fold_text(
+                    f"{self._get_record_name(item)} {item['folder']}")
 
             return self.query in text
 
@@ -417,10 +418,10 @@ class FollowingPage(PeopleRecords):
 
         following = self.users.get_following()
         news = self.users.get_news()
-        query = fold(self.users.get_query())[0]
+        query = fold_text(self.users.get_query())
         is_connected = core.users.login_status != UserStatus.OFFLINE
 
-        shown = [username for username in following if not query or query in fold(username)[0]]
+        shown = [username for username in following if not query or query in fold_text(username)]
         shown.sort(key=lambda username: (
             not self._is_online(username), -(news[username][0][2] if username in news else 0), username.lower()))
         self._groups = {}
