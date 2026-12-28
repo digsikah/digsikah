@@ -1271,9 +1271,9 @@ class DiscoverPage(PeopleRecords):
         add_css_class(left, "sd-side")
         header, _title = sdlayout.card_header(left, _("Users like you"))
         add_css_class(header, "sd-template-header")
-        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to your users"),
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Following"),
                                  valign=Gtk.Align.CENTER)
-        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
+        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to Following")])
 
         for css_class in ("sd-back-arrow", "flat", "sd-icon-button"):
             add_css_class(back_button, css_class)
@@ -2286,19 +2286,18 @@ class DiscoverPage(PeopleRecords):
         num_downloads = self.downloaders.get(username, 0)
         names = config.sections["souldigger"]["likes_names"]
 
-        if common_artists:
-            reason = _("You both have %s") % ", ".join(common_artists[:4])
-
-        elif matches:
-            # "Parov Stelar" as on the chips, not "parov stelar"
-            artists = ", ".join(self._get_artist_name(like) for like in matches[:3])
-
-            if len(matches) > 3:
-                reason = ngettext("Shares %(num)s of your artists: %(artists)s",
-                                  "Shares %(num)s of your artists: %(artists)s", len(matches)) % {
-                                      "num": humanize(len(matches)), "artists": artists}
+        if common_artists or matches:
+            # Said the same way before and after opening their folders, and as in their profile
+            if common_artists:
+                artists = common_artists[:4]
+                num_artists = len(common_artists)
             else:
-                reason = _("Shares %s") % artists
+                # "Parov Stelar" as on the chips, not "parov stelar"
+                artists = [self._get_artist_name(like) for like in matches[:3]]
+                num_artists = len(matches)
+
+            reason = ngettext("%(num)s artist in common: %(names)s", "%(num)s artists in common: %(names)s",
+                              num_artists) % {"num": humanize(num_artists), "names": ", ".join(artists)}
 
         elif item_likes:
             # Soulseek said which of your likes they share: say it, not just "By Likes"

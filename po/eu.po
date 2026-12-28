@@ -1164,7 +1164,7 @@ msgstr "Ezin dit ezer deskargatu"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr "Ez ditu zure karpetak ikusiko bilaketa-emaitzetan ere, ezta zure Karpetak irekitzean ere."
+msgstr "Zure karpetak ere ez ditu ikusiko: ez bilaketa-emaitzetan, ez ireki nahi dituenean ere."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -1678,7 +1678,7 @@ msgstr "Aukeratu zer debekatu nahi diozun."
 
 #: pynicotine/gtkgui
 msgid "You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."
-msgstr "Nahi duzunean desegin dezakezu Social › Erabiltzaileak atalean, ··· menuan («Debekatutako erabiltzaileak…»)."
+msgstr "Nahi duzunean desegin dezakezu Soziala › Erabiltzaileak atalean, ··· menuan («Debekatutako erabiltzaileak…»)."
 
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
@@ -4899,22 +4899,12 @@ msgstr ""
 msgid "%s in common"
 msgstr "%s komunean"
 
-#: pynicotine/gtkgui/sddiscover.py:707
-#, python-format
-msgid "You both have %s"
-msgstr "Biek duzue %s"
-
 #: pynicotine/gtkgui/sddiscover.py:711
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] "zure artistetatik %s"
 msgstr[1] "zure artistetatik %s"
-
-#: pynicotine/gtkgui/sddiscover.py:714
-#, python-format
-msgid "Shares %s"
-msgstr "%s partekatzen ditu"
 
 #: pynicotine/gtkgui/sddiscover.py:718
 msgid "Downloads from you"
@@ -4933,7 +4923,7 @@ msgstr "«Gustukoak» bidez"
 
 #: pynicotine/gtkgui/sddiscover.py:723
 msgid "Likes some of the same things as you"
-msgstr "Zuk gustuko dituzun gauza batzuk ditu gustuko"
+msgstr "Gustu komunak dituzue"
 
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
@@ -5052,10 +5042,6 @@ msgstr "Aldatu izena…"
 #: pynicotine/gtkgui/sdgroups.py:111
 msgid "Opens"
 msgstr "Irekitzen du"
-
-#: pynicotine/gtkgui/sdgroups.py:119
-msgid "Stop opening it to the group"
-msgstr "Utzi taldeari irekitzeari"
 
 #: pynicotine/gtkgui/sdgroups.py:124
 msgid "Nothing yet. Lock something and choose this group."
@@ -6100,11 +6086,7 @@ msgid ""
 "Sharing files is the heart of Soulseek, and we celebrate it. But artists make"
 " a living from music, and what you download took someone a lot of work. If "
 "you really like a record, here are ways to give something back:"
-msgstr ""
-"Fitxategiak partekatzea Soulseek-en bihotza da, eta ospatu egiten dugu. Baina"
-" artistak musikatik bizi dira, eta deskargatzen duzunak lan handia eman dio "
-"norbaiti. Disko bat benetan gustatzen bazaizu, hona hemen zerbait itzultzeko "
-"moduak:"
+msgstr "Fitxategiak partekatzea Soulseek-en bihotza da, eta ospatu egiten dugu. Baina artistak musikatik bizi dira, eta deskargatzen duzunak lan handia eman dio norbaiti. Album bat benetan gustatzen bazaizu, hona hemen zerbait itzultzeko moduak:"
 
 #: pynicotine/gtkgui/sdhelp.py:338
 msgid "Bandcamp"
@@ -6558,16 +6540,14 @@ msgstr "Zerrenda bereziak"
 
 #: pynicotine/gtkgui/sdimportdialog.py:246
 msgid "“Trusted” and “Prioritized” become groups with the same name"
-msgstr "«Konfiantzazkoak» eta «Lehenetsiak» izen bereko talde bihurtzen dira"
+msgstr "«Konfiantzazkoa» eta «Lehenetsia» izen bereko talde bihurtzen dira"
 
 #: pynicotine/gtkgui/sdimportdialog.py:250
 msgid "Banned and ignored"
 msgstr "Debekatuak eta ezikusiak"
 
 #: pynicotine/gtkgui/sdimportdialog.py:250
-msgid ""
-"Banned forever. Banned = “Can't download anything from me”; ignored = “I "
-"don't want to see their messages”"
+msgid "Banned forever. Banned = “They can't download anything from me”; ignored = “I don't want to see their messages”"
 msgstr ""
 "Betiko debekatuak. Debekatua = «Ezin dit ezer deskargatu»; ezikusia = «Ez "
 "ditut haren mezuak ikusi nahi»"
@@ -6585,7 +6565,7 @@ msgid "People you don't share with"
 msgstr "Partekatzen ez duzun erabiltzaileak"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
-msgid "Banned forever with “Can't download anything from me”"
+msgid "Banned forever with “They can't download anything from me”"
 msgstr "Betiko debekatuak, «Ezin dit ezer deskargatu» aukerarekin"
 
 #: pynicotine/gtkgui/sdimportdialog.py:261
@@ -6848,7 +6828,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr "Orain Erabiltzaileak Soulseekeko erabiltzaileei buruzkoa da. Irekitzen duzun erabiltzaile bakoitza fitxa bat da, bilaketak bezala, Profila eta Karpetak dituena. Zure profila, historia eta estatistikak goian eskuinean dagoen zure inizialetik irekitzen dira."
+msgstr "Orain Erabiltzaileak Soulseek-eko erabiltzaileei buruzkoa da. Irekitzen duzun erabiltzaile bakoitza fitxa bat da, bilaketak bezala, Profila eta Karpetak dituena. Zure profila, historia eta estatistikak goian eskuinean dagoen zure inizialetik irekitzen dira."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -8655,7 +8635,6 @@ msgstr "Niri buruz, nire arauak eta nork ikusten dituen"
 #: pynicotine/gtkgui/sdsettings.py:865
 msgid "In your profile, where you also see your history and statistics"
 msgstr "Zure profilean, non zure historia eta estatistikak ere ikusten dituzun"
-"Nire profila atalean, non zure historia eta estatistikak ere ikusten dituzun"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
@@ -9179,7 +9158,7 @@ msgstr "Igoera-muga, nor doan lehenengo ilaran eta noiz moteldu igoerak"
 
 #: pynicotine/gtkgui/sdsettings.py:1176
 msgid "Your search history and how results are shown"
-msgstr "Bilaketen historia eta emaitzak nola erakusten diren"
+msgstr "Bilaketa-historia eta emaitzak nola erakusten diren"
 
 #: pynicotine/gtkgui/sdsettings.py:1177
 msgid "Away status, messages and rooms"
@@ -9419,7 +9398,7 @@ msgstr "Kopiatu erabiltzaile-izena"
 
 #: pynicotine/gtkgui/sdusers.py:218
 msgid "Gift privileges…"
-msgstr "Oparitu pribilegioak…"
+msgstr "Oparitu pribilegio-egunak…"
 
 #: pynicotine/gtkgui/sdusers.py:336
 msgid "Discover"
@@ -15351,8 +15330,8 @@ msgstr "Ordenagailua denbora honetan erabiltzen ez baduzu, edo blokeatu bezain l
 #, python-format
 msgid "Add Music (%s file)"
 msgid_plural "Add Music (%s files)"
-msgstr[0] "Gehitu Musika (fitxategi %s)"
-msgstr[1] "Gehitu Musika (%s fitxategi)"
+msgstr[0] "Gehitu musika (fitxategi %s)"
+msgstr[1] "Gehitu musika (%s fitxategi)"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
@@ -16138,11 +16117,12 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Berriro eskaneatzen… karpeta %(num)s"
 msgstr[1] "Berriro eskaneatzen… %(num)s karpeta"
+
 msgid "Why isn't it downloading?"
 msgstr "Zergatik ez da deskargatzen?"
 
 msgid "Nothing can download while you're not connected. Everything carries on when you connect."
-msgstr "Konexiorik gabe ez da ezer deskargatzen. Dena jarraituko du konektatzen zarenean."
+msgstr "Konexiorik gabe ez da ezer deskargatzen. Denak jarraituko du konektatzen zarenean."
 
 msgid "%s's queue is full"
 msgstr "%s erabiltzailearen ilara beteta dago"
@@ -16429,7 +16409,7 @@ msgstr "Aukeratu fitxategia…"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Checks whether your FLACs come from an MP3. Downloads 50 MB and takes up 160 MB"
-msgstr "Zure FLAC-ak MP3 batetik datozen egiaztatzen du. 50 MB deskargatzen ditu eta 160 MB hartzen ditu"
+msgstr "Zure FLACak MP3 batetik datozen egiaztatzen du. 50 MB deskargatu eta 160 MB hartzen ditu"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"
@@ -16474,7 +16454,7 @@ msgstr "Gaia, nabarmentze-kolorea, letra-tamaina eta fitxak"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "The version, the licenses and how to support Soulseek"
-msgstr "Bertsioa, lizentziak eta nola lagundu Soulseeki"
+msgstr "Bertsioa, lizentziak eta nola lagundu Soulseek-i"
 
 msgid "Who can contact you"
 msgstr "Nork jar dezakeen zurekin harremanetan"
@@ -16483,7 +16463,7 @@ msgid "What Digsikah sends, who can contact you and what others see"
 msgstr "Zer bidaltzen duen Digsikah-ek, nork idatz diezazukeen eta besteek zer ikusten duten"
 
 msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Alt+← or the back button of your mouse."
-msgstr "Hemen daude programaren atalak. Fitxa bakoitzak gogoratzen du non utzi zenuen. Zeuden lekura itzultzeko, sakatu Alt+← edo saguaren atzera botoia."
+msgstr "Hemen daude programaren atalak. Fitxa bakoitzak gogoratzen du non utzi zenuen. Zeunden lekura itzultzeko, sakatu Alt+← edo saguaren atzera botoia."
 
 msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
 msgstr "Bilatu musika sare osoan. Erabiltzaile batzuek album bera badute, errenkada bakarrean agertzen da. Zure Nahiak ere barruan daude, emaitzen ondoan."
@@ -16516,7 +16496,7 @@ msgid "The same album from several users"
 msgstr "Album bera hainbat erabiltzailerena"
 
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
-msgstr "Errenkada bakarrean agertzen da, zenbat erabiltzailek duten eta nork emango dizun lehenago. Ireki errenkada erabiltzaile bat aukeratzeko. Deskargatzean, kalitate handieneko kopia aukeratzen du eta, gero, lehenago iristen dena. Edizioa edo pista kopurua aldatzen bada, aparte geratzen da. Ezarpenak › Bilaketa atalean desaktiba dezakezu."
+msgstr "Errenkada bakarrean agertzen da, zenbat erabiltzailek duten eta nork emango dizun lehenago. Ireki errenkada erabiltzaile bat aukeratzeko. Deskargatzean, Digsikah-ek kalitate handieneko kopia aukeratzen du eta, gero, lehenago iristen dena. Edizioa edo pista kopurua aldatzen bada, aparte geratzen da. Ezarpenak › Bilaketa atalean desaktiba dezakezu."
 
 msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off. It also checks the FLACs you already have: right-click them in Downloads or in Shared folders."
 msgstr "FLAC Detective gehigarriarekin (Ezarpenak › Tresnak › Gehigarriak), egiaztapen hau automatikoki egiten du deskarga bakoitza amaitzean, «Egiaztatu fitxategiak amaitzean» Ezarpenak › Deskargak atalean aktibatuta badago. Gehigarririk gabe, fitxategirik moztuta ez dagoela bakarrik egiaztatzen du. Dagoeneko dituzun FLACak ere egiaztatzen ditu: eskuineko klika gainean, Deskargetan edo Partekatutako karpetetan."
@@ -16561,7 +16541,7 @@ msgstr "Digsikah-ek ez ditu programak irekitzen"
 
 #, python-format
 msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Digsikah doesn't run them. If you trust it, open it from its folder."
-msgstr "«%(file)s» programa bat da (.%(extension)s), ez musika. Soulseeken partekatutako programek birusak izan ditzakete; horregatik, Digsikah-ek ez ditu irekitzen. Fidatzen bazara, ireki bere karpetatik."
+msgstr "«%(file)s» programa bat da (.%(extension)s), ez musika. Soulseek-en partekatutako programek birusak izan ditzakete; horregatik, Digsikah-ek ez ditu irekitzen. Fidatzen bazara, ireki bere karpetatik."
 
 msgid "This add-on wasn't made with this version of Digsikah, or it was changed on the way. Install it from Settings › Tools › Add-ons"
 msgstr "Gehigarri hau ez da Digsikah-en bertsio honekin egin, edo bidean aldatu da. Instalatu Ezarpenak › Tresnak › Gehigarriak ataletik"
@@ -16633,7 +16613,7 @@ msgstr "Nola ireki nahi duzu abesti hau?"
 
 #: souldigger D-635-639
 msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › General › Player."
-msgstr "Digsikah-en erreproduzigailu txikian edo Windowsek musikarako erabiltzen duen programan. Gero alda dezakezu Ezarpenak › Orokorra › Erreproduzigailua atalean."
+msgstr "Digsikah-en erreproduzitzaile txikian edo Windowsek musikarako erabiltzen duen programan. Gero alda dezakezu Ezarpenak › Orokorra › Erreproduzitzailea atalean."
 
 #: souldigger D-635-639
 msgid "Remember my choice"
@@ -16793,12 +16773,12 @@ msgstr "Aukeratu bat ezkerreko zerrendatik, edo sortu zurea «Gela berria» erab
 #: souldigger player log
 #, python-format
 msgid "Player: Windows can't play %(file)s (error 0x%(code)08X)"
-msgstr "Erreproduzigailua: Windows-ek ezin du %(file)s erreproduzitu (0x%(code)08X errorea)"
+msgstr "Erreproduzitzailea: Windows-ek ezin du %(file)s erreproduzitu (0x%(code)08X errorea)"
 
 #: souldigger player log
 #, python-format
 msgid "Player: it can't start on this computer: %s"
-msgstr "Erreproduzigailua: ezin da ordenagailu honetan abiarazi: %s"
+msgstr "Erreproduzitzailea: ezin da ordenagailu honetan abiarazi: %s"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add a rule"
@@ -16814,7 +16794,7 @@ msgstr "Aldatu argazkia…"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Ask before taking a whole discography"
-msgstr "Adibidez: Galdetu diskografia oso bat jaitsi aurretik"
+msgstr "Adibidez: Galdetu diskografia oso bat deskargatu aurretik"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
@@ -16898,6 +16878,7 @@ msgstr "giltzarrapoarekin bakarrik"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Gorde nahi gisa: bilatzen jarraituko dugu"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Abisatu iezadazu konektatzen denean"
@@ -16916,7 +16897,7 @@ msgid "Song"
 msgstr "Abestia"
 
 msgid "Album or song"
-msgstr "Diskoa edo abestia"
+msgstr "Albuma edo abestia"
 
 msgid "Only if it's unlocked"
 msgstr "Giltzarrapo gabe badago bakarrik"
@@ -17001,7 +16982,7 @@ msgstr "Jarraitu deskargekin"
 #: pynicotine/gtkgui/sddiscover.py:888
 msgid "%s artist in common"
 msgid_plural "%s artists in common"
-msgstr[0] "%s artista komunean"
+msgstr[0] "Artista %s komunean"
 msgstr[1] "%s artista komunean"
 
 #: pynicotine/gtkgui/sdbell.py:424
@@ -17101,8 +17082,8 @@ msgid "“%s”: they unlocked it for you"
 msgstr "«%s»: ireki dizu"
 
 #: pynicotine/gtkgui/sdhelp.py:200
-msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
-msgstr "«Denentzat irekita»: Soulseek-en beti bezala. «Eskaera bidez»: denek ikusten dute eta eskatu egiten dizute. «Ezkutuan»: sarbidea dutenek bakarrik ikusten dute, ezta bilaketetan ere. Gero, «Nork du sarbidea…» atalean, erabiltzaileak edo zure talde bat gehitzen dituzu: eskatu gabe deskargatzen dute."
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, and it doesn't show up in searches for anyone else. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "«Denentzat irekita»: Soulseek-en beti bezala. «Eskaera bidez»: denek ikusten dute eta eskatu egiten dizute. «Ezkutuan»: sarbidea dutenek bakarrik ikusten dute; besteei ez zaie agertzen, ezta bilaketetan ere. Gero, «Nork du sarbidea…» atalean, erabiltzaileak edo zure talde bat gehitzen dituzu: eskatu gabe deskargatzen dute."
 
 #: pynicotine/gtkgui/myshares.py:2233
 msgid "Group · %(num)s user"
@@ -17491,7 +17472,7 @@ msgstr "Sartu bat ezkerreko «Gelak» atalean, edo sortu bat «Gela berria» era
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Once a day, we check the lists of those who are online. What's new is in Social › Users"
-msgstr "Egunean behin, konektatuta daudenen zerrenda begiratzen dugu. Berriak: Soziala › Erabiltzaileak"
+msgstr "Egunean behin, konektatuen zerrenda begiratzen dugu. Berriak: Soziala › Erabiltzaileak"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
@@ -17499,11 +17480,11 @@ msgstr "Ez dago izen hori duen elkarrizketarik."
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "From their interests on Soulseek."
-msgstr "Soulseeken dituen interesetatik."
+msgstr "Soulseek-en dituen interesetatik."
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "From their interests on Soulseek. In color, the ones you have too."
-msgstr "Soulseeken dituen interesetatik. Koloretan, zuk ere badituzunak."
+msgstr "Soulseek-en dituen interesetatik. Koloretan, zuk ere badituzunak."
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Reset window and column sizes"
@@ -17610,6 +17591,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "Album %(num)s bidean edo duela ordubete baino gutxiago amaitua"
 msgstr[1] "%(num)s album bidean edo duela ordubete baino gutxiago amaituak"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Ez dituzun albumak"
@@ -17625,6 +17607,7 @@ msgstr "Zuk ere dituzun artistenak"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "Zuretzat berriak diren artistenak"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Guztiak"
@@ -17693,6 +17676,7 @@ msgstr "Partekatzen dituzun karpetetan izena agertzen zaien gelak bilatzen ditug
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Ireki «%s»(r)en profila"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Guztiak"
@@ -17703,7 +17687,7 @@ msgstr "Iradokiak"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Downloaded from them"
-msgstr "Jaitsi diozuna"
+msgstr "Deskargatu diozuna"
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "You banned %s"
@@ -17768,13 +17752,14 @@ msgstr "Giltzarrapodun fitxategiak soilik"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Aurkituta · berriro begiratzen ari gara nork duen…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Legez kanpoko edukia aurkitzen baduzu"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to the police. You can also tell Soulseek's administrators with a private message: their names are in the rules at slsknet.org."
-msgstr "Ez deskargatu, ezta egiaztatzeko ere. Haurren aurkako sexu-abusuko materiala bada, salatu zure herrialdeko salaketa-lerroan, inhope.org webgunean aurkituko duzuna; modu anonimoan egin dezakezu. Gainerako guztirako, jo poliziarengana. Soulseeken administratzaileei ere abisa diezaiekezu mezu pribatu batekin: haien izenak slsknet.org-eko arauetan daude."
+msgstr "Ez deskargatu, ezta egiaztatzeko ere. Haurren aurkako sexu-abusuko materiala bada, salatu zure herrialdeko salaketa-lerroan, inhope.org webgunean aurkituko duzuna; modu anonimoan egin dezakezu. Gainerako guztirako, jo poliziarengana. Soulseek-en administratzaileei ere abisa diezaiekezu mezu pribatu batekin: haien izenak slsknet.org-eko arauetan daude."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If it's still closed"
@@ -17782,7 +17767,7 @@ msgstr "Oraindik itxita badago"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
-msgstr "Agian zure interneteko hornitzaileak IP helbide bera partekatzen du hainbat bezeroren artean (CGNAT deitzen zaio, eta ohikoa da mugikorrean eta zenbait zuntz-konexiotan). Kasu horretan, routerreko ezein ezarpenek ez du ataka irekiko. Hornitzaileari zure IP helbide publiko propioa eska diezaiokezu, edo atakak irekitzen uzten duen VPN bat erabili."
+msgstr "Agian zure interneteko hornitzaileak IP helbide bera partekatzen du hainbat bezeroren artean (CGNAT deitzen zaio, eta ohikoa da mugikorrean eta zenbait zuntz-konexiotan). Kasu horretan, bideratzaileko ezein ezarpenek ez du ataka irekiko. Hornitzaileari zure IP helbide publiko propioa eska diezaiokezu, edo atakak irekitzen uzten duen VPN bat erabili."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -17792,7 +17777,7 @@ msgstr "Ezin duzu hainbeste giltzarrapo jarri"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
-msgstr "Partekatzen duzunaren %(limit)s izan dezake giltzarrapoa, gehienez. Soulseekek denok partekatzen dugulako funtzionatzen du: gorde zure altxorrak giltzarrapoarekin eta utzi gainerakoa denontzat irekita."
+msgstr "Partekatzen duzunaren %(limit)s izan dezake giltzarrapoa, gehienez. Soulseek-ek denok partekatzen dugulako funtzionatzen du: gorde zure altxorrak giltzarrapoarekin eta utzi gainerakoa denontzat irekita."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -17815,7 +17800,7 @@ msgstr "Jarri izen onak karpetei"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
-msgstr "Zuhaitz argi bat, Musika › Artista › Diskoa (Urtea) bezalakoa, eta barruan zer dagoen esaten duten izenak, formatua barne. Jendeak hitzen bidez bilatzen du: izenak esaten ez badu, inork ez du aurkituko."
+msgstr "Zuhaitz argi bat, Musika › Artista › Albuma (Urtea) bezalakoa, eta barruan zer dagoen esaten duten izenak, formatua barne. Jendeak hitzen bidez bilatzen du: izenak esaten ez badu, inork ez du aurkituko."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."
@@ -17847,7 +17832,7 @@ msgstr "Norbaitek dirua eskatzen badizu"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
-msgstr "Ez ordaindu. Soulseeken sarbidea mezu batekin eskatzen da, ez da inoiz erosten. Sarbidea edo «DJ pool» bat saltzen dutenak maiz iruzurrak dira."
+msgstr "Ez ordaindu. Soulseek-en sarbidea mezu batekin eskatzen da, ez da inoiz erosten. Sarbidea edo «DJ pool» bat saltzen dutenak maiz iruzurrak dira."
 
 #: pynicotine/gtkgui
 msgid "This folder has documents"
@@ -17855,7 +17840,7 @@ msgstr "Karpeta honek dokumentuak ditu"
 
 #: pynicotine/gtkgui
 msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
-msgstr "Pertsonalen bat badago, NAN eskaneatu bat edo fakturak adibidez, Soulseekeko edonork ikus litzake. Gero alda dezakezu Ezarpenak › Partekatutako karpetak atalean."
+msgstr "Pertsonalen bat badago, NAN eskaneatu bat edo fakturak adibidez, Soulseek-eko edonork ikus litzake. Gero alda dezakezu Ezarpenak › Partekatutako karpetak atalean."
 
 #: pynicotine/gtkgui
 msgid "Share them too"
@@ -17884,15 +17869,12 @@ msgstr[1] "%(num)s dokumentu ditu (PDF, Word, Excel…)."
 
 #: pynicotine/gtkgui
 msgid "Soulseek hides this name"
-msgstr "Soulseekek izen hau ezkutatzen du"
+msgstr "Soulseek-ek izen hau ezkutatzen du"
 
 #: pynicotine/gtkgui
 #, python-format
 msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
-msgstr ""
-"Soulseeken zerbitzariak ez du «%(phrase)s» duen emaitzarik itzultzen. Bilatu "
-"abesti edo album baten izenburua, eta ireki duenaren karpetak gainerakoa "
-"aurkitzeko."
+msgstr "Soulseek-en zerbitzariak ez du «%(phrase)s» duen emaitzarik itzultzen. Bilatu abesti edo album baten izenburua, eta ireki duenaren karpetak gainerakoa aurkitzeko."
 
 #: pynicotine/gtkgui
 msgid "If an artist gives no results"
@@ -17900,10 +17882,7 @@ msgstr "Artista batek emaitzarik ematen ez badu"
 
 #: pynicotine/gtkgui
 msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
-msgstr ""
-"Soulseeken zerbitzariak izen batzuk ezkutatzen ditu. Bilatu abesti edo album "
-"baten izenburua eta ireki duenaren karpetak. Digsikahek abisatzen dizu hori "
-"gertatzen denean."
+msgstr "Soulseek-en zerbitzariak izen batzuk ezkutatzen ditu. Bilatu abesti edo album baten izenburua eta ireki duenaren karpetak. Digsikah-ek abisatzen dizu hori gertatzen denean."
 
 #: pynicotine/gtkgui
 msgid "If nobody has it, or only locked"
@@ -17911,7 +17890,7 @@ msgstr "Inork ez badu, edo giltzarrapoarekin bakarrik"
 
 #: pynicotine/gtkgui
 msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
-msgstr "Gorde bilaketa nahi gisa: Digsikahek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Giltzarrapoa badu, egin eskuineko klik eta aukeratu «Abisatu giltzarrapo gabe dagoenean». Konektatutako jendea aldatu egiten da egunean zehar."
+msgstr "Gorde bilaketa nahi gisa: Digsikah-ek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Giltzarrapoa badu, egin eskuineko klik eta aukeratu «Abisatu giltzarrapo gabe dagoenean». Konektatutako jendea aldatu egiten da egunean zehar."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never charge"
@@ -17919,7 +17898,7 @@ msgstr "Ez kobratu inoiz"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
-msgstr "Soulseeken partekatu egiten da, ez da saltzen. Sarbidea emateagatik dirua eskatzea da egin dezakezun okerrena: jende gehienak debekatu egingo zaitu."
+msgstr "Soulseek-en partekatu egiten da, ez da saltzen. Sarbidea emateagatik dirua eskatzea da egin dezakezun okerrena: jende gehienak debekatu egingo zaitu."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nobody can put anything on your computer"
@@ -17935,7 +17914,7 @@ msgstr "Partekatu zure musika bakarrik"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never your whole drive or your user folder: people have shared their tax returns by mistake. Digsikah warns you if a folder you add has documents."
-msgstr "Inoiz ez disko osoa edo zure erabiltzaile-karpeta: batzuek errenta-aitorpena partekatu dute nahi gabe. Digsikahek abisatzen dizu gehitzen duzun karpeta batek dokumentuak baditu."
+msgstr "Inoiz ez disko osoa edo zure erabiltzaile-karpeta: batzuek errenta-aitorpena partekatu dute nahi gabe. Digsikah-ek abisatzen dizu gehitzen duzun karpeta batek dokumentuak baditu."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
@@ -18124,7 +18103,7 @@ msgstr "Hainbat mota: flac wav. Guztiak bat izan ezik: !mp3"
 
 #: pynicotine/gtkgui/search.py
 msgid "In kbps. More than 192 and less than 320: >192 <320"
-msgstr "Kbps-tan. 192 baino gehiago eta 320 baino gutxiago: >192 <320"
+msgstr "Kbps-etan. 192 baino gehiago eta 320 baino gutxiago: >192 <320"
 
 #: pynicotine/gtkgui/search.py
 msgid "More than 10 MB and less than 1 GB: >10m <1g"
@@ -18168,7 +18147,7 @@ msgstr "Herrialde hauetako inor ez"
 
 #: pynicotine/gtkgui/widgets/sdcountrypicker.py
 msgid "Nobody found is from these countries, or we don't know their country yet. Pick other countries, or clear the chip."
-msgstr "Aurkitu ditugunetako inor ez da herrialde hauetakoa, edo oraindik ez dakigu haien herrialdea. Aukeratu beste herrialde batzuk edo garbitu txipa."
+msgstr "Aurkitu ditugunetako inor ez da herrialde hauetakoa, edo oraindik ez dakigu haien herrialdea. Aukeratu beste herrialde batzuk edo kendu iragazkia."
 
 #: pynicotine/gtkgui/widgets/sdcountrypicker.py
 #, python-format
@@ -18478,8 +18457,8 @@ msgstr[0] "Ezagutzen ez duzun erabiltzaile %(num)s"
 msgstr[1] "Ezagutzen ez dituzun %(num)s erabiltzaile"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to your users"
-msgstr "Itzuli zure erabiltzaileetara"
+msgid "Back to Following"
+msgstr "Itzuli Jarraitzen zerrendara"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Other rooms"
@@ -18501,7 +18480,7 @@ msgstr "Ezagunak"
 #: pynicotine/gtkgui/sdchatstart.py
 #, python-format
 msgid "This is the beginning of your conversation with %s"
-msgstr "Hemen hasten da %s erabiltzailearekin duzun elkarrizketa"
+msgstr "Hemen hasten da zure elkarrizketa: %s"
 
 #: pynicotine/gtkgui/sdchatstart.py
 msgid "The last thing you downloaded from them"
@@ -18529,7 +18508,7 @@ msgstr "Atakak irekitzen dituen VPN batekin"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
-msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikahk zenbaki bera erabili behar du. Begiratu VPNaren aplikazioan, idatzi «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatu egin ohi da VPNra berriro konektatzean: orduan, berria idatzi behar duzu. VPNa erabiltzeari uzten badiozu, aktibatu berriro UPnP."
+msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikah-ek zenbaki bera erabili behar du. Begiratu VPNaren aplikazioan, idatzi «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatu egin ohi da VPNra berriro konektatzean: orduan, berria idatzi behar duzu. VPNa erabiltzeari uzten badiozu, aktibatu berriro UPnP."
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "Access to locked files…"
@@ -18642,7 +18621,7 @@ msgstr "Laster iritsiko zaio txanda: artistak banan-banan bilatzen dira"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
-msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseekeko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. Aurkitu atalak partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."
+msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseek-eko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. Aurkitu atalak partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
@@ -19089,7 +19068,7 @@ msgid "Other programs"
 msgstr "Beste programak"
 
 msgid "The other Soulseek programs only show text"
-msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
+msgstr "Soulseek-eko beste programek testua bakarrik erakusten dute"
 
 msgid "Only you"
 msgstr "Zuk bakarrik"
@@ -19206,7 +19185,7 @@ msgid "Couldn't save the file. Try another folder."
 msgstr "Ezin izan da fitxategia gorde. Saiatu beste karpeta batekin."
 
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
-msgstr "Digsikah-k ezin du «%s» karpetan idatzi. Egiaztatu diskoa konektatuta dagoela. Bere kabuz saiatuko da berriro."
+msgstr "Digsikah-ek ezin du «%s» karpetan idatzi. Egiaztatu diskoa konektatuta dagoela. Bere kabuz saiatuko da berriro."
 
 msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
 msgstr "Deskargak, eskaerak, nahiak eta erroreak kanpaira ere joaten dira, 30 egunez. Giltzarrapodun deskargak han bakarrik agertzen dira."
@@ -19221,10 +19200,10 @@ msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "Ez da ireki: web, posta eta slsk:// estekak bakarrik irekitzen dira"
 
 msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
-msgstr "Ez da jakinarazpenik agertuko desaktibatu arte. Mezuak Social atalean daude; gainerakoa, kanpaian"
+msgstr "Ez da jakinarazpenik agertuko desaktibatu arte. Mezuak Soziala atalean daude; gainerakoa, kanpaian"
 
 msgid "Only some: port %s is closed. Open it on your router, or try the option below"
-msgstr "Batzuk bakarrik: %s ataka itxita dago. Ireki routerrean, edo probatu beheko aukera"
+msgstr "Batzuk bakarrik: %s ataka itxita dago. Ireki bideratzailean, edo probatu beheko aukera"
 
 msgid "Only the official Soulseek server has privileges"
 msgstr "Soulseek-en zerbitzari ofizialak bakarrik ditu pribilegioak"
@@ -19236,7 +19215,7 @@ msgid "The Soulseek server isn't accepting connections right now. Try again late
 msgstr "Soulseek-en zerbitzariak ez du konexiorik onartzen une honetan. Saiatu berriro geroago."
 
 msgid "The Soulseek server no longer accepts this version of Digsikah. Look for a newer one in Settings › About."
-msgstr "Soulseek-en zerbitzariak ez du Digsikah-ren bertsio hau onartzen jada. Bilatu berriago bat hemen: Ezarpenak › Honi buruz."
+msgstr "Soulseek-en zerbitzariak ez du Digsikah-en bertsio hau onartzen jada. Bilatu berriago bat hemen: Ezarpenak › Honi buruz."
 
 msgid "The Soulseek server said no: “%s”. Try again in a few minutes."
 msgstr "Soulseek-en zerbitzariak ezetz esan du: «%s». Saiatu berriro minutu batzuk barru."
@@ -19305,7 +19284,7 @@ msgid "“%s”"
 msgstr "«%s»"
 
 msgid "Only some: port %s is closed. You need to open it by hand on your router"
-msgstr "Batzuk bakarrik: %s ataka itxita dago. Eskuz ireki behar duzu routerrean"
+msgstr "Batzuk bakarrik: %s ataka itxita dago. Eskuz ireki behar duzu bideratzailean"
 
 msgid "No downloads in the list"
 msgstr "Ez dago deskargarik zerrendan"
@@ -19783,10 +19762,10 @@ msgstr "tokirik ez libre"
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Zure %(num)s artista partekatzen ditu: %(artists)s"
-msgstr[1] "Zure %(num)s artista partekatzen ditu: %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "Artista %(num)s komunean: %(names)s"
+msgstr[1] "%(num)s artista komunean: %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"
@@ -19943,7 +19922,7 @@ msgstr "Txatak gordetzen dira desaktibatzen ez baduzu (Ezarpenak › Tresnak). E
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
-msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseekeko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. «Zure moduko erabiltzaileak» atalak, Sozialan, partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."
+msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseek-eko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. «Zure moduko erabiltzaileak» atalak, Sozialan, partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai. Guztiak zure profilean dituzu, «Editatu profila» atalean."
 
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "Users online"
@@ -19959,7 +19938,7 @@ msgstr "Hasi elkarrizketa bat erabiltzaile baten profiletik"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "On Soulseek, those who share can download."
-msgstr "Soulseeken, partekatzen duenak deskarga dezake."
+msgstr "Soulseek-en, partekatzen duenak deskarga dezake."
 
 #: pynicotine/gtkgui/sdbrowsehome.py
 msgid "You haven't browsed anyone's folders yet"
@@ -20001,6 +19980,7 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Ez dituzun albumak"
@@ -20023,7 +20003,7 @@ msgstr "Arrastatu argazkia kokatzeko, eta handitu edo txikitu. Zuk bakarrik ikus
 
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Digsikah saves a small copy. Your file isn't changed."
-msgstr "Digsikahk kopia txiki bat gordetzen du. Zure fitxategia ez da aldatzen."
+msgstr "Digsikah-ek kopia txiki bat gordetzen du. Zure fitxategia ez da aldatzen."
 
 #: pynicotine/gtkgui/sdartistpage.py
 #, python-format
@@ -20230,7 +20210,7 @@ msgstr "Arrastatu argazkia kokatzeko."
 
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Other Soulseek programs show it square."
-msgstr "Soulseeken beste programetan karratua ikusten da."
+msgstr "Soulseek-en beste programetan karratua ikusten da."
 
 #: pynicotine/gtkgui/sdpicturedialog.py
 msgid "Only you will see it."

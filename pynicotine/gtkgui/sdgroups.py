@@ -111,7 +111,7 @@ class GroupsList:
         if group_grants:
             for grant in group_grants:
                 opens_row.append(self._create_chip(
-                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Stop opening it to the group"),
+                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Remove access"),
                     self.on_revoke, grant["id"]))
             opens_box.append(opens_row)
         else:

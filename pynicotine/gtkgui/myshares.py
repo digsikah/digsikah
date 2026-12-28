@@ -5092,8 +5092,8 @@ class MyShares:
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         status_text = describe_person_status(core.users.statuses.get(username), self.window)
         self._detail_header(self.person_header, self._avatar(username), username, status_text, (
-            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username)),
-            ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username))
+            ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
+            ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
         ))
 
         content = self._access_section(self.person_content, _("What they can access"))
@@ -5171,7 +5171,7 @@ class MyShares:
 
         for grant in group["grants"]:
             content.append(self._access_thing_row(
-                grant, [], remove_tooltip=_("Stop opening it to the group"),
+                grant, [], remove_tooltip=_("Remove access"),
                 remove_callback=lambda grant_id=grant["id"]: self.groups_list.on_revoke(grant_id)))
 
         if not group["grants"]:
@@ -5370,8 +5370,8 @@ class MyShares:
 
         # Who, as in the details of a user: following them and their folders are in their profile
         self._detail_header(self.request_header, self._avatar(username), username, " · ".join(relation), (
-            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username)),
-            ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username))
+            ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
+            ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
         ))
 
         # What we know about them, from our own history

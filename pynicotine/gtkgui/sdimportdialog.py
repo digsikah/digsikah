@@ -268,14 +268,14 @@ class ImportDialog(Dialog):
                     humanize(item.total))
 
         if key == "bans":
-            return (_("Banned and ignored"), _("Banned forever. Banned = “Can't download anything from me”; ignored "
-                                               "= “I don't want to see their messages”"), str(item.total))
+            return (_("Banned and ignored"), _("Banned forever. Banned = “They can't download anything from me”; "
+                                               "ignored = “I don't want to see their messages”"), str(item.total))
 
         if key == "ignored":
             return (_("Ignored"), _("Banned forever with “I don't want to see their messages”"), str(item.total))
 
         if key == "unshared":
-            return (_("People you don't share with"), _("Banned forever with “Can't download anything from me”"),
+            return (_("People you don't share with"), _("Banned forever with “They can't download anything from me”"),
                     str(item.total))
 
         if key == "shares":

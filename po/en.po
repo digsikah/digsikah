@@ -246,10 +246,9 @@ msgid "You are no longer an operator of room %(room)s"
 msgstr ""
 
 #: pynicotine/chatrooms.py:609
-#, fuzzy, python-format
-#| msgid "Message by %(user)s in Room %(room)s"
+#, python-format
 msgid "Chat message from user '%(user)s' in room '%(room)s': %(message)s"
-msgstr "Message by %(user)s in room %(room)s"
+msgstr "Chat message from user “%(user)s” in room “%(room)s”: %(message)s"
 
 #: pynicotine/config.py:122 pynicotine/config.py:141
 #: pynicotine/userbrowse.py:182
@@ -316,7 +315,7 @@ msgstr "Download folder error"
 #: pynicotine/downloads.py:331 pynicotine/downloads.py:424
 #, python-format
 msgid "Couldn't move '%(tempfile)s' to '%(file)s': %(error)s"
-msgstr ""
+msgstr "Couldn't move “%(tempfile)s” to “%(file)s”: %(error)s"
 
 #: pynicotine/downloads.py:382
 #, python-format
@@ -354,7 +353,7 @@ msgstr ""
 #: pynicotine/nowplaying.py:343
 #, python-format
 msgid "Executing '%(command)s' failed: %(error)s"
-msgstr ""
+msgstr "Executing “%(command)s” failed: %(error)s"
 
 #: pynicotine/downloads.py:675
 #, python-format
@@ -822,15 +821,13 @@ msgid "_Add"
 msgstr ""
 
 #: pynicotine/gtkgui/chatrooms.py:230
-#, fuzzy
-#| msgid "Create New Room"
 msgid "Create New Room?"
-msgstr "Create new room"
+msgstr "Create new room?"
 
 #: pynicotine/gtkgui/chatrooms.py:231
 #, python-format
 msgid "Do you really want to create a new room \"%s\"?"
-msgstr ""
+msgstr "Do you really want to create a new room “%s”?"
 
 #: pynicotine/gtkgui/chatrooms.py:232 pynicotine/gtkgui/dialogs/roomlist.py:395
 msgid "Make room private"
@@ -1071,7 +1068,7 @@ msgstr ""
 #: pynicotine/gtkgui/dialogs/chathistory.py:301
 #: pynicotine/gtkgui/privatechat.py:622
 msgid "Delete Logged Messages?"
-msgstr ""
+msgstr "Delete logged messages?"
 
 #: pynicotine/gtkgui/chatrooms.py:1597
 msgid ""
@@ -1378,7 +1375,7 @@ msgstr "Asking for the whole list…"
 
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "Rename Folder…"
-msgstr "Rename Folder…"
+msgstr "Rename folder…"
 
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "Select only the ones from Search"
@@ -2749,10 +2746,8 @@ msgid "Room Member"
 msgstr "Room member"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:336
-#, fuzzy
-#| msgid "Delete Private Room…"
 msgid "Delete Private Room?"
-msgstr "Delete private room…"
+msgstr "Delete private room?"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:337
 #, python-format
@@ -2983,10 +2978,8 @@ msgid "Total Since %(date)s"
 msgstr "Total since %(date)s"
 
 #: pynicotine/gtkgui/dialogs/statistics.py:109
-#, fuzzy
-#| msgid "Transfer Statistics"
 msgid "Reset Transfer Statistics?"
-msgstr "Transfer statistics"
+msgstr "Reset transfer statistics?"
 
 #: pynicotine/gtkgui/dialogs/statistics.py:110
 msgid "Do you really want to reset transfer statistics?"
@@ -3158,10 +3151,8 @@ msgid "Modify the search term '%s':"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:373
-#, fuzzy
-#| msgid "Clear Filters"
 msgid "Clear Wishlist?"
-msgstr "Clear filters"
+msgstr "Clear wishlist?"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:374
 msgid "Do you really want to clear your wishlist?"
@@ -3364,12 +3355,11 @@ msgid "Do you really want to clear all downloads?"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:453
-#, fuzzy, python-format
-#| msgid "Download Files"
+#, python-format
 msgid "Download %(num)s File?"
 msgid_plural "Download %(num)s Files?"
-msgstr[0] "Download files"
-msgstr[1] "Download files"
+msgstr[0] "Download %(num)s file?"
+msgstr[1] "Download %(num)s files?"
 
 #: pynicotine/gtkgui/downloads.py:458
 #, python-format
@@ -3863,10 +3853,8 @@ msgid "Hide"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:982
-#, fuzzy
-#| msgid "Edit Shared Folder"
 msgid "Stop Sharing This Folder?"
-msgstr "Edit shared folder"
+msgstr "Stop sharing this folder?"
 
 #: pynicotine/gtkgui/myshares.py:983
 #, python-format
@@ -4761,10 +4749,8 @@ msgid "About Digsikah"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py:355
-#, fuzzy
-#| msgid "Download _Folder"
 msgid "Open the downloads folder"
-msgstr "Download _folder"
+msgstr "Open the download folder"
 
 #: pynicotine/gtkgui/sdchrome.py:427 pynicotine/gtkgui/sdchrome.py:466
 #: pynicotine/gtkgui/sdchrome.py:475 pynicotine/gtkgui/sdusers.py:357
@@ -5035,23 +5021,12 @@ msgstr "Searching for users who share your artists, one artist at a time. The fi
 msgid "%s in common"
 msgstr ""
 
-#: pynicotine/gtkgui/sddiscover.py:703
-#, python-format
-msgid "You both have %s"
-msgstr ""
-
 #: pynicotine/gtkgui/sddiscover.py:707
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] ""
 msgstr[1] ""
-
-#: pynicotine/gtkgui/sddiscover.py:710
-#, fuzzy, python-format
-#| msgid "Shared Files"
-msgid "Shares %s"
-msgstr "Shared files"
 
 #: pynicotine/gtkgui/sddiscover.py:714
 #, fuzzy
@@ -5166,10 +5141,6 @@ msgstr ""
 msgid "Opens"
 msgstr "_Open list"
 
-#: pynicotine/gtkgui/sdgroups.py:118
-msgid "Stop opening it to the group"
-msgstr ""
-
 #: pynicotine/gtkgui/sdgroups.py:123
 msgid "Nothing yet. Lock something and choose this group."
 msgstr ""
@@ -5199,7 +5170,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:228
 msgid "Delete the Group?"
-msgstr ""
+msgstr "Delete the group?"
 
 #: pynicotine/gtkgui/sdgroups.py:230
 #, python-format
@@ -6427,9 +6398,7 @@ msgid "Banned and ignored"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:250
-msgid ""
-"Banned forever. Banned = “Can't download anything from me”; ignored = “I "
-"don't want to see their messages”"
+msgid "Banned forever. Banned = “They can't download anything from me”; ignored = “I don't want to see their messages”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:254
@@ -6447,7 +6416,7 @@ msgid "People you don't share with"
 msgstr "Users you don't share with"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
-msgid "Banned forever with “Can't download anything from me”"
+msgid "Banned forever with “They can't download anything from me”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:261
@@ -8597,7 +8566,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:828
 msgid "You can gift some to someone from their menu: Gift Privilege Days"
-msgstr ""
+msgstr "You can gift some to someone from their menu: Gift privilege days"
 
 #: pynicotine/gtkgui/sdsettings.py:829
 msgid "Become privileged"
@@ -8858,10 +8827,8 @@ msgid "Copy username"
 msgstr "_Copy picture"
 
 #: pynicotine/gtkgui/sdusers.py:210
-#, fuzzy
-#| msgid "_Gift Privileges…"
 msgid "Gift privileges…"
-msgstr "_Gift privileges…"
+msgstr "Gift privilege days…"
 
 #: pynicotine/gtkgui/sdusers.py:310
 msgid "Suggestions"
@@ -9546,16 +9513,12 @@ msgstr[0] "%(num)s filter enabled"
 msgstr[1] "%(num)s filters enabled"
 
 #: pynicotine/gtkgui/search.py:2462
-#, fuzzy
-#| msgid "Add Wishes"
 msgid "Add Wi_sh"
-msgstr "Add wishes"
+msgstr "Add wi_sh"
 
 #: pynicotine/gtkgui/search.py:2468
-#, fuzzy
-#| msgid "Remove _Buddy"
 msgid "Remove Wi_sh"
-msgstr "Remove _buddy"
+msgstr "Remove wi_sh"
 
 #: pynicotine/gtkgui/search.py:2476
 #, fuzzy
@@ -10349,10 +10312,8 @@ msgid "(None)"
 msgstr ""
 
 #: pynicotine/gtkgui/widgets/iconnotebook.py:454
-#, fuzzy
-#| msgid "Close All Tabs…"
 msgid "Close All Tabs?"
-msgstr "Close all tabs…"
+msgstr "Close all tabs?"
 
 #: pynicotine/gtkgui/widgets/iconnotebook.py:455
 msgid "Do you really want to close all tabs?"
@@ -10546,10 +10507,8 @@ msgid "Send a folder to %s"
 msgstr "Scanned folders: %s"
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:836
-#, fuzzy
-#| msgid "Room Owner"
 msgid "Change Room Owner?"
-msgstr "Room owner"
+msgstr "Change room owner?"
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:837
 #, python-format
@@ -11097,7 +11056,7 @@ msgstr "Try the rescan again? %s"
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
-msgstr ""
+msgstr "Couldn't write to log file “%(filename)s”: %(error)s"
 
 #: pynicotine/logfacility.py:244 pynicotine/logfacility.py:269
 #, python-format
@@ -12208,7 +12167,7 @@ msgstr "Clear activity view"
 
 #: pynicotine/plugins/core_commands/__init__.py:63
 msgid "Say something in the third-person"
-msgstr ""
+msgstr "Say something in the third person"
 
 #: pynicotine/plugins/core_commands/__init__.py:70
 msgid "Announce the song currently playing"
@@ -12293,20 +12252,16 @@ msgid "Remove user or IP address from ignore lists"
 msgstr ""
 
 #: pynicotine/plugins/core_commands/__init__.py:204
-#, fuzzy
-#| msgid "Add Wishes"
 msgid "Add share"
-msgstr "Add wishes"
+msgstr "Add a shared folder"
 
 #: pynicotine/plugins/core_commands/__init__.py:210
-#, fuzzy
-#| msgid "Remove Message"
 msgid "Remove share"
-msgstr "Remove message"
+msgstr "Remove a shared folder"
 
 #: pynicotine/plugins/core_commands/__init__.py:217
 msgid "List shares"
-msgstr ""
+msgstr "List shared folders"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
@@ -12349,8 +12304,8 @@ msgstr[1] "%(num)s filters enabled"
 #, python-format
 msgid "%(num)s available command matching \"%(query)s\":"
 msgid_plural "%(num)s available commands matching \"%(query)s\":"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)s available command matching “%(query)s”:"
+msgstr[1] "%(num)s available commands matching “%(query)s”:"
 
 #: pynicotine/plugins/core_commands/__init__.py:312
 #, python-format
@@ -12426,30 +12381,30 @@ msgstr ""
 #, python-format
 msgid "%(num)s share with \"%(permission_level)s\" permission level:"
 msgid_plural "%(num)s shares with \"%(permission_level)s\" permission level:"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)s shared folder with “%(permission_level)s” permission level:"
+msgstr[1] "%(num)s shared folders with “%(permission_level)s” permission level:"
 
 #: pynicotine/plugins/core_commands/__init__.py:575
 #, python-format
 msgid "Cannot share inaccessible folder \"%s\""
-msgstr ""
+msgstr "Cannot share inaccessible folder “%s”"
 
 #: pynicotine/plugins/core_commands/__init__.py:578
 #, python-format
 msgid ""
 "Added share \"%(virtual_name)s\" with \"%(permission_level)s\" permission "
 "level (rescan required)"
-msgstr ""
+msgstr "Added shared folder “%(virtual_name)s” with “%(permission_level)s” permission level (rescan required)"
 
 #: pynicotine/plugins/core_commands/__init__.py:594
 #, python-format
 msgid "No share with name \"%s\""
-msgstr ""
+msgstr "No shared folder with name “%s”"
 
 #: pynicotine/plugins/core_commands/__init__.py:597
 #, python-format
 msgid "Removed share \"%s\" (rescan required)"
-msgstr ""
+msgstr "Removed shared folder “%s” (rescan required)"
 
 #: pynicotine/plugins/core_commands/__init__.py:620
 msgid "enabled"
@@ -12466,7 +12421,7 @@ msgstr ""
 #: pynicotine/plugins/core_commands/__init__.py:633
 #, python-format
 msgid "No plugin with name \"%s\""
-msgstr "No add-on with name \"%s\""
+msgstr "No plugin with name “%s”"
 
 #: pynicotine/plugins/core_commands/__init__.py:645
 msgid "Name:"
@@ -12856,7 +12811,7 @@ msgstr ""
 #: pynicotine/search.py:797
 #, python-format
 msgid "Searching for wishlist item \"%s\""
-msgstr ""
+msgstr "Searching for the wish “%s”"
 
 #: pynicotine/search.py:868
 #, python-format
@@ -12876,8 +12831,8 @@ msgstr[1] ""
 msgid "User %(user)s is searching for \"%(query)s\", found %(num)s result"
 msgid_plural ""
 "User %(user)s is searching for \"%(query)s\", found %(num)s results"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "User %(user)s is searching for “%(query)s”, found %(num)s result"
+msgstr[1] "User %(user)s is searching for “%(query)s”, found %(num)s results"
 
 #: pynicotine/shares.py:358
 #, python-format
@@ -12887,10 +12842,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: pynicotine/shares.py:364
-#, fuzzy
-#| msgid "Preparing Shares"
 msgid "rebuilding shares"
-msgstr "Preparing shares"
+msgstr "rebuilding shared folders"
 
 #: pynicotine/shares.py:364
 msgid "rescanning shares"
@@ -12909,7 +12862,7 @@ msgid ""
 "Serious error occurred while rescanning shares. If this problem persists, "
 "delete %(dir)s/*.dbn and try again. If that doesn't help, please file a bug "
 "report with this stack trace included: %(trace)s"
-msgstr ""
+msgstr "Serious error occurred while rescanning your shared folders. If this problem persists, delete %(dir)s/*.dbn and try again. If that doesn't help, please file a bug report with this stack trace included: %(trace)s"
 
 #: pynicotine/shares.py:818
 #, python-format
@@ -12933,7 +12886,7 @@ msgstr ""
 #: pynicotine/shares.py:1582
 #, python-format
 msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
+msgstr "Rescan aborted due to unavailable shared folders: %s"
 
 #: pynicotine/shares.py:1803
 #, python-format
@@ -12943,7 +12896,7 @@ msgstr ""
 #: pynicotine/slskproto.py:564
 #, python-format
 msgid "Specified network interface '%s' is not available"
-msgstr ""
+msgstr "Specified network interface “%s” is not available"
 
 #: pynicotine/slskproto.py:575
 #, python-format
@@ -13044,16 +12997,16 @@ msgstr "User statistics"
 
 #: pynicotine/userbrowse.py:437
 msgid "Invalid file name in shares"
-msgstr ""
+msgstr "Invalid file name in shared folders"
 
 #: pynicotine/userbrowse.py:442
 msgid "Invalid file size in shares"
-msgstr ""
+msgstr "Invalid file size in shared folders"
 
 #: pynicotine/userbrowse.py:535
 #, python-format
 msgid "Saved list of shared files for user '%(user)s' to %(dir)s"
-msgstr ""
+msgstr "Saved list of shared files for user “%(user)s” to %(dir)s"
 
 #: pynicotine/userbrowse.py:547
 #, python-format
@@ -13692,7 +13645,7 @@ msgstr ""
 msgid ""
 "Case is insensitive, but word order is important: 'Instrumental Remix' will "
 "not show any 'Remix Instrumental'"
-msgstr ""
+msgstr "Upper and lower case are the same, but word order is important: “Instrumental Remix” will not show any “Remix Instrumental”"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:109
 msgid ""
@@ -14801,8 +14754,8 @@ msgstr ""
 #, python-format
 msgid "Add Music (%s file)"
 msgid_plural "Add Music (%s files)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Add music (%s file)"
+msgstr[1] "Add music (%s files)"
 
 #: pynicotine/gtkgui/sdhistorylist.py
 #, python-format
@@ -15514,6 +15467,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] ""
 msgstr[1] ""
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr ""
@@ -15598,6 +15552,7 @@ msgstr ""
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr ""
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "All"
@@ -16127,7 +16082,7 @@ msgstr[0] "%(num)s user you don't know"
 msgstr[1] "%(num)s users you don't know"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to your users"
+msgid "Back to Following"
 msgstr "Back to your users"
 
 #: pynicotine/gtkgui/sdchat.py
@@ -17286,10 +17241,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Shares %(num)s of your artists: %(artists)s"
-msgstr[1] "Shares %(num)s of your artists: %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "%(num)s artist in common: %(names)s"
+msgstr[1] "%(num)s artists in common: %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"
@@ -17508,6 +17463,7 @@ msgstr "There was no backup, so your history and wishes start again. Your folder
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · open Shared folders"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Albums you don't have"
@@ -18468,3 +18424,16 @@ msgstr ""
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr ""
+
+
+msgid "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your downloads folder."
+msgstr "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your download folder."
+
+msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+msgstr "The disk may be full, or the download folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+
+msgid "They may have cancelled it, or their program may have closed. Try again, or look for another source."
+msgstr "They may have canceled it, or their program may have closed. Try again, or look for another source."
+
+msgid "Done on its own, so you know"
+msgstr "What it does on its own, so you know"
