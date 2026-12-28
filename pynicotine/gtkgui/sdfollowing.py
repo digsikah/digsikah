@@ -32,6 +32,7 @@ from pynicotine.gtkgui.sdpersoncard import music_header
 from pynicotine.gtkgui.sdrecordlist import WidgetEntry
 from pynicotine.gtkgui.sdrecordsongs import RecordSongs
 from pynicotine.gtkgui.sdstatus import describe_empty_list
+from pynicotine.gtkgui.sdstatus import describe_unreachable
 from pynicotine.gtkgui.sdstatus import show_unreachable
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
@@ -601,11 +602,14 @@ class FollowingPage(PeopleRecords):
         if msg.username in self._rows:
             self.users.queue_refresh()
 
-        if (msg.username == self.selected_username and msg.status != UserStatus.OFFLINE
-                and self._failed_offline.get(msg.username) and self.libraries.get(msg.username, ()) is None
-                and self.container.get_mapped()):
-            # They've just connected: their list can come now
-            self._retry_person(msg.username)
+        if (msg.username == self.selected_username and self._failed_offline.get(msg.username)
+                and self.libraries.get(msg.username, ()) is None and self.container.get_mapped()):
+            if msg.status != UserStatus.OFFLINE:
+                # They've just connected: their list can come now
+                self._retry_person(msg.username)
+            else:
+                # You have, and now it's known that they haven't
+                self._fill_folders()
 
     # The chosen one #
 
@@ -816,6 +820,14 @@ class FollowingPage(PeopleRecords):
         else:
             self.on_record_selected(entry)
 
+    def _describe_failure(self, username):
+        """Why their list didn't come, if it didn't: it may be you who isn't connected."""
+
+        if self.libraries.get(username, ()) is not None:
+            return None
+
+        return describe_unreachable(username, self._failed_offline.get(username, False))
+
     def _get_sources(self, username):
         """All that the rows are worked out from. With a long list, sorting its albums only to find that nothing has
         changed stopped the program for almost half a second each time the window came back from the tray."""
@@ -827,7 +839,7 @@ class FollowingPage(PeopleRecords):
         return (
             username, self.query, self.lossless_chip.get_active(),
             frozenset(self._collapsed_groups), frozenset(self._open_copies),
-            self._failed_offline.get(username, False), describe_empty_list(username) if library else None,
+            self._describe_failure(username), describe_empty_list(username) if library else None,
             username in self.libraries, self._get_downloading(username),
             [(news, format_time_ago(news[2])) for news in self.users.get_news().get(username, ())],
             [(folder, format_time_ago(folder["finished_at"])) for folder in downloaded])
@@ -851,7 +863,7 @@ class FollowingPage(PeopleRecords):
         return (
             username, self.query, self.lossless_chip.get_active(),
             frozenset(self._collapsed_groups), frozenset(self._open_copies),
-            id(library), self._failed_offline.get(username, False),
+            id(library), self._describe_failure(username),
             describe_empty_list(username) if library else None,
             [(group, [[(item["folder"], item["artist"], item["album"], item["locked"], item.get("quality"),
                         item.get("num_files"), item.get("no_songs"), item.get("num_downloaded"),
@@ -994,5 +1006,6 @@ class FollowingPage(PeopleRecords):
             state.show_empty(title, text, icon_name="sd-folder-symbolic", button_label=_("Try again"),
                              callback=lambda: self._retry_person(username))
         else:
-            state.show_waiting(_("Asking for %s's list…") % username, _("A long list can take a minute."),
+            state.show_waiting(elide_before_name(_("Asking for %s's list…") % username, username),
+                               _("A long list can take a minute."),
                                skeleton=not has_records)

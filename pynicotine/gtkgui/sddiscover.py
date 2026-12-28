@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
+from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -2468,7 +2469,8 @@ class DiscoverPage(PeopleRecords):
         if username not in self.libraries:
             # A list is coming, so the grey rows of Browse and Search, and the title says it once
             self.folders_state.show_waiting(
-                _("Asking for %s's list…") % username, _("A long list can take a minute."), skeleton=True)
+                elide_before_name(_("Asking for %s's list…") % username, username),
+                _("A long list can take a minute."), skeleton=True)
             return entries
 
         comparison = self.comparisons.get(username)

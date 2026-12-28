@@ -63,6 +63,7 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.columnview import get_quality_sort_value
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
 from pynicotine.sdgc import pause_garbage_collection
 from pynicotine.sddates import format_date
@@ -1122,7 +1123,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # Left card
         self.search_entry.set_placeholder_text(
-            _("Search their folders") if self.sd_is_in_users else _("Search in %s's list") % self.username)
+            _("Search their folders") if self.sd_is_in_users
+            else elide_before_name(_("Search in %s's list") % self.username, self.username))
         self.search_entry.set_hexpand(True)
         # As the field over your own folders' tree: the tree sets its width, not the 24 characters of Nicotine+'s field
         self.search_entry.set_width_chars(-1)
@@ -1747,9 +1749,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
             if percent != getattr(self, "sd_last_percent", None):
                 self.sd_last_percent = percent
-                self.sd_state.show_waiting(_("Receiving %s's list…") % self.username,
-                                           _("%(percent)s received") % {
-                                               "percent": human_percent(percent)}, skeleton=True)
+                self.sd_state.show_waiting(
+                    elide_before_name(_("Receiving %s's list…") % self.username, self.username),
+                    _("%(percent)s received") % {"percent": human_percent(percent)}, skeleton=True)
 
     def set_indeterminate_progress(self):
 
@@ -1762,8 +1764,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
             # The first time: the progress ring in the middle, instead of the bar
-            self.sd_state.show_waiting(_("Asking for %s's list…") % self.username,
-                                       _("A long list can take a minute."), skeleton=True)
+            self.sd_state.show_waiting(
+                elide_before_name(_("Asking for %s's list…") % self.username, self.username),
+                _("A long list can take a minute."), skeleton=True)
             self.sd_page_stack.set_visible_child_name("state")
             # The grey rows already say it's on its way: not the bar too
             self.progress_bar.get_parent().set_reveal_child(False)

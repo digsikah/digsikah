@@ -11,6 +11,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import get_file_icon_name
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -78,11 +79,13 @@ class RecordSongs:
         self.show_record(None)
 
     def show_record(self, username, item=None, title=None, has_records=False):
-        """The songs of a record, or none: has_records says whether there's one to pick. item["no_songs"]: (title, text)
-        that say why we don't have them. item["is_owned"]: you have the record, so all of its songs, although some files
-        have another name ("Song (feat. Someone)")."""
+        """The songs of a record, or none: has_records says whether there's one to pick. A folder without music (comics,
+        books, films) shows its files. item["no_songs"]: (title, text) that say why we don't have them.
+        item["is_owned"]: you have the record, so all of its songs, although some files have another name
+        ("Song (feat. Someone)")."""
 
-        shown = (username, item["folder"], title, len(item["audio_files"]), item.get("no_songs"),
+        songs = (item["audio_files"] or [file_data for file_data in item["files"] if file_data.path]) if item else []
+        shown = (username, item["folder"], title, len(songs), item.get("no_songs"),
                  item.get("is_owned"), item.get("is_downloading"), item.get("num_downloaded")) \
             if item is not None else (has_records,)
 
@@ -109,7 +112,7 @@ class RecordSongs:
                 self.state.show_empty(_("Pick a record"), _("You'll see its songs here before you download it."))
             return
 
-        if not item["audio_files"]:
+        if not songs:
             self.facts.set_visible(False)
             self.download_button.set_visible(False)
             self.request_button.set_visible(False)
@@ -117,11 +120,14 @@ class RecordSongs:
             self.state.show_empty(*(item.get("no_songs") or (_("There are no songs in this folder"),)))
             return
 
-        songs = sorted(item["audio_files"], key=lambda file_data: file_data.path.casefold())
+        songs = sorted(songs, key=lambda file_data: file_data.path.casefold())
         owned = [bool(item.get("is_owned")) or self._is_owned(file_data) for file_data in songs]
         is_all_owned = all(owned)
         # On its way: nothing left to ask for
         can_download = not is_all_owned and not item.get("is_downloading")
+
+        self.download_button.get_child().get_last_child().set_label(
+            _("Download record") if item["audio_files"] else _("Download the folder"))
 
         for button, is_shown in ((self.download_button, not item["locked"] and can_download),
                                  (self.request_button, item["locked"] and can_download)):
@@ -140,7 +146,9 @@ class RecordSongs:
         num_left = len(songs) - MAX_SONGS
 
         if num_left > 0:
-            more = Gtk.Label(label=ngettext("And %s more song", "And %s more songs", num_left) % humanize(num_left),
+            text = (ngettext("And %s more song", "And %s more songs", num_left) if item["audio_files"]
+                    else ngettext("And %s more file", "And %s more files", num_left))
+            more = Gtk.Label(label=text % humanize(num_left),
                              xalign=0, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
             add_css_class(more, "sd-t2")
             self.song_list.append(Gtk.ListBoxRow(child=more, activatable=False, selectable=False))
@@ -159,6 +167,10 @@ class RecordSongs:
     def _get_facts(self, songs):
         """"14 songs · 67 min · FLAC 16 bits · 44.1 kHz · 424 MB"."""
 
+        if not self.item["audio_files"]:
+            return " · ".join((ngettext("%s file", "%s files", len(songs)) % humanize(len(songs)),
+                               human_size(sum(file_data.size for file_data in songs))))
+
         num_minutes = round(sum(self._get_length(file_data) for file_data in songs) / 60)
         return " · ".join(text for text in (
             ngettext("%s song", "%s songs", len(songs)) % humanize(len(songs)),
@@ -170,8 +182,13 @@ class RecordSongs:
     def _create_song_row(self, file_data, is_owned, is_locked, is_all_owned, can_download):
 
         row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
-        row.append(Gtk.Image(icon_name="sd-music-note-symbolic"))
-        name = file_data.path.rpartition("\\")[2].rpartition(".")[0]
+        name = file_data.path.rpartition("\\")[2]
+        row.append(Gtk.Image(icon_name=get_file_icon_name(name)))
+
+        if self.item["audio_files"]:
+            # In a folder without music, the extension says what each file is
+            name = name.rpartition(".")[0]
+
         row.append(full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True,
                                                 ellipsize=Pango.EllipsizeMode.END)))
 

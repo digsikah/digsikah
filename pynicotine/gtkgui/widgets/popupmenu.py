@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import set_flyout_gap
+from pynicotine.i18n import elide_before_name
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import TRANSLATE_PUNCTUATION
 from pynicotine.utils import humanize
@@ -877,6 +878,8 @@ class UserPopupMenu(PopupMenu):
                     "%(num)s files are in %(user)s's queue. They'll get them if their program lets you send them "
                     "files: in Digsikah, if you're in one of their groups.", num_sent) % {
                     "num": humanize(num_sent), "user": username}
+
+                message = elide_before_name(message, username)
 
                 if num_locked:
                     message += " " + ngettext(

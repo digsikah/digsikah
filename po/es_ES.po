@@ -22799,3 +22799,7 @@ msgstr "Tus artistas, con su foto"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "«Tu colección» tiene una pestaña Artistas. Haz clic en uno para ver todo lo que tienes suyo."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Connect and try again."
+msgstr "Conéctate y vuelve a intentarlo."

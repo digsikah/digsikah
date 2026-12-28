@@ -38,6 +38,7 @@ from pynicotine.gtkgui.sdprofile import section_header
 from pynicotine.gtkgui.sdprofile import sections_grid
 from pynicotine.gtkgui.sdprofile import long_text
 from pynicotine.gtkgui.sdprofile import collection_blocks
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.gtkgui.widgets.theme import format_country
@@ -45,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_when
 from pynicotine.search import SearchMode
+from pynicotine.sdsongs import count_songs
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
@@ -103,11 +105,14 @@ def _count_artists(folders):
     """The same rules as your own artists: "Artist - Album", or the folder above if it can be an artist (never "[VA]",
     "OST", a genre such as "jazz", nor a folder with everything they have)."""
 
+    # Only the music: "Books\\Isaac Asimov" isn't an artist they share
+    num_songs = {folder_path: count_songs(files) for folder_path, files in folders.items()}
+    num_songs = {folder_path: count for folder_path, count in num_songs.items() if count}
     counts = Counter()
 
-    for folder_path, artist in guess_library_artists(folders).items():
-        if artist and folders[folder_path]:
-            counts[artist] += len(folders[folder_path])
+    for folder_path, artist in guess_library_artists(num_songs).items():
+        if artist:
+            counts[artist] += num_songs[folder_path]
 
     return counts
 
@@ -904,8 +909,8 @@ class PersonProfileView:
 
             if waiting:
                 # The progress ring of every wait, small, next to the text
-                spinner = Gtk.Spinner(spinning=True, valign=Gtk.Align.CENTER)
-                add_css_class(spinner, "sd-inline-spinner")
+                spinner = Spinner("sd-inline-spinner", valign=Gtk.Align.CENTER)
+                spinner.start()
                 row.append(spinner)
 
             row.append(readable_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
@@ -1095,8 +1100,9 @@ class PersonProfileView:
     def _server_numbers_known(self, username):
         """The server has sent their files and speed (when you watch them, or from a room you're both in)."""
 
-        if self._is_known_offline(username):
-            # For someone offline the server sends 0 files and speed 0, which isn't an answer
+        if core.users.login_status == UserStatus.OFFLINE or self._is_known_offline(username):
+            # For someone offline the server sends 0 files and speed 0, which isn't an answer. And while you're not
+            # connected, what it said is gone
             return False
 
         if username in getattr(self.users_view, "stats_received", ()):

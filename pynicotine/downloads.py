@@ -37,6 +37,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.events import StopEventPropagation
+from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
 from pynicotine.sddb import DatabaseError
@@ -963,10 +964,10 @@ class Downloads(Transfers):
         # Otherwise an album of 12 songs would be 13 notices in a row
         if notify and config.sections["notifications"]["notification_popup_file"]:
             core.notifications.show_download_notification(
-                _("%(file)s downloaded from %(user)s") % {
+                elide_before_name(_("%(file)s downloaded from %(user)s") % {
                     "user": username,
                     "file": os.path.basename(file_path)
-                },
+                }, username),
                 title=_("File Downloaded")
             )
 
@@ -1003,18 +1004,22 @@ class Downloads(Transfers):
         """The title and the text of the notice: an album only if it's a whole one. name: that of the song or of the
         folder."""
 
+        names = {"file": name, "folder": name, "user": username}
+
         if is_album:
-            return _("Album finished"), _("%(folder)s downloaded from %(user)s") % {"folder": name, "user": username}
+            title, text = _("Album finished"), _("%(folder)s downloaded from %(user)s") % names
 
-        if num_songs == 1:
-            return _("Song downloaded"), _("%(file)s downloaded from %(user)s") % {
-                "file": name, "user": username}
+        elif num_songs == 1:
+            title, text = _("Song downloaded"), _("%(file)s downloaded from %(user)s") % names
 
-        if num_songs:
-            return _("Songs downloaded"), _("%(num)s songs of %(folder)s, from %(user)s") % {
-                "num": humanize(num_songs), "folder": name, "user": username}
+        elif num_songs:
+            title, text = _("Songs downloaded"), _("%(num)s songs of %(folder)s, from %(user)s") % {
+                "num": humanize(num_songs), **names}
 
-        return _("Download finished"), _("%(folder)s downloaded from %(user)s") % {"folder": name, "user": username}
+        else:
+            title, text = _("Download finished"), _("%(folder)s downloaded from %(user)s") % names
+
+        return title, elide_before_name(text, username)
 
     def _folder_downloaded_actions(
         self, username: str, folder_path: str, file_paths: dict[str, str | None], num_folder_songs: int = 0

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
 from pynicotine.gtkgui.widgets.sdlinebreaks import ZERO_WIDTH_SPACE
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.i18n import elide_before_name
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_length
 from pynicotine.utils import human_size
@@ -229,7 +230,8 @@ class FileProperties(Dialog):
             bool(real_folder_path) and os.path.isdir(encode_path(real_folder_path)))
 
         self.folder_row.set_text(
-            _("In your shared folders") if is_own else _("In the folders of %s") % username,
+            _("In your shared folders") if is_own
+            else elide_before_name(_("In the folders of %s") % username, username),
             properties["virtual_folder_path"], path=properties["virtual_folder_path"])
 
         # A file of ours is in one place: its folder on this computer already says it

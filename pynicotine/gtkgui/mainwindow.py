@@ -58,6 +58,7 @@ from pynicotine.gtkgui.widgets.theme import install_px_scaling
 from pynicotine.gtkgui.widgets.theme import set_global_style
 from pynicotine.gtkgui.widgets.theme import set_use_header_bar
 from pynicotine.gtkgui.widgets.window import Window
+from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
 from pynicotine.slskmessages import MentionType
@@ -499,7 +500,8 @@ class MainWindow(Window):
                     "user": username
                 }
             else:
-                notification_text = _("Private Message from %(user)s") % {"user": username}
+                notification_text = elide_before_name(
+                    _("Private Message from %(user)s") % {"user": username}, username)
 
             # The taskbar icon flashes for private messages, unless it never should
             self.set_urgency_hint(config.sections["souldigger"].get("taskbar_flash", "mentions") != "never")
@@ -519,10 +521,10 @@ class MainWindow(Window):
                 }
 
             elif mention_type == MentionType.USERNAME:
-                notification_text = _("Message by Watched User %(user)s in Room %(room)s") % {
+                notification_text = elide_before_name(_("Message by Watched User %(user)s in Room %(room)s") % {
                     "user": mention_keyword,
                     "room": room_name
-                }
+                }, mention_keyword)
 
             # In a busy room the icon would flash all the time. Only when someone writes your name, unless you chose
             # otherwise

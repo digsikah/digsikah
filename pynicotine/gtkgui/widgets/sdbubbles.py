@@ -30,6 +30,7 @@ from pynicotine.gtkgui.widgets.sdownpicture import own_message_picture
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_date_time
 from pynicotine.sddates import format_day_heading
@@ -386,7 +387,7 @@ class BubbleChatView:
         owner = parts[0]
         is_folder = url.endswith("/")
         title = next((part for part in reversed(parts[1:]) if part), owner)
-        subtitle = (_("%s's folder") if is_folder else _("%s's file")) % owner
+        subtitle = elide_before_name((_("%s's folder") if is_folder else _("%s's file")) % owner, owner)
 
         card = Gtk.Box(spacing=12, halign=Gtk.Align.START)
         add_css_class(card, "sd-bubble-transfer")

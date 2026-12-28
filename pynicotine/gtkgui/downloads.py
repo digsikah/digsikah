@@ -30,6 +30,7 @@ from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.i18n import elide_before_name
 from pynicotine.sddates import format_long_day_month
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.transfers import TransferStatus
@@ -271,10 +272,11 @@ class Downloads(Transfers):
                 "hours": humanize(max(waited_hours, 1)), "album": self.get_album_name(folder_path)})
 
         if positions:
-            text = _("You're number %(position)s in %(user)s's queue and it hasn't moved.") % {
-                "position": humanize(min(positions)), "user": username}
+            text = elide_before_name(_("You're number %(position)s in %(user)s's queue and it hasn't moved.") % {
+                "position": humanize(min(positions)), "user": username}, username)
         else:
-            text = _("Your place in %(user)s's queue hasn't moved.") % {"user": username}
+            text = elide_before_name(
+                _("Your place in %(user)s's queue hasn't moved.") % {"user": username}, username)
 
         text += " " + _("We can look for the same album, in the same quality, from someone with a free slot.")
 
@@ -509,7 +511,8 @@ class Downloads(Transfers):
                 "Download %(num)s Files?",
                 num_files
             ) % {"num": humanize(num_files)},
-            message=_("It's the folder “%(folder)s” of %(user)s.") % {"folder": folder, "user": username},
+            message=elide_before_name(
+                _("It's the folder “%(folder)s” of %(user)s.") % {"folder": folder, "user": username}, username),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("download", _("_Download"))

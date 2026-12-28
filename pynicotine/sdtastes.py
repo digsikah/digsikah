@@ -36,7 +36,10 @@ NOT_ARTIST_WORDS = frozenset((
     "remixes", "bootlegs", "edits", "new", "nou", "nuevo", "per ordenar", "sin ordenar", "sense ordenar", "temp",
     "inbox", "incoming", "to sort", "varios", "diversos", "best of", "favorites", "favourites", "preferits",
     "favoritos", "playlist", "playlists", "radio", "podcasts", "samples", "tracks",
-    "single tracks", "singletracks", "loose tracks", "unsorted tracks", "tv"
+    "single tracks", "singletracks", "loose tracks", "unsorted tracks", "tv",
+    # Where Soulseek programs and others leave what's downloaded
+    "complete", "completed", "incomplete", "downloaded", "finished", "shared", "soulseek", "soulseek downloads", "slsk",
+    "torrents"
 ))
 NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
 # "[2020] VA", "(2018) V.A.", "2016 - Various": a year or a number in front doesn't make it an artist
