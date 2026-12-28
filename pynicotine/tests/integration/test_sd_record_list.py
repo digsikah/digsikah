@@ -5,6 +5,7 @@
 
 import gc
 import os
+import time
 import weakref
 
 from types import SimpleNamespace
@@ -45,12 +46,16 @@ class RecordListTest(TestCase):
         return [{"folder": f"Album {number:06d}", "files": [], "locked": False, **values}]
 
     @staticmethod
-    def settle(num_rounds=100):
+    def settle(seconds=0.3):
+        """Time for some frames, also when the computer is busy: the rows are placed in them."""
 
         from gi.repository import GLib
 
-        for _round in range(num_rounds):
-            GLib.MainContext.default().iteration(False)
+        end = time.monotonic() + seconds
+
+        while time.monotonic() < end:
+            if not GLib.MainContext.default().iteration(False):
+                time.sleep(0.005)
 
     def test_only_the_rows_in_sight_are_made(self):
 
