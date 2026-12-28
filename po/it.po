@@ -4519,12 +4519,12 @@ msgstr "Condivide"
 #: pynicotine/gtkgui/sdchatperson.py:71
 #: pynicotine/gtkgui/sdpersonprofile.py:492
 msgid "They downloaded"
-msgstr "Ha scaricato da te"
+msgstr "Ha scaricato"
 
 #: pynicotine/gtkgui/sdchatperson.py:73
 #: pynicotine/gtkgui/sdpersonprofile.py:495
 msgid "You downloaded"
-msgstr "Hai scaricato da questo utente"
+msgstr "Hai scaricato"
 
 #: pynicotine/gtkgui/sdchatperson.py:74
 #: pynicotine/gtkgui/sdpersonprofile.py:496
@@ -11900,7 +11900,7 @@ msgstr "Hong Kong"
 
 #: pynicotine/networkfilter.py:133
 msgid "Heard & McDonald Islands"
-msgstr "Isola Heard e McDonald"
+msgstr "Isole Heard e McDonald"
 
 #: pynicotine/networkfilter.py:134
 msgid "Honduras"
@@ -11940,7 +11940,7 @@ msgstr "India"
 
 #: pynicotine/networkfilter.py:143
 msgid "British Indian Ocean Territory"
-msgstr "Territori Britannici dell'Oceano Indiano"
+msgstr "Territorio britannico dell'Oceano Indiano"
 
 #: pynicotine/networkfilter.py:144
 msgid "Iraq"
@@ -12324,7 +12324,7 @@ msgstr "Isole Svalbard e Jan Mayen"
 
 #: pynicotine/networkfilter.py:239
 msgid "Slovak Republic"
-msgstr "Repubblica Slovacca"
+msgstr "Slovacchia"
 
 #: pynicotine/networkfilter.py:240
 msgid "Sierra Leone"
@@ -12360,7 +12360,7 @@ msgstr "El Salvador"
 
 #: pynicotine/networkfilter.py:248
 msgid "Sint Maarten"
-msgstr "San Martino"
+msgstr "Sint Maarten"
 
 #: pynicotine/networkfilter.py:249
 msgid "Syria"
@@ -12480,7 +12480,7 @@ msgstr "Isole Vergini degli USA"
 
 #: pynicotine/networkfilter.py:278
 msgid "Viet Nam"
-msgstr "Viet Nam"
+msgstr "Vietnam"
 
 #: pynicotine/networkfilter.py:279
 msgid "Vanuatu"
@@ -12500,7 +12500,7 @@ msgstr "Yemen"
 
 #: pynicotine/networkfilter.py:283
 msgid "Mayotte"
-msgstr "Maiotta"
+msgstr "Mayotte"
 
 #: pynicotine/networkfilter.py:284
 msgid "South Africa"
@@ -18522,6 +18522,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Nuova scansione… %(num)s cartella"
 msgstr[1] "Nuova scansione… %(num)s cartelle"
+
 msgid "Why isn't it downloading?"
 msgstr "Perché non si scarica?"
 
@@ -19274,6 +19275,7 @@ msgstr "solo con lucchetto"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Salva come desiderio: continueremo a cercarlo"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Avvisami quando si connette"
@@ -19983,6 +19985,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s album in corso o finito meno di un'ora fa"
 msgstr[1] "%(num)s album in corso o finiti meno di un'ora fa"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Album che non hai"
@@ -19998,6 +20001,7 @@ msgstr "Di artisti che hai anche tu"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "Di artisti nuovi per te"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Tutti"
@@ -20066,6 +20070,7 @@ msgstr "Cerchiamo canali il cui nome compare nelle cartelle che condividi."
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Apri il profilo di «%s»"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Tutti"
@@ -20141,6 +20146,7 @@ msgstr "Solo file con lucchetto"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trovato · stiamo riguardando chi ce l'ha…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Se trovi contenuti illegali"
@@ -22365,6 +22371,7 @@ msgstr "Non c'era nessun backup: cronologia e desideri ripartono da zero. Le tue
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · apri Cartelle condivise"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Album che non hai"

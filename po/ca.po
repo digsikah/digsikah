@@ -11568,7 +11568,7 @@ msgstr "Barbados"
 
 #: pynicotine/networkfilter.py:55
 msgid "Bangladesh"
-msgstr "Bangla Desh"
+msgstr "Bangladesh"
 
 #: pynicotine/networkfilter.py:56
 msgid "Belgium"
@@ -17688,6 +17688,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Reescanejant… %(num)s carpeta"
 msgstr[1] "Reescanejant… %(num)s carpetes"
+
 msgid "Why isn't it downloading?"
 msgstr "Per què no baixa?"
 
@@ -18459,6 +18460,7 @@ msgstr "només amb candau"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Desa-ho com a desig: ho continuarem cercant"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Avisa'm quan es connecti"
@@ -19168,6 +19170,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s àlbum en curs o acabat fa menys d'una hora"
 msgstr[1] "%(num)s àlbums en curs o acabats fa menys d'una hora"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Àlbums que no tens"
@@ -19183,6 +19186,7 @@ msgstr "D'artistes que també tens"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "D'artistes nous per a tu"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Totes"
@@ -19251,6 +19255,7 @@ msgstr "Cerquem sales amb un nom que surti a les carpetes que comparteixes."
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Obre el perfil de «%s»"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Tots"
@@ -19326,6 +19331,7 @@ msgstr "Només fitxers amb candau"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trobat · tornem a mirar qui el té…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Si trobes contingut il·legal"
@@ -21562,6 +21568,7 @@ msgstr "No hi havia cap còpia: l'historial i els desitjos comencen de nou. Les 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · obre Carpetes compartides"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Àlbums que no tens"

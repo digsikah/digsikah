@@ -2580,7 +2580,7 @@ msgstr "Interface utilisateur"
 #: pynicotine/plugins/core_commands/__init__.py:18
 #: pynicotine/gtkgui/ui/settings/shares.ui:354
 msgid "Shares"
-msgstr "Partages"
+msgstr "Partage"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3815
 #: pynicotine/gtkgui/mainwindow.py:851 pynicotine/gtkgui/mainwindow.py:1281
@@ -7362,11 +7362,11 @@ msgstr "Au total"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "When they download most"
-msgstr "Quand on télécharge le plus chez vous"
+msgstr "Pic de vos envois"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "When you download most"
-msgstr "Quand vous téléchargez le plus"
+msgstr "Pic de vos téléchargements"
 
 #: pynicotine/gtkgui/sdprofile.py:977
 msgid "Show all your history"
@@ -9394,7 +9394,7 @@ msgstr "Copier le nom"
 
 #: pynicotine/gtkgui/sdusers.py:218
 msgid "Gift privileges…"
-msgstr "Offrir des jours de privilège…"
+msgstr "Offrir des jours de privilèges…"
 
 #: pynicotine/gtkgui/sdusers.py:336
 msgid "Discover"
@@ -12327,7 +12327,7 @@ msgstr "Porto Rico"
 
 #: pynicotine/networkfilter.py:220
 msgid "State of Palestine"
-msgstr "Territoires palestiniens"
+msgstr "Palestine"
 
 #: pynicotine/networkfilter.py:221
 msgid "Portugal"
@@ -18546,6 +18546,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Réanalyse… %(num)s dossier"
 msgstr[1] "Réanalyse… %(num)s dossiers"
+
 msgid "Why isn't it downloading?"
 msgstr "Pourquoi ça ne se télécharge pas ?"
 
@@ -19299,6 +19300,7 @@ msgstr "seulement verrouillé"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Enregistrer comme souhait : nous continuerons à le chercher"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "M'alerter à sa connexion"
@@ -19868,7 +19870,7 @@ msgstr "Un artiste, un album ou un morceau"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
-msgstr "Rechercher un utilisateur ou un fichier"
+msgstr "Utilisateur ou fichier"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"
@@ -20013,6 +20015,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s album en cours ou terminé il y a moins d'une heure"
 msgstr[1] "%(num)s albums en cours ou terminés il y a moins d'une heure"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Albums que vous n'avez pas"
@@ -20028,6 +20031,7 @@ msgstr "D'artistes que vous avez aussi"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "D'artistes nouveaux pour vous"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Tous"
@@ -20096,6 +20100,7 @@ msgstr "Nous cherchons des salons dont le nom figure dans les dossiers que vous 
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Ouvrir le profil de « %s »"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Tous"
@@ -20171,6 +20176,7 @@ msgstr "Uniquement des fichiers verrouillés"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trouvé · nous regardons à nouveau qui l'a…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Si vous trouvez du contenu illégal"
@@ -22395,6 +22401,7 @@ msgstr "Il n'y avait pas de sauvegarde : l'historique et les souhaits reparten
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ouvrir Dossiers partagés"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Albums que vous n'avez pas"

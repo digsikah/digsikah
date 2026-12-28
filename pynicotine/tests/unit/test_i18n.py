@@ -49,17 +49,13 @@ class I18nTest(TestCase):
             self.assertNotIn("untranslated", output, f"{language}.po: {output}")
             self.assertNotIn("fuzzy", output, f"{language}.po: {output}")
 
-    def test_every_text_is_in_the_offered_languages(self):
-        """A text of the code that isn't in a .po at all shows in English, and msgfmt --statistics doesn't count it."""
+    @staticmethod
+    def _read_code_texts():
+        """{text: file} of what the code passes to _() and ngettext()."""
 
         import ast
-        import gettext
-        import io
-
-        from pynicotine.i18n import OFFERED_LANGUAGES
 
         texts = {}
-        names = {"FLAC Detective"}  # the same in every language
 
         for folder_path, _folders, file_names in os.walk(os.path.join(BASE_PATH, "pynicotine")):
             relative_path = os.path.relpath(folder_path, BASE_PATH).replace(os.sep, "/")
@@ -78,6 +74,19 @@ class I18nTest(TestCase):
                     if (isinstance(node, ast.Call) and getattr(node.func, "id", None) in {"_", "ngettext"}
                             and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value):
                         texts.setdefault(node.args[0].value, f"{relative_path}/{file_name}")
+
+        return texts
+
+    def test_every_text_is_in_the_offered_languages(self):
+        """A text of the code that isn't in a .po at all shows in English, and msgfmt --statistics doesn't count it."""
+
+        import gettext
+        import io
+
+        from pynicotine.i18n import OFFERED_LANGUAGES
+
+        texts = self._read_code_texts()
+        names = {"FLAC Detective"}  # the same in every language
 
         for language, _name in OFFERED_LANGUAGES:
             if language == "en":
@@ -440,6 +449,13 @@ class I18nTest(TestCase):
                 if self._is_title_case(shown):
                     offending.append(shown)
 
+        # The template lags behind the code: what isn't in it yet
+        for text, source in self._read_code_texts().items():
+            # Neither the countries nor the words that find an option in Settings
+            if (not source.endswith(("/networkfilter.py", "/sdsettingskeywords.py"))
+                    and self._is_title_case(english.get(text, text))):
+                offending.append(text)
+
         self.assertFalse(offending, offending)
 
     # Words that keep their capital letter inside a text: names, and the main sections of Digsikah
@@ -456,7 +472,10 @@ class I18nTest(TestCase):
 
     # Texts that name a section, or a program, on purpose: "In Shared folders", "open Access requests"
     ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders",
-                           "Show in File Explorer"}
+                           "Show in File Explorer", "Show in Shared folders", "%s · open Shared folders",
+                           "Manage the files in Shared folders", "Open History", "Move to About me", "Google Images",
+                           "FLAC Detective", "Fakin' The Funk?", "Next tab: searches, people in Social, conversations",
+                           "Already installed in Python on this computer"}
 
     @classmethod
     def _is_title_case(cls, text):
@@ -464,7 +483,7 @@ class I18nTest(TestCase):
         after ":", "·", "›" or "→" starts again, and quoted names (“Likes”) don't count."""
 
         if (text in cls.ALLOWED_TITLE_TEXTS or text.startswith("[Debug]") or "I/O" in text
-                or re.search(r"[.!?]\s|[.!?]$", text.replace("…", ""))):
+                or re.search(r"[.!?]\s|[.!]$", text.replace("…", ""))):
             return False
 
         words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'’+.]*", text)

@@ -9394,7 +9394,7 @@ msgstr "Kopiatu erabiltzaile-izena"
 
 #: pynicotine/gtkgui/sdusers.py:218
 msgid "Gift privileges…"
-msgstr "Oparitu pribilegioak…"
+msgstr "Oparitu pribilegio-egunak…"
 
 #: pynicotine/gtkgui/sdusers.py:336
 msgid "Discover"
@@ -16113,6 +16113,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Berriro eskaneatzen… karpeta %(num)s"
 msgstr[1] "Berriro eskaneatzen… %(num)s karpeta"
+
 msgid "Why isn't it downloading?"
 msgstr "Zergatik ez da deskargatzen?"
 
@@ -16863,6 +16864,7 @@ msgstr "giltzarrapoarekin bakarrik"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Gorde nahi gisa: bilatzen jarraituko dugu"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Abisatu iezadazu konektatzen denean"
@@ -17575,6 +17577,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "Album %(num)s bidean edo duela ordubete baino gutxiago amaitua"
 msgstr[1] "%(num)s album bidean edo duela ordubete baino gutxiago amaituak"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Ez dituzun albumak"
@@ -17590,6 +17593,7 @@ msgstr "Zuk ere dituzun artistenak"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "Zuretzat berriak diren artistenak"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Guztiak"
@@ -17658,6 +17662,7 @@ msgstr "Partekatzen dituzun karpetetan izena agertzen zaien gelak bilatzen ditug
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Ireki «%s»(r)en profila"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Guztiak"
@@ -17733,6 +17738,7 @@ msgstr "Giltzarrapodun fitxategiak soilik"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Aurkituta · berriro begiratzen ari gara nork duen…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Legez kanpoko edukia aurkitzen baduzu"
@@ -19956,6 +19962,7 @@ msgstr "Ez zegoen babeskopiarik: historia eta nahiak hutsetik hasten dira. Zure 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · ireki Partekatutako karpetak"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Ez dituzun albumak"

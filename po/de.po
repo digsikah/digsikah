@@ -2583,7 +2583,7 @@ msgstr "Benutzeroberfläche"
 #: pynicotine/plugins/core_commands/__init__.py:18
 #: pynicotine/gtkgui/ui/settings/shares.ui:354
 msgid "Shares"
-msgstr "Freigaben"
+msgstr "Teilt"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3815
 #: pynicotine/gtkgui/mainwindow.py:851 pynicotine/gtkgui/mainwindow.py:1281
@@ -7370,11 +7370,11 @@ msgstr "Insgesamt"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "When they download most"
-msgstr "Wann am meisten bei dir heruntergeladen wird"
+msgstr "Spitzenzeit Uploads"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "When you download most"
-msgstr "Wann du am meisten herunterlädst"
+msgstr "Spitzenzeit Downloads"
 
 #: pynicotine/gtkgui/sdprofile.py:977
 msgid "Show all your history"
@@ -9412,7 +9412,7 @@ msgstr "Namen kopieren"
 
 #: pynicotine/gtkgui/sdusers.py:218
 msgid "Gift privileges…"
-msgstr "Privilegien schenken…"
+msgstr "Privilegientage schenken…"
 
 #: pynicotine/gtkgui/sdusers.py:336
 msgid "Discover"
@@ -11707,7 +11707,7 @@ msgstr "Benin"
 
 #: pynicotine/networkfilter.py:62
 msgid "Saint Barthelemy"
-msgstr "St. Barthelemy"
+msgstr "St. Barthélemy"
 
 #: pynicotine/networkfilter.py:63
 msgid "Bermuda"
@@ -11895,7 +11895,7 @@ msgstr "Fidschi"
 
 #: pynicotine/networkfilter.py:109
 msgid "Falkland Islands (Malvinas)"
-msgstr "Falklandinseln (Malwinen)"
+msgstr "Falklandinseln"
 
 #: pynicotine/networkfilter.py:110
 msgid "Micronesia"
@@ -11903,7 +11903,7 @@ msgstr "Mikronesien"
 
 #: pynicotine/networkfilter.py:111
 msgid "Faroe Islands"
-msgstr "Färöer Inseln"
+msgstr "Färöer"
 
 #: pynicotine/networkfilter.py:112
 msgid "France"
@@ -12315,7 +12315,7 @@ msgstr "Papua-Neuguinea"
 
 #: pynicotine/networkfilter.py:214
 msgid "Philippines"
-msgstr "Phillippinen"
+msgstr "Philippinen"
 
 #: pynicotine/networkfilter.py:215
 msgid "Pakistan"
@@ -12411,11 +12411,11 @@ msgstr "Slowenien"
 
 #: pynicotine/networkfilter.py:238
 msgid "Svalbard & Jan Mayen Islands"
-msgstr "Spitzbergen & Jan Mayen Inseln"
+msgstr "Spitzbergen und Jan Mayen"
 
 #: pynicotine/networkfilter.py:239
 msgid "Slovak Republic"
-msgstr "Slowakische Republik"
+msgstr "Slowakei"
 
 #: pynicotine/networkfilter.py:240
 msgid "Sierra Leone"
@@ -12471,7 +12471,7 @@ msgstr "Tschad"
 
 #: pynicotine/networkfilter.py:253
 msgid "French Southern Territories"
-msgstr "Südfranzösische Territorien"
+msgstr "Französische Süd- und Antarktisgebiete"
 
 #: pynicotine/networkfilter.py:254
 msgid "Togo"
@@ -12535,11 +12535,11 @@ msgstr "Uganda"
 
 #: pynicotine/networkfilter.py:269
 msgid "U.S. Minor Outlying Islands"
-msgstr "U.S.‑Amerikanische Übersee‑Kleininseln"
+msgstr "Kleinere Amerikanische Überseeinseln"
 
 #: pynicotine/networkfilter.py:270
 msgid "United States"
-msgstr "Vereinigte Staaten von Amerika"
+msgstr "Vereinigte Staaten"
 
 #: pynicotine/networkfilter.py:271
 msgid "Uruguay"
@@ -12567,7 +12567,7 @@ msgstr "Britische Jungferninseln"
 
 #: pynicotine/networkfilter.py:277
 msgid "U.S. Virgin Islands"
-msgstr "U.S. Jungferninseln"
+msgstr "Amerikanische Jungferninseln"
 
 #: pynicotine/networkfilter.py:278
 msgid "Viet Nam"
@@ -19056,6 +19056,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Wird neu eingelesen… %(num)s Ordner"
 msgstr[1] "Wird neu eingelesen… %(num)s Ordner"
+
 msgid "Why isn't it downloading?"
 msgstr "Warum wird es nicht heruntergeladen?"
 
@@ -19805,6 +19806,7 @@ msgstr "nur verschlossen"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Als Wunsch speichern: Wir suchen weiter danach"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Bei Anmeldung benachrichtigen"
@@ -20514,6 +20516,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s Album läuft oder vor weniger als einer Stunde fertig geworden"
 msgstr[1] "%(num)s Alben laufen oder vor weniger als einer Stunde fertig geworden"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Alben, die du nicht hast"
@@ -20529,6 +20532,7 @@ msgstr "Von Künstlern, die du auch hast"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "Von Künstlern, die neu für dich sind"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Alle"
@@ -20597,6 +20601,7 @@ msgstr "Wir suchen Räume, deren Name in den Ordnern vorkommt, die du teilst."
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Profil von „%s“ öffnen"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Alle"
@@ -20672,6 +20677,7 @@ msgstr "Nur verschlossene Dateien"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Gefunden · wir schauen erneut, wer ihn hat…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Wenn du illegale Inhalte findest"
@@ -22893,6 +22899,7 @@ msgstr "Es gab keine Sicherung: Verlauf und Wünsche beginnen neu. Deine Ordner 
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · Freigegebene Ordner öffnen"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Alben, die du nicht hast"

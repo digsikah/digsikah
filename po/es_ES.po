@@ -8994,8 +8994,7 @@ msgstr "Días de privilegio que te quedan"
 
 #: pynicotine/gtkgui/sdsettings.py:1008
 msgid "You can gift some to someone from their menu: Gift Privilege Days"
-msgstr ""
-"Puedes regalar algunos a alguien desde su menú: Regalar días de privilegio"
+msgstr "Puedes regalar algunos a alguien desde su menú: Regalarle días de privilegio"
 
 #: pynicotine/gtkgui/sdsettings.py:1009
 msgid "Become privileged"
@@ -11601,7 +11600,7 @@ msgstr "Aruba"
 
 #: pynicotine/networkfilter.py:51
 msgid "Åland Islands"
-msgstr "Aland"
+msgstr "Islas Åland"
 
 #: pynicotine/networkfilter.py:52
 msgid "Azerbaijan"
@@ -12109,7 +12108,7 @@ msgstr "Montenegro"
 
 #: pynicotine/networkfilter.py:178
 msgid "Saint Martin"
-msgstr "San Martín"
+msgstr "San Martín (parte francesa)"
 
 #: pynicotine/networkfilter.py:179
 msgid "Madagascar"
@@ -12389,7 +12388,7 @@ msgstr "El Salvador"
 
 #: pynicotine/networkfilter.py:248
 msgid "Sint Maarten"
-msgstr "San Martín"
+msgstr "San Martín (parte neerlandesa)"
 
 #: pynicotine/networkfilter.py:249
 msgid "Syria"
@@ -12397,7 +12396,7 @@ msgstr "Siria"
 
 #: pynicotine/networkfilter.py:250
 msgid "Eswatini"
-msgstr "Suazilandia"
+msgstr "Esuatini"
 
 #: pynicotine/networkfilter.py:251
 msgid "Turks & Caicos Islands"
@@ -18029,6 +18028,7 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Reescaneando… %(num)s carpeta"
 msgstr[1] "Reescaneando… %(num)s carpetas"
+
 msgid "Why isn't it downloading?"
 msgstr "¿Por qué no se descarga?"
 
@@ -18784,6 +18784,7 @@ msgstr "solo con candado"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Guárdalo como deseo: lo seguiremos buscando"
+
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Avísame cuando se conecte"
@@ -19493,6 +19494,7 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s álbum en curso o terminado hace menos de una hora"
 msgstr[1] "%(num)s álbumes en curso o terminados hace menos de una hora"
+
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
 msgstr "Álbumes que no tienes"
@@ -19508,6 +19510,7 @@ msgstr "De artistas que también tienes"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "De artistas nuevos para ti"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr "Todas"
@@ -19576,6 +19579,7 @@ msgstr "Buscamos salas cuyo nombre aparezca en las carpetas que compartes."
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Abrir el perfil de «%s»"
+
 #: pynicotine/gtkgui/sdfollowing.py
 msgid "All people"
 msgstr "Todos"
@@ -19651,6 +19655,7 @@ msgstr "Solo archivos con candado"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Encontrado · volvemos a mirar quién lo tiene…"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr "Si encuentras contenido ilegal"
@@ -21881,6 +21886,7 @@ msgstr "No había ninguna copia: el historial y los deseos empiezan de nuevo. Tu
 #, python-format
 msgid "%s · open Shared Folders"
 msgstr "%s · abrir Carpetas compartidas"
+
 #: pynicotine/gtkgui/sdmorealbums.py
 msgid "Albums you don't have"
 msgstr "Álbumes que no tienes"
