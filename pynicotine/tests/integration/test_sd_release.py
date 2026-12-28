@@ -8,6 +8,7 @@ import os
 import time
 import weakref
 
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest import skipIf
 
@@ -119,11 +120,28 @@ class ReleaseTest(TestCase):
 
         self.assertEqual([reference() for reference in references], [None] * 4)
 
+    def test_people_who_come_and_go(self):
+        """Each row taken out of a list left its key: hours in a busy room are thousands of them."""
+
+        from gi.repository import Gio
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.treeview import TreeView
+
+        window = SimpleNamespace(application=Gio.SimpleActionGroup())
+        view = TreeView(window, parent=Gtk.ScrolledWindow(), columns={
+            "user": {"column_type": "text", "title": "User", "iterator_key": True}})
+
+        for _round in range(5):
+            view.add_row(["anna"])
+            view.remove_row(view.iterators["anna"])
+
+        view.add_row(["anna"])
+        self.assertEqual(list(view._iterator_keys.values()), ["anna"])
+
     def test_covers_of_the_collection(self):
         """Each time the list was made again, all its covers stayed in memory: 30 MB in a while of going around."""
 
         from gi.repository import Gtk
-        from types import SimpleNamespace
         from pynicotine.gtkgui.sdcollectionpage import CollectionPage
         from pynicotine.gtkgui.sdcollectionpage import CollectionRow
 
@@ -208,3 +226,50 @@ class ReleaseTest(TestCase):
         window.destroy()
         self.settle()
         self.assertEqual([reference() for reference in references], [None] * 8)
+
+    def test_the_bar_of_a_wish(self):
+        """Its menu ··· knew the search it was in, and each closed search stayed with all its lists."""
+
+        from gi.repository import Gio
+        from pynicotine.gtkgui.wishes import WishBar
+        from pynicotine.gtkgui.widgets.sdrelease import release_page
+
+        class Page:
+            window = None
+
+        application = Gio.SimpleActionGroup()  # it stays, with the commands of the menus
+        page = Page()
+        page.window = SimpleNamespace(application=application)
+        wish_bar = WishBar(page)
+        reference = weakref.ref(page)
+        wish_bar.destroy()
+        release_page(wish_bar.widget)
+        del page, wish_bar
+        self.settle()
+
+        self.assertIsNone(reference())
+
+    def test_the_start_of_search(self):
+        """A new one is made each time you close the last search."""
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.search import Searches
+
+        def create_page():
+
+            page = Gtk.Box()
+            button = Gtk.Button()
+            button.connect("clicked", lambda *_args: page.get_first_child())
+            page.append(button)
+            return page
+
+        page = create_page()
+        searches = SimpleNamespace(sd_new_search_page=page, _sd_after_last_tab_closed=lambda: False)
+        reference = weakref.ref(page)
+
+        Searches._sd_on_page_removed(searches, None, page, 0)
+        self.assertIsNone(searches.sd_new_search_page)
+        del page
+        self.settle()
+
+        self.assertIsNone(reference())

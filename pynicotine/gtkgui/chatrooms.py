@@ -34,6 +34,7 @@ from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -814,6 +815,13 @@ class ChatRoom:
 
         for menu in self.popup_menus:
             menu.destroy()
+
+        for hint in getattr(self.chatrooms, "sd_room_hints", ())[:]:
+            if hint.is_ancestor(self.container):
+                self.chatrooms.sd_room_hints.remove(hint)
+
+        # Out of the page, with the log of who comes and goes: nobody else takes it apart
+        release_page(self.chat_paned)
 
         self.unread_room_wall_users.clear()
         self.activity_view.destroy()
