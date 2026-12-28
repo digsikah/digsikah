@@ -343,6 +343,20 @@ def main():
         yield 300
         results["artist"]["places"].append(get_place())
 
+        # The path of an album has whose it is, and leads there from any of their albums, with nothing left behind
+        trail = page.trail[:]
+        artist_albums = artist_page.albums[:2]
+
+        for album in artist_albums:
+            page.show_album(album)
+            yield 300
+
+        results["artist"]["path"] = [
+            page.get_album_artist(), [text for text, _action, _widgets in profile.crumbs], len(page.trail) - len(trail)]
+        page.go_up_to_artist()
+        yield 300
+        results["artist"]["path_up"] = [*get_place()[:2], page.trail == trail]
+
         # Played from a song of the list, and from the button
         played = []
         artist_page.play_songs("/none/loose.flac")

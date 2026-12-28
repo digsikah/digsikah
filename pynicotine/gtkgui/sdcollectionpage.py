@@ -2227,6 +2227,29 @@ class CollectionPage:
         self.artist = artist
         self.own_profile.show("artist")
 
+    def get_album_artist(self):
+        """Whose album is open, or None if it's from several or from nobody known."""
+
+        album = self.album
+
+        if album is None or not album.sort_name or album.is_compilation:
+            return None
+
+        return pick_artist(album.artist, self.song_artists)
+
+    def go_up_to_artist(self):
+        """From the path of an album, to whose it is: as you left the page if you come from it, even some albums ago."""
+
+        artist = self.get_album_artist()
+        steps = [step[:2] for step in self.trail]
+
+        if ("artist", artist) in steps:
+            del self.trail[len(steps) - steps[::-1].index(("artist", artist)):]
+            self.go_back()
+            return
+
+        self.show_artist(self.album.artist)
+
     def get_neighbor_artist(self, step):
         """The artist before (-1) or after (1) the one that is open, in the order of the list, or None."""
 
@@ -2877,10 +2900,12 @@ class AlbumPage:
         artist = get_artist_text(album)
         artist_label = new_label(artist, css_classes=("sd-subtitle",), wrap=True)
 
-        if album.sort_name and not album.is_compilation:
-            page = self.collection_page
+        page = self.collection_page
+        artist_name = page.get_album_artist()
+
+        if artist_name:
             circle = ArtistCircle(ALBUM_ARTIST_SIZE)
-            circle.show_artist(pick_artist(album.artist, page.song_artists), page.pictures)
+            circle.show_artist(artist_name, page.pictures)
             artist_content = Gtk.Box(spacing=8)
             artist_content.append(circle)
             artist_content.append(artist_label)

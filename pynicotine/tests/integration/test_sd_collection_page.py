@@ -119,6 +119,10 @@ class CollectionPageTest(TestCase):
             ["collection", "Someone", "Back to your profile"],
             ["album", other, "Back to Someone"], ["artist", "Someone", f"Back to {first}"]])
         self.assertEqual(artist["num_albums"], 300)
+        name, steps, num_steps = artist["path"]
+        self.assertEqual((name, steps, num_steps),
+                         (artist["places"][1][2].removeprefix("Back to "), ["Your profile", "Your collection"], 2))
+        self.assertEqual(artist["path_up"], ["artist", name, True])
         left, other_artist, returned, opened = artist["positions"]
         self.assertEqual(left, ["Someone", True, 900])
         self.assertEqual(other_artist, ["Other 1", False, 0])

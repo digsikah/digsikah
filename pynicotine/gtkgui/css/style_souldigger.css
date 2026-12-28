@@ -2436,6 +2436,9 @@ button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0
 /* The previous step of the path, grey but with the same weight as the title, like the path in Windows Settings */
 button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
+menubutton.sd-person-crumb-more { margin-left: -8px; }
+menubutton.sd-person-crumb-more > button { min-height: 32px; padding: 0 8px; font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t2); background: none; box-shadow: none; }
+menubutton.sd-person-crumb-more > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
 /* The panel's title and the first step of the path, flush with the cards below (no ← in front) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }

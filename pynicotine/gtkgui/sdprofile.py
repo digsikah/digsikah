@@ -968,6 +968,7 @@ class OwnProfileView:
     PROFILE_CARD_WIDTH = 320
     STACKED_WIDTH = 900  # with less, who you are goes over your music, not beside it
     GLIMPSE_PERIOD = "30"
+    MIN_CRUMB_CHARS = 12  # of an artist in the path
 
     def __init__(self, users_view):
 
@@ -982,7 +983,8 @@ class OwnProfileView:
         self.history_filter = ""
         self.history_entry = None
         self.history_user = None  # who History was opened for: only them, until the text of its search is changed
-        self.crumb_box = None
+        self.crumb_box = self.crumb_more_button = None
+        self.crumbs = []  # the steps of the path that can go into its "…": (text, action, widgets)
         self.entry_page = None  # the album, the artist or the covers that the player opened: Back leaves from there
         self.stats_return_filters = None  # the filters of Statistics, when "Edit profile" or History opened from there
         self.history_list = self.history_numbers = None
@@ -1040,6 +1042,7 @@ class OwnProfileView:
         pages.add_overlay(self.page_motion)
         self.widget.append(pages)
         self._create_stats_actions()
+        self._create_path_actions()
 
         for event_name in ("ban-user", "unban-user"):
             events.connect(event_name, self.on_ban_changed)
@@ -1207,6 +1210,7 @@ class OwnProfileView:
 
         self.toolbar_width = width
         self._fit_privacy_text()
+        self._fit_crumbs()
         self._fit_edit_buttons()
         self.fit_filters()
         return GLib.SOURCE_REMOVE
@@ -1268,6 +1272,7 @@ class OwnProfileView:
             button.set_visible(self.page_id == "edit")
 
         self._fit_privacy_text()
+        self._fit_crumbs()
         self._fit_edit_buttons()
 
     # Showing #
@@ -1561,31 +1566,55 @@ class OwnProfileView:
 
     def _fill_crumb(self):
 
+        def add_separator():
+
+            separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(separator, "sd-crumb-sep")
+            self.crumb_box.append(separator)
+            return separator
+
         def add_crumb(text, tooltip, callback):
 
-            crumb = Gtk.Button(label=text, valign=Gtk.Align.CENTER, tooltip_text=tooltip)
+            crumb = Gtk.Button(child=Gtk.Label(label=text), valign=Gtk.Align.CENTER, tooltip_text=tooltip)
             add_css_class(crumb, "flat")
             add_css_class(crumb, "sd-person-crumb")
             crumb.connect("clicked", callback)
             self.crumb_box.append(crumb)
-            separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-            add_css_class(separator, "sd-crumb-sep")
-            self.crumb_box.append(separator)
-            return crumb
+            return crumb, add_separator()
 
         clear_box(self.crumb_box)
+        self.crumbs = []
 
         if self.page_id in {"profile", "edit"}:
             title = new_label(_("Your profile"), css_classes=("sd-person-title", "sd-own-profile-title"))
             self.crumb_box.append(title)
             return
 
-        add_css_class(add_crumb(_("Your profile"), _("Back to your profile"), self._on_crumb),
-                      "sd-own-profile-crumb-first")
+        self.crumb_more_button = Gtk.MenuButton(child=Gtk.Label(label="…"), valign=Gtk.Align.CENTER,
+                                                tooltip_text=_("More"))
+        add_css_class(self.crumb_more_button, "sd-person-crumb-more")
+        self.crumb_box.append(self.crumb_more_button)
+        self.crumb_more_button.bind_property("visible", add_separator(), "visible")
+        self.crumb_more_button.set_visible(False)
+
+        crumb = add_crumb(_("Your profile"), _("Back to your profile"), self._on_crumb)
+        add_css_class(crumb[0], "sd-own-profile-crumb-first")
+        self.crumbs.append((_("Your profile"), "sdpath.profile", crumb))
 
         if self.page_id in {"album", "artist"}:
-            add_crumb(_("Your collection"), _("Back to %s") % _("Your collection"),
-                      lambda *_args: self.show("collection"))
+            self.crumbs.append((_("Your collection"), "sdpath.collection", add_crumb(
+                _("Your collection"), _("Back to %s") % _("Your collection"), self._on_collection_crumb)))
+
+        artist = self.collection_page.get_album_artist() if self.page_id == "album" else None
+
+        if artist:
+            # The way back to whose album it is. A long name leaves room for the title
+            button, _separator = add_crumb(
+                artist, _("Back to %s") % artist, lambda *_args: self.collection_page.go_up_to_artist())
+
+            if len(artist) > self.MIN_CRUMB_CHARS:
+                button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+                button.get_child().set_width_chars(self.MIN_CRUMB_CHARS)
 
         is_album = self.page_id == "album" and self.collection_page.album is not None
         title = self.collection_page.album.title if is_album else PAGE_TITLES[self.page_id]()
@@ -1594,6 +1623,47 @@ class OwnProfileView:
             title = self.collection_page.artist or title
 
         self.crumb_box.append(full_text_when_cut(new_label(title, css_classes=("sd-person-title",))))
+
+    def _fit_crumbs(self):
+        """When the path doesn't fit, its first steps go into a "…" with their menu, as in Shared folders: where you
+        are, and whose album it is, always show."""
+
+        if not self.toolbar_width or not self.crumbs:
+            return
+
+        self.crumb_more_button.set_visible(False)
+
+        for _text, _action, widgets in self.crumbs:
+            for widget in widgets:
+                widget.set_visible(True)
+
+        menu = Gio.Menu()
+
+        for text, action, widgets in self.crumbs:
+            if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= self.toolbar_width:
+                break
+
+            for widget in widgets:
+                widget.set_visible(False)
+
+            menu.append(text, action)
+            self.crumb_more_button.set_visible(True)
+
+        self.crumb_more_button.set_menu_model(menu)
+
+    def _on_collection_crumb(self, *_args):
+        self.show("collection")
+
+    def _create_path_actions(self):
+
+        group = Gio.SimpleActionGroup()
+
+        for name, callback in (("profile", self._on_crumb), ("collection", self._on_collection_crumb)):
+            action = Gio.SimpleAction(name=name)
+            action.connect("activate", callback)
+            group.add_action(action)
+
+        self.widget.insert_action_group("sdpath", group)
 
     def refresh(self):
 
