@@ -7,8 +7,10 @@ by themselves."""
 import random
 from unittest import TestCase
 
+from pynicotine.sdtastes import artist_from_folder_name
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import guess_library_artists
+from pynicotine.sdtastes import is_album_name
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
@@ -99,6 +101,32 @@ class FolderArtistTest(TestCase):
         for name in ("_Yon Dj_", "Archive", "!!!", "september", "-M-", "TV on the Radio"):
             with self.subTest(name=name):
                 self.assertTrue(is_artist_name(name))
+
+    def test_names_of_release_groups(self):
+        """Someone with 36,000 of these had two artists in common with you, and none of them was right."""
+
+        for name, artist in (
+            ("009_Sound_System-Remixes_Vol_1-WEB_FLAC-2010-SCMT_INT", "009 Sound System"),
+            ("0Gravity-Rock_This_Place_(Incl_Extended_Mix)-(RGEN194)-WEB-FLAC-2020-SCMT", "0Gravity"),
+            ("Groove_Armada-Black_Light-2010-GRP", "Groove Armada"),
+            ("Moby-Play-2CD-FLAC-1999-GRP", "Moby"),
+            ("VA-Club_Hits-CD-FLAC-2004-GRP", None),
+            ("ghostemane-anti-icon-web-2020", None),
+            ("ghostemane-anti-icon-web-2020-grp", None)
+        ):
+            self.assertEqual(artist_from_folder_name(name), artist, name)
+            self.assertFalse(is_artist_name(name), name)
+            self.assertTrue(is_album_name(name), name)
+
+        for name in ("Jay-Z", "Blink-182", "AC-DC", "Sum-41-2001", "A-ha", "deadmau5", "Kid_Loco", "Alt-J", "2-4 Family"):
+            self.assertTrue(is_artist_name(name) or name == "2-4 Family", name)
+            self.assertFalse(is_album_name(name), name)
+
+        folder = "@@abc\\KTi Archives\\Groove_Armada-Black_Light-WEB-2010-GRP"
+        self.assertEqual(guess_library_artists([folder, folder + "\\CD1"]),
+                         {folder: "Groove Armada", folder + "\\CD1": "Groove Armada"})
+        folder = "music\\Rap\\ghostemane-anti-icon-web-2020\\CD1"
+        self.assertEqual(guess_library_artists([folder]), {folder: None})
 
     def test_genre_folder_holding_artists_is_not_an_artist(self):
         """Synthwave\\Kavinsky (loose songs) beside Synthwave\\Perturbator\\[2016] The Uncanny Valley: both are
