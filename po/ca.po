@@ -6811,14 +6811,6 @@ msgstr "Ara Usuaris tracta dels usuaris de Soulseek. Cada usuari que obres és u
 msgid "Small player"
 msgstr "Reproductor petit"
 
-#: pynicotine/gtkgui/sdnews.py:29
-msgid ""
-"Listen to what you download without leaving Digsikah. Turn it on in "
-"Settings › General."
-msgstr ""
-"Escolta el que baixes sense sortir de Digsikah. Activa'l a Configuració › "
-"General."
-
 #: pynicotine/gtkgui/sdnews.py:30 pynicotine/gtkgui/sdsettings.py:881
 msgid "Sounds"
 msgstr "Sons"
@@ -6835,27 +6827,9 @@ msgstr ""
 msgid "Drag and drop"
 msgstr "Arrossegar i deixar anar"
 
-#: pynicotine/gtkgui/sdnews.py:33
-msgid ""
-"Drag a folder from File Explorer to Shared folders to share it, or search "
-"results to Transfers to download them."
-msgstr ""
-"Arrossega una carpeta de l'Explorador de fitxers a Carpetes compartides per "
-"compartir-la, o resultats de la cerca a Transferències per baixar-los."
-
 #: pynicotine/gtkgui/sdnews.py:35
 msgid "Tidy names and covers"
 msgstr "Noms endreçats i caràtules"
-
-#: pynicotine/gtkgui/sdnews.py:36
-msgid ""
-"Digsikah can give tidy names to what you download, from its tags, and add "
-"the cover of an album if it's missing. Both are off: see Settings › "
-"Downloads."
-msgstr ""
-"Digsikah pot posar noms endreçats al que baixes, a partir de les etiquetes,"
-" i posar la caràtula a un àlbum si no en té. Totes dues coses estan "
-"desactivades: mira Configuració › Baixades."
 
 #: pynicotine/gtkgui/sdnews.py:38
 msgid "Lists of offline users"
@@ -6866,18 +6840,6 @@ msgid ""
 "A person's Folders show the last list you saw while they're offline, for 30 "
 "days."
 msgstr "Les Carpetes d'un usuari mostren l'última llista que vas veure mentre no està connectat, durant 30 dies."
-
-#: pynicotine/gtkgui/sdnews.py:40
-msgid "Small details"
-msgstr "Petits detalls"
-
-#: pynicotine/gtkgui/sdnews.py:41
-msgid ""
-"Copying says “Copied”, and a chat shows an arrow to go back to the newest "
-"messages, with “@” if someone mentions you."
-msgstr ""
-"En copiar surt «Copiat», i un xat mostra una fletxa per tornar als missatges "
-"més nous, amb «@» si algú t'esmenta."
 
 #: pynicotine/gtkgui/sdnews.py:98 pynicotine/gtkgui/sdnews.py:141
 msgid "What's new in Digsikah"
@@ -19113,14 +19075,6 @@ msgstr "Pestanya següent: cerques, usuaris oberts, converses"
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "El trobaràs a Social › Usuaris, al menú ··· («Usuaris vetats…»). Si el veto té data de final, s'aixeca automàticament aquell dia."
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Social: Users and Chat, together"
-msgstr "Social: Usuaris i Xat, junts"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
-msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en una sola secció, Social. El teu perfil, l'historial i les estadístiques s'obren des de la teva foto, a dalt a la dreta."
-
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "An artist, an album or a song"
 msgstr "Un artista, un àlbum o una cançó"
@@ -21558,10 +21512,6 @@ msgstr "No cal respondre"
 msgid "New messages stay in sight"
 msgstr "Els missatges nous queden a la vista"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
-msgstr "El número de Social també compta els missatges de gent que no coneixes, i encara hi és quan tanques Digsikah i el tornes a obrir."
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Ordena per"
@@ -21594,10 +21544,6 @@ msgstr "Quan obres un artista a «La teva col·lecció», el cerquem una vegada,
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Descobreix, dins de la teva música"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Obre un àlbum a «La teva col·lecció» i clica'n l'artista: hi veuràs tot el que en tens i els àlbums que no tens. Clica'n un per cercar-lo. Descobreix ja no és una pàgina a part, i per trobar usuaris amb els teus gustos hi ha «Usuaris com tu», a Social › Usuaris."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
@@ -21751,10 +21697,6 @@ msgid "Search their folders"
 msgstr "Cerca a les seves carpetes"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "You're looking at"
-msgstr "Estàs mirant"
-
-#: pynicotine/gtkgui/sdfollowing.py
 #, python-format
 msgid "%(num)s of %(total)s song"
 msgid_plural "%(num)s of %(total)s songs"
@@ -21792,14 +21734,6 @@ msgstr "Perfil i carpetes"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Users: albums and folders in one place"
 msgstr "Usuaris: àlbums i carpetes al mateix lloc"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
-msgstr "Qui obris, també des d'una baixada, surt a Social › Usuaris amb l'àlbum que estàs baixant a dalt de tot. Tria «Carpetes», damunt dels seus àlbums, per veure tot el que comparteix sense anar a cap altra pàgina."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
-msgstr "Xat té les teves converses i les sales, i s'obre on el vas deixar. Usuaris té els que segueixes, amb els seus àlbums nous primer."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "How others see you"
@@ -21878,14 +21812,6 @@ msgstr "Tria alguna cosa per veure què és i qui la pot baixar."
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you for, everyone who has access and your groups. When someone is waiting for your answer, a number says it there and in the tab. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 msgstr "A Carpetes compartides, clica «Amb candau», a sobre de les carpetes: a la dreta hi tens el que et demanen els altres, tothom qui té accés i els teus grups. Quan algú espera la teva resposta, un número t'ho diu allà i a la pestanya. Pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Shared folders: each folder with its cover"
-msgstr "Carpetes compartides: cada carpeta amb la seva caràtula"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
-msgstr "El panell de la dreta ara va del que estàs mirant: la caràtula, què hi ha a dins i qui ho pot baixar. Qui et demana accés, qui en té i els teus grups són a «Amb candau», a sobre de les carpetes, amb un número quan algú espera la teva resposta. El camp de dalt cerca en tot el que comparteixes, també les cançons."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
@@ -22044,9 +21970,6 @@ msgstr "Una barra a sota per escoltar el que ja tens. La caràtula l'obre en una
 msgid "The player, in a window"
 msgstr "El reproductor, en una finestra"
 
-msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
-msgstr "Clica la caràtula de la barra de sota per veure'l gran, amb el que ve a continuació, l'ordre aleatori i un equalitzador. La música continua quan el tanques. Activa el reproductor a Configuració › General."
-
 msgid "You follow them. Click to stop."
 msgstr "El segueixes. Clica per deixar de seguir-lo."
 
@@ -22203,10 +22126,6 @@ msgstr "Obre'l a «La teva col·lecció» i clica «Cerca la caràtula». Digsik
 msgid "Covers for the albums without one"
 msgstr "Caràtules per als àlbums que no en tenen"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
-msgstr "Obre un àlbum sense caràtula a «La teva col·lecció» i clica «Cerca la caràtula». Digsikah et pregunta si és la bona, i també la pot posar dins de les cançons: així es veu al mòbil o al cotxe."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Web addresses in titles"
 msgstr "Webs als títols"
@@ -22336,10 +22255,6 @@ msgstr "Algunes cançons porten publicitat als comentaris, webs als títols o el
 msgid "Tags without junk"
 msgstr "Etiquetes sense brossa"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
-msgstr "Fes clic dret a les teves cançons, a Baixades o a Carpetes compartides, i tria «Neteja les etiquetes…» per treure'n publicitat, webs i qui les va codificar. Primer veus què se'n va, i ho pots desfer. Per fer-ho amb tot el que baixes, activa-ho a Configuració › Baixades."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song is in use. It'll be done when it's free"
 msgstr "Aquesta cançó s'està fent servir. Es farà quan quedi lliure"
@@ -22348,6 +22263,193 @@ msgstr "Aquesta cançó s'està fent servir. Es farà quan quedi lliure"
 msgid "This song can't be changed"
 msgstr "Aquesta cançó no es pot canviar"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › General."
+msgstr "Clica'n la caràtula per veure'l gran, amb equalitzador. S'activa a Configuració › General."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, “Search for the cover” finds it and can put it inside the songs."
+msgstr "A «La teva col·lecció», «Cerca la caràtula» la troba i la pot posar dins de les cançons."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs and choose “Clean the tags…” to remove ads and web addresses."
+msgstr "Fes clic dret a les teves cançons i tria «Neteja les etiquetes…» per treure'n publicitat i webs."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The pane on the right shows what's inside a folder and who can download it."
+msgstr "La columna de la dreta ensenya què hi ha en una carpeta i qui la pot baixar."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Folders”, over someone's albums, shows everything they share."
+msgstr "«Carpetes», a sobre dels àlbums d'algú, ensenya tot el que comparteix."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album in “Your collection” and click its artist to see the ones you don't have."
+msgstr "Obre un àlbum a «La teva col·lecció» i clica l'artista per veure els que no tens."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and Users the ones you follow."
+msgstr "A Xat hi ha les converses i les sales, i a Usuaris, els que segueixes."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The number on Social is still there after you close Digsikah and open it again."
+msgstr "El número de Social encara hi és quan tanques Digsikah i el tornes a obrir."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, at the top right"
+msgstr "El teu perfil, a dalt a la dreta"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, history and statistics open from your picture."
+msgstr "El perfil, l'historial i les estadístiques s'obren des de la teva foto."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Drag a folder to Shared folders to share it, or search results to Transfers."
+msgstr "Arrossega una carpeta a Carpetes compartides per compartir-la, o resultats de Cerca a Transferències."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you download can get tidy names and its cover: see Settings › Downloads."
+msgstr "El que baixes pot tenir noms endreçats i caràtula: mira Configuració › Baixades."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders, with covers"
+msgstr "Carpetes compartides, amb caràtules"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Show after updating"
+msgstr "Mostra-ho en actualitzar"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Searching for pictures…"
+msgstr "S'estan cercant fotos…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Search for a picture…"
+msgstr "Cerca una foto…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Choose a file…"
+msgstr "Tria un fitxer…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Edit the picture…"
+msgstr "Edita la foto…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Which picture of %s do you want?"
+msgstr "Quina foto de %s vols?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Is this %s?"
+msgstr "És %s?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Picture %(num)s of %(total)s"
+msgstr "Foto %(num)s de %(total)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "No pictures of %s found"
+msgstr "No s'ha trobat cap foto de %s"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Pictures of artists"
+msgstr "Fotos dels artistes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Només quan en cerques una, a la pàgina d'un artista o a La teva col·lecció. Enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens a MusicBrainz, per saber qui és, i les fotos venen de Wikimedia i TheAudioDB. Veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Another one…"
+msgstr "Una altra…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Google Images"
+msgstr "Google Imatges"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Look for one in the browser: copy the picture you like and paste it here."
+msgstr "Cerca'n una al navegador: copia la foto que t'agradi i enganxa-la aquí."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
+msgstr "Si una pàgina no te la deixa copiar, també val una captura d'aquell tros (Win + Maj + S)."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Another picture of %s"
+msgstr "Una altra foto de %s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Paste the picture"
+msgstr "Enganxa la foto"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
+msgstr "No hi ha cap foto per enganxar. Al navegador, fes-hi clic dret i tria «Copia la imatge»."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
+msgstr "Tries la foto de cada artista, d'un en un. Pots parar quan vulguis i continuar un altre dia."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All genres"
+msgstr "Tots els gèneres"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Skip"
+msgstr "Salta"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Stop"
+msgstr "Atura"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Use this one"
+msgstr "Posa-la"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All your artists have a picture"
+msgstr "Tots els teus artistes tenen foto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures of your artists…"
+msgstr "Cerca fotos dels teus artistes…"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s artist without a picture"
+msgid_plural "%(num)s artists without a picture"
+msgstr[0] "%(num)s artista sense foto"
+msgstr[1] "%(num)s artistes sense foto"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture added"
+msgid_plural "%(num)s pictures added"
+msgstr[0] "%(num)s foto posada"
+msgstr[1] "%(num)s fotos posades"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Play or pause, also while you're writing"
 msgstr "Reprodueix o posa en pausa, també mentre escrius"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of your artists"
+msgstr "Fotos dels teus artistes"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, click an artist's circle to search for their picture or paste one."
+msgstr "A «La teva col·lecció», clica el cercle d'un artista per cercar-ne la foto o enganxar-ne una."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Space pauses the song"
+msgstr "L'espai pausa la cançó"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
+msgstr "Des de tot arreu, amb el reproductor activat. Mentre escrius, fes servir Ctrl+Espai."

@@ -22,6 +22,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.config import config
+from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdartistpage import ArtistPage
 from pynicotine.gtkgui.sdcommon import call_from_thread
@@ -604,7 +605,15 @@ class CollectionPage:
         sort_box.append(self.grouping_box)
         self.choices_box.append(sort_box)
         self.sort_box = sort_box
+        self.pictures_button = Gtk.Button(icon_name="sd-person-symbolic", valign=Gtk.Align.CENTER,
+                                          tooltip_text=_("Search for pictures of your artists…"))
+        add_css_class(self.pictures_button, "flat")
+        add_css_class(self.pictures_button, "sd-icon-button")
+        set_name(self.pictures_button, _("Search for pictures of your artists…"))
+        self.pictures_button.connect("clicked", self.on_search_pictures)
+
         self.tools_box = Gtk.Box(spacing=8)
+        self.tools_box.append(self.pictures_button)
         self.tools_box.append(self.size_box)
         self.tools_box.append(self.search_entry)
         bar = Gtk.Box(spacing=8)
@@ -816,6 +825,8 @@ class CollectionPage:
         self.manage_link.set_visible(has_music or self.is_reading)
         self.grouping_box.set_sensitive(has_music)
         self.search_entry.set_sensitive(has_music)
+        self.pictures_button.set_visible(sdartistpass.is_available())
+        self.pictures_button.set_sensitive(has_music)
 
         if self.adaptive.width:
             self._fit_bar(self.adaptive.width)  # the counts are wider now
@@ -1921,6 +1932,15 @@ class CollectionPage:
             group.add_action(action)
 
         widget.insert_action_group("sdcollection", group)
+
+    def on_search_pictures(self, *_args):
+        """With the genre you're looking at, if they're by genres."""
+
+        genre = self.shown_place.title if self.grouping == GENRES and self.shown_place is not None else None
+        sdartistpass.start(
+            self.own_profile.users_view.window.application,
+            sdartistpass.find_artists_without_picture(self.items[ALBUMS], self.items[SONGS], self.song_artists),
+            genre, self.artist_page.update_picture)
 
     def on_play(self, _action, parameter):
 

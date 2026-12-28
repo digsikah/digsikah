@@ -43,6 +43,27 @@ def load_picture(file_path):
         log.add_debug("Cannot open picture %s: %s", (file_path, error))
         return None
 
+    return _prepare_picture(pixbuf)
+
+
+def read_picture(data):
+    """As load_picture, from the bytes of an image."""
+
+    loader = GdkPixbuf.PixbufLoader()
+
+    try:
+        loader.write(data)
+        loader.close()
+    except GLib.Error as error:
+        log.add_debug("Cannot open a picture: %s", error)
+        return None
+
+    pixbuf = loader.get_pixbuf()
+    return _prepare_picture(pixbuf) if pixbuf is not None else None
+
+
+def _prepare_picture(pixbuf):
+
     pixbuf = pixbuf.apply_embedded_orientation() or pixbuf
     width, height = pixbuf.get_width(), pixbuf.get_height()
     scale = min(1.0, WORK_SIDE / max(width, height))
@@ -630,7 +651,11 @@ def edit_picture(application, on_done, store=sdprofilepicture):
 
     if source_path:
         open_editor(application, source_path, on_done, store)
-        return
+    else:
+        choose_picture(application, on_done, store)
+
+
+def choose_picture(application, on_done, store=sdprofilepicture):
 
     from pynicotine.gtkgui.widgets.filechooser import ImageChooser  # pylint: disable=import-outside-toplevel
 

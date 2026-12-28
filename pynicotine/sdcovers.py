@@ -212,7 +212,7 @@ def has_loose_songs(folder_path):
     return False
 
 
-def _escape(text):
+def escape_query(text):
     """Lucene query syntax, as MusicBrainz's search uses it."""
 
     for character in '\\+-&|!(){}[]^"~*?:/':
@@ -221,13 +221,13 @@ def _escape(text):
     return text
 
 
-def _simplify(title):
+def simplify(title):
     return re.sub(r"[\W_]+", "", fold(title or "")[0])
 
 
 def _search_albums(artist, album, fetch):
 
-    album_text, artist_text = _escape(album), _escape(artist)
+    album_text, artist_text = escape_query(album), escape_query(artist)
     data = fetch(SEARCH_URL % quote(
         f'(releasegroup:"{album_text}" OR release:"{album_text}") AND artist:"{artist_text}"'))
     found = []
@@ -260,7 +260,7 @@ def find_albums(artist, album, fetch, year=None, num_songs=0):
     def keep(is_kept):
         return [group for group in found if is_kept(*group)] or found
 
-    found = keep(lambda group, _kind: _simplify(group.title) == _simplify(album))
+    found = keep(lambda group, _kind: simplify(group.title) == simplify(album))
 
     # An album and its single are often called the same
     if num_songs >= MIN_ALBUM_SONGS:
@@ -505,13 +505,13 @@ class Covers:
 
         artist, album_name = album
         year = sdrename.read_tags(songs[0]).get("year") if songs else None
-        found = find_albums(artist, album_name, self._fetch_slowly, year, len(songs))
+        found = find_albums(artist, album_name, self.fetch_slowly, year, len(songs))
 
         if len(found) != 1:
             log.add_debug("Covers: MusicBrainz has %s albums like %s - %s", (len(found), artist, album_name))
             return None
 
-        image = self._fetch_slowly(COVER_URL % found[0].album_id)
+        image = self.fetch_slowly(COVER_URL % found[0].album_id)
 
         if not image or not is_cover_image(image) or has_picture(folder_path):
             return None
@@ -522,7 +522,33 @@ class Covers:
 
     # MusicBrainz #
 
-    def _fetch_slowly(self, url):
+    def is_quitting(self):
+        return self._is_quitting.is_set()
+
+    def fetch(self, url):
+        """From the others, that can be asked one thing after another. A second try when they're busy. None when there's
+        no such thing or nobody answers."""
+
+        for retry_wait in (1.5, None):
+            try:
+                return None if self.is_quitting() else self._fetch(url)
+
+            except HTTPError as error:
+                log.add_debug("Covers: %s says %s", (url, error))
+
+                if error.code not in {429, 503}:
+                    return None
+
+            except (OSError, ValueError) as error:
+                log.add_debug("Covers: %s doesn't answer: %s", (url, error))
+                return None
+
+            if retry_wait is not None:
+                self._is_quitting.wait(retry_wait)
+
+        return None
+
+    def fetch_slowly(self, url):
         """None when there's no such thing. Raises NoConnectionError when nobody answers."""
 
         for retry_wait in (*RETRY_WAITS, None):
@@ -568,11 +594,11 @@ class Covers:
         status = NOT_FOUND
 
         try:
-            albums = find_albums(artist, album, self._fetch_slowly, year, num_songs)[:MAX_CHOICES]
+            albums = find_albums(artist, album, self.fetch_slowly, year, num_songs)[:MAX_CHOICES]
 
             # MusicBrainz gives those called the same in no order
             for found in sorted(albums, key=lambda found: found.year or "9999"):
-                image = self._fetch_slowly(COVER_URL % found.album_id)
+                image = self.fetch_slowly(COVER_URL % found.album_id)
 
                 if image and is_cover_image(image) and is_safe_cover(image):
                     choices.append(CoverChoice(found.title, found.artist, found.year, image))

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from gi.repository import Gdk
+from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
 
@@ -57,3 +58,18 @@ def copy_image(image_data, notify=True):
 
 def copy_svg(svg):
     _clipboard.set_content(Gdk.ContentProvider.new_for_bytes("image/svg+xml", svg.serialize()))
+
+
+def read_image(callback):
+    """callback(image): the bytes of the picture that was copied, as PNG, or None if it's something else."""
+
+    def on_read(clipboard, result):
+
+        try:
+            texture = clipboard.read_texture_finish(result)
+        except GLib.Error:
+            texture = None
+
+        callback(texture.save_to_png_bytes().get_data() if texture is not None else None)
+
+    _clipboard.read_texture_async(None, on_read)

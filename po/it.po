@@ -6819,14 +6819,6 @@ msgstr "Ora Utenti parla degli utenti di Soulseek. Ogni utente che apri è una s
 msgid "Small player"
 msgstr "Mini lettore"
 
-#: pynicotine/gtkgui/sdnews.py:29
-msgid ""
-"Listen to what you download without leaving Digsikah. Turn it on in "
-"Settings › General."
-msgstr ""
-"Ascolta ciò che scarichi senza uscire da Digsikah. Attivalo in Impostazioni"
-" › Generale."
-
 #: pynicotine/gtkgui/sdnews.py:30 pynicotine/gtkgui/sdsettings.py:881
 msgid "Sounds"
 msgstr "Suoni"
@@ -6843,27 +6835,9 @@ msgstr ""
 msgid "Drag and drop"
 msgstr "Trascina e rilascia"
 
-#: pynicotine/gtkgui/sdnews.py:33
-msgid ""
-"Drag a folder from File Explorer to Shared folders to share it, or search "
-"results to Transfers to download them."
-msgstr ""
-"Trascina una cartella da Esplora file in Cartelle condivise per condividerla,"
-" o i risultati della ricerca in Trasferimenti per scaricarli."
-
 #: pynicotine/gtkgui/sdnews.py:35
 msgid "Tidy names and covers"
 msgstr "Nomi ordinati e copertine"
-
-#: pynicotine/gtkgui/sdnews.py:36
-msgid ""
-"Digsikah can give tidy names to what you download, from its tags, and add "
-"the cover of an album if it's missing. Both are off: see Settings › "
-"Downloads."
-msgstr ""
-"Digsikah può dare nomi ordinati a ciò che scarichi, partendo dai tag, e "
-"aggiungere la copertina di un album se manca. Entrambe le cose sono "
-"disattivate: vedi Impostazioni › Download."
 
 #: pynicotine/gtkgui/sdnews.py:38
 msgid "Lists of offline users"
@@ -6876,18 +6850,6 @@ msgid ""
 msgstr ""
 "Le Cartelle di un utente mostrano l'ultima lista che hai visto mentre è "
 "disconnesso, per 30 giorni."
-
-#: pynicotine/gtkgui/sdnews.py:40
-msgid "Small details"
-msgstr "Piccoli dettagli"
-
-#: pynicotine/gtkgui/sdnews.py:41
-msgid ""
-"Copying says “Copied”, and a chat shows an arrow to go back to the newest "
-"messages, with “@” if someone mentions you."
-msgstr ""
-"Quando copi compare «Copiato», e una chat mostra una freccia per tornare ai "
-"messaggi più recenti, con «@» se qualcuno ti menziona."
 
 #: pynicotine/gtkgui/sdnews.py:98 pynicotine/gtkgui/sdnews.py:141
 msgid "What's new in Digsikah"
@@ -19921,14 +19883,6 @@ msgstr "Scheda successiva: ricerche, utenti aperti, conversazioni"
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "Lo troverai in Social › Utenti, nel menu ··· («Utenti bannati…»). Se il ban ha una data, si toglie in automatico il giorno in cui finisce."
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Social: Users and Chat, together"
-msgstr "Social: Utenti e Chat insieme"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
-msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
-
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "An artist, an album or a song"
 msgstr "Un artista, un album o una canzone"
@@ -22354,10 +22308,6 @@ msgstr "Non serve rispondere"
 msgid "New messages stay in sight"
 msgstr "I nuovi messaggi restano in vista"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
-msgstr "Il numero su Social conta anche i messaggi di persone che non conosci, ed è ancora lì quando chiudi Digsikah e lo riapri."
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Ordina per"
@@ -22390,10 +22340,6 @@ msgstr "Quando apri un artista in «La tua collezione», lo cerchiamo una volta,
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Scopri, dentro la tua musica"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Apri un album in «La tua collezione» e fai clic sull'artista: vedrai tutto ciò che hai di suo e gli album che non hai. Fai clic su uno per cercarlo. Scopri non è più una pagina a sé, e per trovare utenti con i tuoi gusti c'è «Utenti come te», in Social › Utenti."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
@@ -22547,10 +22493,6 @@ msgid "Search their folders"
 msgstr "Cerca nelle sue cartelle"
 
 #: pynicotine/gtkgui/sdfollowing.py
-msgid "You're looking at"
-msgstr "Stai guardando"
-
-#: pynicotine/gtkgui/sdfollowing.py
 #, python-format
 msgid "%(num)s of %(total)s song"
 msgid_plural "%(num)s of %(total)s songs"
@@ -22588,14 +22530,6 @@ msgstr "Profilo e cartelle"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Users: albums and folders in one place"
 msgstr "Utenti: album e cartelle nello stesso posto"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
-msgstr "Chi apri, anche da un download, compare in Social › Utenti con l'album che stai scaricando per primo. Scegli «Cartelle», sopra i suoi album, per vedere tutto ciò che condivide senza cambiare pagina."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
-msgstr "Chat ha le tue conversazioni e i canali, e si apre dove l'avevi lasciata. Utenti ha quelli che segui, con i loro album nuovi per primi."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "How others see you"
@@ -22674,14 +22608,6 @@ msgstr "Seleziona qualcosa per vedere che cos'è e chi può scaricarlo."
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you for, everyone who has access and your groups. When someone is waiting for your answer, a number says it there and in the tab. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 msgstr "In Cartelle condivise, fai clic su «Con lucchetto», sopra le cartelle: a destra trovi ciò che ti chiedono gli altri, tutti quelli che hanno accesso e i tuoi gruppi. Quando qualcuno aspetta la tua risposta, te lo dice un numero lì e nella scheda. Puoi togliere l'accesso quando vuoi. Le regole automatiche sono in Impostazioni › Cartelle condivise."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Shared folders: each folder with its cover"
-msgstr "Cartelle condivise: ogni cartella con la sua copertina"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
-msgstr "Il riquadro a destra ora riguarda ciò che stai guardando: la copertina, cosa c'è dentro e chi può scaricarlo. Chi ti chiede l'accesso, chi ce l'ha e i tuoi gruppi sono in «Con lucchetto», sopra le cartelle, con un numero quando qualcuno aspetta la tua risposta. Il campo in alto cerca in tutto ciò che condividi, anche i brani."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
@@ -22840,9 +22766,6 @@ msgstr "Una barra in basso per ascoltare quello che hai già. La copertina lo ap
 msgid "The player, in a window"
 msgstr "Il lettore, in una finestra"
 
-msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
-msgstr "Fai clic sulla copertina nella barra in basso per vederlo in grande, con quello che viene dopo, la riproduzione casuale e un equalizzatore. La musica continua quando lo chiudi. Attiva il lettore in Impostazioni › Generale."
-
 msgid "You follow them. Click to stop."
 msgstr "Lo segui. Clicca per smettere di seguirlo."
 
@@ -22999,10 +22922,6 @@ msgstr "Aprilo in «La tua collezione» e fai clic su «Cerca la copertina». Di
 msgid "Covers for the albums without one"
 msgstr "Copertine per gli album che non le hanno"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
-msgstr "Apri un album senza copertina in «La tua collezione» e fai clic su «Cerca la copertina». Digsikah ti chiede se è quella giusta, e può anche metterla nei brani: così si vede sul telefono e in auto."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Web addresses in titles"
 msgstr "Siti web nei titoli"
@@ -23132,10 +23051,6 @@ msgstr "Alcuni brani hanno pubblicità nei commenti, siti web nei titoli o il no
 msgid "Tags without junk"
 msgstr "Tag senza spazzatura"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
-msgstr "Fai clic destro sui tuoi brani, in Download o in Cartelle condivise, e scegli «Pulisci i tag…» per togliere pubblicità, siti web e chi li ha codificati. Prima vedi cosa se ne va, e puoi annullare. Per farlo con tutto quello che scarichi, attivalo in Impostazioni › Download."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song is in use. It'll be done when it's free"
 msgstr "Questo brano è in uso. Sarà fatto appena libero"
@@ -23144,6 +23059,193 @@ msgstr "Questo brano è in uso. Sarà fatto appena libero"
 msgid "This song can't be changed"
 msgstr "Questo brano non si può modificare"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › General."
+msgstr "Fai clic sulla copertina per vederlo in grande, con equalizzatore. Si attiva in Impostazioni › Generale."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, “Search for the cover” finds it and can put it inside the songs."
+msgstr "In «La tua collezione», «Cerca la copertina» la trova e può metterla nei brani."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs and choose “Clean the tags…” to remove ads and web addresses."
+msgstr "Fai clic destro sui tuoi brani e scegli «Pulisci i tag…» per togliere pubblicità e siti web."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The pane on the right shows what's inside a folder and who can download it."
+msgstr "La colonna a destra mostra cosa c'è in una cartella e chi può scaricarla."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Folders”, over someone's albums, shows everything they share."
+msgstr "«Cartelle», sopra gli album di qualcuno, mostra tutto ciò che condivide."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album in “Your collection” and click its artist to see the ones you don't have."
+msgstr "Apri un album in «La tua collezione» e fai clic sull'artista per vedere quelli che non hai."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and Users the ones you follow."
+msgstr "In Chat ci sono le conversazioni e i canali, e in Utenti quelli che segui."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The number on Social is still there after you close Digsikah and open it again."
+msgstr "Il numero su Social è ancora lì quando chiudi Digsikah e lo riapri."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, at the top right"
+msgstr "Il tuo profilo, in alto a destra"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, history and statistics open from your picture."
+msgstr "Il profilo, la cronologia e le statistiche si aprono dalla tua foto."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Drag a folder to Shared folders to share it, or search results to Transfers."
+msgstr "Trascina una cartella su Cartelle condivise per condividerla, o i risultati su Trasferimenti."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you download can get tidy names and its cover: see Settings › Downloads."
+msgstr "Quello che scarichi può avere nomi in ordine e la copertina: vedi Impostazioni › Download."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders, with covers"
+msgstr "Cartelle condivise, con copertine"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Show after updating"
+msgstr "Mostra dopo gli aggiornamenti"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Searching for pictures…"
+msgstr "Ricerca di foto…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Search for a picture…"
+msgstr "Cerca una foto…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Choose a file…"
+msgstr "Scegli un file…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Edit the picture…"
+msgstr "Modifica la foto…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Which picture of %s do you want?"
+msgstr "Quale foto di %s vuoi?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Is this %s?"
+msgstr "È %s?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Picture %(num)s of %(total)s"
+msgstr "Foto %(num)s di %(total)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "No pictures of %s found"
+msgstr "Nessuna foto di %s trovata"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Pictures of artists"
+msgstr "Foto degli artisti"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Solo quando ne cerchi una, nella pagina di un artista o in La tua collezione. Inviamo il suo nome e i titoli di alcuni album o brani che hai a MusicBrainz, per sapere chi è, e le foto arrivano da Wikimedia e TheAudioDB. Vedono il tuo indirizzo IP, ma non il tuo nome utente né i tuoi file."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Another one…"
+msgstr "Un'altra…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Google Images"
+msgstr "Google Immagini"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Look for one in the browser: copy the picture you like and paste it here."
+msgstr "Cercane una nel browser: copia la foto che ti piace e incollala qui."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
+msgstr "Se non te la lascia copiare, va bene anche uno screenshot (Win + Maiusc + S)."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Another picture of %s"
+msgstr "Un'altra foto di %s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Paste the picture"
+msgstr "Incolla la foto"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
+msgstr "Non c'è nessuna foto da incollare. Nel browser, fai clic destro sulla foto e scegli «Copia immagine»."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
+msgstr "Scegli la foto di ogni artista, uno alla volta. Fermati quando vuoi e continua un altro giorno."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All genres"
+msgstr "Tutti i generi"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Skip"
+msgstr "Salta"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Stop"
+msgstr "Ferma"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Use this one"
+msgstr "Usa questa"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All your artists have a picture"
+msgstr "Tutti i tuoi artisti hanno una foto"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures of your artists…"
+msgstr "Cerca foto dei tuoi artisti…"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s artist without a picture"
+msgid_plural "%(num)s artists without a picture"
+msgstr[0] "%(num)s artista senza foto"
+msgstr[1] "%(num)s artisti senza foto"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture added"
+msgid_plural "%(num)s pictures added"
+msgstr[0] "%(num)s foto aggiunta"
+msgstr[1] "%(num)s foto aggiunte"
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Play or pause, also while you're writing"
 msgstr "Riproduci o metti in pausa, anche mentre scrivi"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of your artists"
+msgstr "Foto dei tuoi artisti"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, click an artist's circle to search for their picture or paste one."
+msgstr "In «La tua collezione», fai clic sul cerchio di un artista per cercare o incollare la sua foto."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Space pauses the song"
+msgstr "Spazio mette in pausa il brano"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
+msgstr "Ovunque, con il lettore attivo. Mentre scrivi, usa Ctrl+Spazio."

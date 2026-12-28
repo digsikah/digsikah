@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The rows of a dialog (File Properties, Ban…): a picture, a name with what there is to know in grey, and a button or
-a switch. They're the same in all of them."""
+a switch, if there is anything to do. They're the same in all of them."""
 
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -29,8 +29,9 @@ class DialogRow:
         texts.append(text_widget)
         self.widget.append(texts)
 
-        end_widget.set_valign(Gtk.Align.CENTER)
-        self.widget.append(end_widget)
+        if end_widget is not None:
+            end_widget.set_valign(Gtk.Align.CENTER)
+            self.widget.append(end_widget)
 
 
 def dialog_row_icon(icon_name):

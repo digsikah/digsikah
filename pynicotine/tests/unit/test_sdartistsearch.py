@@ -1,0 +1,244 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Photos of an artist: always of the right one, the most known first, and nothing odd from the internet. The network is
+replaced by a fake one here."""
+
+import json
+import os
+import tempfile
+
+from unittest import TestCase
+from unittest.mock import Mock
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.parse import unquote
+
+from pynicotine import sdartistsearch
+from pynicotine.sdartistpicture import FOUND_PATH
+from pynicotine.sdartistpicture import ArtistPicture
+from pynicotine.sdartistpicture import add_skipped
+from pynicotine.sdartistpicture import get_skipped
+from pynicotine.sdcovers import FOUND
+from pynicotine.sdcovers import NO_CONNECTION
+from pynicotine.sdcovers import NOT_FOUND
+from pynicotine.sdcovers import Covers
+from pynicotine.sdcovers import NoConnectionError
+
+ARTIST_ID = "1a2b3c4d-0000-4000-8000-000000000001"
+OTHER_ID = "1a2b3c4d-0000-4000-8000-000000000002"
+
+
+def _image(side=600):
+    """As little as a JPEG can say: its size."""
+    return b"\xff\xd8\xff\xc0\x00\x11\x08" + side.to_bytes(2, "big") * 2 + b"\x03" + bytes(9)
+
+
+def _releases(*items):
+    return {"release-groups": [
+        {"title": title, "artist-credit": [{"name": name, "artist": {"id": artist_id, "name": name}}]}
+        for title, name, artist_id in items]}
+
+
+def _artists(*items):
+    return {"artists": [{"name": name, "id": artist_id, "score": 100} for name, artist_id in items]}
+
+
+def _page(name, num_uses=0, width=2000, height=1500, mime="image/jpeg"):
+
+    return {"title": f"File:{name}", "globalusage": [{}] * num_uses, "imageinfo": [{
+        "width": width, "height": height, "mime": mime, "thumburl": f"https://thumb.wikimedia.org/{name}?utm=1",
+        "extmetadata": {"Artist": {"value": "<a href='x'>Ann &amp; Co</a>"}, "LicenseShortName": {"value": "CC BY 3.0"}}
+    }]}
+
+
+class _Internet:
+    """answers: {part of the address: what it answers}"""
+
+    def __init__(self, answers):
+        self.answers = answers
+        self.urls = []
+
+    def __call__(self, url):
+
+        self.urls.append(unquote(url))
+
+        for part, answer in self.answers.items():
+            if part in unquote(url):
+                return answer if answer is None or isinstance(answer, bytes) else json.dumps(answer).encode()
+
+        return _image() if url.endswith(".jpg") else None
+
+
+class ArtistSearchTest(TestCase):
+
+    def test_same_name_told_by_what_you_have(self):
+
+        fetch = _Internet({
+            "release-group": _releases(("Boris", "Someone", OTHER_ID), ("Pink", "Boris", ARTIST_ID)),
+            "/artist/": _artists(("Boris", OTHER_ID), ("Boris", ARTIST_ID))})
+
+        self.assertEqual(sdartistsearch.find_artist_id("boris", ["PINK"], [], fetch), ARTIST_ID)
+        self.assertEqual(len(fetch.urls), 1)
+
+    def test_song_tells_who_it_is(self):
+
+        fetch = _Internet({"recording/": {"recordings": _releases(("Santé", "Stromae", ARTIST_ID))["release-groups"]}})
+        self.assertEqual(sdartistsearch.find_artist_id("Stromae", [], ["Santé"], fetch), ARTIST_ID)
+
+    def test_in_doubt_nobody(self):
+
+        two = _Internet({"/artist/": _artists(("Boris", OTHER_ID), ("Boris", ARTIST_ID))})
+        self.assertIsNone(sdartistsearch.find_artist_id("Boris", ["Pink"], [], two))
+
+        other = _Internet({"/artist/": _artists(("Boris Brejcha", OTHER_ID))})
+        self.assertIsNone(sdartistsearch.find_artist_id("Boris", [], [], other))
+
+        one = _Internet({"/artist/": _artists(("Boris", ARTIST_ID), ("Boris Brejcha", OTHER_ID))})
+        self.assertEqual(sdartistsearch.find_artist_id("Boris", [], [], one), ARTIST_ID)
+
+        odd = _Internet({"/artist/": _artists(("Boris", "../../x"))})
+        self.assertIsNone(sdartistsearch.find_artist_id("Boris", [], [], odd))
+        self.assertIsNone(sdartistsearch.find_artist_id("—", [], [], odd))
+
+    def _find(self, answers):
+
+        fetch = _Internet({"/artist/": _artists(("Manel", ARTIST_ID)), **answers})
+        return [photo.credit + "|" + url for photo, url in zip(
+            sdartistsearch.find_photos("Manel", [], [], fetch, fetch)[0],
+            [url for url in fetch.urls if url.endswith(".jpg") and "api.php" not in url])]
+
+    def test_most_known_first(self):
+
+        claim = {"rank": "normal", "mainsnak": {"datavalue": {"value": "main.jpg"}}}
+        category = {"rank": "normal", "mainsnak": {"datavalue": {"value": "Manel (band)"}}}
+        photos = self._find({
+            "artist-mb.php": {"artists": [{
+                "strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg",
+                "strArtistFanart": "https://r2.theaudiodb.com/fanart.jpg",
+                "strArtistFanart2": "http://r2.theaudiodb.com/plain.jpg",
+                "strArtistFanart3": "https://evil.com/theaudiodb.com.jpg",
+                "strArtistLogo": "https://r2.theaudiodb.com/logo.jpg"}]},
+            "haswbstatement": {"query": {"search": [{"title": "Q1"}]}},
+            "wbgetentities": {"entities": {"Q1": {"claims": {"P18": [claim], "P373": [category]}}}},
+            "titles=File:main.jpg": {"query": {"pages": {"1": _page("main.jpg", 12)}}},
+            "Category:Manel (band)": {"query": {"pages": dict(enumerate((
+                _page("audience.jpg"), _page("some.jpg", 2), _page("many.jpg", 9), _page("main.jpg", 12),
+                _page("logo.png", 5, mime="image/png"), _page("tiny.jpg", 5, 200, 200),
+                _page("banner.jpg", 5, 3000, 400))))}}})
+
+        credit = "Ann & Co · CC BY 3.0 · Wikimedia Commons"
+        self.assertEqual(photos, [
+            "TheAudioDB|https://r2.theaudiodb.com/thumb.jpg", f"{credit}|https://thumb.wikimedia.org/main.jpg",
+            "TheAudioDB|https://r2.theaudiodb.com/fanart.jpg", f"{credit}|https://thumb.wikimedia.org/many.jpg",
+            f"{credit}|https://thumb.wikimedia.org/some.jpg"])
+
+    def test_only_photos_of_that_artist_and_that_open(self):
+
+        def answer(artist_id):
+            return {"artist-mb.php": {"artists": [
+                {"strMusicBrainzID": artist_id, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg"}]}}
+
+        self.assertEqual(len(self._find(answer(ARTIST_ID))), 1)
+        self.assertEqual(self._find(answer(OTHER_ID)), [])
+        self.assertEqual(self._find({**answer(ARTIST_ID), "thumb.jpg": b"<html>"}), [])
+        self.assertEqual(self._find({**answer(ARTIST_ID), "thumb.jpg": _image(100)}), [])
+        self.assertEqual(self._find({"artist-mb.php": b"[1]", "haswbstatement": b"<html>"}), [])
+
+    def test_their_pages(self):
+
+        def link(url, kind="social network", ended=False):
+            return {"type": kind, "ended": ended, "url": {"resource": url}}
+
+        fetch = _Internet({
+            "inc=url-rels": {"relations": [
+                link("https://www.youtube.com/manel"), link("http://manel.bandcamp.com/"),
+                link("https://manel.bandcamp.com/music"), link("https://soundcloud.com/old", ended=True),
+                link("https://evilinstagram.com/manel"), link("file://instagram.com/x"), link(None),
+                link("https://www.wikidata.org/wiki/Q42", "wikidata")]},
+            "/artist/": _artists(("Manel", ARTIST_ID))})
+        photos, pages = sdartistsearch.find_photos("Manel", [], [], fetch, fetch)
+
+        self.assertEqual(photos, [])
+        self.assertEqual(pages, (
+            ("Bandcamp", "https://manel.bandcamp.com/"), ("YouTube", "https://www.youtube.com/manel")))
+        # Known already: Wikidata isn't asked who it is
+        self.assertFalse(any("haswbstatement" in url for url in fetch.urls))
+        self.assertTrue(any("ids=Q42" in url for url in fetch.urls))
+
+    def _search(self, fetch_slowly, fetch):
+
+        results = []
+
+        with (patch("pynicotine.sdartistsearch.core") as core, patch("pynicotine.sdartistsearch.events") as events):
+            core.covers.add_job = lambda function, *args: function(*args)
+            core.covers.fetch_slowly, core.covers.fetch = fetch_slowly, fetch
+            events.invoke_main_thread = lambda function, *args: function(*args)
+            sdartistsearch.search("Manel", [], [], results.append)
+
+        return results[0].status
+
+    def test_how_it_ends(self):
+
+        known = _Internet({"/artist/": _artists(("Manel", ARTIST_ID))})
+        photos = _Internet({"artist-mb.php": {"artists": [
+            {"strMusicBrainzID": ARTIST_ID, "strArtistThumb": "https://r2.theaudiodb.com/thumb.jpg"}]}})
+
+        self.assertEqual(self._search(known, photos), FOUND)
+        self.assertEqual(self._search(known, _Internet({"artist-mb.php": {"artists": None}})), NOT_FOUND)
+        self.assertEqual(self._search(_Internet({}), photos), NOT_FOUND)
+        self.assertEqual(self._search(known, _Internet({})), NO_CONNECTION)
+        self.assertEqual(self._search(Mock(side_effect=NoConnectionError), photos), NO_CONNECTION)
+
+    def test_busy_is_asked_again_once(self):
+
+        for code, num_requests in ((429, 2), (404, 1)):
+            fetch = Mock(side_effect=HTTPError("https://x", code, "", {}, None))
+
+            with patch("pynicotine.sdcovers.events"):
+                covers = Covers(fetch)
+
+            with patch.object(covers._is_quitting, "wait"):  # pylint: disable=protected-access
+                self.assertIsNone(covers.fetch("https://x"))
+
+            self.assertEqual(fetch.call_count, num_requests)
+
+
+class PictureTest(TestCase):
+
+    def test_skipped_ones_are_remembered(self):
+
+        with (tempfile.TemporaryDirectory() as folder_path,
+              patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
+            self.assertEqual(get_skipped(), set())
+
+            for name in ("Manel", "Antònia Font", "manel"):
+                add_skipped(name)
+
+            self.assertEqual(get_skipped(), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
+
+    def test_kept_with_the_picture(self):
+
+        with (tempfile.TemporaryDirectory() as folder_path,
+              patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
+
+            path = ArtistPicture("Manel").get_saved_path("jpg")
+            os.makedirs(os.path.dirname(path))
+
+            with open(path, "wb"):
+                pass
+
+            ArtistPicture("Manel", "Ann · CC BY").set_picture(path, FOUND_PATH)
+            self.assertEqual(ArtistPicture("Manel").get_credit(), "Ann · CC BY")
+
+            # Moved in its circle
+            ArtistPicture("Manel").set_picture(path, path)
+            self.assertEqual(ArtistPicture("Manel").get_credit(), "Ann · CC BY")
+
+            # Another one, of yours
+            ArtistPicture("Manel").set_picture(path, "/photos/manel.jpg")
+            self.assertEqual(ArtistPicture("Manel").get_credit(), "")
+
+            ArtistPicture("Manel", "Ann").set_picture(path, FOUND_PATH)
+            ArtistPicture("Manel").remove_picture()
+            self.assertEqual(os.listdir(os.path.dirname(path)), [])

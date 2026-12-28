@@ -444,6 +444,23 @@ def main():
 
             return [sidebar.get_view(), usernames, page.selected_username]
 
+        def follow_who_is_open():
+            """In the list only while you follow them; on the right all the time"""
+
+            from pynicotine.gtkgui import sdusers  # pylint: disable=import-outside-toplevel
+
+            page = window.sd_users.following_page
+            results = [page.people_list.get_selected_row() is None]
+
+            for change in (sdusers.follow, sdusers.unfollow):
+                change("stranger")
+                page.refresh_list()
+                row = page.people_list.get_selected_row()
+                results.append((sorted(page._rows),  # pylint: disable=protected-access
+                                row.sd_username if row is not None else None, page.selected_username))
+
+            return results
+
         def get_list():
             """The view, whom you've written with, and the conversation open"""
             current = sidebar.get_current_key()
@@ -495,6 +512,7 @@ def main():
             "following": get_following,
             "pick-in-following": get_following,
             "someone-new": get_following,
+            "follow-who-is-open": follow_who_is_open,
             "someone-you-follow": get_following,
             "from-a-download": get_opened_download,
             "back-to-who-you-follow": get_following,
@@ -568,6 +586,7 @@ def main():
             ("only-lossless", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
+            ("follow-who-is-open", lambda: None),
             ("someone-you-follow", lambda: window.userbrowse.sd_open_person("friend")),
             ("from-a-download", open_from_a_download),
             ("back-to-who-you-follow", lambda: window.userbrowse.sd_open_person("friend")),

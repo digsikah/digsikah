@@ -196,15 +196,15 @@ class CoversTest(TestCase):
         self.covers._fetch = fetch
 
         with patch.object(self.covers._is_quitting, "wait"):
-            self.assertEqual(self.covers._fetch_slowly("https://musicbrainz.org/"), b"fine")
+            self.assertEqual(self.covers.fetch_slowly("https://musicbrainz.org/"), b"fine")
 
             answers[:] = [HTTPError("", 404, "Not found", {}, None)]
-            self.assertIsNone(self.covers._fetch_slowly("https://musicbrainz.org/"))
+            self.assertIsNone(self.covers.fetch_slowly("https://musicbrainz.org/"))
 
             answers[:] = [HTTPError("", 503, "Busy", {}, None) for _try in range(10)]
 
             with self.assertRaises(sdcovers.NoConnectionError):
-                self.covers._fetch_slowly("https://musicbrainz.org/")
+                self.covers.fetch_slowly("https://musicbrainz.org/")
 
             self.assertEqual(len(answers), 10 - 1 - len(sdcovers.RETRY_WAITS))
 

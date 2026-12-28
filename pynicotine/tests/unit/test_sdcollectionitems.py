@@ -6,6 +6,7 @@
 from types import SimpleNamespace
 from unittest import TestCase
 
+from pynicotine.sdcollectionitems import CollectionItem
 from pynicotine.sdcollectionitems import ARTISTS
 from pynicotine.sdcollectionitems import GENRES
 from pynicotine.sdcollectionitems import RECENT
@@ -17,6 +18,7 @@ from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_song_artists
+from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdstats import FileTags
@@ -82,6 +84,22 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(split_guests("Amadou & Mariam feat. Manu Chao", "Amadou & Mariam"), "Manu Chao")
         self.assertIsNone(split_guests("AC/DC", "DC Talk"))
         self.assertIsNone(split_guests("Quinto", ""))
+
+    def test_artists_to_look_for(self):
+
+        def item(title, artist, genre="Dub", num_songs=1, is_song=True, is_compilation=False):
+            paths = tuple(f"{title}{num}" for num in range(num_songs))
+            return CollectionItem(
+                paths, "", title, artist, is_compilation, None, genre, 0, is_song, artist.casefold(), "")
+
+        albums = [item("Dive", "Tycho", "Ambient", 8, False), item("Hits", "Moby", is_compilation=True),
+                  item("Fuego", "KOAN Sound & Asa", "Bass", 4, False)]
+        songs = [item("Awake", "Tycho"), item("Max Out", "KOAN Sound"), item("80s", "koan sound"), item("Noise", "")]
+        song_artists = {1: "KOAN Sound & Asa", 2: "KOAN Sound", 3: "KOAN Sound"}
+
+        self.assertEqual([tuple(artist) for artist in list_artists(albums, songs, song_artists)], [
+            ("Tycho", {"Ambient", "Dub"}, ["Dive"], ["Awake"]),
+            ("KOAN Sound", {"Bass", "Dub"}, ["Fuego"], ["Max Out", "80s"])])
 
     def test_artist_of_a_page(self):
 

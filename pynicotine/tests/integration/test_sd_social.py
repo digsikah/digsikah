@@ -84,8 +84,8 @@ WIDE = {
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
     "ban": [True] * 8,
     "no-ban": [False] * 8,
-    # Following: the list, who's in it and who is open. Someone you don't follow is the first one while they're open
-    "following": ["following", ["someone", "friend", "other"], "someone"],
+    # Following: the list, who's in it and who is open. Someone you don't follow is open without being in it
+    "following": ["following", ["friend", "other"], "someone"],
     "pick-in-following": ["following", ["friend", "other"], "friend"],
     # A 1366 px window has no room for the column of who they are
     "who-in-the-header": [True, False, "friend", True],
@@ -95,7 +95,9 @@ WIDE = {
     # Coming back leaves the rows of their folders and doesn't look at them yet; a refresh leaves them too, and only
     # turns on the button you had clicked; with a new list, new rows
     "kept-folders": [True, False, True, True, 3, False],
-    "someone-new": ["following", ["stranger", "friend", "other"], "stranger"],
+    "someone-new": ["following", ["friend", "other"], "stranger"],
+    "follow-who-is-open": [True, [["friend", "other", "stranger"], "stranger", "stranger"],
+                           [["friend", "other"], None, "stranger"]],
     "someone-you-follow": ["following", ["friend", "other"], "friend"],
     # Before their list comes: who, their albums, and the folder that Folders will open
     "from-a-download": ["downloader", "albums", ["Someone - Record"], "Music\\Someone - Record\\"],
