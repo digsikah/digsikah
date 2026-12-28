@@ -6,9 +6,12 @@ from opening a folder to painting a frame."""
 
 from gi.repository import GLib
 
+from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.sdgc import collect_what_is_left
 from pynicotine.sdgc import set_window_busy
 
 FIRST = -1000  # before any other source, or GLib wouldn't always ask this one
+COLLECT_INTERVAL = 10  # seconds: in small pieces, or it would be noticed
 
 
 class _WindowTurns(GLib.Source):
@@ -28,6 +31,12 @@ class _WindowTurns(GLib.Source):
 
 class _State:
     source = None
+    collect_id = None
+
+
+def _on_collect():
+    when_still(collect_what_is_left)
+    return GLib.SOURCE_CONTINUE
 
 
 def install():
@@ -35,6 +44,7 @@ def install():
     _State.source = _WindowTurns()
     _State.source.set_priority(FIRST)
     _State.source.attach(GLib.MainContext.default())
+    _State.collect_id = GLib.timeout_add_seconds(COLLECT_INTERVAL, _on_collect, priority=GLib.PRIORITY_LOW)
 
 
 def uninstall():
@@ -43,5 +53,9 @@ def uninstall():
     if _State.source is not None:
         _State.source.destroy()
         _State.source = None
+
+    if _State.collect_id is not None:
+        GLib.source_remove(_State.collect_id)
+        _State.collect_id = None
 
     set_window_busy(False)

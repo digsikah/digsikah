@@ -20,6 +20,7 @@ from contextlib import contextmanager
 
 
 MANY_BLOCKS = 4000000       # of memory: about half a million files
+MANY_NEW_BLOCKS = 20000     # one or two MB
 MAX_WAIT = 10               # seconds: whatever happens, a thread goes on
 MAX_WINDOW_TIME = 0.25
 SHORT_TURN = 0.0005         # seconds. Under 1 ms Windows doesn't wait for its clock, which goes by 15 ms
@@ -31,6 +32,7 @@ class _State:
     was_enabled = False
     turn = None             # the usual one, while there are pauses
     is_frozen = False
+    num_blocks = 0          # after the last time that everything was looked at
     window_is_free = threading.Event()
     nobody_waits = threading.Event()
     urgent_threads = set()
@@ -145,3 +147,16 @@ def _keep_apart():
     elif not _State.is_frozen:
         _State.is_frozen = True
         gc.callbacks.append(_on_collected)
+
+
+def collect_what_is_left():
+    """From time to time, when nothing moves. Python looks at the oldest objects once there are a quarter more of them,
+    without counting the ones that _keep_apart() puts there. The pages you had closed stayed for hours: 25 MB a minute
+    of going around. It takes less than a tenth of a second, and nothing if the program was left alone."""
+
+    num_blocks = sys.getallocatedblocks()
+    _State.num_blocks = min(_State.num_blocks, num_blocks)
+
+    if gc.isenabled() and num_blocks - _State.num_blocks > MANY_NEW_BLOCKS:
+        gc.collect()
+        _State.num_blocks = sys.getallocatedblocks()
