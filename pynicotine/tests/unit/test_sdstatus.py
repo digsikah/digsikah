@@ -16,6 +16,6 @@ class UnreachableTest(TestCase):
 
         for login_status, title in ((UserStatus.OFFLINE, "You're not connected"),
                                     (UserStatus.ONLINE, "anna isn't connected")):
-            with patch.object(sdstatus.core, "users", SimpleNamespace(login_status=login_status), create=True):
+            with patch.object(sdstatus.core, "users", SimpleNamespace(login_status=login_status)):
                 self.assertEqual(sdstatus.describe_unreachable("anna", is_offline=True)[0], title)
                 self.assertEqual(sdstatus.describe_unreachable("anna")[0], "anna isn't answering")
