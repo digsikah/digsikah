@@ -738,8 +738,12 @@ class FollowingPage(PeopleRecords):
         owned = set()
         files = {}
         facts = {}
-        no_songs = (_("Its songs aren't here yet"),
-                    elide_before_name(_("They come with the list of %s.") % username, username))
+        no_songs = (_("Its songs aren't here yet"),)
+
+        if self._describe_failure(username) is None:
+            # When the list isn't coming, the box on the left already says why
+            no_songs += (elide_before_name(_("They come with the list of %s.") % username, username),)
+
 
         if comparison is not None:
             items = {item["folder"]: item for item in comparison["only"] + comparison["common"]}
