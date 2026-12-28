@@ -18445,3 +18445,15 @@ msgstr "They may have canceled it, or their program may have closed. Try again, 
 
 msgid "Done on its own, so you know"
 msgstr "What it does on its own, so you know"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr ""
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] ""
+msgstr[1] ""

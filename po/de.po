@@ -23882,3 +23882,15 @@ msgstr "Das Genre, das es in die meisten Länder geschafft hat: %(genre)s, %(cou
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Ein Trend: %(country)s. %(percent)s der Benutzer haben %(genre)s geholt; anderswo %(others)s"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr "„%s“ übersprungen: nicht abspielbar"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] "%s Titel übersprungen: nicht abspielbar"
+msgstr[1] "%s Titel übersprungen: nicht abspielbar"

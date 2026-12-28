@@ -27,15 +27,19 @@ from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.utils import encode_path
+from pynicotine.utils import humanize
 
 BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
@@ -48,6 +52,9 @@ MIN_WIDTH = 620  # what is left of the smallest window: with less, the player wo
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
 COVER_WIDTH = 32
+MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
+MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
+WARNING_ICON = "dialog-warning-symbolic"
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
 
@@ -96,7 +103,6 @@ def read_song_info(file_path):
 
     try:
         from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
-        from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
 
         tag = TinyTag.get(encode_path(file_path), tags=True, duration=True, image=False)
 
@@ -174,6 +180,34 @@ def find_in_folder(file_path, step):
             return song_path
 
     return None
+
+
+def describe_failure(file_path):
+    """Why the player couldn't play it."""
+
+    if os.path.isfile(encode_path(file_path)):
+        return _("Digsikah can't play this file. Try your usual player.")
+
+    # Moved or deleted since the list was read: no other player would open it either
+    return _("This file isn't in its folder anymore.")
+
+
+class FailedMark(Gtk.Image):
+    """Beside the title of a song that the player couldn't play, in every list where it is. Its tooltip says why."""
+
+    __gtype_name__ = "DigsikahFailedMark"
+
+    def __init__(self, **kwargs):
+        super().__init__(icon_name=WARNING_ICON, visible=False, **kwargs)
+        add_css_class(self, "sd-warn")
+
+    def update(self, player, file_path):
+        """Returns why it couldn't be played, or None."""
+
+        reason = describe_failure(file_path) if player is not None and file_path in player.failed_paths else None
+        self.set_visible(reason is not None)
+        self.set_tooltip_text(reason)
+        return reason
 
 
 class TitleRow(Gtk.Widget):
@@ -263,6 +297,9 @@ class MiniPlayer:
         self.is_playing = False
         self.info = None          # SongInfo of the one in the player
         self.is_failed = False
+        self.failed_paths = set()  # the songs that couldn't be played, until they can or Digsikah closes
+        self._step = 0            # how the song was reached: 0, you chose it; 1 or -1, going through the others
+        self._num_skipped = 0     # in a row
         self.covers = None
         self._cover_data = None   # of the song, as PNG, for the controls of Windows
         self._are_keys_tried = False
@@ -274,6 +311,7 @@ class MiniPlayer:
         self._last_state = None
         self._tag_duration = None
         self._times_logged = False
+        self._is_missing = False
         self._seek_id = None
         self._seek_value = None
         self._seek_hold_until = 0
@@ -471,8 +509,14 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path, queue=(), goes_on=True):
-        """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends."""
+    def play_file(self, file_path, queue=(), goes_on=True, step=0):
+        """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends. step: 1 or -1
+        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped."""
+
+        self._num_skipped = 0
+        self._open_file(file_path, queue, goes_on, step)
+
+    def _open_file(self, file_path, queue, goes_on, step):
 
         backend = sdaudio.get_backend()
 
@@ -485,6 +529,7 @@ class MiniPlayer:
             self._cover_data = None
 
         self.file_path = file_path
+        self._step = step
         self.queue = tuple(queue)
         self.goes_on = bool(queue) and goes_on
         self._update_order()
@@ -507,7 +552,13 @@ class MiniPlayer:
 
         self._give_equalizer(backend)
 
-        if backend.open(file_path):
+        # Windows takes seconds to say that a file isn't there
+        self._is_missing = not os.path.isfile(encode_path(file_path))
+
+        if self._is_missing:
+            backend.close()
+
+        elif backend.open(file_path):
             backend.set_volume(self._get_volume())
             backend.play()
 
@@ -754,6 +805,33 @@ class MiniPlayer:
 
         return None
 
+    def _skip_failed(self):
+        """A song that can't be played doesn't leave the album in silence. Whether it went to another one: not from a
+        song you chose, which says why, nor after some in a row, as when a whole disk is missing."""
+
+        if not self._step or self._num_skipped >= MAX_SKIPPED:
+            return False
+
+        next_path = self._get_file(self._step)
+
+        if next_path is None:
+            return False
+
+        self._num_skipped += 1
+
+        if self._num_skipped > 1:
+            text = ngettext("%s song skipped: it can't be played", "%s songs skipped: they can't be played",
+                            self._num_skipped) % humanize(self._num_skipped)
+        else:
+            text = _("“%s” skipped: it can't be played") % shorten(self.info.title, MAX_NOTE_LETTERS)
+
+        show_note(text, WARNING_ICON)
+        self._open_file(next_path, self.queue, self.goes_on, self._step)
+        return True
+
+    def _get_state(self, backend):
+        return sdaudio.FAILED if self._is_missing else backend.get_state()
+
     def _set_bar_visible(self, visible):
         """The player is one more box under the section's box, aligned with it: the 20 px of the window's edge on
         both sides and under it, and the 12 px between boxes above it."""
@@ -775,7 +853,7 @@ class MiniPlayer:
         if backend is None or self.file_path is None:
             return
 
-        state = backend.get_state()
+        state = self._get_state(backend)
 
         if state == sdaudio.ENDED:
             # The song had ended: start it again
@@ -846,14 +924,27 @@ class MiniPlayer:
             self._timer_id = None
             return False
 
-        state = backend.get_state()
+        state = self._get_state(backend)
 
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
             next_path = self._get_file_after_end()
 
             if next_path:
-                self.play_file(next_path, self.queue, self.goes_on)
+                self.play_file(next_path, self.queue, self.goes_on, step=1)
                 return True
+
+        if state == sdaudio.FAILED and self._last_state != sdaudio.FAILED:
+            self.failed_paths.add(self.file_path)
+
+            if self._skip_failed():
+                return True
+
+        elif state == sdaudio.PLAYING:
+            self._num_skipped = 0
+
+            if self.file_path in self.failed_paths:
+                self.failed_paths.discard(self.file_path)
+                self._tell_file()
 
         self._last_state = state
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
@@ -874,9 +965,7 @@ class MiniPlayer:
             self._tell_file()
 
         if state == sdaudio.FAILED:
-            # Moved or deleted since the list was read: no other player would open it either
-            text = (_("Digsikah can't play this file. Try your usual player.") if os.path.isfile(self.file_path)
-                    else _("This file isn't in its folder anymore."))
+            text = describe_failure(self.file_path)
             self.details_label.set_text(text)
             self.details_label.set_tooltip_text(text)  # in a narrow window it's cut
             add_css_class(self.details_label, "sd-player-error")
@@ -944,7 +1033,7 @@ class MiniPlayer:
         backend = sdaudio.get_backend()
         position = backend.get_position() if backend is not None else None
         previous_path = None if position and position > RESTART_AFTER else self._get_file(-1)
-        self.play_file(previous_path or self.file_path, self.queue, self.goes_on)
+        self.play_file(previous_path or self.file_path, self.queue, self.goes_on, step=-1 if previous_path else 0)
 
     def skip(self, seconds):
         """Forward or back from where the song is."""
@@ -960,7 +1049,7 @@ class MiniPlayer:
         next_path = self._get_file(1) if self.file_path is not None else None
 
         if next_path is not None:
-            self.play_file(next_path, self.queue, self.goes_on)
+            self.play_file(next_path, self.queue, self.goes_on, step=1)
 
     def on_space(self):
 

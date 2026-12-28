@@ -34,6 +34,7 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdcoverfinder import CoverFinder
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
@@ -218,6 +219,9 @@ class CollectionCell(Gtk.Button):
         add_css_class(self.playing_mark, "sd-cover-playing")
         self.playing_mark.append(self.bars)
         overlay.add_overlay(self.playing_mark)
+        self.failed_mark = FailedMark(halign=Gtk.Align.END, valign=Gtk.Align.START)
+        add_css_class(self.failed_mark, "sd-cover-failed")
+        overlay.add_overlay(self.failed_mark)
         add_css_class(overlay, "sd-cover-box")
 
         # The artist and the year in one line: a long name is cut, the year never is
@@ -311,6 +315,7 @@ class CollectionCell(Gtk.Button):
         is_open = file_path in self.item.file_paths
         set_css_class(self, "sd-playing", is_open)
         self.playing_mark.set_visible(is_open)
+        self.failed_mark.update(self.page.get_player(), self.item.file_path if self.item.is_song else None)
         self.bars.set_playing(is_open and is_playing)
         self.play_mark.set_from_icon_name(
             "sd-pause-filled-symbolic" if is_open and is_playing else "sd-play-filled-symbolic")
@@ -2187,13 +2192,14 @@ class CollectionPage:
         """All its songs, one after the other, from the first one or this one. The one that is in the player already is
         paused, or goes on."""
 
+        step = 0 if first_path else 1  # the first one isn't a song you chose
         first_path = first_path or file_paths[0]
 
         if can_pause and self.get_playing()[0] == first_path:
             self.get_player().toggle()
             return
 
-        sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths)
+        sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths, step=step)
 
     def popup_item_menu(self, widget, item, pos_x, pos_y):
 
@@ -2698,6 +2704,8 @@ class AlbumPage:
         bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         title.append(bars)
+        failed_mark = FailedMark()
+        title.append(failed_mark)
         content.append(title)
 
         if has_artists and not self.is_stacked:
@@ -2714,8 +2722,10 @@ class AlbumPage:
 
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
+        row.sd_failed_mark = failed_mark
+        row.sd_name = ", ".join(filter(None, (song.title, credits_text)))
         row.sd_file_path = song.file_path
-        set_name(row, ", ".join(filter(None, (song.title, credits_text))))
+        set_name(row, row.sd_name)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
         self.song_rows[song.file_path] = row
         return row
@@ -2757,6 +2767,8 @@ class AlbumPage:
             row.sd_bars.set_visible(is_open)
             row.sd_bars.set_playing(is_open and is_playing)
             set_css_class(row, "sd-playing", is_open)
+            reason = row.sd_failed_mark.update(self.collection_page.get_player(), file_path)
+            set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
 
         if self.play_label is not None:
             is_playing = is_playing and playing_path in self.song_rows

@@ -28,6 +28,8 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdplayer import describe_failure
+from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdplayer import read_song_info
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
@@ -137,7 +139,9 @@ class NextRow(Gtk.Box):
         texts.append(self.title_label)
         texts.append(self.artist_label)
 
-        for widget in (self.number_label, self.cover, texts, self.duration_label):
+        self.failed_mark = FailedMark()
+
+        for widget in (self.number_label, self.cover, texts, self.failed_mark, self.duration_label):
             self.append(widget)
 
     def show_song(self, file_path, info, is_loose, covers):
@@ -470,7 +474,7 @@ class PlayerWindow(Window):
         self._shown_path = player.file_path
         # Without tags, the folder says more than an empty line
         artist = info.artist or os.path.basename(os.path.dirname(player.file_path))
-        info_text = player.details_label.get_text() if player.is_failed else get_info_text(player.file_path, info)
+        info_text = describe_failure(player.file_path) if player.is_failed else get_info_text(player.file_path, info)
         is_in_collection = player.is_in_collection()
 
         for button, text, can_go in ((self.title_button, info.title, is_in_collection),
@@ -542,6 +546,7 @@ class PlayerWindow(Window):
         file_path = list_item.get_item().get_string()
         is_loose = self.is_loose
         row.show_song(file_path, None, is_loose, self.player.covers)
+        row.failed_mark.update(self.player, file_path)
 
         def on_read(info):
             if row.file_path == file_path:

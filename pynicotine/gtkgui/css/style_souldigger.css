@@ -4063,6 +4063,7 @@ image.sd-cover-play { min-width: 32px; min-height: 32px; margin: 8px; border-rad
 button.sd-dash-album:hover image.sd-cover-play, button.sd-dash-album:focus-visible image.sd-cover-play { opacity: 1; }
 /* What is playing, to be found while the page goes by: bars that move where the button goes, and a ring outside of the
    cover, that is seen over any color */
+image.sd-cover-failed { min-width: 24px; min-height: 24px; margin: 8px; border-radius: 12px; background-color: var(--sd-card); }
 box.sd-cover-playing { min-width: 32px; min-height: 32px; margin: 8px; border-radius: 16px; color: var(--sd-onA);
     background-color: var(--sd-accent); }
 button.sd-dash-album.sd-plays:hover box.sd-cover-playing,

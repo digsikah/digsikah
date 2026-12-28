@@ -13,11 +13,11 @@ from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 
 
-def open_files(window, file_paths, can_play=True, queue=(), goes_on=True):
-    """One song goes to the player you chose; the rest, to the program Windows uses for them. queue and
-    goes_on: as in the small player, play_file()."""
+def open_files(window, file_paths, can_play=True, queue=(), goes_on=True, step=0):
+    """One song goes to the player you chose; the rest, to the program Windows uses for them. queue,
+    goes_on and step: as in the small player, play_file()."""
 
-    if can_play and len(file_paths) == 1 and _open_in_player(window, file_paths[0], queue, goes_on):
+    if can_play and len(file_paths) == 1 and _open_in_player(window, file_paths[0], queue, goes_on, step):
         return
 
     programs = []
@@ -34,7 +34,7 @@ def open_files(window, file_paths, can_play=True, queue=(), goes_on=True):
         _refuse_programs(window, programs)
 
 
-def _open_in_player(window, file_path, queue=(), goes_on=True):
+def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
     """A song asks the first time where to open it, like Windows' How do you want to open this file?, even if the small
     player is off; with Remember it doesn't ask again (Settings › General › Player). True if the player took it or the
     question is on the screen."""
@@ -42,7 +42,11 @@ def _open_in_player(window, file_path, queue=(), goes_on=True):
     if not SOULDIGGER_THEME_ENABLED or getattr(window, "sd_player", None) is None:
         return False
 
-    if not sdaudio.is_available() or not sdaudio.is_audio_file(file_path) or not os.path.isfile(file_path):
+    if not sdaudio.is_available() or not sdaudio.is_audio_file(file_path):
+        return False
+
+    if not os.path.isfile(file_path) and not (step and any(os.path.isfile(path) for path in queue)):
+        # A whole album is played even if its first song is gone
         return False
 
     from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
@@ -59,7 +63,7 @@ def _open_in_player(window, file_path, queue=(), goes_on=True):
             config.write_configuration()
             window.sd_player.update_enabled()
 
-        window.sd_player.play_file(file_path, queue, goes_on)
+        window.sd_player.play_file(file_path, queue, goes_on, step)
 
     if mode == "player":
         if not sdplayer.is_enabled():

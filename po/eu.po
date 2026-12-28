@@ -20945,3 +20945,15 @@ msgstr "Herrialde gehienetara iritsi den generoa: %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Joera bat: %(country)s. Erabiltzaileen %(percent)s %(genre)s hartu du; gainerakoetan, %(others)s"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr "«%s» saltatu da: ezin da erreproduzitu"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] "Abesti %s saltatu da: ezin da erreproduzitu"
+msgstr[1] "%s abesti saltatu dira: ezin dira erreproduzitu"

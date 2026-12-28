@@ -20,6 +20,7 @@ from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
+from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
@@ -505,6 +506,8 @@ class ArtistPage:
         bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         content.append(bars)
+        failed_mark = FailedMark()
+        content.append(failed_mark)
         duration_label = new_label(format_time(read_song.duration) if read_song.duration else "",
                                    css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
         duration_sizes.add_widget(duration_label)
@@ -512,6 +515,8 @@ class ArtistPage:
 
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
+        row.sd_failed_mark = failed_mark
+        row.sd_name = title
         row.sd_file_path = song.file_path
         set_name(row, title)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
@@ -597,6 +602,8 @@ class ArtistPage:
             row.sd_bars.set_visible(is_open)
             row.sd_bars.set_playing(is_open and is_playing)
             set_css_class(row, "sd-playing", is_open)
+            reason = row.sd_failed_mark.update(self.collection_page.get_player(), file_path)
+            set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
 
         for cell in self.album_cells:
             cell.update_playing()
