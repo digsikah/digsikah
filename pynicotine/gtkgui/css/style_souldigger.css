@@ -1186,6 +1186,8 @@ tooltip, tooltip.background {
     font-size: var(--sd-fs-small);
 }
 
+/* Windows that float, 8 px as those of Windows 11: libadwaita gives them more. Against the edges of the screen, none */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom) { border-radius: 8px; }
 /* Modal dialogs: opaque, 8 px, --e2 shadow; buttons in a --win footer */
 window.dialog.csd, window.messagedialog.csd, .sd-dialog {
     border-radius: 8px;

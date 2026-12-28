@@ -302,6 +302,10 @@ class MiniPlayer:
         self.cover_button = CoverButton()
         self.cover_button.connect("clicked", self.on_cover_clicked)
         self._update_cover_button(False)
+        # Whether the window is covered is only known by looking
+        pointer = Gtk.EventControllerMotion()
+        pointer.connect("enter", lambda *_args: self._update_cover_button(self._is_window_in_sight()))
+        self.cover_button.add_controller(pointer)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3)
@@ -899,6 +903,9 @@ class MiniPlayer:
         self.cover_button.set_tooltip_text(label)
         self.cover_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
+    def _is_window_in_sight(self):
+        return self.window_view is not None and self.window_view.is_visible() and not self.window_view.is_covered()
+
     def on_cover_clicked(self, *_args):
 
         if self.file_path is None:
@@ -909,7 +916,7 @@ class MiniPlayer:
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
             self.window_view = PlayerWindow(self, self._update_cover_button)
 
-        if self.window_view.is_visible():
+        if self._is_window_in_sight():
             self.window_view.close()
         else:
             self.window_view.present()

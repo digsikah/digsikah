@@ -5,7 +5,10 @@
 
 It's the same player as the bar's (sdplayer.py), seen larger: the bars of the song and of the volume share their values
 with it, and the texts and icons follow the bar's. Closing this window doesn't stop the music, and the main one can be
-minimized meanwhile. It's always as large, with the cover or with the list."""
+minimized meanwhile. It's always as large, with the cover or with the list.
+
+It has no button in the taskbar, where Digsikah is one program with one window. That's why it can't be minimized: there
+would be no way back. The cover of the bar brings it to the front."""
 
 import os
 import sys
@@ -295,6 +298,8 @@ def get_info_text(file_path, info):
 
 class PlayerWindow(Window):
 
+    sd_backdrop = True  # Mica, if the main window has it
+
     def __init__(self, player, on_visible):
         """on_visible(whether it's open), when it opens and when it closes."""
 
@@ -305,9 +310,11 @@ class PlayerWindow(Window):
         self.is_loose = False     # the list: loose songs, or the ones of an album or a folder
         self._shown_path = None
         self._bindings = []
+        self._owner_handle = None  # of the hidden window that keeps this one out of the taskbar
 
         widget = Gtk.Window(title="Digsikah", resizable=False, titlebar=self._create_title_bar())
         super().__init__(widget)
+        widget.connect("realize", self._leave_taskbar)
         add_css_class(widget, "sd-main")
         add_css_class(widget, "sd-player-window")
 
@@ -348,7 +355,7 @@ class PlayerWindow(Window):
         add_css_class(self.pin_button, "sd-player-pin")
         self.pin_button.connect("toggled", self.on_pin_toggled)
         content.append(self.pin_button)
-        content.append(Gtk.WindowControls(side=Gtk.PackType.END, decoration_layout=":minimize,close"))
+        content.append(Gtk.WindowControls(side=Gtk.PackType.END, decoration_layout=":close"))
 
         title_bar = Gtk.WindowHandle(child=content)
         add_css_class(title_bar, "sd-player-titlebar")
@@ -686,6 +693,7 @@ class PlayerWindow(Window):
             self.play_button.grab_focus()  # Space pauses
 
         super().present()
+        self._raise()
 
     def close(self, *_args):
 
@@ -706,7 +714,12 @@ class PlayerWindow(Window):
         for binding in self._bindings:
             binding.unbind()
 
+        owner_handle = self._owner_handle
         super().destroy()
+
+        if owner_handle:
+            from ctypes import windll  # pylint: disable=import-outside-toplevel
+            windll.user32.DestroyWindow(owner_handle)
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
 
@@ -762,6 +775,62 @@ class PlayerWindow(Window):
             log.add_debug("Player window: %s", error)
             return None
 
+    def _leave_taskbar(self, *_args):
+        """Windows gives no button to a window that has an owner. The main window can't be it, or this one would be
+        minimized with it: it's one that is never seen."""
+
+        def call(user32, handle, wintypes):
+
+            from ctypes import c_int, c_void_p  # pylint: disable=import-outside-toplevel
+
+            if self._owner_handle is None:
+                create_window = user32.CreateWindowExW
+                create_window.restype = wintypes.HWND
+                create_window.argtypes = (
+                    wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD, c_int, c_int, c_int, c_int,
+                    wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID)
+                # WS_EX_TOOLWINDOW, WS_POPUP
+                owner_handle = create_window(0x80, "Static", None, 0x80000000, 0, 0, 0, 0, None, None, None, None)
+                self._owner_handle = wintypes.HWND(owner_handle)
+
+            set_owner = user32.SetWindowLongPtrW
+            set_owner.restype = c_void_p
+            set_owner.argtypes = (wintypes.HWND, c_int, c_void_p)
+            set_owner(handle, -8, self._owner_handle.value)  # GWLP_HWNDPARENT
+
+        self._call_windows(call)
+
+    def is_covered(self):
+        """Open, but with another window over it, even if it's only a part."""
+
+        def call(user32, handle, wintypes):
+
+            from ctypes import byref  # pylint: disable=import-outside-toplevel
+
+            rect = wintypes.RECT()
+
+            if user32.IsIconic(handle):
+                return True
+
+            user32.GetWindowRect(handle, byref(rect))
+            user32.WindowFromPoint.restype = user32.GetAncestor.restype = wintypes.HWND
+            user32.WindowFromPoint.argtypes = (wintypes.POINT,)
+            user32.GetAncestor.argtypes = (wintypes.HWND, wintypes.UINT)
+
+            for part_x in (0.15, 0.5, 0.85):
+                for part_y in (0.1, 0.5, 0.9):
+                    point = wintypes.POINT(round(rect.left + (rect.right - rect.left) * part_x),
+                                           round(rect.top + (rect.bottom - rect.top) * part_y))
+                    found = user32.WindowFromPoint(point)
+
+                    # Nothing is found out of the screen
+                    if found and user32.GetAncestor(found, 2) != handle.value:  # GA_ROOT
+                        return True
+
+            return False
+
+        return self.is_visible() and bool(self._call_windows(call))
+
     def _place_on_top(self):
 
         is_on_top = self.pin_button.get_active()
@@ -770,6 +839,14 @@ class PlayerWindow(Window):
             flags = 0x0001 | 0x0002 | 0x0010  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
             # HWND_TOPMOST, HWND_NOTOPMOST
             user32.SetWindowPos(handle, wintypes.HWND(-1 if is_on_top else -2), 0, 0, 0, 0, flags)
+
+        self._call_windows(call)
+
+    def _raise(self):
+        """Over the main window, that has just been clicked: being the active one isn't always enough for that."""
+
+        def call(user32, handle, _wintypes):
+            user32.SetWindowPos(handle, None, 0, 0, 0, 0, 0x0001 | 0x0002)  # HWND_TOP, SWP_NOSIZE | SWP_NOMOVE
 
         self._call_windows(call)
 
