@@ -325,9 +325,11 @@ def main():
 
             for username in ("first one", "second one"):
                 person_profile.show(username)
-                wait(300)
+                wait(600)
                 ring = person_profile._waiting_ring  # pylint: disable=protected-access
-                steps.append([ring.get_mapped(), ring.get_first_child() is not None])
+                snapshot = Gtk.Snapshot()
+                ring.get_parent().snapshot_child(ring, snapshot)
+                steps.append([ring.get_mapped(), snapshot.to_node() is not None])
 
                 users.descriptions[username] = "Hello"
                 person_profile.refresh()
