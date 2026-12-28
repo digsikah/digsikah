@@ -9,6 +9,8 @@ import os
 import sys
 import traceback
 
+from unittest.mock import patch
+
 
 def main():
 
@@ -126,6 +128,31 @@ def main():
         return {"switches_with_chevron": switch_keys, "states": states, "asks": bool(asks),
                 "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts}
 
+    def restore_sections(settings):
+        """"Restore this section" in all of them, with another accent color: the sections that couldn't, and the color
+        that's left."""
+
+        accent = next(row for _section_id, row in settings.all_rows if row.key == "sd_accent")
+        next(button for value, button in accent.swatches.items() if value != accent.get_default()).set_active(True)
+        failed = [accent.get_value() == accent.get_default()]
+
+        class Dialog:
+            def __init__(self, callback, **_kwargs):
+                self.callback = callback
+
+            def present(self):
+                self.callback(self, "ok", None)
+
+        with patch("pynicotine.gtkgui.widgets.dialogs.OptionDialog", Dialog):
+            for section_id, title, _icon, rows in settings.sections:
+                try:
+                    settings.on_restore_section(None, [row for row in rows if isinstance(row, sdsettings.Row)], title)
+                except Exception:  # pylint: disable=broad-except
+                    failed.append(f"{section_id}: {traceback.format_exc()}")
+
+        return {"failed": failed, "is_default": accent.get_value() == accent.get_default(),
+                "is_ringed": accent.swatches[accent.get_default()].get_active()}
+
     def get_card_icons(widget):
         if widget.has_css_class("sd-settings-row-icon"):
             return [widget.get_icon_name()]
@@ -182,6 +209,8 @@ def main():
                         results[section_id] = measure(settings.section_boxes[section_id], self.widget)
 
                     if index >= len(state["sections"]):
+                        results["restored"] = restore_sections(settings)
+
                         with open(output_path, "w", encoding="utf-8") as file_handle:
                             json.dump(results, file_handle)
                         os._exit(0)  # pylint: disable=protected-access

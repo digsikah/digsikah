@@ -289,6 +289,7 @@ class Row:
         self.warning = warning  # takes the place of the subtitle while the switch is on, if it has something to say
         self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
+        self.swatches = {}  # {value: its circle}, only for the accent color
         self.found_widget = None  # what lights up when you come from the search
         self.revealer = None  # shows its card only while the option above needs it
         self.parent_card = None  # the card of that option
@@ -2085,6 +2086,7 @@ class SouldiggerSettings:
                 css.append(f"button.{css_name} {{ background-color: {sdtheme.resolve_accent(value)}; }}")
 
             button.connect("toggled", self.on_swatch_toggled, row, value)
+            row.swatches[value] = button
             box.append(button)
             group_button = group_button or button
 
@@ -2519,6 +2521,10 @@ class SouldiggerSettings:
 
                 if row.kind == "switch":
                     row.widget.set_active(bool(default))
+
+                elif row.swatches:
+                    # The accent color: circles, not a drop-down
+                    row.swatches[default].set_active(True)
 
                 elif row.kind == "choice":
                     values = [value for value, _label in row.options]

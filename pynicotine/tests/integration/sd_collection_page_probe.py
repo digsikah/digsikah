@@ -136,6 +136,20 @@ def main():
             cell = window.widget.get_focus()
             results["focus"].append(cell.get_ancestor(sdcollectionpage.CollectionRow).index - last_row)
 
+        # A row that the list has just made isn't drawn yet, and it keeps the focus; a field of a hidden page doesn't
+        focus = window.widget.get_focus()
+        list_row = focus.get_ancestor(sdcollectionpage.CollectionRow).get_parent()
+        list_row.set_child_visible(False)
+        window.sd_chrome._leave_hidden_focus()  # pylint: disable=protected-access
+        results["new_row"] = [focus.get_mapped(), window.widget.get_focus() is focus]
+        list_row.set_child_visible(True)
+        page.search_entry.grab_focus()
+        focus = window.widget.get_focus()
+        focus.get_parent().set_child_visible(False)
+        window.sd_chrome._leave_hidden_focus()  # pylint: disable=protected-access
+        results["hidden_field"] = [focus.get_mapped(), window.widget.get_focus() is focus]
+        focus.get_parent().set_child_visible(True)
+
         # The header marks what is in sight, all of them have their turn, and the one you click stays marked at the top
         adjustment = page.scrolled.get_vadjustment()
         adjustment.set_value(0)

@@ -59,6 +59,9 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["focus"], [2, 0, 2, 0])
 
+        self.assertEqual(results["new_row"], [False, True])
+        self.assertEqual(results["hidden_field"], [False, False])
+
         self.assertEqual(results["num_out_of_sight"], 0)
         self.assertEqual(results["marked"], [results["places"], results["places"][::-1]])
         self.assertEqual([title for title, _top in results["clicked"]], results["places"])

@@ -92,8 +92,8 @@ class UserBrowse:
     def __init__(self):
 
         self.users = {}
-        self.find_known_list = None  # find_known_list(username): their list if a page already has it, for keep_list()
-        self._requested = {}         # username: when we asked for their list, while it hasn't come
+        self.find_known_list = lambda _username: None  # their list if a page already has it, for keep_list()
+        self._requested = {}  # username: when we asked for their list, while it hasn't come
         self.user_shares_folder = os.path.join(config.data_folder_path, "usershares")
         self._task_pools: dict[TaskType, ProcessPoolExecutor | ThreadPoolExecutor] = {}
 
@@ -142,7 +142,7 @@ class UserBrowse:
 
         is_refresh = new_request
 
-        if not is_refresh and username not in self.users and self.find_known_list is not None:
+        if not is_refresh and username not in self.users:
             known_list = self.find_known_list(username)
 
             if known_list is not None:
