@@ -2483,6 +2483,11 @@ class DiscoverPage(PeopleRecords):
                              lambda: self._retry_person(username))
             return entries
 
+        if not comparison["only"] and not comparison["common"]:
+            # Not "You already have all their records": there are none
+            self._show_no_records(username)
+            return entries
+
         self.view_tabs.set_visible(True)
 
         records = {view: self._filter_records(copies) for view, copies in comparison["records"].items()}
@@ -2542,6 +2547,21 @@ class DiscoverPage(PeopleRecords):
                 self._add_records(entries, username, group)
 
         return entries
+
+    def _show_no_records(self, username):
+        """Their list came without music. The same words as in Following."""
+
+        from pynicotine.gtkgui.sdstatus import describe_empty_list  # pylint: disable=import-outside-toplevel
+
+        library = self.libraries[username]
+
+        if library["public"] or library["private"]:
+            self.folders_state.show_empty(_("There's no music in their folders"), icon_name="sd-folder-symbolic")
+            return
+
+        title, text = describe_empty_list(username)
+        self.folders_state.show_empty(title, text, icon_name="sd-folder-symbolic", button_label=_("Try again"),
+                                      callback=lambda: self._retry_person(username))
 
     def on_view_toggled(self, button, _pspec, view):
         if button.get_active():

@@ -61,3 +61,25 @@ class FolderWithoutMusicTest(TestCase):
 
         self.assertEqual(self.sdpersonprofile._count_artists(folders),  # pylint: disable=protected-access
                          {"Nina Simone": 2})
+
+    def test_users_like_you_do_not_say_you_have_it_all(self):
+
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from pynicotine.gtkgui import sddiscover
+
+        state = Mock()
+        page = SimpleNamespace(folders_state=state)
+        show = sddiscover.DiscoverPage._show_no_records  # pylint: disable=protected-access
+
+        page.libraries = {"anna": {"public": {"Books\\Asimov": []}, "private": {}}}
+        show(page, "anna")
+        self.assertEqual(state.show_empty.call_args.args[0], "There's no music in their folders")
+
+        page.libraries = {"anna": {"public": {}, "private": {}}}
+
+        with patch("pynicotine.gtkgui.sdstatus.core") as mock_core:
+            mock_core.users.watched = {}
+            show(page, "anna")
+
+        self.assertEqual(state.show_empty.call_args.args[0], "Their list is empty")
