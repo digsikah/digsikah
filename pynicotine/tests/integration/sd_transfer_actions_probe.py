@@ -47,6 +47,26 @@ def measure_more_menu(page, button, results):
     yield
 
 
+def get_switch_source_texts(page, transfer):
+    """What "Switch source" says at the top: before anyone has it, with someone for one file, and for several."""
+
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
+    from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+
+    dialog = SwitchSourceDialog(page, [transfer])
+    texts = [dialog.intro_label.get_text()]
+    core.users.login_status = UserStatus.ONLINE
+
+    for has_sources, num_files in ((False, 1), (True, 1), (True, 2)):
+        dialog.wanted = dialog.wanted[:1] * num_files
+        dialog.update_intro(has_sources)
+        texts.append(dialog.intro_label.get_text())
+
+    core.users.login_status = UserStatus.OFFLINE
+    return texts
+
+
 def main():
 
     output_path, music_folder_path = sys.argv[1:3]
@@ -183,6 +203,11 @@ def main():
             component.transfers["away" + waiting_transfer.virtual_path] = waiting_transfer
             page.update_model(waiting_transfer)
             yield
+            results[f"{page.type} user left"] = page.get_album_status([waiting_transfer], 0, 10, 0)
+
+            if page.type == "download":
+                results["switch source"] = get_switch_source_texts(page, waiting_transfer)
+
             page._on_sd_clear_failed()  # pylint: disable=protected-access
             results[f"{page.type} failed"] = sorted(str(transfer.status) for transfer in page.sd_pending_clear or ())
             page.on_undo_clear()

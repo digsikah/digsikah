@@ -23,6 +23,7 @@ from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import find_sources
 from pynicotine.sdsources import search_term_for
 from pynicotine.sdsources import split_path
+from pynicotine.slskmessages import UserStatus
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
@@ -76,12 +77,11 @@ class SwitchSourceDialog(Dialog):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         explanation = explain_download(first)
-        reason = (explanation[0] + ". ") if explanation is not None else ""
-        album = downloads_view.get_album_name(self.folder_path)
-        box.append(Gtk.Label(
-            label=_("%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same "
-                    "quality or better:") % {"album": album, "reason": reason, "num": humanize(len(self.wanted))},
-            xalign=0, wrap=True, max_width_chars=70))
+        self.reason = (explanation[0] + ". ") if explanation is not None else ""
+        self.album = downloads_view.get_album_name(self.folder_path)
+        self.intro_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
+        self.update_intro()
+        box.append(self.intro_label)
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(card, "sd-card")
@@ -129,6 +129,26 @@ class SwitchSourceDialog(Dialog):
 
         events.connect("hidden-search-response", self.on_search_response)
         self.start_search()
+
+    def update_intro(self, has_sources=False):
+        """What it's about. "These users have it" only once there are some: before, there's nobody under it."""
+
+        if not has_sources:
+            text = self.album
+
+            if self.reason and core.users.login_status != UserStatus.OFFLINE:
+                # Without connection the page under it already says so
+                text = f"{self.album}. {self.reason}".strip()
+
+        elif len(self.wanted) == 1:
+            text = _("%(album)s. %(reason)sThese users have the same file, with the same quality or better:") % {
+                "album": self.album, "reason": self.reason}
+        else:
+            text = _("%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same "
+                     "quality or better:") % {
+                "album": self.album, "reason": self.reason, "num": humanize(len(self.wanted))}
+
+        self.intro_label.set_text(text)
 
     # Searching #
 
@@ -195,6 +215,7 @@ class SwitchSourceDialog(Dialog):
             self.rows.append(self._create_row(source, is_first=(index == 0)))
 
         if sources:
+            self.update_intro(has_sources=True)
             self.stack.set_visible_child_name("rows")
 
         return False

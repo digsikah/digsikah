@@ -16311,6 +16311,11 @@ msgstr "Aldatu iturria"
 msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
 msgstr "%(album)s. %(reason)sErabiltzaile hauek karpeta bera dute, %(num)s fitxategiekin eta kalitate berarekin edo hobearekin:"
 
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
+msgstr "%(album)s. %(reason)sErabiltzaile hauek fitxategi bera dute, kalitate berarekin edo hobearekin:"
+
 msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
 msgstr "Aldatzean, falta diren fitxategiak erabiltzaile berriari eskatzen zaizkio eta zerrendatik eta %s erabiltzailearen ilaratik kentzen dira. Ezer ez da berez aldatzen: zuk aukeratzen duzu."
 

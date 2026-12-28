@@ -18745,6 +18745,11 @@ msgstr "Cambia fonte"
 msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
 msgstr "%(album)s. %(reason)sQuesti utenti hanno la stessa cartella, con i %(num)s file e la stessa qualità o migliore:"
 
+#: pynicotine/gtkgui/sdswitchsource.py
+#, python-format
+msgid "%(album)s. %(reason)sThese users have the same file, with the same quality or better:"
+msgstr "%(album)s. %(reason)sQuesti utenti hanno lo stesso file, con la stessa qualità o migliore:"
+
 msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
 msgstr "Quando cambi, i file che mancano vengono chiesti al nuovo utente e tolti dalla lista e dalla coda di %s. Niente cambia da solo: scegli tu."
 

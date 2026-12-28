@@ -2835,6 +2835,18 @@ def format_quality(basename, attributes, markup=False):
     return _join_quality(file_format, quality, high_resolution, markup)
 
 
+def describe_quality(basename, attributes, size):
+    """The tooltip of a quality: the same words as in the column, and how many kbps a lossless file takes on average,
+    which the column doesn't say."""
+
+    quality = format_quality(basename, attributes)
+
+    if attributes.bit_depth and attributes.sample_rate and attributes.length and size:
+        quality += " · " + _("%(bitrate)s kbps") % {"bitrate": humanize(round(size * 8 / attributes.length / 1000))}
+
+    return quality
+
+
 def _join_quality(file_format, quality, high_resolution, markup):
 
     if not quality:

@@ -35,6 +35,7 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import describe_quality
 from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
@@ -2784,12 +2785,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if explanation is not None:
             return explanation
 
-        # Always include bitrate in tooltip
-        size = treeview.get_row_value(iterator, "size_data")
-        h_quality, _bitrate, _h_length, _length = file_attributes.parse_quality_length(
-            size, always_show_bitrate=True)
-
-        return h_quality
+        return describe_quality(
+            treeview.get_row_value(iterator, "filename") or "", file_attributes,
+            treeview.get_row_value(iterator, "size_data"))
 
     def on_file_popup_menu(self, menu, _widget):
 
