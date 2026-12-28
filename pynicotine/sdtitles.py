@@ -100,7 +100,7 @@ def _read_artists(file_path):
     except Exception:  # pylint: disable=broad-except
         return "", ""
 
-    return (tag.albumartist or "").strip(), (tag.artist or "").strip()
+    return format_artist(tag.albumartist), format_artist(tag.artist)
 
 
 def get_folder_artist(folder_path, file_paths=()):
