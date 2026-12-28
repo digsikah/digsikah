@@ -113,6 +113,15 @@ class CollectWhatIsLeftTest(TestCase):
 
         return page
 
+    def test_window_opened_while_a_list_is_read(self):
+
+        gc.enable()
+
+        with pause_garbage_collection():
+            collect_only_here()
+
+        self.assertFalse(gc.isenabled())
+
     def test_pages_you_closed(self):
 
         page = self.close_a_page()

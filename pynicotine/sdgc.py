@@ -159,8 +159,10 @@ def collect_only_here():
     the window's: the pages you had closed were taken apart in another thread while GTK was drawing, which doesn't
     expect it, and once in many hours the program closed without a word."""
 
-    _State.is_only_here = True
-    gc.disable()
+    with _State.lock:
+        _State.is_only_here = True
+        _State.was_enabled = False  # a list that is being read at this moment doesn't bring it back when it finishes
+        gc.disable()
 
 
 def collect_what_is_left():
