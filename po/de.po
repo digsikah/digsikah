@@ -24234,3 +24234,68 @@ msgstr "Hinzufügen"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Vielleicht nicht der richtige: bitte ansehen"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You now follow %s, and you'll get an alert when they come online"
+msgstr "Du folgst jetzt %s und wirst bei der Anmeldung benachrichtigt"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You'll get an alert when %s comes online"
+msgstr "Du wirst benachrichtigt, wenn %s sich anmeldet"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "No more alerts when %s comes online"
+msgstr "Du wirst nicht mehr benachrichtigt, wenn %s sich anmeldet"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "%s is no longer banned"
+msgstr "%s ist nicht mehr gesperrt"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Recent names forgotten"
+msgstr "Letzte Namen geleert"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Wish removed"
+msgstr "Wunsch entfernt"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%s is already in the group"
+msgstr "%s ist schon in der Gruppe"
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "%s is already in the room"
+msgstr "%s ist schon im Raum"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+#, python-format
+msgid "“%s” is already there"
+msgstr "„%s“ ist schon da"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the search history is empty"
+msgstr "Erledigt: Der Suchverlauf ist leer"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: there are no saved filters left"
+msgstr "Erledigt: Es gibt keine gespeicherten Filter mehr"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s has access now"
+msgstr "%s hat jetzt Zugriff"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Request from %s denied"
+msgstr "Anfrage von %s abgelehnt"
+
+#: pynicotine/gtkgui/application.py
+msgid "Shared folders up to date"
+msgstr "Freigegebene Ordner sind auf dem neuesten Stand"

@@ -44,6 +44,25 @@ class FollowNewsTest(TestCase):
             self.db.record_followed_folders("vinil_bcn", {"Comics\\Akira": 6}, now=1000 + num_scan, has_music=has_music)
             self.assertIs(self.db.has_followed_music("vinil_bcn"), has_music)
 
+    def test_following_again_after_undoing_leaves_everything_as_it_was(self):
+
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10, "A\\Album 2": 8}, now=2000)
+        since = self.db.get_person("vinil_bcn")["followed_at"]
+        news = [tuple(row) for row in self.db.get_followed_news(since=0)]
+
+        deleted = self.db.unfollow("vinil_bcn")
+        self.assertEqual(self.db.get_following(), [])
+        self.assertEqual(self.db.get_followed_news(since=0), [])
+
+        with patch("pynicotine.sddb._now", return_value=since + 5):
+            self.db.follow("vinil_bcn")
+
+        self.db.follow_again("vinil_bcn", deleted)
+        self.assertEqual(self.db.get_person("vinil_bcn")["followed_at"], since)
+        self.assertEqual([tuple(row) for row in self.db.get_followed_news(since=0)], news)
+        self.assertEqual(self.db.get_followed_scan_time("vinil_bcn"), 2000)
+
     def test_folders_that_show_up_later_are_new(self):
 
         self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)

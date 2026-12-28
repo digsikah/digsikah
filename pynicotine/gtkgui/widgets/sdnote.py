@@ -104,10 +104,12 @@ class Note:
         if callback is not None:
             callback()
 
-    def show(self, text, icon_name=CHECK_ICON, show_time=LONG_TIME, button_label=None, callback=None):
-        """button_label, callback: what to do next, when there's something to do."""
+    def show(self, text, icon_name=CHECK_ICON, show_time=LONG_TIME, button_label=None, callback=None,
+             flyout=None):
+        """button_label, callback: what to do next, when there's something to do. flyout: see show_note()."""
 
-        anchor = self._get_anchor()
+        is_in_flyout = flyout is not None and flyout.get_mapped()
+        anchor = flyout.get_child() if is_in_flyout else self._get_anchor()
 
         if anchor is None:
             return
@@ -128,7 +130,10 @@ class Note:
         rectangle = Gdk.Rectangle()
         rectangle.x, rectangle.y, rectangle.width, rectangle.height = anchor.get_width() // 2, 0, 1, 1
 
-        if anchor is not self.anchor:
+        if is_in_flyout:
+            rectangle.y = anchor.get_height()
+
+        elif anchor is not self.anchor:
             rectangle.y = max(0, anchor.get_height() - self.anchor.get_height() - self.BOTTOM_GAP)
 
         if self.popover.get_parent() is not anchor:
@@ -136,6 +141,7 @@ class Note:
             self.popover.unparent()
             self.popover.set_parent(anchor)
 
+        self.popover.set_position(Gtk.PositionType.BOTTOM if is_in_flyout else Gtk.PositionType.TOP)
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.timer_id = GLib.timeout_add(show_time, self.fade_out)
@@ -172,10 +178,19 @@ class Note:
         self.popover.unparent()
 
 
-def show_note(text, icon_name=CHECK_ICON):
+def show_note(text, icon_name=CHECK_ICON, undo=None, flyout=None):
+    """undo: puts back what you have just taken away. The note then waits longer, with its button. flyout: the one that
+    is still open, if the click was in it. The note hangs from it: anywhere else, the click on Undo would only close
+    the flyout."""
 
-    if Note.current is not None:
+    if Note.current is None:
+        return
+
+    if undo is None:
         Note.current.show(text, icon_name)
+    else:
+        Note.current.show(text, icon_name, show_time=ACTION_TIME, button_label=_("Undo"), callback=undo,
+                          flyout=flyout)
 
 
 def show_error_note(text):

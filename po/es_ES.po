@@ -23221,3 +23221,68 @@ msgstr "Añadirlas"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Quizá no es este: míralo"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You now follow %s, and you'll get an alert when they come online"
+msgstr "Ahora sigues a %s y recibirás un aviso cuando se conecte"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "You'll get an alert when %s comes online"
+msgstr "Recibirás un aviso cuando %s se conecte"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "No more alerts when %s comes online"
+msgstr "Ya no recibirás avisos cuando %s se conecte"
+
+#: pynicotine/gtkgui/sdusers.py
+#, python-format
+msgid "%s is no longer banned"
+msgstr "%s ya no tiene ningún veto"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Recent names forgotten"
+msgstr "Nombres recientes borrados"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Wish removed"
+msgstr "Deseo quitado"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%s is already in the group"
+msgstr "%s ya está en el grupo"
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "%s is already in the room"
+msgstr "%s ya está en la sala"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+#, python-format
+msgid "“%s” is already there"
+msgstr "«%s» ya está"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the search history is empty"
+msgstr "Hecho: el historial de búsquedas está vacío"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: there are no saved filters left"
+msgstr "Hecho: ya no queda ningún filtro guardado"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s has access now"
+msgstr "%s ya tiene acceso"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Request from %s denied"
+msgstr "Petición de %s denegada"
+
+#: pynicotine/gtkgui/application.py
+msgid "Shared folders up to date"
+msgstr "Carpetas compartidas al día"

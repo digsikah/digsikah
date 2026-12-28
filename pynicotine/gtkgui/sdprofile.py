@@ -15,6 +15,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
@@ -1755,6 +1756,10 @@ class OwnProfileView:
 
     # The card on the left #
 
+    def point_at_picture(self):
+        """You asked for your profile with it already in front of you."""
+        sdhere.beat_inside(self.widget, "sd-identity-picture")
+
     def _build_profile_card(self, username):
         """Who you are and what others read."""
 
@@ -1781,6 +1786,8 @@ class OwnProfileView:
         else:
             # The circle with your initial, and "Add a picture" under it
             frame = self._build_no_picture(username)
+
+        add_css_class(frame, "sd-identity-picture")
 
         if self.page_id == "edit":
             self.editor = ProfileEditor(self)

@@ -664,8 +664,14 @@ class ProfileEditor:
 
         key = like_key(text)
 
-        if text and key not in config.sections["interests"]["likes"]:
-            self._change_like(key, text, is_added=True)
+        if not text:
+            return
+
+        if key in config.sections["interests"]["likes"]:
+            sdnote.show_note(_("“%s” is already there") % text, sdnote.INFO_ICON)
+            return
+
+        self._change_like(key, text, is_added=True)
 
     def _on_like_closed(self, field):
         """The name is already a chip: the field starts again from nothing."""

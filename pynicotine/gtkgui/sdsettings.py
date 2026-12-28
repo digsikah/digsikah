@@ -1037,13 +1037,21 @@ class SouldiggerSettings:
                 "souldigger", "groups_no_limits")
         ]
 
+        self.clear_history_row = Row(
+            "button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history)
+        self.quick_filters_row = Row(
+            "button", _("Quick filters"),
+            _("The ones you saved show up under the search bar. To remove one, right-click "
+              "it"), button=_("Delete all"),
+            callback=self.on_clear_quick_filters)
+
         search = [
             group(_("Search history")),
             Row("switch", _("Save the search history"),
                 _("They show up under the search field when you click it, and while you type"),
                 "searches", "enable_history",
                 apply=self.on_populate_search_history),
-            Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
+            self.clear_history_row,
             group(_("Results")),
             # The results' chip starts as this says
             Row("switch", _("Start with “Only music” on"),
@@ -1060,10 +1068,7 @@ class SouldiggerSettings:
                 _("Before each user's name. With a VPN, it may not be their real country"),
                 "searches", "sd_show_flags",
                 apply=self.on_show_search_flags),
-            Row("button", _("Quick filters"),
-                _("The ones you saved show up under the search bar. To remove one, right-click "
-                  "it"), button=_("Delete all"),
-                callback=self.on_clear_quick_filters),
+            self.quick_filters_row,
             ADVANCED,
             Row("choice", _("Maximum results you send per search"),
                 _("How many of your files someone can see, at most, when they search for something you have"),
@@ -1676,7 +1681,7 @@ class SouldiggerSettings:
             self._set_folder_label(row)
             texts.append(card_width(row.widget))
 
-        if row.subtitle or row.kind in {"addon", "order"}:
+        if row.subtitle or row.kind in {"addon", "order", "button"}:
             text = self._get_subtitle(row)
             subtitle = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=70)
             add_css_class(subtitle, "sd-t2")
@@ -1690,6 +1695,8 @@ class SouldiggerSettings:
 
             texts.append(card_text(subtitle) if subtitle.get_wrap() else card_width(subtitle))
             row.subtitle_label = subtitle
+            # A button without a text under its title has one once you click it, to say that it's done
+            subtitle.set_visible(bool(text) or row.kind != "button")
 
         page_icon = getattr(row, "page_icon", None)
 
@@ -2717,6 +2724,7 @@ class SouldiggerSettings:
 
     def on_clear_history(self):
         self.application.window.search.clear_search_history()
+        self._set_row_text(self.clear_history_row, _("Done: the search history is empty"))
 
     def on_regroup_searches(self):
 
@@ -2733,6 +2741,7 @@ class SouldiggerSettings:
 
         config.sections["searches"]["sd_quick_filters"].clear()
         config.write_configuration()
+        self._set_row_text(self.quick_filters_row, _("Done: there are no saved filters left"))
 
         for page in self.application.window.search.pages.values():
             page.update_quick_filter_chips()
@@ -2840,6 +2849,7 @@ class SouldiggerSettings:
 
         if subtitle_label is not None:
             subtitle_label.set_label(text)
+            subtitle_label.set_visible(bool(text) or row.kind != "button")
 
     def on_check_port(self):
 
