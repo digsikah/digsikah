@@ -15,6 +15,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sddb import DatabaseError
+from pynicotine.sdsources import AUDIO_EXTENSIONS
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import UserStatus
 
@@ -164,6 +165,7 @@ class FollowNews:
     def _record_folders(db, username, msg, emit):
 
         folders = {}
+        has_music = False
 
         for folder_list in (msg.public_folders, msg.private_folders):
             for folder_path, files in folder_list:
@@ -172,9 +174,12 @@ class FollowNews:
 
                 if files:
                     folders[folder_path] = folders.get(folder_path, 0) + len(files)
+                    has_music = has_music or any(
+                        file_data.path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS for file_data in files)
 
         try:
-            new_paths = db.record_followed_folders(username, folders)
+            new_paths = db.record_followed_folders(
+                username, folders, has_music=has_music if folders else None)
 
         except DatabaseError:
             if db.is_open:

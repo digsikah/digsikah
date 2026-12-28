@@ -20731,8 +20731,8 @@ msgid "Pictures of artists"
 msgstr "Artisten argazkiak"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Bat bilatzen duzunean bakarrik, edo artista guztientzat aktibatzen baduzu (Ezarpenak › Deskargak). Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
+msgstr "Bat bilatzen duzunean bakarrik, edo artista guztientzat aktibatzen baduzu (Ezarpenak › Deskargak). Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere. Erantzunak nongoa den ere esaten du, eta Digsikah-k ordenagailu honetan gordetzen du Estatistiketako bitxikerietarako."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -20942,6 +20942,53 @@ msgstr "Herrialde gehienetara iritsi den generoa: %(genre)s, %(countries)s"
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Joera bat: %(country)s. Erabiltzaileen %(percent)s %(genre)s hartu du; gainerakoetan, %(others)s"
 
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr "«%s» saltatu da: ezin da erreproduzitu"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] "Abesti %s saltatu da: ezin da erreproduzitu"
+msgstr[1] "%s abesti saltatu dira: ezin dira erreproduzitu"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "Karpeta berri %(num)s"
+msgstr[1] "%(num)s karpeta berri"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] "Karpeta %(total)setik %(num)s"
+msgstr[1] "%(total)s karpetatik %(num)s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr "Ez dago «%s»-rekin bat datorren karpetarik"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr "Karpetak atalean fitxategiak ere bila ditzakezu."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr "Fitxategiak oraindik ez dira iritsi"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr "Aukeratu karpeta bat"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr "Hemen ikusiko dituzu haren fitxategiak deskargatu aurretik."
+
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
 msgstr "Argazkien webguneek ez dute erantzuten une honetan. Saiatu berriro geroago."
@@ -21032,3 +21079,59 @@ msgid "Review %(num)s picture"
 msgid_plural "Review %(num)s pictures"
 msgstr[0] "Berrikusi argazki %(num)s"
 msgstr[1] "Berrikusi %(num)s argazki"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s"
+msgstr "Irteera: %(origin)s. Helmuga: %(country)s. %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Back home: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Etxera itzulia: %(country)s. Norbaitek hartutakoa: %(amount)s, %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists they've taken are from at least %s"
+msgstr "Hartu dizkizuten artisten jatorria: gutxienez %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists you've downloaded are from at least %s"
+msgstr "Deskargatu dituzun artisten jatorria: gutxienez %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s musika"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Genero berekoak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Artista bakoitzaz gehiago"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Argazki handiarekin, nongoa den, norengandik deskargatu duzun eta genero bereko beste batzuk."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Erabiltzaile %(num)srengandik deskargatua, %(year)s(e)tik"
+msgstr[1] "%(num)s erabiltzailerengandik deskargatua, %(year)s(e)tik"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "Erabiltzaile %(num)sek deskargatu dizkizu bere abestiak"
+msgstr[1] "%(num)s erabiltzailek deskargatu dizkizute bere abestiak"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Erakutsi denak (%s)"

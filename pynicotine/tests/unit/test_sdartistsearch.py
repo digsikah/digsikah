@@ -166,9 +166,11 @@ class ArtistSearchTest(TestCase):
                 link("https://evilinstagram.com/manel"), link("file://instagram.com/x"), link(None),
                 link("https://www.wikidata.org/wiki/Q42", "wikidata")]},
             "/artist/": _artists(("Manel", ARTIST_ID))})
-        photos, pages, _is_complete = sdartistsearch.find_photos("Manel", [], [], fetch, fetch)
+        all_details = []
+        photos, pages, _is_complete = sdartistsearch.find_photos("Manel", [], [], fetch, fetch, all_details.append)
 
         self.assertEqual(photos, [])
+        self.assertEqual([list(details) for details in all_details], [["relations"]])  # where they are from comes along
         self.assertEqual(pages, (
             ("Bandcamp", "https://manel.bandcamp.com/"), ("YouTube", "https://www.youtube.com/manel")))
         # Known already: Wikidata isn't asked who it is
@@ -197,6 +199,14 @@ class ArtistSearchTest(TestCase):
         found, _is_complete, urls = find({**audiodb, **commons})
         self.assertEqual(found, ["TheAudioDB"])
         self.assertFalse([url for url in urls if "wikimedia" in url or "fanart" in url])
+
+        # Where they are from, as when you search for it
+        details = Mock()
+        answers = _Internet({**known, **audiodb, "inc=url-rels": {"country": "JP"}})
+        # The most specific part first
+        answers.answers = dict(sorted(answers.answers.items(), key=lambda item: item[0] != "inc=url-rels"))
+        sdartistsearch.find_main_photo("Boris", ["Pink"], [], answers, answers, details)
+        details.assert_called_once_with({"country": "JP"})
 
         # Too small, the one of the other site
         small = {"thumb.jpg": _image(400), **audiodb, **commons}

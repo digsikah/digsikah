@@ -22655,8 +22655,8 @@ msgid "Pictures of artists"
 msgstr "Fotos de los artistas"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Solo cuando buscas una, o para todos los artistas si lo activas (Configuración › Descargas). Enviamos su nombre y los títulos de unos cuantos álbumes o canciones que tienes suyos a MusicBrainz, para saber quién es, y las fotos vienen de Wikimedia y TheAudioDB. Ven tu dirección IP, pero no tu nombre de usuario ni tus archivos."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
+msgstr "Solo cuando buscas una, o para todos los artistas si lo activas (Configuración › Descargas). Enviamos su nombre y los títulos de unos cuantos álbumes o canciones que tienes suyos a MusicBrainz, para saber quién es, y las fotos vienen de Wikimedia y TheAudioDB. Ven tu dirección IP, pero no tu nombre de usuario ni tus archivos. La respuesta también dice de dónde es, y Digsikah lo guarda en este ordenador para las curiosidades de Estadísticas."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -22864,7 +22864,54 @@ msgstr "El género que ha llegado a más países: %(genre)s, %(countries)s"
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
-msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en los demás países, %(others)s"
+msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en el resto, %(others)s"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr "Se ha saltado «%s»: no se puede reproducir"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] "Se ha saltado %s canción: no se puede reproducir"
+msgstr[1] "Se han saltado %s canciones: no se pueden reproducir"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "%(num)s carpeta nueva"
+msgstr[1] "%(num)s carpetas nuevas"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] "%(num)s de %(total)s carpeta"
+msgstr[1] "%(num)s de %(total)s carpetas"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr "Ninguna carpeta coincide con «%s»"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr "En Carpetas también puedes buscar archivos."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr "Aún no tenemos los archivos"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr "Elige una carpeta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr "Aquí verás sus archivos antes de descargarla."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
@@ -22956,3 +23003,59 @@ msgid "Review %(num)s picture"
 msgid_plural "Review %(num)s pictures"
 msgstr[0] "Revisar %(num)s foto"
 msgstr[1] "Revisar %(num)s fotos"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s"
+msgstr "Salida: %(origin)s. Llegada: %(country)s. %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Back home: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Viaje de vuelta: %(country)s. Alguien se ha llevado %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists they've taken are from at least %s"
+msgstr "Los artistas que te han descargado son, como mínimo, de %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists you've downloaded are from at least %s"
+msgstr "Los artistas que has descargado son, como mínimo, de %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s de música"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Del mismo género"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Más cosas de cada artista"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Con la foto grande, de dónde es, de cuántos usuarios lo has descargado y otros del mismo género."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Descargado de %(num)s usuario desde %(year)s"
+msgstr[1] "Descargado de %(num)s usuarios desde %(year)s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s usuario te ha descargado canciones suyas"
+msgstr[1] "%(num)s usuarios te han descargado canciones suyas"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Mostrar todos (%s)"

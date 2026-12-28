@@ -495,6 +495,10 @@ class RecordRows:
     """The rows of someone's records in Following and Users like you: group headers you can fold and one row per record.
     The page has view, record_list, _collapsed_groups, _repeated_names and _fill_folders()."""
 
+    @staticmethod
+    def _count_records(count):
+        return ngettext("%s record", "%s records", count) % humanize(count)
+
     def _create_group_row(self, order, title, count):
 
         is_open = order not in self._collapsed_groups
@@ -505,7 +509,7 @@ class RecordRows:
         label = Gtk.Label(label=title, xalign=0)
         add_css_class(label, "sd-body-strong")
         content.append(label)
-        number = Gtk.Label(label=ngettext("%s record", "%s records", count) % humanize(count), xalign=0)
+        number = Gtk.Label(label=self._count_records(count), xalign=0)
         add_css_class(number, "sd-t2")
         content.append(number)
         button = Gtk.Button(child=content, halign=Gtk.Align.START, margin_start=4, margin_top=8)

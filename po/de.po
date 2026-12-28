@@ -23668,8 +23668,8 @@ msgid "Pictures of artists"
 msgstr "Fotos der Künstler"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Nur wenn du eins suchst, oder für alle Künstler, wenn du es einschaltest (Einstellungen › Downloads). Wir senden den Namen und die Titel einiger Alben oder Songs, die du von ihm hast, an MusicBrainz, um zu wissen, wer es ist. Die Fotos kommen von Wikimedia und TheAudioDB. Sie sehen deine IP-Adresse, aber weder deinen Benutzernamen noch deine Dateien."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
+msgstr "Nur wenn du eins suchst, oder für alle Künstler, wenn du es einschaltest (Einstellungen › Downloads). Wir senden den Namen und die Titel einiger Alben oder Songs, die du von ihm hast, an MusicBrainz, um zu wissen, wer es ist. Die Fotos kommen von Wikimedia und TheAudioDB. Sie sehen deine IP-Adresse, aber weder deinen Benutzernamen noch deine Dateien. Die Antwort sagt auch, woher sie kommen, und Digsikah merkt es sich auf diesem Computer für „Wissenswertes“ in der Statistik."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -23872,12 +23872,59 @@ msgstr "Eine Reise pro Benutzer und Tag"
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "The genre that has reached most countries: %(genre)s, %(countries)s"
-msgstr "Das Genre, das es in die meisten Länder geschafft hat: %(genre)s, %(countries)s"
+msgstr "Das am weitesten gereiste Genre: %(genre)s, %(countries)s"
 
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Ein Trend: %(country)s. %(percent)s der Benutzer haben %(genre)s geholt; anderswo %(others)s"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "“%s” skipped: it can't be played"
+msgstr "„%s“ übersprungen: nicht abspielbar"
+
+#: pynicotine/gtkgui/sdplayer.py
+#, python-format
+msgid "%s song skipped: it can't be played"
+msgid_plural "%s songs skipped: they can't be played"
+msgstr[0] "%s Titel übersprungen: nicht abspielbar"
+msgstr[1] "%s Titel übersprungen: nicht abspielbar"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "%(num)s neuer Ordner"
+msgstr[1] "%(num)s neue Ordner"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] "%(num)s von %(total)s Ordner"
+msgstr[1] "%(num)s von %(total)s Ordnern"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr "Kein Ordner passt zu „%s“"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr "Unter „Ordner“ kannst du auch nach Dateien suchen."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr "Die Dateien sind noch nicht da"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr "Wähle einen Ordner"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr "Hier siehst du die Dateien, bevor du ihn herunterlädst."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "The picture sites aren't answering right now. Try again later."
@@ -23969,3 +24016,59 @@ msgid "Review %(num)s picture"
 msgid_plural "Review %(num)s pictures"
 msgstr[0] "%(num)s Foto prüfen"
 msgstr[1] "%(num)s Fotos prüfen"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Departure: %(origin)s. Arrival: %(country)s. %(amount)s: %(music)s"
+msgstr "Abfahrt: %(origin)s. Ankunft: %(country)s. %(amount)s: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "Back home: %(country)s. Someone took %(amount)s: %(music)s"
+msgstr "Zurück in der Heimat: %(country)s. Jemand hat %(amount)s geholt: %(music)s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists they've taken are from at least %s"
+msgstr "Herkunft der geholten Künstler: mindestens %s"
+
+#: pynicotine/gtkgui/sdstories.py
+#, python-format
+msgid "The artists you've downloaded are from at least %s"
+msgstr "Herkunft der Künstler, die du heruntergeladen hast: mindestens %s"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%s of music"
+msgstr "%s Musik"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "In the same genre"
+msgstr "Aus demselben Genre"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "More about each artist"
+msgstr "Mehr über jeden Künstler"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "With a large photo, where they're from, who you got them from and others of the same genre."
+msgstr "Mit großem Foto, Herkunft, von wem du ihn geladen hast und anderen aus demselben Genre."
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Downloaded from %(num)s user since %(year)s"
+msgid_plural "Downloaded from %(num)s users since %(year)s"
+msgstr[0] "Seit %(year)s von %(num)s Benutzer geladen"
+msgstr[1] "Seit %(year)s von %(num)s Benutzern geladen"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "%(num)s user has downloaded songs of theirs from you"
+msgid_plural "%(num)s users have downloaded songs of theirs from you"
+msgstr[0] "%(num)s Benutzer hat Titel davon bei dir geladen"
+msgstr[1] "%(num)s Benutzer haben Titel davon bei dir geladen"
+
+#: pynicotine/gtkgui/sdartistpage.py
+#, python-format
+msgid "Show all %s artists"
+msgstr "Alle %s Künstler anzeigen"

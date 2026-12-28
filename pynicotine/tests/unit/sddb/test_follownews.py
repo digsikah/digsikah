@@ -36,6 +36,14 @@ class FollowNewsTest(TestCase):
         self.assertEqual(self.db.get_followed_scan_time("vinil_bcn"), 1000)
         self.assertEqual(self.db.get_followed_news(since=0), [])
 
+    def test_whether_there_is_music_is_known_before_the_next_list(self):
+
+        self.assertIsNone(self.db.has_followed_music("vinil_bcn"))
+
+        for num_scan, has_music in enumerate((None, False, True, None)):
+            self.db.record_followed_folders("vinil_bcn", {"Comics\\Akira": 6}, now=1000 + num_scan, has_music=has_music)
+            self.assertIs(self.db.has_followed_music("vinil_bcn"), has_music)
+
     def test_folders_that_show_up_later_are_new(self):
 
         self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)

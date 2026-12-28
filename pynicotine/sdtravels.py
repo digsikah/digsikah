@@ -8,6 +8,7 @@ import math
 import os
 import re
 
+from collections import Counter
 from operator import attrgetter
 from typing import NamedTuple
 
@@ -23,6 +24,7 @@ MIN_KILOMETRES = 1000        # a neighbour isn't a surprise either
 MIN_TREND_USERS = 8          # of the country, and as many from the others
 MIN_TREND_FANS = 5
 MIN_TREND_TIMES = 1.5        # as many as in the other countries
+MIN_HOME_SONGS = 4           # of an artist, taken by someone of their country
 MAX_TREND_LUCK = 0.001       # how likely it is by chance: there are many countries and genres to look at
 
 # They say nothing of how the music sounds
@@ -157,6 +159,18 @@ def get_widest_genre(transfers, min_countries):
     return found[0][0], list(found[0][1])
 
 
+def _count_albums(songs):
+    """0 when there is some song apart from whole albums."""
+
+    albums = {}
+
+    for transfer in songs:
+        albums.setdefault(transfer.album, set()).add(transfer.song)
+
+    is_whole = None not in albums and all(len(found) >= MIN_WHOLE_ALBUM for found in albums.values())
+    return len(albums) if is_whole else 0
+
+
 def get_unusual_finds(transfers, all_transfers, own_country=None):
     """At least a few songs of a genre, taken by the only user of a country that rarely comes who wanted it: the most
     unusual first, one for each country. What is unusual is measured with everyone who ever came (all_transfers), not
@@ -199,22 +213,45 @@ def get_unusual_finds(transfers, all_transfers, own_country=None):
         if expected > MAX_EXPECTED and len(users) > 1:
             continue
 
-        albums = {}
-
-        for transfer in songs:
-            albums.setdefault(transfer.album, set()).add(transfer.song)
-
-        is_whole = None not in albums and all(len(found) >= MIN_WHOLE_ALBUM for found in albums.values())
         artists = {transfer.artist for transfer in songs}
         last = max(songs, key=attrgetter("moment"))
         find = Find(last, get_clear_genre(last.genre), artists.pop() if len(artists) == 1 else None,
-                    len(albums) if is_whole else 0, num_songs, expected)
+                    _count_albums(songs), num_songs, expected)
         best = finds.get(country)
 
         if best is None or (find.expected, -last.moment) < (best.expected, -best.transfer.moment):
             finds[country] = find
 
     return sorted(finds.values(), key=lambda find: (find.expected, -find.transfer.moment, find.transfer.username))
+
+
+def get_homecomings(transfers, all_transfers, artist_countries, own_country=None):
+    """Music that went back to the country of its artist, one that rarely comes: [(last transfer, how many whole
+    albums, how many songs)], the last one first and once for each country. artist_countries: {artist: country}, the
+    ones that are known."""
+
+    countries = {transfer.username: transfer.country for transfer in all_transfers if transfer.country is not None}
+    num_users = Counter(countries.values())
+    taken = {}
+
+    for transfer in transfers:
+        country = transfer.country
+
+        if (transfer.song is not None and country is not None and country != own_country
+                and artist_countries.get(transfer.artist) == country and len(countries) >= MIN_USERS
+                and num_users[country] <= MAX_COUNTRY_SHARE * len(countries)):
+            taken.setdefault((transfer.username, transfer.artist), []).append(transfer)
+
+    found = {}
+
+    for songs in sorted(taken.values(), key=lambda songs: max(transfer.moment for transfer in songs)):
+        num_songs = len({transfer.song for transfer in songs})
+
+        if num_songs >= MIN_HOME_SONGS:
+            last = max(songs, key=attrgetter("moment"))
+            found[last.country] = last, _count_albums(songs), num_songs
+
+    return sorted(found.values(), key=lambda home: -home[0].moment)
 
 
 def _get_luck(num_fans, num_users, num_all_fans, num_all_users):

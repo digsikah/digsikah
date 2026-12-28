@@ -81,9 +81,13 @@ def get_news(database):
     return news
 
 
-def get_person_line(users_view, username, num_news=0):
-    """The line of someone you follow: their new albums or how much they share. Empty when we don't know it: the dot
-    on their picture and the title over them already say that they're offline."""
+def get_person_line(users_view, username, num_news=0, has_music=True):
+    """The line of someone you follow: their new albums (folders, if they don't share any music) or how much they
+    share. Empty when we don't know it: the dot on their picture and the title over them already say that they're
+    offline."""
+
+    if num_news and not has_music:
+        return ngettext("%(num)s new folder", "%(num)s new folders", num_news) % {"num": humanize(num_news)}
 
     if num_news:
         return ngettext("%(num)s new album", "%(num)s new albums", num_news) % {"num": humanize(num_news)}
@@ -117,6 +121,7 @@ class FollowingPage(PeopleRecords):
         self._find_texts = {}            # folder path: its text to look in, of the chosen one
         self._wanted_folder = None       # the folder they were opened at, until their list says what it is
         self._folders_place = None       # the album their folders were last opened at
+        self._has_music = True           # the chosen one: without any song, their albums are called folders
         self._downloading = None         # {folder path: (songs you have, songs in all)} on screen
 
         self.container = Gtk.Box(hexpand=True, vexpand=True)
@@ -183,17 +188,60 @@ class FollowingPage(PeopleRecords):
         self._fit_num_albums()
         return GLib.SOURCE_REMOVE
 
+    # Whether they share music #
+
+    def has_music(self, username):
+        """False if there isn't a single song in what they share: comics, books or programs aren't albums. Before their
+        list comes, or while it's being compared with yours, what the last one said; if nobody knows, True."""
+
+        library = self.libraries.get(username)
+        comparison = self.comparisons.get(username)
+
+        if comparison is not None and library and (library["public"] or library["private"]):
+            return bool(comparison["items"])
+
+        database = get_database()
+        return database is None or database.has_followed_music(username) is not False
+
+    def _update_has_music(self, username, groups):
+
+        # Songs you downloaded from them count too, although they don't share them anymore
+        self._has_music = self.has_music(username) or any(
+            item["audio_files"] or item.get("quality")
+            for group in (DOWNLOADING, DOWNLOADED) for copies in groups[group] for item in copies)
+        text = _("Search their albums") if self._has_music else _("Search their folders")
+
+        if self.search_entry.get_placeholder_text() != text:
+            self.search_entry.set_placeholder_text(text)
+            set_name(self.search_entry, text)
+
+        row = self._rows.get(username)
+
+        if row is not None:
+            # Their list may have just said it
+            self._update_person_row(row, self.users.get_news().get(username, ()))
+
+    def _count_records(self, count):
+
+        if self._has_music:
+            return super()._count_records(count)
+
+        return ngettext("%(num)s folder", "%(num)s folders", count) % {"num": humanize(count)}
+
     def _show_num_albums(self, num_shown, num_records):
 
         if not num_records:
             self._num_albums_texts = ("",)
         elif num_shown == num_records:
-            self._num_albums_texts = (
-                ngettext("%s record", "%s records", num_records) % humanize(num_records), humanize(num_records))
+            self._num_albums_texts = (self._count_records(num_records), humanize(num_records))
         else:
             numbers = {"num": humanize(num_shown), "total": humanize(num_records)}
+            text = (
+                ngettext("%(num)s of %(total)s album", "%(num)s of %(total)s albums", num_records)
+                if self._has_music else
+                ngettext("%(num)s of %(total)s folder", "%(num)s of %(total)s folders", num_records))
             self._num_albums_texts = (
-                ngettext("%(num)s of %(total)s album", "%(num)s of %(total)s albums", num_records) % numbers,
+                text % numbers,
                 _("%(num)s of %(total)s") % numbers)
 
         self._fit_num_albums()
@@ -412,7 +460,8 @@ class FollowingPage(PeopleRecords):
             locked = ([item for item in copies if item["locked"]] for copies in records)
             records = [copies for copies in locked if copies]
 
-        records = super()._filter_records(records)
+        if self._has_music:
+            records = super()._filter_records(records)
 
         if not self.query:
             return records
@@ -438,7 +487,8 @@ class FollowingPage(PeopleRecords):
                 and core.users.statuses.get(username) in {UserStatus.ONLINE, UserStatus.AWAY})
 
     def get_line(self, username):
-        return get_person_line(self.users, username, len(self.users.get_news().get(username, ())))
+        num_news = len(self.users.get_news().get(username, ()))
+        return get_person_line(self.users, username, num_news, not num_news or self.has_music(username))
 
     def refresh(self):
         """Their news, the list and what's on screen of the chosen one."""
@@ -559,7 +609,8 @@ class FollowingPage(PeopleRecords):
         row.sd_avatar.set_status(self.users._get_status(username))  # pylint: disable=protected-access
         row.sd_avatar.refresh_ban()
         is_banned = update_banned_name(row.sd_name_label, username)
-        line = _("Banned by you") if is_banned else get_person_line(self.users, username, len(news))
+        line = _("Banned by you") if is_banned else get_person_line(
+            self.users, username, len(news), not news or self.has_music(username))
         # Without a line, the name stays centred on the picture
         row.sd_line_label.set_text(line)
         row.sd_line_label.set_visible(bool(line))
@@ -816,11 +867,13 @@ class FollowingPage(PeopleRecords):
         files = comparison["files"] if comparison is not None else {}
         taken = set()  # the ones of the first groups
         facts = {}
-        no_songs = (_("Its songs aren't here yet"),)
-
-        if self._describe_failure(username) is None:
-            # When the list isn't coming, the box on the left already says why
-            no_songs += (elide_before_name(_("They come with the list of %s.") % username, username),)
+        has_music = self.has_music(username)
+        # When the list isn't coming, the box on the left already says why
+        no_songs = (
+            _("Its songs aren't here yet") if has_music else _("Its files aren't here yet"),
+            elide_before_name(_("They come with the list of %s.") % username, username)
+            if self._describe_failure(username) is None else "",
+            None if has_music else "sd-document-symbolic")
 
         def take(folder_path):
 
@@ -895,7 +948,7 @@ class FollowingPage(PeopleRecords):
         entry = self.record_list.get_selected()
 
         if entry is None:
-            self.record_songs.show_record(None, has_records=has_records)
+            self.record_songs.show_record(None, has_records=has_records, has_music=self._has_music)
         else:
             self.on_record_selected(entry)
 
@@ -922,7 +975,7 @@ class FollowingPage(PeopleRecords):
             username in self.libraries, self._get_downloading(username),
             [(news, format_time_ago(news[2])) for news in self.users.get_news().get(username, ())],
             [(folder, format_time_ago(folder["finished_at"])) for folder in downloaded],
-            self.locked_chip.get_active())
+            self.locked_chip.get_active(), self.has_music(username))
 
     def _is_filled_from(self, username, sources):
 
@@ -941,7 +994,7 @@ class FollowingPage(PeopleRecords):
         library = self.libraries.get(username, ())
 
         return (
-            username, self.query, self.lossless_chip.get_active(), self.locked_chip.get_active(),
+            username, self.query, self.lossless_chip.get_active(), self.locked_chip.get_active(), self._has_music,
             frozenset(self._collapsed_groups), frozenset(self._open_copies),
             id(library), self._describe_failure(username),
             describe_empty_list(username) if library else None,
@@ -974,6 +1027,7 @@ class FollowingPage(PeopleRecords):
 
         self._filled_from = None
         groups, facts = self._get_groups(username)
+        self._update_has_music(username, groups)
         num_records = sum(len(records) for records in groups.values())
         num_locked = sum(
             any(item["locked"] for item in copies) for records in groups.values() for copies in records)
@@ -981,7 +1035,7 @@ class FollowingPage(PeopleRecords):
         groups = {group: self._filter_records(records) for group, records in groups.items()}
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
-        self._update_lossless_chip(bool(num_records))
+        self._update_lossless_chip(bool(num_records) and self._has_music)
         self._show_num_albums(len(records), num_records)
 
         is_wanted_there = self._find_wanted_folder(username, folders)
@@ -1011,7 +1065,8 @@ class FollowingPage(PeopleRecords):
         self._find_repeated_names(records)
         entries = []
 
-        for group, title in ((DOWNLOADING, _("You're downloading it")), (NEW, _("New records")),
+        for group, title in ((DOWNLOADING, _("You're downloading it")),
+                             (NEW, _("New records") if self._has_music else _("New ones")),
                              (DOWNLOADED, _("Downloaded from them")), (KNOWN_ARTISTS, _("By artists you also have")),
                              (OTHERS, _("The rest"))):
             if not groups[group]:
@@ -1024,8 +1079,10 @@ class FollowingPage(PeopleRecords):
                                   None if group in {KNOWN_ARTISTS, OTHERS} else facts)
 
         if num_records and not records and self.query:
-            self.folders_state.show_empty(_("No album matches “%s”") % self.search_entry.get_text().strip(),
-                                          _("In Folders you can also search for songs."),
+            title, text = (
+                (_("No album matches “%s”"), _("In Folders you can also search for songs.")) if self._has_music else
+                (_("No folder matches “%s”"), _("In Folders you can also search for files.")))
+            self.folders_state.show_empty(title % self.search_entry.get_text().strip(), text,
                                           icon_name="sd-search-symbolic")
         elif num_records and not records and self.libraries.get(username):
             self._show_no_lossless(num_locked if self.locked_chip.get_active() else num_records)

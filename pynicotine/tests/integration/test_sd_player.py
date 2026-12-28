@@ -104,7 +104,7 @@ class PlayerTest(TestCase):
 
         played = []
         player = sdplayer.MiniPlayer.__new__(sdplayer.MiniPlayer)
-        player.play_file = lambda file_path, queue=(), goes_on=True: played.append((file_path, goes_on))
+        player.play_file = lambda file_path, queue=(), goes_on=True, step=0: played.append((file_path, goes_on))
         backend = Mock()
 
         with (patch.dict(config.sections["souldigger"], {"player_end": "stop"}),
@@ -177,7 +177,7 @@ class PlayerTest(TestCase):
                 backend = Mock(**{"get_state.return_value": state})
 
                 with patch.object(sdaudio, "get_backend", lambda backend=backend: backend):
-                    MiniPlayer.toggle(Mock(file_path="song.mp3"))
+                    MiniPlayer.toggle(Mock(**{"file_path": "song.mp3", "_get_state.return_value": state}))
 
                 self.assertEqual([call[0] for call in backend.method_calls if call[0] in {"play", "pause"}], [order])
 
@@ -225,6 +225,126 @@ class PlayerTest(TestCase):
                 (file_handle.name, "Digsikah can't play this file. Try your usual player."),
                 (file_handle.name + "x", "This file isn't in its folder anymore.")
             ):
-                player = Mock(file_path=file_path, is_failed=False, is_playing=False, _accel_label="Space")
+                player = Mock(file_path=file_path, is_failed=False, is_playing=False, _accel_label="Space",
+                              failed_paths=set())
+                player._get_state.return_value = sdaudio.FAILED
+                player._skip_failed.return_value = False
                 sdplayer.MiniPlayer._update(player)  # pylint: disable=protected-access
                 player.details_label.set_text.assert_called_once_with(text)
+
+    def _play(self, songs, broken, first=0, step=1):
+        """Plays the songs as an album, with these broken. Returns the player, still open."""
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+
+        class Backend:
+            """Says that it can't play a broken song as Windows does: when it's asked, not when it opens it."""
+
+            file_path = None
+            state = sdaudio.EMPTY
+            position = 0
+
+            def open(self, file_path):
+                self.file_path = file_path
+                self.state = sdaudio.FAILED if file_path in broken else sdaudio.PLAYING
+                return True
+
+            def close(self):
+                self.state = sdaudio.EMPTY
+
+            def get_state(self):
+                return self.state
+
+            def get_position(self):
+                return self.position
+
+            def __getattr__(self, _name):
+                return Mock(return_value=None)
+
+        self.backend = Backend()
+
+        for patcher in (
+            patch.dict(sdplayer.config.sections, {"souldigger": {
+                "player_shuffle": False, "player_end": "stop", "player_volume": 70}}),
+            patch.object(sdplayer.sdaudio, "get_backend", return_value=self.backend),
+            patch.object(sdplayer.MiniPlayer, "_start_media_keys"),
+            patch.object(sdplayer.MiniPlayer, "_give_equalizer"),
+            patch.object(sdplayer.MiniPlayer, "_show_cover"),
+            patch.object(sdplayer.MiniPlayer, "_update_title_button")
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        note_patcher = patch.object(sdplayer, "show_note")
+        self.show_note = note_patcher.start()
+        self.addCleanup(note_patcher.stop)
+        player = sdplayer.MiniPlayer(Mock(notebook=None), Gtk.Box())
+        self.addCleanup(player.close)
+        player.play_file(songs[first], songs, step=step)
+        return player
+
+    def _create_songs(self, num_songs):
+
+        folder = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
+        self.addCleanup(folder.cleanup)
+        songs = [os.path.join(folder.name, f"{index:02}.flac") for index in range(num_songs)]
+
+        for file_path in songs:
+            with open(file_path, "wb"):
+                pass
+
+        return songs
+
+    def test_a_song_that_cannot_be_played_is_skipped(self):
+
+        songs = self._create_songs(5)
+        os.remove(songs[2])
+        player = self._play(songs, {songs[0]})
+
+        # The first one of an album: nobody chose it
+        self.assertEqual(player.file_path, songs[1])
+        self.assertEqual(player.failed_paths, {songs[0]})
+        self.show_note.assert_called_once()
+
+        # One that isn't there anymore, when the one before ends
+        from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+        self.backend.state = sdaudio.ENDED
+        player._update()  # pylint: disable=protected-access
+        self.assertEqual(player.file_path, songs[3])
+        self.assertEqual(player.failed_paths, {songs[0], songs[2]})
+
+        # Previous goes past it too, instead of coming back to the same song
+        player.on_previous()
+        self.assertEqual(player.file_path, songs[1])
+
+        # Nothing before the first one: it stays there and says why
+        player.on_previous()
+        self.assertEqual(player.file_path, songs[0])
+        self.assertTrue(player.is_failed)
+
+    def test_a_song_you_chose_says_why_it_is_not_played(self):
+
+        songs = self._create_songs(3)
+        player = self._play(songs, {songs[1]}, first=1, step=0)
+        self.assertEqual(player.file_path, songs[1])
+        self.assertTrue(player.is_failed)
+        self.assertEqual(player.failed_paths, {songs[1]})
+        self.show_note.assert_not_called()
+
+    def test_a_missing_disk_does_not_go_through_all_the_songs(self):
+
+        from pynicotine.gtkgui.sdplayer import MAX_SKIPPED  # pylint: disable=import-outside-toplevel
+
+        songs = self._create_songs(MAX_SKIPPED + 5)
+        player = self._play(songs, set(songs))
+        self.assertEqual(player.file_path, songs[MAX_SKIPPED])
+        self.assertTrue(player.is_failed)
+
+        # The mark goes when the song can be played again
+        self.backend.open("another")
+        player._update()  # pylint: disable=protected-access
+        self.assertNotIn(songs[MAX_SKIPPED], player.failed_paths)

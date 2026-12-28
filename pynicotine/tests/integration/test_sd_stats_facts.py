@@ -12,6 +12,7 @@ from unittest import TestCase
 from unittest.mock import Mock
 from unittest.mock import patch
 
+from pynicotine.sdartistplaces import ArtistPlace
 from pynicotine.sdstats import Statistics
 from pynicotine.sdstats import Transfer
 
@@ -99,7 +100,7 @@ class FunFactsTest(TestCase):
                     artist="Tremenda Jauría", genre=genre, album=("one", "x"), format=("FLAC", None), size=1,
                     song=f"/m/{genre}/{song}.flac", moment=(739000 - number) * 86400.0 + song))
 
-        def get_texts(own_country, is_reading=False):
+        def get_texts(own_country, is_reading=False, places=None):
             strip = self.create_strip()
             statistics = Statistics([], {}, lambda _username: None)
             statistics.transfers = transfers
@@ -107,6 +108,7 @@ class FunFactsTest(TestCase):
 
             with patch.object(sdstories, "get_user_country", return_value=own_country), \
                     patch.object(sdstories, "core", Mock()), \
+                    patch.object(sdstories, "get_places", return_value=places or {}), \
                     patch.object(sdstories, "get_country_name", lambda country: country):
                 strip.fill(statistics, transfers, date(2024, 4, 30), True, is_reading)
 
@@ -117,6 +119,16 @@ class FunFactsTest(TestCase):
         self.assertEqual(unusual, ["Destination: NO. Someone took 1\xa0album: Tremenda Jauría (Cumbia)"])
         self.assertTrue(any("NZ" in text and "19,900\xa0km" in text for text in texts), texts)
         self.assertTrue(any("around the world" in text for text in texts), texts)
+
+        for city, origin in (("Madrid", "Madrid"), ("", "ES")):
+            texts = get_texts("ES", places={"tremenda jauria": ArtistPlace("ES", city)})
+            self.assertIn(
+                f"Departure: {origin}. Arrival: NO. 1\xa0album: Tremenda Jauría (Cumbia)", texts)
+
+        # From there: it's a way back, not a trip abroad
+        texts = get_texts("ES", places={"tremenda jauria": ArtistPlace("NO")})
+        self.assertIn("Back home: NO. Someone took 1\xa0album: Tremenda Jauría (Cumbia)", texts)
+        self.assertFalse(any("Destination: NO" in text or "Departure" in text for text in texts))
 
         self.assertFalse(any("km" in text for text in get_texts(None)))
         self.assertFalse(any("Cumbia" in text for text in get_texts("ES", is_reading=True)))

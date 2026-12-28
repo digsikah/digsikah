@@ -443,6 +443,20 @@ class BackupTest(DatabaseTestCase):
 
         self.assertFalse([name for name in os.listdir(folder) if name.endswith(".part")])
 
+    def test_artist_places(self):
+
+        self.db.set_artist_place("a", "GB", "city")
+        self.assertFalse(self.db.has_city_names("city", "GB"))
+        self.db.set_city_names("city", "GB", {"ca": "Londres"})
+        self.assertTrue(self.db.has_city_names("city", "GB"))
+
+        # Another one of the same city already has its name, but not if they are said to be from another country
+        self.db.set_artist_place("b", "GB", "city")
+        self.db.set_artist_place("c", "DE", "city")
+        self.db.set_artist_place("d", "ES")
+        self.assertEqual(self.db.get_artist_places(), {
+            "a": ("GB", {"ca": "Londres"}), "b": ("GB", {"ca": "Londres"}), "c": ("DE", {}), "d": ("ES", {})})
+
     def test_restore(self):
 
         folder = os.path.join(self.temp_path, "Còpies")

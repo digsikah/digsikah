@@ -155,7 +155,8 @@ def get_topics():
              _("Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send "
                "their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it "
                "is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your "
-               "username or your files.")),
+               "username or your files. The answer also says where they are from, and Digsikah keeps it on this "
+               "computer for the fun facts in Statistics.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
                "becoming privileged gets your username in its address."))

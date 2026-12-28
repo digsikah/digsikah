@@ -337,6 +337,24 @@ SCHEMA_MIGRATIONS = (
         changes TEXT NOT NULL
     );
     """,
+
+    # Version 14: whether there was some song in the last list of someone you follow (NULL: not known yet). Without any,
+    # what they share is called folders, not albums, also before their list comes
+    """
+    ALTER TABLE followed_scans ADD COLUMN has_music INTEGER;
+    """,
+
+    # Version 15: where each artist is from, for the fun facts. It's in the same answer as their photos, so it's only of
+    # those whose photo you searched for. The city is the one where a band began, with its name in each language:
+    # {"ca": "Londres"}, or none until it's known.
+    """
+    CREATE TABLE artist_places (
+        artist       TEXT PRIMARY KEY,
+        country_code TEXT NOT NULL,
+        city_id      TEXT,
+        city_names   TEXT
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1299,6 +1317,35 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 "modified_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [(local_path, *tags, modified_at) for local_path, (tags, modified_at) in found.items()])
 
+    # Where artists are from #
+
+    def set_artist_place(self, artist: str, country_code: str, city_id: str | None = None) -> None:
+        """artist: from fold_text(). The names of a city that is known already come with it."""
+
+        with self.transaction() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO artist_places (artist, country_code, city_id, city_names) VALUES (?, ?, ?, "
+                "(SELECT city_names FROM artist_places WHERE city_id = ? AND country_code = ? "
+                "AND city_names IS NOT NULL LIMIT 1))", (artist, country_code, city_id, city_id, country_code))
+
+    def set_city_names(self, city_id: str, country_code: str, names: dict[str, str]) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("UPDATE artist_places SET city_names = ? WHERE city_id = ? AND country_code = ?",
+                               (json.dumps(names, ensure_ascii=False), city_id, country_code))
+
+    def get_artist_places(self) -> dict[str, tuple[str, dict[str, str]]]:
+        """{artist: (country, names of the city)}"""
+
+        return {row["artist"]: (row["country_code"], json.loads(row["city_names"] or "{}")) for row in self._query(
+            "SELECT artist, country_code, city_names FROM artist_places")}
+
+    def has_city_names(self, city_id: str, country_code: str) -> bool:
+        """Also when it was asked for and nothing was found."""
+
+        return self._query_one("SELECT 1 FROM artist_places WHERE city_id = ? AND country_code = ? "
+                               "AND city_names IS NOT NULL", (city_id, country_code)) is not None
+
     def get_download_path(self, username: str, virtual_path: str) -> str | None:
         """Where a download was saved the last time it finished, with the name and the folder it was given."""
 
@@ -1495,7 +1542,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         row = self._query_one("SELECT scanned_at FROM followed_scans WHERE username = ?", (username,))
         return row["scanned_at"] if row is not None else None
 
-    def record_followed_folders(self, username: str, folders: dict[str, int], now: int | None = None) -> list[str]:
+    def has_followed_music(self, username: str) -> bool | None:
+        """Whether there was some song in their last list. None if it isn't known."""
+
+        row = self._query_one("SELECT has_music FROM followed_scans WHERE username = ?", (username,))
+        return bool(row["has_music"]) if row is not None and row["has_music"] is not None else None
+
+    def record_followed_folders(self, username: str, folders: dict[str, int], now: int | None = None,
+                                has_music: bool | None = None) -> list[str]:
         """Saves the folders (path: number of files) of someone you follow and returns the new ones.
         The first time, nothing is new: it's the starting point. Folders that are gone are forgotten."""
 
@@ -1523,8 +1577,10 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         # The last thing: if the program was closed before, the first list is still the starting point
         with self.transaction() as connection:
             connection.execute(
-                """INSERT INTO followed_scans (username, scanned_at) VALUES (?, ?)
-                   ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at""", (username, now))
+                """INSERT INTO followed_scans (username, scanned_at, has_music) VALUES (?, ?, ?)
+                   ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at,
+                       has_music = excluded.has_music""",
+                (username, now, None if has_music is None else int(has_music)))
 
         return new_paths
 
