@@ -99,12 +99,17 @@ class PopupMenu:
 
     def create_context_menu(self, parent):
 
-        if self.popup_menu:
+        if self.popup_menu and (GTK_API_VERSION < 4 or self.popup_menu.get_parent() is not None):
             return self.popup_menu
 
         # Menus can only attach to a Gtk.Box/Gtk.EventBox parent, otherwise sizing and theming issues may occur
         while not isinstance(parent, self.valid_parent_widgets):
             parent = parent.get_parent()
+
+        if self.popup_menu:
+            # The box was emptied, and the menu went out with the rest: opened like this, it would close the program
+            self.popup_menu.set_parent(parent)
+            return self.popup_menu
 
         if GTK_API_VERSION >= 4:
             self.popup_menu = Gtk.PopoverMenu.new_from_model_full(self.model,  # pylint: disable=no-member

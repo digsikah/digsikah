@@ -298,7 +298,11 @@ class BubbleChatView:
 
         while child is not None:
             next_child = child.get_next_sibling()
-            self.widget.remove(child)
+
+            if not isinstance(child, Gtk.Popover):
+                # The menus of the right click are here too, and one without its place closes the program
+                self.widget.remove(child)
+
             child = next_child
 
         self.group = None

@@ -175,6 +175,24 @@ class MessagesTest(TestCase):
         self.view.find("canco")
         self.assertIs(self.view.found_bubble, last)
 
+    def test_menu_stays_when_the_messages_go(self):
+        """A menu that opened without its place closed the program."""
+
+        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
+
+        self.add("anna", "Hello")
+        menu = PopupMenu(None, self.view.widget, connect_events=False)
+        popover = menu.create_context_menu(self.view.widget)
+        self.view.clear()
+        self.assertIs(popover.get_parent(), self.view.widget)
+        self.assertEqual(self.get_labels(self.view.widget), [])
+
+        # And if something else empties the box
+        self.view.widget.remove(popover)
+        self.assertIs(menu.create_context_menu(self.view.widget), popover)
+        self.assertIs(popover.get_parent(), self.view.widget)
+        popover.unparent()
+
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         "The chips need a display")
