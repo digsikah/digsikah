@@ -645,6 +645,25 @@ def main():
         artists["back"] = [profile.page_id, page.kind, page.scrolled.get_vadjustment().get_value() == value]
         artists["neighbors_shown"] = profile.neighbor_box.get_visible()
 
+        # While you review the pictures added without you, an artist opens what can be done with theirs. In their own
+        # page, reached from the player, the others open as always
+        opened = []
+        page.artist_page.append_picture_items = lambda _menu, name: opened.append(name)
+        page.is_reviewing = True
+        page.open_artist(cells[0], page.items["artists"][1])
+        page.show_artist(page.items["artists"][0].name)
+        yield 300
+        page.open_artist(artist_page.related_cells[0], artist_page.related_cells[0].item)
+        yield 300
+        artists["reviewing"] = [opened == [page.items["artists"][1].name],
+                                page.artist == artist_page.related_cells[0].item.name or page.trail[-1][0] == "artist"]
+        del page.artist_page.append_picture_items
+        page.is_reviewing = False
+        profile.go_back()
+        yield 300
+        profile.go_back()
+        yield 500
+
         page.kind_buttons["albums"].set_active(True)
         yield 500
         artists["grouping_after"] = page.grouping

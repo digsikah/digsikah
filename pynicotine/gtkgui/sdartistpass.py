@@ -132,8 +132,10 @@ class StartDialog(Dialog):
         is_auto = self.auto_check.get_active()
         artists = self._get_artists(self.genres[self.dropdown.get_selected()])
 
-        if is_auto:
-            sdartistauto.set_enabled(self.new_check.get_active())
+        if is_auto and self.new_check.get_active():
+            sdartistauto.enable_for_new(artists, self.artists)
+        elif is_auto:
+            sdartistauto.set_enabled(False)
 
         self.close()
         self.callback(artists, is_auto)

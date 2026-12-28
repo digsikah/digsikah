@@ -2396,9 +2396,9 @@ class CollectionPage:
         self._set_reviewing(False)
 
     def open_artist(self, cell, item):
-        """Their page or, while you review the pictures, what can be done with theirs."""
+        """Their page or, in the list while you review the pictures, what can be done with theirs."""
 
-        if not self.is_reviewing:
+        if not self.is_reviewing or self.own_profile.page_id != "collection":
             self.open_item(item)
             return
 

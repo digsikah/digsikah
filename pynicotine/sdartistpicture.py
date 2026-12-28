@@ -20,6 +20,7 @@ FOUND_PATH = ""  # as the file you chose, for a picture found on the internet
 # Artists that something is remembered of, by the file_name of each one
 SKIPPED = "skipped.txt"    # you saw their photos and wanted none
 SEARCHED = "searched.txt"  # searched for without you: no need to ask again
+LEFT_OUT = "left-out.txt"  # of the genres you didn't choose: only searched for if you ask
 UNSEEN = "unseen.txt"      # it has a picture that you didn't choose, and you haven't said yet that it's fine
 
 
@@ -168,5 +169,9 @@ def remove_from_list(name, file_name):
         _write_list(name, sorted(file_names - {file_name}), "w")
 
 
+def set_list(name, file_names):
+    _write_list(name, sorted(file_names), "w")
+
+
 def clear_list(name):
-    _write_list(name, (), "w")
+    set_list(name, ())

@@ -17,11 +17,14 @@ from pynicotine.events import events
 from pynicotine.gtkgui.sdpicturedialog import read_picture
 from pynicotine.gtkgui.sdpicturedialog import save_copy
 from pynicotine.sdartistpicture import FOUND_PATH
+from pynicotine.sdartistpicture import LEFT_OUT
 from pynicotine.sdartistpicture import SEARCHED
 from pynicotine.sdartistpicture import SKIPPED
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import add_to_list
+from pynicotine.sdartistpicture import clear_list
 from pynicotine.sdartistpicture import read_list
+from pynicotine.sdartistpicture import set_list
 from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdprofilepicture import crop_rectangle
@@ -49,6 +52,15 @@ def set_enabled(is_on):
     if options["artist_pictures"] != is_on:
         options["artist_pictures"] = is_on
         config.write_configuration()
+
+
+def enable_for_new(chosen, artists):
+    """From now on, also for the artists that come, but not for those of artists that you haven't chosen."""
+
+    # If it was on already, those that were waiting for their turn still are
+    left_out = read_list(LEFT_OUT) if is_enabled() else {ArtistPicture(artist.name).file_name for artist in artists}
+    set_list(LEFT_OUT, left_out - {ArtistPicture(artist.name).file_name for artist in chosen})
+    set_enabled(True)
 
 
 class PictureFiller:
@@ -116,7 +128,7 @@ class PictureFiller:
             # It's called again when the tags are read
             return
 
-        known = read_list(SEARCHED) | read_list(SKIPPED)
+        known = read_list(SEARCHED) | read_list(SKIPPED) | read_list(LEFT_OUT)
         artists = [artist for artist in list_artists(*summary["items"], summary.get("artists", {}))
                    if (store := ArtistPicture(artist.name)).file_name not in known and store.get_source_path() is None]
 
@@ -128,15 +140,24 @@ class PictureFiller:
 
         set_enabled(False)
 
-        if self.is_running:
-            self._finish()
+        self._cancel()
 
     def option_changed(self):
-        """In Settings."""
+        """In Settings, where it's for all of them."""
 
         if is_enabled():
+            clear_list(LEFT_OUT)
             self.search_new()
-        elif self.is_running and not self._is_yours:
+        elif not self._is_yours:
+            self._cancel()
+
+    def _cancel(self):
+        """Also what is asked for after the photos: where the artists are from."""
+
+        is_running = self.is_running
+        self._stop()
+
+        if is_running:
             self._finish()
 
     def _stop(self):
@@ -151,7 +172,6 @@ class PictureFiller:
         self._timer_id = None
 
     def _finish(self):
-        self._stop()
         self.on_finished(self.num_added, self._is_yours)
 
     def _quit(self):

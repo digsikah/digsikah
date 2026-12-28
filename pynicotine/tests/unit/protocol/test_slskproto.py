@@ -19,6 +19,8 @@ from pynicotine.slskmessages import (
     ServerConnect,
     SetWaitPort
 )
+from pynicotine.slskproto import NetworkThread
+from pynicotine.slskproto import ServerConnection
 from pynicotine.utils import encode_path
 
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_data")
@@ -102,3 +104,22 @@ class SoulseekNetworkTest(TestCase):
         core.send_message_to_server(SetWaitPort(1))
 
         sleep(SLSKPROTO_RUN_TIME)
+
+    def test_another_account_while_connecting(self):
+        """The one that signs in is the last one you wrote, not the one there was when it started to connect."""
+
+        conn = ServerConnection(sock=None, addr=Address("0.0.0.0", 0), io_events=0, username="old", password="1")
+        thread = Mock(_server_conn=conn)
+
+        def connect(username):
+            NetworkThread._server_connect(thread, ServerConnect(  # pylint: disable=protected-access
+                addr=conn.addr, username=username, password="2", listen_port=65525))
+
+        connect("new")
+        self.assertEqual((conn.username, conn.password), ("new", "2"))
+
+        # The account was already sent
+        conn.is_established = True
+        conn.username = conn.password = None
+        connect("other")
+        self.assertIsNone(conn.password)

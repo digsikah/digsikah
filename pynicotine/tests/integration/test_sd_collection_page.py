@@ -128,6 +128,7 @@ class CollectionPageTest(TestCase):
 
         artists = results["artists"]
         self.assertEqual(artists["grouping"][1], "name")
+        self.assertEqual(artists["reviewing"], [True, True])
         self.assertEqual(artists["grouping_after"], artists["grouping"][0])
         self.assertEqual(artists["num_shown"], 39)
         self.assertEqual(artists["dividers"], ["9 artists"])
