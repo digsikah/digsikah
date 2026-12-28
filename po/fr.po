@@ -23382,3 +23382,15 @@ msgstr "Vos artistes, avec leur photo"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "« Votre collection » a un onglet Artistes. Cliquez sur l'un d'eux pour voir tout ce que vous en avez."
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "Locked · %s"
+msgstr "Verrouillés · %s"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "%(num)s locked file"
+msgid_plural "%(num)s locked files"
+msgstr[0] "%(num)s fichier verrouillé"
+msgstr[1] "%(num)s fichiers verrouillés"

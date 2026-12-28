@@ -626,6 +626,9 @@ class PersonProfileView:
         if num_files or known:
             parts.append(ngettext("%(num)s file", "%(num)s files", num_files or 0) % {"num": humanize(num_files or 0)})
 
+        if num_locked := users_view.get_num_locked_files(username):
+            parts.append(_("%(num)s locked") % {"num": humanize(num_locked)})
+
         if speed:
             parts.append(human_speed(speed))
             details.append(_("Upload speed") + ": " + human_speed(speed))

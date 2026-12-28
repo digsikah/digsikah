@@ -74,6 +74,7 @@ from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.sdtastes import remember_searched
 from pynicotine.sdtastes import SEARCHED_ARTISTS
+from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -743,7 +744,8 @@ class PeopleRecords(RecordRows):
                 if not audio_files:
                     continue
 
-                artist, album = artist_and_album(folder_path, folder_artists)
+                # The locked half of a folder shared by Digsikah has the name of the folder
+                artist, album = artist_and_album(folder_path.removesuffix(LOCKED_FOLDER_SUFFIX), folder_artists)
                 name, _separator, disc = album.rpartition(" · ")
 
                 if not name or not DISC_FOLDER_PATTERN.match(disc):

@@ -3,6 +3,7 @@
 
 """Browse keeps the last list of each person for 30 days, to show it when they can't be reached."""
 
+import json
 import os
 import shutil
 import tempfile
@@ -40,6 +41,24 @@ class BrowseCacheTest(TestCase):
         msg = UserBrowse._run_task_parse_disk("laia_m", sdbrowsecache.get_path("laia_m"))
         self.assertEqual(msg.username, "laia_m")
         self.assertEqual([folder_path for folder_path, _files in msg.public_folders], ["music\\Album"])
+
+    def test_locked_folders_stay_locked(self):
+        """Someone's locked files still ask for access while they're away. A list saved for other clients has only the
+        folder and its files."""
+
+        file_path = sdbrowsecache.get_path("laia_m")
+        public = {"music\\Album": [SharedFile(1, "a.flac", 5, None, FileAttributes())]}
+        private = {"music\\Rare": [SharedFile(1, "b.flac", 7, None, FileAttributes())]}
+
+        for mark_locked, num_public, num_private in ((True, 1, 1), (False, 2, 0)):
+            # pylint: disable=protected-access
+            UserBrowse._run_task_save_disk(file_path, public, private, mark_locked=mark_locked)
+            msg = UserBrowse._run_task_parse_disk("laia_m", file_path)
+            self.assertEqual((len(msg.public_folders), len(msg.private_folders)), (num_public, num_private))
+            self.assertEqual((msg.sd_num_files, msg.sd_shared_size), (2, 12))
+
+        with open(file_path, encoding="utf-8") as file_handle:
+            self.assertTrue(all(len(folder) == 2 for folder in json.load(file_handle)))
 
     def test_the_lines_of_a_list(self):
         """Read folder by folder, or whole if another program wrote it."""

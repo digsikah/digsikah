@@ -532,7 +532,7 @@ class UserBrowse:
         sample_rate_key = str(FileAttribute.SAMPLE_RATE)
         bit_depth_key = str(FileAttribute.BIT_DEPTH)
 
-        for _folder_path, files in shares_list:
+        for _folder_path, files, *_is_locked in shares_list:
             for i, file_data in enumerate(files):
                 code = file_data[0]
 
@@ -597,7 +597,10 @@ class UserBrowse:
                     attributes=FileAttributes(bitrate, length, vbr, sample_rate, bit_depth)
                 )
 
-        msg = SharedFileListResponse(public_folders=shares_list)
+        # The lists we keep mark the locked folders. The ones you save to a file don't, as other clients read them too
+        msg = SharedFileListResponse(
+            public_folders=[(path, files) for path, files, *is_locked in shares_list if not any(is_locked)],
+            private_folders=[(path, files) for path, files, *is_locked in shares_list if any(is_locked)])
         msg.username = username
         msg.count_files()
 
@@ -606,7 +609,8 @@ class UserBrowse:
     @staticmethod
     def _run_task_save_disk(
         file_path: str,
-        public_folders: dict[str, list[SharedFile]], private_folders: dict[str, list[SharedFile]]
+        public_folders: dict[str, list[SharedFile]], private_folders: dict[str, list[SharedFile]],
+        mark_locked: bool = False
     ) -> None:
 
         folder_path_encoded = encode_path(os.path.dirname(file_path))
@@ -623,14 +627,14 @@ class UserBrowse:
 
             file_handle.write("[")
 
-            for folders in (public_folders, private_folders):
+            for folders, extra in ((public_folders, ()), (private_folders, (True,) if mark_locked else ())):
                 for item in folders.items():
                     if is_first_item:
                         is_first_item = False
                     else:
                         file_handle.write(",\n")
 
-                    file_handle.write(json_encoder.encode(item))
+                    file_handle.write(json_encoder.encode((*item, *extra)))
 
             file_handle.write("]")
 
@@ -707,7 +711,7 @@ class UserBrowse:
         pool = self._create_task_pool(TaskType.THREAD)
         future = pool.submit(
             self._run_task_save_disk, sdbrowsecache.get_path(username),
-            browsed_user.public_folders, browsed_user.private_folders
+            browsed_user.public_folders, browsed_user.private_folders, mark_locked=True
         )
         future.add_done_callback(finish_task)
 

@@ -1089,7 +1089,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_download_folder_button.set_sensitive(bool(files or has_folders))
         (add_css_class if is_main else remove_css_class)(self.sd_download_folder_button, "suggested-action")
         # Not at the top of the list without anything chosen: it would download the whole collection
-        self.sd_download_folder_button.set_visible(has_selection or "\\" in folder_path.strip("\\"))
+        # Nor with only what's locked on screen: it would also get the rest of what the folders inside have
+        self.sd_download_folder_button.set_visible(has_selection or (
+            "\\" in folder_path.strip("\\") and not (has_folders and self._sd_shows_only_locked())))
 
     def _sd_arrange_page(self):
         """Left: the search field, the chips and the folders. Right: the path, "Hide What I Have" and the files. The
@@ -1166,7 +1168,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_chips = ViewChips((
             ("all", _("All of them"), None),
             ("news", _("New ones"), _("What they added in the last 30 days")),
-            ("downloaded", _("Downloaded from them"), None)
+            ("downloaded", _("Downloaded from them"), None),
+            ("locked", _("Locked"), None)
         ), self._on_sd_chip)
         self.sd_chips.widget.set_visible(False)
         left_card.append(self.sd_chips.widget)
@@ -1301,7 +1304,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return place
 
     def _on_tree_hidden(self, is_hidden):
-        """With no room for the tree, what's over it goes over the files: the selector of Following and the field."""
+        """With no room for the tree, what's over it goes over the files: the selector of Following, the field and the
+        chips. Otherwise one that was on would go on hiding files with nothing to turn it off."""
 
         if not self.sd_is_in_users:
             return
@@ -1312,10 +1316,15 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if self.search_entry.get_parent() is not None:
             self.search_entry.get_parent().remove(self.search_entry)
 
+        chips = self.sd_chips.widget
+        chips.get_parent().remove(chips)
+
         if is_hidden:
             self.sd_selector_place.append(self.search_entry)
+            self.sd_selector_place.get_parent().insert_child_after(chips, self.sd_selector_place)
         else:
             self.sd_search_box.set_child(self.search_entry)
+            self.sd_left_card.insert_child_after(chips, self.sd_search_box)
 
         self.search_entry.set_halign(Gtk.Align.END if is_hidden else Gtk.Align.FILL)
         self.search_entry.set_size_request(240 if is_hidden else -1, -1)
@@ -1984,6 +1993,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         files = self._get_folder_files(browsed_user, folder_path)
         subfolders = self.sd_folder_children.get(folder_path, ()) if self.sd_layout else ()
+        locked_files = ()
+
+        if self.sd_layout:
+            locked_files = {file_data for file_data, is_locked in self._get_sd_files(folder_path) if is_locked}
+
+        if self._sd_shows_only_locked():
+            files = [file_data for file_data in files or () if file_data in locked_files]
+            subfolders = [path for path in subfolders if self.sd_folder_info[path][4]]
 
         if hasattr(self, "sd_files_stack"):
             self.sd_files_stack.set_visible_child_name("files" if files or subfolders else "empty")
@@ -2032,7 +2049,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 bitrate,
                 length,
                 file_attributes,
-                sdlayout.get_file_icon_name(basename) if self.sd_layout else "", "", ""
+                sdlayout.get_file_icon_name(basename) if self.sd_layout else "", "",
+                "sd-lock-symbolic" if file_data in locked_files else ""
             ]
 
         if self.sd_layout:
@@ -2047,8 +2065,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     # Folders among the files, as in File Explorer #
 
     def sd_update_chips(self):
-        """All · New · Downloaded from them: the folders they added lately, if you follow them, and the ones you got
-        something from, while they still share them."""
+        """All · New · Downloaded from them · Locked: the folders they added lately, if you follow them, the ones you
+        got something from, while they still share them, and the ones with something you have to ask for."""
 
         from pynicotine.gtkgui.sdfollowing import get_news  # pylint: disable=import-outside-toplevel
 
@@ -2072,6 +2090,13 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 path for folder_path in folder_paths for path in (folder_path, folder_path + LOCKED_FOLDER_SUFFIX)
                 if path in browsed_user.public_folders or path in browsed_user.private_folders}
 
+        locked = {folder_path: len(files) for folder_path, files in browsed_user.private_folders.items() if files}
+        num_locked = sum(locked.values())
+        self.sd_chip_folders["locked"] = set(locked)
+        self.sd_chips.set_count("locked", len(locked))
+        # The other chips count folders too
+        self.sd_chips.chips["locked"].set_tooltip_text(
+            ngettext("%(num)s locked file", "%(num)s locked files", num_locked) % {"num": humanize(num_locked)})
         self.sd_chips.set_count("news", len(self.sd_chip_folders["news"]))
         self.sd_chips.set_count("downloaded", len(self.sd_chip_folders["downloaded"]))
         self.sd_chips.set_count("all", browsed_user.num_folders)
@@ -2085,11 +2110,19 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.rebuild_model()
         iterator = self._get_folder_iterator(folder_path)
 
+        if iterator is None and self._sd_shows_only_locked():
+            # The folder you were in has nothing locked: the first one that has
+            iterator = self._get_folder_iterator(min(
+                map(self._sd_index.get_tree_path, self.sd_chip_folders["locked"]), key=natural_sort_key))
+
         if iterator is not None:
             self.folder_tree_view.select_row(iterator)
 
+    def _sd_shows_only_locked(self):
+        return self.sd_layout and self.sd_chips.current == "locked"
+
     def _get_sd_files(self, folder_path):
-        """The files right inside a folder: [(file, is locked)]."""
+        """The files right inside a folder that can be seen: [(file, is locked)]."""
 
         browsed_user = core.userbrowse.users.get(self.username)
 
@@ -2098,8 +2131,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         locked_files = (browsed_user.private_folders.get(folder_path + LOCKED_FOLDER_SUFFIX)
                         or browsed_user.private_folders.get(folder_path) or ())
-        return ([(file_data, False) for file_data in browsed_user.public_folders.get(folder_path) or ()]
-                + [(file_data, True) for file_data in locked_files])
+        public_files = () if self._sd_shows_only_locked() else browsed_user.public_folders.get(folder_path) or ()
+        return [(file_data, False) for file_data in public_files] + [(file_data, True) for file_data in locked_files]
 
     def sd_download_folder(self, folder_path):
         """The files of a folder, or what's inside it too, with the dialog to choose. True if something was added."""

@@ -641,6 +641,17 @@ class UsersView:
 
         return None
 
+    def get_num_locked_files(self, username):
+        """The files they only let some people have, of the list of theirs that's here. 0 if none has come."""
+
+        browsed_user = core.userbrowse.users.get(username)
+
+        if browsed_user is not None and browsed_user.num_files:
+            return sum(map(len, browsed_user.private_folders.values()))
+
+        library = self.get_library(username)
+        return sum(len(files) for _folder_path, files in library["private"]) if library else 0
+
     def get_saved_num_files(self, username):
         """Those of the list of theirs saved on disk, read once until the list of users changes."""
 

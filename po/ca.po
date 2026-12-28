@@ -22497,3 +22497,15 @@ msgstr "Els teus artistes, amb la seva foto"
 #: pynicotine/gtkgui/sdnews.py
 msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
 msgstr "«La teva col·lecció» té una pestanya Artistes. Clica'n un per veure tot el que en tens."
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "Locked · %s"
+msgstr "Amb candau · %s"
+
+#: pynicotine/gtkgui/userbrowse.py
+#, python-format
+msgid "%(num)s locked file"
+msgid_plural "%(num)s locked files"
+msgstr[0] "%(num)s fitxer amb candau"
+msgstr[1] "%(num)s fitxers amb candau"
