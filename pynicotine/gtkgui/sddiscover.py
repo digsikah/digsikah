@@ -27,7 +27,10 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui import sdpersoncard
+from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import popup_actions
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_every_frame
@@ -590,10 +593,14 @@ class RecordRows:
             add_css_class(label, "sd-t2")
 
     @staticmethod
-    def on_download_folder(button, username, item, files=None):
-        """files: only some of the record's. Downloading something with a lock is what sends the request."""
+    def on_download_folder(button, username, item, files=None, download_folder_path=None):
+        """files: only some of the record's. Downloading something with a lock is what sends the request. button: the
+        one clicked, or None from a menu. download_folder_path: where you chose; the record keeps its folder inside, and
+        a song on its own goes straight there."""
 
-        destination = core.downloads.get_folder_destination(username, item["folder"])
+        is_loose = bool(download_folder_path and files)
+        destination = download_folder_path if is_loose else core.downloads.get_folder_destination(
+            username, item["folder"], download_folder_path=download_folder_path)
         results = []
         num_songs = count_songs(file_data.path for file_data in item["files"]) if files is None else 0
 
@@ -605,9 +612,10 @@ class RecordRows:
             results.append(core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
                 size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs,
-                from_folder=True))
+                from_folder=not is_loose))
 
-        button.set_sensitive(False)
+        if button is not None:
+            button.set_sensitive(False)
 
         if item["locked"]:
             show_access_note(username, results)
@@ -732,11 +740,62 @@ class PeopleRecords(RecordRows):
 
         return self._selected_folder if is_shared else None
 
+    def on_record_menu(self, row, entry, pos_x, pos_y):
+        """The same commands as their folders have beside, for what you can do now with the record."""
+
+        username, item = entry.username, entry.item
+        is_shared = bool(item["files"])
+        download_items = []
+
+        def download(download_folder_path=None):
+            self.record_list.show_asked(entry)
+            self.on_download_folder(None, username, item, download_folder_path=download_folder_path)
+
+        if is_shared and entry.can_download and not entry.is_asked:
+            if item["locked"]:
+                download_items.append((_("Request access"), download, None, None))
+            else:
+                has_songs = bool(item["audio_files"])
+                download_items += [
+                    (_("Download record") if has_songs else _("Download the folder"), download, None, None),
+                    (_("Download record to…") if has_songs else _("Download the folder to…"),
+                     lambda: self.choose_download_folder(download), None, None)]
+
+        return popup_actions(row, (download_items, [
+            # Enter does it only when the songs are already beside
+            (_("Show in their folders"), lambda: self._show_in_folders(username, item), None,
+             "Return" if self.album_columns.shows_both else None),
+            (_("Copy slsk:// link"), lambda: clipboard.copy_text(
+                core.userbrowse.get_soulseek_url(username, item["folder"])), None, None)
+        ] if is_shared else []), pos_x, pos_y)
+
+    def choose_download_folder(self, callback):
+        """callback(folder path), once you pick one. The next time, it starts there."""
+
+        application = self.window.application
+
+        def on_selected(selected_folder_paths, _data):
+
+            folder_path = next(iter(selected_folder_paths), None)
+
+            if folder_path:
+                application.previous_file_download_folder = folder_path
+                callback(folder_path)
+
+        FolderChooser(
+            application=application, title=_("Select Destination Folder for Files"), callback=on_selected,
+            initial_folder=application.previous_file_download_folder or core.downloads.get_default_download_folder()
+        ).present()
+
+    @staticmethod
+    def _show_in_folders(username, item):
+        core.userbrowse.browse_user(username, path=item["folder"] + "\\")
+
     def on_record_activated(self, entry):
         """Enter or a double click: the folder among everything they share."""
 
         if self.album_columns.shows_both:
-            core.userbrowse.browse_user(self.selected_username, path=entry.item["folder"] + "\\")
+            self._show_in_folders(self.selected_username, entry.item)
         else:
             self.on_record_clicked(entry)
 
@@ -1353,7 +1412,8 @@ class DiscoverPage(PeopleRecords):
         # of their profile: here you came to pick music, and the whole card would leave room for 4 albums on a 1366×768
         # screen. After it, the songs of the album you pick
         from pynicotine.gtkgui.sdrecordsongs import RecordSongs  # pylint: disable=import-outside-toplevel
-        self.record_songs = RecordSongs(self.on_download_folder, lambda: self.album_columns.open_songs(False))
+        self.record_songs = RecordSongs(
+            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder)
         right = add_person_card(self, body, beside=self.record_songs.widget)
         self.albums_header, _title = sdpersoncard.music_header(_("Albums"))
         right.append(self.albums_header)

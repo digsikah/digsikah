@@ -20935,6 +20935,14 @@ msgstr "Brani"
 msgid "Download record"
 msgstr "Scarica l'album"
 
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download record to…"
+msgstr "Scarica l'album in…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download the folder to…"
+msgstr "Scarica la cartella in…"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
 msgstr "Scegli un album"

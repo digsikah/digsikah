@@ -136,7 +136,8 @@ class FollowingPage(PeopleRecords):
         self.people_list.connect("row-activated", self.on_person_activated)
         self.container.append(self.people_card)
 
-        self.record_songs = RecordSongs(self.on_download_folder, lambda: self.album_columns.open_songs(False))
+        self.record_songs = RecordSongs(
+            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder)
         right = add_person_card(self, self.container, beside=self.record_songs.widget, wrap=self._add_folders_view)
         self.albums_header, title = music_header("")
         title.set_visible(False)

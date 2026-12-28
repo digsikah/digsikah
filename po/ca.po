@@ -20125,6 +20125,14 @@ msgstr "Cançons"
 msgid "Download record"
 msgstr "Baixa l'àlbum"
 
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download record to…"
+msgstr "Baixa l'àlbum a…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download the folder to…"
+msgstr "Baixa la carpeta a…"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
 msgstr "Tria un àlbum"

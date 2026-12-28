@@ -1121,6 +1121,47 @@ def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab
     popup_menu_at(widget, model, pos_x, pos_y)
 
 
+def popup_actions(widget, sections, pos_x=None, pos_y=None):
+    """A menu with commands of its own over a row, with the same icons as the others. sections: lists of (text,
+    callback, icon id or None, shortcut or None), with a line between them; the empty ones are left out. True if there
+    was something to show."""
+
+    from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon  # pylint: disable=import-outside-toplevel
+
+    group = Gio.SimpleActionGroup()
+    model = Gio.Menu()
+
+    for index, commands in enumerate(sections):
+        section = Gio.Menu()
+
+        for position, (text, callback, icon_id, accelerator) in enumerate(commands):
+            name = f"item-{index}-{position}"
+            action = Gio.SimpleAction(name=name)
+            action.connect("activate", lambda _action, _parameter, callback=callback: callback())
+            group.add_action(action)
+
+            item = Gio.MenuItem.new(text, f"sdrow.{name}")
+            icon_name = get_menu_icon(icon_id or text)
+
+            if icon_name:
+                item.set_icon(Gio.ThemedIcon.new(icon_name))
+
+            if accelerator:
+                item.set_attribute_value("accel", GLib.Variant("s", accelerator))
+
+            section.append_item(item)
+
+        if commands:
+            model.append_section(None, section)
+
+    if not model.get_n_items():
+        return False
+
+    widget.insert_action_group("sdrow", group)
+    popup_menu_at(widget, model, pos_x, pos_y)
+    return True
+
+
 def add_context_click(widget, callback):
     """callback(pos_x, pos_y) with the right button, a long touch, or Shift+F10 and the menu key when the focus is
     on the widget or on its row. It returns True if it opened a menu."""

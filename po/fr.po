@@ -20965,6 +20965,14 @@ msgstr "Morceaux"
 msgid "Download record"
 msgstr "Télécharger l'album"
 
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download record to…"
+msgstr "Télécharger l'album vers…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download the folder to…"
+msgstr "Télécharger le dossier vers…"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
 msgstr "Choisissez un album"
