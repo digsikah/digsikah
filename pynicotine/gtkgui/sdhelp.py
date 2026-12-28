@@ -518,8 +518,9 @@ def get_topics():
                           "download it.")),
             (_("Shared folders"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
-            (_("Wishes"), _("A record or a song you can't download yet: nobody has it, or only locked. Digsikah "
-                           "keeps searching for it on its own and tells you when someone has it as you asked.")),
+            (_("Wishes"), _("An album, a song, a book or anything else you can't download yet: nobody has it, or "
+                           "only locked. Digsikah keeps searching for it on its own and tells you when someone has it "
+                           "as you asked.")),
             (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
             (_("Tags"), _("Data inside the file: artist, album, year…")),
             (_("Fake FLAC"), _("A lossy file converted to FLAC.")),

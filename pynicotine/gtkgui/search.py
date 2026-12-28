@@ -1627,6 +1627,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_enabled_filters = 0
         self.num_results_found = 0
         self.num_results_visible = 0
+        # For the page of a search with no songs: how many files have been looked at, and what they were
+        self.sd_num_checked_types = self.sd_num_songs_found = self.sd_num_other_files = 0
 
         # A minute after a search to Everyone, one that found nothing you can download becomes an idea for a wish
         self.sd_idea_timer_id = None
@@ -1798,10 +1800,11 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_filter_choices = {}
         self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_16bit": False,
                                  "sd_lossless_format": "", "sd_hide_owned": False,
-                                 "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
+                                 "sd_music_only": self._sd_starts_with_music_only()}
         self.sd_held_rows = []
         self.sd_held_users = set()
         self.sd_answered_users = set()  # also those whose results the filters hide: a repeated search skips them
+        self.sd_answered_paths = {}     # user: files, only when the search goes out with and without accents
         # The same album from several users in one row
         self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
@@ -3170,6 +3173,18 @@ class Search:  # pylint: disable=too-many-public-methods
             combobox = self.filter_comboboxes[filter_id]
             combobox.dropdown.set_visible(combobox.get_num_items() > 0)
 
+    def _sd_starts_with_music_only(self):
+        """As the setting says, but not in the results of a wish that isn't music."""
+
+        if not config.sections["searches"]["sd_music_only"]:
+            return False
+
+        from pynicotine import sdwishes  # pylint: disable=import-outside-toplevel
+
+        database = core.wishes.db if getattr(core, "wishes", None) is not None else None
+        return (database is None or not core.search.is_wish(self.text)
+                or sdwishes.get_kind(database.get_wish(self.text)) != sdwishes.KIND_OTHER)
+
     def populate_default_filters(self):
 
         sfilter = []
@@ -3204,7 +3219,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 stored_filters[filter_id] = (None, str(sfilter[i]))
 
         # The saved filters don't keep "Only music": it stays as the setting says
-        is_music_only = bool(config.sections["searches"]["sd_music_only"])
+        is_music_only = self._sd_starts_with_music_only()
         stored_filters["sd_music_only"] = (is_music_only, is_music_only)
 
         self.set_filters(stored_filters)
@@ -3278,16 +3293,9 @@ class Search:  # pylint: disable=too-many-public-methods
                 break
 
             file_path = file_data.path
-            file_path_lower = file_path.lower()
 
-            if any(word in file_path_lower for word in search.excluded_words):
-                # Filter out results with filtered words (e.g. nicotine -music)
-                log.add_debug(("Filtered out excluded search result %s from user %s for "
-                               'search term "%s"'), (file_path, username, self.text))
-                continue
-
-            if not all(word in file_path_lower for word in search.included_words):
-                # Certain users may send us wrong results, filter out such ones
+            if not search.matches_path(file_path):
+                # Has an excluded word (e.g. nicotine -music), or is a wrong result, which certain users send
                 continue
 
             self.num_results_found += 1
@@ -3381,7 +3389,21 @@ class Search:  # pylint: disable=too-many-public-methods
 
         username = msg.username
 
-        if username in self.sd_answered_users:
+        public_files, private_files = msg.public_files, msg.private_files
+
+        if core.search.searches[self.token].included_plain_words:
+            # Someone with names written both ways answers twice: the second time, only what is new
+            answered_paths = self.sd_answered_paths.setdefault(username, set())
+            public_files, private_files = (
+                [file_data for file_data in files or () if file_data.path not in answered_paths]
+                for files in (public_files, private_files))
+
+            if not public_files and not private_files:
+                return
+
+            answered_paths.update(file_data.path for files in (public_files, private_files) for file_data in files)
+
+        elif username in self.sd_answered_users:
             return
 
         self.initialized = True
@@ -3405,16 +3427,16 @@ class Search:  # pylint: disable=too-many-public-methods
             h_upload_speed = human_speed(upload_speed)
 
         update_ui_private = False
-        self._sd_note_album_keys(username, msg.public_files)
+        self._sd_note_album_keys(username, public_files)
 
-        if msg.private_files and _shows_locked_results():
+        if private_files and _shows_locked_results():
             update_ui_private = yield from self.add_result_list(
-                msg.private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
+                private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                 h_num_queued_uploads, is_private=True
             )
 
         update_ui = yield from self.add_result_list(
-            msg.public_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
+            public_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
             h_num_queued_uploads)
         update_ui = update_ui or update_ui_private
 
@@ -3534,6 +3556,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
             if not sdsources.is_audio_path(file_path):
                 other_files.setdefault(folder_path, []).append((basename, file_data.attributes))
+                continue
+
+            if username + folder_path in self.sd_folder_qualities:
+                # Already known, from the first of the two answers of this user
                 continue
 
             note_song(folders.setdefault(folder_path, {}), basename, file_data.attributes)
@@ -3858,7 +3884,18 @@ class Search:  # pylint: disable=too-many-public-methods
         has_rows = self.num_results_visible > 0
 
         if not has_rows:
-            if self.num_results_found:
+            num_other_files = self._sd_count_other_files() if self.num_results_found else 0
+
+            if num_other_files:
+                # "Only music" is on by default: whoever looks for a book would think nobody has it
+                state.show_empty(
+                    ngettext("No songs, but there is %(num)s file of another type",
+                             "No songs, but there are %(num)s files of another type",
+                             num_other_files) % {"num": humanize(num_other_files)},
+                    icon_name="sd-filter-symbolic",
+                    button_label=ngettext("Show it", "Show them", num_other_files),
+                    callback=self.on_show_other_files)
+            elif self.num_results_found:
                 state.show_empty(_("Nothing matches the filters"),
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
@@ -3891,7 +3928,11 @@ class Search:  # pylint: disable=too-many-public-methods
                 state.show_empty(_("No results"),
                                  _("Try other words, or save the search and we'll tell you if it turns up."),
                                  icon_name="sd-star-symbolic", button_label=_("Save as wish"),
-                                 callback=self.on_add_wish, primary=True)
+                                 callback=self.on_add_wish, primary=True,
+                                 # Some names never come back and aren't in the list of hidden ones that the server
+                                 # sends, so we can't tell when it's that and when nobody has it
+                                 note=_("Soulseek hides some names without saying so.\nTry the title of an album or "
+                                        "a song."))
             else:
                 state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."),
                                    skeleton=True)
@@ -3914,6 +3955,29 @@ class Search:  # pylint: disable=too-many-public-methods
             # With all of them hidden, the page under it says so
             self.sd_summary_label.set_visible(has_rows)
             self.sd_summary_separator.set_visible(False)
+
+    def _sd_count_other_files(self):
+        """How many files only "Only music" hides, or 0 if there are songs too: then it's another filter that leaves the
+        list empty. Counted as they come, since all this runs again with every answer."""
+
+        if not self.sd_extra_filters["sd_music_only"]:
+            return 0
+
+        for row in self.all_data[self.sd_num_checked_types:]:
+            if self.check_souldigger_filter("sd_music_only", row[18], row[14]):
+                self.sd_num_songs_found += 1
+
+            elif self.check_filter(row, ignored_filter_id="sd_music_only"):
+                self.sd_num_other_files += 1
+
+        self.sd_num_checked_types = len(self.all_data)
+        return 0 if self.sd_num_songs_found else self.sd_num_other_files
+
+    def on_show_other_files(self, *_args):
+        """Only that chip goes off: the other filters are still what you asked for."""
+
+        self.sd_chips["music_only"].set_active(False)
+        self.tree_view.grab_focus()
 
     def _goes_out_on_connect(self):
         """You aren't connected and it's waiting for that. One that already went out and found nothing isn't."""
@@ -4441,13 +4505,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         return allowed
 
-    def check_filter(self, row):
+    def check_filter(self, row, ignored_filter_id=None):
 
         if self.num_enabled_filters <= 0:
             return True
 
         for filter_id, (filter_value, _h_filter_value) in self.filters.items():
-            if not filter_value:
+            if not filter_value or filter_id == ignored_filter_id:
                 continue
 
             if filter_id == "filtertype" and not self.check_file_type(filter_value, row[18].path.lower()):
@@ -4586,6 +4650,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if stored_results:
             self.all_data.clear()
             self.sd_answered_users.clear()
+            self.sd_answered_paths.clear()
             self.num_results_found = 0
             self.sd_album_keys.clear()
             self.sd_folder_keys.clear()
@@ -4607,6 +4672,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.row_id = 0
         self.sd_moved_row_id = -1
         self.num_results_visible = 0
+        self.sd_num_checked_types = self.sd_num_songs_found = self.sd_num_other_files = 0
 
     def update_model(self):
 
@@ -4710,11 +4776,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # A wish is a record you want; its window shows what will count as found before saving it
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import is_not_music  # pylint: disable=import-outside-toplevel
 
         records = [self.tree_view.get_row_value(iterator, "file_data").path
                    for iterator in getattr(self, "sd_album_rows", {}).values()]
         open_for_text(self.window, self.text, search_text=self.text, records=records,
-                      unlocked_only=self.num_results_found > 0)
+                      unlocked_only=self.num_results_found > 0,
+                      is_music=not is_not_music(row[self.ROW_FILE_DATA].path for row in self.all_data))
 
     def on_store_filters(self, *_args):
 
@@ -5041,6 +5109,9 @@ class Search:  # pylint: disable=too-many-public-methods
         else:
             kind = sdwishes.KIND_ALBUM
             artist, title = sdwishes.guess_record(folder_paths.pop())
+
+        if sdwishes.is_not_music(file_data.path for file_data in files):
+            kind = sdwishes.KIND_OTHER
 
         min_quality = sdwishes.best_quality((file_data.path, file_data.attributes) for file_data in files)
         unlocked_files = ((row[self.ROW_FILE_DATA].path, row[self.ROW_FILE_DATA].attributes)

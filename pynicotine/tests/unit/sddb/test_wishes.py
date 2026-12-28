@@ -24,6 +24,7 @@ from pynicotine.sdwishes import QUALITY_FLAC
 from pynicotine.sdwishes import Wishes
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
+from pynicotine.sdwishes import KIND_OTHER
 from pynicotine.sdwishes import KIND_TRACK
 from pynicotine.sdwishes import file_matches
 from pynicotine.sdwishes import folder_matches
@@ -32,6 +33,9 @@ from pynicotine.sdwishes import guess_record
 from pynicotine.sdwishes import guess_wish_from_records
 from pynicotine.sdwishes import guess_track
 from pynicotine.sdwishes import has_copy
+from pynicotine.sdwishes import is_not_music
+from pynicotine.sdwishes import other_file_matches
+from pynicotine.sdwishes import other_folder_matches
 from pynicotine.sdwishes import parse_wishes_text
 from pynicotine.sdwishes import record_query
 from pynicotine.sdwishes import split_text
@@ -521,3 +525,131 @@ class WishVersionsTest(WishesTestBase):
 
         core.wishes.remove(query)
         self.assertNotIn(query, config.sections["souldigger"]["wish_rejected"])
+
+
+class OtherWishesTest(WishesTestBase):
+    """Wishes of a book, a series… The ones of music don't look at those files, nor these at the songs."""
+
+    # pylint: disable=protected-access
+
+    BOOK = "Llibres\\Rodoreda, Mercè\\Mirall trencat.epub"
+    SEASON = "Sèries\\Twin Peaks\\Season 1"
+
+    def respond(self, query, username, *paths, private=False):
+
+        files = [SharedFile(1, path, 1000 + number, None, FileAttributes()) for number, path in enumerate(paths)]
+        core.wishes._file_search_response(SimpleNamespace(
+            token=self.token(query), username=username, slot_available=True, upload_speed=100, num_queued_uploads=0,
+            public_files=[] if private else files, private_files=files if private else []))
+
+    def add(self, artist, title, **kwargs):
+        return core.wishes.add_record(artist, title, kind=KIND_OTHER, search_now=False, **kwargs)
+
+    def get_state(self, query):
+        return self.db.get_wish(query)["state"]
+
+    def finish(self, username, path):
+
+        core.downloads.enqueue_download(username, path, size=1000)
+        core.downloads.transfers[username + path].status = TransferStatus.FINISHED
+        events.emit("souldigger-download-finished", username, path, "", 1000)
+
+    def test_matching(self):
+
+        for path in (self.BOOK, "Mercè Rodoreda - Mirall trencat (1974).pdf", "Merce Rodoreda\\mirall_trencat.mobi"):
+            self.assertTrue(other_file_matches(path, "Mercè Rodoreda", "Mirall trencat"), path)
+
+        for path in ("Mercè Rodoreda - Mirall trencat.jpg", "Mercè Rodoreda - Mirall trencat.mp3",
+                     "Mercè Rodoreda - La plaça del Diamant.epub", "Mirall trencat.epub",
+                     "Mercè Rodoreda\\Mirall trencat"):
+            self.assertFalse(other_file_matches(path, "Mercè Rodoreda", "Mirall trencat"), path)
+
+        for path in (self.SEASON, "Sèries\\Twin Peaks (1990)", "Twin Peaks\\S02", "Twin Peaks\\2a temporada"):
+            self.assertTrue(other_folder_matches(path, "", "Twin Peaks"), path)
+
+        for path in ("Twin Peaks\\Extras", "Sèries", "", "Peaks\\Season 1"):
+            self.assertFalse(other_folder_matches(path, "", "Twin Peaks"), path)
+
+    def test_a_book(self):
+
+        query = self.add("Mercè Rodoreda", "Mirall trencat", min_quality=QUALITY_FLAC)
+        self.assertEqual(self.db.get_wish(query)["min_quality"], QUALITY_ANY)
+
+        # Its cover, the audiobook and another book aren't it
+        folder = "Mercè Rodoreda - Mirall trencat"
+        self.respond(query, "anna", f"{folder}\\cover.jpg", f"{folder}\\notes.txt")
+        self.respond(query, "vinils", f"{folder}\\01.mp3", f"{folder}\\02.mp3", f"{folder}\\booklet.pdf")
+        self.respond(query, "marta", "Mercè Rodoreda\\Aloma.epub")
+        self.assertEqual(self.get_state(query), PENDING)
+
+        self.respond(query, "biblio", self.BOOK, "Llibres\\Rodoreda, Mercè\\Aloma.epub")
+        self.assertEqual(self.get_state(query), FOUND)
+        self.assertEqual([[path for path, *_rest in source.files] for source in core.wishes.get_sources(query)],
+                         [[self.BOOK]])
+
+        # Downloaded by yourself, from anyone
+        self.finish("gran", "Mercè Rodoreda\\Aloma.epub")
+        self.assertEqual(self.get_state(query), FOUND)
+        self.finish("gran", "Mercè Rodoreda\\Mirall trencat.pdf")
+        self.assertEqual(self.get_state(query), DOWNLOADED)
+
+    def test_a_series_is_all_its_chapters(self):
+
+        query = self.add("", "Twin Peaks")
+        chapters = [f"{self.SEASON}\\Twin Peaks S01E0{number}.mkv" for number in (1, 2)]
+        self.finish("gran", "Downloads\\Twin Peaks S01E01.mkv")
+        self.assertEqual(self.get_state(query), PENDING)
+
+        self.respond(query, "biblio", *chapters, f"{self.SEASON}\\Twin Peaks S01E01.srt")
+        self.finish("biblio", chapters[0])
+        self.assertEqual(self.get_state(query), FOUND)
+        self.finish("biblio", chapters[1])
+        self.assertEqual(self.get_state(query), DOWNLOADED)
+
+    def test_automatic_download(self):
+        """The whole season goes before a loose chapter, and programs are for you to pick."""
+
+        query = self.add("", "Twin Peaks", auto_download=True)
+        self.respond(query, "anna", "Downloads\\Twin Peaks S01E01.mkv")
+        self.respond(query, "biblio", f"{self.SEASON}\\1.mkv", f"{self.SEASON}\\2.mkv")
+        core.wishes._auto_download(query)
+        self.assertEqual(self.db.get_wish(query)["source_user"], "biblio")
+        self.assertEqual(len(core.downloads.transfers), 2)
+
+        query = self.add("", "Commander Keen", auto_download=True)
+        self.respond(query, "gran", "Games\\Commander Keen\\keen.exe", "Games\\Commander Keen\\keen.dat")
+        core.wishes._auto_download(query)
+        self.assertEqual(self.get_state(query), FOUND)
+        self.assertIsNone(self.db.get_wish(query)["source_user"])
+
+    def test_not_this_one(self):
+
+        query = self.add("Mercè Rodoreda", "Mirall trencat")
+        self.respond(query, "biblio", self.BOOK)
+        core.wishes.download(query, core.wishes.get_sources(query)[0])
+        core.downloads.transfers["biblio" + self.BOOK].status = TransferStatus.FINISHED
+        self.db.add_transfer("down", "biblio", self.BOOK, "done", size=1000)
+        events.emit("souldigger-download-finished", "biblio", self.BOOK, "", 1000)
+        self.assertEqual(self.get_state(query), DOWNLOADED)
+
+        core.wishes.keep_searching(query)
+        self.respond(query, "biblio", self.BOOK)
+        self.assertEqual(self.get_state(query), PENDING)
+        self.respond(query, "anna", "Un altre", "Mercè Rodoreda\\Mirall trencat.pdf")
+        self.assertEqual(self.get_state(query), FOUND)
+
+    def test_music_stays_the_same(self):
+        """The same files, for a wish of music: only songs count."""
+
+        query = core.wishes.add_record("Mercè Rodoreda", "Mirall trencat", search_now=False)
+        self.respond(query, "biblio", self.BOOK)
+        self.finish("biblio", self.BOOK)
+        self.assertEqual(self.get_state(query), PENDING)
+
+    def test_offered_when_there_are_no_songs(self):
+
+        self.assertTrue(is_not_music([self.BOOK, "cover.jpg"]))
+        self.assertFalse(is_not_music([self.BOOK, "song.mp3"]))
+        self.assertFalse(is_not_music(["cover.jpg"]))
+        self.assertFalse(is_not_music([]))
+        self.assertTrue(has_copy([(self.BOOK, None)], KIND_OTHER, "Mercè Rodoreda", "Mirall trencat", QUALITY_ANY))

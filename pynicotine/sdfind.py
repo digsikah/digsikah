@@ -66,6 +66,19 @@ def strip_accents(text):
                    if not unicodedata.combining(char))
 
 
+def strip_latin_accents(text):
+    """The text as someone would write it without accents: "Björk" is "Bjork". Only the letters of the Latin alphabet:
+    in others, such as "й" or "が", what NFD takes off makes another letter. The rest of the text stays as it is."""
+
+    if text.isascii():
+        return text
+
+    return "".join(
+        base if (base := unicodedata.normalize("NFD", char)[0]).isascii() and base.isalpha() else char
+        for char in unicodedata.normalize("NFC", text)
+    )
+
+
 def get_words(text):
     return _WORD.findall(fold(text)[0])
 

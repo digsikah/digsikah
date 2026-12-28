@@ -10008,9 +10008,26 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Ezerk ez ditu iragazkiak betetzen"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Abestirik ez, baina beste mota bateko fitxategi %(num)s dago"
+msgstr[1] "Abestirik ez, baina beste mota bateko %(num)s fitxategi daude"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Erakutsi"
+msgstr[1] "Erakutsi"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Emaitzarik ez"
+
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseekek izen batzuk abisatu gabe ezkutatzen ditu.\nSaiatu album edo abesti baten izenburuarekin."
 
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
@@ -16899,6 +16916,14 @@ msgstr "Abestia"
 msgid "Album or song"
 msgstr "Albuma edo abestia"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Liburua, telesaila edo bestelakoa"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Egilea, badu"
+
 msgid "Only if it's unlocked"
 msgstr "Giltzarrapo gabe badago bakarrik"
 
@@ -16969,11 +16994,8 @@ msgid "%s · open their profile"
 msgstr "%s · ireki profila"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr ""
-"Oraindik deskargatu ezin duzun album edo abesti bat: inork ez du, edo "
-"giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu "
-"norbaitek eskatu bezala duenean."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Oraindik deskargatu ezin duzun album, abesti, liburu edo beste edozer: inork ez du, edo giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
 
 #: souldigger D-692
 msgid "Resume downloads"

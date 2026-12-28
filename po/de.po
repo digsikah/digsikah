@@ -10024,9 +10024,26 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Kein Ergebnis passt zu den Filtern"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Keine Songs, aber %(num)s Datei eines anderen Typs"
+msgstr[1] "Keine Songs, aber %(num)s Dateien eines anderen Typs"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Anzeigen"
+msgstr[1] "Anzeigen"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Keine Ergebnisse"
+
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseek blendet manche Namen aus, ohne es zu sagen.\nVersuche es mit dem Titel eines Albums oder eines Songs."
 
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
@@ -19841,6 +19858,14 @@ msgstr "Song"
 msgid "Album or song"
 msgstr "Album oder Song"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Buch, Serie oder anderes"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Autor, falls vorhanden"
+
 msgid "Only if it's unlocked"
 msgstr "Nur wenn es nicht verschlossen ist"
 
@@ -19911,8 +19936,8 @@ msgid "%s · open their profile"
 msgstr "%s · Profil öffnen"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Ein Album oder ein Song, die du noch nicht herunterladen kannst: Niemand hat sie, oder nur verschlossen. Digsikah sucht weiter danach und sagt dir Bescheid, wenn jemand sie so hat, wie du sie willst."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Ein Album, ein Song, ein Buch oder etwas anderes, das du noch nicht herunterladen kannst: Niemand hat es, oder nur verschlossen. Digsikah sucht weiter danach und sagt dir Bescheid, wenn jemand es so hat, wie du es willst."
 
 #: souldigger D-692
 msgid "Resume downloads"

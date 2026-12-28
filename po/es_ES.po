@@ -9970,9 +9970,26 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Ningún resultado pasa los filtros"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Ninguna canción, pero hay %(num)s archivo de otro tipo"
+msgstr[1] "Ninguna canción, pero hay %(num)s archivos de otro tipo"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Muéstralo"
+msgstr[1] "Muéstralos"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Ningún resultado"
+
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseek oculta algunos nombres sin avisar.\nPrueba con el título de un álbum o de una canción."
 
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
@@ -18819,6 +18836,14 @@ msgstr "Canción"
 msgid "Album or song"
 msgstr "Álbum o canción"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Libro, serie u otros"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Autor, si tiene"
+
 msgid "Only if it's unlocked"
 msgstr "Solo si está sin candado"
 
@@ -18889,8 +18914,8 @@ msgid "%s · open their profile"
 msgstr "%s · abrir el perfil"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un álbum o una canción que todavía no puedes descargar: no lo tiene nadie, o solo con candado. Digsikah lo sigue buscando y te avisa cuando alguien lo tiene como pediste."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un álbum, una canción, un libro o cualquier otra cosa que todavía no puedes descargar: no lo tiene nadie, o solo con candado. Digsikah lo sigue buscando y te avisa cuando alguien lo tiene como pediste."
 
 #: souldigger D-692
 msgid "Resume downloads"

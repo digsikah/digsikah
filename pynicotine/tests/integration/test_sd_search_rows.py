@@ -51,6 +51,22 @@ class SearchRowsTest(TestCase):
     def test_the_copies_make_albums(self):
         self.assertEqual(self.results["albums"], 40)
 
+    def test_files_that_are_not_music(self):
+        """With "Only music" on, the empty page says there's something else, and how many files its button shows."""
+
+        one, three, one_with_filter, shown, with_song = self.results["other_files"]
+        self.assertEqual(one, ["No songs, but there is 1 file of another type", "Show it", 0])
+        self.assertEqual(three, ["No songs, but there are 3 files of another type", "Show them", 0])
+        self.assertEqual(one_with_filter, one)
+        # Only that chip went off
+        self.assertEqual(shown, [False, True, 1])
+        # There is a song: it's the other filter that hides it
+        self.assertEqual(with_song, ["Nothing matches the filters", "Clear filters", 0])
+
+    def test_two_answers_of_a_search_with_accents(self):
+        """The second answer of the same person adds what is new, and nothing twice."""
+        self.assertEqual(self.results["accents"], [[2, 2, 2], [4, 4, 3], [4, 4, 3]])
+
     def test_late_results_count_before_they_are_shown(self):
         # 10 files each from two more people; the second answer of one of them is a repeat
         self.assertEqual(self.results["held"], {

@@ -657,6 +657,9 @@ class Transfers:
             kind = sdwishes.KIND_ALBUM
             artist, title = sdwishes.guess_record(virtual_path.rpartition("\\")[0])
 
+        if sdwishes.is_not_music(transfer.virtual_path for transfer in transfers):
+            kind = sdwishes.KIND_OTHER
+
         min_quality = sdwishes.best_quality(
             (transfer.virtual_path, transfer.file_attributes) for transfer in transfers)
         WishDialog(self.window, kind=kind, artist=artist, title=title, unlocked_only=True,

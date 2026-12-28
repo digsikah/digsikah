@@ -7,12 +7,13 @@ import shutil
 
 from collections import UserDict
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.search import ResultFilterMode, ResultFilters, SearchMode
 from pynicotine.shares import PermissionLevel
-from pynicotine.slskmessages import increment_token
+from pynicotine.slskmessages import UserStatus, increment_token
 
 CURRENT_FOLDER_PATH = os.path.dirname(os.path.realpath(__file__))
 DATA_FOLDER_PATH = os.path.join(CURRENT_FOLDER_PATH, "temp_data")
@@ -112,6 +113,54 @@ class SearchTest(TestCase):
 
         # Only the end of a word: nobody answers, so Help asks for a whole word beside it
         self.assertEqual(search("*lab"), set())
+
+    def test_search_with_and_without_accents(self):
+        """What is typed with accents also goes out without them. Wishes and the searches of the program, only once."""
+
+        sent = []
+
+        def search(text, mode=SearchMode.GLOBAL, **kwargs):
+            sent.clear()
+            core.search.do_search(text, mode, **kwargs)
+            return core.search.searches[core.search._token]
+
+        def get_terms():
+            return [msg.search_term for msg in sent if hasattr(msg, "search_term")]
+
+        core.users.login_status = UserStatus.ONLINE
+
+        with patch.object(type(core), "send_message_to_server", lambda _core, msg: sent.append(msg)):
+            request = search("Sigur Rós -Sæglópur")
+            self.assertEqual(get_terms(), ["Sigur Rós -Sæglópur", "Sigur Ros -Sæglopur"])
+            self.assertEqual({msg.token for msg in sent}, {request.token})
+            self.assertTrue(request.matches_path("Music\\Sigur Rós\\Takk.mp3"))
+            self.assertTrue(request.matches_path("Music\\Sigur Ros\\Takk.mp3"))
+            # As a Mac writes it, with the accent apart
+            self.assertTrue(request.matches_path("Music\\Sigur Ro\u0301s\\Takk.mp3"))
+            self.assertFalse(request.matches_path("Music\\Sigur\\Takk.mp3"))
+            self.assertFalse(request.matches_path("Music\\Sigur Ros\\Sæglopur.mp3"))
+
+            search("Björk", SearchMode.ROOMS, room="Jazz")
+            self.assertEqual(get_terms(), ["Björk", "Bjork"])
+            search("Björk", SearchMode.USER, users=["someone"])
+            self.assertEqual(get_terms(), ["Björk", "Bjork"])
+
+            # Nothing to take off: no accent, only in what is excluded, or a letter of another alphabet
+            for text in ("Sigur Ros", "sigur -rós", "Чайковский", "がんばれ", "한국"):
+                request = search(text)
+                self.assertEqual(get_terms(), [text])
+
+            self.assertFalse(request.matches_path("Music\\Sigur Ros\\Takk.mp3"))
+
+            sent.clear()
+            core.search.do_hidden_search("Sigur Rós")
+            self.assertEqual(get_terms(), ["Sigur Rós"])
+
+            sent.clear()
+            core.search.add_wish("Sigur Rós Takk")
+            core.search.search_wish_now(core.search.wishlist["Sigur Rós Takk"])
+            self.assertEqual(set(get_terms()), {"Sigur Rós Takk"})
+            core.search.remove_wish("Sigur Rós Takk")
 
     def test_repeated_search(self):
         """The same words in the same place are the same search; anything else is a new one."""

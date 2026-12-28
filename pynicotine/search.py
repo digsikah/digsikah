@@ -24,6 +24,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import StopEventPropagation, events
 from pynicotine.logfacility import log
+from pynicotine.sdfind import strip_latin_accents
 from pynicotine.shares import FileInfo, PermissionLevel
 from pynicotine.slskmessages import (
     AddAllowedResponse,
@@ -75,6 +76,35 @@ class SearchRequest:
     mode: SearchMode
     room: str | None = None
     users: list[str] = field(default_factory=list)
+
+    # The words without accents, when it goes out both ways; empty when there is a single way
+    included_plain_words: list[str] = field(default_factory=list)
+    excluded_plain_words: list[str] = field(default_factory=list)
+
+    @property
+    def terms_transmitted(self) -> list[str]:
+        """What goes out to the network. Most clients only find a name written the same way, and many people save
+        "Sigur Rós" as "Sigur Ros": with an accent, both are asked for, and the answers come with the same token."""
+
+        if not self.included_plain_words:
+            return [self.term_transmitted]
+
+        return [self.term_transmitted, strip_latin_accents(self.term_transmitted)]
+
+    def matches_path(self, file_path: str) -> bool:
+        """The file has the words that were searched for, and none of the excluded ones."""
+
+        file_path_lower = file_path.lower()
+
+        if any(word in file_path_lower for word in self.excluded_words):
+            return False
+
+        if not self.included_plain_words:
+            return all(word in file_path_lower for word in self.included_words)
+
+        file_path_plain = strip_latin_accents(file_path_lower)
+        return (all(word in file_path_plain for word in self.included_plain_words)
+                and not any(word in file_path_plain for word in self.excluded_plain_words))
 
 
 @dataclass(slots=True, eq=False, kw_only=True)
@@ -171,7 +201,7 @@ class Search:
         self.wishlist_interval = 0
 
         self._token = initial_token()
-        self._own_tokens = set()
+        self._own_tokens = []  # one for each request sent to yourself
         self._hidden_tokens = set()
         self._allow_saving_wishlist = False
         self._wishlist_timer_id = None
@@ -378,6 +408,7 @@ class Search:
             # Get a new search token
             self._token = increment_token(self._token)
             search = self._add_search(self._token, search_term, mode, room, users)
+            self._add_plain_words(search)
 
         if config.sections["searches"]["enable_history"]:
             items = config.sections["searches"]["history"]
@@ -628,6 +659,17 @@ class Search:
 
         return search
 
+    @staticmethod
+    def _add_plain_words(search: SearchRequest) -> None:
+        """Makes a search with accents go out without them too. Only those that someone types: wishes and the searches
+        of the program itself repeat on their own, and would ask the server for twice as much."""
+
+        plain_words = [strip_latin_accents(word) for word in search.included_words]
+
+        if plain_words != search.included_words:
+            search.included_plain_words = plain_words
+            search.excluded_plain_words = [strip_latin_accents(word) for word in search.excluded_words]
+
     def _add_wish_search(
         self, token: int, search_term: str, auto_search: bool = True,
         filter_mode: ResultFilterMode | str = ResultFilterMode.NONE, time_added=None,
@@ -772,15 +814,17 @@ class Search:
         return search_term, room, users
 
     def _send_global_search_request(self, search: SearchRequest) -> None:
-        core.send_message_to_server(FileSearch(token=search.token, search_term=search.term_transmitted))
+        for search_term in search.terms_transmitted:
+            core.send_message_to_server(FileSearch(token=search.token, search_term=search_term))
 
     def _send_rooms_search_request(self, search: SearchRequest) -> None:
 
-        core.send_message_to_server(RoomSearch(
-            room_name=search.room,
-            token=search.token,
-            search_term=search.term_transmitted
-        ))
+        for search_term in search.terms_transmitted:
+            core.send_message_to_server(RoomSearch(
+                room_name=search.room,
+                token=search.token,
+                search_term=search_term
+            ))
 
     @staticmethod
     def get_followed_users() -> list[str]:
@@ -796,22 +840,23 @@ class Search:
 
     def _send_buddies_search_request(self, search: SearchRequest) -> None:
         for username in self.get_followed_users():
-            core.send_message_to_server(UserSearch(
-                username=username,
-                token=search.token,
-                search_term=search.term_transmitted
-            ))
+            self._send_user_search_request(search, username)
 
     def _send_peer_search_request(self, search: SearchRequest) -> None:
 
         for username in search.users:
+            self._send_user_search_request(search, username)
+
+    def _send_user_search_request(self, search: SearchRequest, username: str) -> None:
+
+        for search_term in search.terms_transmitted:
             if username == core.users.login_username:
-                self._own_tokens.add(search.token)
+                self._own_tokens.append(search.token)
 
             core.send_message_to_server(UserSearch(
                 username=username,
                 token=search.token,
-                search_term=search.term_transmitted
+                search_term=search_term
             ))
 
     def _do_wishlist_search(self, search: SearchRequest) -> None:
@@ -1153,7 +1198,7 @@ class Search:
                 # request, unless we're specifically searching our own username
                 return
 
-            self._own_tokens.discard(token)
+            self._own_tokens.remove(token)
 
         max_results = config.sections["searches"]["maxresults"]
 
