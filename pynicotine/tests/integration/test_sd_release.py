@@ -169,3 +169,42 @@ class ReleaseTest(TestCase):
         CollectionPage._tear_down_row(None, list_item)
         self.settle()
         self.assertEqual(sum(cell() is not None for cell in cells), 0)
+
+    def test_cover_that_was_appearing(self):
+        """A cover and the movement it appeared with knew each other: every one that you ever saw stayed in memory."""
+
+        from gi.repository import Gdk
+        from gi.repository import GLib
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.sdstatspage import Cover
+
+        texture = Gdk.MemoryTexture.new(1, 1, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(b"abc"), 3)
+        box = Gtk.Box()
+        window = Gtk.Window(child=box, default_width=200, default_height=200)
+        window.present()
+        references = []
+
+        for number in range(4):
+            cover = Cover(100)
+            box.append(cover)
+            cover.key = ("test", number)
+            cover._on_read((texture, texture))
+            references += [weakref.ref(cover), weakref.ref(cover.picture)]
+            self.assertLess(cover.picture.get_opacity(), 1)
+
+            if number % 2:
+                end_time = time.monotonic() + 2
+
+                while time.monotonic() < end_time and cover.picture.get_opacity() < 1:
+                    self.settle()
+                    time.sleep(0.01)
+
+                self.assertEqual(cover.picture.get_opacity(), 1)
+
+            box.remove(cover)
+            cover = None
+
+        self.settle()
+        window.destroy()
+        self.settle()
+        self.assertEqual([reference() for reference in references], [None] * 8)
