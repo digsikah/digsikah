@@ -6,6 +6,7 @@ import shutil
 import tempfile
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -228,6 +229,34 @@ class LockedPathsTest(TestCase):
 
         self.assertNotIn("Music\\Artist\\Album A\\01 Song.mp3", public_paths)
         self.assertIn("Music\\Artist\\Album A\\02 Bonus.mp3", public_paths)
+
+    def test_moved_shared_folder_keeps_its_locks(self):
+        """The disk has another letter now: the same folder, and nothing that was locked ends up open."""
+
+        moved_path = os.path.join(self.temp_path, "Other disk", "Music")
+        os.makedirs(os.path.dirname(moved_path))
+        shutil.move(self.music_path, moved_path)
+
+        self.assertFalse(core.shares.move_share("/never/shared", moved_path))
+        self.assertTrue(core.shares.move_share(self.music_path, moved_path))
+        self.assertEqual(config.sections["transfers"]["shared"], [("Music", moved_path)])
+
+        levels = core.shares.get_scan_levels()
+        normalize_path = core.souldigger.db.normalize_path  # On Windows, paths are saved in lower case
+        album_path = normalize_path(os.path.join(moved_path, "Artist", "Album A"))
+        self.assertEqual(levels[album_path], PermissionLevel.BUDDY)
+        self.assertEqual(levels[normalize_path(os.path.join(moved_path, "loose.mp3"))], PermissionLevel.TRUSTED)
+        self.assertFalse(any(path.startswith(normalize_path(self.music_path)) for path in levels))
+
+    def test_rescan_without_the_lost_database(self):
+        """Only rescanning, with the rules gone: every shared folder locked. On a first run there's nothing to lock."""
+
+        with patch.object(core.souldigger, "db", None):
+            config.sections["souldigger"]["database_made"] = False
+            self.assertEqual(core.shares.get_scan_levels(), {})
+
+            config.sections["souldigger"]["database_made"] = True
+            self.assertEqual(set(core.shares.get_scan_levels().values()), {PermissionLevel.BUDDY})
 
 
 class WindowsPathsScanTest(TestCase):

@@ -39,7 +39,12 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(core.souldigger.db.is_open)
         self.assertTrue(os.path.isfile(os.path.join(config.data_folder_path, "souldigger.db")))
 
-        # First start: there's no copy yet, so one is made
+        # First start: nothing of yours to keep yet
+        self.assertFalse(os.path.exists(config.sections["souldigger"]["backup_folder"]))
+
+        # And as soon as there is
+        core.souldigger.db.follow("laia_m")
+        core.souldigger._run_maintenance()
         backups = SouldiggerDatabase.list_backups(config.sections["souldigger"]["backup_folder"])
         self.assertEqual(len(backups), 1)
 

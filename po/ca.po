@@ -518,17 +518,6 @@ msgstr "_Queda't a la safata"
 msgid "Quit Digsikah"
 msgstr "Surt de Digsikah"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Carpetes compartides no disponibles"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Comprova que els discs externs estiguin muntats i que els permisos de les "
-"carpetes siguin correctes."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1506,14 +1495,6 @@ msgid ""
 msgstr ""
 "El nom d'usuari %s no és vàlid; tria'n un altre. Els noms d'usuari només "
 "poden tenir lletres (A-Z), números i espais."
-
-#: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Mira que els discos externs estiguin connectats. Si escaneges igualment, el que falta es deixa de compartir fins al proper escaneig que ho trobi."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Escaneja igualment"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -8789,10 +8770,6 @@ msgstr "Fes una còpia ara"
 msgid "Make a backup every week"
 msgstr "Fes una còpia cada setmana"
 
-#: pynicotine/gtkgui/sdsettings.py:949
-msgid "Groups, permissions, wishes, bans and notes. Your music and shared folders aren't included"
-msgstr "Grups, permisos, desitjos, vets i notes. La música i les carpetes compartides no hi entren"
-
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
 msgstr "Carpeta de les còpies"
@@ -11496,15 +11473,6 @@ msgid ""
 " If you already have an account, fill in your existing login details."
 msgstr "Per crear un compte nou de Soulseek, escriu el nom d'usuari i la contrasenya que vulguis. Si ja en tens un, escriu-ne les dades d'inici de sessió."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Els següents fitxers compartits no estan disponibles:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Vols tornar a provar el reescaneig? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13359,13 +13327,6 @@ msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "No es poden canviar els candaus: la base de dades de Digsikah no està "
 "disponible"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"S'ha interromput l'escaneig perquè hi ha carpetes compartides no "
-"disponibles: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -20894,9 +20855,6 @@ msgstr "Baixades, peticions, desitjos i errors també van a la campana, durant 3
 msgid "Gift sent to %s"
 msgstr "Regal enviat a %s"
 
-msgid "It couldn't be made. Check that there's space left on the disk and try again"
-msgstr "No s'ha pogut fer. Comprova que quedi espai al disc i torna-ho a provar"
-
 msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "No s'ha obert: només s'obren enllaços web, de correu i slsk://"
 
@@ -22583,7 +22541,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] "%(num)s fitxer amb candau"
 msgstr[1] "%(num)s fitxers amb candau"
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -22913,6 +22870,25 @@ msgstr "Afegeix-les"
 msgid "It may not be this one: take a look"
 msgstr "Potser no és aquest: mira-ho"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
+msgstr "Els altres no ho podran baixar fins que torni. Els candaus i els accessos es conserven, també si l'has mogut: només cal dir on és ara."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "La carpeta compartida %s ara no està disponible. El que hi havia continua compartit."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "Falta «%s»"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "Falten %s carpetes"
+
 #: pynicotine/gtkgui/sdusers.py
 #, python-format
 msgid "You now follow %s, and you'll get an alert when they come online"
@@ -22977,3 +22953,119 @@ msgstr "Petició de %s denegada"
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
 msgstr "Carpetes compartides al dia"
+
+#, python-format
+msgid "Your data from %s is back"
+msgstr "Ja tornes a tenir les dades del %s"
+
+#, python-format
+msgid "The backup couldn't be restored, and nothing has changed: %s"
+msgstr "No s'ha pogut restaurar la còpia i no ha canviat res: %s"
+
+#, python-format
+msgid "Cannot restore the backup: %s"
+msgstr "No es pot restaurar la còpia: %s"
+
+msgid "Your data was saved by a newer version of Digsikah. Install the latest one to open it."
+msgstr "Les teves dades les va desar una versió més nova de Digsikah. Instal·la l'última per obrir-les."
+
+msgid "Nothing has been changed or deleted."
+msgstr "No s'ha canviat ni esborrat res."
+
+msgid "This version of Digsikah is too old"
+msgstr "Aquesta versió de Digsikah és massa antiga"
+
+msgid "See the latest version"
+msgstr "Mira l'última versió"
+
+msgid "Your data hasn't been backed up for a while"
+msgstr "Fa dies que no es fa cap còpia de les teves dades"
+
+#, python-format
+msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
+msgstr "Digsikah no pot escriure a «%s». Comprova que el disc estigui connectat i tingui espai, o tria una altra carpeta."
+
+#, python-format
+msgid "%s · open Settings"
+msgstr "%s · obre Configuració"
+
+msgid "Choose a backup"
+msgstr "Tria una còpia"
+
+msgid "Restore a backup"
+msgstr "Restaura una còpia"
+
+msgid "Restore a backup…"
+msgstr "Restaura una còpia…"
+
+#, python-format
+msgid "Restore the backup from %s?"
+msgstr "Vols restaurar la còpia del %s?"
+
+msgid "Restore and restart"
+msgstr "Restaura i reinicia"
+
+msgid "On this computer or on a new one. Digsikah restarts with it"
+msgstr "En aquest ordinador o en un de nou. Digsikah es reinicia"
+
+msgid "History, groups, notes, bans and settings"
+msgstr "Historial, grups, notes, vets i configuració"
+
+msgid "History, groups, notes and bans"
+msgstr "Historial, grups, notes i vets"
+
+msgid "This backup is from a newer version of Digsikah. Install the latest one and try again."
+msgstr "Aquesta còpia és d'una versió més nova de Digsikah. Instal·la l'última i torna-ho a provar."
+
+msgid "This file isn't a Digsikah backup, or it's damaged. Choose one of the “.db” files in your backup folder."
+msgstr "Aquest fitxer no és una còpia de Digsikah, o està malmès. Tria un dels fitxers «.db» de la carpeta de les còpies."
+
+#, python-format
+msgid "We couldn't read this file: %s"
+msgstr "No hem pogut llegir aquest fitxer: %s"
+
+msgid "It's from an earlier version, without your settings: you'll need to choose your shared folders again. The locks only work if the folders are in the same place as before."
+msgstr "És d'una versió anterior, sense la configuració: hauràs de tornar a triar les carpetes compartides. Els candaus només funcionen si les carpetes són al mateix lloc que abans."
+
+msgid "It replaces what you have now, and we make a backup of that first. Your music isn't touched."
+msgstr "Substitueix el que tens ara, i abans en fem una còpia. La música no es toca."
+
+msgid "Passwords aren't saved in backups: you'll need to type yours again."
+msgstr "Les còpies no desen la contrasenya: l'hauràs de tornar a escriure."
+
+msgid "We couldn't make a backup of what you have now, so nothing has changed. Check the backup folder in Settings › Tools."
+msgstr "No hem pogut fer una còpia del que tens ara, i per això no ha canviat res. Mira la carpeta de les còpies a Configuració › Eines."
+
+#, python-format
+msgid "Where is “%s” now?"
+msgstr "On és ara «%s»?"
+
+msgid "It's moved…"
+msgstr "És en un altre lloc…"
+
+msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
+msgstr "Grups, candaus, desitjos, historial i configuració. Ni la música ni la contrasenya"
+
+msgid "It couldn't be made. Check that the folder's disk is connected and has space"
+msgstr "No s'ha pogut fer. Comprova que el disc de la carpeta estigui connectat i tingui espai"
+
+msgid "recover, copy, new computer, undo"
+msgstr "recuperar, seguretat, ordinador nou, desfer"
+
+msgid "To move to another computer"
+msgstr "Per passar a un altre ordinador"
+
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Porta-hi l'última còpia (Configuració › Eines › Còpia de seguretat) i tria «Restaura una còpia» quan el programa s'obri per primera vegada. Tornen els grups, els candaus, els desitjos, l'historial i la configuració; la contrasenya i les baixades pendents, no. La música l'has de copiar tu."
+
+#, python-format
+msgid "%s shared folder"
+msgid_plural "%s shared folders"
+msgstr[0] "%s carpeta compartida"
+msgstr[1] "%s carpetes compartides"
+
+#, python-format
+msgid "%s folder or file with a lock"
+msgid_plural "%s folders or files with a lock"
+msgstr[0] "%s carpeta o fitxer amb candau"
+msgstr[1] "%s carpetes o fitxers amb candau"

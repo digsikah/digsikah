@@ -517,17 +517,6 @@ msgstr "_Geratu erretiluan"
 msgid "Quit Digsikah"
 msgstr "Irten Digsikah-etik"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Partekatutako karpetak ez daude erabilgarri"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Egiaztatu kanpoko diskoak muntatuta daudela eta karpeten baimenak zuzenak "
-"direla."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1512,14 +1501,6 @@ msgid ""
 msgstr ""
 "%s erabiltzaile-izena ez da baliozkoa; aukeratu beste bat. Erabiltzaile-"
 "izenek letrak (A-Z), zenbakiak eta zuriuneak bakarrik izan ditzakete."
-
-#: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Begiratu kanpoko diskoak konektatuta dauden. Hala ere eskaneatzen baduzu, falta dena partekatzeari utziko zaio, hurrengo eskaneatze batek aurkitu arte."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Eskaneatu hala ere"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -8849,10 +8830,6 @@ msgstr "Egin babeskopia orain"
 msgid "Make a backup every week"
 msgstr "Egin babeskopia bat astero"
 
-#: pynicotine/gtkgui/sdsettings.py:949
-msgid "Groups, permissions, wishes, bans and notes. Your music and shared folders aren't included"
-msgstr "Taldeak, baimenak, nahiak, debekuak eta oharrak. Musika eta partekatutako karpetak ez"
-
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
 msgstr "Babeskopien karpeta"
@@ -11585,15 +11562,6 @@ msgstr ""
 "Soulseek kontu berri bat sortzeko, bete nahi duzun erabiltzaile-izena eta "
 "pasahitza. Kontu bat baduzu jada, bete zure saio-hasierako datuak."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Partekatutako hauek ez daude erabilgarri:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Berriro eskaneatzen saiatu? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13455,12 +13423,6 @@ msgstr "Errorea %(path)s fitxategiaren metadatuak eskaneatzean: %(error)s"
 msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "Ezin dira giltzarrapoak aldatu: Digsikah-en datu-basea ez dago erabilgarri"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"Berriro eskaneatzea eten da partekatutako batzuk erabilgarri ez daudelako: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -19285,9 +19247,6 @@ msgstr "Deskargak, eskaerak, nahiak eta erroreak kanpaira ere joaten dira, 30 eg
 msgid "Gift sent to %s"
 msgstr "Oparia bidali da: %s"
 
-msgid "It couldn't be made. Check that there's space left on the disk and try again"
-msgstr "Ezin izan da egin. Egiaztatu diskoan lekua geratzen dela eta saiatu berriro"
-
 msgid "Not opened: only web, email and slsk:// links are safe"
 msgstr "Ez da ireki: web, posta eta slsk:// estekak bakarrik irekitzen dira"
 
@@ -20974,7 +20933,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] "Fitxategi %(num)s giltzarrapoarekin"
 msgstr[1] "%(num)s fitxategi giltzarrapoarekin"
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -21304,6 +21262,25 @@ msgstr "Gehitu"
 msgid "It may not be this one: take a look"
 msgstr "Agian ez da hau: begiratu"
 
+#: pynicotine/gtkgui/myshares.py
+msgid "Others can't download it until it's back. Its locks and access are the same. If you've moved it, tell us where it is now and they go with it."
+msgstr "Besteek ezin izango dute deskargatu itzuli arte. Giltzarrapoak eta sarbideak berdinak dira. Lekuz aldatu baduzu, esan non dagoen orain eta harekin joango dira."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "%s karpeta partekatua ez dago eskuragarri orain. Bertan zegoena partekatuta dago oraindik."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "«%s» falta da"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "%s karpeta falta dira"
+
 #: pynicotine/gtkgui/sdusers.py
 #, python-format
 msgid "You now follow %s, and you'll get an alert when they come online"
@@ -21368,3 +21345,119 @@ msgstr "%s erabiltzailearen eskaera ukatuta"
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
 msgstr "Partekatutako karpetak eguneratuta"
+
+#, python-format
+msgid "Your data from %s is back"
+msgstr "%s eguneko zure datuak berriro hemen daude"
+
+#, python-format
+msgid "The backup couldn't be restored, and nothing has changed: %s"
+msgstr "Ezin izan da babeskopia leheneratu, eta ez da ezer aldatu: %s"
+
+#, python-format
+msgid "Cannot restore the backup: %s"
+msgstr "Ezin da babeskopia leheneratu: %s"
+
+msgid "Your data was saved by a newer version of Digsikah. Install the latest one to open it."
+msgstr "Zure datuak Digsikah-en bertsio berriago batek gorde zituen. Instalatu azkena irekitzeko."
+
+msgid "Nothing has been changed or deleted."
+msgstr "Ez da ezer aldatu edo ezabatu."
+
+msgid "This version of Digsikah is too old"
+msgstr "Digsikah-en bertsio hau zaharregia da"
+
+msgid "See the latest version"
+msgstr "Ikusi azken bertsioa"
+
+msgid "Your data hasn't been backed up for a while"
+msgstr "Aspaldi ez da zure datuen babeskopiarik egin"
+
+#, python-format
+msgid "Digsikah can't write in “%s”. Check that the disk is connected and has space, or choose another folder."
+msgstr "Digsikah-ek ezin du «%s» karpetan idatzi. Egiaztatu diskoa konektatuta dagoela eta lekua duela, edo aukeratu beste karpeta bat."
+
+#, python-format
+msgid "%s · open Settings"
+msgstr "%s · ireki Ezarpenak"
+
+msgid "Choose a backup"
+msgstr "Aukeratu babeskopia bat"
+
+msgid "Restore a backup"
+msgstr "Leheneratu babeskopia bat"
+
+msgid "Restore a backup…"
+msgstr "Leheneratu babeskopia bat…"
+
+#, python-format
+msgid "Restore the backup from %s?"
+msgstr "%s eguneko babeskopia leheneratu nahi duzu?"
+
+msgid "Restore and restart"
+msgstr "Leheneratu eta berrabiarazi"
+
+msgid "On this computer or on a new one. Digsikah restarts with it"
+msgstr "Ordenagailu honetan edo berri batean. Digsikah berrabiarazten da"
+
+msgid "History, groups, notes, bans and settings"
+msgstr "Historia, taldeak, oharrak, debekuak eta ezarpenak"
+
+msgid "History, groups, notes and bans"
+msgstr "Historia, taldeak, oharrak eta debekuak"
+
+msgid "This backup is from a newer version of Digsikah. Install the latest one and try again."
+msgstr "Babeskopia hau Digsikah-en bertsio berriago batekoa da. Instalatu azkena eta saiatu berriro."
+
+msgid "This file isn't a Digsikah backup, or it's damaged. Choose one of the “.db” files in your backup folder."
+msgstr "Fitxategi hau ez da Digsikah-en babeskopia bat, edo hondatuta dago. Aukeratu babeskopien karpetako «.db» fitxategietako bat."
+
+#, python-format
+msgid "We couldn't read this file: %s"
+msgstr "Ezin izan dugu fitxategi hau irakurri: %s"
+
+msgid "It's from an earlier version, without your settings: you'll need to choose your shared folders again. The locks only work if the folders are in the same place as before."
+msgstr "Aurreko bertsio batekoa da, ezarpenik gabe: partekatutako karpetak berriro aukeratu beharko dituzu. Giltzarrapoek karpetak lehengo leku berean badaude bakarrik funtzionatzen dute."
+
+msgid "It replaces what you have now, and we make a backup of that first. Your music isn't touched."
+msgstr "Orain duzuna ordezkatzen du, eta lehenago horren babeskopia egiten dugu. Zure musika ez da ukitzen."
+
+msgid "Passwords aren't saved in backups: you'll need to type yours again."
+msgstr "Babeskopiek ez dute pasahitza gordetzen: berriro idatzi beharko duzu."
+
+msgid "We couldn't make a backup of what you have now, so nothing has changed. Check the backup folder in Settings › Tools."
+msgstr "Ezin izan dugu orain duzunaren babeskopia egin, eta horregatik ez da ezer aldatu. Begiratu babeskopien karpeta Ezarpenak › Tresnak atalean."
+
+#, python-format
+msgid "Where is “%s” now?"
+msgstr "Non dago orain «%s»?"
+
+msgid "It's moved…"
+msgstr "Beste leku batean…"
+
+msgid "Groups, locks, wishes, history and settings. Neither your music nor your password"
+msgstr "Taldeak, giltzarrapoak, nahiak, historia eta ezarpenak. Musika eta pasahitza ez"
+
+msgid "It couldn't be made. Check that the folder's disk is connected and has space"
+msgstr "Ezin izan da egin. Egiaztatu karpetaren diskoa konektatuta dagoela eta lekua duela"
+
+msgid "recover, copy, new computer, undo"
+msgstr "berreskuratu, kopia, ordenagailu berria, desegin"
+
+msgid "To move to another computer"
+msgstr "Beste ordenagailu batera pasatzeko"
+
+msgid "Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah opens for the first time. Your groups, locks, wishes, history and settings come back; your password and pending downloads don't. Copy your music yourself."
+msgstr "Eraman hara azken babeskopia (Ezarpenak › Tresnak › Babeskopia) eta aukeratu «Leheneratu babeskopia bat» programa lehen aldiz irekitzen denean. Taldeak, giltzarrapoak, nahiak, historia eta ezarpenak itzultzen dira; pasahitza eta zain dauden deskargak ez. Musika zuk kopiatu behar duzu."
+
+#, python-format
+msgid "%s shared folder"
+msgid_plural "%s shared folders"
+msgstr[0] "Partekatutako karpeta %s"
+msgstr[1] "Partekatutako %s karpeta"
+
+#, python-format
+msgid "%s folder or file with a lock"
+msgid_plural "%s folders or files with a lock"
+msgstr[0] "Giltzarrapodun karpeta edo fitxategi %s"
+msgstr[1] "Giltzarrapodun %s karpeta edo fitxategi"

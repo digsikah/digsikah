@@ -25,8 +25,8 @@ _GUEST = re.compile(r"\b(?:feat|ft|featuring|with|vs|versus)\b", re.IGNORECASE)
 
 class ArtistNames(NamedTuple):
 
-    by_key: dict = {}   # what the ways to write a name have in common: the one that is shown
-    others: dict = {}   # fold(the one that is shown): the other ways, also with fold()
+    by_key: dict   # what the ways to write a name have in common: the one that is shown
+    others: dict   # fold(the one that is shown): the other ways, also with fold()
 
 
 def _get_key(name):
@@ -109,7 +109,7 @@ def find_artist_names(tags, preferred=None):
             totals[fold(name)[0]] += counts[name]
 
         shown = next((known for name in sorted(group) if preferred and (known := _find(name, preferred))), None) \
-            or min(group, key=lambda name: (-totals[fold(name)[0]], -counts[name], len(name), name))
+            or min(group, key=lambda name, totals=totals: (-totals[fold(name)[0]], -counts[name], len(name), name))
         others[fold(shown)[0]] = sorted(folded - {fold(shown)[0]})
 
         for key, names in names_by_key.items():
@@ -168,7 +168,7 @@ def apply_artist_names(tags, names=None):
 
 # The names of your collection, that the rest of the program follows
 
-_COLLECTION = {"names": ArtistNames()}
+_COLLECTION = {"names": ArtistNames({}, {})}
 
 
 def set_collection_names(names):

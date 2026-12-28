@@ -212,6 +212,7 @@ EVENT_NAMES = {
     "souldigger-new-version",
     "souldigger-note",
     "souldigger-data-recovered",
+    "souldigger-backup-failed",
     "souldigger-folder-error",
     "souldigger-wish-found",
     "souldigger-follow-news",
@@ -413,6 +414,11 @@ class Events:
 
             if event.repeat:
                 event.next_time = (event_time + event.delay)
+
+                if event.next_time <= current_time:
+                    # The computer was asleep: once is enough, not once for every time it would have been called
+                    event.next_time = (current_time + event.delay)
+
                 continue
 
             self._scheduler_events.pop(event.event_id, None)
