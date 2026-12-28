@@ -2642,7 +2642,7 @@ class AlbumPage:
             return []
 
         others = [item for item in self.collection_page.items[ALBUMS]
-                  if item.sort_name == self.album.sort_name and item is not self.album]
+                  if item.sort_name == self.album.sort_name and item.key != self.album.key]
         others.sort(key=lambda item: (-(item.year or 0), item.title.casefold()))
         return others[:MORE_COLUMNS]
 

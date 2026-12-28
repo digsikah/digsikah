@@ -11,6 +11,7 @@ from collections import Counter
 from datetime import date
 from datetime import timedelta
 from operator import attrgetter
+from sqlite3 import OperationalError
 from typing import NamedTuple
 
 from pynicotine.sdcollection import is_confusing_folder_name
@@ -165,8 +166,30 @@ def get_year(text):
 def update_file_tags(database, known, batch_size=200, on_progress=None):
     """Reads and saves the tags of the files that changed since they were read. known: {path: the date the file had, or
     None if it was never read}. A file that isn't there any more keeps what was saved. Returns {path: FileTags} of the
-    ones read. on_progress(files looked at, files in all). For a thread: the disk may be slow."""
+    ones read, also if there's no room to save them. on_progress(files looked at, files in all). For a thread: the disk
+    may be slow."""
 
+    from pynicotine.sddb import is_storage_error  # pylint: disable=import-outside-toplevel
+    from pynicotine.sddb import log_storage_error  # pylint: disable=import-outside-toplevel
+
+    def save():
+
+        nonlocal is_full
+
+        if is_full:
+            return
+
+        try:
+            database.set_file_tags(pending)
+
+        except OperationalError as error:
+            if not is_storage_error(error):
+                raise
+
+            is_full = True
+            log_storage_error(error)
+
+    is_full = False
     found = {}
     pending = {}
     num_seen = 0
@@ -194,11 +217,11 @@ def update_file_tags(database, known, batch_size=200, on_progress=None):
 
         if len(pending) >= batch_size:
             # Little by little, so that quitting halfway doesn't lose it
-            database.set_file_tags(pending)
+            save()
             pending = {}
 
     if pending:
-        database.set_file_tags(pending)
+        save()
 
     return found
 

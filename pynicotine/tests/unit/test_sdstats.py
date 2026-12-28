@@ -13,6 +13,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from pynicotine import sdstats
+from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.sdstats import FileTags
 from pynicotine.sdstats import Period
 from pynicotine.sdstats import Statistics
@@ -484,3 +485,18 @@ class SavedTagsTest(TestCase):
             known[song_path] = database.saved[song_path][1]
             self.assertEqual(sdstats.update_file_tags(database, known), {})
             self.assertEqual(read.call_count, 1)
+
+    def test_tags_are_known_with_the_disk_full(self):
+
+        database = SouldiggerDatabase(":memory:")
+        database.open()
+        self.addCleanup(database.close)
+        connection = database._connection  # pylint: disable=protected-access
+        connection.execute(f"PRAGMA max_page_count = {connection.execute('PRAGMA page_count').fetchone()[0]}")
+
+        with patch.object(sdstats, "read_file_tags", return_value=FileTags("a" * 300000)), \
+                patch.object(sdstats.os, "stat", return_value=os.stat(__file__)):
+            found = sdstats.update_file_tags(database, {"1.mp3": None, "2.mp3": None}, batch_size=1)
+
+        self.assertEqual(list(found), ["1.mp3", "2.mp3"])
+        self.assertEqual(database.get_file_tags(), {})

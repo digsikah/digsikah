@@ -971,7 +971,7 @@ class Scanner:
 
 class Shares:
     __slots__ = ("share_dbs", "initialized", "compressed_shares", "share_db_paths",
-                 "file_path_index", "_scanner_process", "_scanner_reader", "_rescan_daily_timer_id",
+                 "file_path_index", "num_file_path_indexes", "_scanner_process", "_scanner_reader", "_rescan_daily_timer_id",
                  "_requested_share_times", "last_scan_error", "_granted_files_cache", "_granted_list_cache")
 
     # How long the answer for someone with access to locked files is kept, so that asking again and again
@@ -1005,6 +1005,7 @@ class Shares:
             "trusted_streams": os.path.join(config.data_folder_path, "trustedstreams.dbn")
         }
         self.file_path_index = ()
+        self.num_file_path_indexes = 0  # which one it is: id() can be the same for the next one
 
         self._scanner_process = None
         self._scanner_reader = None
@@ -1845,6 +1846,7 @@ class Shares:
 
             elif isinstance(item, tuple):
                 self.file_path_index = item
+                self.num_file_path_indexes += 1
 
             elif isinstance(item, SharedFileListResponse):
                 self.compressed_shares[item.permission_level] = item

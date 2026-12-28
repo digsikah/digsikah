@@ -241,7 +241,7 @@ def _get_folder_artist(folder_path):
 
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
     roots = get_shared_folder_roots()
-    key = (id(file_paths), len(file_paths or ()), tuple(roots))
+    key = (getattr(core.shares, "num_file_path_indexes", 0), id(file_paths), len(file_paths or ()), tuple(roots))
 
     if _folder_artists["key"] != key:
         _folder_artists.update(key=key, found={})
