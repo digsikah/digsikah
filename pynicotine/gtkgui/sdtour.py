@@ -9,6 +9,7 @@ area it talks about stays lit (sdspotlight); the bubble points at it with its ta
 from gi.repository import Gdk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdspotlight import PADDING
 from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
@@ -72,6 +73,8 @@ class GuidedTour:
         popover_key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         popover_key_controller.connect("key-pressed", self.on_key_pressed)
         self.popover.add_controller(popover_key_controller)
+        sdspace.keep_for(self.popover, lambda: True)
+        sdspace.keep_for(window.widget, self.has_keys)
 
     def destroy(self):
 
@@ -265,6 +268,9 @@ class GuidedTour:
         self._moving = False
 
     # Events #
+
+    def has_keys(self):
+        return self.key_controller.get_propagation_phase() != Gtk.PropagationPhase.NONE
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
         """Return and → go on, ← goes back, Escape skips the tour, and Tab moves between its buttons. Nothing else

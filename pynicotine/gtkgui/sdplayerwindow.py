@@ -656,10 +656,8 @@ class PlayerWindow(Window):
         modifiers = state & Gtk.accelerator_get_default_mod_mask()
         focus_widget = self.widget.get_focus()
 
-        if keyval == Gdk.KEY_space and modifiers in {0, Gdk.ModifierType.CONTROL_MASK}:
-            if isinstance(focus_widget, Gtk.Button) and not modifiers:
-                return False
-
+        if keyval == Gdk.KEY_space and modifiers == Gdk.ModifierType.CONTROL_MASK:
+            # Space alone is the same everywhere: sdspace
             self.player.toggle()
             return True
 

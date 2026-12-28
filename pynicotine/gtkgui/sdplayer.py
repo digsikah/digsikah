@@ -27,6 +27,7 @@ from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.logfacility import log
@@ -411,6 +412,7 @@ class MiniPlayer:
         window.application.add_action(self.toggle_action)
         window.application._set_accels_for_action(  # pylint: disable=protected-access
             "app.sd-player-toggle", ["<Primary>space"])
+        sdspace.set_player(self.on_space)
         self.update_enabled()
 
     def on_width(self, width):
@@ -954,6 +956,14 @@ class MiniPlayer:
 
         if next_path is not None:
             self.play_file(next_path, self.queue, self.goes_on)
+
+    def on_space(self):
+
+        if self.file_path is None or sdaudio.get_backend() is None:
+            return False
+
+        self.toggle()
+        return True
 
     def on_toggle_action(self, *_args):
 

@@ -22828,9 +22828,6 @@ msgstr "Alti"
 msgid "This song can't go through the equalizer. It sounds as it is."
 msgstr "Questo brano non può passare dall'equalizzatore. Suona così com'è."
 
-msgid "Play or pause, in the window of the player"
-msgstr "Riproduci o metti in pausa, nella finestra del lettore"
-
 msgid "5 seconds back, in the window of the player"
 msgstr "5 secondi indietro, nella finestra del lettore"
 
@@ -23146,3 +23143,7 @@ msgstr "Questo brano è in uso. Sarà fatto appena libero"
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song can't be changed"
 msgstr "Questo brano non si può modificare"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Play or pause, also while you're writing"
+msgstr "Riproduci o metti in pausa, anche mentre scrivi"

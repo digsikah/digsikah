@@ -17870,9 +17870,6 @@ msgstr ""
 msgid "This song can't go through the equalizer. It sounds as it is."
 msgstr ""
 
-msgid "Play or pause, in the window of the player"
-msgstr ""
-
 msgid "5 seconds back, in the window of the player"
 msgstr ""
 
@@ -18188,3 +18185,7 @@ msgstr "This song is in use. It'll be done when it's free"
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song can't be changed"
 msgstr "This song can't be changed"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Play or pause, also while you're writing"
+msgstr "Play or pause, also while you're writing"
