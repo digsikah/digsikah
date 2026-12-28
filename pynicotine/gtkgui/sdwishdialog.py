@@ -13,6 +13,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdnote import show_note
+from pynicotine.gtkgui.widgets.sdkeyboard import label_control
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
@@ -114,6 +115,7 @@ class WishDialog(Dialog):
                 dialog_title, box, (self.save_button, cancel_button), even_buttons=False,
                 icon_name="sd-star-symbolic"),
             default_button=self.save_button,
+            show_callback=self.on_show,
             title=dialog_title,
             resizable=False
         )
@@ -129,6 +131,14 @@ class WishDialog(Dialog):
 
         self.on_changed()
 
+    def on_show(self, *_args):
+        """The first field to fill in, if any"""
+
+        for entry in (self.artist_entry, self.title_entry):
+            if entry.get_sensitive() and not entry.get_text():
+                entry.grab_focus()
+                return
+
     @staticmethod
     def _add_field(box, caption, control):
 
@@ -138,6 +148,7 @@ class WishDialog(Dialog):
         field.append(caption_label)
         field.append(control)
         box.append(field)
+        label_control(control, caption_label)
 
     def _add_entry(self, box, caption, text):
 

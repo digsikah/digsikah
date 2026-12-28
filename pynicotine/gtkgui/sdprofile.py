@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
 from pynicotine.gtkgui.widgets.sdkeyboard import clear_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
@@ -1879,8 +1880,8 @@ class OwnProfileView:
     def text_with_link(text, link_text, callback):
         """"Say who you are and what you like. Write it": a grey phrase and a link, on one line while they fit."""
 
-        flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=0,
-                           max_children_per_line=2, min_children_per_line=1, homogeneous=False,
+        flow = FlowRow(column_spacing=4, row_spacing=0,
+                       max_children_per_line=2, min_children_per_line=1, homogeneous=False,
                            halign=Gtk.Align.START)
         add_css_class(flow, "sd-profile-empty-section")
         flow.append(Gtk.FlowBoxChild(child=new_label(text, css_classes=("sd-t2",), wrap=True), focusable=False,

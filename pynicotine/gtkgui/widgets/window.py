@@ -42,6 +42,9 @@ class Window:
             from pynicotine.gtkgui.widgets import sdclickaway  # pylint: disable=import-outside-toplevel
             sdclickaway.install_window(self.widget)
 
+            from pynicotine.gtkgui.widgets import sdkeyboard  # pylint: disable=import-outside-toplevel
+            sdkeyboard.install_window(self.widget)
+
             from pynicotine.gtkgui.widgets import sdspace  # pylint: disable=import-outside-toplevel
             sdspace.install(self.widget)
 
@@ -79,7 +82,7 @@ class Window:
         """The focus frame only appears after moving with the keyboard, as in Windows 11. GTK shows it when a window
         opens and after any key."""
 
-        self._sd_last_key_moves_focus = False
+        self.widget.sd_last_key_moves_focus = False
 
         key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         key_controller.connect("key-pressed", self._on_sd_key_pressed)
@@ -89,7 +92,7 @@ class Window:
         self.widget.connect("map", self._on_sd_hide_focus_visuals)
 
     def _on_sd_key_pressed(self, _controller, keyval, _keycode, state):
-        self._sd_last_key_moves_focus = (
+        self.widget.sd_last_key_moves_focus = (
             keyval in self.SD_FOCUS_KEYS and not state & Gdk.ModifierType.CONTROL_MASK)
 
         if keyval == Gdk.KEY_Menu or (keyval == Gdk.KEY_F10 and state & Gdk.ModifierType.SHIFT_MASK):
@@ -100,11 +103,11 @@ class Window:
         return False
 
     def _on_sd_focus_visible_changed(self, *_args):
-        if self.widget.get_focus_visible() and not self._sd_last_key_moves_focus:
+        if self.widget.get_focus_visible() and not self.widget.sd_last_key_moves_focus:
             self.widget.set_focus_visible(False)
 
     def _on_sd_hide_focus_visuals(self, *_args):
-        self._sd_last_key_moves_focus = False
+        self.widget.sd_last_key_moves_focus = False
         self.widget.set_focus_visible(False)
 
     def _on_focus_widget_changed(self, *_args):

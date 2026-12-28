@@ -15,6 +15,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdkeyboard import label_control
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_size
 from pynicotine.utils import open_uri
@@ -133,7 +134,8 @@ class ReportErrorDialog(Dialog):
         self.extra = extra
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        box.append(_label(_("What happened?"), "sd-dialog-label"))
+        question = _label(_("What happened?"), "sd-dialog-label")
+        box.append(question)
 
         self.description_view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,
                                              top_margin=8, bottom_margin=8, left_margin=8, right_margin=8)
@@ -142,17 +144,21 @@ class ReportErrorDialog(Dialog):
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER)
         add_css_class(description_scrolled, "sd-report-field")
         box.append(form_field(description_scrolled))
+        self.description_view.update_property([Gtk.AccessibleProperty.LABEL], [question.get_label()])
         self.description_view.get_buffer().connect("changed", self.update_preview)
 
         log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=4, margin_bottom=4)
         add_css_class(log_card, "sd-wizard-note")
         log_row = Gtk.Box(spacing=12)
         log_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        log_text.append(_label(_("Add the log")))
-        log_text.append(_label(_("The last lines of what the program did. Never chats or messages."),
-                               "dim-label", "sd-small"))
+        log_title = _label(_("Add the log"))
+        log_explanation = _label(_("The last lines of what the program did. Never chats or messages."),
+                                 "dim-label", "sd-small")
+        log_text.append(log_title)
+        log_text.append(log_explanation)
         self.log_switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
         self.log_switch.connect("notify::active", self.update_preview)
+        label_control(self.log_switch, log_title, log_explanation)
         log_row.append(log_text)
         log_row.append(self.log_switch)
         log_card.append(log_row)
@@ -187,12 +193,16 @@ class ReportErrorDialog(Dialog):
             content_box=sd_content_dialog_box(
                 _("Report an error"), box, (open_button, copy_button, cancel_button), even_buttons=False),
             default_button=open_button,
-            show_callback=self.update_preview,
+            show_callback=self.on_show,
             title=_("Report an error"),
             width=448,
             resizable=False
         )
         sd_content_dialog_finish(self)
+
+    def on_show(self, *_args):
+        self.description_view.grab_focus()
+        self.update_preview()
 
     def get_report(self):
 

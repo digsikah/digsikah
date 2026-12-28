@@ -211,9 +211,6 @@ class MainWindow(Window):
         super().__init__(widget=Gtk.ApplicationWindow(child=self.container))
         self.header_bar.pack_end(self.header_end)
 
-        if SOULDIGGER_THEME_ENABLED:
-            sdkeyboard.install_window(self.widget)
-
         if GTK_API_VERSION >= 4:
             try:
                 self.header_bar.set_use_native_controls(True)  # pylint: disable=no-member

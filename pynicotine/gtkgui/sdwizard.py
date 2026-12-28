@@ -23,6 +23,7 @@ from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -322,7 +323,7 @@ class SouldiggerWizard(Dialog):
         page.append(note)
 
         self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_button = Gtk.Button(label=_("Add another"), halign=Gtk.Align.START)
+        add_button = self.add_share_button = Gtk.Button(label=_("Add another"), halign=Gtk.Align.START)
         add_css_class(add_button, "flat")
         add_button.connect("clicked", self.on_add_share)
 
@@ -371,6 +372,8 @@ class SouldiggerWizard(Dialog):
             self.shares_box.remove(child)
 
         shares = self._get_own_shares()
+        # Without any, "Choose…" already adds the first one
+        self.add_share_button.set_visible(bool(shares))
 
         if not shares:
             empty = Gtk.Box(spacing=8)
@@ -615,7 +618,7 @@ class SouldiggerWizard(Dialog):
         accents = accent_labels()
         self.accent_names = accents
         # Small circles in one row, with a ring round the chosen one, as in Settings
-        flow = Gtk.Box(spacing=8, halign=Gtk.Align.START)
+        flow = ChoiceBox(spacing=8, halign=Gtk.Align.START)
         add_css_class(flow, "sd-swatches")
         self.accent_buttons = {}
         group_button = None

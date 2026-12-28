@@ -22,6 +22,7 @@ from pynicotine.gtkgui.widgets.sdclamp import form_field
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfollowicon import FollowIcon
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.sdpersoncard import corner_button
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
@@ -931,7 +932,7 @@ class PersonProfileView:
         users_view = self.users_view
 
         # They're saved by themselves
-        stars_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
+        stars_box = ChoiceBox(spacing=2, valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.GROUP)
         stars_box.update_property([Gtk.AccessibleProperty.LABEL], [_("Your rating")])
         add_css_class(stars_box, "sd-rating-stars")
         stars = (person["stars"] if person is not None else None) or 0

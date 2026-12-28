@@ -2059,7 +2059,7 @@ class SouldiggerSettings:
     def _create_swatches(self, row, values, current):
         """The accent colours as circles, and Windows' own at the end."""
 
-        box = Gtk.Box(spacing=8)
+        box = sdkeyboard.ChoiceBox(spacing=8)
         add_css_class(box, "sd-swatches")
         group_button = None
         labels = accent_labels()
@@ -2339,6 +2339,7 @@ class SouldiggerSettings:
 
         if list_row is not None:
             self.sidebar.select_row(list_row)
+            sdkeyboard.follow_selection(self.sidebar)
 
     def _get_sidebar_pill_rect(self, list_row):
         """Where the pill of a chosen section is (.sd-pill: 3×16 px at the left, in the middle of the row)."""

@@ -24,6 +24,7 @@ class CommandPalette:
 
         self.window = window
         self.commands = []
+        self.previous_focus = None
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=WIDTH)
         add_css_class(content, "sd-palette")
@@ -32,7 +33,7 @@ class CommandPalette:
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Command palette")])
         self.entry.connect("search-changed", self.on_search_changed)
         self.entry.connect("activate", self.on_entry_activate)
-        self.entry.connect("stop-search", lambda *_args: self.popover.popdown())
+        self.entry.connect("stop-search", self.on_escape)
 
         key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         key_controller.connect("key-pressed", self.on_key_pressed)
@@ -158,6 +159,7 @@ class CommandPalette:
 
     def present(self):
 
+        self.previous_focus = self.window.widget.get_focus()
         self.commands = self._get_commands()
         self.entry.set_text("")
         self._fill("")
@@ -170,6 +172,16 @@ class CommandPalette:
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.entry.grab_focus()
+
+    def on_escape(self, *_args):
+        """Nothing chosen: back to where you were writing"""
+
+        self.popover.popdown()
+
+        if self.previous_focus is not None and self.previous_focus.get_mapped():
+            self.previous_focus.grab_focus()
+
+        self.previous_focus = None
 
     def _create_row(self, title, icon_name, shortcut, callback):
 

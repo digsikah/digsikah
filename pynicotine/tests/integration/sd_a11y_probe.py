@@ -21,15 +21,19 @@ def main():  # pylint: disable=too-many-statements
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sddata import ReportErrorDialog  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdkeyboard  # pylint: disable=import-outside-toplevel
 
     results = {}
     named_controls = (Gtk.Switch, Gtk.DropDown, Gtk.SpinButton, Gtk.Entry, Gtk.SearchEntry, Gtk.Scale)
     # What the CSS draws a focus ring around (style_souldigger.css, "Focus de teclat")
     ring_names = {"button", "switch", "checkbutton", "tab", "row", "child", "scale", "text", "entry",
-                  "modelbutton", "spinbutton", "textview", "scrolledwindow"}
+                  "modelbutton", "spinbutton", "textview", "scrolledwindow", "expander-widget"}
 
     def walk(widget):
         child = widget.get_first_child()
@@ -91,15 +95,15 @@ def main():  # pylint: disable=too-many-statements
             sdkeyboard.run_pending(window)
 
         focus = window.get_focus()
-        seen = set()
+        seen = []
         stops = []
 
         for _ in range(200):
-            if focus is None or str(focus) in seen:
+            if focus is None or hash(focus) in seen:
                 # Round the window and back to a stop already seen
                 break
 
-            seen.add(str(focus))
+            seen.append(hash(focus))
 
             is_ok, rect = focus.compute_bounds(window)
             stops.append({
@@ -124,7 +128,14 @@ def main():  # pylint: disable=too-many-statements
             focus = window.get_focus()
 
         window._sd_tab_direction = None  # pylint: disable=protected-access
-        return stops
+        # Back at the first stop, it went round the whole window; at any other one, Tab is trapped in a part of it
+        trapped_at = stops[-1]["what"] if stops and (focus is None or seen.index(hash(focus)) > 1) else None
+
+        if isinstance(focus, Gtk.ListBoxRow) and not window.is_active():
+            # GTK's row only lets go of the focus in the window you're using, and here no window manager says it is
+            trapped_at = None
+
+        return stops, trapped_at
 
     original_init = mainwindow.MainWindow.__init__
 
@@ -150,6 +161,24 @@ def main():  # pylint: disable=too-many-statements
                      Gtk.test_accessible_has_property(button, Gtk.AccessibleProperty.LABEL)]
                     for button in chrome.group_buttons.values()]
 
+        def get_tour_keys():
+            """Where Tab goes in the bubble of the guided tour, over the search field, which wants the focus"""
+
+            window.change_main_page(window.search_page)
+            application.start_tour()
+            tour = application.sd_tour
+            tour.on_next()
+            names = {tour.close_button: "close", tour.skip_button: "skip", tour.back_button: "back",
+                     tour.next_button: "next"}
+            keys = []
+
+            for keyval in (Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
+                tour.on_key_pressed(None, keyval, 0, Gdk.ModifierType.NO_MODIFIER_MASK)
+                keys.append(names.get(window.widget.get_focus()))
+
+            tour.finish()
+            return keys
+
         rooms = SimpleNamespace(
             rooms=[SimpleNamespace(name=name, num_users=num_users)
                    for name, num_users in (("Electronic", 120), ("Jazz", 40), ("Catalunya", 12))],
@@ -168,9 +197,17 @@ def main():  # pylint: disable=too-many-statements
             ("rooms", by_tab(window.chatrooms_page)),
             ("rooms-find", lambda: chrome.chat_sidebar.on_room_list(rooms)),
             ("own-profile", lambda: users.show_own_profile("profile")),
+            ("own-statistics", lambda: users.show_own_profile("stats")),
+            ("report-error", lambda: open_dialog(ReportErrorDialog(application))),
+            ("new-wish", lambda: open_dialog(WishDialog(window))),
+            ("licenses", lambda: open_dialog(ThirdPartyDialog(application))),
             ("settings", lambda: (application.on_preferences(), application.sd_settings.show_section("general")))
         ]
-        state = {"index": 0}
+        state = {"index": 0, "dialog": None}
+
+        def open_dialog(dialog):
+            state["dialog"] = dialog
+            dialog.present()
 
         def step():
             index = state["index"]
@@ -178,12 +215,20 @@ def main():  # pylint: disable=too-many-statements
             try:
                 if index > 0:
                     name = steps[index - 1][0]
-                    results[name] = {"unnamed": audit(window.widget), "tab": tab_walk(window.widget)}
+                    dialog, state["dialog"] = state["dialog"], None
+                    widget = window.widget if dialog is None else dialog.widget
+                    stops, trapped_at = tab_walk(widget)
+                    results[name] = {"unnamed": audit(widget), "tab": stops, "trapped_at": trapped_at}
+
+                    if dialog is not None:
+                        dialog.close()
 
                     if name == "search":
                         results[name].update({"compact_tabs": get_tabs(True), "wide_tabs": get_tabs(False)})
 
                 if index >= len(steps):
+                    results["tour"] = {"unnamed": [], "tab": [], "trapped_at": None, "keys": get_tour_keys()}
+
                     with open(output_path, "w", encoding="utf-8") as file_handle:
                         json.dump(results, file_handle)
                     os._exit(0)  # pylint: disable=protected-access

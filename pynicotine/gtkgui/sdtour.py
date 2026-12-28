@@ -10,11 +10,15 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets import sdspace
+from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import show_focus
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdspotlight import PADDING
 from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+
+BUBBLE_MARGIN = 28     # px at each side of what is inside the bubble
 
 
 class GuidedTour:
@@ -25,6 +29,7 @@ class GuidedTour:
         self.chrome = chrome
         self.index = 0
         self.targets = []
+        self.previous_focus = None
         self._moving = False
 
         # Discover and the profiles in Users, back and forward, the account menu, the add-on for fake FLACs, the status
@@ -99,7 +104,7 @@ class GuidedTour:
         header = Gtk.Box(spacing=8)
         self.counter_label = Gtk.Label(xalign=0, hexpand=True)
         add_css_class(self.counter_label, "dim-label")
-        close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Skip the tour"))
+        close_button = self.close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Skip the tour"))
         add_css_class(close_button, "flat")
         close_button.connect("clicked", self.on_skip)
         header.append(self.counter_label)
@@ -120,7 +125,7 @@ class GuidedTour:
             self.dots.append(dot)
 
         footer = Gtk.Box(spacing=8)
-        skip_button = Gtk.Button(label=_("Skip the tour"))
+        skip_button = self.skip_button = Gtk.Button(label=_("Skip the tour"))
         add_css_class(skip_button, "flat")
         skip_button.connect("clicked", self.on_skip)
         self.back_button = Gtk.Button(label=_("Back"))
@@ -171,6 +176,7 @@ class GuidedTour:
 
     def start(self):
         self.index = 0
+        self.previous_focus = self.window.widget.get_focus()
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         self.spotlight.show()
         self.show_stop()
@@ -205,6 +211,8 @@ class GuidedTour:
                 remove_css_class(dot, "sd-tour-dot-done")
 
         self._point_at(self.targets)
+        # The page of a stop can take the focus when it shows (Search puts it in its field)
+        idle_add(self._focus_next_button)
 
     def _point_at(self, targets):
 
@@ -248,12 +256,40 @@ class GuidedTour:
 
         # On the right half of the window the bubble grows to the left, so it isn't cut by the window's edge
         # (the account button, the bell, Settings); the tail still points at the middle of what is lit
-        is_right = ((left + right) / 2 > parent.get_width() * 0.75)
-        self.popover.set_halign(Gtk.Align.END if is_right else Gtk.Align.FILL)
+        middle = (left + right) / 2
+        # The bubble itself isn't measured until it shows: its content and its margin
+        half_bubble = self.popover.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / 2 + BUBBLE_MARGIN
+
+        if middle > parent.get_width() * 0.75:
+            alignment = Gtk.Align.END
+        elif middle < half_bubble:
+            # Half a screen wide, the tabs are so close to the left edge that the bubble started out of the window
+            alignment = Gtk.Align.START
+        else:
+            alignment = Gtk.Align.FILL
+
+        self.popover.set_halign(alignment)
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.next_button.grab_focus()
         self._moving = False
+
+    def _focus_next_button(self):
+
+        if self.has_keys():
+            self.next_button.grab_focus()
+
+        return False
+
+    def _move_focus(self, step):
+        """Round the buttons of the bubble: GTK went on from the last one to the program behind it"""
+
+        buttons = [button for button in (self.close_button, self.skip_button, self.back_button, self.next_button)
+                   if button.get_visible()]
+        focus_widget = self.window.widget.get_focus()
+        index = buttons.index(focus_widget) + step if focus_widget in buttons else -1
+        buttons[index % len(buttons)].grab_focus()
+        show_focus(self.window.widget)
 
     def _stop_keys(self):
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
@@ -266,6 +302,14 @@ class GuidedTour:
         self._moving = True
         self.popover.popdown()
         self._moving = False
+
+        previous_focus, self.previous_focus = self.previous_focus, None
+
+        if previous_focus is not None and previous_focus.get_mapped():
+            previous_focus.grab_focus()
+        else:
+            # The next Tab starts at the top of the window, not at the last thing the tour pointed at
+            self.window.widget.set_focus(None)
 
     # Events #
 
@@ -294,12 +338,8 @@ class GuidedTour:
             self.on_back()
 
         elif keyval in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
-            focus_widget = self.window.widget.get_focus()
-
-            if focus_widget is not None and focus_widget.is_ancestor(self.popover):
-                return False
-
-            self.next_button.grab_focus()
+            is_backward = keyval == Gdk.KEY_ISO_Left_Tab or state & Gdk.ModifierType.SHIFT_MASK
+            self._move_focus(-1 if is_backward else 1)
 
         elif keyval == Gdk.KEY_F4 and state & Gdk.ModifierType.ALT_MASK:
             return False
