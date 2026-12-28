@@ -417,7 +417,6 @@ class Transfers:
         virtual_path = transfer.virtual_path
 
         transfer.legacy_attempt = False
-        transfer.size_changed = False
 
         # Reset last byte offset to avoid incorrect offset subtractions between
         # previous and new transfer sessions when updating statistics

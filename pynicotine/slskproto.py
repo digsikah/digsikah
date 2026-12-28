@@ -2411,7 +2411,14 @@ class NetworkThread(Thread):
                     - out_buffer_len
                 )
                 if num_bytes_to_read > 0:
-                    out_buffer += file_upload.file_handle.read(num_bytes_to_read)
+                    data = file_upload.file_handle.read(num_bytes_to_read)
+
+                    if not data and not out_buffer:
+                        log.add_transfer("File sent to user %s is now shorter than %s bytes, closing connection",
+                                         (conn.init.target_username, file_size))
+                        return False  # They ask for it again, with its current size
+
+                    out_buffer += data
                     self._modify_connection_events(conn, EVENT_READ | EVENT_WRITE)
 
         except (OSError, ValueError) as error:

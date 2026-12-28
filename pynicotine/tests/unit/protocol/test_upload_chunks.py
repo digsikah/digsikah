@@ -66,6 +66,15 @@ class UploadChunksTest(TestCase):
         self.send_chunks(200)
         self.assertEqual(self.upload.num_bytes_sent, FILE_SIZE)
 
+    def test_file_that_gets_shorter(self):
+        """Changed while it's sent: what's left goes out, and the connection closes instead of waiting for nothing."""
+
+        self.upload.file_handle = io.BytesIO(bytes(10000))
+        results = [self.network._write_data(self.conn, time.monotonic()) for _ in range(10)]
+
+        self.assertIn(False, results)
+        self.assertEqual(self.upload.num_bytes_sent, 10000)
+
     def test_idle_connection(self):
 
         def is_inactive(seconds):

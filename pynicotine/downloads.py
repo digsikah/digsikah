@@ -107,7 +107,8 @@ class Downloads(Transfers):
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
-                 "_unverified_requests", "_folder_errors", "_save_soon_id", "downloads_being_cleared")
+                 "_unverified_requests", "_folder_errors", "_save_soon_id", "downloads_being_cleared",
+                 "_cleared_incomplete_sizes")
 
     # Nothing else of the album is on its way: a file your filters skip never arrives
     ALBUM_DONE_STATUSES = {TransferStatus.FINISHED, TransferStatus.FILTERED}
@@ -137,6 +138,7 @@ class Downloads(Transfers):
         self._save_soon_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
         self._folder_errors = {}  # whether the disk is full: when we told you
+        self._cleared_incomplete_sizes = {}  # the size of the files left halfway when you took them off the list
         self.downloads_being_cleared = frozenset()  # off the list on the screen, while "Undo" can bring them back
 
         for event_name, callback in (
@@ -369,13 +371,15 @@ class Downloads(Transfers):
             except ImportError:
                 pass
 
-            if transfer.size_changed:
+            # Seek to the end of the file for resuming the download
+            offset = transfer.file_handle.seek(0, os.SEEK_END)
+
+            if transfer.size_changed or offset > transfer.size > 0:
                 # Remote user sent a different file size than we originally requested,
                 # wipe any existing data in the incomplete file to avoid corruption
                 transfer.file_handle.truncate(0)
-
-            # Seek to the end of the file for resuming the download
-            offset = transfer.file_handle.seek(0, os.SEEK_END)
+                offset = transfer.file_handle.seek(0, os.SEEK_END)
+                transfer.size_changed = False
 
         except OSError as error:
             log.add(_("Cannot save file in %(folder_path)s: %(error)s"), {
@@ -387,6 +391,51 @@ class Downloads(Transfers):
             self._report_folder_error(error, incomplete_folder_path)
 
         return incomplete_file_path, offset
+
+    def _discard_incomplete_file(self, transfer: Transfer) -> None:
+        """What we have is the beginning of another file, with another size: the rest of this one doesn't go after it.
+        Deleted now and not when the file starts to arrive, since that attempt can fail and the next one wouldn't know."""
+
+        transfer.size_changed = True
+        transfer.current_byte_offset = None
+
+        try:
+            os.remove(encode_path(self.get_incomplete_download_file_path(transfer.username, transfer.virtual_path)))
+
+        except FileNotFoundError:
+            pass
+
+        except OSError as error:
+            log.add_transfer("Cannot delete incomplete download %s: %s", (transfer.virtual_path, error))
+            return
+
+        transfer.size_changed = False
+
+    @staticmethod
+    def _get_saved_size(transfer: Transfer) -> int | None:
+
+        try:
+            return os.fstat(transfer.file_handle.fileno()).st_size
+
+        except OSError:
+            return None
+
+    @staticmethod
+    def _get_unsaved_error(transfer: Transfer) -> OSError | None:
+        """Why the file isn't whole on the disk, if it isn't. The last bytes can still be in memory when they have all
+        arrived, and with the disk full they don't fit."""
+
+        try:
+            transfer.file_handle.flush()
+            size = os.fstat(transfer.file_handle.fileno()).st_size
+
+        except OSError as error:
+            return error
+
+        if size < transfer.size:
+            return OSError(errno.EIO, os.strerror(errno.EIO))
+
+        return None
 
     # Problems with the disk #
 
@@ -507,15 +556,21 @@ class Downloads(Transfers):
         """Keep a finished file of an album aside until the album is whole."""
 
         staging_folder_path = self._get_album_staging_folder(transfer.folder_path)
-        basename = self.get_download_basename(transfer.virtual_path, staging_folder_path, avoid_conflict=True)
+        info = self._read_album_staging_info(staging_folder_path)
+        source = [transfer.username, transfer.virtual_path, transfer.size]
+
+        # The program can stop suddenly after keeping a file aside and before saving the list: it's downloaded again, and
+        # goes in the place of the one that was there
+        basename = next(
+            (basename for basename, file_source in info.get("files", {}).items() if file_source == source), None
+        ) or self.get_download_basename(transfer.virtual_path, staging_folder_path, avoid_conflict=True)
         staged_file_path = safe_path_join(staging_folder_path, basename)
 
         try:
             os.makedirs(encode_path(staging_folder_path), exist_ok=True)
 
-            info = self._read_album_staging_info(staging_folder_path)
             info["destination"] = transfer.folder_path
-            info.setdefault("files", {})[basename] = [transfer.username, transfer.virtual_path, transfer.size]
+            info.setdefault("files", {})[basename] = source
             info.setdefault("qualities", {})[basename] = pack_quality(transfer.file_attributes)
             self._write_album_staging_info(staging_folder_path, info)
             self._move_file(incomplete_file_path, encode_path(staged_file_path))
@@ -1082,6 +1137,16 @@ class Downloads(Transfers):
         virtual_path = transfer.virtual_path
         download_file_path = None
         already_exists = transfer.file_handle is None
+        unsaved_error = self._get_unsaved_error(transfer) if not already_exists else None
+
+        if unsaved_error is not None:
+            # Not finished: the part that is missing is asked for again later
+            transfer.current_byte_offset = self._get_saved_size(transfer)
+            self._abort_transfer(transfer, status=TransferStatus.LOCAL_FILE_ERROR)
+            log.add(_("Download I/O error: %s"), unsaved_error)
+            self._report_folder_error(unsaved_error, self.get_incomplete_download_folder())
+            return
+
         incomplete_file_path = transfer.file_handle.name if not already_exists else None
 
         super()._finish_transfer(transfer)
@@ -1174,6 +1239,11 @@ class Downloads(Transfers):
         username = transfer.username
 
         log.add_transfer("Clearing download %s from user %s", (virtual_path, username))
+
+        if transfer.current_byte_offset and transfer.status != TransferStatus.FINISHED:
+            # The part we have stays until you close the program, in case you want it again
+            self._cleared_incomplete_sizes[username + virtual_path] = transfer.size
+
         super()._clear_transfer(transfer, denied_message=denied_message)
         self._save_transfers_soon()
 
@@ -1616,6 +1686,11 @@ class Downloads(Transfers):
             status=TransferStatus.PAUSED,
             num_folder_songs=num_folder_songs
         )
+        cleared_size = self._cleared_incomplete_sizes.pop(username + virtual_path, None)
+
+        if cleared_size is not None and cleared_size != size:
+            self._discard_incomplete_file(transfer)
+
         self._append_transfer(transfer)
 
         if from_folder and not bypass_filter and sdsafety.is_skipped_in_folders(virtual_path):
@@ -1925,7 +2000,7 @@ class Downloads(Transfers):
             if file_size > 0:
                 if download.size != file_size:
                     # The remote user's file contents have changed since we queued the download
-                    download.size_changed = True
+                    self._discard_incomplete_file(download)
 
                 download.size = file_size
 
@@ -2179,7 +2254,7 @@ class Downloads(Transfers):
         ):
             self._update_transfer(download)
 
-    def _file_connection_closed(self, username: str, token: int, sock, **_unused) -> None:
+    def _file_connection_closed(self, username: str, token: int, sock, timed_out: bool = False, **_unused) -> None:
         """A file download connection has closed for any reason."""
 
         download = self.active_users.get(username, {}).get(token)
@@ -2196,6 +2271,12 @@ class Downloads(Transfers):
 
         if core.users.statuses.get(download.username) == UserStatus.OFFLINE:
             status = TransferStatus.USER_LOGGED_OFF
+
+        elif timed_out:
+            # Nobody cancelled it: the connection died without a word (their router, their Wi-Fi…), and they may not know
+            # that the file didn't arrive. We try again by ourselves
+            status = TransferStatus.CONNECTION_TIMEOUT
+
         else:
             status = TransferStatus.CANCELLED
 

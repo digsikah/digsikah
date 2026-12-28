@@ -17,7 +17,10 @@ from pynicotine.events import events
 from pynicotine.core import core
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
+from pynicotine.slskmessages import TransferDirection
+from pynicotine.slskmessages import TransferRequest
 from pynicotine.slskmessages import UploadDenied
+from pynicotine.slskmessages import UserStatus
 from pynicotine.transfers import TransferStatus
 from pynicotine.userbrowse import BrowsedUser
 
@@ -897,3 +900,133 @@ class DownloadsTest(TestCase):
         core.downloads._forget_folder_errors()
         core.downloads._report_folder_error(full, "folder")
         self.assertEqual(len(errors), 3)
+
+    # Bad connections #
+
+    def _add_half_download(self, content=b"old old", size=10):
+        """A download that stopped halfway, with the part of the file that arrived."""
+
+        core.users.login_status = UserStatus.ONLINE
+        core.shares = SimpleNamespace(initialized=True)
+        self.addCleanup(setattr, core, "shares", None)
+        core.downloads.transfers.clear()
+        core.downloads.enqueue_download("user", "music\\song.mp3", folder_path=DATA_FOLDER_PATH, size=size)
+        transfer = core.downloads.transfers["usermusic\\song.mp3"]
+        transfer.current_byte_offset = len(content)
+        incomplete_file_path = core.downloads.get_incomplete_download_file_path("user", transfer.virtual_path)
+
+        with open(incomplete_file_path, "wb") as file_handle:
+            file_handle.write(content)
+
+        self.addCleanup(lambda: os.path.exists(incomplete_file_path) and os.remove(incomplete_file_path))
+        return transfer, incomplete_file_path
+
+    def _offer(self, transfer, size, token=1):
+        """The other user has the file ready for us."""
+
+        message = TransferRequest(
+            direction=TransferDirection.UPLOAD, token=token, file_path=transfer.virtual_path, file_size=size)
+        message.username = transfer.username
+        self.assertTrue(core.downloads._transfer_request_downloads(message).allowed)
+
+    def _start(self, transfer, token=1):
+        """The file starts to arrive. Returns where it starts from."""
+
+        core.downloads._file_download_init(transfer.username, token, object())
+        self.assertEqual(transfer.status, TransferStatus.TRANSFERRING)
+        self.addCleanup(core.downloads._close_file, transfer)
+        return transfer.file_handle.seek(0, os.SEEK_END)
+
+    def test_resumes_the_same_file(self):
+
+        transfer, _path = self._add_half_download()
+        self._offer(transfer, size=10)
+        self.assertEqual(self._start(transfer), 7)
+
+    def test_file_changed_and_first_attempt_failed(self):
+        """The beginning of the old file and the rest of the new one don't get mixed, however many attempts it takes."""
+
+        for size in (12, 5):
+            with self.subTest(size=size):
+                transfer, _path = self._add_half_download()
+                self._offer(transfer, size=size)
+                core.downloads._abort_transfer(transfer, status=TransferStatus.CONNECTION_TIMEOUT)
+                core.downloads._retry_failed_connection_downloads()
+
+                self.assertNotEqual(transfer.status, TransferStatus.FINISHED)
+                self._offer(transfer, size=size, token=2)
+                self.assertEqual(self._start(transfer, token=2), 0)
+                core.downloads._close_file(transfer)
+
+    def test_changed_file_that_cannot_be_deleted(self):
+
+        transfer, _path = self._add_half_download()
+
+        with patch("pynicotine.downloads.os.remove", side_effect=PermissionError):
+            self._offer(transfer, size=12)
+
+        core.downloads._abort_transfer(transfer, status=TransferStatus.CONNECTION_TIMEOUT)
+        core.downloads._retry_failed_connection_downloads()
+        self._offer(transfer, size=12, token=2)
+        self.assertEqual(self._start(transfer, token=2), 0)
+
+    def test_taken_off_the_list_and_added_with_another_size(self):
+
+        for size, is_kept in ((10, True), (12, False)):
+            with self.subTest(size=size):
+                transfer, path = self._add_half_download()
+                core.downloads.clear_downloads([transfer])
+                core.downloads.enqueue_download("user", transfer.virtual_path, folder_path=DATA_FOLDER_PATH, size=size)
+                self.assertEqual(os.path.exists(path), is_kept)
+
+    def test_last_bytes_that_do_not_fit(self):
+        """With the disk full, a file without its end isn't finished."""
+
+        transfer, path = self._add_half_download(content=b"0123456")
+        self._offer(transfer, size=10)
+        self._start(transfer)
+        errors = []
+        events.connect("souldigger-folder-error", lambda *args: errors.append(args[1]))
+        file_handle = transfer.file_handle
+        transfer.file_handle = SimpleNamespace(
+            name=file_handle.name, fileno=file_handle.fileno, close=file_handle.close,
+            flush=lambda: (_ for _ in ()).throw(OSError(errno.ENOSPC, "No space left on device")))
+        core.downloads._finish_transfer(transfer)
+
+        self.assertEqual(transfer.status, TransferStatus.LOCAL_FILE_ERROR)
+        self.assertEqual(transfer.current_byte_offset, 7)
+        self.assertEqual(errors, [True])
+        self.assertTrue(os.path.exists(path))
+
+        core.downloads._retry_failed_io_downloads()
+        self.assertEqual(transfer.status, TransferStatus.QUEUED)
+
+    def test_connection_that_dies_is_tried_again(self):
+        """If they close it, they stopped it. If it just goes silent, nobody did: it's tried again by itself."""
+
+        for timed_out, status in ((False, TransferStatus.CANCELLED), (True, TransferStatus.CONNECTION_TIMEOUT)):
+            with self.subTest(timed_out=timed_out):
+                transfer, _path = self._add_half_download()
+                self._offer(transfer, size=10)
+                self._start(transfer)
+                core.downloads._file_connection_closed("user", 1, transfer.sock, timed_out=timed_out)
+                self.assertEqual(transfer.status, status)
+
+                core.downloads._retry_failed_connection_downloads()
+                self.assertEqual(transfer.status == TransferStatus.QUEUED, timed_out)
+
+    def test_album_file_downloaded_again_after_a_power_cut(self):
+        """It was already aside, but the list wasn't saved in time: the album doesn't get it twice."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "Power Cut")
+        core.downloads.transfers.clear()
+
+        for number in range(1, 3):
+            core.downloads.enqueue_download("albumuser", f"music\\Cut\\0{number}.mp3", folder_path=destination, size=1)
+
+        first, second = core.downloads.transfers.values()
+        self._finish_with_file(first)
+        first.status = TransferStatus.QUEUED
+        self._finish_with_file(first)
+        self._finish_with_file(second)
+        self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3"])
