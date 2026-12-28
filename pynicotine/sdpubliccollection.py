@@ -13,6 +13,7 @@ from typing import NamedTuple
 from pynicotine.core import core
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import group_albums
+from pynicotine.sdfoldertags import add_folder_tags
 from pynicotine.sdtastes import guess_folder_artists
 
 MAX_GENRES = 3
@@ -142,8 +143,9 @@ def get_public_collection():
 
     if any(file_path not in SONG_ALBUMS for file_path in paths):
         # Your profile hasn't been opened since the program started: what was read the other times
-        SONG_ALBUMS.update((file_path, tags.album) for file_path, (tags, _modified_at) in
-                           database.get_file_tags().items() if file_path in files)
+        known = {file_path: tags for file_path, (tags, _modified_at) in database.get_file_tags().items()
+                 if file_path in files}
+        SONG_ALBUMS.update((file_path, tags.album) for file_path, tags in add_folder_tags(known).items())
 
     sizes = {file_path: files[file_path][1] or 0 for file_path in paths}
     roots = [folder_path for shares in core.shares.get_shared_folders() for _name, folder_path, *_unused in shares]
