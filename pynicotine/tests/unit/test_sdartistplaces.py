@@ -102,6 +102,36 @@ class ArtistPlacesTest(TestCase):
         # Busy: it isn't taken for a city without a name
         self.save(Mock(side_effect=NoConnectionError)).set_city_names.assert_not_called()
 
+    def test_one_city_of_many_artists(self):
+        """They come all at once, and the city is asked for only once."""
+
+        jobs = []
+
+        with patch.object(sdartistplaces, "core") as core, patch.object(sdartistplaces, "events") as events:
+            core.souldigger.db.has_city_names.return_value = False
+            core.covers.add_job = lambda *job: jobs.append(job)
+            core.covers.fetch = Mock(side_effect=NoConnectionError)
+            events.invoke_main_thread = lambda function, *args: function(*args)
+
+            for artist in ("Boikot", "Ska-P", "Def Con Dos"):
+                sdartistplaces.save(artist, BAND, json.loads, lambda: True)
+
+            self.assertEqual(len(jobs), 1)
+
+            # There was no connection: with the next artist it's tried again
+            function, *args = jobs.pop()
+            function(*args)
+            sdartistplaces.save("Porretas", BAND, json.loads, lambda: True)
+            self.assertEqual(len(jobs), 1)
+
+            # Nobody wanted it any more
+            function, *args = jobs.pop()
+            function(*args[:-1], lambda: False)
+            sdartistplaces.save("Reincidentes", BAND, json.loads, lambda: True)
+            self.assertEqual(len(jobs), 1)
+            function, *args = jobs.pop()
+            function(*args)
+
     def test_places_in_the_language(self):
 
         with patch.object(sdartistplaces, "core") as core:

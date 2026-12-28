@@ -9,13 +9,16 @@ import sqlite3
 import tempfile
 
 from unittest import TestCase
+from unittest.mock import Mock
 from unittest.mock import patch
 
+from pynicotine import sdartistplaces
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sddb import is_storage_error
 
+CITY_ID = "db61dba1-9b8b-4a2a-a4b6-4f8a6b1d1c5b"
 LONG_PATH = "music\\" + "a" * 300000 + ".mp3"  # it needs new pages
 
 
@@ -70,6 +73,18 @@ class DiskFullTest(TestCase):
 
         self.assertEqual(len(finished), 1)
         self.assertIsNone(core.activity.add("done", folder="a" * 300000))
+
+    def test_where_an_artist_is_from(self):
+        """Nobody asked for it: it can't close the program."""
+
+        self._fill_disk()
+        details = {"country": "ES", "type": "Group", "begin-area": {"id": CITY_ID, "name": "Madrid"}}
+
+        with patch.object(core, "covers", Mock(), create=True):
+            sdartistplaces.save("a" * 300000, details, None, lambda: True)
+
+        sdartistplaces._save_city(CITY_ID, "ES", {"ca": "a" * 300000})  # pylint: disable=protected-access
+        self.assertEqual(self.database.get_artist_places(), {})
 
     def test_a_mistake_of_the_program_is_still_one(self):
 

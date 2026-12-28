@@ -128,15 +128,23 @@ class PictureFiller:
 
         set_enabled(False)
 
-        if self.is_running:
-            self._finish()
+        self._cancel()
 
     def option_changed(self):
         """In Settings."""
 
         if is_enabled():
             self.search_new()
-        elif self.is_running and not self._is_yours:
+        elif not self._is_yours:
+            self._cancel()
+
+    def _cancel(self):
+        """Also what is asked for after the photos: where the artists are from."""
+
+        is_running = self.is_running
+        self._stop()
+
+        if is_running:
             self._finish()
 
     def _stop(self):
@@ -151,7 +159,6 @@ class PictureFiller:
         self._timer_id = None
 
     def _finish(self):
-        self._stop()
         self.on_finished(self.num_added, self._is_yours)
 
     def _quit(self):

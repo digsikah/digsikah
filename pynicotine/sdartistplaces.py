@@ -14,6 +14,7 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sdcovers import NoConnectionError
 from pynicotine.sdcovers import RELEASE_ID_PATTERN
+from pynicotine.sddb import try_to_save
 from pynicotine.sdfind import fold_text
 from pynicotine.utils import get_language
 
@@ -30,6 +31,7 @@ NOT_COUNTRIES = frozenset(("XE", "XW", "XC", "XG", "SU", "YU"))  # Europe, the w
 BAND_TYPES = frozenset(("Group", "Orchestra", "Choir"))
 MAX_CITY_NAME = 40
 MAX_BUSY_WAIT = 5
+_asked_cities = set()   # those that are being searched for, only in the main thread
 
 
 class ArtistPlace(NamedTuple):
@@ -116,38 +118,41 @@ def save(artist, details, load, is_wanted):
         return
 
     country, city_id = place
-    database.set_artist_place(fold_text(artist), country, city_id)
+    is_saved = try_to_save(database.set_artist_place, fold_text(artist), country, city_id)
+    city = (city_id, country)
 
-    if city_id is not None and not database.has_city_names(city_id, country):
+    if (is_saved and city_id is not None and city not in _asked_cities
+            and not database.has_city_names(city_id, country)):
+        _asked_cities.add(city)
         core.covers.add_job(_search_city, city_id, country, load, is_wanted)
 
 
 def _search_city(city_id, country, load, is_wanted):
 
-    if not is_wanted():
-        return
+    names = None
 
     try:
-        names = find_city_names(
-            city_id, country, lambda url: core.covers.fetch(url, MAX_BUSY_WAIT, is_wanted), load)
+        if is_wanted():
+            names = find_city_names(
+                city_id, country, lambda url: core.covers.fetch(url, MAX_BUSY_WAIT, is_wanted), load)
 
     except NoConnectionError as error:
         log.add_debug("Cannot find how a city is called: %s", error)
-        return
 
     except Exception as error:  # pylint: disable=broad-except
         log.add_debug("Odd answer about a city: %s", error)
-        return
 
     events.invoke_main_thread(_save_city, city_id, country, names)
 
 
 def _save_city(city_id, country, names):
+    """names: None when it isn't known because nobody answered."""
 
+    _asked_cities.discard((city_id, country))
     database = _get_database()
 
-    if database is not None:
-        database.set_city_names(city_id, country, names)
+    if database is not None and names is not None:
+        try_to_save(database.set_city_names, city_id, country, names)
 
 
 def get_places():

@@ -1446,6 +1446,11 @@ class NetworkThread(Thread):
         """We're connecting to the server."""
 
         if self._server_conn is not None:
+            if not self._server_conn.is_established:
+                # Nothing has been sent yet: it may be another account now
+                self._server_conn.username = msg.username
+                self._server_conn.password = msg.password
+
             return
 
         self._interface_name = msg.interface_name

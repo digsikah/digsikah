@@ -217,6 +217,22 @@ class PictureFillerTest(TestCase):
         self.assertEqual((len(self.asked), self.saved), (1, []))
         self.assertEqual(read_list(SEARCHED), set())
 
+    def test_places_are_found_after_the_photos(self):
+        """Which city they're from is asked for last: that the photos are over doesn't stop it."""
+
+        self.options["artist_pictures"] = True
+        self.filler.start(self.artists[:1], is_yours=False)
+        self._identify()
+        self._answer(PHOTO)
+        self.on_finished.assert_called_once_with(1, False)
+        self.assertTrue(self.groups[0][2]())
+
+        # Turned off in Settings
+        self.options["artist_pictures"] = False
+        self.filler.option_changed()
+        self.assertFalse(self.groups[0][2]())
+        self.on_finished.assert_called_once()
+
     def test_busy_sites_are_left_alone(self):
 
         self.filler.start(self.artists[:2])

@@ -967,7 +967,9 @@ class Uploads(Transfers):
 
         if msg.status == UserStatus.OFFLINE:
             for upload in self.failed_users.get(username, {}).copy().values():
-                self._abort_transfer(upload, status=TransferStatus.USER_LOGGED_OFF)
+                # One whose connection was lost only stayed to be offered again
+                if not upload.is_connection_lost or not self._auto_clear_transfer(upload):
+                    self._abort_transfer(upload, status=TransferStatus.USER_LOGGED_OFF)
 
             for upload in self.active_users.get(username, {}).copy().values():
                 if upload.status == TransferStatus.TRANSFERRING:

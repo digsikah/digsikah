@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import UserStatus
 from pynicotine.transfers import Transfer
 from pynicotine.transfers import TransferStatus
@@ -179,6 +180,26 @@ class UploadsTest(TestCase):
         transfer = self._lose_upload()
         core.uploads.retry_upload(transfer)
         self.assertEqual((transfer.is_connection_lost, transfer.num_retries), (False, 0))
+
+    def test_lost_upload_of_someone_who_left_is_cleared(self):
+        """It was only kept to offer it again."""
+
+        for autoclear in (False, True):
+            with self.subTest(autoclear=autoclear):
+                config.sections["transfers"]["autoclear_uploads"] = autoclear
+                name = f"left-{autoclear}.flac"
+                transfer = self._lose_upload(name)
+                core.uploads._user_status(GetUserStatus("user", UserStatus.OFFLINE))
+                self.assertEqual(f"user{name}" in core.uploads.transfers, not autoclear)
+
+                if not autoclear:
+                    self.assertEqual(transfer.status, TransferStatus.USER_LOGGED_OFF)
+
+        # One that failed for another reason stays, as always
+        failed = self._lose_upload("cancelled.flac")
+        failed.is_connection_lost = False
+        core.uploads._user_status(GetUserStatus("user", UserStatus.OFFLINE))
+        self.assertIn("usercancelled.flac", core.uploads.transfers)
 
     def test_stopped_upload_is_not_offered_again(self):
 
