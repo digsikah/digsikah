@@ -20945,3 +20945,7 @@ msgstr "Herrialde gehienetara iritsi den generoa: %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Joera bat: %(country)s. Erabiltzaileen %(percent)s %(genre)s hartu du; gainerakoetan, %(others)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "The picture sites aren't answering right now. Try again later."
+msgstr "Argazkien webguneek ez dute erantzuten une honetan. Saiatu berriro geroago."

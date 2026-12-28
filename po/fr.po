@@ -23384,3 +23384,7 @@ msgstr "Le genre qui a atteint le plus de pays : %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Une tendance : %(country)s. %(percent)s des utilisateurs ont pris %(genre)s ; ailleurs, %(others)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "The picture sites aren't answering right now. Try again later."
+msgstr "Les sites de photos ne répondent pas pour le moment. Réessayez plus tard."

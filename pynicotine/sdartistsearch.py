@@ -27,6 +27,7 @@ from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import MIN_SCORE
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
+from pynicotine.sdcovers import NoConnectionError
 from pynicotine.sdcovers import RELEASE_ID_PATTERN
 from pynicotine.sdcovers import escape_query
 from pynicotine.sdcovers import is_cover_image
@@ -50,11 +51,14 @@ PAGES = (("bandcamp.com", "Bandcamp"), ("instagram.com", "Instagram"), ("soundcl
          ("youtube.com", "YouTube"), ("discogs.com", "Discogs"))
 MAX_PAGES = 4
 ENTITY_PATTERN = re.compile(r"^Q\d+$")
+_TITLE_ADDITION = re.compile(r"(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))+\s*$")
 MAX_TITLES = 5         # albums or songs that say who it is
 MAX_PHOTOS = 8
 MIN_SIDE = 300         # px; the circle is seen at 64, and the editor zooms in
 MAX_SHAPE = 2.4        # a wider one is a banner
 MAX_CREDIT = 60
+MAX_BUSY_WAIT = 65     # seconds, their limits are for each minute
+SHORT_BUSY_WAIT = 5    # when there are photos already
 
 
 class ArtistPhoto(NamedTuple):
@@ -89,16 +93,24 @@ def _is_id(text):
 
 # Who it is #
 
+def _get_plain_title(title):
+    """Without what is added at the end: "Cross The Line (Special Edition)", "Coco [CD 1]". Never empty."""
+
+    plain_title = _TITLE_ADDITION.sub("", title or "")
+    return plain_title if simplify(plain_title) else title
+
+
 def _find_by_titles(artist, kind, field, titles, fetch):
     """The id of the artist called this who made most of these albums ("release-group") or songs ("recording")."""
 
-    names = " OR ".join(f'{field}:"{escape_query(title)}"' for title in titles[:MAX_TITLES])
+    titles = [_get_plain_title(title) for title in titles]
+    names = " OR ".join(f'{field}:"{escape_query(title)}"' for title in list(dict.fromkeys(titles))[:MAX_TITLES])
     data = _load(fetch(MUSICBRAINZ_URL % (kind, quote(f'artist:"{escape_query(artist)}" AND ({names})'))))
     wanted = {simplify(title) for title in titles}
     counts = Counter()
 
     for item in data.get(f"{kind}s") or []:
-        if simplify(item.get("title")) not in wanted:
+        if simplify(_get_plain_title(item.get("title"))) not in wanted:
             continue
 
         for credit in item.get("artist-credit") or []:
@@ -284,28 +296,49 @@ def _is_photo(image):
 
 
 def find_photos(artist, albums, songs, fetch_slowly, fetch):
-    """([ArtistPhoto], the most known first; their pages in other sites). fetch_slowly: for MusicBrainz."""
+    """([ArtistPhoto], the most known first; their pages in other sites; whether all the sites answered). fetch_slowly:
+    for MusicBrainz. fetch(address, how long to wait if it's busy). Both raise NoConnectionError."""
 
     artist_id = find_artist_id(artist, albums, songs, fetch_slowly)
 
     if artist_id is None:
-        return [], ()
+        return [], (), True
 
-    entity_id, pages = _find_pages(artist_id, fetch_slowly)
-    fans = _find_audiodb_photos(artist_id, fetch)
-    main, others = _find_commons_photos(artist_id, entity_id, fetch)
+    is_complete = True
+
+    def try_to(function, *args, default=None):
+
+        nonlocal is_complete
+
+        try:
+            return function(*args)
+
+        except NoConnectionError as error:
+            # What the others have is still good
+            log.add_debug("Artist photos: a site doesn't answer: %s", error)
+            is_complete = False
+            return default
+
+    entity_id, pages = try_to(_find_pages, artist_id, fetch_slowly, default=(None, ()))
+    fans = try_to(_find_audiodb_photos, artist_id, lambda url: fetch(url, MAX_BUSY_WAIT), default=[])
+    max_wait = SHORT_BUSY_WAIT if fans else MAX_BUSY_WAIT
+    main, others = try_to(
+        _find_commons_photos, artist_id, entity_id, lambda url: fetch(url, max_wait), default=([], []))
     photos = []
 
     for found in dict.fromkeys((*fans[:1], *main, *fans[1:], *others)):
         if len(photos) >= MAX_PHOTOS:
             break
 
-        image = fetch(found.url) if _is_image_url(found.url) else None
+        if not _is_image_url(found.url):
+            continue
+
+        image = try_to(fetch, found.url, SHORT_BUSY_WAIT if photos else MAX_BUSY_WAIT)
 
         if _is_photo(image):
             photos.append(ArtistPhoto(image, found.credit))
 
-    return photos, pages
+    return photos, pages, is_complete
 
 
 class _NotWantedError(Exception):
@@ -314,25 +347,25 @@ class _NotWantedError(Exception):
 
 def _search(artist, albums, songs, callback, is_wanted):
 
-    answers = []
-
     def check():
         if not is_wanted():
             raise _NotWantedError
 
-    def fetch(url):
+    def fetch(url, max_wait):
+
         check()
-        data = core.covers.fetch(url)
-        answers.append(data is not None)
-        return data
+
+        try:
+            return core.covers.fetch(url, max_wait, is_wanted)
+        finally:
+            check()
 
     def fetch_slowly(url):
         check()
         return core.covers.fetch_slowly(url)
 
     try:
-        photos, pages = find_photos(artist, albums, songs, fetch_slowly, fetch)
-        has_answered = not answers or any(answers)
+        photos, pages, is_complete = find_photos(artist, albums, songs, fetch_slowly, fetch)
 
     except _NotWantedError:
         return
@@ -340,9 +373,10 @@ def _search(artist, albums, songs, callback, is_wanted):
     except Exception as error:  # pylint: disable=broad-except
         # Whatever it is, who asked is waiting for the answer
         log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
-        photos, pages, has_answered = [], (), False
+        photos, pages, is_complete = [], (), False
 
-    status = FOUND if photos else NOT_FOUND if has_answered else NO_CONNECTION
+    # That there's none is only said when all of them have said so
+    status = FOUND if photos else NOT_FOUND if is_complete else NO_CONNECTION
     events.invoke_main_thread(callback, PhotoSearch(status, tuple(photos), pages))
 
 
