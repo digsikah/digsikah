@@ -227,7 +227,7 @@ class CleanerTest(SongCase):
         self.checker.get_queued_paths.return_value = []
         self.patches = [
             patch("pynicotine.sdcovers.events", FakeEvents), patch("pynicotine.sdtags.events", FakeEvents),
-            patch.multiple(core, create=True, souldigger=MagicMock(db=self.database), uploads=None,
+            patch.multiple(core, souldigger=MagicMock(db=self.database), uploads=None,
                            filechecker=self.checker, covers=None)]
 
         for patcher in self.patches:

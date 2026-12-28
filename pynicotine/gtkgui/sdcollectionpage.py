@@ -1388,6 +1388,9 @@ class CollectionPage:
 
         if num_tries > 0:
             self.jump_timer_id = GLib.timeout_add(JUMP_WAIT_MS, aim)
+        else:
+            # The last rows may have come after the last move, and nothing else would look at which section is in sight
+            self._after_paint(self._update_place)
 
     def on_show_places(self, *_args):
 

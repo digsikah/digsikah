@@ -438,6 +438,21 @@ def main():
                 profile.page_id, page.kind, page.query, page.album is item,
                 [(cell.playing_mark.get_visible(), cell.bars.is_moving()) for cell in cells if cell.get_mapped()]))
 
+        # Once it's there, the section over the list is the one in sight, also if the list doesn't move any more
+        profile.show("collection")
+        page.kind_buttons["albums"].set_active(True)
+        yield 500
+        index = page._get_top_row(page.places[-1])  # pylint: disable=protected-access
+        page.jump(index)
+        yield 500
+        page._show_place(page.places[0])  # pylint: disable=protected-access
+        page.jump(index)
+        yield 500
+        place = page._get_place_in_sight()  # pylint: disable=protected-access
+        results["place_after_going"] = (page.places.index(page.shown_place), page.places.index(place))
+        page.kind_buttons["songs"].set_active(True)
+        yield 500
+
         # Off the screen nothing moves
         profile.show("collection")
         yield 500

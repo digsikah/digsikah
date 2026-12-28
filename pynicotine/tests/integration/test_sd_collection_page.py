@@ -140,3 +140,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],
                                               ["album", "songs", "", True, []]])
         self.assertEqual(results["bars_moving"], [True, False])
+
+        shown, in_sight = results["place_after_going"]
+        self.assertGreater(in_sight, 0)
+        self.assertEqual(shown, in_sight)
