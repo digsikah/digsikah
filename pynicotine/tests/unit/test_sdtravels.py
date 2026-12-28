@@ -6,6 +6,7 @@
 from unittest import TestCase
 
 from pynicotine.sdstats import Transfer
+from pynicotine.sdtravels import count_users
 from pynicotine.sdtravels import get_clear_genre
 from pynicotine.sdtravels import get_distance
 from pynicotine.sdtravels import get_farthest_country
@@ -24,8 +25,9 @@ def take(username, country, genre="House", num_songs=1, artist="Daft Punk", albu
         song=f"/{artist}/{album}/{number}.flac", moment=day * 86400 + number) for number in range(num_songs)]
 
 
-def take_many(country, num_users, genre="House"):
-    return [transfer for number in range(num_users) for transfer in take(f"{country}{number}", country, genre)]
+def take_many(country, num_users, genre="House", artist="Daft Punk"):
+    return [transfer for number in range(num_users)
+            for transfer in take(f"{country}{number}", country, genre, artist=artist)]
 
 
 class DistanceTest(TestCase):
@@ -161,12 +163,23 @@ class TrendTest(TestCase):
         others = take_many("ES", 30)
         trend = get_trend(others + take_many("DE", 8, "Techno") + take("DE9", "DE"))
 
-        self.assertEqual((trend.country, trend.genre, trend.num_fans, trend.num_users), ("DE", "Techno", 8, 9))
+        self.assertEqual((trend.country, trend.name, trend.num_fans, trend.num_users), ("DE", "Techno", 8, 9))
         self.assertEqual((trend.num_other_fans, trend.num_other_users), (0, 30))
 
         # Three users aren't a country, nor one who takes a lot
         self.assertIsNone(get_trend(others + take_many("DE", 3, "Techno")))
         self.assertIsNone(get_trend(others + take_many("DE", 9) + take("DE0", "DE", "Techno", 500)))
+
+    def test_trend_of_a_country(self):
+
+        transfers = (take_many("ES", 30) + take_many("DE", 9, "Techno", "Jeff Mills")
+                     + take_many("FR", 12, "Techno", "Laurent Garnier"))
+
+        self.assertEqual(get_trend(transfers, "DE").name, "Techno")
+        self.assertEqual(get_trend(transfers, "DE", by_artist=True).name, "Jeff Mills")
+        self.assertEqual(get_trend(transfers, "FR", by_artist=True).name, "Laurent Garnier")
+        self.assertIsNone(get_trend(transfers, "NO"))
+        self.assertEqual(count_users(transfers, "DE"), (9, 42))
 
     def test_no_trend_when_all_like_the_same(self):
         self.assertIsNone(get_trend(take_many("ES", 30) + take_many("DE", 30)))

@@ -43,6 +43,7 @@ EVENT_NAMES = {
     "invalid-username",
     "peer-address",
     "privileged-users",
+    "server-connect-failed",
     "server-disconnect",
     "server-login",
     "server-reconnect",
@@ -123,6 +124,7 @@ EVENT_NAMES = {
     # Private chat
     "clear-private-messages",
     "echo-private-message",
+    "private-messages-in-doubt",
     "message-user",
     "private-chat-completions",
     "private-chat-remove-user",

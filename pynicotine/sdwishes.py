@@ -10,7 +10,10 @@ download it yourself, and if a download fails for good, it's tried from someone 
 
 A wish is a record you want (an album or a song, with its artist), not a search text. It is found when a folder
 (or a file) is that record, in the version and quality you asked for and, if you want, without a
-lock. Old wishes and imported lists stay as a search text, as in Soulseek."""
+lock. Old wishes and imported lists stay as a search text, as in Soulseek.
+
+A wish can also be a book, a series or anything else that isn't music, when you say so: then what counts is a file
+that isn't a song, nor one of those that only go with others (a cover, subtitles, a list of songs…)."""
 
 import csv
 import io
@@ -26,6 +29,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sddb import try_to_save
+from pynicotine.sdsafety import is_skipped_in_folders
 from pynicotine.sdowned import LOSSLESS_EXTENSIONS
 from pynicotine.sdowned import get_quality_rank
 from pynicotine.sdversions import album_version_matches
@@ -55,12 +59,28 @@ KIND_TEXT = "text"    # Any folder with all its words (as Soulseek)
 KIND_ALBUM = "album"  # A folder whose name has the title, with the artist somewhere in the path
 KIND_TRACK = "track"  # A file whose name has the title, with the artist somewhere in the path
 KIND_ANY = "any"      # Written by hand ("album or song"): either
-KINDS = (KIND_TEXT, KIND_ALBUM, KIND_TRACK, KIND_ANY)
+KIND_OTHER = "other"  # Not music: a folder, or a file that isn't a song, with the title in its name
+KINDS = (KIND_TEXT, KIND_ALBUM, KIND_TRACK, KIND_ANY, KIND_OTHER)
+
+# On their own they aren't what someone looks for: a folder named as a book with only its cover isn't the book
+COMPANION_EXTENSIONS = {
+    "ass", "bmp", "cue", "db", "diz", "gif", "htm", "html", "ico", "idx", "ini", "jpeg", "jpg", "json", "lnk", "log",
+    "lrc", "m3u", "m3u8", "md5", "nfo", "opf", "par2", "pls", "png", "sfv", "srt", "ssa", "sub", "svg", "tif", "tiff",
+    "torrent", "txt", "url", "vtt", "webp", "xml"
+}
+_OTHER_AUDIO_EXTENSIONS = {"oga", "mka", "mid", "midi", "mod", "amr", "ac3", "dts"}
 
 _NOT_WORD = re.compile(r"[\W_]+")
 _BRACKETS = re.compile(r"[\(\[\{][^\)\]\}]*[\)\]\}]")
 _TRACK_NUMBER = re.compile(r"^\s*(?:[a-d]?\d{1,3})(?:\s*[.\-_)]\s*|\s+)")
 _YEAR = re.compile(r"^\s*(?:19|20)\d\d\s*$")
+# "Twin Peaks\\Season 1": the title is in the folder above
+_SEASON_FOLDER = re.compile(
+    r"^\s*(?:(?:s|seasons?|series|temporad[ae]s?|saisons?|staffeln?|stagion[ei]|denboraldia|vol(?:ume[ns]?)?|tomes?|"
+    r"part[es]?|cd|dvd|disc|disk)[\s._\-]*\d+|\d+\S{0,2}\s+(?:season|temporada|saison|staffel|stagione|denboraldia))\b",
+    re.IGNORECASE)
+# "S01E03", "1x03", "Ep 3", "05": one of several
+_NUMBERED_WORD = re.compile(r"^(?:s\d+)?(?:ep?|cap|vol|v|t)?\d{1,3}$|^\d{1,2}x\d{1,3}$")
 
 
 def _plain(text):
@@ -221,6 +241,66 @@ def file_matches(file_path, artist, title):
         and record_words(artist) <= _path_words(file_path) and version_matches(name, artist, title)
 
 
+def is_other_file(file_path):
+    """A file that someone may look for and isn't music: a book, a chapter, a game…"""
+
+    basename = file_path.replace("/", "\\").rpartition("\\")[2]
+    name, _dot, extension = basename.rpartition(".")
+    extension = extension.lower()
+
+    return bool(name) and 0 < len(extension) <= 5 and extension.isalnum() and extension not in (
+        AUDIO_EXTENSIONS | _OTHER_AUDIO_EXTENSIONS | COMPANION_EXTENSIONS)
+
+
+def other_folder_matches(folder_path, artist, title):
+    """A folder that is a book, a series…: the title in its name, or in the one above if it's only a season of it."""
+
+    parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+
+    if not parts:
+        return False
+
+    name_words = _path_words(parts[-1])
+    title_words = record_words(title)
+
+    if len(parts) >= 2 and _SEASON_FOLDER.match(parts[-1]):
+        name_words |= _path_words(parts[-2])
+
+    return bool(title_words) and title_words <= name_words and record_words(artist) <= _path_words(folder_path)
+
+
+def other_file_matches(file_path, artist, title):
+    """A file that is a book, a film, a chapter…: the title in its name, the author anywhere in the path."""
+
+    if not is_other_file(file_path):
+        return False
+
+    title_words = record_words(title)
+    name = file_path.replace("/", "\\").rpartition("\\")[2].rpartition(".")[0]
+    return bool(title_words) and title_words <= _path_words(name) and record_words(artist) <= _path_words(file_path)
+
+
+def _is_one_of_several(file_path, artist, title):
+    """A chapter or a volume, as its name says: having it isn't having the whole series."""
+
+    name = file_path.replace("/", "\\").rpartition("\\")[2].rpartition(".")[0]
+    return any(_NUMBERED_WORD.match(word) for word in _path_words(name) - record_words(f"{artist} {title}"))
+
+
+def is_not_music(file_paths):
+    """If what someone looks at has no songs and does have something else, to offer it as a wish that isn't music."""
+
+    has_other = False
+
+    for file_path in file_paths:
+        if file_path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS:
+            return False
+
+        has_other = has_other or is_other_file(file_path)
+
+    return has_other
+
+
 def _is_folder_wish(kind, title):
     """If a whole folder can be the wish. A title with its version ("One Day (Original Mix)") is a song: the folder
     of the single also has the other ones."""
@@ -285,6 +365,10 @@ def best_quality(files):
 
 def has_copy(files, kind, artist, title, min_quality):
     """If one of these (path, attributes) is already what a wish would look for."""
+
+    if kind == KIND_OTHER:
+        return any(is_other_file(path) and (other_folder_matches(path.rpartition("\\")[0], artist, title)
+                                            or other_file_matches(path, artist, title)) for path, _attributes in files)
 
     folders = {}
 
@@ -517,6 +601,10 @@ class Wishes:
         """A record you want (an album or a song). Returns its query, or None. search_text: the search it comes from,
         kept as what is searched if it has every word of the record (so its tab becomes the wish's)."""
 
+        if kind == KIND_OTHER:
+            # The qualities are those of the songs
+            min_quality = QUALITY_ANY
+
         artist = " ".join(artist.split())
         title = " ".join(title.split())
         query = record_query(artist, title)
@@ -619,6 +707,9 @@ class Wishes:
         """If a file of the folder a wish came from is what was downloaded for it: all the songs of an album, but only
         the song of a song. From an older version it can be another version of it."""
 
+        if get_kind(row) == KIND_OTHER:
+            return has_copy([(virtual_path, None)], KIND_OTHER, row["artist"], row["title"], QUALITY_ANY)
+
         if virtual_path.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
             return False
 
@@ -629,17 +720,18 @@ class Wishes:
         return record_words(base_title) <= _path_words(virtual_path)
 
     @staticmethod
-    def _is_rejected(query, source):
+    def _is_rejected(row, source):
 
-        files = config.sections["souldigger"]["wish_rejected"].get(query)
+        files = config.sections["souldigger"]["wish_rejected"].get(row["query"])
 
         if not files:
             return False
 
         paths = {(username, path) for username, path, _size in files}
         sizes = {size for _username, _path, size in files if size}
+        is_other = (get_kind(row) == KIND_OTHER)
         return any((source.username, path) in paths or size in sizes for path, size, *_rest in source.files
-                   if path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS)
+                   if (is_other_file(path) if is_other else path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS))
 
     def get_recent_downloaded(self, rows):
         """The wishes among these that were downloaded these days, the newest first."""
@@ -882,7 +974,7 @@ class Wishes:
                     continue
 
                 if (query, source.username, source.folder_path) in self._failed_sources \
-                        or self._is_rejected(query, source):
+                        or self._is_rejected(row, source):
                     continue
 
                 if len(sources) >= self.MAX_SOURCES and (source.username, source.folder_path) not in sources:
@@ -914,6 +1006,10 @@ class Wishes:
 
         folders = {}
         kind = get_kind(row)
+
+        if kind == KIND_OTHER:
+            return Wishes._get_other_folders(msg, search, files, locked, row)
+
         artist = row["artist"] if kind != KIND_TEXT else ""
         title = row["title"] if kind != KIND_TEXT else ""
         matching_folders = {}
@@ -971,6 +1067,54 @@ class Wishes:
             source.rank = max(source.rank, 0)
 
         return [source for source in folders.values() if source.file_format]
+
+    @staticmethod
+    def _get_other_folders(msg, search, files, locked, row):
+        """The folders that have a wish that isn't music, with all their files if it's the folder that has its name."""
+
+        artist, title = row["artist"], row["title"]
+        folders = {}
+        matching_folders = {}
+        num_songs = {}
+
+        for file_data in files:
+            file_path = file_data.path
+            file_path_lower = file_path.lower()
+
+            if any(word in file_path_lower for word in search.excluded_words):
+                continue
+
+            folder_path, _separator, basename = file_path.rpartition("\\")
+
+            if folder_path not in matching_folders:
+                matching_folders[folder_path] = other_folder_matches(folder_path, artist, title)
+
+            is_whole = matching_folders[folder_path]
+
+            if not is_whole and not other_file_matches(file_path, artist, title):
+                continue
+
+            source = folders.get(folder_path)
+
+            if source is None:
+                # A folder of its own goes before a loose file: of a series, that may be a single chapter
+                folders[folder_path] = source = WishSource(
+                    username=msg.username, folder_path=folder_path, locked=locked,
+                    slot_available=bool(msg.slot_available), num_queued_uploads=msg.num_queued_uploads or 0,
+                    upload_speed=msg.upload_speed or 0, says_version=is_whole)
+
+            source.files.append((file_path, file_data.size, file_data.attributes))
+            extension = basename.rpartition(".")[2]
+
+            if is_other_file(file_path):
+                source.file_format = source.file_format or extension.upper()
+
+            elif extension.lower() in AUDIO_EXTENSIONS:
+                num_songs[folder_path] = num_songs.get(folder_path, 0) + 1
+
+        # The music of a film, with its booklet as a PDF, isn't the film
+        return [source for folder_path, source in folders.items() if source.file_format
+                and sum(is_other_file(path) for path, *_rest in source.files) >= num_songs.get(folder_path, 0)]
 
     def _schedule_auto_download(self, query, delay=None):
 
@@ -1032,6 +1176,11 @@ class Wishes:
         sources = [source for source in self.get_sources(query, row["min_quality"])
                    if not source.locked]
 
+        if get_kind(row) == KIND_OTHER:
+            # Programs are only downloaded when you pick them yourself, and without them it wouldn't be whole
+            sources = [source for source in sources
+                       if not any(is_skipped_in_folders(path) for path, *_rest in source.files)]
+
         if sources:
             self.download(query, sources[0])
 
@@ -1082,6 +1231,9 @@ class Wishes:
         kind = get_kind(row)
         min_quality = row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY
 
+        if kind == KIND_OTHER:
+            return self._is_other_fulfilled(row, username, virtual_path)
+
         if kind == KIND_TEXT or virtual_path.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
             return False
 
@@ -1115,6 +1267,31 @@ class Wishes:
             sum(path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS for path, *_rest in source.files)
             if source is not None else 0])
         return 0 < num_songs <= len(songs)
+
+    def _is_other_fulfilled(self, row, username, virtual_path):
+        """The same for a wish that isn't music. A chapter counts when the rest of its folder is here too, which is only
+        known if the folder came in the results of the wish."""
+
+        artist, title = row["artist"], row["title"]
+
+        if not has_copy([(virtual_path, None)], KIND_OTHER, artist, title, QUALITY_ANY):
+            return False
+
+        if other_file_matches(virtual_path, artist, title) and not _is_one_of_several(virtual_path, artist, title):
+            return True
+
+        source = self.sources.get(row["query"], {}).get((username, virtual_path.rpartition("\\")[0]))
+
+        if source is None:
+            return False
+
+        # Only of the same type: a book in three formats is enough in one
+        extension = virtual_path.rpartition(".")[2].lower()
+        finished_paths = {transfer.virtual_path for transfer in core.downloads.transfers.values()
+                          if transfer.username == username and transfer.status == TransferStatus.FINISHED}
+        finished_paths.add(virtual_path)
+        return all(path in finished_paths for path, *_rest in source.files
+                   if path.rpartition(".")[2].lower() == extension)
 
     def is_wish_download(self, username, virtual_paths):
         """Whether these files are of a wish that you chose where to download from. It has a notice of its own, a

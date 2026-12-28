@@ -89,6 +89,8 @@ class Transfer:
     iterator: int | None = None
     legacy_attempt: bool = False
     retry_attempt: bool = False
+    is_connection_lost: bool = False  # An upload that died without anyone stopping it…
+    num_retries: int = 0              # …and how many times it was offered again since they asked for it
     size_changed: bool = False
     is_backslash_path: bool = False
     is_lowercase_path: bool = False

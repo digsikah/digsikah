@@ -1759,7 +1759,7 @@ class ChatSidebar:
             # The answer, not the quote
             message = reply[2]
 
-        if username and username == core.users.login_username:
+        if username and username == (core.users.login_username or config.sections["server"]["login"]):
             message = _("You: %s") % message
 
         return message or _("No messages yet")

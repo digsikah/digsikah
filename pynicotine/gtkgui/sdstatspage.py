@@ -22,6 +22,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.sdopen import open_files
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_day
@@ -58,6 +59,7 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
+from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -1058,6 +1060,75 @@ class ChosenCountry(Gtk.Box):
             set_name(button, ": ".join(filter(None, (text, neighbor))))
 
 
+class MapLegend(Gtk.Box):
+    """What the greens of the map mean: "Less ▪▪▪▪▪ More files", and how many files each one is under the pointer."""
+
+    __gtype_name__ = "SdStatsMapLegend"
+
+    def __init__(self):
+
+        super().__init__(spacing=4, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=8)
+        self.levels = []
+        self.append(new_label(_("Less"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+
+        for level in range(1, sdworldmap.NUM_LEVELS + 1):
+            square = Gtk.Box(valign=Gtk.Align.CENTER, margin_start=4 if level == 1 else 0,
+                             margin_end=4 if level == sdworldmap.NUM_LEVELS else 0)
+            add_css_class(square, "sd-map-legend-level")
+            add_css_class(square, f"sd-map-level-{level}")
+            self.levels.append(square)
+            self.append(square)
+
+        self.append(new_label(_("More files"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+
+    def set_maximum(self, maximum):
+        """The files of the country with the most."""
+
+        for square, (first, last) in zip(self.levels, get_level_ranges(maximum)):
+            if first > last:
+                # With so few files, no country can be in this one
+                square.set_tooltip_text(None)
+            elif first == last:
+                square.set_tooltip_text(format_files(first))
+            else:
+                square.set_tooltip_text(f"{humanize(first)}–{format_files(last)}")
+
+
+class MapZoomButtons(Gtk.Box):
+    """Over the corner of the map where there's only sea."""
+
+    __gtype_name__ = "SdStatsMapZoom"
+
+    def __init__(self, world_map):
+
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.START, valign=Gtk.Align.END)
+        add_css_class(self, "sd-map-zoom")
+        self.world_map = world_map
+        self.closer_button = self._create_button(
+            "sd-add-symbolic", with_shortcut(_("Zoom in"), _("Ctrl + mouse wheel")), world_map.zoom_in)
+        self.farther_button = self._create_button(
+            "sd-subtract-symbolic", with_shortcut(_("Zoom out"), _("Ctrl + mouse wheel")), world_map.zoom_out)
+        self.world_button = self._create_button("sd-globe-symbolic", _("The whole world"), world_map.show_world)
+        world_map.on_view_changed = self.update
+        self.update()
+
+    def _create_button(self, icon_name, text, on_click):
+
+        button = Gtk.Button(icon_name=icon_name, tooltip_text=text)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-pane-icon-button")
+        set_name(button, text)
+        button.connect("clicked", lambda *_args: on_click())
+        self.append(button)
+        return button
+
+    def update(self):
+
+        self.closer_button.set_sensitive(self.world_map.can_zoom_in)
+        self.farther_button.set_sensitive(self.world_map.can_zoom_out)
+        self.world_button.set_sensitive(self.world_map.can_zoom_out)
+
+
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
@@ -1175,6 +1246,10 @@ class StatisticsPage:
         cards["albums"].add_controls(self.shelf.arrows)
         cards["map"].on_size_changed = self._on_map_size
         cards["map"].extras.append(self.countries_label)
+
+        if self.map is not None:
+            cards["map"].extras.append(self.map_legend)
+
         # Whose users they are, when the page is about a country
         self.users_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         cards["users"].extras.append(self.users_label)
@@ -1209,12 +1284,11 @@ class StatisticsPage:
 
         if sdworldmap.IS_AVAILABLE:
             self.map = WorldMap(lambda code: self.toggle("country", code), self._get_country_tooltip)
-            self.map.set_hexpand(True)
-            self.map.set_margin_start(12)
-            self.map.set_margin_end(12)
-            self.map.set_margin_top(12)
-            self.map.set_margin_bottom(12)
-            box.append(self.map)
+            self.map_box = Gtk.Overlay(child=self.map, hexpand=True, margin_start=12, margin_end=12, margin_top=12,
+                                       margin_bottom=12)
+            self.map_box.add_overlay(MapZoomButtons(self.map))
+            self.map_legend = MapLegend()
+            box.append(self.map_box)
             add_css_class(self.lists["country"], "sd-stats-beside")
 
         box.append(self.lists["country"])
@@ -1227,7 +1301,8 @@ class StatisticsPage:
         list_width = (width - 2 * round(GAP * get_ui_scale())) // 3 if has_map else width
 
         if self.map is not None:
-            self.map.set_visible(has_map)
+            self.map_box.set_visible(has_map)
+            self.map_legend.set_visible(has_map)
             set_css_class(self.lists["country"], "sd-stats-beside", has_map)
 
         self.lists["country"].set_hexpand(not has_map)
@@ -1534,13 +1609,14 @@ class StatisticsPage:
 
         self.board.set_withheld(
             card_id for card_id in self.board.default_order
-            if (self._has_few and card_id != "albums") or (card_id == "facts" and not self.stories.stories))
+            if (self._has_few and card_id != "albums") or (card_id == "facts" and not self.stories.has_content))
 
     def _fill(self):
 
         self._selected_transfers = {}
         self._transfers = self.statistics.get_period_transfers(self.period)
         is_empty = not self._transfers
+        self.stories.set_country(self.filters.get("country") if self._is_up and not is_empty else None)
 
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
@@ -1602,12 +1678,24 @@ class StatisticsPage:
             "music": (_("Music"), ""),
             "users": (_("Users and countries"), ngettext("%(num)s country", "%(num)s countries", num_countries) % {
                 "num": humanize(num_countries)} if num_countries and country is None else ""),
-            # They stay as they are, and beside what does change it has to be said
-            "facts": (_("Fun facts"), _("Of the whole period, without filters") if self.filters else ""),
+            "facts": self._get_facts_title(),
             "tastes": (_("Musical tastes"), ""),
             "activity": (_("Activity"), ""),
             "own_tastes": (_("Your tastes"), "")
         })
+
+    def _get_facts_title(self):
+
+        country = self.stories.country
+
+        if country is not None:
+            # The name apart: with "in" or "to", each language would need an article of its own for each country
+            text = (_("%s, compared with the other countries") if len(self.filters) == 1
+                    else _("%s, compared with the other countries, without the other filters"))
+            return _("What they like there"), text % get_country_name(country)
+
+        # They stay as they are, and beside what does change it has to be said
+        return _("Fun facts"), _("Of the whole period, without filters") if self.filters else ""
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):
@@ -1904,7 +1992,8 @@ class StatisticsPage:
         self.countries_label.set_label(note if self._is_up else "")
 
         if self.map is not None:
-            self.map.set_values({count.key: count.num_files / maximum for count in known}, self.filters.get("country"))
+            self.map.set_values({count.key: count.num_files for count in known}, self.filters.get("country"))
+            self.map_legend.set_maximum(known[0].num_files if known else 0)
             self.map.update_property([Gtk.AccessibleProperty.LABEL], [self.board.cards["map"].title])
 
     def _get_country_tooltip(self, code):

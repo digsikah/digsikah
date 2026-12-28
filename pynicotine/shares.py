@@ -1126,6 +1126,12 @@ class Shares:
         if virtual_folder_path in lowercase_paths:
             index = lowercase_paths[virtual_folder_path].get(basename)
 
+        if index is None:
+            new_virtual_path = self.get_joined_virtual_path(virtual_path, is_lowercase=True)
+
+            if new_virtual_path is not None:
+                return self.get_lowercase_path_index(new_virtual_path)
+
         return index
 
     def virtual2real(self, virtual_path: str, revert_backslash: bool = False, is_lowercase_path: bool = False) -> str:
@@ -1168,6 +1174,11 @@ class Shares:
                         real_path = real_path.replace(self.BACKSLASH_SENTINEL, "\\")
 
                     return real_path
+
+        new_virtual_path = self.get_joined_virtual_path(virtual_path)
+
+        if new_virtual_path is not None:
+            return self._virtual2real(new_virtual_path, revert_backslash, is_lowercase_path)
 
         return "__INVALID_SHARE__" + virtual_path
 
@@ -1499,6 +1510,149 @@ class Shares:
 
         shares.append((virtual_name, os.path.normpath(folder_path)))
         return virtual_name
+
+    def find_shared_folder(self, folder_path: str) -> str | None:
+        """Return the shared folder this one is, or is inside of, and None if you don't share it yet."""
+
+        casefold_paths = (sys.platform == "win32")
+        normalized_path = normalize_path(folder_path, casefold_paths)
+        containing_path = None
+
+        for shares in self.get_shared_folders():
+            for _virtual_name, shared_path, *_unused in shares:
+                shared_path = os.path.normpath(os.path.expandvars(shared_path))
+                normalized_shared_path = normalize_path(shared_path, casefold_paths)
+
+                if normalized_path == normalized_shared_path:
+                    return shared_path
+
+                if (path_is_inside(normalized_path, normalized_shared_path, casefold_paths)
+                        and not self._is_inside_hidden_folder(folder_path, shared_path)):
+                    containing_path = shared_path
+
+        return containing_path
+
+    @staticmethod
+    def _is_inside_hidden_folder(folder_path: str, shared_path: str) -> bool:
+        """The scan leaves hidden folders out, so what's inside one isn't shared, unless you add it by itself."""
+
+        if sys.platform != "win32":
+            return False
+
+        path = os.path.normpath(folder_path)
+        shared_length = len(shared_path.rstrip(os.sep))
+
+        while len(path.rstrip(os.sep)) > shared_length:
+            try:
+                if os.stat(encode_path(path)).st_file_attributes & FILE_ATTRIBUTE_HIDDEN:
+                    return True
+
+            except OSError:
+                return False
+
+            path = os.path.dirname(path)
+
+        return False
+
+    def split_shared_folders(self, folder_paths: list[str]) -> tuple[list[str], list[tuple[str, str]]]:
+        """Of the folders you chose to share, the new ones and the ones you share already, each with the shared folder
+        it's in. One chosen together with the folder that contains it is shared with it, so it's in neither."""
+
+        casefold_paths = (sys.platform == "win32")
+        new_paths = {}
+        shared_folders = {}
+
+        for folder_path in folder_paths:
+            folder_path = os.path.normpath(folder_path)
+            normalized_path = normalize_path(folder_path, casefold_paths)
+            shared_path = self.find_shared_folder(folder_path)
+
+            if shared_path is None:
+                new_paths.setdefault(normalized_path, folder_path)
+            else:
+                shared_folders.setdefault(normalized_path, (folder_path, shared_path))
+
+        return [
+            folder_path for normalized_path, folder_path in new_paths.items()
+            if not any(normalized_path != other_path and path_is_inside(normalized_path, other_path, casefold_paths)
+                       for other_path in new_paths)
+        ], list(shared_folders.values())
+
+    def get_inner_shares(self, folder_path: str) -> list[tuple[str, str]]:
+        """The folders you share by themselves that are inside this one: (virtual name, folder path)."""
+
+        transfers = config.sections["transfers"]
+        casefold_paths = (sys.platform == "win32")
+        normalized_path = normalize_path(folder_path, casefold_paths)
+        download_path = None
+
+        if transfers["sd_share_downloads"]:
+            # It has its own switch, which would say it isn't shared
+            download_path = normalize_path(os.path.expandvars(transfers["downloaddir"]), casefold_paths)
+
+        inner_shares = []
+
+        for virtual_name, shared_path, *_unused in transfers["shared"]:
+            shared_path = os.path.normpath(os.path.expandvars(shared_path))
+            normalized_shared_path = normalize_path(shared_path, casefold_paths)
+
+            if (normalized_shared_path not in {normalized_path, download_path}
+                    and path_is_inside(normalized_shared_path, normalized_path, casefold_paths)
+                    and not self._is_inside_hidden_folder(shared_path, folder_path)):
+                inner_shares.append((virtual_name, shared_path))
+
+        return inner_shares
+
+    def add_containing_share(self, folder_path: str) -> str | None:
+        """Share a folder, and stop showing apart the ones you already shared inside it. Their locks, access and notes
+        go by the real path, so they stay. What others have in their queues goes by the old name, which still works."""
+
+        if not os.access(encode_path(folder_path), os.R_OK):
+            return None
+
+        transfers = config.sections["transfers"]
+
+        for virtual_name, shared_path in self.get_inner_shares(folder_path):
+            transfers["shared"][:] = [share for share in transfers["shared"] if share[0] != virtual_name]
+            transfers["sd_joined_shares"] = [
+                share for share in transfers["sd_joined_shares"] if share[0] != virtual_name
+            ] + [(virtual_name, shared_path)]
+
+        return self.add_share(folder_path)
+
+    def get_joined_virtual_path(self, virtual_path: str, is_lowercase: bool = False) -> str | None:
+        """What a path is called now, if it was in a shared folder that is now shown inside another one."""
+
+        joined_shares = config.sections["transfers"]["sd_joined_shares"]
+
+        if not joined_shares:
+            return None
+
+        name, separator, rest = virtual_path.partition("\\")
+
+        def is_name(virtual_name):
+            return name == (virtual_name.lower() if is_lowercase else virtual_name)
+
+        shares = config.sections["transfers"]["shared"]
+
+        if any(is_name(virtual_name) for virtual_name, *_unused in shares):
+            return None
+
+        for joined_name, joined_path, *_unused in joined_shares:
+            if not is_name(joined_name):
+                continue
+
+            shared_path = self.find_shared_folder(joined_path)
+
+            for virtual_name, folder_path, *_unused in shares:
+                if shared_path is None or os.path.normpath(os.path.expandvars(folder_path)) != shared_path:
+                    continue
+
+                inner_path = joined_path[len(shared_path):].strip(os.sep).replace(os.sep, "\\")
+                new_path = virtual_name + ("\\" + inner_path if inner_path else "")
+                return (new_path.lower() if is_lowercase else new_path) + separator + rest
+
+        return None
 
     def file_is_locked(self, username: str, real_path: str) -> bool:
         """Return True if a file is shared, but locked for this user: it has a lock and the user has no access to it.
@@ -2041,7 +2195,7 @@ class Shares:
         """Peer code 36."""
 
         username = msg.username
-        folder_path = msg.folder_path
+        folder_path = self.get_joined_virtual_path(msg.folder_path) or msg.folder_path
         permission_level, _reject_reason = self.check_user_permission(username, msg.addr.ip)
         stream = None
         verified_only = False

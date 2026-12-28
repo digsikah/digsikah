@@ -127,6 +127,71 @@ def main():
             return [[view.get_row_value(row, column_id) for column_id in ("user", "folder", "filename")]
                     for row in rows]
 
+        def search_for_a_book():
+            """What the empty page says while files that aren't music arrive, with another filter too, after its
+            button, and when there's a song that another filter hides."""
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+
+            core.search.do_search("some book", SearchMode.GLOBAL)
+            token = core.search._token  # pylint: disable=protected-access
+            page = window.search.pages[token]
+            texts = []
+
+            def answer(username, basenames, slot_available=True):
+                page.file_search_response(types.SimpleNamespace(
+                    username=username, token=token, slot_available=slot_available, upload_speed=500000,
+                    num_queued_uploads=0 if slot_available else 5, private_files=[], unknown=None,
+                    public_files=[SharedFile(1, f"@@d\\Some Book\\{basename}", 1000, None, FileAttributes())
+                                  for basename in basenames], addr=types.SimpleNamespace(ip="1.2.3.4")))
+                note()
+
+            def note():
+                state = page.sd_state
+                texts.append([state.title.get_text(), state.button.get_label(), page.num_results_visible])
+
+            answer("reader", ["some book.epub"])
+            answer("other", ["some book.pdf", "cover.jpg"], slot_available=False)
+            page.filter_slot_available_button.set_active(True)
+            page._sd_apply_filters()  # pylint: disable=protected-access
+            note()
+            page.on_show_other_files()
+            page._sd_apply_filters()  # pylint: disable=protected-access
+            texts.append([page.sd_chips["music_only"].get_active(), page.filter_slot_available_button.get_active(),
+                          page.num_results_visible])
+            page.sd_chips["music_only"].set_active(True)
+            page._sd_apply_filters()  # pylint: disable=protected-access
+            answer("listener", ["some book.mp3"], slot_available=False)
+            return texts
+
+        def search_with_accents():
+            """Someone with names written both ways answers twice: files in the list, and songs of the shared folder."""
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+
+            core.search.do_search("Sigur Rós", SearchMode.GLOBAL)
+            token = core.search._token  # pylint: disable=protected-access
+            page = window.search.pages[token]
+            counts = []
+
+            for paths in (["Sigur Rós - Takk\\1 Takk.mp3", "Music\\Sigur Rós - Glósóli.mp3"],
+                          ["Sigur Rós - Takk\\1 Takk.mp3", "Music\\Sigur Ros - Hoppipolla.mp3",
+                           "Sigur Ros - Von\\1 Von.mp3", "Something else\\1.mp3"],
+                          ["Sigur Ros - Von\\1 Von.mp3"]):
+                page.file_search_response(types.SimpleNamespace(
+                    username="someone", token=token, slot_available=True, upload_speed=500000, num_queued_uploads=0,
+                    private_files=[], unknown=None, addr=types.SimpleNamespace(ip="1.2.3.4"),
+                    public_files=[SharedFile(1, f"@@d\\{path}", 1000, None, FileAttributes()) for path in paths]))
+                counts.append([page.num_results_found, page.num_results_visible, len(page.folders)])
+
+            return counts
+
         def check_filtered(page, changes):
 
             view = page.tree_view
@@ -138,6 +203,12 @@ def main():
             view.presort = lambda: None
             page._sd_apply_filters()  # pylint: disable=protected-access
             results["rows_sorted_by_gtk"] = get_names(view)
+
+            try:
+                results["other_files"] = search_for_a_book()
+                results["accents"] = search_with_accents()
+            except Exception as error:  # pylint: disable=broad-except
+                results["errors"].append(repr(error))
 
             with open(output_path, "w", encoding="utf-8") as file_handle:
                 json.dump(results, file_handle)

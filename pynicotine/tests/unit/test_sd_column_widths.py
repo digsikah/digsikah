@@ -46,8 +46,9 @@ class ColumnWidthsTest(unittest.TestCase):
 
     def test_a_narrow_window_keeps_every_column_inside(self):
 
-        # (column, wanted width, default width, minimum width)
-        sizes = [("file", 200, 200, 80), ("size", 600, 100, 85), ("status", 170, 170, 65), ("more", 40, 40, 40)]
+        # (column, wanted width, usual width, narrow width, minimum width)
+        sizes = [("file", 200, 200, 200, 80), ("size", 600, 100, 100, 85), ("status", 170, 170, 170, 65),
+                 ("more", 40, 40, 40, 40)]
 
         # With room for all of them, the widths chosen
         self.assertEqual(self.fit(1010, sizes), {"file": 200, "size": 600, "status": 170, "more": 40})
@@ -60,7 +61,21 @@ class ColumnWidthsTest(unittest.TestCase):
         self.assertEqual(sum(widths.values()), 400)
         self.assertEqual(widths["more"], 40)
 
-        for column, _wanted_width, _default_width, min_width in sizes:
+        for column, _wanted_width, _usual_width, _narrow_width, min_width in sizes:
             self.assertGreaterEqual(widths[column], min_width)
 
         self.assertEqual(self.fit(100, sizes), {"file": 80, "size": 85, "status": 65, "more": 40})
+
+    def test_the_name_keeps_its_room_until_the_others_are_narrow(self):
+
+        sizes = [("file", 240, 240, 240, 80), ("quality", 170, 170, 118, 85), ("speed", 170, 170, 134, 110)]
+
+        self.assertEqual(self.fit(492, sizes), {"file": 240, "quality": 118, "speed": 134})
+
+        widths = self.fit(536, sizes)
+        self.assertEqual(sum(widths.values()), 536)
+        self.assertEqual(widths["file"], 240)
+
+        widths = self.fit(440, sizes)
+        self.assertEqual(sum(widths.values()), 440)
+        self.assertLess(widths["file"], 240)

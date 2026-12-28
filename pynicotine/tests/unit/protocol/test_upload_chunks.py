@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import errno
 import io
 import selectors
 import time
@@ -119,3 +120,22 @@ class UploadChunksTest(TestCase):
 
         self.send_chunks(30)
         self.assertTrue(self.is_timed_out(70))
+
+    def test_who_ended_it(self):
+        """A connection that the system gives up for dead isn't the same as the other end closing it."""
+
+        for error_number, is_lost in ((errno.ETIMEDOUT, True), (errno.ECONNABORTED, True), (errno.ENETDOWN, True),
+                                      (errno.ECONNRESET, False), (errno.EPIPE, False)):
+            with self.subTest(errno.errorcode[error_number]):
+                self.setUp()
+                self.conn.sock.send = Mock(side_effect=OSError(error_number, "error"))
+                self.network._conns[self.conn.sock] = self.conn
+                self.network._file_init_msgs[self.conn] = SimpleNamespace(token=1)
+                self.network._should_process_queue = True
+
+                with patch("pynicotine.slskproto.events") as mock_events:
+                    self.network._process_ready_output_socket(self.conn.sock, time.monotonic())
+
+                closed = next(call for call in mock_events.emit_main_thread.call_args_list
+                              if call.args[0] == "file-connection-closed")
+                self.assertEqual(closed.kwargs["timed_out"], is_lost)

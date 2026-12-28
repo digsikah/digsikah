@@ -209,6 +209,35 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["expiry"], ["Expires in 7 days", "Forever"])
         self.assertEqual(self.results["who"], "1 user")
 
+    def test_access_says_first_when_it_ends(self):
+        self.assertTrue(self.results["thing"].startswith("Forever · Individual · "), self.results["thing"])
+
+    def test_folder_already_shared_is_not_added_again(self):
+
+        results = self.results["again"]
+        self.assertEqual([result[0] for result in results], [0, 0, 0, 1])
+        self.assertEqual([result[1] for result in results], [
+            "You already share it", "You already share it", "You already share them", "You already share it"])
+        self.assertTrue(results[0][2].startswith("“Album” is inside “"), results[0][2])
+        self.assertTrue(results[1][2].endswith("is already in your shared folders."), results[1][2])
+        self.assertIn("“Album”, “", results[2][2])
+        self.assertTrue(results[3][2].endswith("The other folder has been added."), results[3][2])
+        self.assertEqual([result[3] for result in results], [
+            ["cancel", "ok"], ["cancel", "ok"], ["cancel"], ["cancel", "ok"]])
+        self.assertEqual(results[3][4], "Brand new")
+        self.assertTrue(results[0][5])
+        self.assertTrue(results[3][5])
+        self.assertEqual(self.results["again-wizard"], [
+            [1, "You already share it", ["cancel"]], [0, "You already share them", ["cancel"]]])
+
+    def test_folder_that_contains_a_shared_one(self):
+
+        self.assertEqual(self.results["contains"], [
+            "“Outer” contains one you already share",
+            "“Apart” will be shown inside “Outer”, and not apart. Its locks, access permissions and public notes stay "
+            "the same.",
+            ["_Cancel", "Add it"], [False, True], [True, False]])
+
     def test_name_for_a_group_stays_while_writing(self):
         self.assertEqual(self.results["group-writing"], ["some", "", ["somebody"]])
 

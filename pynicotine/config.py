@@ -242,6 +242,7 @@ class Config:
                 "buddyshared": [],
                 "trustedshared": [],
                 "locked_paths": {},
+                "sd_joined_shares": [],  # Shared folders that are now shown inside another one, as they were called
                 "sd_share_downloads": True,  # Share what you download
                 "sd_share_downloads_done": False,
                 "sd_length_column_shown": False,  # Only read when migrating

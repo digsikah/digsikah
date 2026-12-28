@@ -368,7 +368,9 @@ class ServerConnect(InternalMessage):
 @dataclass(slots=True, eq=False, repr=False)
 class ServerDisconnect(InternalMessage):
     manual_disconnect: bool = False
+    manual_reconnect: bool = False  # You asked to connect again
     is_relogged: bool = False  # Your account was opened somewhere else
+    last_received: float = 0  # When the server last said something, in time.monotonic()
 
 
 @dataclass(slots=True, eq=False, repr=False)

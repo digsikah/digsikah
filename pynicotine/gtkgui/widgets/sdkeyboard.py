@@ -13,7 +13,8 @@ every widget made after install():
   focus with nothing drawn, and the focus seemed lost.
 - A scrolled area is a stop of Tab only when there is something to scroll, as Windows' ScrollViewer.
   GTK also stopped at empty and hidden ones, with nothing to see.
-- A text you can select with the mouse is not a stop of Tab, unless it has links. The licences had 39.
+- A text you can select with the mouse is not a stop of Tab, unless it has links. The licences had 39. GTK also
+  selected all of it on the way.
 - A row of things to choose one from is ONE stop of Tab, as a list (ChoiceBox): the arrows move inside.
 - A menu opened with the keyboard gets the focus. GTK left it in the window under it the first time, so Tab went
   round behind the menu.
@@ -521,6 +522,27 @@ def _restore_skipped(window):
     window._sd_skipped = None  # pylint: disable=protected-access
 
 
+def enter_area(window, area):
+    """The focus goes to the first thing in this area with something to do or see, as F6 does in Windows. False, and
+    the focus stays where it was, if there is none (an empty page)."""
+
+    origin = window.get_focus()
+
+    for _number in range(MAX_SKIPPED):
+        if not area.child_focus(Gtk.DirectionType.TAB_FORWARD):
+            break
+
+        focus = window.get_focus()
+
+        if focus is None or not _is_needless_stop(focus):
+            return focus is not None
+
+    if origin is None or not origin.grab_focus():
+        window.set_focus(None)
+
+    return False
+
+
 def install_window(window):
     """For a window: the scrolled areas with nothing to scroll are skipped by Tab."""
 
@@ -540,6 +562,9 @@ def install():
         return
 
     _state["installed"] = True
+
+    # A text that can be copied had it all selected when Tab passed by, and it stayed like that
+    Gtk.Settings.get_default().set_property("gtk-label-select-on-focus", False)
     GObject.add_emission_hook(Gtk.Widget, "realize", _on_realize)
 
 

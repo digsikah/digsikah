@@ -10008,9 +10008,26 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Ezerk ez ditu iragazkiak betetzen"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Abestirik ez, baina beste mota bateko fitxategi %(num)s dago"
+msgstr[1] "Abestirik ez, baina beste mota bateko %(num)s fitxategi daude"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Erakutsi"
+msgstr[1] "Erakutsi"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Emaitzarik ez"
+
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseekek izen batzuk abisatu gabe ezkutatzen ditu.\nSaiatu album edo abesti baten izenburuarekin."
 
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
@@ -16899,6 +16916,14 @@ msgstr "Abestia"
 msgid "Album or song"
 msgstr "Albuma edo abestia"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Liburua, telesaila edo bestelakoa"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Egilea, badu"
+
 msgid "Only if it's unlocked"
 msgstr "Giltzarrapo gabe badago bakarrik"
 
@@ -16969,11 +16994,8 @@ msgid "%s · open their profile"
 msgstr "%s · ireki profila"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr ""
-"Oraindik deskargatu ezin duzun album edo abesti bat: inork ez du, edo "
-"giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu "
-"norbaitek eskatu bezala duenean."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Oraindik deskargatu ezin duzun album, abesti, liburu edo beste edozer: inork ez du, edo giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -19032,6 +19054,68 @@ msgstr "%(user)s erabiltzaileak %(days)setan eman dizu musika"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Musical tastes"
 msgstr "Musika-gustuak"
+
+msgid "Less"
+msgstr "Gutxiago"
+
+msgid "Ctrl + mouse wheel"
+msgstr "Ktrl + gurpila"
+
+msgid "More files"
+msgstr "Fitxategi gehiago"
+
+msgid "The whole world"
+msgstr "Mundu osoa"
+
+msgid "The first time"
+msgstr "Lehen aldia"
+
+msgid "Distance from you"
+msgstr "Zugandik dagoen distantzia"
+
+msgid "What they like there"
+msgstr "Zer gustatzen den han"
+
+#, python-format
+msgid "%s, compared with the other countries"
+msgstr "%s, beste herrialdeekin alderatuta"
+
+#, python-format
+msgid "%s, compared with the other countries, without the other filters"
+msgstr "%s, beste herrialdeekin alderatuta, gainerako iragazkirik gabe"
+
+msgid "What sets them apart"
+msgstr "Zerk bereizten dituen"
+
+msgid "More than in other countries"
+msgstr "Beste herrialdeetan baino gehiago"
+
+msgid "The artist that sets them apart"
+msgstr "Bereizten dituen artista"
+
+#, python-format
+msgid "%(percent)s of the users; elsewhere, %(others)s"
+msgstr "Erabiltzaileen %(percent)s; besteetan, %(others)s"
+
+msgid "Too early to tell"
+msgstr "Goizegi da esateko"
+
+#, python-format
+msgid "Users so far: %(num)s of %(minimum)s"
+msgstr "Erabiltzaileak orain arte: %(num)s / %(minimum)s"
+
+#, python-format
+msgid "Users from other countries: %(num)s of %(minimum)s"
+msgstr "Beste herrialdeetako erabiltzaileak: %(num)s / %(minimum)s"
+
+msgid "With so few users, it could be by chance"
+msgstr "Hain erabiltzaile gutxirekin, kasualitatea izan liteke"
+
+msgid "Nothing in particular"
+msgstr "Ezer berezirik ez"
+
+msgid "They take the same as the others"
+msgstr "Besteen gauza berak deskargatzen dituzte"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Of the whole period, without filters"
@@ -21135,3 +21219,74 @@ msgstr[1] "%(num)s erabiltzailek deskargatu dizkizute bere abestiak"
 #, python-format
 msgid "Show all %s artists"
 msgstr "Erakutsi denak (%s)"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "Konexioa eten da. Baliteke zure azken mezua ez iristea."
+msgstr[1] "Konexioa eten da. Baliteke zure azken %(num)s mezuak ez iristea."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "Ez dago konexiorik. Zure kontua geroago egiaztatuko dugu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Lehendik partekatzen duzu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Lehendik partekatzen dituzu"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "«%s» lehendik zure karpeta partekatuetan dago."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan dago, eta hura barruko guztiarekin partekatzen duzu lehendik."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Hauek lehendik zure karpeta partekatuetan daude: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "Beste karpeta gehitu da."
+msgstr[1] "Beste %(num)s karpetak gehitu dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the folder"
+msgstr "Erakutsi"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "«%s» karpetak lehendik partekatzen duzun bat dauka"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "Lehendik partekatzen dituzu barruko karpetak"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "Gehitu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Gehitu"

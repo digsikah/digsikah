@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A map of the world with some countries painted, more or less strong. A click on a country chooses it, and the map
-comes closer to it."""
+"""A map of the world with some countries painted, in five greens. A click on a country chooses it, and the map comes
+closer to it. Ctrl and the wheel come closer to any other place, and dragging moves it."""
 
 import math
 import os
@@ -21,8 +21,13 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 WORLD = (0.0, 0.0, 800.0, 350.0)
-MIN_VIEW_WIDTH = 190       # closer, the borders look like broken lines
+MIN_VIEW_WIDTH = 190       # to see a country well: closer, the borders look like broken lines
+CLOSEST_WIDTH = 100        # for whoever wants to come closer, to tell the smallest ones apart
+ZOOM_STEP = 1.6
+WHEEL_STEP = 1.25
+MOVE_THRESHOLD = 6         # effective pixels, until a press is a drag and not a click
 CONTEXT = 2.6              # how much of the neighbours is seen around the chosen country
+NUM_LEVELS = 5
 IS_AVAILABLE = hasattr(Gsk, "Path")  # GTK 4.14
 
 # On the screen, whatever the zoom. With the whole world in sight, half of Europe is smaller than a pointer
@@ -75,6 +80,38 @@ def get_view(box):
     return left, top, view_width, view_height
 
 
+def get_level_ranges(maximum):
+    """The files of each green, [(first, last)]. Each one is as many times the one before, so that the countries with
+    few files are told apart also when one of them has almost all. With last < first, no country can be in it."""
+
+    maximum = max(1, maximum)
+    firsts = [math.ceil(round(maximum ** (level / NUM_LEVELS), 6)) for level in range(NUM_LEVELS)]
+    return [(first, last) for first, last in zip(firsts, [first - 1 for first in firsts[1:]] + [maximum])]
+
+
+def get_level(num_files, ranges):
+    """From 1 to NUM_LEVELS."""
+    return max(level for level, (first, _last) in enumerate(ranges, start=1) if num_files >= first)
+
+
+def limit_view(left, top, width):
+    """A view of this width, or the nearest one that is inside the world."""
+
+    _left, _top, world_width, world_height = WORLD
+    width = max(CLOSEST_WIDTH, min(world_width, width))
+    height = width * world_height / world_width
+    return max(0.0, min(world_width - width, left)), max(0.0, min(world_height - height, top)), width, height
+
+
+def has_box(view, box):
+    """Whether something is all in sight."""
+
+    left, top, width, height = view
+    pos_x, pos_y, box_width, box_height = box
+    return (left <= pos_x and top <= pos_y and pos_x + box_width <= left + width
+            and pos_y + box_height <= top + height)
+
+
 def get_nearest_small(point, boxes, exact=None):
     """The country that is meant by a point that isn't exactly on it. point and boxes ({code: x, y, width, height}) in
     effective pixels of the screen; exact: the country under the point, if any."""
@@ -108,8 +145,11 @@ class WorldMap(Gtk.Widget):
     __gtype_name__ = "SdWorldMap"
 
     # The colours, from the CSS
-    COLOURS = ("land", "border", "full", "mark")
-    WEAKEST = 0.35  # the country with the fewest files is still seen
+    LEVELS = tuple(f"level-{level}" for level in range(1, NUM_LEVELS + 1))
+    COLOURS = ("land", "border", "mark", *LEVELS)
+    UNCHOSEN = 0.5  # what is left of the colour of the others, when there is a chosen one
+    ZOOM_DURATION = 0.2
+    TRAVEL_DURATION = 0.5
 
     BUBBLE_GAP = 12  # from the pointer, or from the country, to its name
 
@@ -121,13 +161,17 @@ class WorldMap(Gtk.Widget):
         self.add_css_class("sd-world-map")
         self.on_click = on_click
         self.get_text = get_text
+        self.on_view_changed = lambda: None
         self.values = {}
+        self._levels = {}
         self.selected = None
         self.highlighted = None
         self._view = WORLD
         self._from_view = WORLD
         self._goal_view = WORLD
-        self._zoom = Glide(self, self._on_zoom, 1.0, duration=0.5)
+        self._is_explored = False  # the view was chosen by hand
+        self._drag_view = None
+        self._zoom = Glide(self, self._on_zoom, 1.0, duration=self.TRAVEL_DURATION)
         self._empty_land = None  # every country without files, as one shape: one thing to draw, not 150
 
         # Widgets that only hold a colour of the CSS
@@ -148,16 +192,29 @@ class WorldMap(Gtk.Widget):
         click = Gtk.GestureClick()
         click.connect("released", self._on_released)
         self.add_controller(click)
+        drag = Gtk.GestureDrag()
+        drag.connect("drag-begin", self._on_drag_begin)
+        drag.connect("drag-update", self._on_drag_update)
+        drag.connect("drag-end", self._on_drag_end)
+        drag.connect("cancel", self._on_drag_end)
+        self.add_controller(drag)
+        # Before the page, that scrolls with the wheel alone
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL,
+                                          propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self._on_wheel)
+        self.add_controller(wheel)
         motion = Gtk.EventControllerMotion()
         motion.connect("motion", self._on_motion)
         motion.connect("leave", self._on_leave)
         self.add_controller(motion)
 
     def set_values(self, values, selected=None):
-        """values: {country code: from 0 to 1}."""
+        """values: {country code: files}."""
 
         if values != self.values or self._empty_land is None:
             self.values = values
+            ranges = get_level_ranges(max(values.values(), default=0))
+            self._levels = {code: get_level(num_files, ranges) for code, num_files in values.items()}
             builder = Gsk.PathBuilder.new()
 
             for country in get_countries():
@@ -169,14 +226,123 @@ class WorldMap(Gtk.Widget):
 
         if selected != self.selected:
             self.selected = selected
-            self._from_view = self._view
-            self._goal_view = get_view(next(
-                (country.box for country in get_countries() if country.code == selected), None)
-                if selected else None)
-            self._zoom.go(0.0, animate=False)
-            self._zoom.go(1.0)
+            self._show_selected()
 
         self.queue_draw()
+
+    # What part of the world is seen #
+
+    @property
+    def can_zoom_in(self):
+        return self._goal_view[2] > CLOSEST_WIDTH + 0.01
+
+    @property
+    def can_zoom_out(self):
+        return self._goal_view[2] < WORLD[2] - 0.01
+
+    def _go_to_view(self, view, duration):
+
+        self._from_view = self._view
+        self._goal_view = view
+        self._zoom.duration = duration
+        self._zoom.go(0.0, animate=False)
+        self._zoom.go(1.0)
+        self.on_view_changed()
+
+    def _show_selected(self):
+
+        box = next((country.box for country in get_countries() if country.code == self.selected), None)
+
+        if self._is_explored and (box is None or has_box(self._goal_view, box)):
+            # Whoever came closer by hand goes from one neighbour to another without losing the place
+            return
+
+        self._is_explored = False
+        self._go_to_view(get_view(box), self.TRAVEL_DURATION)
+
+    def show_world(self):
+
+        self._is_explored = False
+        self._hide_bubble()
+        self._go_to_view(WORLD, self.TRAVEL_DURATION)
+
+    def zoom_in(self):
+        self._zoom_by(ZOOM_STEP)
+
+    def zoom_out(self):
+        self._zoom_by(1 / ZOOM_STEP)
+
+    def _zoom_by(self, factor, point=None):
+        """point: what stays where it is, in pixels of the widget; without it, the centre."""
+
+        widget_width = self.get_width()
+        widget_height = self.get_height()
+
+        if widget_width <= 0 or widget_height <= 0:
+            return
+
+        pos_x, pos_y = point or (widget_width / 2, widget_height / 2)
+        view = self._goal_view
+        scale, left, top = self._get_transform(view)
+        width = max(CLOSEST_WIDTH, min(WORLD[2], view[2] / factor))
+
+        if width == view[2]:
+            return
+
+        new_scale = scale * view[2] / width
+        height = width * WORLD[3] / WORLD[2]
+        view = limit_view(
+            (pos_x - left) / scale + (widget_width - width * new_scale) / 2 / new_scale - pos_x / new_scale,
+            (pos_y - top) / scale + (widget_height - height * new_scale) / 2 / new_scale - pos_y / new_scale, width)
+        self._is_explored = view != WORLD
+        self._hide_bubble()
+        self._go_to_view(view, self.ZOOM_DURATION)
+
+    def _on_wheel(self, controller, _delta_x, delta_y):
+
+        if not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
+            return Gdk.EVENT_PROPAGATE
+
+        if delta_y:
+            # A notch of the wheel is 1; a touchpad gives many small steps, in pixels
+            step = delta_y / 40 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else delta_y
+            self._zoom_by(WHEEL_STEP ** -max(-3, min(3, step)), self._pointer)
+
+        return Gdk.EVENT_STOP
+
+    def _on_drag_begin(self, gesture, _pos_x, _pos_y):
+
+        if not self.can_zoom_out:
+            # The whole world is in sight: there's nowhere to go
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+
+    def _on_drag_update(self, gesture, offset_x, offset_y):
+
+        if self._drag_view is None:
+            if math.hypot(offset_x, offset_y) < MOVE_THRESHOLD * get_ui_scale():
+                return
+
+            # Not a click any more
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self._zoom.finish()
+            self._drag_view = self._view
+            self.set_highlighted(None)
+            self.set_cursor_from_name("grabbing")
+
+        left, top, width, _height = self._drag_view
+        scale = self._get_transform(self._drag_view)[0]
+        self._view = self._from_view = self._goal_view = limit_view(
+            left - offset_x / scale, top - offset_y / scale, width)
+        self._is_explored = True
+        self.queue_draw()
+
+    def _on_drag_end(self, *_args):
+
+        if self._drag_view is not None:
+            self._drag_view = None
+            self.set_cursor(None)
+
+    # The country under the pointer #
 
     def set_highlighted(self, code, name=None):
         """The country under the pointer, here or in a list beside the map. name: what to call it, from a list."""
@@ -226,10 +392,10 @@ class WorldMap(Gtk.Widget):
 
         self.queue_draw()
 
-    def _get_transform(self):
+    def _get_transform(self, view=None):
         """The scale and where the corner of the map falls, with the view centred."""
 
-        left, top, view_width, view_height = self._view
+        left, top, view_width, view_height = view or self._view
         width = self.get_width()
         height = self.get_height()
         scale = min(width / view_width, height / view_height)
@@ -269,6 +435,10 @@ class WorldMap(Gtk.Widget):
         """A country that can be clicked shows its outline and its name under the pointer."""
 
         if (pos_x, pos_y) == self._pointer:
+            return
+
+        if self._drag_view is not None:
+            self._pointer = (pos_x, pos_y)
             return
 
         self._pointer = (pos_x, pos_y)
@@ -332,19 +502,19 @@ class WorldMap(Gtk.Widget):
         snapshot.append_stroke(self._empty_land, borders, colours["border"])
 
         for country in get_countries():
-            value = self.values.get(country.code)
+            level = self._levels.get(country.code)
 
-            if value is None:
+            if level is None:
                 if country.code and country.code == self.highlighted:
                     marked.append(country)
                 continue
 
-            strength = self.WEAKEST + (1 - self.WEAKEST) * max(0.0, min(1.0, value)) ** 0.5
+            colour = colours[self.LEVELS[level - 1]]
 
             if self.selected is not None and country.code != self.selected:
-                strength *= 0.4
+                colour = mix(colours["land"], colour, self.UNCHOSEN)
 
-            snapshot.append_fill(country.path, winding, mix(colours["land"], colours["full"], strength))
+            snapshot.append_fill(country.path, winding, colour)
             snapshot.append_stroke(country.path, borders, colours["border"])
 
             if country.code in (self.selected, self.highlighted):

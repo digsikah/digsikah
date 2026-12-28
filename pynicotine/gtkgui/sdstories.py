@@ -23,6 +23,7 @@ from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatsdata import get_user_country
 from pynicotine.gtkgui.sdstatspage import Cover
+from pynicotine.gtkgui.sdstatspage import Fact
 from pynicotine.gtkgui.sdstatspage import FactStrip
 from pynicotine.gtkgui.sdstatspage import create_strip_tile
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -42,7 +43,10 @@ from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdtravels import EARTH_LAP
 from pynicotine.sdtravels import MIN_KILOMETRES
+from pynicotine.sdtravels import MIN_TREND_USERS
+from pynicotine.sdtravels import count_users
 from pynicotine.sdtravels import get_clear_genre
+from pynicotine.sdtravels import get_distance
 from pynicotine.sdtravels import get_farthest_country
 from pynicotine.sdtravels import get_homecomings
 from pynicotine.sdtravels import get_total_distance
@@ -372,7 +376,7 @@ class Stories:
             return None
 
         return Story(_("A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s") % {
-            "country": bold(get_country_name(trend.country)), "genre": bold(trend.genre),
+            "country": bold(get_country_name(trend.country)), "genre": bold(trend.name),
             "percent": bold(keep_together(format_percent(trend.num_fans, trend.num_users))),
             "others": keep_together(format_percent(trend.num_other_fans, trend.num_other_users))
         }, country=trend.country, note=format_users(trend.num_users))
@@ -612,13 +616,14 @@ class Stories:
 
 
 class StoryStrip(Stories):
-    """Side by side, in Statistics."""
+    """Side by side, in Statistics. While the page is about a country, what is told is about it."""
 
     MIN_TILE_WIDTH = 340
 
     def __init__(self, own_profile, covers):
 
         super().__init__(own_profile, covers)
+        self.country = None
         self.strip = FactStrip(self.MIN_TILE_WIDTH)
         self._ban_marks = []
 
@@ -632,10 +637,88 @@ class StoryStrip(Stories):
     def fill(self, statistics, transfers, today, is_up, is_reading):
 
         super().fill(statistics, transfers, today, is_up, is_reading)
-        self.more_button.set_visible(len(self.stories) > self.NUM_SHOWN)
         self._show()
 
+    @property
+    def has_content(self):
+        return bool(self.stories or self.country is not None)
+
+    def set_country(self, country):
+        """Of others' downloads, or None for the stories of the day."""
+
+        if country == self.country:
+            return
+
+        self.country = country
+
+        if self.statistics is not None:
+            self._show()
+
+    # About a country #
+
+    def _get_country_facts(self):
+        """Up to three: what sets it apart comes first, and the distance only fills the room that is left."""
+
+        facts = []
+
+        if self.is_reading:
+            facts.append(Fact("sd-music-note-symbolic", _("What sets them apart"), "…",
+                              _("Reading the tags of the files…")))
+        else:
+            for caption, icon_name, by_artist in (
+                (_("More than in other countries"), "sd-music-note-symbolic", False),
+                (_("The artist that sets them apart"), "sd-fl-album-symbolic", True)
+            ):
+                trend = get_trend(self.transfers, self.country, by_artist)
+
+                if trend is not None:
+                    facts.append(Fact(icon_name, caption, trend.name, _(
+                        "%(percent)s of the users; elsewhere, %(others)s") % {
+                            "percent": format_percent(trend.num_fans, trend.num_users),
+                            "others": format_percent(trend.num_other_fans, trend.num_other_users)}))
+
+            if not facts:
+                facts.append(self._get_no_trend_fact())
+
+        debut = min((transfer for transfer in self.statistics.transfers if transfer.country == self.country),
+                    key=lambda transfer: transfer.moment, default=None)
+
+        if debut is not None:
+            facts.append(Fact(
+                "sd-fl-calendar-star-symbolic", _("The first time"), self._format_day(debut.day),
+                " · ".join(text for text in (debut.username, debut.artist) if text),
+                lambda: self.own_profile.show_user(debut.username), _("Open their profile")))
+
+        if len(facts) < self.NUM_SHOWN:
+            own_country = get_user_country(core.users.login_username) if core.users is not None else None
+            distance = get_distance(own_country, self.country) if own_country else None
+
+            if distance:
+                facts.append(Fact("sd-globe-symbolic", _("Distance from you"), format_distance(distance),
+                                  _("Approximate distance between countries")))
+
+        return facts
+
+    def _get_no_trend_fact(self):
+
+        caption = _("What sets them apart")
+        num_users, num_others = count_users(self.transfers, self.country)
+
+        for num_known, text in (
+            (num_users, _("Users so far: %(num)s of %(minimum)s")),
+            (num_others, _("Users from other countries: %(num)s of %(minimum)s"))
+        ):
+            if num_known < MIN_TREND_USERS:
+                return Fact("sd-music-note-symbolic", caption, _("Too early to tell"), text % {
+                    "num": humanize(num_known), "minimum": humanize(MIN_TREND_USERS)},
+                    tooltip=_("With so few users, it could be by chance"))
+
+        return Fact("sd-music-note-symbolic", caption, _("Nothing in particular"),
+                    _("They take the same as the others"))
+
     def _show(self):
+
+        self.more_button.set_visible(self.country is None and len(self.stories) > self.NUM_SHOWN)
 
         marks = self.own_profile.stats_ban_marks
 
@@ -643,7 +726,11 @@ class StoryStrip(Stories):
             marks.remove(mark)
 
         self._ban_marks = []
-        self.strip.set_facts([self._create_tile(story) for story in self.shown])
+
+        if self.country is not None:
+            self.strip.set_facts([FactStrip.create_tile(fact) for fact in self._get_country_facts()])
+        else:
+            self.strip.set_facts([self._create_tile(story) for story in self.shown])
 
     def _keep_ban_mark(self, mark):
         self._ban_marks.append(mark)

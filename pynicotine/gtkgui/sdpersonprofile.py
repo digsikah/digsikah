@@ -575,7 +575,14 @@ class PersonProfileView:
             return []
 
         own_tastes = self._get_own_tastes()
-        common = [artist for artist in artists if _normalize(artist) in own_tastes]
+        # "System of a Down" and "System Of A Down" are the same: the way they write it most
+        by_name = {}
+
+        for artist in artists:
+            by_name.setdefault(_normalize(artist), artist)
+
+        artists = list(by_name.values())
+        common = [artist for name, artist in by_name.items() if name in own_tastes]
 
         if not common:
             return [self._build_chips(title, artists[:MAX_ARTIST_CHIPS])]

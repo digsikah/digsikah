@@ -120,13 +120,19 @@ class StateView:
         self.skeleton = _create_two_line_skeleton(has_square_pictures) if two_line_skeleton else _create_skeleton()
         self.button = Gtk.Button(visible=False, halign=Gtk.Align.CENTER, margin_top=4)
         self.button.connect("clicked", self._on_button_clicked)
+        # Under the button, small: what may explain it, when we can't be sure
+        self.note = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50, margin_top=8,
+                              visible=False)
+        add_css_class(self.note, "sd-caption")
+        add_css_class(self.note, "sd-t2")
         self._callback = None
 
         for widget in (self.skeleton, self.icon, self.spinner, self.title, readable_text(self.text, centred=True),
-                       self.button):
+                       self.button, readable_text(self.note, centred=True)):
             self.widget.append(widget)
 
-    def _set(self, icon_name, waiting, title, text, button_label, callback, is_error=False, skeleton=False):
+    def _set(self, icon_name, waiting, title, text, button_label, callback, is_error=False, skeleton=False,
+             note=""):
 
         # The rows fill the list from the top; the rest of the states sit in the middle
         self.skeleton.set_visible(skeleton)
@@ -144,6 +150,8 @@ class StateView:
         self.title.set_text(title)
         self.text.set_text(text or "")
         self.text.set_visible(bool(text))
+        self.note.set_text(note)
+        self.note.set_visible(bool(note))
         self._callback = callback
         self.button.set_visible(callback is not None)
 
@@ -157,10 +165,11 @@ class StateView:
         else:
             self.widget.remove_css_class("sd-state-error")
 
-    def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None, primary=False):
-        """primary: the button is the thing to do here (accent), as "Save as wish" when a search finds nothing."""
+    def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None, primary=False, note=""):
+        """primary: the button is the thing to do here (accent), as "Save as wish" when a search finds nothing.
+        note: a small line at the end."""
 
-        self._set(icon_name, False, title, text, button_label, callback)
+        self._set(icon_name, False, title, text, button_label, callback, note=note)
 
         if primary:
             add_css_class(self.button, "suggested-action")

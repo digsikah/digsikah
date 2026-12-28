@@ -76,6 +76,7 @@ class PrivateChats(IconNotebook):
         for event_name, callback in (
             ("clear-private-messages", self.clear_messages),
             ("echo-private-message", self.echo_private_message),
+            ("private-messages-in-doubt", self.private_messages_in_doubt),
             ("message-user", self.message_user),
             ("private-chat-completions", self.update_completions),
             ("private-chat-show-user", self.show_user),
@@ -362,6 +363,13 @@ class PrivateChats(IconNotebook):
 
         if page is not None:
             page.echo_private_message(text, message_type)
+
+    def private_messages_in_doubt(self, username, num_messages):
+
+        page = self.pages.get(username)
+
+        if page is not None:
+            page.show_messages_in_doubt(num_messages)
 
     def message_user(self, msg, **_unused):
 
@@ -938,6 +946,20 @@ class PrivateChat:
             timestamp_format = None
 
         self.chat_view.add_line(message, message_type=message_type, timestamp_format=timestamp_format)
+
+    def show_messages_in_doubt(self, num_messages):
+        """The connection died right after you wrote: a line under your messages says that they may not have arrived."""
+
+        text = ngettext(
+            "The connection was lost. Your last message may not have arrived.",
+            "The connection was lost. Your last %(num)s messages may not have arrived.",
+            num_messages
+        ) % {"num": num_messages}
+
+        if SOULDIGGER_THEME_ENABLED:
+            self.chat_view.add_event(text)
+        else:
+            self.echo_private_message(text, MessageType.LOCAL)
 
     def username_event(self, pos_x, pos_y, username):
 

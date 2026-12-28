@@ -10008,9 +10008,26 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Aucun résultat ne correspond aux filtres"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Aucun morceau, mais il y a %(num)s fichier d'un autre type"
+msgstr[1] "Aucun morceau, mais il y a %(num)s fichiers d'un autre type"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "L'afficher"
+msgstr[1] "Les afficher"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Aucun résultat"
+
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseek masque certains noms sans prévenir.\nEssayez avec le titre d'un album ou d'un morceau."
 
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
@@ -19335,6 +19352,14 @@ msgstr "Morceau"
 msgid "Album or song"
 msgstr "Album ou morceau"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Livre, série ou autre"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Auteur, s'il y en a un"
+
 msgid "Only if it's unlocked"
 msgstr "Seulement s'il n'est pas verrouillé"
 
@@ -19405,8 +19430,8 @@ msgid "%s · open their profile"
 msgstr "%s · ouvrir le profil"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un album ou un morceau que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de le chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un album, un morceau, un livre ou toute autre chose que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -21471,6 +21496,68 @@ msgstr "%(user)s vous a donné de la musique %(days)s"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Musical tastes"
 msgstr "Goûts musicaux"
+
+msgid "Less"
+msgstr "Moins"
+
+msgid "Ctrl + mouse wheel"
+msgstr "Ctrl + molette"
+
+msgid "More files"
+msgstr "Plus de fichiers"
+
+msgid "The whole world"
+msgstr "Le monde entier"
+
+msgid "The first time"
+msgstr "La première fois"
+
+msgid "Distance from you"
+msgstr "Distance de chez vous"
+
+msgid "What they like there"
+msgstr "Ce qu'on aime là-bas"
+
+#, python-format
+msgid "%s, compared with the other countries"
+msgstr "%s, par rapport aux autres pays"
+
+#, python-format
+msgid "%s, compared with the other countries, without the other filters"
+msgstr "%s, par rapport aux autres pays, sans les autres filtres"
+
+msgid "What sets them apart"
+msgstr "Ce qui les distingue"
+
+msgid "More than in other countries"
+msgstr "Plus que dans les autres pays"
+
+msgid "The artist that sets them apart"
+msgstr "L'artiste qui les distingue"
+
+#, python-format
+msgid "%(percent)s of the users; elsewhere, %(others)s"
+msgstr "%(percent)s des utilisateurs ; ailleurs, %(others)s"
+
+msgid "Too early to tell"
+msgstr "Trop tôt pour le dire"
+
+#, python-format
+msgid "Users so far: %(num)s of %(minimum)s"
+msgstr "Utilisateurs pour l'instant : %(num)s sur %(minimum)s"
+
+#, python-format
+msgid "Users from other countries: %(num)s of %(minimum)s"
+msgstr "Utilisateurs d'autres pays : %(num)s sur %(minimum)s"
+
+msgid "With so few users, it could be by chance"
+msgstr "Avec si peu d'utilisateurs, ce pourrait être un hasard"
+
+msgid "Nothing in particular"
+msgstr "Rien de particulier"
+
+msgid "They take the same as the others"
+msgstr "Ils téléchargent la même chose que les autres"
 
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Of the whole period, without filters"
@@ -23574,3 +23661,74 @@ msgstr[1] "%(num)s utilisateurs vous ont pris de ses morceaux"
 #, python-format
 msgid "Show all %s artists"
 msgstr "Afficher les %s artistes"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "La connexion a été coupée. Votre dernier message n'est peut-être pas arrivé."
+msgstr[1] "La connexion a été coupée. Vos %(num)s derniers messages ne sont peut-être pas arrivés."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "Pas de connexion. Nous vérifierons votre compte plus tard"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Vous le partagez déjà"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Vous les partagez déjà"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "« %s » est déjà dans vos dossiers partagés."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "« %(folder)s » est dans « %(shared_folder)s », que vous partagez déjà avec tout son contenu."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Ceux-ci sont déjà dans vos dossiers partagés : %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "L'autre dossier a été ajouté."
+msgstr[1] "Les %(num)s autres dossiers ont été ajoutés."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the folder"
+msgstr "Afficher"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "« %s » en contient un que vous partagez déjà"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "« %(folder)s » s'affichera dans « %(shared_folder)s », et non plus à part. Les verrous, les accès et les notes publiques restent les mêmes."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "Vous partagez déjà des dossiers à l'intérieur"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "Ceux-ci s'afficheront à l'intérieur, et non plus à part : %s. Les verrous, les accès et les notes publiques restent les mêmes."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "L'ajouter"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Les ajouter"
