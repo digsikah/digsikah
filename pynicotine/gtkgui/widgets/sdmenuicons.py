@@ -158,6 +158,11 @@ MENU_ICONS = {
     "_People I follow": "sd-users-symbolic",
     "A _user…": "sd-person-symbolic",
 
+    # The picture of an artist
+    "Search for a picture…": "sd-search-symbolic",
+    "Choose a file…": "sd-fl-image-symbolic",
+    "Edit the picture…": "sd-edit-symbolic",
+
     # Others
     "Edit…": "sd-edit-symbolic",
     "_Rename…": "sd-fl-rename-symbolic",

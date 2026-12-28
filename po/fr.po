@@ -23237,3 +23237,47 @@ msgstr "Ce morceau est en cours d'utilisation. Ce sera fait une fois libre"
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song can't be changed"
 msgstr "Ce morceau ne peut pas être modifié"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Searching for pictures…"
+msgstr "Recherche de photos…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Search for a picture…"
+msgstr "Rechercher une photo…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Choose a file…"
+msgstr "Choisir un fichier…"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Edit the picture…"
+msgstr "Modifier la photo…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Which picture of %s do you want?"
+msgstr "Quelle photo de %s voulez-vous ?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Is this %s?"
+msgstr "Est-ce bien %s ?"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Picture %(num)s of %(total)s"
+msgstr "Photo %(num)s sur %(total)s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "No pictures of %s found"
+msgstr "Aucune photo de %s trouvée"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Pictures of artists"
+msgstr "Photos des artistes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only when you click “Search for a picture…” in the page of an artist. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Seulement quand vous cliquez sur « Rechercher une photo… » sur la page d'un artiste. Nous envoyons son nom et les titres de quelques albums ou morceaux que vous avez de lui à MusicBrainz, pour savoir de qui il s'agit, et les photos viennent de Wikimedia et de TheAudioDB. Ils voient votre adresse IP, mais ni votre nom d'utilisateur ni vos fichiers."

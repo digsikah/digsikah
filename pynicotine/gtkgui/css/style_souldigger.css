@@ -647,6 +647,7 @@ popover.menu modelbutton.sd-mi-fl-cut { background-image: -gtk-icontheme("sd-fl-
 popover.menu modelbutton.sd-mi-fl-clipboard-paste { background-image: -gtk-icontheme("sd-fl-clipboard-paste-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-undo { background-image: -gtk-icontheme("sd-fl-arrow-undo-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-tag { background-image: -gtk-icontheme("sd-fl-tag-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-image { background-image: -gtk-icontheme("sd-fl-image-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-redo { background-image: -gtk-icontheme("sd-fl-arrow-redo-symbolic"); }
 popover.menu modelbutton.sd-mi-emoji { background-image: -gtk-icontheme("sd-emoji-symbolic"); }
 popover.menu modelbutton.sd-mi-add { background-image: -gtk-icontheme("sd-add-symbolic"); }

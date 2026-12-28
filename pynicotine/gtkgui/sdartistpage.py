@@ -14,6 +14,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.sdartistphotos import PhotoFinder
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
@@ -72,6 +73,8 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self._update_picture)
+        self._create_actions()
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
 
     def on_width(self, width):
@@ -199,7 +202,7 @@ class ArtistPage:
         self.picture_button = Gtk.Button(valign=Gtk.Align.CENTER)
         add_css_class(self.picture_button, "flat")
         add_css_class(self.picture_button, "sd-artist-picture")
-        self.picture_button.connect("clicked", self.on_choose_picture)
+        self.picture_button.connect("clicked", self.on_picture_clicked)
         self._update_picture()
         identity.append(self.picture_button)
 
@@ -229,7 +232,17 @@ class ArtistPage:
 
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
-        picture_path = ArtistPicture(self.artist).get_source_path()
+        if self.picture_button is None:
+            return
+
+        if self.photo_finder.is_searching(self.artist):
+            self.picture_button.set_child(Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
+                                                      width_request=24, height_request=24))
+            self._set_picture_text(_("Searching for pictures…"))
+            return
+
+        store = ArtistPicture(self.artist)
+        picture_path = store.get_source_path()
         pixbuf = None
 
         if picture_path is not None:
@@ -245,14 +258,60 @@ class ArtistPage:
             picture = Gtk.Picture(paintable=Gdk.Texture.new_for_pixbuf(pixbuf), can_shrink=True,
                                   content_fit=Gtk.ContentFit.COVER)
             self.picture_button.set_child(PictureFrame(picture, size=PICTURE_SIZE))
+            self._set_picture_text(_("Change the picture…"), store.get_credit())
         else:
             self.picture_button.set_child(Gtk.Image(icon_name="sd-person-symbolic"))
+            self._set_picture_text(_("Add a picture"))
 
-        text = _("Change the picture…") if pixbuf is not None else _("Add a picture")
-        self.picture_button.set_tooltip_text(text)
+    def _set_picture_text(self, text, credit=""):
+        self.picture_button.set_tooltip_text("\n".join(filter(None, (text, credit))))
         set_name(self.picture_button, text)
 
+    def _create_actions(self):
+
+        group = Gio.SimpleActionGroup()
+
+        for name, callback in (("search", self.on_search_picture), ("choose", self.on_choose_picture),
+                               ("edit", self.on_edit_picture)):
+            action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType("s"))
+            action.connect("activate", callback)
+            group.add_action(action)
+
+        self.widget.insert_action_group("sdartist", group)
+
+    def on_picture_clicked(self, *_args):
+
+        if self.photo_finder.is_searching(self.artist):
+            return
+
+        menu = Gio.Menu()
+        items = [(_("Choose a file…"), "sdartist.choose")]
+
+        if self.photo_finder.is_available():
+            items.insert(0, (_("Search for a picture…"), "sdartist.search"))
+
+        if ArtistPicture(self.artist).get_source_path() is not None:
+            items.insert(0, (_("Edit the picture…"), "sdartist.edit"))
+
+        for text, action in items:
+            self.own_profile.append_menu_item(menu, text, self.artist, action)
+
+        popup_menu_at(self.picture_button, menu)
+
+    def on_search_picture(self, *_args):
+
+        self.photo_finder.search(
+            self.artist, [album.title for album in self.albums],
+            [song.item.title for song in self.songs if song.item.is_song])
+
     def on_choose_picture(self, *_args):
+
+        from pynicotine.gtkgui.sdpicturedialog import choose_picture  # pylint: disable=import-outside-toplevel
+
+        choose_picture(self.own_profile.users_view.window.application, self._update_picture,
+                       ArtistPicture(self.artist))
+
+    def on_edit_picture(self, *_args):
 
         from pynicotine.gtkgui.sdpicturedialog import edit_picture  # pylint: disable=import-outside-toplevel
 
