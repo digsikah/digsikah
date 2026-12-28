@@ -15,6 +15,7 @@ from unittest import TestCase
 from pynicotine.sddb import DAY
 from pynicotine.sddb import SCHEMA_VERSION
 from pynicotine.sddb import Access
+from pynicotine.sddb import AccessSnapshot
 from pynicotine.sddb import DatabaseError
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import SouldiggerDatabase
@@ -260,6 +261,23 @@ class AccessTest(DatabaseTestCase):
         usernames = {grant["username"] for grant in self.db.get_grants(file_path)}
         self.assertEqual(usernames & {"anna", "berta"}, {"berta"})
 
+    def test_snapshot_says_the_same(self):
+        """What Shared folders shows of many paths at once is what the database says of each one."""
+
+        self.db.set_path_mode(os.sep, PathMode.LOCKED, public_note="Everything")
+        self.db.grant(os.sep, username="root")
+        self.db.grant(self.path("Rareses", "b.flac"), username="berta", single_use=True)
+        folders = {row["path"] for row in self.db.get_path_rules()} | self.db.get_paths_with_rules()
+        paths = {os.sep, self.stereolab, f"{self.stereolab} 2", *folders}
+        paths |= {os.path.join(path, "Inside", "song.flac") for path in paths}
+        snapshot = AccessSnapshot(self.db)
+
+        for path in sorted(paths):
+            with self.subTest(path=path):
+                self.assertEqual(snapshot.get_effective_rule(path), self.db.get_effective_rule(path))
+                self.assertEqual({grant["id"] for grant in snapshot.get_grants(path)},
+                                 {grant["id"] for grant in self.db.get_grants(path)})
+
     def test_who_has_access(self):
 
         grants = self.db.get_grants(self.path("Maqueta", "02.flac"))
@@ -309,6 +327,18 @@ class WindowsPathsTest(DatabaseTestCase):
         self.assertEqual(self.db.get_effective_rule("d:\\MÚSICA\\inèdits\\a.flac")[1], PathMode.LOCKED)
         self.assertEqual(self.db.get_effective_rule("D:/Música/Inèdits/a.flac")[1], PathMode.LOCKED)
         self.assertEqual(self.db.get_effective_rule("D:\\Música\\Inèdits 2\\a.flac")[1], PathMode.PUBLIC)
+
+    def test_snapshot_of_a_whole_drive(self):
+
+        self.db.set_path_mode("E:\\", PathMode.INVISIBLE)
+        self.db.grant("E:\\", username="anna")
+        self.db.set_path_mode("D:\\Música", PathMode.LOCKED)
+        snapshot = AccessSnapshot(self.db)
+
+        for path in ("E:\\", "e:\\Àlbum\\a.flac", "D:/música/a.flac", "D:\\", "D:\\Música 2", "F:\\a.flac"):
+            with self.subTest(path=path):
+                self.assertEqual(snapshot.get_effective_rule(path), self.db.get_effective_rule(path))
+                self.assertEqual(len(snapshot.get_grants(path)), len(self.db.get_grants(path)))
 
 
 class RequestsTest(DatabaseTestCase):

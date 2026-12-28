@@ -1744,6 +1744,52 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         self._migrate()
 
 
+class AccessSnapshot:
+    """The locks and who has access, as they are now, to ask about hundreds of paths at once: each question to the
+    database goes through all of them. Only for what's shown: what decides a download always asks the database."""
+
+    __slots__ = ("_database", "_modes", "_notes", "_grants")
+
+    def __init__(self, database: SouldiggerDatabase):
+
+        self._database = database
+        self._modes = {row["path"]: PathMode(row["mode"]) for row in database.get_path_rules()}
+        self._notes = database.get_public_notes()
+        self._grants = {}  # {path: [grant, …]}
+
+        for row in database.get_grants():
+            self._grants.setdefault(row["path"], []).append(row)
+
+    def _get_path_and_folders(self, path: str) -> list[str]:
+        """The path and every folder around it, the closest first."""
+
+        separator = "\\" if self._database.case_insensitive_paths else os.sep
+        path = self._database.normalize_path(path)
+        paths = [path]
+        position = path.rfind(separator, 0, len(path) - 1)
+
+        while position >= 0:
+            paths.append(path[:position + 1])  # a drive or the root end with the separator
+            paths.append(path[:position])
+            position = path.rfind(separator, 0, position)
+
+        return paths
+
+    def get_effective_rule(self, path: str) -> tuple[str | None, PathMode, str | None]:
+
+        for rule_path in self._get_path_and_folders(path):
+            if rule_path in self._modes:
+                return rule_path, self._modes[rule_path], self._notes.get(rule_path)
+
+        return None, PathMode.PUBLIC, None
+
+    def get_grants(self, path: str) -> list[sqlite3.Row]:
+
+        return sorted((grant for grant_path in self._get_path_and_folders(path)
+                       for grant in self._grants.get(grant_path, ())),
+                      key=lambda grant: (grant["granted_at"], grant["id"]))
+
+
 class Digsikah:
     """Core component: opens the database at start, closes it at quit, and
     does the hourly maintenance and the weekly backup."""

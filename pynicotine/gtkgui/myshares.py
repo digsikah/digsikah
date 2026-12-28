@@ -72,6 +72,7 @@ from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
+from pynicotine.sddb import AccessSnapshot
 from pynicotine.sddb import PathMode
 from pynicotine.sdfind import strip_accents
 from pynicotine.sdquality import get_shared_file
@@ -893,6 +894,7 @@ class MyShares:
         found.sort(key=lambda item: (not item[2], not is_song(item[1]), natural_sort_key(item[1])))
         self.num_search_results = len(found)
         rows = []
+        access = AccessSnapshot(database) if database is not None else None
 
         for path, _name, is_folder in found[:MAX_SEARCH_RESULTS]:
             try:
@@ -900,7 +902,7 @@ class MyShares:
             except OSError:
                 continue  # gone since the last scan
 
-            mode, who = self._describe_who(path, database)
+            mode, who = self._describe_who(path, access)
             rows.append({
                 "path": path,
                 "name": os.path.basename(path.rstrip(os.sep)) or path,
@@ -1968,6 +1970,7 @@ class MyShares:
         def on_response(*_args):
             if core.shares.remove_share(folder_path):
                 config.write_configuration()
+                self.refresh()  # it goes away now, without waiting for the scan
                 core.shares.rescan_shares()
 
         OptionDialog(
@@ -2424,7 +2427,8 @@ class MyShares:
         return True
 
     def _describe_who(self, path, database):
-        """The "Qui ho pot baixar" column: Tothom, N persones, Grup "x", Ningú encara."""
+        """The "Qui ho pot baixar" column: Tothom, N persones, Grup "x", Ningú encara. database: for many paths, an
+        AccessSnapshot of it."""
 
         if database is None:
             return PathMode.PUBLIC, _("Everyone")
@@ -2458,6 +2462,7 @@ class MyShares:
         self.file_rows = []
         can_read_folder = True
         database = get_database()
+        access = AccessSnapshot(database) if database is not None else None
         locked_rows = self._get_locked_rows(database)
         self._set_num_locked(len(locked_rows))
         origins = self._get_origins(database)
@@ -2480,7 +2485,7 @@ class MyShares:
                         path = os.path.join(self.current_folder, entry.name.decode("utf-8", "replace"))
 
                         if self.preview_as is None:
-                            mode, who = self._describe_who(path, database)
+                            mode, who = self._describe_who(path, access)
                             locked_look = (mode != PathMode.PUBLIC)
                         else:
                             mode, who, locked_look = self._describe_preview(path, database)
@@ -2639,6 +2644,7 @@ class MyShares:
             return rows
 
         root_keys = [(root_path, database.normalize_path(root_path)) for root_path in self.root_paths]
+        access = AccessSnapshot(database)
 
         for rule in database.get_path_rules():
             if PathMode(rule["mode"]) == PathMode.PUBLIC:
@@ -2661,7 +2667,7 @@ class MyShares:
             if not is_folder and not os.path.exists(encode_path(path, prefix=False)):
                 continue
 
-            mode, who = self._describe_who(path, database)
+            mode, who = self._describe_who(path, access)
             parent_name = os.path.relpath(os.path.dirname(path), os.path.dirname(root_path.rstrip(os.sep)))
             rows.append({
                 "path": path,
@@ -2763,7 +2769,6 @@ class MyShares:
             else:
                 self.set_health_view(None)  # the last one is fixed: back to the folder
 
-
         for kind, (button, count_label) in self.health_buttons.items():
             count_label.set_text(humanize(counts[kind]))
             # No chip with a 0
@@ -2829,13 +2834,15 @@ class MyShares:
         if not self.health:
             return rows
 
+        access = AccessSnapshot(database) if database is not None else None
+
         for path in self.health.get(self.health_view, []):
             root_path = self._get_root_path(path)
 
             if root_path is None or not os.path.isdir(encode_path(path, prefix=False)):
                 continue
 
-            mode, who = self._describe_who(path, database) if database is not None else (PathMode.PUBLIC, "")
+            mode, who = self._describe_who(path, access)
             rows.append({
                 "path": path,
                 "name": os.path.relpath(path, os.path.dirname(root_path.rstrip(os.sep))),

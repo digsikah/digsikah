@@ -691,6 +691,14 @@ def main():
         shares.group_member_entry.emit("activate")
         results["group-writing"] += [shares.group_member_entry.get_text(), database.get_group_members(group_id)]
 
+        # A folder you stop sharing goes away at once, not when the scan ends
+        with patch.object(myshares_module, "OptionDialog") as dialog, \
+                patch.object(type(core.shares), "rescan_shares"):
+            shares.on_stop_sharing_action(None, GLib.Variant("s", music_path))
+            dialog.call_args.kwargs["callback"]()
+
+        results["stopped"] = [music_path in shares.root_paths, len(shares.folder_paths)]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

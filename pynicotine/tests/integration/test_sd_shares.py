@@ -210,3 +210,6 @@ class SharesTest(TestCase):
 
     def test_name_for_a_group_stays_while_writing(self):
         self.assertEqual(self.results["group-writing"], ["some", "", ["somebody"]])
+
+    def test_folder_not_shared_goes_away_at_once(self):
+        self.assertFalse(self.results["stopped"][0])
