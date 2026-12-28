@@ -4,10 +4,10 @@
 """Space pauses the song, or goes on with it, from anywhere in the program, as in music players.
 
 GTK gives Space to whatever has the focus, and a button keeps the focus after a click: Space would press it
-again. So what counts is how you got there. A button reached with the keyboard is pressed by Space, as in
-Windows. After a click, Space is the player's. Where you write, in menus and in a page of text it always does
-what it did, and without a song too. The pages of Search and Users open with the cursor in their field: until you
-write something there, Space is still the player's."""
+again. So what counts is how you got there. A button reached with the keyboard is pressed by Space, and a row
+with a box is ticked, as in Windows. After a click, Space is the player's. Where you write, in menus and in a
+page of text it always does what it did, and without a song too. The pages of Search and Users open with the
+cursor in their field: until you write something there, Space is still the player's."""
 
 from gi.repository import Gdk
 from gi.repository import Gtk
@@ -32,9 +32,10 @@ def set_player(toggle):
     _state["toggle"] = toggle or _without_player
 
 
-def keep_for(widget, is_kept):
-    """Something with its own use for Space: while is_kept() is true, it goes there."""
-    widget._sd_keeps_space = is_kept  # pylint: disable=protected-access
+def keep_for(widget, is_kept, only_keyboard=False):
+    """Something with its own use for Space: while is_kept() is true, it goes there. only_keyboard: not after a
+    click."""
+    widget._sd_keeps_space = (is_kept, only_keyboard)  # pylint: disable=protected-access
 
 
 def _is_writing(focus):
@@ -59,9 +60,9 @@ def _has_own_use(window, is_keyboard):
     widget = focus or window
 
     while widget is not None:
-        is_kept = getattr(widget, "_sd_keeps_space", None)
+        is_kept, only_keyboard = getattr(widget, "_sd_keeps_space", (None, False))
 
-        if is_kept is not None and is_kept():
+        if is_kept is not None and (is_keyboard or not only_keyboard) and is_kept():
             return True
 
         if isinstance(widget, Gtk.PopoverMenu) or (

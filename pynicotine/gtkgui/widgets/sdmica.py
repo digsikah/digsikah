@@ -16,6 +16,8 @@ see, and Windows paints Mica over that band too. Two ways to handle it (SOULDIGG
   0 (default): the GTK shadow is taken away; the band may show around the window when it isn't maximized.
   1: the Windows window is cut to the size you see, with round corners (SetWindowRgn): no band, but no shadow
      and the edges can't be grabbed from outside to resize.
+In a window whose content reaches the edge (Window.sd_reaches_edge, the player's) the band would be a frame around
+it. That one can't be resized, so GTK's frame isn't needed there: without it there's no band (_update_frame).
 SOULDIGGER_BACKDROP=2/3/4 tries Mica / Acrylic / Mica Alt (DWM_SYSTEMBACKDROP_TYPE) without changing the code."""
 
 import os
@@ -247,6 +249,25 @@ def apply(window, at_once=False):
     _set_backdrop(window, wanted)
 
 
+def _update_frame(window):
+    """From the first moment, and not when Mica comes: the window would move."""
+
+    from pynicotine.gtkgui.widgets.sdidle import idle_add  # pylint: disable=import-outside-toplevel
+
+    widget = window.widget
+
+    if not window.sd_reaches_edge or widget.get_decorated() != is_wanted():
+        return
+
+    widget.set_decorated(not is_wanted())
+
+    if widget.get_mapped():
+        # Already open, it would keep the size it had with the band
+        widget.set_resizable(True)
+        widget.set_default_size(1, 1)
+        idle_add(widget.set_resizable, False)
+
+
 def _leave(window):
     """Turning Mica off flickered: Windows took it away at once, and until GTK painted again there was nothing behind
     a window that was still see-through. The window turns opaque first, and Mica goes once it can't be seen. GTK's
@@ -299,6 +320,8 @@ def _set_backdrop(window, wanted):
     # Mica is painted where the frame is; GTK has no frame, so it's spread over the whole window
     extent = -1 if active else 0
     dwmapi.DwmExtendFrameIntoClientArea(c_void_p(hwnd), byref(MARGINS(extent, extent, extent, extent)))
+
+    _update_frame(window)
 
     if active:
         window.widget.add_css_class(CSS_CLASS)
@@ -355,7 +378,7 @@ def _update_edges(window):
     active = window.widget.has_css_class(CSS_CLASS)
     docked = _is_docked(window)
 
-    if not active:
+    if not active and window.widget.get_decorated():
         corners, border = DWMWCP_DEFAULT, DWMWA_COLOR_DEFAULT
     elif docked:
         corners, border = DWMWCP_DONOTROUND, DWMWA_COLOR_NONE

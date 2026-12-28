@@ -129,6 +129,15 @@ class SpaceTest(TestCase):
         is_kept = False
         self.assertTrue(self._is_paused_by_space())
 
+        # A list with boxes: Space ticks the row you reached with the arrows, not the one you clicked
+        is_kept = True
+        self.space.keep_for(self.box, lambda: is_kept, only_keyboard=True)
+        self.assertTrue(self._is_paused_by_space())
+        self._press(self.gdk.KEY_Down)
+        self.assertFalse(self._is_paused_by_space())
+        self._click()
+        self.assertTrue(self._is_paused_by_space())
+
     def test_held_down_and_with_other_keys(self):
 
         for _repeat in range(5):

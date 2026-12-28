@@ -20,6 +20,7 @@ class Window:
 
     active_dialogs = []  # Class variable keeping dialog objects alive
     sd_backdrop = False  # Mica can be put behind this window (the main window and the player's)
+    sd_reaches_edge = False  # Something in it goes from edge to edge, as the cover of the player's
     activation_token = None
 
     def __init__(self, widget):

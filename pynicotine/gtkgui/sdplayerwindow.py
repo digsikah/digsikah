@@ -181,6 +181,7 @@ def get_info_text(file_path, info):
 class PlayerWindow(Window):
 
     sd_backdrop = True  # Mica, if the main window has it
+    sd_reaches_edge = True
 
     def __init__(self, player, on_visible):
         """on_visible(whether it's open), when it opens and when it closes."""

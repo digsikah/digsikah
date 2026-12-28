@@ -48,6 +48,8 @@ class FakeWindows:
 class FakeWindow:
     """What sdmica.py needs of Window, around a real GTK window. Whether it's active is decided by the test."""
 
+    sd_reaches_edge = False
+
     def __init__(self):
 
         self.painted = False
@@ -156,6 +158,27 @@ class MicaTest(TestCase):
             self.wanted = wanted
             sdmica.refresh()
             self.assertEqual(self.has_mica(), wanted)
+
+    def test_no_band_around_a_cover(self):
+        """What reaches the edge had a frame of Mica around it: the band GTK keeps for its shadow."""
+
+        from pynicotine.gtkgui.widgets import sdmica
+
+        widget = self.window.widget
+        self.window.sd_reaches_edge = True
+        widget.set_resizable(False)
+        widget.set_default_size(-1, -1)
+        widget.set_child(Gtk.Box(width_request=200, height_request=100))
+        self.window.show()
+        self.assertFalse(widget.get_decorated())
+
+        for wanted in (True, False, True):
+            self.wanted = wanted
+            sdmica.refresh()
+            self.wait()
+            self.assertEqual(widget.get_decorated(), not wanted)
+            self.assertFalse(widget.get_resizable())
+            self.assertEqual((widget.get_width(), widget.get_height()), (200, 100))
 
     def test_opaque_before_mica_goes(self):
         """It flickered: Windows took Mica away while the window was still see-through."""

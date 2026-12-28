@@ -46,7 +46,7 @@ class CheckList:
         keys.connect("key-pressed", self._on_key_pressed)
         view.add_controller(keys)
 
-        sdspace.keep_for(view, column.get_visible)
+        sdspace.keep_for(view, column.get_visible, only_keyboard=True)
         show_focus_among_selected(view, selection)
         add_css_class(view, "sd-check-list")
         view.connect("map", lambda *_args: idle_add(self._add_header_check))
