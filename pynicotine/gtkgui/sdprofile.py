@@ -680,12 +680,53 @@ def describe_result(row):
 
 
 _FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them
+_FOLDER_READ_SONGS = {}  # {folder without an artist: (the song that was read, when it had last changed)}
 _ARTIST_READING = {"thread": None, "callbacks": [], "pending": False}
 
 
 def own_artists_pending():
     """True while the tags of your shares are still being read."""
     return _ARTIST_READING["pending"]
+
+
+def _get_change_time(file_path):
+
+    from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+
+    try:
+        return os.stat(encode_path(file_path)).st_mtime
+    except OSError:
+        return None
+
+
+def look_for_new_tags(on_found):
+    """After a scan: the folders without an artist whose song has changed are read again. The notice of your shared
+    folders asks you to add the tags, so it can't go on saying that they're missing until you restart. on_found is
+    called if there's any."""
+
+    songs = {folder_path: song for folder_path, song in _FOLDER_READ_SONGS.items()
+             if folder_path in _FOLDER_ARTISTS and _FOLDER_ARTISTS[folder_path] is None}
+
+    if not songs:
+        return
+
+    def forget(folder_paths):
+
+        for folder_path in folder_paths:
+            _FOLDER_ARTISTS.pop(folder_path, None)
+            _FOLDER_READ_SONGS.pop(folder_path, None)
+
+        on_found()
+        return False
+
+    def look():
+        changed = [folder_path for folder_path, (file_path, change_time) in songs.items()
+                   if _get_change_time(file_path) != change_time]
+
+        if changed:
+            call_from_thread(forget, changed)
+
+    threading.Thread(target=look, name="DigsikahNewTags", daemon=True).start()
 
 
 def get_own_top_artists(limit, on_read=None):
@@ -813,21 +854,28 @@ def _read_folder_artists(missing, on_read):
 
     def read():
         found = {}
+        songs = {}
 
         for index, (folder_path, audio_file) in enumerate(missing.items()):
             if index < 5000:
-                found[folder_path] = read_folder_artist(audio_file)
+                change_time = _get_change_time(audio_file)  # before reading it: it could change meanwhile
+                found[folder_path] = artist, _genre = read_folder_artist(audio_file)
+
+                if artist is None:
+                    songs[folder_path] = (audio_file, change_time)
             else:
                 found[folder_path] = (None, None)
                 _FOLDERS_NOT_READ.add(folder_path)
 
-        call_from_thread(_folder_artists_read, found)
+        call_from_thread(_folder_artists_read, found, songs)
 
     thread = _ARTIST_READING["thread"] = threading.Thread(target=read, name="DigsikahArtists", daemon=True)
     thread.start()
 
 
-def _folder_artists_read(found):
+def _folder_artists_read(found, songs):
+
+    _FOLDER_READ_SONGS.update(songs)
 
     for folder_path, (artist, genre) in found.items():
         _FOLDER_ARTISTS[folder_path] = artist

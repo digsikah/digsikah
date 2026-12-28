@@ -193,3 +193,23 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["no-room"], [[False, True, True, True], [False, True, False, True]])
         self.assertEqual(self.results["room"], [True, False])
+
+    def test_back_and_up_leave_a_list_to_its_folder(self):
+        """From the results of a search, "With a lock" or the health notice, to the folder that was behind."""
+
+        self.assertEqual(self.results["leave-list"], [[True, True, ["Album", False, False, None]]] * 6)
+        self.assertIsNone(self.results["pane-of-search"])
+
+    def test_hidden_files_are_not_counted(self):
+        self.assertEqual(self.results["hidden"], [True, 1, ["1 file"]])
+
+    def test_access_is_said_once(self):
+
+        self.assertEqual(self.results["expiry"], ["Expires in 7 days", "Forever"])
+        self.assertEqual(self.results["who"], "1 user")
+
+    def test_name_for_a_group_stays_while_writing(self):
+        self.assertEqual(self.results["group-writing"], ["some", "", ["somebody"]])
+
+    def test_folder_not_shared_goes_away_at_once(self):
+        self.assertFalse(self.results["stopped"][0])
