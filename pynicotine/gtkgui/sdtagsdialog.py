@@ -194,8 +194,8 @@ class CleanTagsDialog(Dialog):
             rows.append(row)
 
         body.append(rows.widget)
-        foot = new_label(_("The sound, the cover and the other tags aren't touched."), css_classes=("sd-t2", "sd-small"),
-                         wrap=True)
+        foot = new_label(
+            _("The sound, the cover and the other tags aren't touched."), css_classes=("sd-t2", "sd-small"), wrap=True)
         foot.set_margin_top(12)
         body.append(foot)
 
