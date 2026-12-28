@@ -127,7 +127,7 @@ class WheelAndFocusTest(TestCase):
         window = Window(widget)
         widget.present()
         self._wait()
-        window._sd_last_key_moves_focus = True  # pylint: disable=protected-access
+        widget.sd_last_key_moves_focus = True
         widget.set_focus_visible(True)
         self.assertTrue(widget.get_focus_visible())
         window.destroy()

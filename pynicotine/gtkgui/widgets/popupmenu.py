@@ -880,8 +880,6 @@ class UserPopupMenu(PopupMenu):
                     "num": humanize(num_sent), "user": username}
                 message = elide_before_name(message, username)
 
-                message = elide_before_name(message, username)
-
                 if num_locked:
                     message += " " + ngettext(
                         "%s locked file is left out because they have no access.",

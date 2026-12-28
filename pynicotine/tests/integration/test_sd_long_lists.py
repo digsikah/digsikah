@@ -145,13 +145,15 @@ class LongListsTest(TestCase):
 
         page = SimpleNamespace(
             common_artists={"bea": ["Naka"]}, _item_likes={}, downloaders={}, sources={},
-            _get_status=lambda _username: 0, _get_artist_name=str.title, _set_reason=lambda _row, reason: said.append(reason))
+            _get_status=lambda _username: 0, _get_artist_name=str.title,
+            _set_reason=lambda _row, reason: said.append(reason))
         row = SimpleNamespace(sd_logo=Mock(), sd_avatar=Mock())
         said = []
 
         with patch.object(self.sddiscover, "core"), patch.dict(
                 self.sddiscover.config.sections, {"souldigger": {"likes_names": {}}}):
-            for username, matches in (("anna", ["mediks"]), ("anna", ["mediks", "joost", "inna", "aqua"]), ("bea", ["inna"])):
+            for username, matches in (
+                    ("anna", ["mediks"]), ("anna", ["mediks", "joost", "inna", "aqua"]), ("bea", ["inna"])):
                 row.sd_username = username
                 self.sddiscover.DiscoverPage._update_person_row(page, row, matches)  # pylint: disable=protected-access
 

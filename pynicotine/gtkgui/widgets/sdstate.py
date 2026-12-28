@@ -97,7 +97,8 @@ def _create_two_line_skeleton(has_square_pictures=False):
 
 class StateView:
 
-    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False, is_large=False, has_square_pictures=False):
+    def __init__(self, icon_name="sd-search-symbolic", two_line_skeleton=False, is_large=False,
+                 has_square_pictures=False):
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
                               halign=Gtk.Align.CENTER, hexpand=True, vexpand=True, margin_top=32, margin_bottom=32,

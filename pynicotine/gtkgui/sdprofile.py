@@ -1963,7 +1963,7 @@ class OwnProfileView:
 
         flow = FlowRow(column_spacing=4, row_spacing=0,
                        max_children_per_line=2, min_children_per_line=1, homogeneous=False,
-                           halign=Gtk.Align.START)
+                       halign=Gtk.Align.START)
         add_css_class(flow, "sd-profile-empty-section")
         flow.append(Gtk.FlowBoxChild(child=new_label(text, css_classes=("sd-t2",), wrap=True), focusable=False,
                                      halign=Gtk.Align.START))
