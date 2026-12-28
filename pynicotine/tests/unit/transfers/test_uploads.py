@@ -5,9 +5,11 @@ import os
 import shutil
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.slskmessages import UserStatus
 from pynicotine.transfers import Transfer
 from pynicotine.transfers import TransferStatus
 
@@ -109,3 +111,25 @@ class UploadsTest(TestCase):
 
         self.assertIsNone(sent.current_byte_offset)
         self.assertEqual(half.current_byte_offset, 400)
+
+    def test_queue_size_of_a_file_that_changed(self):
+        """What leaves the queue is what went in, or the user would end up over the limit of MB with nothing queued."""
+
+        real_path = os.path.join(DATA_FOLDER_PATH, "changed.flac")
+
+        with open(real_path, "wb") as file_handle:
+            file_handle.write(bytes(300))
+
+        transfer = Transfer("user", "Shared\\changed.flac", "", 1000)
+        core.users.login_status = UserStatus.ONLINE
+        core.uploads._append_transfer(transfer)
+        core.uploads._enqueue_transfer(transfer)
+
+        with (patch.object(type(core.shares), "virtual2real", return_value=real_path),
+              patch.object(type(core.shares), "file_is_shared", return_value=(True, 1000)),
+              patch.object(type(core.uploads), "is_new_upload_accepted", return_value=True)):
+            core.uploads._check_upload_queue(transfer)
+
+        self.assertEqual(transfer.status, TransferStatus.GETTING_STATUS)
+        self.assertEqual(transfer.size, 300)
+        self.assertEqual(dict(core.uploads._user_queue_sizes), {})

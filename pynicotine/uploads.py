@@ -737,11 +737,6 @@ class Uploads(Transfers):
                 upload_candidate = None
                 continue
 
-            current_size = self._get_current_file_size(real_path)
-
-            if current_size is not None:
-                upload_candidate.size = current_size
-
             final_upload_candidate = upload_candidate
 
         self._token = increment_token(self._token)
@@ -751,6 +746,13 @@ class Uploads(Transfers):
 
         self._dequeue_transfer(final_upload_candidate)
         self._unfail_transfer(final_upload_candidate)
+
+        # Once out of the queue, where it counts with the size it had when it was added
+        current_size = self._get_current_file_size(real_path)
+
+        if current_size is not None:
+            final_upload_candidate.size = current_size
+
         self._activate_transfer(final_upload_candidate, self._token)
 
         request = TransferRequest(
