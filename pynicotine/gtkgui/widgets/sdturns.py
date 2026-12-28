@@ -46,7 +46,8 @@ def install():
     _State.source.set_priority(FIRST)
     _State.source.attach(GLib.MainContext.default())
     collect_only_here()
-    _State.collect_id = GLib.timeout_add_seconds(COLLECT_INTERVAL, _on_collect, priority=GLib.PRIORITY_LOW)
+    # Lower, it would wait for lists that fill themselves little by little, and nobody else collects
+    _State.collect_id = GLib.timeout_add_seconds(COLLECT_INTERVAL, _on_collect, priority=GLib.PRIORITY_DEFAULT_IDLE)
 
 
 def uninstall():
