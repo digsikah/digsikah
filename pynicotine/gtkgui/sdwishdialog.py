@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Wishing for a record (an album or a song), with its conditions in sight before saving it. From a locked result
-(Tell me when it's unlocked), from a search that found nothing you can download, or by hand (New in the flyout of
-Wishes)."""
+"""Wishing for a record (an album or a song), or for something that isn't music, with its conditions in sight before
+saving it. From a locked result (Tell me when it's unlocked), from a search that found nothing you can download, or by
+hand (New in the flyout of Wishes)."""
 
 from gi.repository import Gtk
 
@@ -17,6 +17,7 @@ from pynicotine.gtkgui.widgets.sdkeyboard import label_control
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
+from pynicotine.sdwishes import KIND_OTHER
 from pynicotine.sdwishes import KIND_TRACK
 from pynicotine.sdwishes import QUALITIES
 from pynicotine.sdwishes import QUALITY_ANY
@@ -78,14 +79,23 @@ class WishDialog(Dialog):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=288)
 
+        # What counts as found isn't the same for a book. An album or a song that you point at is already music
+        self.music_kind = kind if kind != KIND_OTHER else KIND_ANY
+        self.type = create_dropdown([_("Music"), _("Book, series or other")])
+        self.type.set_halign(Gtk.Align.START)
+        self.type.set_selected(int(kind == KIND_OTHER))
+        self.type.connect("notify::selected", self.on_type_changed)
+        self._add_field(box, _("Type"), self.type).set_visible(not edit_query and kind in {KIND_ANY, KIND_OTHER})
+
         self.artist_entry = self._add_entry(box, _("Artist"), artist)
         self.title_entry = self._add_entry(box, title_label, title)
+        self.title_label = title_label
 
         quality_labels = get_quality_labels()
         self.quality = create_dropdown([quality_labels[key] for key in QUALITIES])
         self.quality.set_halign(Gtk.Align.START)
         self.quality.set_selected(QUALITIES.index(min_quality) if min_quality in QUALITIES else 0)
-        self._add_field(box, _("Minimum quality"), self.quality)
+        self.quality_field = self._add_field(box, _("Minimum quality"), self.quality)
 
         options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), active=unlocked_only)
@@ -129,6 +139,7 @@ class WishDialog(Dialog):
             for entry in (self.artist_entry, self.title_entry):
                 entry.set_sensitive(False)
 
+        self.on_type_changed()
         self.on_changed()
 
     def on_show(self, *_args):
@@ -138,6 +149,10 @@ class WishDialog(Dialog):
             if entry.get_sensitive() and not entry.get_text():
                 entry.grab_focus()
                 return
+
+        if self.artist_entry.get_sensitive():
+            # Not in the drop-down above: here Enter saves
+            self.artist_entry.grab_focus()
 
     @staticmethod
     def _add_field(box, caption, control):
@@ -149,12 +164,27 @@ class WishDialog(Dialog):
         field.append(control)
         box.append(field)
         label_control(control, caption_label)
+        return field
 
     def _add_entry(self, box, caption, text):
 
         entry = Gtk.Entry(text=text, hexpand=True)
         self._add_field(box, caption, entry)
         return entry
+
+    def on_type_changed(self, *_args):
+
+        is_other = bool(self.type.get_selected())
+        self.kind = KIND_OTHER if is_other else self.music_kind
+
+        for entry, caption in (
+            (self.artist_entry, _("Author, if any") if is_other else _("Artist")),
+            (self.title_entry, _("Title") if is_other else self.title_label)
+        ):
+            entry.get_prev_sibling().set_label(caption)
+
+        # The qualities are those of songs
+        self.quality_field.set_visible(not is_other)
 
     def on_changed(self, *_args):
         # A record needs its title; the artist helps to tell it apart, but some records have none ("Various")
@@ -168,7 +198,9 @@ class WishDialog(Dialog):
             return
 
         if self.edit_query:
-            core.wishes.set_min_quality(self.edit_query, QUALITIES[self.quality.get_selected()])
+            if self.kind != KIND_OTHER:
+                core.wishes.set_min_quality(self.edit_query, QUALITIES[self.quality.get_selected()])
+
             core.wishes.set_unlocked_only(self.edit_query, self.unlocked_check.get_active())
             core.wishes.set_auto_download(self.edit_query, self.auto_check.get_active())
             self.close()
@@ -197,13 +229,13 @@ def open_to_edit(window, row):
                edit_query=row["query"]).present()
 
 
-def open_for_text(window, text, search_text=None, records=(), unlocked_only=False):
+def open_for_text(window, text, search_text=None, records=(), unlocked_only=False, is_music=True):
     """Save as wish from a search: the record of a result if the search was for it (its artist and title
     are among the searched words), or the artist of the results it names; otherwise the text, split at " - " when
-    it has one (sdwishes.guess_wish_from_records)."""
+    it has one (sdwishes.guess_wish_from_records). is_music: False if what it found has no songs."""
 
     from pynicotine.sdwishes import guess_wish_from_records  # pylint: disable=import-outside-toplevel
 
     kind, artist, title = guess_wish_from_records(text, records)
-    WishDialog(window, kind=kind, artist=artist, title=title, search_text=search_text,
+    WishDialog(window, kind=kind if is_music else KIND_OTHER, artist=artist, title=title, search_text=search_text,
                unlocked_only=unlocked_only).present()

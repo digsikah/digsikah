@@ -1800,7 +1800,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_filter_choices = {}
         self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_16bit": False,
                                  "sd_lossless_format": "", "sd_hide_owned": False,
-                                 "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
+                                 "sd_music_only": self._sd_starts_with_music_only()}
         self.sd_held_rows = []
         self.sd_held_users = set()
         self.sd_answered_users = set()  # also those whose results the filters hide: a repeated search skips them
@@ -3173,6 +3173,18 @@ class Search:  # pylint: disable=too-many-public-methods
             combobox = self.filter_comboboxes[filter_id]
             combobox.dropdown.set_visible(combobox.get_num_items() > 0)
 
+    def _sd_starts_with_music_only(self):
+        """As the setting says, but not in the results of a wish that isn't music."""
+
+        if not config.sections["searches"]["sd_music_only"]:
+            return False
+
+        from pynicotine import sdwishes  # pylint: disable=import-outside-toplevel
+
+        database = core.wishes.db if getattr(core, "wishes", None) is not None else None
+        return (database is None or not core.search.is_wish(self.text)
+                or sdwishes.get_kind(database.get_wish(self.text)) != sdwishes.KIND_OTHER)
+
     def populate_default_filters(self):
 
         sfilter = []
@@ -3207,7 +3219,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 stored_filters[filter_id] = (None, str(sfilter[i]))
 
         # The saved filters don't keep "Only music": it stays as the setting says
-        is_music_only = bool(config.sections["searches"]["sd_music_only"])
+        is_music_only = self._sd_starts_with_music_only()
         stored_filters["sd_music_only"] = (is_music_only, is_music_only)
 
         self.set_filters(stored_filters)
@@ -4764,11 +4776,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # A wish is a record you want; its window shows what will count as found before saving it
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import is_not_music  # pylint: disable=import-outside-toplevel
 
         records = [self.tree_view.get_row_value(iterator, "file_data").path
                    for iterator in getattr(self, "sd_album_rows", {}).values()]
         open_for_text(self.window, self.text, search_text=self.text, records=records,
-                      unlocked_only=self.num_results_found > 0)
+                      unlocked_only=self.num_results_found > 0,
+                      is_music=not is_not_music(row[self.ROW_FILE_DATA].path for row in self.all_data))
 
     def on_store_filters(self, *_args):
 
@@ -5095,6 +5109,9 @@ class Search:  # pylint: disable=too-many-public-methods
         else:
             kind = sdwishes.KIND_ALBUM
             artist, title = sdwishes.guess_record(folder_paths.pop())
+
+        if sdwishes.is_not_music(file_data.path for file_data in files):
+            kind = sdwishes.KIND_OTHER
 
         min_quality = sdwishes.best_quality((file_data.path, file_data.attributes) for file_data in files)
         unlocked_files = ((row[self.ROW_FILE_DATA].path, row[self.ROW_FILE_DATA].attributes)

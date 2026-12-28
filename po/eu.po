@@ -16916,6 +16916,14 @@ msgstr "Abestia"
 msgid "Album or song"
 msgstr "Albuma edo abestia"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Liburua, telesaila edo bestelakoa"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Egilea, badu"
+
 msgid "Only if it's unlocked"
 msgstr "Giltzarrapo gabe badago bakarrik"
 
@@ -16986,11 +16994,8 @@ msgid "%s · open their profile"
 msgstr "%s · ireki profila"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr ""
-"Oraindik deskargatu ezin duzun album edo abesti bat: inork ez du, edo "
-"giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu "
-"norbaitek eskatu bezala duenean."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Oraindik deskargatu ezin duzun album, abesti, liburu edo beste edozer: inork ez du, edo giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
 
 #: souldigger D-692
 msgid "Resume downloads"

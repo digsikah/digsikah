@@ -19352,6 +19352,14 @@ msgstr "Morceau"
 msgid "Album or song"
 msgstr "Album ou morceau"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Livre, série ou autre"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Auteur, s'il y en a un"
+
 msgid "Only if it's unlocked"
 msgstr "Seulement s'il n'est pas verrouillé"
 
@@ -19422,8 +19430,8 @@ msgid "%s · open their profile"
 msgstr "%s · ouvrir le profil"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un album ou un morceau que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de le chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un album, un morceau, un livre ou toute autre chose que vous ne pouvez pas encore télécharger : personne ne l'a, ou seulement verrouillé. Digsikah continue de chercher et vous prévient quand quelqu'un l'a comme vous le demandez."
 
 #: souldigger D-692
 msgid "Resume downloads"

@@ -19327,6 +19327,14 @@ msgstr "Brano"
 msgid "Album or song"
 msgstr "Album o brano"
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr "Libro, serie o altro"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr "Autore, se c'è"
+
 msgid "Only if it's unlocked"
 msgstr "Solo se è senza lucchetto"
 
@@ -19397,8 +19405,8 @@ msgid "%s · open their profile"
 msgstr "%s · apri il profilo"
 
 #: souldigger D-692
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un album o un brano che non puoi ancora scaricare: non ce l'ha nessuno, o solo con lucchetto. Digsikah continua a cercarlo e ti avvisa quando qualcuno ce l'ha come hai chiesto."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un album, un brano, un libro o qualsiasi altra cosa che non puoi ancora scaricare: non ce l'ha nessuno, o solo con lucchetto. Digsikah continua a cercare e ti avvisa quando qualcuno ce l'ha come hai chiesto."
 
 #: souldigger D-692
 msgid "Resume downloads"

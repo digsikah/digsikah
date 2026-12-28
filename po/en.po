@@ -9465,6 +9465,14 @@ msgstr[1] ""
 msgid "No results"
 msgstr ""
 
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Author, if any"
+msgstr ""
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Book, series or other"
+msgstr ""
+
 #: pynicotine/gtkgui/search.py
 msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
 msgstr ""
@@ -16859,8 +16867,8 @@ msgstr[1] "%s albums"
 msgid "What you download will go to your “%s” folder."
 msgstr ""
 
-msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "An album or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgid "An album, a song, a book or anything else you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr ""
 
 msgid "No downloads in the list"
 msgstr ""
