@@ -21147,3 +21147,63 @@ msgstr[1] "Konexioa eten da. Baliteke zure azken %(num)s mezuak ez iristea."
 #: pynicotine/gtkgui/sdwizard.py
 msgid "There's no connection. We'll check your account later"
 msgstr "Ez dago konexiorik. Zure kontua geroago egiaztatuko dugu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Lehendik partekatzen duzu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Lehendik partekatzen dituzu"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "«%s» lehendik zure karpeta partekatuetan dago."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan dago, eta hura barruko guztiarekin partekatzen duzu lehendik."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Hauek lehendik zure karpeta partekatuetan daude: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "Beste karpeta gehitu da."
+msgstr[1] "Beste %(num)s karpetak gehitu dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the folder"
+msgstr "Erakutsi"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "«%s» karpetak lehendik partekatzen duzun bat dauka"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "Lehendik partekatzen dituzu barruko karpetak"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "Gehitu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Gehitu"

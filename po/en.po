@@ -18650,3 +18650,63 @@ msgstr[1] "The connection was lost. Your last %(num)s messages may not have arri
 #: pynicotine/gtkgui/sdwizard.py
 msgid "There's no connection. We'll check your account later"
 msgstr "There's no connection. We'll check your account later"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "You already share it"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "You already share them"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "“%s” is already in your shared folders."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "These are already in your shared folders: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "The other folder has been added."
+msgstr[1] "The other %(num)s folders have been added."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the folder"
+msgstr "Show the folder"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "“%s” contains one you already share"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "You already share folders inside"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "Add it"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Add them"

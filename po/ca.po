@@ -22756,3 +22756,63 @@ msgstr[1] "La connexió s'ha tallat. Potser els teus %(num)s últims missatges n
 #: pynicotine/gtkgui/sdwizard.py
 msgid "There's no connection. We'll check your account later"
 msgstr "No hi ha connexió. Comprovarem el teu compte més tard"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Ja la comparteixes"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Ja les comparteixes"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "«%s» ja és a les teves carpetes compartides."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "«%(folder)s» és dins de «%(shared_folder)s», que ja comparteixes amb tot el que té a dins."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Aquestes ja són a les teves carpetes compartides: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "L'altra carpeta s'ha afegit."
+msgstr[1] "Les altres %(num)s carpetes s'han afegit."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the folder"
+msgstr "Mostra-me-la"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” contains one you already share"
+msgstr "«%s» en conté una que ja comparteixes"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
+msgstr "«%(folder)s» sortirà dins de «%(shared_folder)s», i ja no a part. Els candaus, els accessos i les notes públiques es queden igual."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share folders inside"
+msgstr "Ja comparteixes carpetes de dins"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
+msgstr "Aquestes sortiran a dins, i ja no a part: %s. Els candaus, els accessos i les notes públiques es queden igual."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add it"
+msgstr "Afegeix-la"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add them"
+msgstr "Afegeix-les"
