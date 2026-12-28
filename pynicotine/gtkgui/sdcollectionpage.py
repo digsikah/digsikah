@@ -2669,14 +2669,17 @@ def read_album_songs(album, callback):
 
 
 def format_duration(seconds):
-    """"47 min", "5 h 8 min"."""
+    """"47 min", "5 h 8 min", "2 h"."""
 
-    minutes = max(1, round(seconds / 60))
+    hours, minutes = divmod(max(1, round(seconds / 60)), 60)
 
-    if minutes < 60:
+    if not hours:
         return _("%s min") % minutes
 
-    return _("%(hours)s h %(minutes)s min") % {"hours": minutes // 60, "minutes": minutes % 60}
+    if not minutes:
+        return _("%s h") % hours
+
+    return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
 
 
 class AlbumPage:
