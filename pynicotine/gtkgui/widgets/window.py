@@ -28,6 +28,7 @@ class Window:
         self.widget = widget
         self._is_fullscreen = False
         self._dark_mode_handler = None
+        self._sd_focus_visible_handler = None
         self._text_widget = None
 
         if GTK_API_VERSION == 3:
@@ -85,7 +86,7 @@ class Window:
         key_controller.connect("key-pressed", self._on_sd_key_pressed)
         self.widget.add_controller(key_controller)
 
-        self.widget.connect("notify::focus-visible", self._on_sd_focus_visible_changed)
+        self._sd_focus_visible_handler = self.widget.connect("notify::focus-visible", self._on_sd_focus_visible_changed)
         self.widget.connect("map", self._on_sd_hide_focus_visuals)
 
     def _on_sd_key_pressed(self, _controller, keyval, _keycode, state):
@@ -289,6 +290,10 @@ class Window:
         if self._dark_mode_handler is not None:
             from gi.repository import Adw  # pylint: disable=no-name-in-module
             Adw.StyleManager.get_default().disconnect(self._dark_mode_handler)
+
+        if self._sd_focus_visible_handler is not None:
+            # GTK hides the focus frame three seconds after the last key, also in a window that's already closed
+            self.widget.disconnect(self._sd_focus_visible_handler)
 
         self.widget.destroy()
         self.__dict__.clear()
