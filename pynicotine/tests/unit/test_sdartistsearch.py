@@ -217,7 +217,6 @@ class PictureTest(TestCase):
 
             self.assertEqual(get_skipped(), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
 
-
     def test_kept_with_the_picture(self):
 
         with (tempfile.TemporaryDirectory() as folder_path,

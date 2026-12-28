@@ -23322,3 +23322,19 @@ msgstr[1] "%(num)s photos ajoutées"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Play or pause, also while you're writing"
 msgstr "Lire ou mettre en pause, même pendant que vous écrivez"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of your artists"
+msgstr "Des photos pour vos artistes"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, click an artist's circle to search for their picture or paste one."
+msgstr "Dans « Votre collection », cliquez sur le cercle d'un artiste pour chercher ou coller sa photo."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Space pauses the song"
+msgstr "Espace met le morceau en pause"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
+msgstr "Partout, si le lecteur est activé. Pendant que vous écrivez, utilisez Ctrl+Espace."

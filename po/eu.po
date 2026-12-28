@@ -20802,3 +20802,19 @@ msgstr[1] "%(num)s argazki jarrita"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Play or pause, also while you're writing"
 msgstr "Erreproduzitu edo pausatu, baita idazten ari zarela ere"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Pictures of your artists"
+msgstr "Zure artisten argazkiak"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, click an artist's circle to search for their picture or paste one."
+msgstr "«Zure bilduma» atalean, klikatu artista baten zirkulua haren argazkia bilatzeko edo itsasteko."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Space pauses the song"
+msgstr "Zuriune-teklak abestia pausatzen du"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
+msgstr "Edonondik, erreproduzitzailea aktibatuta badago. Idazten ari zarela, erabili Ktrl+Zuriunea."

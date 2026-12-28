@@ -110,7 +110,7 @@ def _on_key_pressed(controller, keyval, _keycode, state):
 
         return False
 
-    if not _state["toggle"]():
+    if not _state["toggle"]():  # pylint: disable=not-callable
         return False
 
     _state["is_held"] = True

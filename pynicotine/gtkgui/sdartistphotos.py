@@ -62,8 +62,8 @@ def _new_small_label(text="", **properties):
 
 
 class PhotoDialog(Dialog):
-    """The photos found, and another page with where to look for one in the browser, to paste it here. With the same size
-    in both and with any number of photos: going through many artists, the buttons are always in the same place."""
+    """The photos found, and another page with where to look for one in the browser, to paste it here. With the same
+    size in both and with any number of photos: going through many artists, the buttons are always in the same place."""
 
     def __init__(self, application, main_text, end_buttons):
         """main_text: of the button that takes the chosen photo."""

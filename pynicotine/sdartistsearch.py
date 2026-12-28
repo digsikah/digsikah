@@ -222,7 +222,8 @@ def _read_pages(data):
 
 
 def _find_commons_photos(artist_id, entity_id, fetch):
-    """entity_id: in Wikidata, or None if MusicBrainz doesn't know it. ([the ones that Wikidata says are the artist], [others, the most used first])"""
+    """entity_id: in Wikidata, or None if MusicBrainz doesn't know it. Returns ([the ones that Wikidata
+    says are the artist], [others, the most used first])"""
 
     if entity_id is None:
         results = (_load(fetch(WIKIDATA_SEARCH_URL % artist_id)).get("query") or {}).get("search") or []

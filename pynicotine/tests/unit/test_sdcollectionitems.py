@@ -89,7 +89,8 @@ class CollectionItemsTest(TestCase):
 
         def item(title, artist, genre="Dub", num_songs=1, is_song=True, is_compilation=False):
             paths = tuple(f"{title}{num}" for num in range(num_songs))
-            return CollectionItem(paths, "", title, artist, is_compilation, None, genre, 0, is_song, artist.casefold(), "")
+            return CollectionItem(
+                paths, "", title, artist, is_compilation, None, genre, 0, is_song, artist.casefold(), "")
 
         albums = [item("Dive", "Tycho", "Ambient", 8, False), item("Hits", "Moby", is_compilation=True),
                   item("Fuego", "KOAN Sound & Asa", "Bass", 4, False)]

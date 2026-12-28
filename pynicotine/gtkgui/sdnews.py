@@ -24,6 +24,12 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (10, [
+            ("sd-person-symbolic", _("Pictures of your artists"),
+             _("In “Your collection”, click an artist's circle to search for their picture or paste one.")),
+            ("sd-headphones-symbolic", _("Space pauses the song"),
+             _("From anywhere, with the player on. While you're writing, use Ctrl+Space."))
+        ]),
         # Also replaces the small player of number 1
         (9, [
             ("sd-headphones-symbolic", _("The player, in a window"),
