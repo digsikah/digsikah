@@ -11,6 +11,7 @@ import weakref
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest import skipIf
+from unittest.mock import patch
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"), "Widgets need a display")
@@ -271,5 +272,39 @@ class ReleaseTest(TestCase):
         self.assertIsNone(searches.sd_new_search_page)
         del page
         self.settle()
+
+        self.assertIsNone(reference())
+
+    def test_while_a_list_fills_itself(self):
+        """Nobody else collects any more, so it can't wait until there's nothing left to do."""
+
+        from gi.repository import GLib
+        from pynicotine import sdgc
+        from pynicotine.gtkgui.widgets import sdturns
+
+        class Page:
+            def __init__(self):
+                self.page = self
+
+        def fill():
+            time.sleep(0.001)
+            return GLib.SOURCE_CONTINUE
+
+        def stop():
+
+            sdturns.uninstall()
+            GLib.source_remove(source_id)
+            gc.enable()
+
+        with (patch.object(sdturns, "COLLECT_INTERVAL", 1), patch.object(sdgc, "MANY_NEW_BLOCKS", 0),
+              patch.object(sdgc._State, "num_blocks", 0), patch.object(sdgc._State, "is_only_here", False)):
+            source_id = GLib.idle_add(fill)
+            self.addCleanup(stop)
+            sdturns.install()
+            reference = weakref.ref(Page())
+            end_time = time.monotonic() + 15
+
+            while reference() is not None and time.monotonic() < end_time:
+                GLib.MainContext.default().iteration(True)
 
         self.assertIsNone(reference())
