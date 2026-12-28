@@ -10,6 +10,7 @@ from datetime import datetime
 from unittest import skipIf
 from unittest import TestCase
 from unittest.mock import Mock
+from unittest.mock import patch
 
 from pynicotine.sdstats import Statistics
 from pynicotine.sdstats import Transfer
@@ -76,6 +77,49 @@ class FunFactsTest(TestCase):
                     self.assertTrue(self.pango.parse_markup(get_markup(story.text), -1, "\0")[0])
 
         self.assertEqual(get_markup("a & \x01b\x02"), "a &amp; <span weight='600'>b</span>")
+
+    def test_far_away(self):
+        """An unusual one, the distances and never who took it. Nothing of distances while your country isn't known."""
+
+        from pynicotine.gtkgui import sdstories  # pylint: disable=import-outside-toplevel
+
+        transfers = []
+
+        for number in range(40):
+            username, country, genre, num_songs = f"user{number}", "US", "House", 1
+
+            if number == 7:
+                username, country, genre, num_songs = "ola_nordmann", "NO", "Cumbia", 9
+            elif number == 8:
+                username, country = "kiwi", "NZ"
+
+            for song in range(num_songs):
+                transfers.append(Transfer(
+                    username=username, country=country, day=739000 - number, weekday=0, hours=6, is_song=True,
+                    artist="Tremenda Jauría", genre=genre, album=("one", "x"), format=("FLAC", None), size=1,
+                    song=f"/m/{genre}/{song}.flac", moment=(739000 - number) * 86400.0 + song))
+
+        def get_texts(own_country, is_reading=False):
+            strip = self.create_strip()
+            statistics = Statistics([], {}, lambda _username: None)
+            statistics.transfers = transfers
+            statistics.albums = {("one", "x"): Mock(year=None)}
+
+            with patch.object(sdstories, "get_user_country", return_value=own_country), \
+                    patch.object(sdstories, "core", Mock()), \
+                    patch.object(sdstories, "get_country_name", lambda country: country):
+                strip.fill(statistics, transfers, date(2024, 4, 30), True, is_reading)
+
+            return [story.text.replace("\x01", "").replace("\x02", "") for story in strip.stories]
+
+        texts = get_texts("ES")
+        unusual = [text for text in texts if "Cumbia" in text]
+        self.assertEqual(unusual, ["Destination: NO. Someone took 1\xa0album: Tremenda Jauría (Cumbia)"])
+        self.assertTrue(any("NZ" in text and "19,900\xa0km" in text for text in texts), texts)
+        self.assertTrue(any("around the world" in text for text in texts), texts)
+
+        self.assertFalse(any("km" in text for text in get_texts(None)))
+        self.assertFalse(any("Cumbia" in text for text in get_texts("ES", is_reading=True)))
 
     def test_others_each_day_and_with_the_button(self):
 
