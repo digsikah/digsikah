@@ -1804,6 +1804,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_held_rows = []
         self.sd_held_users = set()
         self.sd_answered_users = set()  # also those whose results the filters hide: a repeated search skips them
+        self.sd_answered_paths = {}     # user: files, only when the search goes out with and without accents
         # The same album from several users in one row
         self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
@@ -3280,16 +3281,9 @@ class Search:  # pylint: disable=too-many-public-methods
                 break
 
             file_path = file_data.path
-            file_path_lower = file_path.lower()
 
-            if any(word in file_path_lower for word in search.excluded_words):
-                # Filter out results with filtered words (e.g. nicotine -music)
-                log.add_debug(("Filtered out excluded search result %s from user %s for "
-                               'search term "%s"'), (file_path, username, self.text))
-                continue
-
-            if not all(word in file_path_lower for word in search.included_words):
-                # Certain users may send us wrong results, filter out such ones
+            if not search.matches_path(file_path):
+                # Has an excluded word (e.g. nicotine -music), or is a wrong result, which certain users send
                 continue
 
             self.num_results_found += 1
@@ -3383,7 +3377,21 @@ class Search:  # pylint: disable=too-many-public-methods
 
         username = msg.username
 
-        if username in self.sd_answered_users:
+        public_files, private_files = msg.public_files, msg.private_files
+
+        if core.search.searches[self.token].included_plain_words:
+            # Someone with names written both ways answers twice: the second time, only what is new
+            answered_paths = self.sd_answered_paths.setdefault(username, set())
+            public_files, private_files = (
+                [file_data for file_data in files or () if file_data.path not in answered_paths]
+                for files in (public_files, private_files))
+
+            if not public_files and not private_files:
+                return
+
+            answered_paths.update(file_data.path for files in (public_files, private_files) for file_data in files)
+
+        elif username in self.sd_answered_users:
             return
 
         self.initialized = True
@@ -3407,16 +3415,16 @@ class Search:  # pylint: disable=too-many-public-methods
             h_upload_speed = human_speed(upload_speed)
 
         update_ui_private = False
-        self._sd_note_album_keys(username, msg.public_files)
+        self._sd_note_album_keys(username, public_files)
 
-        if msg.private_files and _shows_locked_results():
+        if private_files and _shows_locked_results():
             update_ui_private = yield from self.add_result_list(
-                msg.private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
+                private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                 h_num_queued_uploads, is_private=True
             )
 
         update_ui = yield from self.add_result_list(
-            msg.public_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
+            public_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
             h_num_queued_uploads)
         update_ui = update_ui or update_ui_private
 
@@ -3536,6 +3544,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
             if not sdsources.is_audio_path(file_path):
                 other_files.setdefault(folder_path, []).append((basename, file_data.attributes))
+                continue
+
+            if username + folder_path in self.sd_folder_qualities:
+                # Already known, from the first of the two answers of this user
                 continue
 
             note_song(folders.setdefault(folder_path, {}), basename, file_data.attributes)
@@ -4622,6 +4634,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if stored_results:
             self.all_data.clear()
             self.sd_answered_users.clear()
+            self.sd_answered_paths.clear()
             self.num_results_found = 0
             self.sd_album_keys.clear()
             self.sd_folder_keys.clear()

@@ -167,6 +167,31 @@ def main():
             answer("listener", ["some book.mp3"], slot_available=False)
             return texts
 
+        def search_with_accents():
+            """Someone with names written both ways answers twice: files in the list, and songs of the shared folder."""
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+
+            core.search.do_search("Sigur Rós", SearchMode.GLOBAL)
+            token = core.search._token  # pylint: disable=protected-access
+            page = window.search.pages[token]
+            counts = []
+
+            for paths in (["Sigur Rós - Takk\\1 Takk.mp3", "Music\\Sigur Rós - Glósóli.mp3"],
+                          ["Sigur Rós - Takk\\1 Takk.mp3", "Music\\Sigur Ros - Hoppipolla.mp3",
+                           "Sigur Ros - Von\\1 Von.mp3", "Something else\\1.mp3"],
+                          ["Sigur Ros - Von\\1 Von.mp3"]):
+                page.file_search_response(types.SimpleNamespace(
+                    username="someone", token=token, slot_available=True, upload_speed=500000, num_queued_uploads=0,
+                    private_files=[], unknown=None, addr=types.SimpleNamespace(ip="1.2.3.4"),
+                    public_files=[SharedFile(1, f"@@d\\{path}", 1000, None, FileAttributes()) for path in paths]))
+                counts.append([page.num_results_found, page.num_results_visible, len(page.folders)])
+
+            return counts
+
         def check_filtered(page, changes):
 
             view = page.tree_view
@@ -181,6 +206,7 @@ def main():
 
             try:
                 results["other_files"] = search_for_a_book()
+                results["accents"] = search_with_accents()
             except Exception as error:  # pylint: disable=broad-except
                 results["errors"].append(repr(error))
 

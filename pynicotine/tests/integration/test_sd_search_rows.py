@@ -63,6 +63,10 @@ class SearchRowsTest(TestCase):
         # There is a song: it's the other filter that hides it
         self.assertEqual(with_song, ["Nothing matches the filters", "Clear filters", 0])
 
+    def test_two_answers_of_a_search_with_accents(self):
+        """The second answer of the same person adds what is new, and nothing twice."""
+        self.assertEqual(self.results["accents"], [[2, 2, 2], [4, 4, 3], [4, 4, 3]])
+
     def test_late_results_count_before_they_are_shown(self):
         # 10 files each from two more people; the second answer of one of them is a repeat
         self.assertEqual(self.results["held"], {
