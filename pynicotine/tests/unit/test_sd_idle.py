@@ -25,7 +25,8 @@ class IdleTest(TestCase):
         ends_at = time.monotonic() + seconds
 
         while time.monotonic() < ends_at:
-            context.iteration(False)
+            if not context.iteration(False):
+                time.sleep(0.001)
 
     def always_draw(self):
         """There is always another frame, as on Windows while something moves."""

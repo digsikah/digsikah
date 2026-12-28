@@ -44,7 +44,8 @@ class ManyChangesTest(TestCase):
         end_time = time.monotonic() + seconds
 
         while time.monotonic() < end_time:
-            GLib.MainContext.default().iteration(False)
+            if not GLib.MainContext.default().iteration(False):
+                time.sleep(0.001)
 
     def get_shown(self):
         return [self.view.view_model.get_item(position).get_item().values[1]
