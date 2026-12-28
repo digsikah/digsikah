@@ -6,7 +6,10 @@
 import json
 import os
 import shutil
+import struct
 import tempfile
+import threading
+import time
 
 from unittest import TestCase
 from unittest import skipUnless
@@ -72,6 +75,10 @@ class FakeEvents:
 
     @staticmethod
     def connect(*_args):
+        pass
+
+    @staticmethod
+    def cancel_scheduled(_event_id):
         pass
 
     @staticmethod
@@ -190,6 +197,33 @@ class SongTest(SongCase):
 
         self.assertEqual(sdtags.read_song(file_path).title, "Cançó")
 
+    def test_old_id3_with_new_text(self):
+        """Text in UTF-8 isn't of ID3v2.3, but some programs write it. mutagen writes what it should have been."""
+
+        def add_frame(name, value):
+            body = b"\x03" + value
+            return name + struct.pack(">I", len(body)) + b"\x00\x00" + body
+
+        frames = (add_frame(b"TIT2", f"Cançó [{WEB}]".encode()) + add_frame(b"TALB", "Àlbum".encode())
+                  + add_frame(b"COMM", b"eng\x00" + AD.encode()))
+        file_path = self._create("mp3", {})
+        song = sdembed.open_song(file_path)
+        song.delete()
+
+        with open(file_path, "rb") as file_handle:
+            sound = file_handle.read()
+
+        with open(file_path, "wb") as file_handle:
+            size = bytes((len(frames) >> shift) & 0x7F for shift in (21, 14, 7, 0))
+            file_handle.write(b"ID3\x03\x00\x00" + size + frames + sound)
+
+        result, changes = sdtags.clean_song(file_path, sdtags.KINDS)
+        self.assertEqual(result, sdembed.DONE)
+        self.assertEqual(str(sdembed.open_song(file_path).tags["TIT2"]), "Cançó")
+        self.assertEqual(sdtags.restore_song(file_path, changes), sdembed.DONE)
+        self.assertEqual(str(sdembed.open_song(file_path).tags["TIT2"]), f"Cançó [{WEB}]")
+        self.assertEqual(str(sdembed.open_song(file_path).tags["COMM::eng"]), AD)
+
     def test_your_own_changes_are_kept(self):
 
         file_path = self._create("flac", {"title": f"Song [{WEB}]", "comment": AD})
@@ -282,3 +316,62 @@ class CleanerTest(SongCase):
         config.sections["souldigger"]["tags_clean"] = True
         self.cleaner._download_finished("anna", "a", file_path)  # pylint: disable=protected-access
         self.assertFalse(sdtags.read_song(file_path).junk)
+
+    def _fill_disk(self, is_full=True):
+        """As when there's no room for one more page in the database."""
+
+        connection = self.database._connection  # pylint: disable=protected-access
+        num_pages = connection.execute("PRAGMA page_count").fetchone()[0] if is_full else 1000000
+        connection.execute(f"PRAGMA max_page_count = {num_pages}")
+
+    def test_nothing_goes_if_it_could_not_come_back(self):
+
+        file_path = self._create("flac", {"title": f"Song [{WEB}]", "comment": AD + " " + "a" * 300000})
+        self._fill_disk()
+        self.cleaner.clean([file_path], sdtags.KINDS, self.batches.append)
+        self.assertEqual(self.batches[-1].count(sdembed.FAILED), 1)
+        self.assertTrue(sdtags.read_song(file_path).junk)
+        self.assertEqual(self.cleaner.get_restorable([file_path]), [])
+
+        self._fill_disk(False)
+        self.cleaner.clean([file_path], sdtags.KINDS, self.batches.append)
+        self.assertEqual(self.batches[-1].count(sdembed.DONE), 1)
+        self.assertEqual(self.cleaner.get_restorable([file_path]), [file_path])
+
+    def test_what_was_known_stays_if_the_song_cannot_change(self):
+
+        file_path = self._create("flac", {"title": f"Song [{WEB}]", "comment": "Recorded live"})
+        self.cleaner.clean([file_path], {sdtags.NAMES}, self.batches.append)
+
+        with patch("pynicotine.sdembed.os.replace", side_effect=PermissionError):
+            self.cleaner.clean([file_path], {sdtags.COMMENTS}, self.batches.append)
+
+        self.assertEqual(self.batches[-1].count(sdembed.FAILED), 1)
+        self.assertEqual(len(json.loads(self.database.get_cleaned_tags(file_path))), 1)
+        self.cleaner.restore([file_path], self.batches.append)
+        self.assertEqual(sdembed.open_song(file_path)["title"], [f"Song [{WEB}]"])
+
+    def test_nothing_starts_while_quitting(self):
+
+        file_paths = [self._create("flac", {"comment": AD})]
+        self.covers._quit()  # pylint: disable=protected-access
+        self.cleaner.clean(file_paths, sdtags.SURE_KINDS, self.batches.append)
+        self.assertTrue(sdtags.read_song(file_paths[0]).junk)
+
+    def test_quitting_waits_for_the_song(self):
+
+        file_path = self._create("flac", {"comment": AD})
+        is_started, results = threading.Event(), []
+
+        def change(_file_path):
+            is_started.set()
+            time.sleep(0.2)
+            results.append(sdembed.DONE)
+            return sdembed.DONE
+
+        thread = threading.Thread(target=self.covers.change_songs, args=(sdtags.CLEAN, [file_path], change))
+        thread.start()
+        is_started.wait(5)
+        self.covers._quit()  # pylint: disable=protected-access
+        self.assertEqual(results, [sdembed.DONE])
+        thread.join()

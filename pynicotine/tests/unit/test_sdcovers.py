@@ -4,14 +4,19 @@
 """The cover of an album that finishes without one, from MusicBrainz. Never replaces a picture, and never asks
 MusicBrainz while it's off. The network is replaced by a fake one here."""
 
+import errno
 import json
 import os
 import shutil
 import struct
 import tempfile
+import threading
 
+from http.server import BaseHTTPRequestHandler
+from http.server import HTTPServer
 from unittest import TestCase
 from unittest import skipUnless
+from unittest.mock import MagicMock
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -230,6 +235,77 @@ class CoversTest(TestCase):
                          [sdcovers.FOUND, sdcovers.NOT_FOUND, sdcovers.NO_CONNECTION])
         self.assertEqual(ends[0].choices, (sdcovers.CoverChoice("Dots and Loops", "Someone", "1997", IMAGE),))
         self.assertFalse(os.path.exists(os.path.join(self.album_path, "cover.jpg")))
+
+    def test_answers_cut_off(self):
+        """When the connection is lost halfway, half a picture isn't one, and who asked is told."""
+
+        class Handler(BaseHTTPRequestHandler):
+
+            def log_message(self, *_args):  # pylint: disable=arguments-differ
+                pass
+
+            def do_GET(self):  # pylint: disable=invalid-name
+
+                self.send_response(200)
+
+                if self.path == "/chunked":
+                    self.protocol_version = "HTTP/1.1"
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.end_headers()
+                    self.wfile.write(b"5000\r\nhalf")
+                else:
+                    self.send_header("Content-Length", str(len(IMAGE) + (1000 if self.path == "/cut" else 0)))
+                    self.end_headers()
+                    self.wfile.write(IMAGE)
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        address = f"http://127.0.0.1:{server.server_port}"
+
+        with patch.dict(os.environ, {"no_proxy": "127.0.0.1"}):
+            self.assertEqual(sdcovers._fetch(address + "/whole"), IMAGE)  # pylint: disable=protected-access
+
+            for path in ("/cut", "/chunked"):
+                with self.assertRaises(OSError):
+                    sdcovers._fetch(address + path)  # pylint: disable=protected-access
+
+    def test_a_strange_answer_is_an_answer(self):
+
+        ends = []
+
+        # pylint: disable=protected-access
+        with patch.object(self.covers, "add_job", lambda function, *args: function(*args)), \
+                patch("pynicotine.sdcovers.events", _Events()):
+            self.covers._fetch = lambda _url: b'["busy"]'
+            self.covers.search(self.album_path, "Stereolab", "Dots and Loops", ends.append)
+
+        self.assertEqual(ends[0].status, sdcovers.NO_CONNECTION)
+
+    def test_no_half_cover_with_the_disk_full(self):
+
+        cover_path = os.path.join(self.album_path, "cover.jpg")
+
+        def open_full(*args):
+            file_handle = open(*args)  # pylint: disable=consider-using-with,unspecified-encoding
+            file_handle.write(IMAGE[:5])
+            full_file = MagicMock()
+            full_file.write.side_effect = OSError(errno.ENOSPC, "No space left on device")
+            full_file.__exit__.side_effect = lambda *_args: file_handle.close()
+            return full_file
+
+        with patch("pynicotine.sdcovers.open", open_full, create=True), self.assertRaises(OSError):
+            sdcovers.save_cover(self.album_path, IMAGE)
+
+        self.assertFalse(os.path.exists(cover_path))
+        sdcovers.save_cover(self.album_path, IMAGE)
+
+        with self.assertRaises(FileExistsError):
+            sdcovers.save_cover(self.album_path, b"other")
+
+        with open(cover_path, "rb") as file_handle:
+            self.assertEqual(file_handle.read(), IMAGE)
 
     def test_choices_go_by_year(self):
 

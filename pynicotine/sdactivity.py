@@ -15,6 +15,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
 from pynicotine.sddates import format_date
+from pynicotine.sddb import try_to_save
 from pynicotine.sdtitles import get_folder_title
 from pynicotine.utils import humanize
 
@@ -91,9 +92,13 @@ class Activity:
         if db is None:
             return None
 
-        item_id = db.add_activity(kind, json.dumps(data))
-        events.emit("souldigger-activity-added", item_id, kind, data)
-        return item_id
+        item_ids = []
+
+        if not try_to_save(lambda: item_ids.append(db.add_activity(kind, json.dumps(data)))):
+            return None
+
+        events.emit("souldigger-activity-added", item_ids[0], kind, data)
+        return item_ids[0]
 
     def update(self, item_id, kind, **data):
         """An item that grows (more messages from the same person) becomes new again."""
@@ -103,7 +108,7 @@ class Activity:
         if db is None:
             return
 
-        db.update_activity(item_id, json.dumps(data))
+        try_to_save(db.update_activity, item_id, json.dumps(data))
         events.emit("souldigger-activity-added", item_id, kind, data)
 
     def get_items(self):

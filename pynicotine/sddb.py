@@ -346,6 +346,41 @@ class DatabaseError(Exception):
     pass
 
 
+# The disk is full or fails, or the file can't be written for now: nothing is wrong with the program
+_STORAGE_ERROR_CODES = {
+    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_LOCKED,
+    sqlite3.SQLITE_READONLY}
+
+
+def is_storage_error(error: BaseException) -> bool:
+    # The lowest byte is the kind of error, the rest says more of it
+    return (isinstance(error, sqlite3.OperationalError)
+            and (getattr(error, "sqlite_errorcode", None) or 0) & 0xFF in _STORAGE_ERROR_CODES)
+
+
+def try_to_save(function: Callable, *args) -> bool:
+    """For what can be lost without stopping the rest: function(*args), or a line in the log if there's no room."""
+
+    try:
+        function(*args)
+        return True
+
+    except DatabaseError as error:
+        log.add_debug("Not saved in the Digsikah database: %s", error)
+
+    except sqlite3.OperationalError as error:
+        if not is_storage_error(error):
+            raise
+
+        log_storage_error(error)
+
+    return False
+
+
+def log_storage_error(error: BaseException) -> None:
+    log.add(_("Unable to save file %(path)s: %(error)s"), {"path": DATABASE_FILE_NAME, "error": error})
+
+
 def _now() -> int:
     return int(time.time())
 
@@ -527,19 +562,20 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             self._transaction_depth += 1
 
             try:
-                yield connection
+                try:
+                    yield connection
 
-            except BaseException:
-                self._transaction_depth -= 1
+                finally:
+                    self._transaction_depth -= 1
 
                 if is_outer:
+                    connection.execute("COMMIT")
+
+            except BaseException:
+                # With the disk full, SQLite may have undone it already, and asking again would hide the error
+                if is_outer and connection.in_transaction:
                     connection.execute("ROLLBACK")
                 raise
-
-            self._transaction_depth -= 1
-
-            if is_outer:
-                connection.execute("COMMIT")
 
     def _query(self, sql: str, params=()) -> list[sqlite3.Row]:
         with self._lock:
@@ -1860,18 +1896,18 @@ class Digsikah:
         if msg.status != UserStatus.OFFLINE:
             if username not in self._seen_online and self._is_followed(username):
                 self._seen_online.add(username)
-                self.db.set_last_seen(username)
+                try_to_save(self.db.set_last_seen, username)
             return
 
         if username in self._seen_online:
             self._seen_online.discard(username)
-            self.db.set_last_seen(username)
+            try_to_save(self.db.set_last_seen, username)
 
     def _remember_seen_online(self) -> None:
 
         if self.db is not None and self.db.is_open:
             for username in self._seen_online:
-                self.db.set_last_seen(username)
+                try_to_save(self.db.set_last_seen, username)
 
         self._seen_online.clear()
 
@@ -2157,8 +2193,8 @@ class Digsikah:
         """Every finished download goes to the history, which stays when Transfers is cleaned."""
 
         if self.db is not None:
-            self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size,
-                                 quality=quality)
+            try_to_save(lambda: self.db.add_transfer(
+                "down", username, virtual_path, "done", local_path=local_path, size=size, quality=quality))
             self._save_tags(local_path)
 
     def _save_tags(self, local_path: str) -> None:
@@ -2196,7 +2232,8 @@ class Digsikah:
         """The quality of what the history has without it, if the file is still in your shared folders."""
 
         if self.db is not None and self.db.is_open and core.shares is not None:
-            self.db.fill_missing_qualities(lambda path: get_shared_quality(core.shares.share_dbs, path))
+            try_to_save(self.db.fill_missing_qualities,
+                        lambda path: get_shared_quality(core.shares.share_dbs, path))
 
     def _upload_finished(self, username: str, virtual_path: str, real_path: str, size: int | None) -> None:
 
@@ -2208,15 +2245,16 @@ class Digsikah:
             for destination in ("buddy_files", "trusted_files")
         )
 
-        self.db.add_transfer("up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked,
-                             quality=get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None)
+        quality = get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None
+        try_to_save(lambda: self.db.add_transfer(
+            "up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked, quality=quality))
         self._save_tags(real_path)
 
         if not is_locked:
             return
 
         # Single-use access is spent when a download finishes. The rest of what was queued still finishes.
-        self.db.use_grant(username, real_path)
+        try_to_save(self.db.use_grant, username, real_path)
 
         # A discreet note in the activity center, once a day per person and folder
         folder_path = os.path.dirname(real_path)
@@ -2228,8 +2266,11 @@ class Digsikah:
             self._notified_locked_downloads.add(key)
             data = {"user": username, "path": virtual_path, "folder": get_folder_title(
                 virtual_path.rpartition("\\")[0], [real_path], folder_name=os.path.basename(folder_path))}
-            item_id = self.db.add_activity("locked_download", json.dumps(data))
-            events.emit("souldigger-activity-added", item_id, "locked_download", data)
+            try_to_save(self._add_activity, "locked_download", data)
+
+    def _add_activity(self, kind: str, data: dict) -> None:
+        item_id = self.db.add_activity(kind, json.dumps(data))
+        events.emit("souldigger-activity-added", item_id, kind, data)
 
     def _upload_refused(self, username: str, virtual_path: str, real_path: str | None, size: int | None,
                         result: str, reason: str) -> None:
@@ -2254,8 +2295,9 @@ class Digsikah:
                 return
 
         self._refused_uploads.add(key)
-        self.db.add_transfer("up", username, virtual_path, result, local_path=real_path, size=size,
-                             locked=(reason == "locked"), reason=reason)
+        try_to_save(lambda: self.db.add_transfer(
+            "up", username, virtual_path, result, local_path=real_path, size=size, locked=(reason == "locked"),
+            reason=reason))
 
     def _run_maintenance(self) -> None:
 

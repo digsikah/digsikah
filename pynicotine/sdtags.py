@@ -13,6 +13,7 @@ sdembed writes the songs, and the thread of sdcovers does it."""
 import json
 import os
 import re
+import sqlite3
 
 from collections import Counter
 from typing import NamedTuple
@@ -23,6 +24,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sddb import DatabaseError
+from pynicotine.sddb import try_to_save
 
 # What is found, in the order it's shown
 NAMES, ADS, LINKS, ENCODED_BY, BUYER, COMMENTS = "names", "ads", "links", "encoded-by", "buyer", "comments"
@@ -292,8 +294,19 @@ def read_song(file_path):
         return None
 
 
-def _change_values(file_path, get_changes):
-    """get_changes(song): [(key, old value, new value)]. Returns what sdembed answers or NOTHING, and the changes."""
+def _is_same_value(value, other_value):
+    """How the text is written inside the file doesn't count: an old ID3 can't have it in UTF-8, though some do, and
+    it's put right when it's saved."""
+
+    if isinstance(value, dict) and isinstance(other_value, dict):
+        return {**value, "encoding": None} == {**other_value, "encoding": None}
+
+    return value == other_value
+
+
+def _change_values(file_path, get_changes, on_ready=None):
+    """get_changes(song): [(key, old value, new value)]. on_ready(changes): see sdembed.rewrite_song.
+    Returns what sdembed answers or NOTHING, and the changes."""
 
     changes = []
 
@@ -313,22 +326,25 @@ def _change_values(file_path, get_changes):
                 _set_value(copy, key, new_value)
 
         def is_right(copy):
-            return (all(_get_value(copy, key) == new_value for key, _old, new_value in changes)
+            return (all(_is_same_value(_get_value(copy, key), new_value) for key, _old, new_value in changes)
                     and {key: value for key, value in _get_all_tags(copy).items()
                          if key not in changed_keys} == other_tags
                     and sdembed.get_pictures(copy) == pictures)
 
         return change, is_right
 
-    return sdembed.rewrite_song(file_path, prepare, is_size_kept=True), changes
+    result = sdembed.rewrite_song(
+        file_path, prepare, is_size_kept=True, on_ready=on_ready and (lambda: on_ready(changes)))
+    return result, changes
 
 
-def clean_song(file_path, kinds):
-    """Returns what sdembed answers or NOTHING, and what changed: [(key, old value, new value)]."""
+def clean_song(file_path, kinds, on_ready=None):
+    """on_ready(changes): before the song changes; if it fails, it doesn't. Returns what sdembed answers or
+    NOTHING, and what changed: [(key, old value, new value)]."""
 
     return _change_values(file_path, lambda song: [
         (junk.key, _get_value(song, junk.key), _get_clean_value(song, junk))
-        for junk in find_junk(song) if junk.kind in kinds])
+        for junk in find_junk(song) if junk.kind in kinds], on_ready)
 
 
 def restore_song(file_path, changes):
@@ -336,7 +352,7 @@ def restore_song(file_path, changes):
 
     return _change_values(file_path, lambda song: [
         (key, new_value, old_value) for key, old_value, new_value in changes
-        if _get_value(song, key) == new_value])[0]
+        if _is_same_value(_get_value(song, key), new_value)])[0]
 
 
 # All of them #
@@ -371,10 +387,21 @@ class TagCleaner:
         """callback(SongBatch): see Covers.change_songs."""
 
         def clean(file_path):
-            result, changes = clean_song(file_path, kinds)
+            database = self._get_database()
+            old_changes = database.get_cleaned_tags(file_path) if database is not None else None
+            is_kept = False
 
-            if result == sdembed.DONE:
+            def remember(changes):
+                nonlocal is_kept
+
                 self._remember(file_path, changes)
+                is_kept = True
+
+            result, _changes = clean_song(file_path, kinds, remember)
+
+            if is_kept and result != sdembed.DONE and database is not None:
+                # In the end the song couldn't change
+                try_to_save(database.set_cleaned_tags, file_path, old_changes)
 
             return result
 
@@ -382,28 +409,25 @@ class TagCleaner:
         core.covers.change_songs(CLEAN, file_paths, clean, callback)
 
     def _remember(self, file_path, changes):
+        """Raises an error if it can't be saved: nothing is cleaned that couldn't be put back."""
 
         database = self._get_database()
 
         if database is None:
             return
 
-        try:
-            # Cleaned twice: what was there at first is what comes back
-            old_values = {key: (key, old_value, new_value)
-                          for key, old_value, new_value in json.loads(database.get_cleaned_tags(file_path) or "[]")}
+        # Cleaned twice: what was there at first is what comes back
+        old_values = {key: (key, old_value, new_value)
+                      for key, old_value, new_value in json.loads(database.get_cleaned_tags(file_path) or "[]")}
 
-            for key, old_value, new_value in changes:
-                if key in old_values and old_values[key][2] == old_value:
-                    old_value = old_values[key][1]
+        for key, old_value, new_value in changes:
+            if key in old_values and _is_same_value(old_values[key][2], old_value):
+                old_value = old_values[key][1]
 
-                old_values[key] = (key, old_value, new_value)
+            old_values[key] = (key, old_value, new_value)
 
-            database.set_cleaned_tags(file_path, json.dumps(list(old_values.values()), ensure_ascii=False))
-            events.invoke_main_thread(self._forget_cleaned_paths)
-
-        except (DatabaseError, ValueError) as error:
-            log.add_debug("Tags: what %s said isn't kept: %s", (file_path, error))
+        database.set_cleaned_tags(file_path, json.dumps(list(old_values.values()), ensure_ascii=False))
+        events.invoke_main_thread(self._forget_cleaned_paths)
 
     def _forget_cleaned_paths(self):
         self._cleaned_paths = None
@@ -434,10 +458,10 @@ class TagCleaner:
                 result = restore_song(file_path, changes) if changes else NOTHING
 
                 if result in {sdembed.DONE, NOTHING}:
-                    database.set_cleaned_tags(file_path, None)
+                    try_to_save(database.set_cleaned_tags, file_path, None)
                     events.invoke_main_thread(self._forget_cleaned_paths)
 
-            except (DatabaseError, ValueError) as error:
+            except (DatabaseError, sqlite3.Error, ValueError) as error:
                 log.add_debug("Tags: %s can't be put back: %s", (file_path, error))
                 return sdembed.FAILED
 

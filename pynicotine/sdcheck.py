@@ -30,6 +30,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.sddb import try_to_save
 from pynicotine.utils import encode_path
 
 CHECK_OK = "ok"
@@ -320,7 +321,7 @@ class FileChecker:
             return
 
         self._file_results[key] = (result, *new_stamp)
-        self._get_database().set_file_check(file_path, result, *new_stamp)
+        try_to_save(self._get_database().set_file_check, file_path, result, *new_stamp)
 
     # Checking what is chosen in a menu #
 
@@ -435,13 +436,13 @@ class FileChecker:
                 self._file_results[key] = (result, *stamp)
 
             if database is not None:
-                database.set_file_check(local_path, result, *stamp)
+                try_to_save(database.set_file_check, local_path, result, *stamp)
 
         # The history has no word for "unclear"
         history_result = CHECK_NOT_CHECKED if result == CHECK_UNCLEAR else result
 
         if database is not None:
-            database.set_check_result(local_path, history_result)
+            try_to_save(database.set_check_result, local_path, history_result)
 
         if username:
             self.results[username + virtual_path] = result

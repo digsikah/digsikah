@@ -20,6 +20,7 @@ import socket
 import threading
 import time
 
+from http.client import HTTPException
 from typing import NamedTuple
 from urllib.error import HTTPError
 from urllib.error import URLError
@@ -35,7 +36,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sdcheck import get_file_stamp
-from pynicotine.sddb import DatabaseError
+from pynicotine.sddb import try_to_save
 from pynicotine.sdfind import fold
 from pynicotine.sdsafety import get_picture_size
 from pynicotine.sdsafety import is_safe_cover
@@ -79,6 +80,7 @@ FOUND, NOT_FOUND, NO_CONNECTION = "found", "not-found", "no-connection"
 
 RETRY_BUSY_INTERVAL = 30   # seconds
 MAX_BUSY_RETRIES = 240
+MAX_QUIT_WAIT = 5  # seconds, for the song that is being changed
 
 
 class NoConnectionError(Exception):
@@ -279,11 +281,20 @@ def _fetch(url):
 
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
 
-    with urlopen(request, timeout=TIMEOUT) as response:  # nosec B310 (only the https URLs above)
-        data = response.read(MAX_RESPONSE_SIZE + 1)
+    try:
+        with urlopen(request, timeout=TIMEOUT) as response:  # nosec B310 (only the https URLs above)
+            data = response.read(MAX_RESPONSE_SIZE + 1)
+            num_missing = response.length
+
+    except HTTPException as error:
+        raise OSError(f"Answer cut off: {error!r}") from error
 
     if len(data) > MAX_RESPONSE_SIZE:
         raise ValueError("Answer too big")
+
+    if num_missing:
+        # The connection was lost halfway, and read() says nothing: it would be half a picture
+        raise OSError(f"Answer cut off: {num_missing} bytes missing")
 
     return data
 
@@ -389,8 +400,22 @@ def save_cover(folder_path, image):
 
     cover_path = os.path.join(folder_path, COVER_NAME)
 
-    with open(encode_path(cover_path), "xb") as file_handle:
-        file_handle.write(image)
+    # Outside of what follows: what fails here is that there's one already, and it isn't ours to delete
+    file_handle = open(encode_path(cover_path), "xb")  # pylint: disable=consider-using-with
+
+    try:
+        with file_handle:
+            file_handle.write(image)
+
+    except OSError:
+        # The disk is full: half a cover would never be replaced
+        try:
+            os.remove(encode_path(cover_path))
+
+        except OSError:
+            pass
+
+        raise
 
     return cover_path
 
@@ -422,6 +447,7 @@ class Covers:
         self._thread = None
         self._last_request_time = 0.0
         self._is_quitting = threading.Event()
+        self._change_lock = threading.Lock()  # while a song changes and what's known of it is saved
         self._busy_files = {}      # {(kind, path): (change, tries left)}, in use when their turn came
         self._busy_timer_id = None
 
@@ -434,6 +460,11 @@ class Covers:
         self._busy_files.clear()
         events.cancel_scheduled(self._busy_timer_id)
         self._queue.put(None)
+
+        # The song that is being changed ends, with the database still open, and no other one starts. If it takes too
+        # long (a slow disk) it stays as it was: what it had can't be saved any more
+        if self._change_lock.acquire(timeout=MAX_QUIT_WAIT):  # pylint: disable=consider-using-with
+            self._change_lock.release()
 
     def add_job(self, function, *args):
         """function(*args), in the thread."""
@@ -473,7 +504,7 @@ class Covers:
             try:
                 self.add_cover(folder_path)
 
-            except (NoConnectionError, OSError, ValueError) as error:
+            except Exception as error:  # pylint: disable=broad-except
                 log.add_debug("Covers: no cover for %s: %s", (folder_path, error))
 
         if not is_embed_enabled() or not sdembed.is_available():
@@ -603,7 +634,8 @@ class Covers:
                 if image and is_cover_image(image) and is_safe_cover(image):
                     choices.append(CoverChoice(found.title, found.artist, found.year, image))
 
-        except (NoConnectionError, ValueError) as error:
+        except Exception as error:  # pylint: disable=broad-except
+            # Whatever it is, who asked is waiting for the answer
             log.add_debug("Covers: MusicBrainz doesn't answer: %s", error)
             status = NO_CONNECTION
 
@@ -712,20 +744,28 @@ class Covers:
 
     def _change_song(self, batch, file_path):
 
-        old_stamp = get_file_stamp(file_path)
-        result = batch.change(file_path)
-        new_stamp = get_file_stamp(file_path)
+        with self._change_lock:
+            if self.is_quitting():
+                return
 
-        if (result == sdembed.DONE and old_stamp is not None and new_stamp is not None
-                and old_stamp[0] != new_stamp[0]):
-            database = getattr(core.souldigger, "db", None)
+            old_stamp = get_file_stamp(file_path)
 
-            if database is not None:
-                try:
-                    database.set_original_size(file_path, old_stamp[0], new_stamp[0])
+            try:
+                result = batch.change(file_path)
 
-                except DatabaseError:
-                    pass  # closed while quitting
+            except Exception as error:  # pylint: disable=broad-except
+                # The others go on, and who asked is told in the end
+                log.add_debug("Covers: can't change %s: %s", (file_path, error))
+                result = sdembed.FAILED
+
+            new_stamp = get_file_stamp(file_path)
+
+            if (result == sdembed.DONE and old_stamp is not None and new_stamp is not None
+                    and old_stamp[0] != new_stamp[0]):
+                database = getattr(core.souldigger, "db", None)
+
+                if database is not None:
+                    try_to_save(database.set_original_size, file_path, old_stamp[0], new_stamp[0])
 
         events.invoke_main_thread(self._song_changed, batch, file_path, result, old_stamp, new_stamp)
 

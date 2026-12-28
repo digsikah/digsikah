@@ -149,10 +149,11 @@ class FolderContents(BackgroundReader):
     def __init__(self):
         super().__init__(_read_folder_contents)
         self._old_items = {}
-        self._asked = set()
+        self._reading = set()
 
     def forget(self):
         self._old_items = {**self._old_items, **self._items}
+        self._reading.clear()  # with the files it had: they're asked for again with the new ones
         super().forget()
 
     def get_albums(self, folder_path, song_paths, on_change):
@@ -171,14 +172,14 @@ class FolderContents(BackgroundReader):
 
         def on_read(found):
 
-            self._asked.discard(folder_path)
+            self._reading.discard(folder_path)
             self._old_items.pop(folder_path, None)
 
             if found != albums:
                 on_change()
 
-        if folder_path not in self._asked:
-            self._asked.add(folder_path)
+        if folder_path not in self._reading:
+            self._reading.add(folder_path)
             self.get(folder_path, song_paths, database, callback=on_read)
 
         return albums

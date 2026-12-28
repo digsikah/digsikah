@@ -27,7 +27,6 @@ from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import MIN_SCORE
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
-from pynicotine.sdcovers import NoConnectionError
 from pynicotine.sdcovers import RELEASE_ID_PATTERN
 from pynicotine.sdcovers import escape_query
 from pynicotine.sdcovers import is_cover_image
@@ -338,7 +337,8 @@ def _search(artist, albums, songs, callback, is_wanted):
     except _NotWantedError:
         return
 
-    except (NoConnectionError, ValueError) as error:
+    except Exception as error:  # pylint: disable=broad-except
+        # Whatever it is, who asked is waiting for the answer
         log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
         photos, pages, has_answered = [], (), False
 

@@ -355,12 +355,17 @@ MAX_LATEST_ROWS = 2  # more would be "Your collection" itself
 MAX_LATEST_ALBUMS = LATEST_COLUMNS * MAX_LATEST_ROWS
 ALBUM_PAGE_TRIES = 25   # frames that the cover of an album waits for the page it goes to, with its songs
 COVER_TRIES = 4         # and for the covers of a list, where it may be out of sight
-_COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": [], "progress": None}
+_COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": [], "progress": None,
+               "is_waiting": False}
 
 
 def collection_pending():
-    """True while the sizes of your shared files are being read."""
-    return _COLLECTION["thread"] is not None
+    """True while the sizes of your shared files are being read, or until it's known which they are."""
+    return _COLLECTION["thread"] is not None or _is_scanning_shares()
+
+
+def _is_scanning_shares():
+    return core.shares is not None and not core.shares.file_path_index and core.shares.rescanning
 
 
 def get_collection_progress():
@@ -396,16 +401,20 @@ def get_collection_summary(on_read=None):
 
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
 
-    if not file_paths:
+    if not file_paths and not _is_scanning_shares():
         return None
 
-    key = (len(file_paths), id(file_paths))
+    key = (len(file_paths), core.shares.num_file_path_indexes, id(file_paths))
 
-    if _COLLECTION["key"] == key:
+    if _COLLECTION["key"] == key or (not file_paths and _COLLECTION["summary"] is not None):
+        # While your folders are scanned again, what there was
         return _COLLECTION["summary"]
 
     if on_read is not None and on_read not in _COLLECTION["callbacks"]:
         _COLLECTION["callbacks"].append(on_read)
+
+    if not file_paths:
+        _COLLECTION["is_waiting"] = True
 
     if collection_pending():
         return None
@@ -418,7 +427,7 @@ def get_collection_summary(on_read=None):
             read_collection()
         finally:
             # In the main thread, after what it found: meanwhile, nobody starts another one
-            call_from_thread(_COLLECTION.update, {"thread": None, "progress": None})
+            call_from_thread(_collection_finished, threading.current_thread())
 
     def read_collection():
         dates = {}
@@ -492,6 +501,27 @@ def _collection_read(key, summary, is_complete=True, titles=None):
         callback()
 
     return False
+
+
+def _collection_finished(thread):
+
+    if _COLLECTION["thread"] is None or _COLLECTION["thread"] is thread:
+        # Not another one, that started when this one said what it found
+        _COLLECTION.update(thread=None, progress=None)
+
+
+def on_shares_scanned(*_args):
+    """Who asked for the collection during the scan asks again."""
+
+    if not _COLLECTION["is_waiting"]:
+        return
+
+    _COLLECTION["is_waiting"] = False
+    callbacks = list(_COLLECTION["callbacks"])
+    _COLLECTION["callbacks"].clear()
+
+    for callback in callbacks:
+        callback()
 
 
 def show_not_shared(application):
@@ -953,6 +983,7 @@ class OwnProfileView:
             events.connect(event_name, self.on_ban_changed)
 
         events.connect("quit", self._close_editor)
+        events.connect("shares-ready", on_shares_scanned)
 
     def clamp(self, content):
         return Clamp(content, self.WIDE_CONTENT_WIDTH)

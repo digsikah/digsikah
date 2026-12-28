@@ -11,6 +11,7 @@ from unittest import TestCase
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.sdembed import COPY_SUFFIX
 
 CURRENT_FOLDER_PATH = os.path.dirname(os.path.realpath(__file__))
 DATA_FOLDER_PATH = os.path.join(CURRENT_FOLDER_PATH, "temp_data")
@@ -179,6 +180,18 @@ class SharesTest(TestCase):
 
         core.shares.set_share_downloads(True)
         self.assertTrue(core.shares.is_download_folder_shared())
+
+    def test_copy_of_a_song_is_not_shared(self):
+        """While its tags change, or left behind by a power cut."""
+
+        copy_path = os.path.join(SHARES_FOLDER_PATH, "audiofile.wav" + COPY_SUFFIX)
+        shutil.copy(os.path.join(SHARES_FOLDER_PATH, "audiofile.wav"), copy_path)
+        self.addCleanup(os.remove, copy_path)
+        core.shares.rescan_shares(rebuild=True, use_thread=False)
+        core.shares.load_shares(core.shares.share_dbs, core.shares.share_db_paths)
+
+        self.assertIn(os.path.join(SHARES_FOLDER_PATH, "audiofile.wav"), core.shares.share_dbs["public_files"])
+        self.assertNotIn(copy_path, core.shares.share_dbs["public_files"])
 
     def test_hidden_file_folder_scan(self):
         """Test that hidden files and folders are excluded."""

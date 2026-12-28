@@ -19,6 +19,9 @@ __privileges_url__ = "https://www.slsknet.org/qtlogin.php?username=%s"
 __port_checker_url__ = "https://www.slsknet.org/porttest.php?port=%s"
 __issue_tracker_url__ = "https://github.com/digsikah/digsikah/issues"
 
+import atexit
+import multiprocessing
+import os
 import sys
 
 from pynicotine.config import config
@@ -143,6 +146,26 @@ def set_up_python() -> None:
         faulthandler.enable()
 
 
+def end_process(exit_code: int) -> None:
+    """End without freeing the window piece by piece. Everything is saved and closed by now, and Python frees the
+    widgets in any order: GTK then calls back into what's gone already, and the program crashed after closing."""
+
+    for process in multiprocessing.active_children():
+        # A scan of the shared folders
+        process.terminate()
+
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is not None:
+                stream.flush()
+
+        except (OSError, ValueError):
+            # Nobody reads it any more
+            pass
+
+    os._exit(exit_code)
+
+
 def rename_process(new_name: bytes, debug_info: bool = False) -> None:
 
     errors = []
@@ -205,12 +228,21 @@ def run():
     if rescan:
         return rescan_shares()
 
+    exit_codes = [1]
+
     # Initialize GTK-based GUI
     if gui_argv:
         from pynicotine import gtkgui as application
+
+        # Registered before anything else, so it's called last: after waiting for the threads that have something to
+        # finish, and after what others leave for the end. An error that closes the program is still told as one
+        atexit.register(lambda: end_process(exit_codes[-1]))
+
         exit_code = application.run(gui_argv, hidden, ci_mode, isolated_mode, multi_instance)
 
         if exit_code is not None:
+            exit_codes.append(int(exit_code))
+
             # Restart Now, once everything is saved and the window is gone
             from pynicotine import sdrestart
             sdrestart.relaunch()
@@ -218,7 +250,9 @@ def run():
 
     # Run without a GUI
     from pynicotine import headless as application
-    return application.run(isolated_mode=isolated_mode, is_fallback=bool(gui_argv))
+    exit_code = application.run(isolated_mode=isolated_mode, is_fallback=bool(gui_argv))
+    exit_codes.append(int(exit_code or 0))
+    return exit_code
 
 
 apply_translations()
