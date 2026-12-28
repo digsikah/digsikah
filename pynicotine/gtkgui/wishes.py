@@ -290,19 +290,20 @@ class WishBar:
         self.widget.append(edit_button)
 
         menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
-        menu = PopupMenu(page.window.application)
-        menu.add_items(
+        self.menu = PopupMenu(page.window.application)
+        self.menu.add_items(
             ("#" + _("Search now"), self.on_search_now),
             ("", None),
             ("#" + _("Remove wish"), self.on_remove)
         )
-        menu.update_model()
-        menu.set_menu_button(menu_button)
+        self.menu.update_model()
+        self.menu.set_menu_button(menu_button)
         self.widget.append(menu_button)
 
         events.connect("souldigger-wishes-changed", self.on_wishes_changed)
 
     def destroy(self):
+        self.menu.destroy()
         events.disconnect("souldigger-wishes-changed", self.on_wishes_changed)
 
     def get_row(self):
