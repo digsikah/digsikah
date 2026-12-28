@@ -246,8 +246,8 @@ def get_topics():
              # The lock has three degrees, and access is given in Who has access...
              (_("Three degrees of lock"),
               _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
-                "“Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add "
-                "people or one of your groups: they download it without asking.")),
+                "“Hidden”: only people with access see it, and it doesn't show up in searches for anyone else. "
+                "Then, in “Who has access…”, add people or one of your groups: they download it without asking.")),
              # Locking everything is widely disliked in the community
              (_("How much you can lock"),
               _("At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but "
@@ -515,7 +515,7 @@ def get_topics():
             (_("Bitrate"), _("Data per second of an audio file, in kbps.")),
             (_("Lock"), _("A mark you put on a folder or file: everyone can see it, but only people with access can "
                           "download it.")),
-            (_("Share"), _("The folders you let others download.")),
+            (_("Shared folders"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
             (_("Wishes"), _("A record or a song you can't download yet: nobody has it, or only locked. Digsikah "
                            "keeps searching for it on its own and tells you when someone has it as you asked.")),

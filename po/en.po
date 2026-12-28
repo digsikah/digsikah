@@ -5155,10 +5155,6 @@ msgstr ""
 msgid "Opens"
 msgstr "_Open list"
 
-#: pynicotine/gtkgui/sdgroups.py:118
-msgid "Stop opening it to the group"
-msgstr ""
-
 #: pynicotine/gtkgui/sdgroups.py:123
 msgid "Nothing yet. Lock something and choose this group."
 msgstr ""
@@ -6416,9 +6412,7 @@ msgid "Banned and ignored"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:250
-msgid ""
-"Banned forever. Banned = “Can't download anything from me”; ignored = “I "
-"don't want to see their messages”"
+msgid "Banned forever. Banned = “They can't download anything from me”; ignored = “I don't want to see their messages”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:254
@@ -6436,7 +6430,7 @@ msgid "People you don't share with"
 msgstr "Users you don't share with"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
-msgid "Banned forever with “Can't download anything from me”"
+msgid "Banned forever with “They can't download anything from me”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:261
@@ -16106,7 +16100,7 @@ msgstr[0] "%(num)s user you don't know"
 msgstr[1] "%(num)s users you don't know"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to your users"
+msgid "Back to Following"
 msgstr "Back to your users"
 
 #: pynicotine/gtkgui/sdchat.py

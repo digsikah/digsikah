@@ -1243,9 +1243,9 @@ class DiscoverPage(PeopleRecords):
         add_css_class(left, "sd-side")
         header, _title = sdlayout.card_header(left, _("Users like you"))
         add_css_class(header, "sd-template-header")
-        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to your users"),
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Following"),
                                  valign=Gtk.Align.CENTER)
-        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
+        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to Following")])
 
         for css_class in ("sd-back-arrow", "flat", "sd-icon-button"):
             add_css_class(back_button, css_class)

@@ -31,9 +31,9 @@ class BannedPage:
         self.container = Gtk.Box(hexpand=True, vexpand=True)
 
         back_button = self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic",
-                                                    tooltip_text=_("Back to your users"))
+                                                    tooltip_text=_("Back to Following"))
         add_css_class(back_button, "sd-back-arrow")  # The arrow narrows while pressed
-        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
+        back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to Following")])
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")
         back_button.connect("clicked", lambda *_args: self.users.leave_subpage())
