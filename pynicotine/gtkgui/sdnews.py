@@ -20,8 +20,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
 def get_news():
-    """[(number, [(icon, title, text)])], the newest first. Add a new number at the top for each version. The text is one
-    sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
+    """[(number, [(icon, title, text)])], the newest first. Add a new number at the top for each version. The text
+    is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
         # Also replaces the small player of number 1
@@ -114,7 +114,7 @@ class WhatsNewDialog(Dialog):
         if items is None:
             items = [item for _number, entry_items in get_news() for item in entry_items]
 
-        # The same rows as the other dialogs: an icon that says at a glance what each one is about, its name and a sentence
+        # The same rows as the other dialogs: an icon that says what it's about, its name and a sentence
         rows = DialogRows()
 
         for icon_name, title, text in items:
