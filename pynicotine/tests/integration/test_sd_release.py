@@ -120,6 +120,24 @@ class ReleaseTest(TestCase):
 
         self.assertEqual([reference() for reference in references], [None] * 4)
 
+    def test_people_who_come_and_go(self):
+        """Each row taken out of a list left its key: hours in a busy room are thousands of them."""
+
+        from gi.repository import Gio
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.treeview import TreeView
+
+        window = SimpleNamespace(application=Gio.SimpleActionGroup())
+        view = TreeView(window, parent=Gtk.ScrolledWindow(), columns={
+            "user": {"column_type": "text", "title": "User", "iterator_key": True}})
+
+        for _round in range(5):
+            view.add_row(["anna"])
+            view.remove_row(view.iterators["anna"])
+
+        view.add_row(["anna"])
+        self.assertEqual(list(view._iterator_keys.values()), ["anna"])
+
     def test_covers_of_the_collection(self):
         """Each time the list was made again, all its covers stayed in memory: 30 MB in a while of going around."""
 
