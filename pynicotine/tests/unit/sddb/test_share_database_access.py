@@ -45,12 +45,24 @@ class ShareDatabaseAccessTest(TestCase):
 
     def test_folder_sizes(self):
 
-        from pynicotine import sdsend  # pylint: disable=import-outside-toplevel
+        from pynicotine import sdfoldersizes  # pylint: disable=import-outside-toplevel
 
-        with patch.object(sdsend.core, "shares", self.shares):
-            sizes = sdsend.get_folder_sizes(self.root)
+        with patch.object(sdfoldersizes.core, "shares", self.shares):
+            sizes = sdfoldersizes.FolderSizes()
 
-        self.assertEqual(sizes, {"Album A": 1500, "Album B": 300})
+            self.assertEqual(sizes.get(os.path.join(self.root, "Album A")), 1500)
+            self.assertEqual(sizes.get(os.path.join(self.root, "Album B")), 300)  # locked
+            self.assertEqual(sizes.get(self.root), 1870)  # with its folders inside
+            self.assertEqual(sizes.get(self.root + os.sep), 1870)
+            self.assertIsNone(sizes.get(os.path.join(self.root, "Album")))  # nothing scanned
+
+            # After a scan
+            path = os.path.join(self.root, "Album C", "CD 1", "01.flac")
+            self.databases["public_files"].update({path: ["music\\Album C\\CD 1\\01.flac", 40, None, None]})
+            sizes.forget()
+
+            self.assertEqual(sizes.get(os.path.join(self.root, "Album C")), 40)
+            self.assertEqual(sizes.get(self.root), 1910)
 
     def test_send_folder_files(self):
 

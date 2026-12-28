@@ -30,35 +30,6 @@ def _iter_shared_files(folder_path):
                 yield real_path, shared_files[real_path][0], is_locked
 
 
-def get_folder_sizes(folder_path):
-    """Size of each folder inside, from the scanned shares. Only shared files count; a folder with nothing scanned
-    has no size."""
-
-    sizes = {}
-
-    if core.shares is None:
-        return sizes
-
-    prefix = folder_path.rstrip("\\/") + os.sep
-    prefix_length = len(prefix)
-
-    for destination in ("public_files", "buddy_files", "trusted_files"):
-        files = core.shares.share_dbs.get(destination) or {}
-
-        # A Database of the scan, not a dict: no items(), and calling it closed the program. Only the paths are read,
-        # and the sizes of the ones inside
-        for file_path in files:
-            if not file_path.startswith(prefix):
-                continue
-
-            name, separator, _rest = file_path[prefix_length:].partition(os.sep)
-
-            if separator:
-                sizes[name] = sizes.get(name, 0) + (files[file_path][1] or 0)
-
-    return sizes
-
-
 def send_folder(username, folder_path):
     """Queues the shared files of a folder (and its subfolders) to a user.
     Returns (files sent, locked files left out, whether the folder is shared at all)."""
