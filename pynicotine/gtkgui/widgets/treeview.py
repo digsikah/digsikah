@@ -659,7 +659,7 @@ class TreeView:
         return self.model.set(iterator, value_columns, values)
 
     def remove_row(self, iterator):
-        del self.iterators[self._iterator_keys[iterator]]
+        del self.iterators[self._iterator_keys.pop(iterator)]
         self.model.remove(iterator)
 
     def select_row(self, iterator=None, expand_rows=True, should_scroll=True):
