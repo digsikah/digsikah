@@ -9928,6 +9928,19 @@ msgstr "No pots cercar fitxers d'altres usuaris perquè no estàs connectat"
 msgid "Nothing matches the filters"
 msgstr "Cap resultat no passa els filtres"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Cap cançó, però hi ha %(num)s fitxer d'un altre tipus"
+msgstr[1] "Cap cançó, però hi ha %(num)s fitxers d'un altre tipus"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Mostra'l"
+msgstr[1] "Mostra'ls"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Cap resultat"

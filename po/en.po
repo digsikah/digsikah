@@ -9448,6 +9448,19 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr ""
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] ""
+msgstr[1] ""
+
 #: pynicotine/gtkgui/search.py:1920
 msgid "No results"
 msgstr ""

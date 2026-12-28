@@ -1627,6 +1627,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_enabled_filters = 0
         self.num_results_found = 0
         self.num_results_visible = 0
+        # For the page of a search with no songs: how many files have been looked at, and what they were
+        self.sd_num_checked_types = self.sd_num_songs_found = self.sd_num_other_files = 0
 
         # A minute after a search to Everyone, one that found nothing you can download becomes an idea for a wish
         self.sd_idea_timer_id = None
@@ -3858,7 +3860,18 @@ class Search:  # pylint: disable=too-many-public-methods
         has_rows = self.num_results_visible > 0
 
         if not has_rows:
-            if self.num_results_found:
+            num_other_files = self._sd_count_other_files() if self.num_results_found else 0
+
+            if num_other_files:
+                # "Only music" is on by default: whoever looks for a book would think nobody has it
+                state.show_empty(
+                    ngettext("No songs, but there is %(num)s file of another type",
+                             "No songs, but there are %(num)s files of another type",
+                             num_other_files) % {"num": humanize(num_other_files)},
+                    icon_name="sd-filter-symbolic",
+                    button_label=ngettext("Show it", "Show them", num_other_files),
+                    callback=self.on_show_other_files)
+            elif self.num_results_found:
                 state.show_empty(_("Nothing matches the filters"),
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
@@ -3914,6 +3927,29 @@ class Search:  # pylint: disable=too-many-public-methods
             # With all of them hidden, the page under it says so
             self.sd_summary_label.set_visible(has_rows)
             self.sd_summary_separator.set_visible(False)
+
+    def _sd_count_other_files(self):
+        """How many files only "Only music" hides, or 0 if there are songs too: then it's another filter that leaves the
+        list empty. Counted as they come, since all this runs again with every answer."""
+
+        if not self.sd_extra_filters["sd_music_only"]:
+            return 0
+
+        for row in self.all_data[self.sd_num_checked_types:]:
+            if self.check_souldigger_filter("sd_music_only", row[18], row[14]):
+                self.sd_num_songs_found += 1
+
+            elif self.check_filter(row, ignored_filter_id="sd_music_only"):
+                self.sd_num_other_files += 1
+
+        self.sd_num_checked_types = len(self.all_data)
+        return 0 if self.sd_num_songs_found else self.sd_num_other_files
+
+    def on_show_other_files(self, *_args):
+        """Only that chip goes off: the other filters are still what you asked for."""
+
+        self.sd_chips["music_only"].set_active(False)
+        self.tree_view.grab_focus()
 
     def _goes_out_on_connect(self):
         """You aren't connected and it's waiting for that. One that already went out and found nothing isn't."""
@@ -4441,13 +4477,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         return allowed
 
-    def check_filter(self, row):
+    def check_filter(self, row, ignored_filter_id=None):
 
         if self.num_enabled_filters <= 0:
             return True
 
         for filter_id, (filter_value, _h_filter_value) in self.filters.items():
-            if not filter_value:
+            if not filter_value or filter_id == ignored_filter_id:
                 continue
 
             if filter_id == "filtertype" and not self.check_file_type(filter_value, row[18].path.lower()):
@@ -4607,6 +4643,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.row_id = 0
         self.sd_moved_row_id = -1
         self.num_results_visible = 0
+        self.sd_num_checked_types = self.sd_num_songs_found = self.sd_num_other_files = 0
 
     def update_model(self):
 

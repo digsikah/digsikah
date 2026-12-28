@@ -10008,6 +10008,19 @@ msgstr ""
 msgid "Nothing matches the filters"
 msgstr "Ezerk ez ditu iragazkiak betetzen"
 
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "No songs, but there is %(num)s file of another type"
+msgid_plural "No songs, but there are %(num)s files of another type"
+msgstr[0] "Abestirik ez, baina beste mota bateko fitxategi %(num)s dago"
+msgstr[1] "Abestirik ez, baina beste mota bateko %(num)s fitxategi daude"
+
+#: pynicotine/gtkgui/search.py
+msgid "Show it"
+msgid_plural "Show them"
+msgstr[0] "Erakutsi"
+msgstr[1] "Erakutsi"
+
 #: pynicotine/gtkgui/search.py:2107
 msgid "No results"
 msgstr "Emaitzarik ez"
