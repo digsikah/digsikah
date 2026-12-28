@@ -25,6 +25,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.sddb import try_to_save
 from pynicotine.sdowned import LOSSLESS_EXTENSIONS
 from pynicotine.sdowned import get_quality_rank
 from pynicotine.sdversions import album_version_matches
@@ -1035,11 +1036,12 @@ class Wishes:
             self.download(query, sources[0])
 
     def _download_finished(self, username, virtual_path, *_args):
+        if self.db is not None:
+            try_to_save(self._mark_downloaded, username, virtual_path)
+
+    def _mark_downloaded(self, username, virtual_path):
 
         db = self.db
-
-        if db is None:
-            return
 
         for row in db.get_wishes(FOUND):
             folder_path = row["source_folder"]

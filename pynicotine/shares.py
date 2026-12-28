@@ -971,8 +971,9 @@ class Scanner:
 
 class Shares:
     __slots__ = ("share_dbs", "initialized", "compressed_shares", "share_db_paths",
-                 "file_path_index", "num_file_path_indexes", "_scanner_process", "_scanner_reader", "_rescan_daily_timer_id",
-                 "_requested_share_times", "last_scan_error", "_granted_files_cache", "_granted_list_cache")
+                 "file_path_index", "num_file_path_indexes", "_scanner_process", "_scanner_reader",
+                 "_rescan_daily_timer_id", "_requested_share_times", "last_scan_error", "_granted_files_cache",
+                 "_granted_list_cache")
 
     # How long the answer for someone with access to locked files is kept, so that asking again and again
     # doesn't go through all the locked files every time

@@ -26,7 +26,7 @@ class DiskFullTest(TestCase):
         self.folder_path = tempfile.mkdtemp()
         config.set_data_folder(self.folder_path)
         config.set_config_file(os.path.join(self.folder_path, "config"))
-        core.init_components(enabled_components={"souldigger"})
+        core.init_components(enabled_components={"souldigger", "activity"})
         core.start()
         self.database = core.souldigger.db
 
@@ -61,10 +61,15 @@ class DiskFullTest(TestCase):
         events.connect("souldigger-download-finished", lambda *args: finished.append(args))
 
         with patch.object(type(core), "quit") as quit_program:
-            events.emit("souldigger-download-finished", "anna", LONG_PATH, None, 1, None)
+            events.emit("souldigger-download-finished", "anna", LONG_PATH, "a.mp3", 1, None)
+            quit_program.assert_not_called()
+
+            events.emit("souldigger-upload-finished", "anna", LONG_PATH, "a.mp3", 1)
+            events.emit("souldigger-upload-refused", "anna", LONG_PATH, None, 1, "denied", "locked")
             quit_program.assert_not_called()
 
         self.assertEqual(len(finished), 1)
+        self.assertIsNone(core.activity.add("done", folder="a" * 300000))
 
     def test_a_mistake_of_the_program_is_still_one(self):
 

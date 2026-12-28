@@ -1896,18 +1896,18 @@ class Digsikah:
         if msg.status != UserStatus.OFFLINE:
             if username not in self._seen_online and self._is_followed(username):
                 self._seen_online.add(username)
-                self.db.set_last_seen(username)
+                try_to_save(self.db.set_last_seen, username)
             return
 
         if username in self._seen_online:
             self._seen_online.discard(username)
-            self.db.set_last_seen(username)
+            try_to_save(self.db.set_last_seen, username)
 
     def _remember_seen_online(self) -> None:
 
         if self.db is not None and self.db.is_open:
             for username in self._seen_online:
-                self.db.set_last_seen(username)
+                try_to_save(self.db.set_last_seen, username)
 
         self._seen_online.clear()
 
@@ -2193,8 +2193,8 @@ class Digsikah:
         """Every finished download goes to the history, which stays when Transfers is cleaned."""
 
         if self.db is not None:
-            self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size,
-                                 quality=quality)
+            try_to_save(lambda: self.db.add_transfer(
+                "down", username, virtual_path, "done", local_path=local_path, size=size, quality=quality))
             self._save_tags(local_path)
 
     def _save_tags(self, local_path: str) -> None:
@@ -2232,7 +2232,8 @@ class Digsikah:
         """The quality of what the history has without it, if the file is still in your shared folders."""
 
         if self.db is not None and self.db.is_open and core.shares is not None:
-            self.db.fill_missing_qualities(lambda path: get_shared_quality(core.shares.share_dbs, path))
+            try_to_save(self.db.fill_missing_qualities,
+                        lambda path: get_shared_quality(core.shares.share_dbs, path))
 
     def _upload_finished(self, username: str, virtual_path: str, real_path: str, size: int | None) -> None:
 
@@ -2244,15 +2245,16 @@ class Digsikah:
             for destination in ("buddy_files", "trusted_files")
         )
 
-        self.db.add_transfer("up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked,
-                             quality=get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None)
+        quality = get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None
+        try_to_save(lambda: self.db.add_transfer(
+            "up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked, quality=quality))
         self._save_tags(real_path)
 
         if not is_locked:
             return
 
         # Single-use access is spent when a download finishes. The rest of what was queued still finishes.
-        self.db.use_grant(username, real_path)
+        try_to_save(self.db.use_grant, username, real_path)
 
         # A discreet note in the activity center, once a day per person and folder
         folder_path = os.path.dirname(real_path)
@@ -2264,8 +2266,11 @@ class Digsikah:
             self._notified_locked_downloads.add(key)
             data = {"user": username, "path": virtual_path, "folder": get_folder_title(
                 virtual_path.rpartition("\\")[0], [real_path], folder_name=os.path.basename(folder_path))}
-            item_id = self.db.add_activity("locked_download", json.dumps(data))
-            events.emit("souldigger-activity-added", item_id, "locked_download", data)
+            try_to_save(self._add_activity, "locked_download", data)
+
+    def _add_activity(self, kind: str, data: dict) -> None:
+        item_id = self.db.add_activity(kind, json.dumps(data))
+        events.emit("souldigger-activity-added", item_id, kind, data)
 
     def _upload_refused(self, username: str, virtual_path: str, real_path: str | None, size: int | None,
                         result: str, reason: str) -> None:
@@ -2290,8 +2295,9 @@ class Digsikah:
                 return
 
         self._refused_uploads.add(key)
-        self.db.add_transfer("up", username, virtual_path, result, local_path=real_path, size=size,
-                             locked=(reason == "locked"), reason=reason)
+        try_to_save(lambda: self.db.add_transfer(
+            "up", username, virtual_path, result, local_path=real_path, size=size, locked=(reason == "locked"),
+            reason=reason))
 
     def _run_maintenance(self) -> None:
 
