@@ -164,37 +164,51 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
     def _submit(self, piece):
         self.pieces.append(piece.raw)
 
-    def get_first_second(self, seconds):
-        """Where it goes on after going to a point, by what the file says and by what is heard."""
+    def get_place(self, seconds=None):
+        """Where it is after going to a point, by what the file says and by what is heard."""
 
-        self.seek_to = seconds
-        self._seek()
+        if seconds is not None:
+            self.seek_to = seconds
+            self._seek()
+        else:
+            self._open_voice()
 
-        while not self.pieces:
+        rate = self._format.rate
+
+        while sum(map(len, self.pieces)) < rate:  # a quarter of a second
             self._read()
 
-        level = struct.unpack_from("<f", self.pieces[0])[0]
-        return round(self._start_time, 2), round(level * 32768 / 500)
+        data = b"".join(self.pieces)
+        block = self._format.block // 4
+        values = struct.unpack(f"<{len(data) // 4}f", data)[::block]
+
+        if self.file_path.endswith(".flac"):
+            place = values[0] * 32768 / 500
+        else:
+            values = values[len(values) // 4:]
+            ups = [i for i in range(1, len(values)) if values[i - 1] < 0 <= values[i]]
+            place = ((len(ups) - 1) * rate / (ups[-1] - ups[0]) - 300) / 40 if len(ups) > 2 else -1
+
+        return seconds, round(self._start_time or 0, 2), round(place, 1)
 
 
 @skipUnless(sys.platform == "win32", "It's for Windows")
 class WindowsSongTest(TestCase):
-    """Each second of the file is louder than the one before, so what is heard says where it is."""
+    """Each second of the files is different from the others, so what is heard says where it is."""
 
     def test_it_goes_on_from_the_point_asked_for(self):
 
-        windows = sdequalizer._Windows()  # pylint: disable=protected-access
+        # pylint: disable=protected-access
+        windows = sdequalizer._Windows()
         windows.ole32.CoInitializeEx(None, 0)
         windows.check(windows.mfplat.MFStartup(0x20070, 1))
-        file_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer", "seconds.flac")
-        found = {}
+        folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
 
-        for seconds in (0, 10.5, 40.5):
-            song = SilentSong(windows, file_path)
-            song._open_file()  # pylint: disable=protected-access
-            found[seconds] = [song.get_first_second(seconds), song.get_first_second(20.5)]
-            windows.release(song._reader)  # pylint: disable=protected-access
+        for name in ("seconds.flac", "table.flac", "cbr.mp3", "vbr.mp3"):
+            song = SilentSong(windows, os.path.join(folder_path, name))
+            song._open_file()
+            print("SEEK", name, song.duration, [song.get_place(seconds) for seconds in (
+                None, 10.5, 40.5, 20.5, 55.5, 5.5, 0, 30.5)])
+            windows.release(song._reader)
 
-        print("SEEK", found)
-        self.assertEqual({seconds: [place[1] for place in places] for seconds, places in found.items()},
-                         {0: [0, 20], 10.5: [10, 20], 40.5: [40, 20]})
+        self.fail("probe")
