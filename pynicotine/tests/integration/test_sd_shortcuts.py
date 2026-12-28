@@ -55,6 +55,11 @@ class ShortcutsTest(TestCase):
 
         self.assertEqual(self.results["starts"], {"search": True, "users": True})
 
+    def test_only_what_is_on_screen_closes(self):
+        """Ctrl+W on Settings closed the search underneath, without anyone seeing it."""
+
+        self.assertEqual(self.results["covered"], [1, 1, 0])
+
     def test_no_inspector(self):
         """Ctrl+Shift+I and Ctrl+Shift+D would open a window for developers, in English, that can close Digsikah."""
 

@@ -1031,27 +1031,36 @@ class MainWindow(Window):
 
         config.sections["ui"]["modes_order"] = page_ids
 
-    def on_reopen_closed_tab(self, *_args):
-        """Ctrl+Shift+T - reopen recently closed tab."""
+    def _get_shown_notebook(self):
+        """The tabs of the section, or None if it has none or a page covers them (Settings, Help, your profile): the
+        shortcuts would close a search that isn't on the screen."""
 
         tab = self.tabs[self.current_page_id]
 
-        if not isinstance(tab, IconNotebook):
+        if not isinstance(tab, IconNotebook) or not tab.widget.get_mapped():
+            return None
+
+        return tab
+
+    def on_reopen_closed_tab(self, *_args):
+        """Ctrl+Shift+T - reopen recently closed tab."""
+
+        notebook = self._get_shown_notebook()
+
+        if notebook is None:
             return False
 
-        notebook = tab
         notebook.restore_removed_page()
         return True
 
     def on_close_tab(self, *_args):
         """Ctrl+W and Ctrl+F4 - close current secondary tab."""
 
-        tab = self.tabs[self.current_page_id]
+        notebook = self._get_shown_notebook()
 
-        if not isinstance(tab, IconNotebook):
+        if notebook is None:
             return False
 
-        notebook = tab
         secondary_page = notebook.get_current_page()
 
         if secondary_page is None:
@@ -1069,12 +1078,11 @@ class MainWindow(Window):
     def on_cycle_tabs(self, _widget, _state, backwards=False):
         """Ctrl+Tab and Shift+Ctrl+Tab - cycle through secondary tabs."""
 
-        tab = self.tabs[self.current_page_id]
+        notebook = self._get_shown_notebook()
 
-        if not isinstance(tab, IconNotebook):
+        if notebook is None:
             return False
 
-        notebook = tab
         num_pages = notebook.get_n_pages()
         current_page_num = notebook.get_current_page_num()
 

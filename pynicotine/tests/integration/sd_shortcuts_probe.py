@@ -138,6 +138,22 @@ def main():
                 window.lookup_action(action_name).activate()
                 yield
 
+        # Under Settings, the searches aren't on the screen: Ctrl+W leaves them alone
+        show_search()
+        yield
+        results["covered"] = [len(core.search.searches)]
+        window.application.on_preferences()
+        yield
+        window.lookup_action("close-tab").activate()
+        yield
+        results["covered"].append(len(core.search.searches))
+        window.change_main_page(window.search_page)
+        window.sd_chrome.hide_settings()
+        yield
+        window.lookup_action("close-tab").activate()
+        yield
+        results["covered"].append(len(core.search.searches))
+
         # F6 goes round the areas of a page, and never stops at one with nothing to do
         for name, page in (("search", window.search_page), ("uploads", window.uploads_page),
                            ("chat", window.private_page), ("shares", window.myshares_ui.page)):
