@@ -744,7 +744,6 @@ class FollowingPage(PeopleRecords):
             # When the list isn't coming, the box on the left already says why
             no_songs += (elide_before_name(_("They come with the list of %s.") % username, username),)
 
-
         if comparison is not None:
             items = {item["folder"]: item for item in comparison["only"] + comparison["common"]}
             owned = {item["folder"] for item in comparison["common"]}
