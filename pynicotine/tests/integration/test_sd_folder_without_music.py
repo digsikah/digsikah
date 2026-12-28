@@ -49,9 +49,9 @@ class FolderWithoutMusicTest(TestCase):
 
     def test_its_files_are_there(self):
 
-        self.assertEqual(self.show("Akira 01.cbr", "Akira 02.cbr"), ("2 files · 2.00 MB", True, "Download the folder"))
+        self.assertEqual(self.show("Akira 01.cbr", "Akira 02.cbr"), ("2 files · 2.00 MB", True, _("Download the folder")))
         self.assertTrue(self.show("01 - Kaneda.flac", "cover.jpg")[0].startswith("1 song"))
-        self.assertEqual(self.show("01 - Kaneda.flac", "cover.jpg")[1:], (True, "Download record"))
+        self.assertEqual(self.show("01 - Kaneda.flac", "cover.jpg")[1:], (True, _("Download record")))
         self.assertFalse(self.show()[1])
 
     def test_an_author_of_books_is_not_an_artist(self):
