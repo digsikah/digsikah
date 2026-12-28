@@ -305,7 +305,8 @@ def _is_same_value(value, other_value):
 
 
 def _change_values(file_path, get_changes, on_ready=None):
-    """get_changes(song): [(key, old value, new value)]. on_ready(changes): see sdembed.rewrite_song. Returns what sdembed answers or NOTHING, and the changes."""
+    """get_changes(song): [(key, old value, new value)]. on_ready(changes): see sdembed.rewrite_song.
+    Returns what sdembed answers or NOTHING, and the changes."""
 
     changes = []
 
@@ -338,7 +339,8 @@ def _change_values(file_path, get_changes, on_ready=None):
 
 
 def clean_song(file_path, kinds, on_ready=None):
-    """on_ready(changes): before the song changes; if it fails, it doesn't. Returns what sdembed answers or NOTHING, and what changed: [(key, old value, new value)]."""
+    """on_ready(changes): before the song changes; if it fails, it doesn't. Returns what sdembed answers or
+    NOTHING, and what changed: [(key, old value, new value)]."""
 
     return _change_values(file_path, lambda song: [
         (junk.key, _get_value(song, junk.key), _get_clean_value(song, junk))

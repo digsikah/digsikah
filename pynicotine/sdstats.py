@@ -4,6 +4,7 @@
 """What Statistics and your profile count: the finished transfers, with what the tags of their files say."""
 
 import os
+import sqlite3
 import re
 import time
 
@@ -11,7 +12,6 @@ from collections import Counter
 from datetime import date
 from datetime import timedelta
 from operator import attrgetter
-from sqlite3 import OperationalError
 from typing import NamedTuple
 
 from pynicotine.sdcollection import is_confusing_folder_name
@@ -182,7 +182,7 @@ def update_file_tags(database, known, batch_size=200, on_progress=None):
         try:
             database.set_file_tags(pending)
 
-        except OperationalError as error:
+        except sqlite3.OperationalError as error:
             if not is_storage_error(error):
                 raise
 
