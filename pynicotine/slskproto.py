@@ -134,6 +134,7 @@ class Connection:
 class ServerConnection(Connection):
     username: str
     password: str
+    last_received: float = 0
 
 
 @dataclass(slots=True, eq=False, kw_only=True)
@@ -1777,6 +1778,7 @@ class NetworkThread(Thread):
 
         self._disable_message_queue()
 
+        last_received = self._server_conn.last_received if self._server_conn is not None else 0
         self._server_conn = None
         self._interface_name = self._interface_address = None
         self._local_ip_address = ""
@@ -1835,7 +1837,12 @@ class NetworkThread(Thread):
 
         events.emit_main_thread(
             "server-disconnect",
-            ServerDisconnect(manual_disconnect=self._manual_server_disconnect, is_relogged=is_relogged)
+            ServerDisconnect(
+                manual_disconnect=self._manual_server_disconnect,
+                manual_reconnect=self._manual_server_reconnect,
+                is_relogged=is_relogged,
+                last_received=last_received
+            )
         )
 
     def _send_message_to_server(self, msg) -> None:
@@ -3145,6 +3152,10 @@ class NetworkThread(Thread):
             conn.recv_size //= 2
 
         conn.last_active = current_time
+
+        if conn is self._server_conn:
+            conn.last_received = current_time
+
         return True
 
     def _write_data(self, conn: Connection, current_time: float) -> bool:

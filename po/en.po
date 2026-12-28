@@ -18445,3 +18445,10 @@ msgstr "They may have canceled it, or their program may have closed. Try again, 
 
 msgid "Done on its own, so you know"
 msgstr "What it does on its own, so you know"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "The connection was lost. Your last message may not have arrived."
+msgstr[1] "The connection was lost. Your last %(num)s messages may not have arrived."

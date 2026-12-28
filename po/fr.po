@@ -23384,3 +23384,10 @@ msgstr "Le genre qui a atteint le plus de pays : %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Une tendance : %(country)s. %(percent)s des utilisateurs ont pris %(genre)s ; ailleurs, %(others)s"
+
+#: pynicotine/gtkgui/privatechat.py
+#, python-format
+msgid "The connection was lost. Your last message may not have arrived."
+msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
+msgstr[0] "La connexion a été coupée. Votre dernier message n'est peut-être pas arrivé."
+msgstr[1] "La connexion a été coupée. Vos %(num)s derniers messages ne sont peut-être pas arrivés."

@@ -43,7 +43,10 @@ class MessageTarget(StrEnum):
 
 class PrivateChat:
     __slots__ = ("completions", "users", "_away_message_users", "_private_message_queue",
-                 "_ctcp_query_times")
+                 "_ctcp_query_times", "_sent_times")
+
+    # A dead connection is noticed after some 30 seconds (NetworkThread._set_server_socket_keepalive)
+    DOUBT_SECONDS = 60
 
     def __init__(self):
 
@@ -52,6 +55,7 @@ class PrivateChat:
         self._away_message_users = set()
         self._private_message_queue = {}
         self._ctcp_query_times = {}
+        self._sent_times = {}
 
         for event_name, callback in (
             ("message-user", self._message_user),
@@ -89,13 +93,40 @@ class PrivateChat:
         for username in self.users:
             core.users.watch_user(username, context="privatechat")  # Get notified of user status
 
-    def _server_disconnect(self, _msg: ServerDisconnect) -> None:
+    def _server_disconnect(self, msg: ServerDisconnect) -> None:
 
+        self._warn_of_messages_in_doubt(msg)
         self._away_message_users.clear()
         self._private_message_queue.clear()
         self._ctcp_query_times.clear()
 
         self.update_completions()
+
+    def _warn_of_messages_in_doubt(self, msg: ServerDisconnect) -> None:
+        """The server never confirms a message. What was sent after it last said anything, just before the connection
+        died, may have been lost."""
+
+        sent_times = self._sent_times.copy()
+        self._sent_times.clear()
+
+        if msg.manual_disconnect or msg.manual_reconnect or msg.is_relogged:
+            return
+
+        # One second less: what the server says may have left before it got your message
+        doubtful_since = max(msg.last_received - 1, time.monotonic() - self.DOUBT_SECONDS)
+
+        for username, times in sent_times.items():
+            num_messages = sum(sent_time > doubtful_since for sent_time in times)
+
+            if num_messages:
+                events.emit("private-messages-in-doubt", username, num_messages)
+
+    def _remember_sent_message(self, username: str) -> None:
+
+        current_time = time.monotonic()
+        recent_times = [sent_time for sent_time in self._sent_times.get(username, ())
+                        if current_time - sent_time < self.DOUBT_SECONDS]
+        self._sent_times[username] = [*recent_times, current_time]
 
     def show_user(self, username: str, switch_page: bool = True, remembered: bool = False) -> None:
 
@@ -198,6 +229,9 @@ class PrivateChat:
 
             core.send_message_to_server(MessageUser(username=username, message=line))
             core.pluginhandler.outgoing_private_chat_notification(username, line)
+
+            if not is_ctcp_query:
+                self._remember_sent_message(username)
 
             events.emit("message-user", MessageUser(username=username, message=line, is_new_message=True))
 
