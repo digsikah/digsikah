@@ -607,6 +607,8 @@ class SouldiggerChrome:
         self.forward_stack.clear()
 
         if self.back_stack and self.back_stack[-1] == place:
+            # The same page, as you leave it now: it may be scrolled to somewhere else
+            self.back_stack[-1] = place
             return
 
         self.back_stack.append(place)

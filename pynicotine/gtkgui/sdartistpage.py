@@ -146,18 +146,21 @@ class ArtistPage:
     def refresh(self):
 
         self._listen()
+        from pynicotine.gtkgui.sdcollectionpage import scroll_to_value  # pylint: disable=import-outside-toplevel
+
         page = self.collection_page
         page.load_items()
+        position = page.take_awaited_position()
+        self.is_showing_all = position.is_showing_all
+        self.is_showing_related = position.is_showing_related
 
         if page.artist != self.artist:
             self.artist = page.artist
-            self.is_showing_all = False
-            self.is_showing_related = False
             self.duration = 0
             self._read_songs.clear()
             self.widget.get_vadjustment().set_value(0)
 
-        shown = (self.artist, id(page.items["albums"]), self.is_stacked)
+        shown = (self.artist, id(page.items["albums"]), self.is_stacked, self.is_showing_all, self.is_showing_related)
 
         if shown != self._shown:
             # Back from an album, it's as you left it
@@ -170,6 +173,14 @@ class ArtistPage:
             self._update_facts()
 
         self.more_albums.show_artist(self.artist)
+        scroll_to_value(self.widget, position.value)
+
+    def get_position(self):
+        """With all the songs and the artists that you asked for."""
+
+        from pynicotine.gtkgui.sdcollectionpage import PagePosition  # pylint: disable=import-outside-toplevel
+
+        return PagePosition(self.widget.get_vadjustment().get_value(), self.is_showing_all, self.is_showing_related)
 
     def find_cover(self, album):
         return next((cell.cell.cover for cell in self.album_cells if cell.item is album), None)
@@ -500,9 +511,9 @@ class ArtistPage:
         popup_menu_at(self.picture_button, menu)
 
     def on_search_picture(self, _action, parameter):
-        """From the list, in their page: it says how the search goes."""
+        """In their page: it says how the search goes. From the list, or from the page of another one."""
 
-        if self.own_profile.page_id != "artist":
+        if self.own_profile.page_id != "artist" or parameter.get_string() != self.artist:
             self.collection_page.show_artist(parameter.get_string())
 
         self.photo_finder.search(
@@ -809,8 +820,14 @@ class ArtistPage:
     # Playing #
 
     def play_songs(self, file_path, can_pause=False):
-        """From this song to the end of the list, as in an album."""
-        self.collection_page.play_album([song.file_path for song in self.songs], file_path, can_pause)
+        """From this song to the end of its list: the one of the only album, or the other songs."""
+
+        file_paths = [song.file_path for song in self.songs]
+
+        if file_path not in file_paths and self.song_list is not None:
+            file_paths = [song.file_path for song in self.song_list.songs]
+
+        self.collection_page.play_album(file_paths, file_path, can_pause)
 
     def _is_own_song(self, file_path):
         return any(file_path in album.file_paths for album in self.albums) or any(

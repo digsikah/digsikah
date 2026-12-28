@@ -10,6 +10,8 @@ import re
 import threading
 import time
 
+from dataclasses import dataclass
+from dataclasses import field
 from math import inf
 from typing import NamedTuple
 
@@ -159,6 +161,48 @@ class Place(NamedTuple):
     row: int
     column: int
     count: str = ""
+
+
+@dataclass(frozen=True)
+class CollectionView:
+    """What the list shows, to come back to it. It's the same one wherever the list is."""
+
+    kind: str
+    grouping: str
+    query: str = ""
+    is_reviewing: bool = False
+    has_chosen_kind: bool = field(default=False, compare=False)
+    before_search: "tuple | None" = field(default=None, compare=False)
+    place: "tuple | None" = field(default=None, compare=False)  # (first item in sight, how far it is from the top)
+
+
+@dataclass(frozen=True)
+class PagePosition:
+    """How the page of an album or of an artist was left. It doesn't tell one page from another: they are all equal."""
+
+    value: float = field(default=0, compare=False)
+    is_showing_all: bool = field(default=False, compare=False)
+    is_showing_related: bool = field(default=False, compare=False)
+
+
+def scroll_to_value(scrolled, value, num_tries=JUMP_TRIES):
+    """Before the page is painted. If it isn't as long as it was yet, it's tried again a moment later."""
+
+    adjustment = scrolled.get_vadjustment()
+
+    if not value:
+        adjustment.set_value(0)
+        return
+
+    def go():
+
+        adjustment.set_value(value)
+
+        if num_tries and abs(adjustment.get_value() - value) >= 1 and scrolled.get_mapped():
+            GLib.timeout_add(
+                JUMP_WAIT_MS, lambda: scroll_to_value(scrolled, value, num_tries - 1) or GLib.SOURCE_REMOVE)
+
+    after_layout(scrolled, go)
 
 
 class PlaceButton(Gtk.Button):
@@ -559,7 +603,11 @@ class CollectionPage:
         self.album = None         # the one that is open
         self.artist = None        # and the artist
         self.song_artists = {}    # path: artist, of every song
-        self.trail = []           # [("album", CollectionItem) or ("artist", name)], where Back goes from one to another
+        # Where Back goes from one to another: [("album", CollectionItem, position) or ("artist", name, position)]
+        self.trail = []
+        self.awaited_position = None  # of the album or the artist that you come back to
+        self._awaited_view = None     # of the list, for when it's in sight again
+        self._left_place = None       # where the list was the last time that it was in sight
         self.is_album_from_profile = False
         self.has_chosen_kind = False
         self.is_reviewing = False    # only the artists whose picture was added without you
@@ -875,13 +923,72 @@ class CollectionPage:
         self.is_reviewing = False
         self._before_search = None
         self._shown = None
+        self._awaited_view = None
+        self._left_place = None
+        self._set_search_text("")
+
+    def _set_search_text(self, text):
         self._setting = True
-        self.search_entry.set_text("")
+        self.search_entry.set_text(text)
         self._setting = False
+
+    def get_view(self):
+        """What the list shows and where it is, also from the page of an album or of an artist."""
+
+        if self._awaited_view is not None:
+            return self._awaited_view
+
+        self.keep_place()
+        return CollectionView(self.kind, self.grouping, self.query, self.is_reviewing, self.has_chosen_kind,
+                              self._before_search, self._left_place)
+
+    def keep_place(self):
+        """Before the list goes out of sight."""
+
+        if self._shown is None or self.own_profile.page_id != "collection" or not self.scrolled.get_mapped():
+            return
+
+        place = self._get_first_in_sight(is_exact=True)
+
+        if place[0] is not None or self.scrolled.get_vadjustment().get_value() < 1:
+            # Or else its rows aren't there yet
+            self._left_place = place
+
+    def return_to_view(self, view):
+        """The next time that the list is in sight, it's this one: the player may have opened another in it."""
+        self._awaited_view = view
+
+    def _show_awaited_view(self):
+        """The place where the list has to be, or None if it's there already."""
+
+        old_view = CollectionView(self.kind, self.grouping, self.query, self.is_reviewing)
+        view, self._awaited_view = self._awaited_view, None
+
+        if view is None:
+            return None
+
+        if view != old_view:
+            self.query = view.query
+            self._set_search_text(view.query)
+            self._before_search = view.before_search
+            self.is_reviewing = view.is_reviewing
+            self.has_chosen_kind = view.has_chosen_kind
+            self._set_kind(view.kind)
+
+            if view.grouping != self.grouping:
+                self.grouping = view.grouping
+                self._set_active(self.grouping_buttons[view.grouping])
+
+        elif view.place == self._left_place:
+            return None
+
+        return view.place
 
     def refresh(self):
 
         self._listen()
+        num_fills = self._num_fills
+        place = self._show_awaited_view()
         summary = self.own_profile.get_collection(self._on_read)
         found = summary.get("items") if summary else None
 
@@ -905,6 +1012,13 @@ class CollectionPage:
             self.items = {kind: [] for kind in KINDS}
 
         self.fill()
+
+        if place is None and self._num_fills != num_fills:
+            # Made again meanwhile, with what has just come or in a window of another size
+            place = self._left_place
+
+        if place is not None and self._shown is not None:
+            self._put_in_place(*place)
 
     def _set_items(self, summary):
 
@@ -964,6 +1078,7 @@ class CollectionPage:
         if self.own_profile.page_id != "collection":
             return
 
+        self.keep_place()
         self.own_profile.refresh()
 
         if file_path:
@@ -1527,6 +1642,9 @@ class CollectionPage:
         else:
             self.jump_motion.finish()
 
+        # Instead of to where it was going
+        self._num_resizes += 1
+        self._held_place = None
         self.jumped_place = place
         self.jump(index)
 
@@ -1814,11 +1932,16 @@ class CollectionPage:
         """The row of this cover, this far from the top."""
 
         self._held_place = (first_item, top)
-        index = next((index for index, row in enumerate(self.rows) if first_item in row), 0)
+        # Read again, an album may have another date or another year, and it's still the same one
+        key = first_item.key if first_item is not None else None
+        index = next((index for index, row in enumerate(self.rows)
+                      if not isinstance(row[0], Divider) and any(item.key == key for item in row)), 0)
 
         if index:
             self._num_first_rows = None
             self.view.scroll_to(index, Gtk.ListScrollFlags.NONE, None)
+        else:
+            self.scrolled.get_vadjustment().set_value(0)
 
         self._num_resizes += 1
         resize = self._num_resizes
@@ -1868,8 +1991,9 @@ class CollectionPage:
         if self.motion.is_held and not self.motion.is_moving():
             self.motion.go(*self._get_pieces())
 
-    def _get_first_in_sight(self):
-        """The first cover that is whole, and how far its row is from the top; from the very top, (None, 0)."""
+    def _get_first_in_sight(self, is_exact=False):
+        """The first cover that is whole, and how far its row is from the top; from the very top, (None, 0).
+        is_exact: also when a part of it is over the top, to leave it just there."""
 
         if self.scrolled.get_vadjustment().get_value() < 1:
             return None, 0
@@ -1887,7 +2011,7 @@ class CollectionPage:
             return None, 0
 
         top, index = min(found)
-        return self.rows[index][0], max(0, top)
+        return self.rows[index][0], top if is_exact else max(0, top)
 
     def _get_pieces(self):
         """For the motion: ({what it is: Piece}, their texts), of what is in sight."""
@@ -2023,23 +2147,46 @@ class CollectionPage:
         sdopen.open_files(self.own_profile.users_view.window, [file_path], queue=file_paths, goes_on=False)
 
     def show_album(self, album):
-        """From the covers, from your profile or from an artist: that is where Back goes. From one album to another, it
-        stays."""
+        """From the covers, from your profile, from an artist or from another album: that is where Back goes."""
 
-        if self.own_profile.page_id == "artist":
-            if self.trail and self.trail[-1] == ("album", album):
+        if self.own_profile.page_id in {"album", "artist"}:
+            if self.own_profile.page_id == "album" and album.key == self.album.key:
+                # The same one, maybe read again
+                pass
+
+            elif self.trail and self.trail[-1][:2] == ("album", album):
                 self.go_back()
                 return
 
-            self.trail.append(("artist", self.artist))
-
-        elif self.own_profile.page_id != "album":
+            else:
+                self._add_to_trail()
+        else:
             self.trail.clear()
             self.is_album_from_profile = self.own_profile.page_id == "profile"
             self._forget_entry()
 
         self.album = album
         self.own_profile.show("album")
+
+    def _add_to_trail(self):
+
+        page_id = self.own_profile.page_id
+        self.trail.append((page_id, self.album if page_id == "album" else self.artist, self.get_position()))
+
+    def get_position(self):
+        """Of the album or the artist in sight, or None."""
+
+        page_id = self.own_profile.page_id
+
+        if page_id not in {"album", "artist"}:
+            return None
+
+        return (self.album_page if page_id == "album" else self.artist_page).get_position()
+
+    def take_awaited_position(self):
+        """Where the page that is about to be shown was left, or its start if it's opened now."""
+        position, self.awaited_position = self.awaited_position, None
+        return position or PagePosition()
 
     def _forget_entry(self):
         """From the covers, Back goes to them again, whatever the player had opened before."""
@@ -2060,14 +2207,18 @@ class CollectionPage:
 
                 return
 
-            self.trail.append(("artist", self.artist))
-
-        elif self.own_profile.page_id == "album":
-            if self.trail and self.trail[-1] == ("artist", artist):
+            if self.trail and self.trail[-1][:2] == ("artist", artist):
                 self.go_back()
                 return
 
-            self.trail.append(("album", self.album))
+            self._add_to_trail()
+
+        elif self.own_profile.page_id == "album":
+            if self.trail and self.trail[-1][:2] == ("artist", artist):
+                self.go_back()
+                return
+
+            self._add_to_trail()
         else:
             self.trail.clear()
             self.is_album_from_profile = False
@@ -2108,7 +2259,7 @@ class CollectionPage:
         if not self.trail:
             return False
 
-        page_id, value = self.trail.pop()
+        page_id, value, self.awaited_position = self.trail.pop()
 
         if page_id == "album":
             self.album = value
@@ -2158,6 +2309,7 @@ class CollectionPage:
             return True
 
         self.trail.clear()
+        self._awaited_view = None
         song = next((item for item in self.items[SONGS] if item.file_path == file_path), None)
         is_here = is_here and self.own_profile.page_id == "collection"
         shown = self._shown
@@ -2577,9 +2729,11 @@ class AlbumPage:
 
         self._listen()
         album = self.collection_page.album
+        value = self.collection_page.take_awaited_position().value
 
         if album is self.album and self.songs:
             self._fill()
+            scroll_to_value(self.scrolled, value)
             return
 
         self.album = album
@@ -2587,6 +2741,9 @@ class AlbumPage:
         self.selected_path = None
         self.is_filled = False
         self.scrolled.get_vadjustment().set_value(0)
+
+        if value:
+            scroll_to_value(self.scrolled, value)
 
         def on_read(songs):
 
@@ -2612,6 +2769,9 @@ class AlbumPage:
             GLib.timeout_add(SONGS_WAIT_MS, on_late)
 
         read_album_songs(album, on_read)
+
+    def get_position(self):
+        return PagePosition(self.scrolled.get_vadjustment().get_value())
 
     def _keep_songs(self, album, songs):
 

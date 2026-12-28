@@ -98,10 +98,10 @@ class CollectionPageTest(TestCase):
         self.assertEqual(song["played"], [[[song["path"]], song["path"]]])
 
         self.assertEqual([motion["page"] for motion in results["album_motions"]],
-                         ["album", "collection", "album", "collection", "artist", "album"])
-        # The artist has 300 albums, and that one isn't in sight
+                         ["album", "album", "collection", "album", "collection", "artist", "album"])
+        # The artist has 300 albums, and that one isn't in sight. Nor is the first album among the others of the second
         self.assertEqual([motion["has_cover"] for motion in results["album_motions"]],
-                         [True, False, True, True, False, True])
+                         [True, False, True, True, True, False, True])
 
         for motion in results["album_motions"]:
             self.assertTrue(motion["is_held"])
@@ -119,6 +119,11 @@ class CollectionPageTest(TestCase):
             ["collection", "Someone", "Back to your profile"],
             ["album", other, "Back to Someone"], ["artist", "Someone", f"Back to {first}"]])
         self.assertEqual(artist["num_albums"], 300)
+        left, other_artist, returned, opened = artist["positions"]
+        self.assertEqual(left, ["Someone", True, 900])
+        self.assertEqual(other_artist, ["Other 1", False, 0])
+        self.assertEqual(returned, left)
+        self.assertEqual(opened, ["Someone", False, 0])
         self.assertEqual(artist["songs"], ["/none/loose.flac"])
         self.assertEqual(artist["played"], [[1, "/none/loose.flac"], [301, None]])
 
@@ -173,6 +178,14 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["playing"], [["collection", "songs", "", False, [[True, True]]],
                                               ["album", "songs", "", True, []]])
+
+        for before, song, after in results["returning"]:
+            self.assertEqual(before[:2], ["collection", "albums"])
+            self.assertTrue(before[-1])
+            self.assertEqual(song[:4], ["collection", "songs", "", ""])
+            self.assertEqual(before, after)
+
+        self.assertEqual(len(results["returning"]), 4)
         self.assertEqual(results["bars_moving"], [True, False])
 
         shown, in_sight = results["place_after_going"]
