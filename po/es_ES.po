@@ -9987,6 +9987,10 @@ msgstr[1] "Muéstralos"
 msgid "No results"
 msgstr "Ningún resultado"
 
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseek oculta algunos nombres sin avisar.\nPrueba con el título de un álbum o de una canción."
+
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
 "Try other words. Or add it to your wishes and we'll keep looking for you."

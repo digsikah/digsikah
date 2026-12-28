@@ -10025,6 +10025,10 @@ msgstr[1] "Erakutsi"
 msgid "No results"
 msgstr "Emaitzarik ez"
 
+#: pynicotine/gtkgui/search.py
+msgid "Soulseek hides some names without saying so.\nTry the title of an album or a song."
+msgstr "Soulseekek izen batzuk abisatu gabe ezkutatzen ditu.\nSaiatu album edo abesti baten izenburuarekin."
+
 #: pynicotine/gtkgui/search.py:2108
 msgid ""
 "Try other words. Or add it to your wishes and we'll keep looking for you."

@@ -3916,7 +3916,11 @@ class Search:  # pylint: disable=too-many-public-methods
                 state.show_empty(_("No results"),
                                  _("Try other words, or save the search and we'll tell you if it turns up."),
                                  icon_name="sd-star-symbolic", button_label=_("Save as wish"),
-                                 callback=self.on_add_wish, primary=True)
+                                 callback=self.on_add_wish, primary=True,
+                                 # Some names never come back and aren't in the list of hidden ones that the server
+                                 # sends, so we can't tell when it's that and when nobody has it
+                                 note=_("Soulseek hides some names without saying so.\nTry the title of an album or "
+                                        "a song."))
             else:
                 state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."),
                                    skeleton=True)
