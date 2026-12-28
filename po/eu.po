@@ -19047,6 +19047,10 @@ msgid "Musical tastes"
 msgstr "Musika-gustuak"
 
 #: pynicotine/gtkgui/sdstatspage.py
+msgid "Of the whole period, without filters"
+msgstr "Aldi osokoa, iragazkirik gabe"
+
+#: pynicotine/gtkgui/sdstatspage.py
 msgid "Latest new artists"
 msgstr "Azken artista berriak"
 

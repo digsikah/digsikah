@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -312,6 +313,36 @@ class RowList(Gtk.Stack):
 
         if position is not None and hasattr(self.view, "scroll_to"):
             self.view.scroll_to(position, Gtk.ListScrollFlags.NONE, None)
+            # Only once it has a place there: on the next frame
+            ticks = iter((GLib.SOURCE_CONTINUE,))
+            self.view.add_tick_callback(lambda *_args: next(ticks, None) or self._keep_selected_clear())
+
+        return GLib.SOURCE_REMOVE
+
+    def _keep_selected_clear(self):
+        """The chosen row, away from the last one, that fades, and from the edges."""
+
+        cell = next((cell for cell, _item in self._cells
+                     if cell.row is not None and cell.row.key == self.selected), None)
+
+        if cell is None or cell.get_parent() is None:
+            return GLib.SOURCE_REMOVE
+
+        is_valid, bounds = cell.get_parent().compute_bounds(self.scrolled)
+
+        if not is_valid:
+            return GLib.SOURCE_REMOVE
+
+        adjustment = self.scrolled.get_vadjustment()
+        room = self.scrolled.HEIGHT * get_ui_scale()
+        top = bounds.get_y()
+        too_low = top + bounds.get_height() - (self.scrolled.get_height() - room)
+
+        # The adjustment stops at the first and the last rows, that need no room
+        if too_low > 0:
+            adjustment.set_value(adjustment.get_value() + too_low)
+        elif top < room:
+            adjustment.set_value(adjustment.get_value() + top - room)
 
         return GLib.SOURCE_REMOVE
 
@@ -965,6 +996,68 @@ class TileGrid(Gtk.Grid):
             self.add_tile(tile)
 
 
+class ChosenCountry(Gtk.Box):
+    """The country the page is about, beside the title over the map, with a button to forget it and two to go through
+    the others."""
+
+    __gtype_name__ = "SdStatsChosenCountry"
+
+    def __init__(self, on_choose, on_remove):
+        """on_choose(code); on_remove()."""
+
+        super().__init__(spacing=4, visible=False, valign=Gtk.Align.CENTER)
+        add_css_class(self, "sd-chosen-country")
+        self._codes = {}  # step: country before (-1) or after (1)
+        self._buttons = {}
+
+        # Before the name, so that they stay under the pointer whatever its length
+        for step, icon_name in ((-1, "sd-chevron-left-symbolic"), (1, "sd-chevron-right-symbolic")):
+            self._buttons[step] = button = self._create_button(
+                icon_name, lambda _button, step=step: on_choose(self._codes[step]))
+            self.append(button)
+
+        self.flag = Gtk.Image(valign=Gtk.Align.CENTER, margin_start=8, margin_end=4)
+        add_css_class(self.flag, "sd-stats-flag")
+        self.append(self.flag)
+        self.name_label = full_text_when_cut(new_label())
+        self.append(self.name_label)
+        self.remove_button = self._create_button("sd-dismiss-symbolic", lambda _button: on_remove())
+        self.append(self.remove_button)
+
+    @staticmethod
+    def _create_button(icon_name, on_click):
+
+        button = Gtk.Button(icon_name=icon_name, valign=Gtk.Align.CENTER)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-pane-icon-button")
+        button.connect("clicked", on_click)
+        return button
+
+    def set_country(self, code, codes=()):
+        """codes: those of the list, in its order."""
+
+        self.set_visible(code is not None)
+
+        if code is None:
+            return
+
+        name = get_country_name(code)
+        self.flag.set_from_icon_name(get_flag_icon_name(code))
+        self.name_label.set_label(name)
+        self.remove_button.set_tooltip_text(_("Remove %s") % name)
+        set_name(self.remove_button, _("Remove %s") % name)
+        index = codes.index(code) if code in codes else None
+
+        for step, button in self._buttons.items():
+            is_there = index is not None and 0 <= index + step < len(codes)
+            self._codes[step] = codes[index + step] if is_there else None
+            neighbor = get_country_name(self._codes[step]) if is_there else None
+            text = _("Previous") if step < 0 else _("Next")
+            button.set_sensitive(is_there)
+            button.set_tooltip_text(neighbor or text)
+            set_name(button, ": ".join(filter(None, (text, neighbor))))
+
+
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
@@ -1055,7 +1148,8 @@ class StatisticsPage:
             "format": RowList(lambda key: self.toggle("format", key), lambda *_args: False),
             "username": RowList(lambda key: self.toggle("username", key), self._popup_user_menu, is_tall=True,
                                 on_hover=self._on_user_hovered, ban_marks=self.own_profile.stats_ban_marks),
-            "country": RowList(lambda key: self.toggle("country", key), lambda *_args: False)
+            "country": RowList(lambda key: self.toggle("country", key), lambda *_args: False,
+                               on_hover=self._on_country_hovered)
         }
         self.shelf = AlbumShelf(self._on_album_clicked, self._popup_album_menu, self.covers)
         # It uses the pieces of this page
@@ -1081,6 +1175,12 @@ class StatisticsPage:
         cards["albums"].add_controls(self.shelf.arrows)
         cards["map"].on_size_changed = self._on_map_size
         cards["map"].extras.append(self.countries_label)
+        # Whose users they are, when the page is about a country
+        self.users_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        cards["users"].extras.append(self.users_label)
+        self.chosen_country = ChosenCountry(
+            lambda code: self.toggle("country", code), self._on_country_removed)
+        self.board.groups["users"].add_detail(self.chosen_country)
 
         for card_id, content in contents.items():
             if card_id != "map":
@@ -1236,7 +1336,20 @@ class StatisticsPage:
     def _on_user_hovered(self, row):
 
         if self.map is not None:
-            self.map.set_highlighted(row.country if row is not None else None)
+            code = row.country if row is not None else None
+            self.map.set_highlighted(code, get_country_name(code) if code else None)
+
+    def _on_country_hovered(self, row):
+
+        if row is None or row.key != self.filters.get("country"):
+            # The chosen one already has its outline, and its name over the map
+            self._on_user_hovered(row)
+
+    def _on_country_removed(self):
+
+        self.clear_filters("country")
+        # The button that was pressed is gone, as when a filter is removed from above
+        self.own_profile.stats_menu_button.grab_focus()
 
     def _get_filter_text(self, kind, value):
 
@@ -1477,6 +1590,9 @@ class StatisticsPage:
             "activity": (_("Activity"), None)
         }
 
+        country = self.filters.get("country")
+        self.users_label.set_label(get_country_name(country) if country is not None else "")
+
         for card_id, card in self.board.cards.items():
             card.set_titles(*titles[card_id])
 
@@ -1485,8 +1601,9 @@ class StatisticsPage:
         self.board.set_group_texts({
             "music": (_("Music"), ""),
             "users": (_("Users and countries"), ngettext("%(num)s country", "%(num)s countries", num_countries) % {
-                "num": humanize(num_countries)} if num_countries else ""),
-            "facts": (_("Fun facts"), ""),
+                "num": humanize(num_countries)} if num_countries and country is None else ""),
+            # They stay as they are, and beside what does change it has to be said
+            "facts": (_("Fun facts"), _("Of the whole period, without filters") if self.filters else ""),
             "tastes": (_("Musical tastes"), ""),
             "activity": (_("Activity"), ""),
             "own_tastes": (_("Your tastes"), "")
@@ -1771,6 +1888,7 @@ class StatisticsPage:
         num_unknown = total - sum(count.num_files for count in known)
         maximum = known[0].num_files if known else 1
         self._num_country_files = total
+        self.chosen_country.set_country(self.filters.get("country"), [count.key for count in known])
         rows = [
             Row(count.key, get_country_name(count.key), count.num_files / maximum,
                 format_percent(count.num_files, total),
