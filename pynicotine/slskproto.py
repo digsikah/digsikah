@@ -1234,9 +1234,9 @@ class NetworkThread(Thread):
             return
 
         if conn.is_established and not init.outgoing_msgs:
-            # It was used, and whoever is at the other end closed it when done, as programs do after a search result. The
-            # indirect attempt made at the same time isn't needed any more: kept until its timeout, it would swallow what
-            # we send them meanwhile, such as the results of their next search
+            # It was used, and whoever is at the other end closed it when done, as programs do after a search result.
+            # The indirect attempt made at the same time isn't needed any more: kept until its timeout, it would swallow
+            # what we send them meanwhile, such as the results of their next search
             self._indirect_token_init_msgs.pop(init.indirect_token, None)
 
         if init.indirect_token in self._indirect_token_init_msgs:
