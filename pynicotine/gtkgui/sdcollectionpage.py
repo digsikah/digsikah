@@ -1190,8 +1190,8 @@ class CollectionPage:
                                        SONGS: _("Show the loose songs")}[other])
             button.connect("clicked", lambda *_args: self.kind_buttons[other].set_active(True))
 
-        self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query.strip(),
-                                        text, button, is_large=True)
+        self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query, text,
+                                        button, is_large=True)
 
     def _fill_reading(self):
         """The first time, the tags of all the songs are read: the shape of the page, and how much is left."""
@@ -1801,7 +1801,7 @@ class CollectionPage:
 
     def on_search_changed(self, entry):
 
-        query = entry.get_text()
+        query = entry.get_text().strip()
 
         if self._setting or query == self.query:
             return

@@ -253,3 +253,10 @@ class CollectionItemsTest(TestCase):
             self.assertEqual([item.title for item in find_items(albums, text)], expected)
 
         self.assertEqual(get_titles(arrange_items(albums, YEARS, is_flat=True)), [(None, ["Untrue", "Homogenic"])])
+
+    def test_find_with_any_apostrophe(self):
+
+        albums = create_albums(("Gigi D’Agostino", "L'Amour Toujours", 1999, ""))
+
+        for text in ("d'agostino", "D’AGOSTINO", "l’amour"):
+            self.assertEqual(len(find_items(albums, text)), 1, text)

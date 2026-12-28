@@ -28,7 +28,27 @@ class ArtistPicture:
 
         self.credit = credit
         # Any name can be a file name this way, with its case and its accents or without them
-        self.file_name = hashlib.sha256(fold(artist)[0].encode("utf-8", "replace")).hexdigest()[:32]
+        name = fold(artist)[0]
+        self.file_name = self._get_file_name(name)
+
+        if "'" in name and self.get_source_path() is None:
+            self._bring_old_copy(self._get_file_name(name.replace("'", "’")))
+
+    @staticmethod
+    def _get_file_name(name):
+        return hashlib.sha256(name.encode("utf-8", "replace")).hexdigest()[:32]
+
+    def _bring_old_copy(self, old_file_name):
+        """Before, the typographic apostrophe made another file name."""
+
+        for extension in (*EXTENSIONS, CREDIT_EXTENSION):
+            path = self.get_saved_path(extension)
+
+            try:
+                os.replace(encode_path(os.path.join(os.path.dirname(path), f"{old_file_name}.{extension}")),
+                           encode_path(path))
+            except OSError:
+                pass  # as nearly always, there isn't any
 
     def get_saved_path(self, extension):
         return os.path.join(config.data_folder_path, FOLDER_NAME, f"{self.file_name}.{extension}")
