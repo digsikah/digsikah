@@ -874,9 +874,10 @@ class MiniPlayer:
 
         if state == sdaudio.FAILED:
             # Moved or deleted since the list was read: no other player would open it either
-            self.details_label.set_text(
-                _("Digsikah can't play this file. Try your usual player.") if os.path.isfile(self.file_path)
-                else _("This file isn't in its folder anymore."))
+            text = (_("Digsikah can't play this file. Try your usual player.") if os.path.isfile(self.file_path)
+                    else _("This file isn't in its folder anymore."))
+            self.details_label.set_text(text)
+            self.details_label.set_tooltip_text(text)  # in a narrow window it's cut
             add_css_class(self.details_label, "sd-player-error")
             return True
 
