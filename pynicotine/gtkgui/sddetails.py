@@ -25,6 +25,7 @@ from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sddb import DatabaseError
+from pynicotine.sdfoldertags import add_folder_tags
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
@@ -80,6 +81,11 @@ def read_full_title(file_path):
     return f"{artist} — {title}" if artist and artist.casefold() not in title.casefold() else title
 
 
+def _with_folder_tags(song_paths, tags):
+    """The tags of these songs. Where they say nothing, what the name of their folder says."""
+    return add_folder_tags({path: tags.get(path) or NO_TAGS for path in song_paths})
+
+
 def _read_folder_album(folder_path, song_paths, database):
     """The album a folder is, or None, with the tags as they are now in the files. For a thread."""
 
@@ -92,7 +98,7 @@ def _read_folder_album(folder_path, song_paths, database):
         return None  # closed while quitting
 
     tags = {path: file_tags for path, (file_tags, _modified_at) in known.items()}
-    return create_folder_album(folder_path, song_paths, {**tags, **found})
+    return create_folder_album(folder_path, song_paths, _with_folder_tags(song_paths, {**tags, **found}))
 
 
 class FolderAlbums(BackgroundReader):
@@ -114,7 +120,8 @@ class FolderAlbums(BackgroundReader):
 
         # What was saved of them, so that the name of the folder doesn't flash before the one of the album
         known = {path: file_tags for path, (file_tags, _modified_at) in database.get_tags_of_files(song_paths).items()}
-        album = create_folder_album(folder_path, song_paths, known) if len(known) == len(song_paths) else None
+        album = (create_folder_album(folder_path, song_paths, _with_folder_tags(song_paths, known))
+                 if len(known) == len(song_paths) else None)
 
         def on_read(found):
             if found != album:
@@ -139,6 +146,7 @@ def _read_folder_contents(_folder_path, song_paths, database):
         return ()  # closed while quitting
 
     tags = {**{path: file_tags for path, (file_tags, _modified_at) in known.items()}, **found}
+    tags = _with_folder_tags(song_paths, tags)
     albums, _loose = group_albums({path: (tags.get(path) or NO_TAGS).album for path in song_paths})
     items, _songs = create_items(albums, [], tags, {})
     return tuple(item for section in arrange_items(items, NAME) for item in section.items)

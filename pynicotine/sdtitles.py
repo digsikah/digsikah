@@ -56,7 +56,7 @@ def split_album_folder(folder_path):
     return None, album, disc
 
 
-def _is_same_artist(name, artist):
+def is_same_artist(name, artist):
     """"Beatles" and "The Beatles", "AC_DC" and "AC/DC"."""
 
     def clean(text):
@@ -65,12 +65,12 @@ def _is_same_artist(name, artist):
     return bool(clean(name)) and clean(name) == clean(artist)
 
 
-def _without_artist(name, artist):
+def without_artist(name, artist):
     """"Maldonados - Lo Ves" → "Lo Ves", next to its artist."""
 
     first, separator, rest = name.partition(" - ")
     first = LEADING_YEAR_PATTERN.sub("", first).strip()
-    return rest.strip() if separator and rest.strip() and _is_same_artist(first, artist) else name
+    return rest.strip() if separator and rest.strip() and is_same_artist(first, artist) else name
 
 
 def read_folder_artist(file_path):
@@ -135,7 +135,7 @@ def split_folder_title(folder_path, file_paths=(), folder_name=None):
     artist = get_folder_artist(folder_path, file_paths)
 
     if artist:
-        return artist, join_album_title("", _without_artist(parts[-1], artist), disc)
+        return artist, join_album_title("", without_artist(parts[-1], artist), disc)
 
     if disc:
         return "", f"{parts[-1]} · {disc}"
@@ -159,7 +159,7 @@ def get_full_song_title(virtual_path, file_path=None):
     if not is_artist_name(artist):
         artist = get_folder_artist(virtual_path.rpartition("\\")[0], [file_path] if file_path else ())
 
-    return f"{artist} — {_without_artist(title, artist)}" if artist else title
+    return f"{artist} — {without_artist(title, artist)}" if artist else title
 
 
 def format_artist(artist):
