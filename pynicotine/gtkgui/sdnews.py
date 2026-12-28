@@ -13,72 +13,57 @@ from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRow
+from pynicotine.gtkgui.widgets.sddialogrows import DialogRows
+from pynicotine.gtkgui.widgets.sddialogrows import dialog_row_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
 def get_news():
-    """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
+    """[(number, [(icon, title, text)])], the newest first. Add a new number at the top for each version. The text
+    is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        # Also replaces the small player of number 1
         (9, [
-            (_("The player, in a window"),
-             _("Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an "
-               "equalizer. The music goes on when you close it. Turn the player on in Settings › General.")),
-            (_("Covers for the albums without one"),
-             _("Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you "
-               "if it's the right one, and can put it inside the songs too: phones and cars show it.")),
-            (_("Tags without junk"),
-             _("Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, "
-               "web addresses and who encoded them. You see what goes first, and you can put it back. To do it with "
-               "everything you download, turn it on in Settings › Downloads.")),
+            ("sd-headphones-symbolic", _("The player, in a window"),
+             _("Click its cover to see it large, with an equalizer. Turn it on in Settings › General.")),
+            ("sd-fl-image-symbolic", _("Covers for the albums without one"),
+             _("In “Your collection”, “Search for the cover” finds it and can put it inside the songs.")),
+            ("sd-fl-tag-symbolic", _("Tags without junk"),
+             _("Right-click your songs and choose “Clean the tags…” to remove ads and web addresses."))
         ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
-            (_("Shared folders: each folder with its cover"),
-             _("The pane on the right is now about what you're looking at: its cover, what's inside and who can "
-               "download it. Who asks you for access, who has it and your groups are in “With a lock”, over your "
-               "folders, with a number when someone is waiting for your answer. The field at the top looks in "
-               "everything you share, songs too.")),
-            (_("Users: albums and folders in one place"),
-             _("Whoever you open, also from a download, shows in Social › Users with the album you're getting first. "
-               "Choose “Folders” over their albums to see everything they share, without going to another page.")),
+            ("sd-fl-folder-multiple-symbolic", _("Shared folders, with covers"),
+             _("The pane on the right shows what's inside a folder and who can download it.")),
+            ("sd-users-symbolic", _("Users: albums and folders in one place"),
+             _("“Folders”, over someone's albums, shows everything they share."))
         ]),
         (7, [
-            (_("Discover, inside your music"),
-             _("Open an album in “Your collection” and click its artist: you'll see all you have by them, and the "
-               "albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to "
-               "find users with your tastes there's “Users like you”, in Social › Users.")),
+            ("sd-fl-album-symbolic", _("Discover, inside your music"),
+             _("Open an album in “Your collection” and click its artist to see the ones you don't have."))
         ]),
         (6, [
-            (_("Social: Chat and Users"),
-             _("Chat has your conversations and the rooms, and opens where you left it. Users has the ones you "
-               "follow, with their new albums first.")),
-            (_("New messages stay in sight"),
-             _("The number on Social also counts messages from people you don't know, and is still there after you "
-               "close Digsikah and open it again.")),
+            ("sd-chat-symbolic", _("Social: Chat and Users"),
+             _("Chat has your conversations and the rooms, and Users the ones you follow.")),
+            ("sd-fl-mail-symbolic", _("New messages stay in sight"),
+             _("The number on Social is still there after you close Digsikah and open it again."))
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
-            (_("Social: Users and Chat, together"),
-             _("Your conversations, the rooms and the people you follow are now in one section, Social. Your "
-               "profile, history and statistics open from your picture at the top right.")),
+            ("sd-person-symbolic", _("Your profile, at the top right"),
+             _("Your profile, history and statistics open from your picture."))
         ]),
         (1, [
-            (_("Small player"),
-             _("Listen to what you download without leaving Digsikah. Turn it on in Settings › General.")),
-            (_("Sounds"),
+            ("sd-speaker-symbolic", _("Sounds"),
              _("Choose discreet (your Windows sound), retro or none, in Settings › Notifications.")),
-            (_("Drag and drop"),
-             _("Drag a folder from File Explorer to Shared folders to share it, or search results to Transfers "
-               "to download them.")),
-            (_("Tidy names and covers"),
-             _("Digsikah can give tidy names to what you download, from its tags, and add the cover of an album "
-               "if it's missing. Both are off: see Settings › Downloads.")),
-            (_("Lists of offline users"),
-             _("A person's Folders show the last list you saw while they're offline, for 30 days.")),
-            (_("Small details"),
-             _("Copying says “Copied”, and a chat shows an arrow to go back to the newest messages, with “@” if "
-               "someone mentions you."))
+            ("sd-folder-add-symbolic", _("Drag and drop"),
+             _("Drag a folder to Shared folders to share it, or search results to Transfers.")),
+            ("sd-fl-rename-symbolic", _("Tidy names and covers"),
+             _("What you download can get tidy names and its cover: see Settings › Downloads.")),
+            ("sd-history-symbolic", _("Lists of offline users"),
+             _("A person's Folders show the last list you saw while they're offline, for 30 days."))
         ])
     ]
 
@@ -129,22 +114,16 @@ class WhatsNewDialog(Dialog):
         if items is None:
             items = [item for _number, entry_items in get_news() for item in entry_items]
 
-        # Windows 11 ContentDialog, like the other dialogs: title and text on the left, with room around them, and the
-        # button in the band below, on the right
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        # The same rows as the other dialogs: an icon that says what it's about, its name and a sentence
+        rows = DialogRows()
 
-        for title, text in items:
-            item_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            title_label = Gtk.Label(label=title, xalign=0, wrap=True, max_width_chars=60)
-            add_css_class(title_label, "sd-wizard-field-title")
+        for icon_name, title, text in items:
             text_label = Gtk.Label(label=text, xalign=0, wrap=True)
             add_css_class(text_label, "dim-label")
-            item_box.append(title_label)
-            item_box.append(readable_text(text_label))
-            box.append(item_box)
+            rows.append(DialogRow(dialog_row_icon(icon_name), None, title, readable_text(text_label)))
 
         # In the band below, so it stays in sight however long the list is
-        self.show_check = Gtk.CheckButton(label=_("Show what's new after an update"), active=is_enabled(),
+        self.show_check = Gtk.CheckButton(label=_("Show after updating"), active=is_enabled(),
                                           valign=Gtk.Align.CENTER)
         self.show_check.connect("toggled", self.on_show_toggled)
 
@@ -153,7 +132,7 @@ class WhatsNewDialog(Dialog):
         ok_button.connect("clicked", lambda *_args: self.close())
 
         content = sd_content_dialog_box(
-            _("What's new in Digsikah"), box, (ok_button,), start_buttons=(self.show_check,), is_reading=True)
+            _("What's new in Digsikah"), rows.widget, (ok_button,), start_buttons=(self.show_check,))
         content.sd_body_scrolled.set_max_content_height(480)
 
         super().__init__(
@@ -161,10 +140,10 @@ class WhatsNewDialog(Dialog):
             content_box=content,
             default_button=ok_button,
             title=_("What's new in Digsikah"),
-            width=548,
+            width=400,
             resizable=False
         )
-        sd_content_dialog_finish(self, is_reading=True)
+        sd_content_dialog_finish(self)
 
     @staticmethod
     def on_show_toggled(check_button):

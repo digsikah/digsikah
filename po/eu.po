@@ -6854,14 +6854,6 @@ msgstr "Orain Erabiltzaileak Soulseekeko erabiltzaileei buruzkoa da. Irekitzen d
 msgid "Small player"
 msgstr "Erreproduzitzaile txikia"
 
-#: pynicotine/gtkgui/sdnews.py:29
-msgid ""
-"Listen to what you download without leaving Digsikah. Turn it on in "
-"Settings › General."
-msgstr ""
-"Entzun deskargatzen duzuna Digsikah-etik irten gabe. Aktibatu Ezarpenak › "
-"Orokorra atalean."
-
 #: pynicotine/gtkgui/sdnews.py:30 pynicotine/gtkgui/sdsettings.py:881
 msgid "Sounds"
 msgstr "Soinuak"
@@ -6878,28 +6870,9 @@ msgstr ""
 msgid "Drag and drop"
 msgstr "Arrastatu eta jaregin"
 
-#: pynicotine/gtkgui/sdnews.py:33
-msgid ""
-"Drag a folder from File Explorer to Shared folders to share it, or search "
-"results to Transfers to download them."
-msgstr ""
-"Arrastatu karpeta bat Fitxategi-arakatzailetik Partekatutako karpetak atalera"
-" partekatzeko, edo bilaketaren emaitzak Transferentziak atalera "
-"deskargatzeko."
-
 #: pynicotine/gtkgui/sdnews.py:35
 msgid "Tidy names and covers"
 msgstr "Izen txukunak eta azalak"
-
-#: pynicotine/gtkgui/sdnews.py:36
-msgid ""
-"Digsikah can give tidy names to what you download, from its tags, and add "
-"the cover of an album if it's missing. Both are off: see Settings › "
-"Downloads."
-msgstr ""
-"Digsikah-ek izen txukunak jar diezazkioke deskargatzen duzunari, "
-"etiketetatik abiatuta, eta albumaren azala gehitu ez badauka. Biak "
-"desaktibatuta daude: ikus Ezarpenak › Deskargak."
 
 #: pynicotine/gtkgui/sdnews.py:38
 msgid "Lists of offline users"
@@ -6912,18 +6885,6 @@ msgid ""
 msgstr ""
 "Pertsona baten Karpetek ikusi zenuen azken zerrenda erakusten dute "
 "konektatuta ez dagoen bitartean, 30 egunez."
-
-#: pynicotine/gtkgui/sdnews.py:40
-msgid "Small details"
-msgstr "Xehetasun txikiak"
-
-#: pynicotine/gtkgui/sdnews.py:41
-msgid ""
-"Copying says “Copied”, and a chat shows an arrow to go back to the newest "
-"messages, with “@” if someone mentions you."
-msgstr ""
-"Kopiatzean «Kopiatuta» agertzen da, eta txat batek gezi bat erakusten du mezu"
-" berrienetara itzultzeko, «@»-rekin norbaitek aipatzen bazaitu."
 
 #: pynicotine/gtkgui/sdnews.py:98 pynicotine/gtkgui/sdnews.py:141
 msgid "What's new in Digsikah"
@@ -17486,14 +17447,6 @@ msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "Social › Erabiltzaileak atalean aurkituko duzu, ··· menuan («Debekatutako erabiltzaileak…»). Debekuak amaiera-data badu, egun horretan automatikoki kentzen da."
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Social: Users and Chat, together"
-msgstr "Soziala: Erabiltzaileak eta Txata, batera"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
-msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
-
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "An artist, an album or a song"
 msgstr "Artista, album edo abesti bat"
@@ -19924,10 +19877,6 @@ msgstr "Ez da erantzun behar"
 msgid "New messages stay in sight"
 msgstr "Mezu berriak bistan geratzen dira"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "The number on Social also counts messages from people you don't know, and is still there after you close Digsikah and open it again."
-msgstr "Social ataleko zenbakiak ezagutzen ez duzun jendearen mezuak ere zenbatzen ditu, eta hor jarraitzen du Digsikah itxi eta berriro irekitzean."
-
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Sort by"
 msgstr "Ordenatu honen arabera"
@@ -19960,10 +19909,6 @@ msgstr "«Zure bilduma» atalean artista bat irekitzean, behin bilatzen dugu, ez
 #: pynicotine/gtkgui/sdnews.py
 msgid "Discover, inside your music"
 msgstr "Aurkitu, zure musikaren barruan"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album in “Your collection” and click its artist: you'll see all you have by them, and the albums you don't have. Click one to search for it. Discover is no longer a page of its own, and to find users with your tastes there's “Users like you”, in Social › Users."
-msgstr "Ireki album bat «Zure bilduma» atalean eta egin klik artistan: harenak dituzun guztiak ikusiko dituzu, eta ez dituzun albumak. Egin klik batean hura bilatzeko. Aurkitu ez da jada orri bereizi bat, eta zure gustuko erabiltzaileak aurkitzeko «Zure moduko erabiltzaileak» duzu, Soziala › Erabiltzaileak atalean."
 
 #: pynicotine/gtkgui/sdtour.py
 msgid "At the top, Chat and Users. In Chat you have your conversations and the rooms. In Users, the ones you follow, with what's new in their folders. “Users like you” finds others with your tastes."
@@ -20159,14 +20104,6 @@ msgstr "Profila eta karpetak"
 msgid "Users: albums and folders in one place"
 msgstr "Erabiltzaileak: albumak eta karpetak leku berean"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Whoever you open, also from a download, shows in Social › Users with the album you're getting first. Choose “Folders” over their albums to see everything they share, without going to another page."
-msgstr "Irekitzen duzun edonor, baita deskarga batetik ere, Soziala › Erabiltzaileak atalean agertzen da, deskargatzen ari zaren albuma lehenengo duela. Aukeratu «Karpetak», bere albumen gainean, partekatzen duen guztia beste orri batera joan gabe ikusteko."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Chat has your conversations and the rooms, and opens where you left it. Users has the ones you follow, with their new albums first."
-msgstr "Txatak zure elkarrizketak eta gelak ditu, eta utzi zenuen lekuan irekitzen da. Erabiltzaileak atalak jarraitzen dituzunak ditu, beren album berriak lehenik."
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "How others see you"
 msgstr "Nola ikusten zaituzten"
@@ -20244,14 +20181,6 @@ msgstr "Hautatu zerbait zer den eta nork deskarga dezakeen ikusteko."
 #: pynicotine/gtkgui/sdhelp.py
 msgid "In Shared folders, click “With a lock”, over your folders: on the right you have what others ask you for, everyone who has access and your groups. When someone is waiting for your answer, a number says it there and in the tab. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 msgstr "Partekatutako karpetetan, egin klik «Giltzarrapoarekin» aukeran, karpeten gainean: eskuinean dituzu besteek eskatzen dizutena, sarbidea duten guztiak eta zure taldeak. Norbait zure erantzunaren zain dagoenean, zenbaki batek adierazten du han eta fitxan. Sarbidea nahi duzunean ken dezakezu. Arau automatikoak Ezarpenak › Partekatutako karpetak atalean daude."
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Shared folders: each folder with its cover"
-msgstr "Partekatutako karpetak: karpeta bakoitza bere azalarekin"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "The pane on the right is now about what you're looking at: its cover, what's inside and who can download it. Who asks you for access, who has it and your groups are in “With a lock”, over your folders, with a number when someone is waiting for your answer. The field at the top looks in everything you share, songs too."
-msgstr "Eskuineko panela begiratzen ari zarenari buruzkoa da orain: azala, barruan zer dagoen eta nork deskarga dezakeen. Nork eskatzen dizun sarbidea, nork duen eta zure taldeak «Giltzarrapoarekin» atalean daude, karpeten gainean, zenbaki batekin norbait zure erantzunaren zain dagoenean. Goiko eremuak partekatzen duzun guztian bilatzen du, abestietan ere bai."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
@@ -20413,9 +20342,6 @@ msgstr "Barra bat behean, daukazuna entzuteko. Azalak leiho batean irekitzen du"
 msgid "The player, in a window"
 msgstr "Erreproduzitzailea, leiho batean"
 
-msgid "Click the cover in the bar at the bottom to see it large, with what comes next, shuffle and an equalizer. The music goes on when you close it. Turn the player on in Settings › General."
-msgstr "Egin klik beheko barrako azalean handi ikusteko, ondoren datorrena, ausazko ordena eta ekualizadorea barne. Musikak jarraitzen du ixten duzunean. Aktibatu erreproduzitzailea hemen: Ezarpenak › Orokorra."
-
 msgid "You follow them. Click to stop."
 msgstr "Jarraitzen duzu. Egin klik jarraitzeari uzteko."
 
@@ -20572,10 +20498,6 @@ msgstr "Ireki «Zure bilduma»n eta klikatu «Bilatu azala». Digsikah-ek MusicB
 msgid "Covers for the albums without one"
 msgstr "Azalak azalik gabeko albumentzat"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Open an album without a cover in “Your collection” and click “Search for the cover”. Digsikah asks you if it's the right one, and can put it inside the songs too: phones and cars show it."
-msgstr "Ireki azalik gabeko album bat «Zure bilduma»n eta klikatu «Bilatu azala». Digsikah-ek zuzena den galdetzen dizu, eta abestien barruan ere jar dezake: horrela mugikorrean eta autoan ikusten da."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Web addresses in titles"
 msgstr "Webguneak izenburuetan"
@@ -20705,10 +20627,6 @@ msgstr "Abesti batzuek publizitatea dute iruzkinetan, webguneak izenburuetan edo
 msgid "Tags without junk"
 msgstr "Zaborrik gabeko etiketak"
 
-#: pynicotine/gtkgui/sdnews.py
-msgid "Right-click your songs in Downloads or in Shared folders and choose “Clean the tags…” to remove ads, web addresses and who encoded them. You see what goes first, and you can put it back. To do it with everything you download, turn it on in Settings › Downloads."
-msgstr "Egin klik eskuineko botoiarekin zure abestietan, Deskargak edo Partekatutako karpetak atalean, eta aukeratu «Garbitu etiketak…» publizitatea, webguneak eta nork kodetu zituen kentzeko. Lehenik zer kenduko den ikusten duzu, eta desegin dezakezu. Deskargatzen duzun guztiarekin egiteko, aktibatu Ezarpenak › Deskargak atalean."
-
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song is in use. It'll be done when it's free"
 msgstr "Abesti hau erabiltzen ari da. Libre geratzean egingo da"
@@ -20716,3 +20634,59 @@ msgstr "Abesti hau erabiltzen ari da. Libre geratzean egingo da"
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "This song can't be changed"
 msgstr "Abesti hau ezin da aldatu"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › General."
+msgstr "Egin klik azalean handi ikusteko, ekualizadorearekin. Aktibatu hemen: Ezarpenak › Orokorra."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In “Your collection”, “Search for the cover” finds it and can put it inside the songs."
+msgstr "«Zure bilduma» atalean, «Bilatu azala» aukerak aurkitu eta abestien barruan jar dezake."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click your songs and choose “Clean the tags…” to remove ads and web addresses."
+msgstr "Egin klik eskuineko botoiarekin zure abestietan eta aukeratu «Garbitu etiketak…» publizitatea kentzeko."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The pane on the right shows what's inside a folder and who can download it."
+msgstr "Eskuineko zutabeak karpeta batean zer dagoen eta nork deskarga dezakeen erakusten du."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Folders”, over someone's albums, shows everything they share."
+msgstr "«Karpetak», norbaiten albumen gainean, partekatzen duen guztia erakusten du."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Open an album in “Your collection” and click its artist to see the ones you don't have."
+msgstr "Ireki album bat «Zure bilduma» atalean eta egin klik artistan, ez dituzunak ikusteko."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Chat has your conversations and the rooms, and Users the ones you follow."
+msgstr "Txata atalean zure elkarrizketak eta gelak daude, eta Erabiltzaileak atalean jarraitzen dituzunak."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "The number on Social is still there after you close Digsikah and open it again."
+msgstr "Soziala ataleko zenbakia hor dago oraindik Digsikah itxi eta berriro irekitzean."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, at the top right"
+msgstr "Zure profila, goian eskuinean"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your profile, history and statistics open from your picture."
+msgstr "Profila, historia eta estatistikak zure argazkitik irekitzen dira."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Drag a folder to Shared folders to share it, or search results to Transfers."
+msgstr "Arrastatu karpeta bat Partekatutako karpetak atalera partekatzeko, edo emaitzak Transferentziak atalera."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "What you download can get tidy names and its cover: see Settings › Downloads."
+msgstr "Deskargatzen duzunak izen txukunak eta azala izan ditzake: ikusi Ezarpenak › Deskargak."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders, with covers"
+msgstr "Partekatutako karpetak, azalekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Show after updating"
+msgstr "Erakutsi eguneratzean"
