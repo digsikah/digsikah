@@ -104,16 +104,17 @@ class RecordSongs:
         self.widget.append(self.scrolled)
         self.show_record(None)
 
-    def show_record(self, username, item=None, title=None, has_records=False):
-        """The songs of a record, or none: has_records says whether there's one to pick. A folder without music (comics,
-        books, films) shows its files. item["no_songs"]: (title, text) that say why we don't have them.
+    def show_record(self, username, item=None, title=None, has_records=False, has_music=True):
+        """The songs of a record, or none: has_records says whether there's one to pick, and has_music, whether they are
+        records or folders of something else. A folder without music (comics, books, films) shows its files.
+        item["no_songs"]: (title, text, icon) that say why we don't have them.
         item["is_owned"]: you have the record, so all of its songs, although some files have another name
         ("Song (feat. Someone)")."""
 
         songs = (item["audio_files"] or [file_data for file_data in item["files"] if file_data.path]) if item else []
         shown = (username, item["folder"], title, len(songs), item.get("no_songs"),
                  item.get("is_owned"), item.get("is_downloading"), item.get("num_downloaded")) \
-            if item is not None else (has_records,)
+            if item is not None else (has_records, has_music)
 
         if shown == self._shown:
             # The list beside it was built again (the window is narrower): these rows, and where you were, stay
@@ -128,14 +129,18 @@ class RecordSongs:
 
         self.facts.set_visible(item is not None)
         self.state.widget.set_visible(item is None and has_records)
-        self.title.set_text(title or _("Songs"))
+        self.title.set_text(title or (_("Songs") if has_music else _("Files")))
 
         if item is None:
             self.download_button.set_visible(False)
             self.request_button.set_visible(False)
 
-            if has_records:
+            if has_records and has_music:
                 self.state.show_empty(_("Pick a record"), _("You'll see its songs here before you download it."))
+            elif has_records:
+                self.state.show_empty(_("Pick a folder"), _("You'll see its files here before you download it."),
+                                      icon_name="sd-document-symbolic")
+
             return
 
         if not songs:

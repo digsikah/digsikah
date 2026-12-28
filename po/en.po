@@ -18457,3 +18457,38 @@ msgid "%s song skipped: it can't be played"
 msgid_plural "%s songs skipped: they can't be played"
 msgstr[0] ""
 msgstr[1] ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr ""
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr ""
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr ""
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr ""

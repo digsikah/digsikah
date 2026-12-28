@@ -22563,3 +22563,38 @@ msgid "%s song skipped: it can't be played"
 msgid_plural "%s songs skipped: they can't be played"
 msgstr[0] "S'ha saltat %s cançó: no es pot reproduir"
 msgstr[1] "S'han saltat %s cançons: no es poden reproduir"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "%(num)s carpeta nova"
+msgstr[1] "%(num)s carpetes noves"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] "%(num)s de %(total)s carpeta"
+msgstr[1] "%(num)s de %(total)s carpetes"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr "Cap carpeta no coincideix amb «%s»"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr "A Carpetes també pots cercar fitxers."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr "Encara no tenim els fitxers"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr "Tria una carpeta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr "Aquí en veuràs els fitxers abans de baixar-la."

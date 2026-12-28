@@ -337,6 +337,12 @@ SCHEMA_MIGRATIONS = (
         changes TEXT NOT NULL
     );
     """,
+
+    # Version 14: whether there was some song in the last list of someone you follow (NULL: not known yet). Without any,
+    # what they share is called folders, not albums, also before their list comes
+    """
+    ALTER TABLE followed_scans ADD COLUMN has_music INTEGER;
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1495,7 +1501,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         row = self._query_one("SELECT scanned_at FROM followed_scans WHERE username = ?", (username,))
         return row["scanned_at"] if row is not None else None
 
-    def record_followed_folders(self, username: str, folders: dict[str, int], now: int | None = None) -> list[str]:
+    def has_followed_music(self, username: str) -> bool | None:
+        """Whether there was some song in their last list. None if it isn't known."""
+
+        row = self._query_one("SELECT has_music FROM followed_scans WHERE username = ?", (username,))
+        return bool(row["has_music"]) if row is not None and row["has_music"] is not None else None
+
+    def record_followed_folders(self, username: str, folders: dict[str, int], now: int | None = None,
+                                has_music: bool | None = None) -> list[str]:
         """Saves the folders (path: number of files) of someone you follow and returns the new ones.
         The first time, nothing is new: it's the starting point. Folders that are gone are forgotten."""
 
@@ -1523,8 +1536,10 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         # The last thing: if the program was closed before, the first list is still the starting point
         with self.transaction() as connection:
             connection.execute(
-                """INSERT INTO followed_scans (username, scanned_at) VALUES (?, ?)
-                   ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at""", (username, now))
+                """INSERT INTO followed_scans (username, scanned_at, has_music) VALUES (?, ?, ?)
+                   ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at,
+                       has_music = excluded.has_music""",
+                (username, now, None if has_music is None else int(has_music)))
 
         return new_paths
 

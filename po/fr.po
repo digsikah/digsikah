@@ -22504,7 +22504,7 @@ msgstr "Rechercher un album"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search their folders"
-msgstr "Rechercher dans ses dossiers"
+msgstr "Rechercher un dossier"
 
 #: pynicotine/gtkgui/sdfollowing.py
 #, python-format
@@ -23396,3 +23396,38 @@ msgid "%s song skipped: it can't be played"
 msgid_plural "%s songs skipped: they can't be played"
 msgstr[0] "%s morceau ignoré : lecture impossible"
 msgstr[1] "%s morceaux ignorés : lecture impossible"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "%(num)s nouveau dossier"
+msgstr[1] "%(num)s nouveaux dossiers"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "%(num)s of %(total)s folder"
+msgid_plural "%(num)s of %(total)s folders"
+msgstr[0] "%(num)s sur %(total)s dossier"
+msgstr[1] "%(num)s sur %(total)s dossiers"
+
+#: pynicotine/gtkgui/sdfollowing.py
+#, python-format
+msgid "No folder matches “%s”"
+msgstr "Aucun dossier ne correspond à « %s »"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "In Folders you can also search for files."
+msgstr "Dans Dossiers, vous pouvez aussi chercher des fichiers."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Its files aren't here yet"
+msgstr "Les fichiers ne sont pas encore là"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a folder"
+msgstr "Choisissez un dossier"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its files here before you download it."
+msgstr "Vous verrez ses fichiers ici avant de le télécharger."

@@ -84,3 +84,33 @@ class FolderWithoutMusicTest(TestCase):
             show(page, "anna")
 
         self.assertEqual(state.show_empty.call_args.args[0], "Their list is empty")
+
+    def test_folders_are_not_called_albums_without_any_song(self):
+
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from pynicotine.gtkgui import sdfollowing
+
+        page = SimpleNamespace(libraries={}, comparisons={})
+        database = Mock()
+
+        with patch.object(sdfollowing, "get_database", return_value=database):
+            for saved, items, has_music in (
+                # Without their list, what the last one said. If nobody knows, albums as always
+                (None, None, True), (True, None, True), (False, None, False),
+                # Their list has the last word
+                (False, {"Music\\Air": {}}, True), (True, {}, False)
+            ):
+                with self.subTest(saved=saved, items=items):
+                    database.has_followed_music.return_value = saved
+                    page.libraries = {} if items is None else {"anna": {"public": [("Comics", [])], "private": []}}
+                    page.comparisons = {"anna": {"items": items}}
+                    self.assertIs(sdfollowing.FollowingPage.has_music(page, "anna"), has_music)
+
+            # The list is here, but it isn't compared yet
+            database.has_followed_music.return_value = False
+            page.comparisons = {}
+            self.assertIs(sdfollowing.FollowingPage.has_music(page, "anna"), False)
+
+        self.assertEqual(sdfollowing.get_person_line(None, "anna", 7), "7 new albums")
+        self.assertEqual(sdfollowing.get_person_line(None, "anna", 7, has_music=False), "7 new folders")
