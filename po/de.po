@@ -24230,3 +24230,7 @@ msgstr "Hinzufügen"
 #: pynicotine/gtkgui/myshares.py
 msgid "Add them"
 msgstr "Hinzufügen"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "It may not be this one: take a look"
+msgstr "Vielleicht nicht der richtige: bitte ansehen"

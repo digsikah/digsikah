@@ -18,25 +18,28 @@ _PLAIN_ORIGINAL = re.compile(r"[\s_]+(?:[-–—][\s_]*)?(original[\s_]+(?:mix|v
 ORIGINAL = "original"
 
 # Another recording, or someone else's work on it: never what you asked for, unless you ask for it
-_OTHER = frozenset((
-    "acapella", "acappella", "acoustic", "bootleg", "cover", "demo", "directo", "dub", "flip", "instrumental",
-    "karaoke", "live", "mashup", "mixed", "refix", "remake", "remix", "remixes", "rework", "vip", "vivo"))
+OTHER_VERSIONS = frozenset((
+    "acapella", "acappella", "acoustic", "bootleg", "cover", "covered", "demo", "directo", "dub", "flip",
+    "instrumental", "karaoke", "live", "mashup", "medley", "megamix", "mixed", "nightcore", "refix", "rehearsal",
+    "remake", "remix", "remixes", "reprise", "rework", "slowed", "tribute", "unplugged", "vip", "vivo"))
+
+# Only in brackets: "Song (BBC Session)". Elsewhere they're words of a title like any other
+_OTHER_IN_BRACKETS = frozenset(("orchestral", "piano", "preview", "sample", "session", "sessions", "snippet", "stems"))
+
+_PARTS = frozenset(("part", "parts", "pt", "pts"))
 
 # The same song, cut shorter or longer. Fine if you didn't ask for a version, but not if you asked for the original
-_CUTS = frozenset((
+CUTS = frozenset((
     "club", "edit", "extended", "inch", "long", "main", "radio", "short", "single", "video", "vocal"))
 
 # They say nothing about which version it is
 _NEUTRAL = frozenset((
-    "a", "album", "and", "bonus", "by", "clean", "deluxe", "digital", "edition", "explicit", "full", "hd", "hq", "in",
-    "mix", "mono", "of", "original", "remaster", "remastered", "s", "stereo", "the", "track", "version", "vs"))
+    "a", "album", "and", "audio", "bonus", "by", "clean", "deluxe", "digital", "edition", "explicit", "full", "hd",
+    "hq", "in", "lyric", "lyrics", "mix", "mono", "music", "of", "oficial", "official", "original", "remaster",
+    "remastered", "s", "stereo", "the", "track", "version", "vs"))
 
-_MARKERS = _OTHER | _CUTS | {"mix", "original", "version"}
+_MARKERS = OTHER_VERSIONS | CUTS | {"mix", "original", "version"}
 _SYNONYMS = {"acappella": "acapella", "instr": "instrumental", "remixed": "remix", "rmx": "remix"}
-
-# In the name of an album, the words that make it another record
-_OTHER_ALBUM = frozenset(("acoustic", "bootleg", "demo", "directo", "instrumental", "karaoke", "live", "remixes",
-                          "vivo"))
 
 
 def _words(text):
@@ -54,7 +57,7 @@ def _bracket_versions(name):
     for text in _BRACKETS.findall(name):
         words = _words(text)
 
-        if words & _MARKERS and not _FEATURING.match(text.strip()):
+        if words & (_MARKERS | _OTHER_IN_BRACKETS) and not _FEATURING.match(text.strip()):
             versions.append(words)
 
     return versions
@@ -91,8 +94,8 @@ def distinctive_words(version):
     return version
 
 
-def _name_versions(name, title, artist):
-    """Every version a file name says, in brackets or after a dash."""
+def _name_versions(name, title, artist, folder_words):
+    """Every version a file name says, in brackets or after a dash. Not the words of its album ("Live Through This")."""
 
     versions = _bracket_versions(name)
     known_words = _words(title) | _words(artist)
@@ -101,6 +104,9 @@ def _name_versions(name, title, artist):
         words = _words(part)
         words_left = words - known_words
 
+        if words <= folder_words and not _words(title) <= words:
+            continue
+
         # "One Day Someone Remix": only the part with the title, or one that is nothing else than a version
         if words_left & _MARKERS:
             versions.append(words_left)
@@ -108,8 +114,8 @@ def _name_versions(name, title, artist):
     return versions
 
 
-def version_matches(name, artist, title):
-    """If a file name (without extension) is the version a title asks for."""
+def version_matches(name, artist, title, folder_words=frozenset()):
+    """If a file name (without extension) is the version a title asks for. folder_words: those of its folders."""
 
     base_title, version = split_version(title)
     wanted = _words(version)
@@ -125,16 +131,16 @@ def version_matches(name, artist, title):
         last_word = _words(base_title.rpartition(" ")[2]) if " " in base_title else frozenset()
         wanted = _words(base_title) if last_word & (_MARKERS - {"live"}) else frozenset()
 
-    for words in _name_versions(name, base_title, artist):
+    for words in _name_versions(name, base_title, artist, folder_words):
         others = {word for word in words if not word.isdigit()} - _NEUTRAL
 
         if want_original:
             if ORIGINAL in words:
                 # "Someone - One Day Original Mix": a name there isn't a remixer
-                others &= _OTHER | _CUTS
+                others &= OTHER_VERSIONS | CUTS | _OTHER_IN_BRACKETS
 
         else:
-            others -= wanted | _CUTS | _words(artist)
+            others -= wanted | CUTS | _words(artist)
 
             if distinctive:
                 others -= {"remix"}
@@ -152,17 +158,10 @@ def says_version(name, title):
     return bool(version) and version <= _words(name)
 
 
-def album_version_matches(name, artist, title):
-    """If a folder name is the same record as a title: not its live, remix or demo album."""
-
-    wanted = _words(title)
-    found = _words(name) - (_words(artist) - wanted)
-    return wanted & _OTHER_ALBUM == found & _OTHER_ALBUM
-
-
 def keep_version(name, clean_name):
-    """clean_name (without brackets) with the version that name says: "One Day (Someone Remix)"."""
+    """clean_name (without brackets) with what tells it apart in that name: "One Day (Someone Remix)", "One Day (Part
+    2)"."""
 
     versions = [text.strip() for text in _BRACKETS.findall(name)
-                if _words(text) & _MARKERS and not _FEATURING.match(text.strip())]
+                if _words(text) & (_MARKERS | _OTHER_IN_BRACKETS | _PARTS) and not _FEATURING.match(text.strip())]
     return " ".join([clean_name] + [f"({version})" for version in versions if not is_original(version)])

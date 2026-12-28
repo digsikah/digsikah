@@ -21290,3 +21290,7 @@ msgstr "Gehitu"
 #: pynicotine/gtkgui/myshares.py
 msgid "Add them"
 msgstr "Gehitu"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "It may not be this one: take a look"
+msgstr "Agian ez da hau: begiratu"

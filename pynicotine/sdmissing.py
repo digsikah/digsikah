@@ -30,6 +30,12 @@ _OTHER_RECORD = re.compile(r"\b(?:remix\w*|rmx|live|directo|acoustic|unplugged|i
                            r"demos?|sessions?|mixtape)\b")
 # At the end of a name and not in brackets, what doesn't make it another record: "Clash EP", "Between The Lines 320kbps"
 _COPY_WORDS = re.compile(r"\s(?:ep|lp|cds?|flac|mp3|web|vinyl|320|v0|\d{3} ?kbps)$")
+# "The Wall (Disc 1)", "The Wall CD1": a part of the album, with its number in the same name
+_DISC_AT_END = re.compile(
+    r"[\s\-–,]*[(\[]?\s*\b(?:cd|disc|disk)\s*\d{1,2}(?:\s*of\s*\d{1,2})?\s*[)\]]?\s*$", re.IGNORECASE)
+_OPEN_BRACKET = re.compile(r"\s*[(\[{][^)\]}]*$")
+# Someone else playing their songs
+_IMITATIONS = {"karaoke", "tribute", "tributo", "lullaby", "lullabies"}
 # Folders that people make inside the one of an artist
 _NOT_ALBUMS = {
     "album", "albums", "compilations", "discografia", "discography", "ep", "eps", "eps singles", "live", "misc",
@@ -58,6 +64,37 @@ def get_name_key(name):
     return " ".join(word for word in _NOT_WORD.split(fold(name.replace("&", " and "))[0]) if word)
 
 
+def _get_artist_key(name):
+    """"The Beatles", "Beatles, The" and "Beatles" are the same."""
+
+    words = get_name_key(name).split()
+    return " ".join(word for word in words if word != "the") or " ".join(words)
+
+
+def _read_folder_name(name):
+    """"Pink_Floyd-Animals-1977-GRP" as "Pink Floyd - Animals - 1977": without who made the copy."""
+
+    if " " in name or "_" not in name or name.count("-") < 2:
+        return name
+
+    parts = [part.replace("_", " ").strip() for part in name.split("-")]
+
+    if parts[-1].isalnum() and not parts[-1].isdigit():
+        parts.pop()
+
+    return " - ".join(part for part in parts if part)
+
+
+def _clean_title(title):
+    """How it's written on screen: "The Dark Side of the Moon", without "(2011 Remaster) [FLAC 24-96]"."""
+
+    def replace(match):
+        return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
+
+    title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", title)) or title
+    return " ".join(_BRACKETS.sub(replace, title).split()).strip(" -") or title
+
+
 def get_title_key(title):
     """The same for every edition of a record: "Hold Your Colour (Reissue)" is "Hold Your Colour", but its remixes
     aren't."""
@@ -66,6 +103,7 @@ def get_title_key(title):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
     title = get_plain_title(title)
+    title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", title)) or title
     key = get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
 
     while (shorter := _COPY_WORDS.sub("", key)) != key:
@@ -98,9 +136,9 @@ def _split_name(folder_path):
     parts = [part for part in folder_path.split("\\") if part]
 
     if len(parts) > 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
-        return parts[-2], parts[-1]
+        return _read_folder_name(parts[-2]), parts[-1]
 
-    return (parts[-1] if parts else ""), ""
+    return (_read_folder_name(parts[-1]) if parts else ""), ""
 
 
 def find_albums(file_paths, artist, own_songs=()):
@@ -118,10 +156,12 @@ def find_albums(file_paths, artist, own_songs=()):
             paths.setdefault(folder_path, []).append(file_path)
 
     artists = guess_library_artists(folders)
-    artist_key = get_name_key(artist)
+    artist_key = _get_artist_key(artist)
     records = [
         (folder_path, (*_split_name(folder_path), artists[folder_path])) for folder_path, num_songs in folders.items()
-        if num_songs <= MAX_FOLDER_SONGS and artists[folder_path] and get_name_key(artists[folder_path]) == artist_key]
+        if num_songs <= MAX_FOLDER_SONGS and artists[folder_path]
+        and _get_artist_key(artists[folder_path]) == artist_key
+        and not _IMITATIONS & set(title_words(folder_path)) - set(title_words(artist))]
 
     names = {}
     num_songs = Counter()  # an album in several discs has a folder for each
@@ -132,7 +172,8 @@ def find_albums(file_paths, artist, own_songs=()):
         title = get_plain_title(title)
         title_key = get_title_key(title)
 
-        if get_record_key(key) is None or not title_key or title_key in _NOT_ALBUMS or title_key == artist_key:
+        if (get_record_key(key) is None or not title_key or title_key in _NOT_ALBUMS
+                or _get_artist_key(title_key) == artist_key):
             # Loose songs of the artist, or a name that says nothing
             continue
 
@@ -144,7 +185,8 @@ def find_albums(file_paths, artist, own_songs=()):
             songs.setdefault((title_key, album_path), []).extend(paths[folder_path])
 
     return {
-        title_key: names[title_key, album_path] for (title_key, album_path), number in num_songs.items()
+        title_key: names[title_key, album_path]
+        for (title_key, album_path), number in sorted(num_songs.items(), key=lambda item: bool(names[item[0]][1]))
         if number >= MIN_SONGS and not _is_own_album(
             names[title_key, album_path][0], _get_song_keys(songs.get((title_key, album_path), ()), artist), own_songs)}
 
@@ -167,7 +209,7 @@ def pick_missing(answers, artist, own_albums, max_albums):
 
     for names in found.values():
         # The shortest way it's written: without "(Deluxe Edition)"
-        titles = Counter(title for title, _year in names)
+        titles = Counter(_clean_title(title) for title, _year in names)
         title = min(titles, key=lambda title, titles=titles: (len(title), -titles[title]))
         years = Counter(year for _title, year in names if year).most_common(1)
         albums.append(MissingAlbum(title, years[0][0] if years else "", len(names)))
