@@ -73,7 +73,7 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self._update_picture)
+        self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.update_picture)
         self._create_actions()
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
 
@@ -203,7 +203,7 @@ class ArtistPage:
         add_css_class(self.picture_button, "flat")
         add_css_class(self.picture_button, "sd-artist-picture")
         self.picture_button.connect("clicked", self.on_picture_clicked)
-        self._update_picture()
+        self.update_picture()
         identity.append(self.picture_button)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
@@ -227,7 +227,7 @@ class ArtistPage:
         content.append(play_button)
         return card
 
-    def _update_picture(self):
+    def update_picture(self):
         """The one you chose, or the outline of a person, the same for everyone: a cover isn't the artist."""
 
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
@@ -308,14 +308,14 @@ class ArtistPage:
 
         from pynicotine.gtkgui.sdpicturedialog import choose_picture  # pylint: disable=import-outside-toplevel
 
-        choose_picture(self.own_profile.users_view.window.application, self._update_picture,
+        choose_picture(self.own_profile.users_view.window.application, self.update_picture,
                        ArtistPicture(self.artist))
 
     def on_edit_picture(self, *_args):
 
         from pynicotine.gtkgui.sdpicturedialog import edit_picture  # pylint: disable=import-outside-toplevel
 
-        edit_picture(self.own_profile.users_view.window.application, self._update_picture, ArtistPicture(self.artist))
+        edit_picture(self.own_profile.users_view.window.application, self.update_picture, ArtistPicture(self.artist))
 
     def _get_num_columns(self):
 

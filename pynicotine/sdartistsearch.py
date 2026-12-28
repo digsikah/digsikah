@@ -6,7 +6,10 @@ share a name, so it's the one who made an album or a song you have, or the only 
 photos come from Wikimedia Commons (those of Wikipedia, with a free licence) and from TheAudioDB (made by fans).
 
 The first ones are the most known: the picture of TheAudioDB, the one of Wikidata, and then those that more pages of
-Wikipedia and its sister sites use. Logos are left out: they can't be read in a small circle."""
+Wikipedia and its sister sites use. Logos are left out: they can't be read in a small circle.
+
+MusicBrainz also knows their pages in other sites, whose pictures can't be taken by a program: they're only offered to
+be opened in the browser, where you can copy one."""
 
 import html
 import json
@@ -33,6 +36,7 @@ from pynicotine.sdsafety import get_picture_size
 from pynicotine.sdsafety import is_safe_cover
 
 MUSICBRAINZ_URL = "https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=25"
+LINKS_URL = "https://musicbrainz.org/ws/2/artist/%s?inc=url-rels&fmt=json"
 WIKIDATA_SEARCH_URL = ("https://www.wikidata.org/w/api.php?action=query&list=search&format=json&srlimit=1"
                        "&srsearch=haswbstatement:P434=%s")
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=%s"
@@ -43,6 +47,9 @@ AUDIODB_URL = "https://www.theaudiodb.com/api/v1/json/123/artist-mb.php?i=%s"  #
 AUDIODB_FIELDS = ("strArtistThumb", "strArtistFanart", "strArtistFanart2", "strArtistFanart3", "strArtistFanart4")
 IMAGE_HOSTS = (".wikimedia.org", ".theaudiodb.com")
 PICTURE_PROPERTY, CATEGORY_PROPERTY = "P18", "P373"
+PAGES = (("bandcamp.com", "Bandcamp"), ("instagram.com", "Instagram"), ("soundcloud.com", "SoundCloud"),
+         ("youtube.com", "YouTube"), ("discogs.com", "Discogs"))
+MAX_PAGES = 4
 ENTITY_PATTERN = re.compile(r"^Q\d+$")
 MAX_TITLES = 5         # albums or songs that say who it is
 MAX_PHOTOS = 8
@@ -59,6 +66,7 @@ class ArtistPhoto(NamedTuple):
 class PhotoSearch(NamedTuple):
     status: str
     photos: tuple = ()
+    pages: tuple = ()   # ((name of the site, address))
 
 
 class _FoundPhoto(NamedTuple):
@@ -129,6 +137,42 @@ def find_artist_id(artist, albums, songs, fetch):
     return found[0] if len(found) == 1 else None
 
 
+# Their pages #
+
+def _is_in_site(host, site):
+    return host == site or host.endswith("." + site)
+
+
+def _find_pages(artist_id, fetch):
+    """(the id in Wikidata or None, ((name of the site, address)))"""
+
+    entity_id = None
+    found = {}
+
+    for relation in _load(fetch(LINKS_URL % artist_id)).get("relations") or []:
+        url = (relation.get("url") or {}).get("resource")
+
+        if not isinstance(url, str) or relation.get("ended"):
+            continue
+
+        try:
+            parts = urlsplit(url)
+            host = parts.hostname or ""
+        except ValueError:
+            continue
+
+        if relation.get("type") == "wikidata":
+            name = parts.path.rsplit("/", maxsplit=1)[-1]
+            entity_id = name if ENTITY_PATTERN.match(name) else entity_id
+            continue
+
+        for site, name in PAGES:
+            if parts.scheme in {"http", "https"} and _is_in_site(host, site):
+                found.setdefault(name, parts._replace(scheme="https").geturl())
+
+    return entity_id, tuple((name, found[name]) for _site, name in PAGES if name in found)[:MAX_PAGES]
+
+
 # Wikimedia Commons #
 
 def _get_claims(entity, name):
@@ -177,11 +221,12 @@ def _read_pages(data):
     return pages
 
 
-def _find_commons_photos(artist_id, fetch):
-    """([the ones that Wikidata says are the artist], [others, the most used first])"""
+def _find_commons_photos(artist_id, entity_id, fetch):
+    """entity_id: in Wikidata, or None if MusicBrainz doesn't know it. ([the ones that Wikidata says are the artist], [others, the most used first])"""
 
-    results = (_load(fetch(WIKIDATA_SEARCH_URL % artist_id)).get("query") or {}).get("search") or []
-    entity_id = str(results[0].get("title")) if results else ""
+    if entity_id is None:
+        results = (_load(fetch(WIKIDATA_SEARCH_URL % artist_id)).get("query") or {}).get("search") or []
+        entity_id = str(results[0].get("title")) if results else ""
 
     if not ENTITY_PATTERN.match(entity_id):
         return [], []
@@ -239,15 +284,16 @@ def _is_photo(image):
 
 
 def find_photos(artist, albums, songs, fetch_slowly, fetch):
-    """[ArtistPhoto], the most known first. fetch_slowly: for MusicBrainz."""
+    """([ArtistPhoto], the most known first; their pages in other sites). fetch_slowly: for MusicBrainz."""
 
     artist_id = find_artist_id(artist, albums, songs, fetch_slowly)
 
     if artist_id is None:
-        return []
+        return [], ()
 
+    entity_id, pages = _find_pages(artist_id, fetch_slowly)
     fans = _find_audiodb_photos(artist_id, fetch)
-    main, others = _find_commons_photos(artist_id, fetch)
+    main, others = _find_commons_photos(artist_id, entity_id, fetch)
     photos = []
 
     for found in dict.fromkeys((*fans[:1], *main, *fans[1:], *others)):
@@ -259,7 +305,7 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch):
         if _is_photo(image):
             photos.append(ArtistPhoto(image, found.credit))
 
-    return photos
+    return photos, pages
 
 
 def _search(artist, albums, songs, callback):
@@ -272,15 +318,15 @@ def _search(artist, albums, songs, callback):
         return data
 
     try:
-        photos = find_photos(artist, albums, songs, core.covers.fetch_slowly, fetch)
+        photos, pages = find_photos(artist, albums, songs, core.covers.fetch_slowly, fetch)
         has_answered = not answers or any(answers)
 
     except (NoConnectionError, ValueError) as error:
         log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
-        photos, has_answered = [], False
+        photos, pages, has_answered = [], (), False
 
     status = FOUND if photos else NOT_FOUND if has_answered else NO_CONNECTION
-    events.invoke_main_thread(callback, PhotoSearch(status, tuple(photos)))
+    events.invoke_main_thread(callback, PhotoSearch(status, tuple(photos), pages))
 
 
 def search(artist, albums, songs, callback):

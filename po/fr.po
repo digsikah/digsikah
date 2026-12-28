@@ -23279,5 +23279,76 @@ msgid "Pictures of artists"
 msgstr "Photos des artistes"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you click “Search for a picture…” in the page of an artist. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
-msgstr "Seulement quand vous cliquez sur « Rechercher une photo… » sur la page d'un artiste. Nous envoyons son nom et les titres de quelques albums ou morceaux que vous avez de lui à MusicBrainz, pour savoir de qui il s'agit, et les photos viennent de Wikimedia et de TheAudioDB. Ils voient votre adresse IP, mais ni votre nom d'utilisateur ni vos fichiers."
+msgid "Only when you search for one, in the page of an artist or in Your collection. We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files."
+msgstr "Uniquement quand vous en cherchez une, sur la page d'un artiste ou dans Votre collection. Nous envoyons son nom et les titres de quelques albums ou morceaux que vous avez de lui à MusicBrainz, pour savoir de qui il s'agit, et les photos viennent de Wikimedia et de TheAudioDB. Ils voient votre adresse IP, mais ni votre nom d'utilisateur ni vos fichiers."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Another one…"
+msgstr "Une autre…"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Google Images"
+msgstr "Google Images"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Look for one in the browser: copy the picture you like and paste it here."
+msgstr "Cherchez-en une dans le navigateur : copiez la photo qui vous plaît et collez-la ici."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
+msgstr "Si la copie est bloquée, une capture d'écran convient aussi (Win + Maj + S)."
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "Another picture of %s"
+msgstr "Une autre photo de %s"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "Paste the picture"
+msgstr "Coller la photo"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+msgid "There's no picture to paste. In the browser, right-click it and choose Copy image."
+msgstr "Il n'y a pas de photo à coller. Dans le navigateur, faites un clic droit dessus et choisissez « Copier l'image »."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "You choose the picture of each artist, one by one. Stop whenever you like and go on another day."
+msgstr "Vous choisissez la photo de chaque artiste, un par un. Arrêtez quand vous voulez et continuez un autre jour."
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All genres"
+msgstr "Tous les genres"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Skip"
+msgstr "Passer"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Stop"
+msgstr "Arrêter"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "Use this one"
+msgstr "Choisir celle-ci"
+
+#: pynicotine/gtkgui/sdartistpass.py
+msgid "All your artists have a picture"
+msgstr "Tous vos artistes ont une photo"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures of your artists…"
+msgstr "Chercher des photos de vos artistes…"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s artist without a picture"
+msgid_plural "%(num)s artists without a picture"
+msgstr[0] "%(num)s artiste sans photo"
+msgstr[1] "%(num)s artistes sans photo"
+
+#: pynicotine/gtkgui/sdartistpass.py
+#, python-format
+msgid "%(num)s picture added"
+msgid_plural "%(num)s pictures added"
+msgstr[0] "%(num)s photo ajoutée"
+msgstr[1] "%(num)s photos ajoutées"

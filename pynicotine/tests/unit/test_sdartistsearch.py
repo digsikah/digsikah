@@ -17,6 +17,8 @@ from urllib.parse import unquote
 from pynicotine import sdartistsearch
 from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import ArtistPicture
+from pynicotine.sdartistpicture import add_skipped
+from pynicotine.sdartistpicture import get_skipped
 from pynicotine.sdcovers import FOUND
 from pynicotine.sdcovers import NO_CONNECTION
 from pynicotine.sdcovers import NOT_FOUND
@@ -103,7 +105,7 @@ class ArtistSearchTest(TestCase):
 
         fetch = _Internet({"/artist/": _artists(("Manel", ARTIST_ID)), **answers})
         return [photo.credit + "|" + url for photo, url in zip(
-            sdartistsearch.find_photos("Manel", [], [], fetch, fetch),
+            sdartistsearch.find_photos("Manel", [], [], fetch, fetch)[0],
             [url for url in fetch.urls if url.endswith(".jpg") and "api.php" not in url])]
 
     def test_most_known_first(self):
@@ -143,6 +145,27 @@ class ArtistSearchTest(TestCase):
         self.assertEqual(self._find({**answer(ARTIST_ID), "thumb.jpg": _image(100)}), [])
         self.assertEqual(self._find({"artist-mb.php": b"[1]", "haswbstatement": b"<html>"}), [])
 
+    def test_their_pages(self):
+
+        def link(url, kind="social network", ended=False):
+            return {"type": kind, "ended": ended, "url": {"resource": url}}
+
+        fetch = _Internet({
+            "inc=url-rels": {"relations": [
+                link("https://www.youtube.com/manel"), link("http://manel.bandcamp.com/"),
+                link("https://manel.bandcamp.com/music"), link("https://soundcloud.com/old", ended=True),
+                link("https://evilinstagram.com/manel"), link("file://instagram.com/x"), link(None),
+                link("https://www.wikidata.org/wiki/Q42", "wikidata")]},
+            "/artist/": _artists(("Manel", ARTIST_ID))})
+        photos, pages = sdartistsearch.find_photos("Manel", [], [], fetch, fetch)
+
+        self.assertEqual(photos, [])
+        self.assertEqual(pages, (
+            ("Bandcamp", "https://manel.bandcamp.com/"), ("YouTube", "https://www.youtube.com/manel")))
+        # Known already: Wikidata isn't asked who it is
+        self.assertFalse(any("haswbstatement" in url for url in fetch.urls))
+        self.assertTrue(any("ids=Q42" in url for url in fetch.urls))
+
     def _search(self, fetch_slowly, fetch):
 
         results = []
@@ -181,7 +204,19 @@ class ArtistSearchTest(TestCase):
             self.assertEqual(fetch.call_count, num_requests)
 
 
-class CreditTest(TestCase):
+class PictureTest(TestCase):
+
+    def test_skipped_ones_are_remembered(self):
+
+        with (tempfile.TemporaryDirectory() as folder_path,
+              patch("pynicotine.sdartistpicture.config", data_folder_path=folder_path)):
+            self.assertEqual(get_skipped(), set())
+
+            for name in ("Manel", "Antònia Font", "manel"):
+                add_skipped(name)
+
+            self.assertEqual(get_skipped(), {ArtistPicture("Manel").file_name, ArtistPicture("Antonia Font").file_name})
+
 
     def test_kept_with_the_picture(self):
 

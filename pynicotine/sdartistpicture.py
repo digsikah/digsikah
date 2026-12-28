@@ -17,6 +17,7 @@ EXTENSIONS = ("jpg", "png")
 CREDIT_EXTENSION = "txt"
 MAX_CREDIT_SIZE = 1000
 FOUND_PATH = ""  # as the file you chose, for a picture found on the internet
+SKIPPED_NAME = "skipped.txt"
 
 
 class ArtistPicture:
@@ -90,3 +91,37 @@ class ArtistPicture:
 
             if path != keep:
                 self._remove(path)
+
+
+# Going through many artists: those you skipped come at the end the next time #
+
+def _get_skipped_path():
+    return encode_path(os.path.join(config.data_folder_path, FOLDER_NAME, SKIPPED_NAME))
+
+
+def get_skipped():
+    """The file_name of each one."""
+
+    try:
+        with open(_get_skipped_path(), encoding="utf-8") as file_handle:
+            return set(file_handle.read().split())
+
+    except (OSError, ValueError):
+        return set()
+
+
+def add_skipped(artist):
+
+    file_name = ArtistPicture(artist).file_name
+
+    if file_name in get_skipped():
+        return
+
+    try:
+        os.makedirs(encode_path(os.path.join(config.data_folder_path, FOLDER_NAME)), exist_ok=True)
+
+        with open(_get_skipped_path(), "a", encoding="utf-8") as file_handle:
+            file_handle.write(f"{file_name}\n")
+
+    except OSError as error:
+        log.add_debug("Cannot save which artist was skipped: %s", error)

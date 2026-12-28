@@ -228,15 +228,42 @@ class ArtistSong(NamedTuple):
     item: CollectionItem
 
 
-def pick_artist(text, song_artists):
-    """Who the page of an artist is about, when you come from "KOAN Sound & Asa": KOAN Sound, if you have more by them
-    alone than by both. "Mak & Sak" are always two. song_artists: {path: artist}."""
+class ArtistTitles(NamedTuple):
+    """An artist of the collection, and what tells who they are."""
 
-    text = format_artist(text)
-    names = _split_names(text)
+    name: str
+    genres: set
+    albums: list
+    songs: list
 
-    if len(names) < 2:
-        return text
+
+def list_artists(albums, songs, song_artists):
+    """[ArtistTitles], those with more music first. Each one once: who the page of an artist would be about."""
+
+    found = {}
+    names = {}
+    counts = Counter()
+    known = _count_artists(song_artists)
+
+    for item in (*albums, *songs):
+        if item.is_compilation or not item.sort_name:
+            continue
+
+        if item.artist not in names:
+            names[item.artist] = pick_artist(item.artist, song_artists, known)
+
+        name = names[item.artist]
+        key = fold(name)[0]
+        artist = found.setdefault(key, ArtistTitles(name, set(), [], []))
+        artist.genres.add(item.genre)
+        (artist.songs if item.is_song else artist.albums).append(item.title)
+        counts[key] += len(item.file_paths)
+
+    return [found[key] for key in sorted(found, key=lambda key: (-counts[key], key))]
+
+
+def _count_artists(song_artists):
+    """(how many songs by each, how each is written), without case or accents. song_artists: {path: artist}."""
 
     counts = Counter()
     spellings = {}
@@ -247,6 +274,21 @@ def pick_artist(text, song_artists):
         counts[key] += num_songs
         spellings.setdefault(key, Counter())[artist] += num_songs
 
+    return counts, spellings
+
+
+def pick_artist(text, song_artists, known=None):
+    """Who the page of an artist is about, when you come from "KOAN Sound & Asa": KOAN Sound, if you have more by them
+    alone than by both. "Mak & Sak" are always two. song_artists: {path: artist}. known: from
+    _count_artists(), to ask about many."""
+
+    text = format_artist(text)
+    names = _split_names(text)
+
+    if len(names) < 2:
+        return text
+
+    counts, spellings = known or _count_artists(song_artists)
     num_together = counts[fold(text)[0]]
 
     for name in names:

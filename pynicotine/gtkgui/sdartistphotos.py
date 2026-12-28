@@ -1,39 +1,49 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The photos found for an artist: the dialog where you choose one, and how the search goes. The one you choose opens in
-the editor of pictures, and nothing is saved until then."""
+"""The photos found for an artist: the dialog where you choose one, or paste one copied in the browser, and how the
+search goes. The one you choose opens in the editor of pictures, and nothing is saved until then."""
+
+from urllib.parse import quote
 
 from gi.repository import Gdk
 from gi.repository import GdkPixbuf
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine import sdartistsearch
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdpicturedialog import PictureDialog
 from pynicotine.gtkgui.sdpicturedialog import read_picture
 from pynicotine.gtkgui.sdstatspage import Cover
+from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.clipboard import read_image
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
-from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import FOUND_PATH
 from pynicotine.sdartistpicture import ArtistPicture
-from pynicotine.sdcovers import FOUND
+from pynicotine.sdartistsearch import MAX_PHOTOS
+from pynicotine.sdartistsearch import ArtistPhoto
 from pynicotine.sdcovers import NO_CONNECTION
+from pynicotine.utils import open_uri
 
-MIN_DIALOG_WIDTH = 320
 DIALOG_MARGIN = 16
-PHOTO_SIZE, SMALL_PHOTO_SIZE = 124, 104  # as the covers to choose from, in sdcoverfinder
+PHOTO_SIZE = 104       # as the covers to choose from, in sdcoverfinder
 PHOTO_PADDING = 8
 PHOTO_GAP = 8
-COLUMNS = 4
+COLUMNS = 4            # and two rows: MAX_PHOTOS
+AREA_HEIGHT = 2 * (PHOTO_SIZE + 2 * PHOTO_PADDING) + PHOTO_GAP
+LARGE_PHOTO_SIZE = AREA_HEIGHT - 2 * PHOTO_PADDING  # one or two photos, as tall as the two rows
+DIALOG_WIDTH = COLUMNS * (PHOTO_SIZE + 2 * PHOTO_PADDING) + (COLUMNS - 1) * PHOTO_GAP + 2 * DIALOG_MARGIN
+IMAGES_URL = "https://www.google.com/search?udm=2&q=%s"
 WARNING_ICON = "dialog-warning-symbolic"
 
 
@@ -47,41 +57,137 @@ def _get_square_texture(pixbuf, size):
     return Gdk.Texture.new_for_pixbuf(square.scale_simple(size, size, GdkPixbuf.InterpType.HYPER))
 
 
+def _new_small_label(text="", **properties):
+    return new_label(text, css_classes=("sd-t2", "sd-small"), **properties)
+
+
 class PhotoDialog(Dialog):
+    """The photos found, and another page with where to look for one in the browser, to paste it here. With the same size
+    in both and with any number of photos: going through many artists, the buttons are always in the same place."""
 
-    def __init__(self, application, artist, photos, callback):
-        """photos: [(ArtistPhoto, pixbuf)]. callback(ArtistPhoto, pixbuf)."""
+    def __init__(self, application, main_text, end_buttons):
+        """main_text: of the button that takes the chosen photo."""
 
-        self.photos = photos
-        self.callback = callback
+        self.artist = ""
+        self.photos = []        # [(ArtistPhoto, pixbuf)]
+        self.pages = ()
         self.buttons = []
-        num_columns = min(len(photos), COLUMNS)
-        size = PHOTO_SIZE if len(photos) < COLUMNS else SMALL_PHOTO_SIZE
-        width = num_columns * (size + 2 * PHOTO_PADDING) + (num_columns - 1) * PHOTO_GAP + 2 * DIALOG_MARGIN
-        title = _("Which picture of %s do you want?") % artist if len(photos) > 1 else _("Is this %s?") % artist
+        self.main_text = main_text
+        self.is_closed = False
 
+        self.stack = Gtk.Stack(width_request=DIALOG_WIDTH - 2 * DIALOG_MARGIN, height_request=AREA_HEIGHT)
+        self.stack.add_named(self._build_status(), "status")
+        self.photos_box = Gtk.Box()
+        self.stack.add_named(self.photos_box, "photos")
+        self.web_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.stack.add_named(self.web_box, "web")
+
+        self.credit_label = full_text_when_cut(_new_small_label(hexpand=True))
+        self.count_label = _new_small_label(ellipsize=False)
+        bottom = Gtk.Box(spacing=12)
+        bottom.append(self.credit_label)
+        bottom.append(self.count_label)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        # The credit, always there, so that the dialog keeps its height
-        self.credit_label = full_text_when_cut(new_label("", css_classes=("sd-t2", "sd-small")))
-        body.append(self._build_photos(size))
-        body.append(self.credit_label)
+        body.append(self.stack)
+        body.append(bottom)
 
-        continue_button = Gtk.Button(label=_("Continue"))
-        add_css_class(continue_button, "suggested-action")
-        continue_button.connect("clicked", self.on_continue)
-        cancel_button = Gtk.Button(label=_("Cancel"))
-        cancel_button.connect("clicked", lambda *_args: self.close())
+        self.main_button = Gtk.Button(label=main_text)
+        add_css_class(self.main_button, "suggested-action")
+        self.main_button.connect("clicked", self.on_main)
+        self.other_button = Gtk.Button(label=_("Another one…"))
+        self.other_button.connect("clicked", lambda *_args: self.show_web())
+        self.back_button = Gtk.Button(label=_("Back"))
+        self.back_button.connect("clicked", lambda *_args: self.show_photos())
+        content = sd_content_dialog_box(" ", body, (self.main_button, *end_buttons),
+                                        start_buttons=(self.other_button, self.back_button), even_buttons=False)
+        self.title_label = content.sd_title_label
+        self.title_label.set_wrap(False)
+        self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
 
-        super().__init__(application=application,
-                         content_box=sd_content_dialog_box(title, body, (continue_button, cancel_button)),
-                         default_button=continue_button, title=title, width=max(MIN_DIALOG_WIDTH, width),
-                         resizable=False)
+        super().__init__(application=application, content_box=content, default_button=self.main_button,
+                         close_callback=self.on_closed, width=DIALOG_WIDTH, resizable=False)
         sd_content_dialog_finish(self)
+        Accelerator("<Primary>v", self.widget, self.on_paste)
+
+    def _build_status(self):
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
+                      valign=Gtk.Align.CENTER)
+        self.spinner = Gtk.Spinner(halign=Gtk.Align.CENTER, width_request=24, height_request=24)
+        self.status_label = new_label("", css_classes=("sd-t2",))
+        box.append(self.spinner)
+        box.append(self.status_label)
+        return box
+
+    def _show_page(self, name, title, main_text, credit=""):
+
+        self.stack.set_visible_child_name(name)
+        self.set_title(title)
+        self.title_label.set_label(title)
+        self.main_button.set_label(main_text)
+        self.main_button.set_sensitive(True)
+        self.credit_label.set_label(credit)
+        self.other_button.set_visible(name == "photos")
+        self.back_button.set_visible(name == "web" and bool(self.photos))
+        self.spinner.set_spinning(False)
+        # What had the focus may have gone with the last page
+        self.main_button.grab_focus()
+
+    def show_status(self, artist, text, main_text, is_searching=False):
+
+        self.artist = artist
+        self._show_page("status", artist, main_text)
+        self.status_label.set_label(text)
+        self.spinner.set_visible(is_searching)
+        self.spinner.set_spinning(is_searching)
+        self.main_button.set_sensitive(not is_searching)
+
+    def show_found(self, artist, found):
+
+        self.artist = artist
+        self.pages = found.pages
+        self.photos = [(photo, pixbuf) for photo, pixbuf in (
+            (photo, read_picture(photo.image)) for photo in found.photos) if pixbuf is not None]
+
+        if self.photos:
+            self.show_photos()
+        else:
+            self.show_web()
+
+    def show_photos(self):
+
+        num_photos = len(self.photos)
+        clear_box(self.photos_box)
+        self.photos_box.append(self._build_photos(LARGE_PHOTO_SIZE if num_photos <= 2 else PHOTO_SIZE))
+        self._show_page("photos", (_("Which picture of %s do you want?") if num_photos > 1 else _("Is this %s?"))
+                        % self.artist, self.main_text)
         self.on_chosen()
+
+    def show_web(self):
+
+        clear_box(self.web_box)
+        self.web_box.append(new_label(
+            _("Look for one in the browser: copy the picture you like and paste it here."),
+            css_classes=("sd-body",), wrap=True))
+        links = Gtk.Box(spacing=8)
+
+        for name, url in (*self.pages, (_("Google Images"), IMAGES_URL % quote(self.artist))):
+            button = Gtk.Button(label=name)
+            button.connect("clicked", lambda _button, url: open_uri(url), url)
+            links.append(button)
+
+        self.web_box.append(links)
+        self.help_label = _new_small_label(
+            _("If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."), wrap=True)
+        self.web_box.append(self.help_label)
+        self._show_page(
+            "web", (_("Another picture of %s") if self.photos else _("No pictures of %s found")) % self.artist,
+            _("Paste the picture"))
 
     def _build_photos(self, size):
 
-        grid = Gtk.Grid(column_spacing=PHOTO_GAP, row_spacing=PHOTO_GAP)
+        grid = Gtk.Grid(column_spacing=PHOTO_GAP, row_spacing=PHOTO_GAP, valign=Gtk.Align.START)
+        self.buttons = []
 
         for index, (photo, pixbuf) in enumerate(self.photos):
             # Twice as large, for the screens with more pixels
@@ -91,8 +197,8 @@ class PhotoDialog(Dialog):
             cover.show_texture(None, _get_square_texture(pixbuf, round(2 * size * get_ui_scale())))
             button = Gtk.ToggleButton(child=cover, active=not index)
             add_css_class(button, "sd-cover-choice")
-            set_name(button, _("Picture %(num)s of %(total)s") % {"num": index + 1, "total": len(self.photos)}
-                     + f", {photo.credit}")
+            set_name(button, ", ".join(filter(None, (
+                _("Picture %(num)s of %(total)s") % {"num": index + 1, "total": len(self.photos)}, photo.credit))))
 
             if self.buttons:
                 button.set_group(self.buttons[0])
@@ -109,9 +215,72 @@ class PhotoDialog(Dialog):
     def on_chosen(self, *_args):
         self.credit_label.set_label(self._get_chosen()[0].credit)
 
-    def on_continue(self, *_args):
+    def on_main(self, *_args):
+
+        page = self.stack.get_visible_child_name()
+
+        if page == "photos":
+            self.on_photo(*self._get_chosen())
+        elif page == "web":
+            self.on_paste()
+        else:
+            self.on_try_again()
+
+    def on_paste(self, *_args):
+
+        if self.stack.get_visible_child_name() == "status":
+            return False
+
+        artist = self.artist
+
+        def on_read(image):
+
+            if self.is_closed or artist != self.artist:
+                return
+
+            pixbuf = read_picture(image) if image else None
+
+            if pixbuf is not None:
+                self.photos = [(ArtistPhoto(image, ""), pixbuf), *self.photos][:MAX_PHOTOS]
+                self.show_photos()
+                return
+
+            if self.stack.get_visible_child_name() != "web":
+                self.show_web()
+
+            self.help_label.set_label(
+                _("There's no picture to paste. In the browser, right-click it and choose Copy image."))
+            add_css_class(self.help_label, "warning")
+
+        read_image(on_read)
+        return True
+
+    def on_closed(self, *_args):
+        self.is_closed = True
+        self.photos = []
+
+    def on_photo(self, photo, pixbuf):
+        raise NotImplementedError
+
+    def on_try_again(self):
+        """After show_status(), when it isn't searching."""
+
+
+class OnePhotoDialog(PhotoDialog):
+    """From the page of an artist. The photo opens in the editor of pictures."""
+
+    def __init__(self, application, artist, found, callback):
+        """callback(ArtistPhoto, pixbuf)"""
+
+        self.callback = callback
+        cancel_button = Gtk.Button(label=_("Cancel"))
+        cancel_button.connect("clicked", lambda *_args: self.close())
+        super().__init__(application, _("Continue"), (cancel_button,))
+        self.show_found(artist, found)
+
+    def on_photo(self, photo, pixbuf):
         self.close()
-        self.callback(*self._get_chosen())
+        self.callback(photo, pixbuf)
 
 
 class PhotoFinder:
@@ -156,27 +325,18 @@ class PhotoFinder:
         if self.get_shown_artist() == artist:
             self.on_changed()
 
-        if found.status == FOUND:
+        if found.status != NO_CONNECTION:
             self.found = (artist, found)
 
         if not self._is_shown(artist):
             return
 
-        if found.status == FOUND:
-            self._ask(artist, found)
-        elif found.status == NO_CONNECTION:
+        if found.status == NO_CONNECTION:
             show_note(_("Couldn't connect"), icon_name=WARNING_ICON)
         else:
-            show_note(_("No pictures of %s found") % artist, icon_name=INFO_ICON)
+            self._ask(artist, found)
 
     def _ask(self, artist, found):
-
-        photos = [(photo, pixbuf) for photo, pixbuf in (
-            (photo, read_picture(photo.image)) for photo in found.photos) if pixbuf is not None]
-
-        if not photos:
-            show_note(_("No pictures of %s found") % artist, icon_name=INFO_ICON)
-            return
 
         application = self.own_profile.users_view.window.application
 
@@ -184,4 +344,4 @@ class PhotoFinder:
             PictureDialog(application, pixbuf, FOUND_PATH, self.on_changed,
                           ArtistPicture(artist, photo.credit)).present()
 
-        PhotoDialog(application, artist, photos, on_chosen).present()
+        OnePhotoDialog(application, artist, found, on_chosen).present()

@@ -152,9 +152,10 @@ def get_topics():
                "the album to MusicBrainz, and the picture comes from the Internet Archive. Both see your IP address, "
                "but not your username or your files. Embedding a cover in the songs sends nothing.")),
             (_("Pictures of artists"),
-             _("Only when you click “Search for a picture…” in the page of an artist. We send their name and the "
-               "titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures "
-               "come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files.")),
+             _("Only when you search for one, in the page of an artist or in Your collection. We send their name and "
+               "the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the "
+               "pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your "
+               "files.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
                "becoming privileged gets your username in its address."))
