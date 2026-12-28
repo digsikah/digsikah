@@ -43,6 +43,10 @@ class CollectionPageTest(TestCase):
         self.assertEqual(len(opened), len(set(opened)))
         self.assertLessEqual(len(opened), results["num_in_sight"] + 3)
 
+        # They were all filled, some 200, with six covers in each one
+        self.assertIn(0, results["opened_again"])
+        self.assertLessEqual(len(results["opened_again"]), 2 * (results["num_in_sight"] + 3))
+
         self.assertEqual([motion["size"] for motion in results["motions"]], ["small", "large"])
 
         for motion in results["motions"]:

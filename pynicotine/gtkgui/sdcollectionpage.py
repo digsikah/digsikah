@@ -552,6 +552,7 @@ class CollectionPage:
         self._note_timer = None
         self._is_resizing = False
         self._num_resizes = 0
+        self._num_fills = 0
         self._num_first_rows = None  # until the new rows are painted, only the ones that will be in sight are filled
 
         options = config.sections["souldigger"]
@@ -1055,7 +1056,9 @@ class CollectionPage:
             num_rows += 1
 
         self._num_first_rows = num_rows + 1
-        self._after_paint(self._fill_other_rows)
+        self._num_fills += 1
+        num_fills = self._num_fills
+        self._after_paint(lambda: self._fill_other_rows(num_fills))
 
     def call_when_painted(self, callback):
         """After the next frame, on any page of your profile."""
@@ -1099,7 +1102,11 @@ class CollectionPage:
             if not self.is_out_of_sight(row.index):
                 row.update_now()
 
-    def _fill_other_rows(self):
+    def _fill_other_rows(self, num_fills):
+
+        if num_fills != self._num_fills:
+            # The list was made again before this ran: its rows haven't been painted yet, and there would be 200
+            return
 
         self._num_first_rows = None
 
