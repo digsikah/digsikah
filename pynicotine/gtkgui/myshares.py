@@ -7,6 +7,7 @@ import os
 
 from datetime import date
 from random import randrange
+from weakref import WeakSet
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -397,6 +398,7 @@ class MyShares:
         self.num_locked = 0
         self.crumbs = []  # the parts of the path: (folder, separator, button)
         self.compact_labels = []
+        self._avatars = WeakSet()  # on screen, for the dot of each one to follow their status
         self.access_people = {}  # username: their grants, through groups too
         self.access_groups = []
         self.page = window.myshares_ui.page
@@ -614,7 +616,10 @@ class MyShares:
             ("shares-ready", self._shares_ready),
             ("shares-scanning", self._shares_scanning),
             ("souldigger-check-changed", self._check_changed),
-            ("souldigger-file-checked", self._check_changed)
+            ("souldigger-file-checked", self._check_changed),
+            ("server-login", self._watch_people),
+            ("server-disconnect", self._update_statuses),
+            ("user-status", self._on_user_status)
         ):
             events.connect(event_name, callback)
 
@@ -4888,16 +4893,38 @@ class MyShares:
         self.tree_button.set_visible(is_compact)
         self.tree_button.set_active(not is_compact)
 
-    @staticmethod
-    def _avatar(username, large=False, valign=Gtk.Align.CENTER):
-        """The same picture as in Social, in the person's colour and with their status."""
+    def _watch_people(self, *_args):
+        """The server forgets who we follow the status of when the connection ends."""
+
+        for username in {avatar.username for avatar in self._avatars}:
+            core.users.watch_user(username, context="myshares")
+
+    def _update_statuses(self, *_args):
+
+        for avatar in self._avatars:
+            avatar.set_status(core.users.statuses.get(avatar.username))
+
+    def _on_user_status(self, msg):
+
+        for avatar in self._avatars:
+            if avatar.username == msg.username:
+                avatar.set_status(core.users.statuses.get(msg.username))
+
+        if self.pane_view == ("person", msg.username) and not (
+                self.person_header.get_state_flags() & Gtk.StateFlags.FOCUS_WITHIN):
+            self._fill_person_header(msg.username)
+
+    def _avatar(self, username, large=False, valign=Gtk.Align.CENTER):
+        """The same picture as in Social, in the person's colour and with their status. Someone you gave access to may
+        be nobody you follow or talk to: their status is asked for here."""
 
         from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
 
-        avatar = PersonAvatar(username, size="normal" if large else "small",
-                              status=core.users.statuses.get(username)).widget
-        avatar.set_valign(valign)
-        return avatar
+        core.users.watch_user(username, context="myshares")
+        avatar = PersonAvatar(username, size="normal" if large else "small", status=core.users.statuses.get(username))
+        avatar.widget.set_valign(valign)
+        self._avatars.add(avatar)
+        return avatar.widget
 
     @staticmethod
     def _icon_and_label(icon_name, text, css_classes=(), ellipsize=False):
@@ -5197,10 +5224,7 @@ class MyShares:
         button.connect("clicked", callback)
         return button
 
-    def _fill_person_detail(self, username):
-
-        _clear(self.person_content)
-        grants = self.access_people.get(username, [])
+    def _fill_person_header(self, username):
 
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         status_text = describe_person_status(core.users.statuses.get(username), self.window)
@@ -5208,6 +5232,12 @@ class MyShares:
             ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
             ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
         ))
+
+    def _fill_person_detail(self, username):
+
+        _clear(self.person_content)
+        grants = self.access_people.get(username, [])
+        self._fill_person_header(username)
 
         content = self._access_section(self.person_content, _("What they can access"))
 

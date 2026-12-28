@@ -4778,7 +4778,7 @@ msgstr "Añadir el registro"
 msgid "The last lines of what the program did. Never chats or messages."
 msgstr ""
 "Las últimas líneas de lo que ha hecho el programa. Nunca los chats ni los "
-"mensajes"
+"mensajes."
 
 #: pynicotine/gtkgui/sddata.py:151
 msgid "See what will be sent"
@@ -8203,8 +8203,8 @@ msgstr ""
 "Cuando alguien te envía archivos o carpetas directamente, se guardan aquí"
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid "People in my groups can send me folders"
-msgstr "Los usuarios de mis grupos me pueden enviar carpetas"
+msgid "People in your groups can send you folders"
+msgstr "Los usuarios de tus grupos te pueden enviar carpetas"
 
 #: pynicotine/gtkgui/sdsettings.py:686
 msgid "Even if you didn't ask for them. Nobody else can, nor can people you've banned"
@@ -8320,8 +8320,8 @@ msgid "The maximum for all uploads together. For certain times only, see “Thro
 msgstr "El máximo para todas las subidas juntas. Para ciertos momentos, mira «Frenar las subidas»"
 
 #: pynicotine/gtkgui/sdsettings.py:737
-msgid "My groups go first in the queue"
-msgstr "Mis grupos van primero en la cola"
+msgid "Your groups go first in the queue"
+msgstr "Tus grupos van primero en la cola"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid "Privileged users (those who donated to Soulseek) always go before everyone"
@@ -22414,8 +22414,8 @@ msgstr[0] "Incrustarla también en la canción"
 msgstr[1] "Incrustarla también en las %(num)s canciones"
 
 #: pynicotine/gtkgui/sdcoverfinder.py
-msgid "It will show on your phone or in the car. The sound doesn't change"
-msgstr "Se verá en el móvil o en el coche. El sonido no cambia"
+msgid "It will show on your phone or in the car. The sound doesn't change."
+msgstr "Se verá en el móvil o en el coche. El sonido no cambia."
 
 #: pynicotine/gtkgui/sdcoverfinder.py
 msgid "Add the cover"
@@ -22551,8 +22551,8 @@ msgid "And %s more"
 msgstr "Y %s más"
 
 #: pynicotine/gtkgui/sdtagsdialog.py
-msgid "The sound, the cover and the other tags aren't touched"
-msgstr "El sonido, la carátula y las demás etiquetas no se tocan"
+msgid "The sound, the cover and the other tags aren't touched."
+msgstr "El sonido, la carátula y las demás etiquetas no se tocan."
 
 #: pynicotine/gtkgui/sdtagsdialog.py
 msgid "Clean the tags"
