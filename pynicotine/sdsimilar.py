@@ -95,7 +95,7 @@ def get_match_strength(like, file_paths, pattern=None):
                 if (match.start("name") <= _LEADING_NUMBER.match(name).end()
                         and (" - " in name[match.end():] or name[match.end():].startswith("-")
                              or not is_album_name(name))):
-                    # "Aqua", "[1997] Aqua - Aquarium", "Aqua-Aquarium-CD-1997"; not "September (2010)", which is a record
+                    # "Aqua", "[1997] Aqua - Aquarium", "Aqua-Aquarium-CD-1997"; not "September (2010)", a record
                     return ARTIST_FOLDER
 
         if not strength and pattern.search(_tidy(file_name)):

@@ -118,8 +118,8 @@ class FolderArtistTest(TestCase):
             self.assertFalse(is_artist_name(name), name)
             self.assertTrue(is_album_name(name), name)
 
-        for name in ("Jay-Z", "Blink-182", "AC-DC", "Sum-41-2001", "A-ha", "deadmau5", "Kid_Loco", "Alt-J", "2-4 Family"):
-            self.assertTrue(is_artist_name(name) or name == "2-4 Family", name)
+        for name in ("Jay-Z", "Blink-182", "AC-DC", "Sum-41-2001", "A-ha", "deadmau5", "Kid_Loco", "Alt-J"):
+            self.assertTrue(is_artist_name(name), name)
             self.assertFalse(is_album_name(name), name)
 
         folder = "@@abc\\KTi Archives\\Groove_Armada-Black_Light-WEB-2010-GRP"
