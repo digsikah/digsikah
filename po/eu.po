@@ -20945,3 +20945,36 @@ msgstr "Herrialde gehienetara iritsi den generoa: %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Joera bat: %(country)s. Erabiltzaileen %(percent)s %(genre)s hartu du; gainerakoetan, %(others)s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Lehendik partekatzen duzu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Lehendik partekatzen dituzu"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "«%s» lehendik zure karpeta partekatuetan dago."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan dago, eta hura barruko guztiarekin partekatzen duzu lehendik."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Hauek lehendik zure karpeta partekatuetan daude: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "Beste karpeta gehitu da."
+msgstr[1] "Beste %(num)s karpetak gehitu dira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it"
+msgstr "Erakutsi"

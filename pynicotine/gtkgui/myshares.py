@@ -107,6 +107,7 @@ DETAILS_MAX_DOWNLOADED = 3  # files of each one, until you ask for the rest
 DETAILS_MAX_SONGS = 5  # of an album, and the albums of a folder: a taste, what's inside is in the list beside it
 DETAILS_MAX_ALBUMS = 4
 DETAILS_MORE_INSIDE = 50
+MAX_NAMES_IN_NOTICE = 3
 
 DURATION_LABELS = {
     GrantDuration.ONCE: _("Once"),
@@ -300,6 +301,49 @@ def check_personal_documents(application, folder_paths, callback):
         ],
         callback=on_response
     ).present()
+
+
+def tell_already_shared(application, shared_folders, num_added, show_callback=None):
+    """Say which of the chosen folders weren't added, because you share them already: twice in the list, they'd also
+    be twice for whoever browses your shares. shared_folders: (folder path, shared folder it's in)."""
+
+    if not shared_folders:
+        return
+
+    def get_name(path):
+        return os.path.basename(path.rstrip("\\/")) or path
+
+    buttons = [("cancel", _("Close"))]
+    folder_path, shared_path = shared_folders[0]
+
+    if len(shared_folders) == 1:
+        title = _("You already share it")
+
+        if len(folder_path) == len(shared_path):  # the same one: one inside it has a longer path
+            message = _("“%s” is already in your shared folders.") % get_name(folder_path)
+        else:
+            message = _("“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in "
+                        "it.") % {"folder": get_name(folder_path), "shared_folder": get_name(shared_path)}
+
+        if show_callback is not None:
+            buttons.append(("ok", _("Show it")))
+    else:
+        title = _("You already share them")
+        names = [_("“%s”") % get_name(path) for path, _shared_path in shared_folders]
+        message = _("These are already in your shared folders: %s.") % (
+            ", ".join(names[:MAX_NAMES_IN_NOTICE]) + ("…" if len(names) > MAX_NAMES_IN_NOTICE else ""))
+
+    if num_added:
+        message += " " + ngettext(
+            "The other folder has been added.", "The other %(num)s folders have been added.", num_added) % {
+                "num": humanize(num_added)}
+
+    def on_response(*_args):
+        # The same folder with the letters as they're saved, which is how the tree has it
+        show_callback(os.path.normpath(shared_path + folder_path[len(shared_path):]))
+
+    OptionDialog(application=application, title=title, message=message, buttons=buttons,
+                 callback=on_response).present()
 
 
 class MyShares:
@@ -1990,13 +2034,20 @@ class MyShares:
         ).present()
 
     def _add_shared_folders(self, folder_paths):
+
+        folder_paths, shared_folders = core.shares.split_shared_folders(folder_paths)
+
+        if not folder_paths:
+            tell_already_shared(self.window.application, shared_folders, 0, self.open_folder)
+            return
+
         check_personal_documents(self.window.application, folder_paths,
-                                 lambda: self._add_shared_folders_checked(folder_paths))
+                                 lambda: self._add_shared_folders_checked(folder_paths, shared_folders))
 
-    def _add_shared_folders_checked(self, folder_paths):
+    def _add_shared_folders_checked(self, folder_paths, shared_folders=()):
 
-        added_paths = [os.path.normpath(folder_path) for folder_path in folder_paths
-                       if core.shares.add_share(folder_path)]
+        added_paths = [folder_path for folder_path in folder_paths if core.shares.add_share(folder_path)]
+        tell_already_shared(self.window.application, shared_folders, len(added_paths), self.open_folder)
 
         if not added_paths:
             return
@@ -4938,7 +4989,7 @@ class MyShares:
         return relative.replace(os.sep, " › ").replace("/", " › ")
 
     def _access_thing_row(self, grant, sub_parts, remove_tooltip=None, remove_callback=None):
-        """A locked thing in the details: its lock, its name (a link to it), where it is and how."""
+        """A locked thing in the details: its lock, its name (a link to it), until when, how and where it is."""
 
         database = get_database()
         path = self._real_path(grant["path"])
@@ -4963,9 +5014,11 @@ class MyShares:
         else:
             # You stopped sharing it, and its access stays saved: there's no folder to show
             text_box.append(_label(_real_name(path)))
-            where = _("You don't share it now")
+            sub_parts = [_("You don't share it now")] + sub_parts
+            where = ""
 
-        text_box.append(_label(" · ".join(part for part in [where] + sub_parts if part), css_classes=("sd-t2",)))
+        # Where it is goes last: it's the longest, and the name already takes you there, so it's what can be cut
+        text_box.append(_label(" · ".join(part for part in sub_parts + [where] if part), css_classes=("sd-t2",)))
         row.append(text_box)
 
         if remove_callback is not None:
@@ -5106,12 +5159,12 @@ class MyShares:
         for grant in sorted(grants, key=lambda grant: _real_name(grant["path"]).lower()):
             if grant["group_id"] is not None:
                 content.append(self._access_thing_row(
-                    grant, [_("Group: %(group)s") % {"group": grant["group_name"]}, _format_expiry(grant)]))
+                    grant, [_format_expiry(grant), _("Group: %(group)s") % {"group": grant["group_name"]}]))
                 continue
 
             how = _("Individual · request accepted") if grant["request_id"] else _("Individual")
             content.append(self._access_thing_row(
-                grant, [how, _format_expiry(grant)], remove_tooltip=_("Remove access"),
+                grant, [_format_expiry(grant), how], remove_tooltip=_("Remove access"),
                 remove_callback=lambda grant_id=grant["id"]: self.on_remove_access(None, [grant_id])))
 
         # Their groups: each one takes you to it

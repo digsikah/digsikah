@@ -1500,6 +1500,73 @@ class Shares:
         shares.append((virtual_name, os.path.normpath(folder_path)))
         return virtual_name
 
+    def find_shared_folder(self, folder_path: str) -> str | None:
+        """Return the shared folder this one is, or is inside of, and None if you don't share it yet."""
+
+        casefold_paths = (sys.platform == "win32")
+        normalized_path = normalize_path(folder_path, casefold_paths)
+        containing_path = None
+
+        for shares in self.get_shared_folders():
+            for _virtual_name, shared_path, *_unused in shares:
+                shared_path = os.path.normpath(os.path.expandvars(shared_path))
+                normalized_shared_path = normalize_path(shared_path, casefold_paths)
+
+                if normalized_path == normalized_shared_path:
+                    return shared_path
+
+                if (path_is_inside(normalized_path, normalized_shared_path, casefold_paths)
+                        and not self._is_inside_hidden_folder(folder_path, shared_path)):
+                    containing_path = shared_path
+
+        return containing_path
+
+    @staticmethod
+    def _is_inside_hidden_folder(folder_path: str, shared_path: str) -> bool:
+        """The scan leaves hidden folders out, so what's inside one isn't shared, unless you add it by itself."""
+
+        if sys.platform != "win32":
+            return False
+
+        path = os.path.normpath(folder_path)
+        shared_length = len(shared_path.rstrip(os.sep))
+
+        while len(path.rstrip(os.sep)) > shared_length:
+            try:
+                if os.stat(encode_path(path)).st_file_attributes & FILE_ATTRIBUTE_HIDDEN:
+                    return True
+
+            except OSError:
+                return False
+
+            path = os.path.dirname(path)
+
+        return False
+
+    def split_shared_folders(self, folder_paths: list[str]) -> tuple[list[str], list[tuple[str, str]]]:
+        """Of the folders you chose to share, the new ones and the ones you share already, each with the shared folder
+        it's in. One chosen together with the folder that contains it is shared with it, so it's in neither."""
+
+        casefold_paths = (sys.platform == "win32")
+        new_paths = {}
+        shared_folders = {}
+
+        for folder_path in folder_paths:
+            folder_path = os.path.normpath(folder_path)
+            normalized_path = normalize_path(folder_path, casefold_paths)
+            shared_path = self.find_shared_folder(folder_path)
+
+            if shared_path is None:
+                new_paths.setdefault(normalized_path, folder_path)
+            else:
+                shared_folders.setdefault(normalized_path, (folder_path, shared_path))
+
+        return [
+            folder_path for normalized_path, folder_path in new_paths.items()
+            if not any(normalized_path != other_path and path_is_inside(normalized_path, other_path, casefold_paths)
+                       for other_path in new_paths)
+        ], list(shared_folders.values())
+
     def file_is_locked(self, username: str, real_path: str) -> bool:
         """Return True if a file is shared, but locked for this user: it has a lock and the user has no access to it.
         Invisible files don't count, since nobody without access can see them."""

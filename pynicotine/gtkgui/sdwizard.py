@@ -496,14 +496,22 @@ class SouldiggerWizard(Dialog):
     def on_add_share_selected(self, selected, _data):
 
         from pynicotine.gtkgui.myshares import check_personal_documents  # pylint: disable=import-outside-toplevel
-        check_personal_documents(self.application, selected, lambda: self._add_shares(selected))
+        from pynicotine.gtkgui.myshares import tell_already_shared       # pylint: disable=import-outside-toplevel
+        folder_paths, shared_folders = core.shares.split_shared_folders(selected)
 
-    def _add_shares(self, folder_paths):
+        if not folder_paths:
+            # Nothing to take you to: the list is right here
+            tell_already_shared(self.application, shared_folders, 0)
+            return
 
-        for folder_path in folder_paths:
-            core.shares.add_share(folder_path)
+        check_personal_documents(self.application, folder_paths, lambda: self._add_shares(folder_paths, shared_folders))
 
+    def _add_shares(self, folder_paths, shared_folders=()):
+
+        from pynicotine.gtkgui.myshares import tell_already_shared  # pylint: disable=import-outside-toplevel
+        added_paths = [folder_path for folder_path in folder_paths if core.shares.add_share(folder_path)]
         self.update_shares()
+        tell_already_shared(self.application, shared_folders, len(added_paths))
 
     def on_add_share(self, *_args):
 

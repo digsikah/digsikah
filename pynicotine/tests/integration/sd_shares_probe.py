@@ -634,6 +634,7 @@ def main():
         database = core.souldigger.db
         inner_path = os.path.join(music_path, "Lists", "Album")
         hidden_path = os.path.join(inner_path, ".DS_Store")
+        parent_folder_path = os.path.join(os.path.dirname(music_path), "more")
         os.makedirs(inner_path, exist_ok=True)
 
         for name in ("Book.epub", ".DS_Store"):
@@ -690,6 +691,11 @@ def main():
             myshares_module._format_expiry(grant)  # pylint: disable=protected-access
             for grant in shares.access_people["week"]]
 
+        # Until when comes first, and where it is last: that's what is cut when it doesn't fit
+        shares.show_access(("person", "week"))
+        thing_row = shares.person_content.get_first_child().get_last_child().get_first_child()
+        results["thing"] = thing_row.get_first_child().get_next_sibling().get_last_child().get_text()
+
         # What you're writing in a group stays when the pane is filled again
         group_id = database.create_group("Writing")
         database.set_path_mode(os.path.dirname(inner_path), PathMode.LOCKED)
@@ -701,6 +707,39 @@ def main():
         shares.group_member_entry.set_text("somebody")
         shares.group_member_entry.emit("activate")
         results["group-writing"] += [shares.group_member_entry.get_text(), database.get_group_members(group_id)]
+
+        # A folder you already share isn't added again: it says so, and takes you to it
+        new_path = os.path.join(parent_folder_path, "Brand new")
+        os.makedirs(new_path, exist_ok=True)
+        results["again"] = []
+
+        with patch.object(myshares_module, "OptionDialog") as dialog, \
+                patch.object(type(core.shares), "rescan_shares"):
+            for folder_paths in ([inner_path], [music_path], [inner_path, music_path], [inner_path, new_path]):
+                shares.open_folder(music_path)
+                num_shared = len(core.shares.get_shared_folders()[0])
+                shares._add_shared_folders(folder_paths)  # pylint: disable=protected-access
+                options = dialog.call_args.kwargs
+                results["again"].append([
+                    len(core.shares.get_shared_folders()[0]) - num_shared, options["title"], options["message"],
+                    [response for response, _label in options["buttons"]], os.path.basename(shares.current_folder)])
+                options["callback"]()
+                results["again"][-1].append(shares.current_folder == folder_paths[0])
+
+            # The same in the assistant of the first time, where the list is right there
+            from pynicotine.gtkgui.sdwizard import SouldiggerWizard  # pylint: disable=import-outside-toplevel
+            wizard = SouldiggerWizard(window.application)
+            results["again-wizard"] = []
+
+            for name in ("Newer", "Newer"):
+                num_shared = len(core.shares.get_shared_folders()[0])
+                folder_path = os.path.join(parent_folder_path, name)
+                os.makedirs(folder_path, exist_ok=True)
+                wizard.on_add_share_selected([inner_path, folder_path], None)
+                options = dialog.call_args.kwargs
+                results["again-wizard"].append([
+                    len(core.shares.get_shared_folders()[0]) - num_shared, options["title"],
+                    [response for response, _label in options["buttons"]]])
 
         # A folder you stop sharing goes away at once, not when the scan ends
         with patch.object(myshares_module, "OptionDialog") as dialog, \

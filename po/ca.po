@@ -22551,3 +22551,36 @@ msgstr "El gènere que ha arribat a més països: %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Una tendència: %(country)s. S'ha endut %(genre)s el %(percent)s dels usuaris; a la resta de països, %(others)s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share it"
+msgstr "Ja la comparteixes"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "You already share them"
+msgstr "Ja les comparteixes"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is already in your shared folders."
+msgstr "«%s» ja és a les teves carpetes compartides."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%(folder)s” is inside “%(shared_folder)s”, which you already share with everything in it."
+msgstr "«%(folder)s» és dins de «%(shared_folder)s», que ja comparteixes amb tot el que té a dins."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "These are already in your shared folders: %s."
+msgstr "Aquestes ja són a les teves carpetes compartides: %s."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The other folder has been added."
+msgid_plural "The other %(num)s folders have been added."
+msgstr[0] "L'altra carpeta s'ha afegit."
+msgstr[1] "Les altres %(num)s carpetes s'han afegit."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it"
+msgstr "Mostra-me-la"
