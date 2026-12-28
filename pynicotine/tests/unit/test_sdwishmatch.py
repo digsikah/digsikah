@@ -465,3 +465,13 @@ class WishMatchTest(TestCase):
     def test_what_isnt_music(self):
         self.check(OTHERS, lambda path, artist, title: (
             match_other_file if is_other_file(path) and "." in path[-6:] else match_other)(path, artist, title))
+
+    def test_a_name_that_no_system_allows(self):
+        """Made to stop the program: it isn't even looked at."""
+
+        name = "home-" * 1000
+        folder_path = f"Edward Sharpe\\{name}"
+        self.assertEqual(match_song(f"{folder_path}\\Home.mp3", "Edward Sharpe", "Home"), NO)
+        self.assertEqual(match_folder(folder_path, "Edward Sharpe", "Home", is_album=True), NO)
+        self.assertEqual(match_other_file(f"{folder_path}.epub", "Edward Sharpe", "Home"), NO)
+        self.assertEqual(match_other(folder_path, "Edward Sharpe", "Home"), NO)
