@@ -51,6 +51,7 @@ from pynicotine.sdfind import fold
 from pynicotine.sdquality import unpack_quality
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import UserStatus
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import humanize
@@ -151,6 +152,11 @@ class FollowingPage(PeopleRecords):
         self.search_entry.connect("stop-search", lambda entry: entry.set_text(""))
         tools.append(self.search_entry)
         self._add_lossless_chip(tools)
+        # Only what they keep locked. Not kept, unlike the other one: it's a question about who you're looking at
+        self.locked_chip = Gtk.ToggleButton(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.locked_chip, "sd-chip")
+        self.locked_chip.connect("toggled", self.on_locked_only)
+        tools.append(self.locked_chip)
         # How many are left, right after what leaves them out
         self._num_albums_texts = ("",)
         self.num_albums_label = Gtk.Label(margin_start=4, xalign=0)
@@ -374,7 +380,33 @@ class FollowingPage(PeopleRecords):
         self._fill_folders()
         self.record_list.scroll_to_top()
 
+    def on_locked_only(self, *_args):
+
+        if not self._filling_folders:
+            self._fill_folders()
+            self.record_list.scroll_to_top()
+
+    def _forget_locked_only(self):
+        """Without filling the rows: whoever calls it is about to."""
+
+        self._filling_folders, was_filling = True, self._filling_folders
+        self.locked_chip.set_active(False)
+        self._filling_folders = was_filling
+
+    def _update_locked_chip(self, num_locked):
+        """How many of their albums have a lock. Without any there's no chip."""
+
+        self.locked_chip.set_label(_("Locked · %s") % humanize(num_locked))
+        self.locked_chip.set_visible(bool(num_locked))
+
+        if not num_locked:
+            self.locked_chip.set_active(False)
+
     def _filter_records(self, records):
+
+        if self.locked_chip.get_active():
+            locked = ([item for item in copies if item["locked"]] for copies in records)
+            records = [copies for copies in locked if copies]
 
         records = super()._filter_records(records)
 
@@ -558,6 +590,7 @@ class FollowingPage(PeopleRecords):
         if folder_path:
             self.search_entry.set_text("")
             self.query = ""
+            self._forget_locked_only()
 
         self._show_person(username, folder_path)
         self.refresh_list()
@@ -621,6 +654,7 @@ class FollowingPage(PeopleRecords):
             self._find_texts.clear()
             self.query = ""
             self.search_entry.set_text("")
+            self._forget_locked_only()
             self.album_columns.open_songs(False)
             self.show_music("albums")
             self.take_folders_away()
@@ -708,7 +742,7 @@ class FollowingPage(PeopleRecords):
     @staticmethod
     def _item(folder_path, files, num_files, quality=None, size=0, is_locked=False):
 
-        artist, album = artist_and_album(folder_path)
+        artist, album = artist_and_album(folder_path.removesuffix(LOCKED_FOLDER_SUFFIX))
         audio_files = [file_data for file_data in files
                        if file_data.path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS]
 
@@ -846,7 +880,8 @@ class FollowingPage(PeopleRecords):
             self._describe_failure(username), describe_empty_list(username) if library else None,
             username in self.libraries, self._get_downloading(username),
             [(news, format_time_ago(news[2])) for news in self.users.get_news().get(username, ())],
-            [(folder, format_time_ago(folder["finished_at"])) for folder in downloaded])
+            [(folder, format_time_ago(folder["finished_at"])) for folder in downloaded],
+            self.locked_chip.get_active())
 
     def _is_filled_from(self, username, sources):
 
@@ -865,7 +900,7 @@ class FollowingPage(PeopleRecords):
         library = self.libraries.get(username, ())
 
         return (
-            username, self.query, self.lossless_chip.get_active(),
+            username, self.query, self.lossless_chip.get_active(), self.locked_chip.get_active(),
             frozenset(self._collapsed_groups), frozenset(self._open_copies),
             id(library), self._describe_failure(username),
             describe_empty_list(username) if library else None,
@@ -886,6 +921,7 @@ class FollowingPage(PeopleRecords):
             self._drawn_folders = None
             self._show_num_albums(0, 0)
             self._update_lossless_chip(False)
+            self._update_locked_chip(0)
             return False
 
         sources = self._get_sources(username)
@@ -897,6 +933,9 @@ class FollowingPage(PeopleRecords):
         self._filled_from = None
         groups, facts = self._get_groups(username)
         num_records = sum(len(records) for records in groups.values())
+        num_locked = sum(
+            any(item["locked"] for item in copies) for records in groups.values() for copies in records)
+        self._update_locked_chip(num_locked)
         groups = {group: self._filter_records(records) for group, records in groups.items()}
         records = [copies for group in groups.values() for copies in group]
         folders = {item["folder"] for copies in records for item in copies}
@@ -948,7 +987,7 @@ class FollowingPage(PeopleRecords):
                                           _("In Folders you can also search for songs."),
                                           icon_name="sd-search-symbolic")
         elif num_records and not records and self.libraries.get(username):
-            self._show_no_lossless(num_records)
+            self._show_no_lossless(num_locked if self.locked_chip.get_active() else num_records)
         else:
             self._add_list_state(entries, username, bool(records))
 

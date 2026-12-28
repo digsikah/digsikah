@@ -302,7 +302,7 @@ def main():
                         config.sections["souldigger"]["albums_lossless_only"]]
 
             # Beside the chip, and whole: with less room, without "albums"; with none, nothing
-            results.append(page.num_albums_label.get_prev_sibling() is page.lossless_chip)
+            results.append(page.num_albums_label.get_prev_sibling().get_prev_sibling() is page.lossless_chip)
             tools, width = page.num_albums_label.get_parent(), page.search_row.width
 
             for text in ("2 of 3", ""):
@@ -316,6 +316,45 @@ def main():
             results += [get_shown(), page.lossless_chip.get_visible()]
             page.lossless_chip.set_active(False)
             results.append(get_shown())
+            del page.libraries["friend"], page.comparisons["friend"]
+            return results
+
+        def keep_only_locked():
+            """The chip says how many of their albums are locked and leaves only those. Folders has another, that also
+            counts what isn't music, and its files are only the locked ones"""
+
+            page = window.sd_users.following_page
+
+            def get_shown():
+                return [entry.item["title"] for entry in page.record_list.get_folders()]
+
+            def get_folder(name, *file_names):
+                return f"Music\\{name}", [slskmessages.SharedFile(
+                    1, file_name, 5, None, slskmessages.FileAttributes()) for file_name in file_names]
+
+            def share(private):
+                page._keep_list("friend", [  # pylint: disable=protected-access
+                    get_folder("Someone - Open", "1 - Song.mp3"), get_folder("Mixed", "open.txt")
+                ], private, lambda _username: page.refresh())
+
+            share([])
+            results = [page.locked_chip.get_visible()]
+            share([get_folder("Someone - Rare", "1 - Rare.flac"), get_folder("Mixed [locked]", "book.pdf", "b.pdf")])
+            results += [page.locked_chip.get_label(), window.sd_users.get_num_locked_files("friend"), get_shown()]
+            page.locked_chip.set_active(True)
+            results += [get_shown(), page.num_albums_label.get_text()]
+            page.open_folders()
+            folders = window.userbrowse.pages["friend"]
+            folders.sd_chips.chips["locked"].set_active(True)
+            folders._sd_open_folder("Music\\Mixed")  # pylint: disable=protected-access
+            results += [folders.sd_chips.counts["locked"].get_text(), folders.active_folder_path,
+                        sorted(folders.file_list_view.iterators)]
+            folders.sd_chips.chips["all"].set_active(True)
+            results.append(sorted(folders.file_list_view.iterators))
+            page.show_music("albums")
+            share([])
+            results += [page.locked_chip.get_visible(), page.locked_chip.get_active(), get_shown()]
+            core.userbrowse.remove_user("friend")
             del page.libraries["friend"], page.comparisons["friend"]
             return results
 
@@ -542,6 +581,7 @@ def main():
         outcomes = {
             "who-in-the-header": see_who_in_the_header,
             "only-lossless": keep_only_lossless,
+            "only-locked": keep_only_locked,
             "users-like-you": find_users_like_you,
             "kept-folders": go_through_kept_folders,
             "title-slides": lambda: title_slides,
@@ -639,6 +679,7 @@ def main():
             ("who-in-the-header", lambda: None),
             ("users-like-you", lambda: None),
             ("only-lossless", lambda: None),
+            ("only-locked", lambda: None),
             ("kept-folders", lambda: None),
             ("someone-new", lambda: window.userbrowse.sd_open_person("stranger")),
             ("follow-who-is-open", lambda: None),
