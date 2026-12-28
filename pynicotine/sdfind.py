@@ -35,19 +35,20 @@ def fold(text):
     return "".join(folded), positions
 
 
+class _FoldedChars(dict):
+    """For str.translate(): what each character becomes, found out the first time."""
+
+    def __missing__(self, code):
+        self[code] = folded = fold(chr(code))[0]
+        return folded
+
+
+_FOLDED_CHARS = _FoldedChars()
+
+
 def fold_text(text):
     """The text of fold(), when the positions aren't needed: much quicker, for hundreds of thousands of names."""
-
-    if text.replace("—", "").isascii():
-        # The dash is the one of our "Artist — Album"
-        return text.lower()
-
-    text = unicodedata.normalize("NFKD", text.casefold())
-
-    for mark in {char for char in text if char > "\x7f" and unicodedata.combining(char)}:
-        text = text.replace(mark, "")
-
-    return text
+    return text.lower() if text.isascii() else text.translate(_FOLDED_CHARS)
 
 
 def strip_accents(text):

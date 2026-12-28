@@ -388,8 +388,8 @@ class FollowingPage(PeopleRecords):
             text = self._find_texts.get(item["folder"])
 
             if text is None:
-                text = self._find_texts[item["folder"]] = fold_text(
-                    f"{self._get_record_name(item)} {item['folder']}")
+                text = self._find_texts[item["folder"]] = " ".join(
+                    (fold_text(self._get_record_name(item)), fold_text(item["folder"])))
 
             return self.query in text
 
