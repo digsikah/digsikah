@@ -4899,22 +4899,12 @@ msgstr ""
 msgid "%s in common"
 msgstr "%s komunean"
 
-#: pynicotine/gtkgui/sddiscover.py:707
-#, python-format
-msgid "You both have %s"
-msgstr "Biek duzue %s"
-
 #: pynicotine/gtkgui/sddiscover.py:711
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] "zure artistetatik %s"
 msgstr[1] "zure artistetatik %s"
-
-#: pynicotine/gtkgui/sddiscover.py:714
-#, python-format
-msgid "Shares %s"
-msgstr "%s partekatzen ditu"
 
 #: pynicotine/gtkgui/sddiscover.py:718
 msgid "Downloads from you"
@@ -16987,7 +16977,7 @@ msgstr "Jarraitu deskargekin"
 #: pynicotine/gtkgui/sddiscover.py:888
 msgid "%s artist in common"
 msgid_plural "%s artists in common"
-msgstr[0] "%s artista komunean"
+msgstr[0] "Artista %s komunean"
 msgstr[1] "%s artista komunean"
 
 #: pynicotine/gtkgui/sdbell.py:424
@@ -19765,10 +19755,10 @@ msgstr "tokirik ez libre"
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Zure %(num)s artista partekatzen ditu: %(artists)s"
-msgstr[1] "Zure %(num)s artista partekatzen ditu: %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "Artista %(num)s komunean: %(names)s"
+msgstr[1] "%(num)s artista komunean: %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"

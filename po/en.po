@@ -5035,23 +5035,12 @@ msgstr "Searching for users who share your artists, one artist at a time. The fi
 msgid "%s in common"
 msgstr ""
 
-#: pynicotine/gtkgui/sddiscover.py:703
-#, python-format
-msgid "You both have %s"
-msgstr ""
-
 #: pynicotine/gtkgui/sddiscover.py:707
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] ""
 msgstr[1] ""
-
-#: pynicotine/gtkgui/sddiscover.py:710
-#, fuzzy, python-format
-#| msgid "Shared Files"
-msgid "Shares %s"
-msgstr "Shared files"
 
 #: pynicotine/gtkgui/sddiscover.py:714
 #, fuzzy
@@ -17272,10 +17261,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Shares %(num)s of your artists: %(artists)s"
-msgstr[1] "Shares %(num)s of your artists: %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "%(num)s artist in common: %(names)s"
+msgstr[1] "%(num)s artists in common: %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"

@@ -7,6 +7,7 @@ import threading
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest import skipIf
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine.events import events
@@ -138,3 +139,21 @@ class LongListsTest(TestCase):
 
             mock_glib.source_remove.assert_called_once_with(1)
             self.assertEqual(mock_glib.timeout_add_seconds.call_count, 2)
+
+    def test_artists_in_common_are_said_the_same_way(self):
+        """Before opening their folders (what the searches found) and after, one or many."""
+
+        page = SimpleNamespace(
+            common_artists={"bea": ["Naka"]}, _item_likes={}, downloaders={}, sources={},
+            _get_status=lambda _username: 0, _get_artist_name=str.title, _set_reason=lambda _row, reason: said.append(reason))
+        row = SimpleNamespace(sd_logo=Mock(), sd_avatar=Mock())
+        said = []
+
+        with patch.object(self.sddiscover, "core"), patch.dict(
+                self.sddiscover.config.sections, {"souldigger": {"likes_names": {}}}):
+            for username, matches in (("anna", ["mediks"]), ("anna", ["mediks", "joost", "inna", "aqua"]), ("bea", ["inna"])):
+                row.sd_username = username
+                self.sddiscover.DiscoverPage._update_person_row(page, row, matches)  # pylint: disable=protected-access
+
+        self.assertEqual(said, ["1 artist in common: Mediks", "4 artists in common: Mediks, Joost, Inna",
+                                "1 artist in common: Naka"])

@@ -4901,22 +4901,12 @@ msgstr ""
 msgid "%s in common"
 msgstr "%s en común"
 
-#: pynicotine/gtkgui/sddiscover.py:707
-#, python-format
-msgid "You both have %s"
-msgstr "Los dos tenéis %s"
-
 #: pynicotine/gtkgui/sddiscover.py:711
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] "%s de tus artistas"
 msgstr[1] "%s de tus artistas"
-
-#: pynicotine/gtkgui/sddiscover.py:714
-#, python-format
-msgid "Shares %s"
-msgstr "Comparte %s"
 
 #: pynicotine/gtkgui/sddiscover.py:718
 msgid "Downloads from you"
@@ -8515,7 +8505,7 @@ msgid ""
 "How many of your files someone can see, at most, when they search for "
 "something you have"
 msgstr ""
-"Cuántos archivos tuyos puede ver, como mucho, alguien que busca algo que "
+"Cuántos de tus archivos puede ver, como mucho, alguien que busca algo que "
 "tienes"
 
 #: pynicotine/gtkgui/sdsettings.py:815
@@ -17831,7 +17821,7 @@ msgstr ""
 "Los chats se guardan si no lo desactivas (Configuración › Herramientas). "
 "Las últimas carpetas que has visto de cada usuario se guardan 30 días, para "
 "que puedas verlas cuando no está conectado. Descubrir también guarda, 30 "
-"días, qué artistas tuyos comparte cada usuario. Tu contraseña de Soulseek "
+"días, cuáles de tus artistas comparte cada usuario. Tu contraseña de Soulseek "
 "se guarda sin cifrar en el archivo de configuración: protege tu cuenta de "
 "Windows."
 
@@ -20553,7 +20543,7 @@ msgstr "Añade un artista o género"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Look with other artists of yours"
-msgstr "Busca con otros artistas tuyos"
+msgstr "Busca con otros artistas que tienes"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Don't look for users by this artist"
@@ -21702,10 +21692,10 @@ msgstr "ninguna plaza libre"
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Comparte %(num)s artistas tuyos: %(artists)s"
-msgstr[1] "Comparte %(num)s artistas tuyos: %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "%(num)s artista en común: %(names)s"
+msgstr[1] "%(num)s artistas en común: %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"
@@ -21858,7 +21848,7 @@ msgstr "%(num)s de tus %(total)s carpetas de música no cuentan para encontrar u
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user are kept for 30 days, so you can see them when they're offline. “Users like you” also keeps, for 30 days, which of your artists each user shares. Your Soulseek password is saved without encryption in the settings file: keep your Windows account safe."
-msgstr "Los chats se guardan si no lo desactivas (Configuración › Herramientas). Las últimas carpetas que has visto de cada usuario se guardan 30 días, para que puedas verlas cuando no está conectado. «Usuarios como tú» también guarda, 30 días, qué artistas tuyos comparte cada usuario. Tu contraseña de Soulseek se guarda sin cifrar en el archivo de configuración: protege tu cuenta de Windows."
+msgstr "Los chats se guardan si no lo desactivas (Configuración › Herramientas). Las últimas carpetas que has visto de cada usuario se guardan 30 días, para que puedas verlas cuando no está conectado. «Usuarios como tú» también guarda, 30 días, cuáles de tus artistas comparte cada usuario. Tu contraseña de Soulseek se guarda sin cifrar en el archivo de configuración: protege tu cuenta de Windows."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. “Users like you”, in Social, also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."

@@ -4941,22 +4941,12 @@ msgstr ""
 msgid "%s in common"
 msgstr "%s en commun"
 
-#: pynicotine/gtkgui/sddiscover.py:707
-#, python-format
-msgid "You both have %s"
-msgstr "Vous avez tous les deux %s"
-
 #: pynicotine/gtkgui/sddiscover.py:711
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] "%s de vos artistes"
 msgstr[1] "%s de vos artistes"
-
-#: pynicotine/gtkgui/sddiscover.py:714
-#, python-format
-msgid "Shares %s"
-msgstr "Partage %s"
 
 #: pynicotine/gtkgui/sddiscover.py:718
 msgid "Downloads from you"
@@ -22285,10 +22275,10 @@ msgstr "aucune place libre"
 
 #: pynicotine/gtkgui/sddiscover.py
 #, python-format
-msgid "Shares %(num)s of your artists: %(artists)s"
-msgid_plural "Shares %(num)s of your artists: %(artists)s"
-msgstr[0] "Partage %(num)s de vos artistes : %(artists)s"
-msgstr[1] "Partage %(num)s de vos artistes : %(artists)s"
+msgid "%(num)s artist in common: %(names)s"
+msgid_plural "%(num)s artists in common: %(names)s"
+msgstr[0] "%(num)s artiste en commun : %(names)s"
+msgstr[1] "%(num)s artistes en commun : %(names)s"
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "All of them"
