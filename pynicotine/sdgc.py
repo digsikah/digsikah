@@ -30,6 +30,7 @@ class _State:
     lock = threading.Lock()
     num_pauses = 0
     was_enabled = False
+    is_only_here = False    # see collect_only_here()
     turn = None             # the usual one, while there are pauses
     is_frozen = False
     num_blocks = 0          # after the last time that everything was looked at
@@ -129,8 +130,10 @@ def pause_garbage_collection():
             if not _State.num_pauses:
                 sys.setswitchinterval(_State.turn)
 
-                if _State.was_enabled:
+                if _State.was_enabled or _State.is_only_here:
                     _keep_apart()
+
+                if _State.was_enabled:
                     gc.enable()
 
 
@@ -149,14 +152,28 @@ def _keep_apart():
         gc.callbacks.append(_on_collected)
 
 
+def collect_only_here():
+    """From the thread of the window, which calls collect_what_is_left() from time to time.
+
+    Python collects in the thread that happens to ask for memory. In a program with network and readers, that's seldom
+    the window's: the pages you had closed were taken apart in another thread while GTK was drawing, which doesn't
+    expect it, and once in many hours the program closed without a word."""
+
+    _State.is_only_here = True
+    gc.disable()
+
+
 def collect_what_is_left():
-    """From time to time, when nothing moves. Python looks at the oldest objects once there are a quarter more of them,
-    without counting the ones that _keep_apart() puts there. The pages you had closed stayed for hours: 25 MB a minute
-    of going around. It takes less than a tenth of a second, and nothing if the program was left alone."""
+    """When nothing moves, and nothing if the program was left alone. It takes less than a tenth of a second."""
+
+    if _State.num_pauses or not (gc.isenabled() or _State.is_only_here):
+        return
 
     num_blocks = sys.getallocatedblocks()
     _State.num_blocks = min(_State.num_blocks, num_blocks)
 
-    if gc.isenabled() and num_blocks - _State.num_blocks > MANY_NEW_BLOCKS:
+    is_long_list_gone = _State.is_frozen and num_blocks < MANY_BLOCKS
+
+    if is_long_list_gone or num_blocks - _State.num_blocks > max(MANY_NEW_BLOCKS, _State.num_blocks // 20):
         gc.collect()
         _State.num_blocks = sys.getallocatedblocks()
