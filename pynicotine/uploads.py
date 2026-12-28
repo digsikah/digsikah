@@ -69,6 +69,9 @@ class Uploads(Transfers):
                  "_queue_notification_users", "_user_update_counter", "_user_update_counters",
                  "_queue_notification_timer_id", "_upload_queue_timer_id", "_retry_failed_uploads_timer_id")
 
+    # They may not want the file any more, and each attempt takes an upload slot
+    MAX_LOST_CONNECTION_RETRIES = 5
+
     def __init__(self):
 
         super().__init__(name="uploads")
@@ -512,9 +515,23 @@ class Uploads(Transfers):
                 if upload.status not in {TransferStatus.CONNECTION_TIMEOUT, TransferStatus.CONNECTION_CLOSED}:
                     continue
 
+                if upload.is_connection_lost:
+                    if upload.num_retries >= self.MAX_LOST_CONNECTION_RETRIES:
+                        self._auto_clear_transfer(upload)
+                        continue
+
+                    upload.num_retries += 1
+
                 self._unfail_transfer(upload)
                 self._enqueue_transfer(upload)
                 self._update_transfer(upload)
+
+    @staticmethod
+    def _reset_lost_connection(upload: Transfer) -> None:
+        """Someone asked for the file: the attempts we make by ourselves start again."""
+
+        upload.is_connection_lost = False
+        upload.num_retries = 0
 
     def _check_queue_upload_allowed(self, username: str, ip_address: str, virtual_path: str, msg: QueueUpload):
 
@@ -841,6 +858,7 @@ class Uploads(Transfers):
                 return
 
             self._unfail_transfer(transfer)
+            self._reset_lost_connection(transfer)
             transfer.size = size
 
         if UserStatus.OFFLINE in (core.users.login_status, core.users.statuses.get(username)):
@@ -865,6 +883,7 @@ class Uploads(Transfers):
 
         if transfer not in self.queued_users.get(username, {}).values():
             self._unfail_transfer(transfer)
+            self._reset_lost_connection(transfer)
             self._enqueue_transfer(transfer)
             self._update_transfer(transfer)
 
@@ -1108,6 +1127,7 @@ class Uploads(Transfers):
 
         if transfer is not None:
             self._unfail_transfer(transfer)
+            self._reset_lost_connection(transfer)
 
             transfer.folder_path = folder_path
             transfer.size = size
@@ -1205,6 +1225,7 @@ class Uploads(Transfers):
 
         if transfer is not None:
             self._unfail_transfer(transfer)
+            self._reset_lost_connection(transfer)
 
             transfer.folder_path = folder_path
             transfer.size = size
@@ -1416,16 +1437,23 @@ class Uploads(Transfers):
 
             return
 
+        is_retried = False
+
         if core.users.statuses.get(upload.username) == UserStatus.OFFLINE:
             status = TransferStatus.USER_LOGGED_OFF
         else:
-            status = TransferStatus.CANCELLED
+            if timed_out:
+                # Nobody stopped it: the connection died without a word. It's offered again in a few minutes
+                status = TransferStatus.CONNECTION_TIMEOUT
+                upload.is_connection_lost = is_retried = True
+            else:
+                status = TransferStatus.CANCELLED
 
             # Transfer ended abruptly. Tell the peer to re-queue the file. If the transfer was
             # intentionally cancelled, the peer should ignore this message.
             core.send_message_to_peer(upload.username, UploadFailed(upload.virtual_path))
 
-        if not self._auto_clear_transfer(upload):
+        if is_retried or not self._auto_clear_transfer(upload):
             self._abort_transfer(upload, status=status)
 
         self._check_upload_queue()

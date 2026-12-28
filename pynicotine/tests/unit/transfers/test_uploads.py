@@ -133,3 +133,65 @@ class UploadsTest(TestCase):
         self.assertEqual(transfer.status, TransferStatus.GETTING_STATUS)
         self.assertEqual(transfer.size, 300)
         self.assertEqual(dict(core.uploads._user_queue_sizes), {})
+
+    def _lose_upload(self, name="lost.flac", timed_out=True):
+        """An upload in progress whose connection closes."""
+
+        transfer = core.uploads.transfers.get(f"user{name}")
+
+        if transfer is None:
+            transfer = Transfer("user", name, "", 1000)
+            core.uploads._append_transfer(transfer)
+
+        core.uploads._dequeue_transfer(transfer)
+        core.uploads._unfail_transfer(transfer)
+        core.uploads._activate_transfer(transfer, 1)
+        transfer.sock = sock = object()
+        transfer.current_byte_offset = 400
+
+        with (patch.object(type(core), "send_message_to_peer"),
+              patch.object(type(core), "send_message_to_network_thread")):
+            core.uploads._file_connection_closed("user", 1, sock, timed_out)
+
+        return transfer
+
+    def test_connection_lost(self):
+        """An upload that dies in silence is offered again, a few times, until they ask for it themselves."""
+
+        for autoclear in (False, True):
+            with self.subTest(autoclear=autoclear):
+                config.sections["transfers"]["autoclear_uploads"] = autoclear
+                name = f"lost-{autoclear}.flac"
+
+                for _attempt in range(core.uploads.MAX_LOST_CONNECTION_RETRIES):
+                    transfer = self._lose_upload(name)
+                    self.assertEqual(transfer.status, TransferStatus.CONNECTION_TIMEOUT)
+
+                    core.uploads._retry_failed_uploads()
+                    self.assertEqual(transfer.status, TransferStatus.QUEUED)
+
+                transfer = self._lose_upload(name)
+                core.uploads._retry_failed_uploads()
+                self.assertEqual(transfer.status, TransferStatus.CONNECTION_TIMEOUT)
+                self.assertEqual(f"user{name}" in core.uploads.transfers, not autoclear)
+
+        config.sections["transfers"]["autoclear_uploads"] = False
+        transfer = self._lose_upload()
+        core.uploads.retry_upload(transfer)
+        self.assertEqual((transfer.is_connection_lost, transfer.num_retries), (False, 0))
+
+    def test_stopped_upload_is_not_offered_again(self):
+
+        config.sections["transfers"]["autoclear_uploads"] = False
+
+        # They cancelled it: their program closes the connection
+        cancelled = self._lose_upload("cancelled.flac", timed_out=False)
+
+        # You stopped it while it waited for the next attempt
+        stopped = self._lose_upload("stopped.flac")
+        core.uploads.abort_uploads({stopped: None})
+
+        core.uploads._retry_failed_uploads()
+
+        for transfer in (cancelled, stopped):
+            self.assertEqual(transfer.status, TransferStatus.CANCELLED)

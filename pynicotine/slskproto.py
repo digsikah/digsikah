@@ -112,6 +112,11 @@ from pynicotine.utils import (
 )
 
 
+LOST_CONNECTION_ERRORS = {
+    errno.ETIMEDOUT, errno.ECONNABORTED, errno.EHOSTUNREACH, errno.ENETUNREACH, errno.ENETDOWN, errno.ENETRESET
+}
+
+
 class ParentStatus(StrEnum):
     ACCEPTED = "accepted"
     WAITING = "waiting"
@@ -145,6 +150,8 @@ class PeerConnection(Connection):
     # Digsikah: we connected to the address the server gave us for this user, or they answered with the
     # token that only they received through the server
     is_verified: bool = False
+    # The system gave the connection up for dead. The other end didn't close it
+    is_lost: bool = False
 
 
 @dataclass(slots=True, eq=False)
@@ -1199,7 +1206,7 @@ class NetworkThread(Thread):
             file_init = self._file_init_msgs.pop(conn)
 
             if self._should_process_queue:
-                timed_out = (time.monotonic() - conn.last_active) > self._get_max_idle(conn)
+                timed_out = conn.is_lost or (time.monotonic() - conn.last_active) > self._get_max_idle(conn)
                 events.emit_main_thread(
                     "file-connection-closed", username=username, token=file_init.token,
                     sock=sock, timed_out=timed_out
@@ -2928,6 +2935,14 @@ class NetworkThread(Thread):
 
     # Input/Output #
 
+    @staticmethod
+    def _mark_lost_connection(conn: Connection, error: Exception) -> None:
+        """Windows gives up on a dead connection by itself, before CONNECTION_MAX_IDLE. The other end closing it, which
+        is what cancelling does, gives other errors, such as ECONNRESET."""
+
+        if isinstance(conn, PeerConnection) and getattr(error, "errno", None) in LOST_CONNECTION_ERRORS:
+            conn.is_lost = True
+
     def _process_ready_input_socket(self, sock: socket, current_time: float) -> None:
 
         if sock in self._conns:
@@ -2952,6 +2967,7 @@ class NetworkThread(Thread):
             log.add_conn("Cannot read data from connection %s, closing connection. "
                          "Error: %s", (conn.addr, error))
             conn_error = error
+            self._mark_lost_connection(conn, error)
 
         if not conn.is_established:
             if conn_error is None:
@@ -2994,6 +3010,7 @@ class NetworkThread(Thread):
         except (OSError, ValueError) as error:
             log.add_conn("Cannot write data to connection %s, closing connection. Error: %s",
                          (conn.addr, error))
+            self._mark_lost_connection(conn, error)
 
         self._close_connection(conn)
 
