@@ -8,6 +8,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import clear_on_escape
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -97,6 +98,7 @@ class WishesFlyout:
                                             width_request=140, max_width_chars=1)
         set_name(self.filter_entry, _("Search your wishes"))
         self.filter_entry.connect("search-changed", self.refresh)
+        clear_on_escape(self.filter_entry)
         self.header.append(self.filter_entry)
 
         # "···" with Import and Export, as the old page of Wishes had

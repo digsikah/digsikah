@@ -17799,7 +17799,7 @@ msgstr ""
 msgid "Up next"
 msgstr ""
 
-msgid "This is the last song."
+msgid "This is the last song"
 msgstr ""
 
 msgid "Shuffle"

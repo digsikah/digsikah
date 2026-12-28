@@ -1127,6 +1127,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             _("Search their folders") if self.sd_is_in_users else elide_before_name(
                 _("Search in %s's list") % self.username, self.username))
         self.search_entry.set_hexpand(True)
+        add_css_class(self.search_entry, "sd-panel-search")
         # As the field over your own folders' tree: the tree sets its width, not the 24 characters of Nicotine+'s field
         self.search_entry.set_width_chars(-1)
         self.search_entry.set_max_width_chars(-1)
@@ -1921,6 +1922,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             # an ellipsis, as in File Explorer, instead of being cut at its start
             label = sdlayout.full_text_when_cut(
                 Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0))
+            add_css_class(label, "sd-box-title")
             button = Gtk.Button(child=label, valign=Gtk.Align.CENTER)
             add_css_class(button, "flat")
             add_css_class(button, "sd-crumb")
@@ -1943,7 +1945,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             add_css_class(button, "sd-crumb")
 
             if index == num_parts - 1:
+                # The title of the box, as in your own shared folders
                 add_css_class(button, "sd-crumb-current")
+                add_css_class(button.get_child(), "sd-box-title")
 
             button.connect("clicked", self.on_path_bar_clicked, i_folder_path)
             self.path_bar.append(button)  # pylint: disable=no-member
@@ -3354,7 +3358,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return True
 
     def on_search_escape_accelerator(self, *_args):
-        """Escape - navigate out of search_entry."""
+        """Escape - empty search_entry, as in every other search field, or navigate out of it."""
+
+        if sdkeyboard.clear_text(self.search_entry):
+            return True
 
         self.search_button.set_active(False)
         return True

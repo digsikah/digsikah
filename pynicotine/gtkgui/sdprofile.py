@@ -97,6 +97,7 @@ from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_when
 from pynicotine.utils import human_percent
 
@@ -2420,7 +2421,7 @@ class OwnProfileView:
                 cell.labels[0].set_label(title)
                 cell.labels[1].set_label(artist)
 
-            added = format_when(album.added_at) if album is not None else ""
+            added = as_line_start(format_when(album.added_at)) if album is not None else ""
             button = Gtk.Button(child=cell, hexpand=True, valign=Gtk.Align.START,
                                 tooltip_text="\n".join(part for part in (title, artist, added) if part))
             add_css_class(button, "flat")

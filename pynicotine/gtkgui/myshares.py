@@ -70,6 +70,7 @@ from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
@@ -2608,8 +2609,11 @@ class MyShares:
 
         elif self.locked_only:
             title = _("With a lock")
-            facts.append(ngettext("%(num)s item", "%(num)s items", len(self.file_rows))
-                         % {"num": humanize(len(self.file_rows))})
+
+            if self.file_rows:
+                facts.append(ngettext("%(num)s item", "%(num)s items", len(self.file_rows))
+                             % {"num": humanize(len(self.file_rows))})
+
             num_folders, num_files = 0, self._get_num_locked_files()
 
         elif self.health_view is not None:
@@ -3910,8 +3914,9 @@ class MyShares:
         requests = database.get_access_requests("answered")[:200] if database is not None else []
 
         if not requests:
-            self.answers_content.append(readable_text(_label(
-                _("You haven't answered any request yet"), css_classes=("sd-t2",), wrap=True)))
+            state = StateView("sd-lock-symbolic")
+            state.show_empty(_("You haven't answered any request yet"))
+            self.answers_content.append(state.widget)
             return
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -4324,7 +4329,7 @@ class MyShares:
         list_box.connect("row-activated", lambda _list_box, row: core.userinfo.show_user(row.sd_username))
 
         for username, last_at, files in people[:DETAILS_MAX_DOWNLOADERS]:
-            when = format_time_ago(last_at)
+            when = as_line_start(format_time_ago(last_at))
 
             if is_folder:
                 row = self._create_access_row(username, self._create_downloaded_list(username, files), when=when,
@@ -4847,7 +4852,8 @@ class MyShares:
         top.append(Gtk.Box(hexpand=True))
 
         if when:
-            top.append(_label(when, css_classes=("dim-label",)))
+            # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
+            top.append(_label(as_line_start(when), css_classes=("dim-label",)))
 
         text_box.append(top)
         text_box.append(description)

@@ -167,6 +167,7 @@ class BrowseHome:
 
     def _refresh_recent(self):
 
+        from pynicotine.sddates import as_line_start
         from pynicotine.sddates import format_time_ago
 
         clear_box(self.recent_list)
@@ -174,7 +175,8 @@ class BrowseHome:
 
         for username, timestamp in recent:
             self._watch(username)
-            self.recent_list.append(self._person_row(username, format_time_ago(timestamp), on_remove=self.on_forget))
+            self.recent_list.append(self._person_row(
+                username, as_line_start(format_time_ago(timestamp)), on_remove=self.on_forget))
 
         if not recent:
             self.recent_list.append(self._empty_row(_("You haven't browsed anyone's folders yet")))

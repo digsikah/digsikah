@@ -23246,8 +23246,8 @@ msgstr "Immer im Vordergrund"
 msgid "Up next"
 msgstr "Als Nächstes"
 
-msgid "This is the last song."
-msgstr "Das ist der letzte Song."
+msgid "This is the last song"
+msgstr "Das ist der letzte Song"
 
 msgid "Shuffle"
 msgstr "Zufallswiedergabe"

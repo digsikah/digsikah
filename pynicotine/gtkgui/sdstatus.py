@@ -81,7 +81,13 @@ def describe_empty_list(username):
 
 def show_unreachable(state, username, is_offline, retry_callback):
     """The screen (a StateView) of a list we couldn't get. Someone who's offline isn't an error: the grey folder, as
-    beside a chat, not the warning sign."""
+    beside a chat, not the warning sign. When it's you who isn't connected, it says so instead of blaming them; whoever
+    shows it asks again on its own when you connect."""
+
+    if core.users.login_status == UserStatus.OFFLINE:
+        state.show_empty(describe_connection(), _("Their folders will be asked for as soon as you're connected."),
+                         icon_name="sd-globe-symbolic")
+        return
 
     title, text = describe_unreachable(username, is_offline)
 

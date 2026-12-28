@@ -623,11 +623,13 @@ class PeopleRecords(RecordRows):
         self.common_artists = {}        # username: the artists you both have, also once their list isn't kept
         self.list_dates = {}            # username: when their list was saved, if it's the copy we keep
         self._failed_offline = {}       # username: whether they were offline when their list failed
+        self._ask_on_login = set()      # whose list couldn't be asked for because you weren't connected
         self._list_timers = {}          # username: timer that gives up waiting for their list
         self._comparing = {}            # username: the library that a thread is comparing
         events.connect("shared-file-list-response", self.on_shared_file_list)
         events.connect("shared-file-list-failed", self.on_shared_file_list_failed)
         events.connect("shared-file-list-progress", self.on_shared_file_list_progress)
+        events.connect("server-login", self.on_login_ask_again)
 
     # Only the lossless ones #
 
@@ -863,6 +865,22 @@ class PeopleRecords(RecordRows):
         self.requested.discard(username)
         self._show_person(username)
 
+    def on_login_ask_again(self, msg):
+        """The lists that couldn't be asked for without a connection: now the one on screen, and the others when you
+        go to them."""
+
+        if not msg.success:
+            return
+
+        for username in self._ask_on_login:
+            if self.libraries.get(username, ()) is None:
+                del self.libraries[username]
+
+                if username == self.selected_username:
+                    self._retry_person(username)
+
+        self._ask_on_login.clear()
+
     def on_shared_file_list(self, msg):
 
         username = msg.username
@@ -953,6 +971,9 @@ class PeopleRecords(RecordRows):
 
         self.libraries[username] = None
         self._failed_offline[username] = is_offline
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            self._ask_on_login.add(username)
 
         if username == self.selected_username:
             self._fill_folders()

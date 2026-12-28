@@ -22723,8 +22723,8 @@ msgstr "Sempre in primo piano"
 msgid "Up next"
 msgstr "A seguire"
 
-msgid "This is the last song."
-msgstr "Questo è l'ultimo brano."
+msgid "This is the last song"
+msgstr "Questo è l'ultimo brano"
 
 msgid "Shuffle"
 msgstr "Casuale"

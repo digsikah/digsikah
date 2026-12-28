@@ -233,7 +233,7 @@ class PhotoDialog(Dialog):
         clear_box(self.web_box)
         self.web_box.append(new_label(
             _("Look for one in the browser: copy the picture you like and paste it here."),
-            css_classes=("sd-body",), wrap=True))
+            wrap=True))
         links = Gtk.Box(spacing=8)
 
         for name, url in (*self.pages, (_("Google Images"), IMAGES_URL % quote(self.artist))):

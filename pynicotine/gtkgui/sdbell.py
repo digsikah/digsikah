@@ -29,6 +29,7 @@ from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
 from pynicotine.utils import humanize
@@ -330,7 +331,7 @@ class ActivityBell:
         if num_users > 3:
             names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
 
-        detail = "%s · %s" % (format_time_ago(first["time"]), names)
+        detail = "%s · %s" % (as_line_start(format_time_ago(first["time"])), names)
         summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item in group),
                    "data": first["data"], "time": first["time"], "is_group": True}
 
@@ -486,7 +487,7 @@ class ActivityBell:
 
         kind = item["kind"]
         data = item["data"]
-        when = format_time_ago(item["time"])
+        when = as_line_start(format_time_ago(item["time"]))
         window = self.window
 
         def bold(text):

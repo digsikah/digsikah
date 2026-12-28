@@ -21927,8 +21927,8 @@ msgstr "Sempre a sobre"
 msgid "Up next"
 msgstr "A continuació"
 
-msgid "This is the last song."
-msgstr "Aquesta és l'última cançó."
+msgid "This is the last song"
+msgstr "Aquesta és l'última cançó"
 
 msgid "Shuffle"
 msgstr "Aleatori"

@@ -22229,8 +22229,8 @@ msgstr "Siempre encima"
 msgid "Up next"
 msgstr "A continuación"
 
-msgid "This is the last song."
-msgstr "Esta es la última canción."
+msgid "This is the last song"
+msgstr "Esta es la última canción"
 
 msgid "Shuffle"
 msgstr "Aleatorio"

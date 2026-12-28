@@ -1827,6 +1827,7 @@ headerbar.sd-tour-dim { filter: brightness(0.6); }
 .sd-help-sidebar { border-right: 1px solid var(--sd-page-l1); }
 .sd-help-heading { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
 .sd-help-item { padding: 8px 0; border-top: 1px solid var(--sd-page-l1); }
+.sd-wizard-note + .sd-help-item { border-top: none; }  /* right under a box, whose edge already separates it */
 /* Help is text to read through: Body (14), like Settings, not the dense size of the lists. The title of each point is
    Body Strong (14 semibold); the page and section titles stay as they were */
 .sd-help-page { font-size: var(--sd-fs-body); }

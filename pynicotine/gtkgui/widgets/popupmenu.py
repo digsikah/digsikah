@@ -1110,7 +1110,10 @@ def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab
     if first_section is not None:
         model = Gio.Menu()
         model.append_section(None, first_section)
-        model.append_section(None, menu.model)
+
+        # Section by section: the lines between them aren't drawn when they all go inside another one
+        for index in range(menu.model.get_n_items()):
+            model.append_section(None, menu.model.get_item_link(index, Gio.MENU_LINK_SECTION))
 
     popup_menu_at(widget, model, pos_x, pos_y)
 

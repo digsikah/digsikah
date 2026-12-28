@@ -69,6 +69,7 @@ from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
+from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_time_ago
 from pynicotine.sdfind import fold
@@ -829,7 +830,7 @@ class Transfers:
             finished_at = max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)),
                               default=0)
 
-        return format_time_ago(finished_at) if finished_at else ""
+        return as_line_start(format_time_ago(finished_at)) if finished_at else ""
 
     def _get_finished_at(self, transfer):
         """When a file finished: this session's own count, or the history kept in the database."""
