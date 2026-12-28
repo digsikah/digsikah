@@ -4076,7 +4076,8 @@ list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0;
 list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; border-top: 1px solid var(--sd-l1); }
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
-list.sd-album-songs > row.sd-playing label, list.sd-album-songs > row.sd-playing .sd-playing-bars { color: var(--sd-accent); }
+/* Selected, its text isn't in the accent, which over the selection can hardly be read (3:1): the bars say it */
+list.sd-album-songs > row.sd-playing:not(:selected) label, list.sd-album-songs > row.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 button.sd-album-song.sd-artist-missing { min-height: 44px; }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
