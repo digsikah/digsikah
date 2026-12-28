@@ -13,6 +13,7 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.notifications import show_note
 from pynicotine.utils import humanize
@@ -100,8 +101,8 @@ class GroupsList:
         box.append(title_row)
 
         # What it opens: each thing with ✕ to take it away
-        opens_row = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
-                                max_children_per_line=20)
+        opens_row = FlowRow(column_spacing=6, row_spacing=6,
+                            max_children_per_line=20)
         opens_label = _label(_("Opens"), css_classes=("dim-label",))
         opens_label.set_size_request(80, -1)
         opens_box = Gtk.Box(spacing=8)
@@ -121,8 +122,8 @@ class GroupsList:
         box.append(opens_box)
 
         # Its people, each with ✕, and "Add Person…"
-        people_row = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
-                                 max_children_per_line=20, hexpand=True)
+        people_row = FlowRow(column_spacing=6, row_spacing=6,
+                             max_children_per_line=20, hexpand=True)
         people_label = _label(_("People"), css_classes=("dim-label",))
         people_label.set_size_request(80, -1)
         people_box = Gtk.Box(spacing=8)

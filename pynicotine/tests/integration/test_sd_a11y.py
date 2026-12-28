@@ -72,6 +72,38 @@ class AccessibilityTest(TestCase):
                     hidden = [stop["what"] for stop in result["tab"] if not stop["visible"] or not stop["ring"]]
                     self.assertEqual(hidden, [])
 
+    def test_tab_goes_round_the_window(self):
+        """No stop where Tab stays for ever: with the keyboard only, there was no way out of your own profile"""
+
+        for place, result in self.results.items():
+            if place != "error":
+                with self.subTest(place=place):
+                    self.assertIsNone(result["trapped_at"])
+
+    def test_the_tour_keeps_the_focus(self):
+        """Tab goes round the buttons of its bubble, not to the dimmed program behind it"""
+
+        self.assertEqual(self.results["tour"]["keys"], ["close", "skip", "back", "next", "back"])
+
+    def test_a_text_is_no_stop_of_tab(self):
+        """The licences are texts you can select with the mouse: Tab goes only through their links and buttons"""
+
+        for place, result in self.results.items():
+            if place != "error":
+                with self.subTest(place=place):
+                    self.assertEqual([stop["what"] for stop in result["tab"] if stop["what"].startswith("Label")], [])
+
+    def test_a_row_of_choices_is_one_stop_of_tab(self):
+        """As the radio buttons of Windows: Tab stops at the chosen one; the arrows go to the others"""
+
+        for place, result in self.results.items():
+            if place == "error":
+                continue
+
+            with self.subTest(place=place):
+                tabs = [stop for stop in result["tab"] if "SdSelectorBar['sd-subtabs'" in stop["what"]]
+                self.assertLessEqual(len(tabs), 1, msg=[stop["what"] for stop in tabs])
+
     def test_a_list_is_one_stop_of_tab(self):
         """As in Windows: Tab enters a list and the next Tab leaves it; the arrows move inside"""
 

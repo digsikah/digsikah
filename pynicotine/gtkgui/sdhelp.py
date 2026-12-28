@@ -801,6 +801,7 @@ class HelpDialog:
         while (row := self.sidebar.get_row_at_index(index)) is not None:
             if row.topic_id == topic_id:
                 self.sidebar.select_row(row)
+                sdkeyboard.follow_selection(self.sidebar)
                 return
 
             index += 1

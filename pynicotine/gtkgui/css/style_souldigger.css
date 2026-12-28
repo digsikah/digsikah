@@ -381,6 +381,7 @@ columnview.sd-many-selected > listview > row:selected:focus:focus-visible { outl
 .sd-reading-area:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
 /* Only the scrolled page itself: GTK also gives :focus-visible to everything around the control that has the focus */
 scrolledwindow:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
+expander-widget:focus:focus-visible > box > title { outline: 2px solid var(--sd-t00); outline-offset: 0; }
 
 /* In menus, the focus is the hover background, as in Windows */
 popover.menu modelbutton:focus-visible,

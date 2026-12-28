@@ -17,6 +17,7 @@ from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdkeyboard import ChoiceBox
 from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -27,7 +28,7 @@ ARRIVED = 2                        # px: with this left, nobody sees it isn't th
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
 
 
-class SelectorBar(Gtk.Box):
+class SelectorBar(ChoiceBox):
     """A row of toggle buttons with one chosen, whoever chooses it (a click, a group, the program)."""
 
     __gtype_name__ = "SdSelectorBar"

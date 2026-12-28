@@ -3417,8 +3417,8 @@ class MyShares:
         groups = [group for group in database.get_groups() if group["id"] not in given_groups]
 
         if groups:
-            chips = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=4,
-                                column_spacing=4, row_spacing=4)
+            chips = sdkeyboard.FlowRow(max_children_per_line=4,
+                                       column_spacing=4, row_spacing=4)
 
             for group in groups:
                 chip = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", group["name"]), halign=Gtk.Align.START)

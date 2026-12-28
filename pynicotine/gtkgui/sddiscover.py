@@ -41,6 +41,7 @@ from pynicotine.gtkgui.sdrecordlist import FolderEntry
 from pynicotine.gtkgui.sdrecordlist import RecordList
 from pynicotine.gtkgui.sdrecordlist import WidgetEntry
 from pynicotine.gtkgui.widgets.sdfade import fade_in
+from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
@@ -208,8 +209,8 @@ def create_wrap_box():
         return Adw.WrapBox(child_spacing=8, line_spacing=8, hexpand=True)
 
     except (AttributeError, ImportError, ValueError):
-        return Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, hexpand=True, column_spacing=8, row_spacing=8,
-                           max_children_per_line=30)
+        return FlowRow(hexpand=True, column_spacing=8, row_spacing=8,
+                       max_children_per_line=30)
 
 
 def create_removable_chip(text, tooltip, on_remove, *args):

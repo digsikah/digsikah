@@ -10,6 +10,7 @@ from pynicotine import sdrename
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdclamp import form_field
+from pynicotine.gtkgui.widgets.sdkeyboard import FlowRow
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 SAMPLE_FOLDER = "[FLAC] stereolab__dots_and_loops (1997) www.musicz.ru"
@@ -62,8 +63,8 @@ class RenamePatterns:
             self.entries[key] = entry
             self.widget.append(row)
 
-        tokens = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=4,
-                             max_children_per_line=12, halign=Gtk.Align.START)
+        tokens = FlowRow(column_spacing=4, row_spacing=4,
+                         max_children_per_line=12, halign=Gtk.Align.START)
         tokens.append(_small_label(_("Add:")))
         names = sdrename.token_names()
 
