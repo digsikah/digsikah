@@ -18,6 +18,7 @@ from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
+from pynicotine.sdtitles import format_artist
 
 YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
 NAME = "name"
@@ -96,11 +97,6 @@ class Section(NamedTuple):
 
     name: object
     items: list
-
-
-def format_artist(artist):
-    """Several artists in one tag: "A; B" and "A/ B" as "A, B". "AC/DC" stays."""
-    return ", ".join(part.strip() for part in re.split(r";|/(?=\s)|(?<=\s)/", artist or "") if part.strip())
 
 
 def _split_names(artist):

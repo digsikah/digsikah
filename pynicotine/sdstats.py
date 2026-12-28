@@ -18,6 +18,7 @@ from pynicotine.sdquality import unpack_quality
 from pynicotine.sdtastes import COMPILATION_WORD_PATTERN
 from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import is_artist_name
+from pynicotine.sdtitles import format_artist
 from pynicotine.sdtitles import split_folder_title
 from pynicotine.shares import FileTypes
 from pynicotine.utils import encode_path
@@ -317,7 +318,7 @@ class Statistics:
         self.with_bits = set()   # extensions with some file whose bits are known
         self._formats = {}       # (extension, quality text): (extension, bits)
         done = [row for row in rows if row["result"] == "done"]
-        artists = get_spellings(self._get_tags(row, tags).artist for row in done)
+        artists = get_spellings(format_artist(self._get_tags(row, tags).artist) for row in done)
         genres = get_spellings(self._get_tags(row, tags).genre for row in done)
         folder_albums = self._get_folder_albums(done, tags) if is_down else {}
         self.albums.update(folder_albums.values())
@@ -347,7 +348,7 @@ class Statistics:
             elif local_path and is_audio_file(local_path):
                 album_key, _album = folder_albums.get(self._get_source_folder(row), (None, None))
 
-            artist = artists.get((file_tags.artist or "").casefold())
+            artist = artists.get(format_artist(file_tags.artist).casefold())
             self.transfers.append(Transfer(
                 username=username, country=countries[username], day=day,
                 weekday=moment.tm_wday, hours=moment.tm_hour // 2,
@@ -375,8 +376,9 @@ class Statistics:
         for album_key, songs in album_songs.items():
             title = Counter(file_tags.album for file_tags in songs.values()).most_common(1)[0][0]
             years = Counter(file_tags.year for file_tags in songs.values() if file_tags.year).most_common(1)
+            artist, is_compilation = get_album_artist(list(songs.values()))
             self.albums[album_key] = Album(
-                title, *get_album_artist(list(songs.values())),
+                title, format_artist(artist), is_compilation,
                 folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
                 file_path=next(iter(songs)), year=years[0][0] if years else None)
 
@@ -430,7 +432,7 @@ class Statistics:
         """Lossless ones by bits (FLAC 16-bit, FLAC 24-bit), which is what sets them apart; the rest only by name, as
         their kbps are too many."""
 
-        extension = os.path.splitext(row["virtual_path"])[1].lstrip(".").upper()
+        extension = os.path.splitext(row["virtual_path"].rpartition("\\")[2])[1].lstrip(".").upper()
         key = (extension, row["quality"])
 
         if key not in self._formats:

@@ -160,3 +160,8 @@ def get_full_song_title(virtual_path, file_path=None):
         artist = get_folder_artist(virtual_path.rpartition("\\")[0], [file_path] if file_path else ())
 
     return f"{artist} — {_without_artist(title, artist)}" if artist else title
+
+
+def format_artist(artist):
+    """Several artists in one tag: "A; B" and "A/ B" as "A, B". "AC/DC" stays."""
+    return ", ".join(part.strip() for part in re.split(r";|/(?=\s)|(?<=\s)/", artist or "") if part.strip())

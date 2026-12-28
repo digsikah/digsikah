@@ -207,6 +207,19 @@ class SongsTest(TestCase):
         self.assertEqual([(kind, num_files) for kind, _key, _transfer, num_files in statistics.get_latest(
             only_one, statistics.transfers)], [("album", 1)])
 
+    def test_several_artists_are_said_as_in_your_collection(self):
+
+        tags = {"/m/1.flac": FileTags(None, "Coppa;Icicle", "Nil"), "/m/2.flac": FileTags(None, "Coppa;Icicle", "Nil"),
+                "/m/3.flac": FileTags(None, "Coppa; Icicle", "Nil")}
+        statistics = Statistics([row(path) for path in tags], tags, lambda _username: None)
+        self.assertEqual({transfer.artist for transfer in statistics.transfers}, {"Coppa, Icicle"})
+        self.assertEqual({album.artist for album in statistics.albums.values()}, {"Coppa, Icicle"})
+
+    def test_a_folder_with_a_dot_is_not_a_format(self):
+
+        statistics = Statistics([row("/m/Vol. 1/README"), row("/m/Vol. 1/a.CBZ")], {}, lambda _username: None)
+        self.assertEqual({transfer.format[0] for transfer in statistics.transfers}, {"", "CBZ"})
+
     def test_downloads_with_mostly_unknown_bits(self):
         """One FLAC and not two: Soulseek often doesn't say the bits."""
 
