@@ -653,3 +653,148 @@ class OtherWishesTest(WishesTestBase):
         self.assertFalse(is_not_music(["cover.jpg"]))
         self.assertFalse(is_not_music([]))
         self.assertTrue(has_copy([(self.BOOK, None)], KIND_OTHER, "Mercè Rodoreda", "Mirall trencat", QUALITY_ANY))
+
+
+class WishDownloadsTest(WishesTestBase):
+    """What a wish downloads by itself, out of what people really have in their folders."""
+
+    # pylint: disable=protected-access
+
+    add = OtherWishesTest.add
+    get_state = OtherWishesTest.get_state
+
+    def respond_with(self, query, username, *files, slot_available=True):
+        """files: (path, size in MB)"""
+
+        attributes = FileAttributes(bitrate=320)
+        core.wishes._file_search_response(SimpleNamespace(
+            token=self.token(query), username=username, slot_available=slot_available, upload_speed=100,
+            num_queued_uploads=0, private_files=[], public_files=[
+                SharedFile(1, path, size * 1024 * 1024, None, attributes if path.endswith("mp3") else FileAttributes())
+                for path, size in files]))
+
+    def get_downloaded(self, query):
+        """The paths it asks for, without the names of the users."""
+
+        core.wishes._auto_download(query)
+        paths = {transfer.virtual_path for transfer in core.downloads.transfers.values()}
+        core.downloads.transfers.clear()
+        return paths
+
+    def add_song(self, artist, title, kind=KIND_TRACK, **kwargs):
+        return core.wishes.add_record(artist, title, kind=kind, auto_download=True, search_now=False, **kwargs)
+
+    def test_a_song_is_one_file(self):
+        """Not its video, its words, its radio edit and the same song in another format."""
+
+        folder = "Prince\\Purple Rain"
+        files = [(f"{folder}\\09 - Purple Rain{end}", 10) for end in (
+            ".mp4", ".mp3", ".flac", ".lrc", ".jpg", " (Radio Edit).flac", " (Live).flac")]
+
+        query = self.add_song("Prince", "Purple Rain")
+        self.respond_with(query, "anna", *files)
+        self.assertEqual(self.get_downloaded(query), {f"{folder}\\09 - Purple Rain.flac"})
+
+    def test_only_the_video(self):
+
+        query = self.add_song("Prince", "Kiss")
+        self.respond_with(query, "anna", ("Videos\\Prince - Kiss.mp4", 50))
+        self.assertEqual(self.get_state(query), PENDING)
+
+    def test_what_may_not_be_it_is_only_shown(self):
+
+        query = self.add_song("Pink Floyd", "Time")
+        path = "Pink Floyd\\Pulse (Live)\\05 - Time.mp3"
+        self.respond_with(query, "anna", (path, 10))
+        self.assertEqual(self.get_state(query), FOUND)
+        self.assertEqual(self.get_downloaded(query), set())
+
+        # The good one, even from someone with a queue
+        path = "Pink Floyd\\The Dark Side of the Moon\\04 - Time.mp3"
+        self.respond_with(query, "marta", (path, 10), slot_available=False)
+        self.assertEqual(self.get_downloaded(query), {path})
+
+    def test_the_good_one_has_a_place(self):
+
+        query = self.add_song("Pink Floyd", "Time")
+
+        for number in range(core.wishes.MAX_SOURCES):
+            self.respond_with(query, f"user{number}", ("Pink Floyd\\Pulse (Live)\\05 - Time.mp3", 10))
+
+        path = "Pink Floyd\\The Dark Side of the Moon\\04 - Time.mp3"
+        self.respond_with(query, "marta", (path, 10))
+        self.assertEqual(len(core.wishes.get_sources(query)), core.wishes.MAX_SOURCES)
+        self.assertEqual(self.get_downloaded(query), {path})
+
+    def test_all_the_discs(self):
+
+        query = self.add_song("Pink Floyd", "The Wall", kind=KIND_ALBUM)
+        folder = "Pink Floyd\\The Wall"
+        files = [(f"{folder}\\CD{disc}\\0{number} - Song {disc}{number}.mp3", 10)
+                 for disc in (1, 2) for number in (1, 2, 3)]
+        self.respond_with(query, "anna", *files)
+        core.wishes._auto_download(query)
+        transfers = list(core.downloads.transfers.values())
+        self.assertEqual({transfer.virtual_path for transfer in transfers}, {path for path, _size in files})
+        self.assertEqual({os.path.relpath(transfer.folder_path, self.temp_path) for transfer in transfers},
+                         {os.path.join("The Wall", "CD1"), os.path.join("The Wall", "CD2")})
+
+        for number, transfer in enumerate(transfers, start=1):
+            transfer.status = TransferStatus.FINISHED
+            events.emit("souldigger-download-finished", "anna", transfer.virtual_path, "", 1000)
+            self.assertEqual(self.get_state(query), DOWNLOADED if number == len(transfers) else FOUND)
+
+    def test_an_album_with_missing_songs(self):
+
+        query = self.add_song("Can", "Tago Mago", kind=KIND_ALBUM)
+        self.respond_with(query, "one_song", ("Can\\Tago Mago\\Halleluhwah.mp3", 10))
+        self.respond_with(query, "two_songs", *((f"Can\\Tago Mago\\0{number} - Song.mp3", 10) for number in (1, 7)))
+        self.assertEqual(self.get_downloaded(query), set())
+
+        # Without numbers it's only known by what the others have
+        self.respond_with(query, "a_few", *((f"Can\\Tago Mago\\Song {name}.mp3", 10) for name in "ab"))
+        for username in ("anna", "marta"):
+            self.respond_with(query, username, *(
+                (f"Can\\Tago Mago\\0{number} - {username}.mp3", 10) for number in range(1, 8)), slot_available=False)
+
+        self.assertEqual(len(self.get_downloaded(query)), 7)
+
+    def test_a_song_in_an_album_that_isnt_whole(self):
+
+        query = self.add_song("Cher", "Believe", kind=KIND_ANY)
+        path = "Cher\\Believe\\07 - Believe.mp3"
+        self.respond_with(query, "anna", (path, 10), ("Cher\\Believe\\02 - The Power.mp3", 10))
+        self.assertEqual(self.get_downloaded(query), {path})
+
+    def test_the_video_of_a_song_isnt_a_film(self):
+
+        query = self.add("", "Purple Rain", auto_download=True)
+        self.respond_with(query, "anna", ("Videos\\Prince - Purple Rain (Official Video).mp4", 60))
+        self.assertEqual(self.get_state(query), PENDING)
+        self.respond_with(query, "marta", ("Videos\\Purple Rain.mp4", 60))
+        self.assertEqual(self.get_downloaded(query), set())
+
+        path = "Films\\Purple.Rain.1984.1080p.mkv"
+        self.respond_with(query, "gran", (path, 4000))
+        self.assertEqual(self.get_downloaded(query), {path})
+
+        # Asked for with who sings it, it's what you want
+        query = self.add("Prince", "Purple Rain", auto_download=True)
+        path = "Videos\\Prince - Purple Rain (Official Video).mp4"
+        self.respond_with(query, "anna", (path, 60))
+        self.assertEqual(self.get_downloaded(query), {path})
+
+    def test_a_book_without_the_rest_of_the_series(self):
+
+        query = self.add("Frank Herbert", "Dune", auto_download=True)
+        folder = "Frank Herbert\\Dune"
+        self.respond_with(query, "biblio", (f"{folder}\\Dune.epub", 1), (f"{folder}\\Dune Messiah.epub", 1),
+                          (f"{folder}\\cover.jpg", 1))
+        self.assertEqual(self.get_downloaded(query), {f"{folder}\\Dune.epub", f"{folder}\\cover.jpg"})
+
+    def test_a_search_text_with_another_version(self):
+
+        core.wishes.add("cluster zuckerzeit", auto_download=True, search_now=False)
+        self.respond_with("cluster zuckerzeit", "anna", ("Karaoke\\Cluster - Zuckerzeit (Karaoke).mp3", 10))
+        self.assertEqual(self.get_state("cluster zuckerzeit"), FOUND)
+        self.assertEqual(self.get_downloaded("cluster zuckerzeit"), set())

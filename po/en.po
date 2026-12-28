@@ -18793,3 +18793,7 @@ msgstr "Add it"
 #: pynicotine/gtkgui/myshares.py
 msgid "Add them"
 msgstr "Add them"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "It may not be this one: take a look"
+msgstr "It may not be this one: take a look"

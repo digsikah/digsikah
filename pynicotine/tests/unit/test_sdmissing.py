@@ -106,3 +106,25 @@ class MissingAlbumsTest(TestCase):
 
         self.assertEqual([tuple(album) for album in pick_missing(answers, "Caravan Palace", own_albums, 5)],
                          [("Live in Paris", "2015", 3), ("Clash", "2011", 3)])
+
+    def test_untidy_names(self):
+        """Two ways of writing the same album are one, and it's shown without what only tells the copy."""
+
+        def pick(*folders, artist="Pink Floyd", own_albums=()):
+            answers = {username: [path for folder in folders for path in get_paths(f"Music\\{folder}")]
+                       for username in ("a", "b")}
+            return [(album.title, album.year) for album in pick_missing(answers, artist, own_albums, 6)]
+
+        self.assertEqual(pick("Pink Floyd\\1975 - Wish You Were Here (Immersion Box Set)",
+                              "Pink Floyd\\Wish You Were Here [SACD]"), [("Wish You Were Here", "1975")])
+        self.assertEqual(pick("Pink Floyd\\1979 - The Wall (Disc 1)", "Pink Floyd\\1979 - The Wall (Disc 2)",
+                              "Pink Floyd\\The Wall CD1"), [("The Wall", "1979")])
+        self.assertEqual(pick("Pink Floyd\\The Wall (Remastered 2011)", own_albums=[("The Wall", [])]), [])
+        self.assertEqual(pick("Pink Floyd\\1977 - Animals", "Pink Floyd\\Pink_Floyd-Animals-1977-GRP"),
+                         [("Animals", "1977")])
+
+        # Someone else playing it
+        self.assertEqual(pick("Karaoke\\Pink Floyd - The Wall", "Pink Floyd - The Wall (Tribute)"), [])
+        self.assertEqual(pick("The Beatles\\1965 - Help!", "Beatles, The\\1966 - Revolver",
+                              "Beatles\\1969 - Abbey Road", artist="The Beatles"),
+                         [("Abbey Road", "1969"), ("Revolver", "1966"), ("Help!", "1965")])

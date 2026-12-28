@@ -135,7 +135,7 @@ class WishesData:
                 # searches it again
                 return _("Found · looking again for who has it…")
 
-            if is_unlocked_only(row):
+            if is_unlocked_only(row) and any(source.is_sure for source in sources):
                 num_users, _num_locked = core.wishes.get_status(row)
 
                 if num_users:
@@ -144,6 +144,10 @@ class WishesData:
 
             if all(source.locked for source in sources):
                 return _("Locked")
+
+            if not any(source.is_sure for source in sources):
+                # It isn't downloaded by itself, even if you asked for that
+                return _("It may not be this one: take a look")
 
             num_users = len({source.username for source in sources})
             return ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users)
