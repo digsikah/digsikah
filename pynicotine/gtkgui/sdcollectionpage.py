@@ -42,6 +42,7 @@ from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.sdstatspage import show_from_start
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -95,6 +96,8 @@ TITLE_MARGIN = 8
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
 JUMP_MARGIN = 12
+RING_MARGIN = 5         # around the cover of what is playing
+MAX_JUMP_TRIES = 50     # until the list has stopped, 2 seconds at most
 SONG_HEIGHT = 32
 SONGS_WAIT_MS = 150    # for the songs of an album, with the page before it still in sight
 MAX_READ_ALBUMS = 30
@@ -249,6 +252,9 @@ class CollectionCell(Gtk.Button):
             self.cell.snapshot_child(widget, snapshot)
 
     def show_item(self, item, last_line):
+
+        if item is not self.item:
+            sdhere.stop(self.cover_box)
 
         self.item = item
         artist = get_artist_text(item)
@@ -535,6 +541,8 @@ class CollectionPage:
         self.is_album_from_profile = False
         self.has_chosen_kind = False
         self.jump_timer_id = 0
+        self._pointing_timer_id = 0  # on the way to what you asked for, to point at it
+        self._pointed_item = None
         self._num_jumps = 0
         self.is_place_queued = False
         self.is_listening = False
@@ -1947,13 +1955,17 @@ class CollectionPage:
         if self.own_profile.entry_page != "collection":
             self.own_profile.entry_page = None
 
-    def show_artist(self, text):
-        """text: the artist, as it's written in an album or in a song."""
+    def show_artist(self, text, is_here=False):
+        """text: the artist, as it's written in an album or in a song. is_here: from the player, with this page already
+        in sight. If it's the one of the artist, they say so."""
 
         artist = pick_artist(text, self.song_artists)
 
         if self.own_profile.page_id == "artist":
             if artist == self.artist:
+                if is_here:
+                    self.artist_page.point_at_picture()
+
                 return
 
             self.trail.append(("artist", self.artist))
@@ -2030,8 +2042,9 @@ class CollectionPage:
         self.show_album(albums[0])
         return True
 
-    def show_file(self, file_path):
-        """Goes to a song: in its album, or among the loose ones. False if it isn't known yet, or not at all."""
+    def show_file(self, file_path, is_here=False):
+        """Goes to a song: in its album, or among the loose ones. False if it isn't known yet, or not at all.
+        is_here: with a page of yours already in sight. If it's the one of the song, the song says so."""
 
         if not self.load_items():
             self._awaited_path = file_path
@@ -2041,9 +2054,11 @@ class CollectionPage:
         album = next((item for item in self.items[ALBUMS] if file_path in item.file_paths), None)
 
         if album is not None:
+            is_album_shown = self.own_profile.page_id == "album" and self.album is album
             self.album_page.awaited_path = file_path
+            self.album_page.is_awaited_here = is_here and is_album_shown
 
-            if self.own_profile.page_id == "album" and self.album is album:
+            if is_album_shown:
                 self.album_page.show_awaited_song()
             else:
                 self.show_album(album)
@@ -2052,8 +2067,11 @@ class CollectionPage:
 
         self.trail.clear()
         song = next((item for item in self.items[SONGS] if item.file_path == file_path), None)
+        is_here = is_here and self.own_profile.page_id == "collection"
+        shown = self._shown
+        is_in_search = is_here and any(song in row for row in self.rows)
 
-        if song is not None and (self.query or self.kind != SONGS):
+        if song is not None and (self.kind != SONGS or (self.query and not is_in_search)):
             # Among all of them: a search could leave it out
             self.reset()
             self._set_kind(SONGS)
@@ -2069,8 +2087,63 @@ class CollectionPage:
         if index is None:
             return False
 
-        self._go_to_row(index)
+        if is_here and shown == self._shown:
+            self._point_at(song, index)
+        else:
+            self._go_to_row(index)
+
         return True
+
+    def _find_cell(self, item, index):
+
+        row = self._find_row(index)
+        return next((cell for cell in row.cells if cell.item is item), None) if row is not None else None
+
+    def _is_whole(self, cell):
+        """With its ring and its texts, nothing of it is out of the list."""
+
+        success, bounds = cell.compute_bounds(self.scrolled)
+        return (success and bounds.get_y() >= RING_MARGIN
+                and bounds.get_y() + bounds.get_height() <= self.scrolled.get_height())
+
+    def _point_at(self, item, index):
+        """It's in the list you are looking at: its cover beats, once it's in sight."""
+
+        if self._pointing_timer_id:
+            if item is self._pointed_item:
+                # On its way
+                return
+
+            GLib.source_remove(self._pointing_timer_id)
+            self._pointing_timer_id = 0
+
+        cell = self._find_cell(item, index)
+
+        if cell is not None and self._is_whole(cell):
+            sdhere.beat(cell.cover_box)
+            return
+
+        self._go_to_row(index)
+        self._pointed_item = item
+        num_tries = MAX_JUMP_TRIES
+
+        def on_wait():
+
+            nonlocal num_tries
+            num_tries -= 1
+
+            if (self.jump_motion.is_held or self.jump_timer_id) and num_tries:
+                return GLib.SOURCE_CONTINUE
+
+            self._pointing_timer_id = 0
+            cell = self._find_cell(item, index)
+
+            if cell is not None:
+                sdhere.beat(cell.cover_box)
+
+            return GLib.SOURCE_REMOVE
+
+        self._pointing_timer_id = GLib.timeout_add(JUMP_WAIT_MS, on_wait)
 
     def find_cover(self, album):
         """In the list, if it's in sight."""
@@ -2290,6 +2363,7 @@ class AlbumPage:
         self.is_filled = False       # with its songs, or tired of waiting for them
         self.selected_path = None
         self.awaited_path = None     # the song to go to, once it's there
+        self.is_awaited_here = False  # asked for with its album already in sight
         self._read_songs = {}        # album key: [AlbumSong], of the last ones and those you can open from here
 
     def on_width(self, width):
@@ -2415,11 +2489,15 @@ class AlbumPage:
         if row is None:
             return
 
+        is_here, self.is_awaited_here = self.is_awaited_here, False
         self.awaited_path = None
 
         def show():
             if row.get_mapped():
                 self.scrolled.get_child().scroll_to(row, None)
+
+                if is_here:
+                    sdhere.light_up(row)
 
             return GLib.SOURCE_REMOVE
 

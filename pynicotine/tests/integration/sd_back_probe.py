@@ -328,7 +328,7 @@ def main():
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: (fill_collection(), users.show_in_collection(albums[0].file_path)), None),
                 (back, None),
-                (lambda: users.show_from_player(lambda page: page.show_artist("Someone")), None),
+                (lambda: users.show_from_player(lambda page, _is_here: page.show_artist("Someone")), None),
                 (lambda: own.collection_page.show_album(albums[1]), None),
                 (lambda: users.show_in_collection(albums[0].file_path), None),
                 (back, None),
