@@ -22869,3 +22869,7 @@ msgstr "El género que ha llegado a más países: %(genre)s, %(countries)s"
 #, python-format
 msgid "A trend: %(country)s. %(percent)s of the users took %(genre)s; elsewhere, %(others)s"
 msgstr "Una tendencia: %(country)s. Se ha llevado %(genre)s el %(percent)s de los usuarios; en los demás países, %(others)s"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "No hay conexión. Comprobaremos tu cuenta más tarde"

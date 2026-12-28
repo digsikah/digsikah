@@ -80,6 +80,8 @@ class SouldiggerWizard(Dialog):
         self._shares_on_show = None
         self._finished = False
         self._port_timer_id = None
+        self._account_timer_id = None    # Set while the account of the first step is being checked
+        self._is_changing_account = False
         self.music_suggestion = None  # (Music folder, local music files) or None
 
         content = Gtk.Box(vexpand=True, hexpand=True)
@@ -122,13 +124,19 @@ class SouldiggerWizard(Dialog):
             show_title=False
         )
 
-        events.connect("server-login", self._server_login)
-        events.connect("check-port-status", self._check_port_status)
+        self._event_callbacks = (
+            ("server-login", self._server_login),
+            ("server-connect-failed", self._account_check_failed),
+            ("server-disconnect", self._server_disconnect),
+            ("check-port-status", self._check_port_status)
+        )
+
+        for event_name, callback in self._event_callbacks:
+            events.connect(event_name, callback)
 
     def destroy(self):
 
-        for event_name, callback in (("server-login", self._server_login),
-                                     ("check-port-status", self._check_port_status)):
+        for event_name, callback in self._event_callbacks:
             try:
                 events.disconnect(event_name, callback)
 
@@ -168,7 +176,8 @@ class SouldiggerWizard(Dialog):
         footer = Gtk.Box(spacing=8)
         add_css_class(footer, "sd-wizard-footer")
 
-        footer.append(_label(_("You can change everything later in Settings"), "dim-label", hexpand=True))
+        self.footer_label = _label("", hexpand=True)
+        footer.append(self.footer_label)
 
         self.back_button = Gtk.Button(label=_("Back"))
         self.back_button.connect("clicked", self.on_back)
@@ -307,6 +316,106 @@ class SouldiggerWizard(Dialog):
             return
 
         self.on_next()
+
+    def _check_account(self):
+        """"Next" in the first step signs in, so a taken username or a wrong password shows here and not after the last
+        step. Without a connection you go on, and the account is checked when there is one."""
+
+        username = self.username_entry.get_text().strip()  # The server refuses spaces around it
+        password = self.password_entry.get_text()
+        server_config = config.sections["server"]
+        is_same_account = (username == server_config["login"] and password == server_config["passw"])
+        is_online = core.users.login_status != UserStatus.OFFLINE
+
+        self.invalid_password = self.invalid_username = False
+        self.account_error_label.set_visible(False)
+
+        if is_same_account and is_online:
+            self._finish_account_check()
+            return
+
+        # With another account open, that one is closed first and the server is called 5 seconds later
+        self._is_changing_account = is_online
+        self._account_timer_id = GLib.timeout_add_seconds(15 if is_online else 10, self._account_check_failed)
+        self.update_buttons()
+        self._show_connecting()
+
+        if is_same_account:
+            core.connect()
+        else:
+            core.users.log_in_as(username, password)
+
+    def _stop_account_check(self):
+
+        if self._account_timer_id is not None:
+            GLib.source_remove(self._account_timer_id)
+            self._account_timer_id = None
+
+    def _finish_account_check(self, is_checked=True):
+
+        self._stop_account_check()
+        self._show_footer_note(is_checked)
+        self.set_step(1)
+        self.next_button.grab_focus()  # It lost the focus while it was off
+
+    def _account_check_failed(self, *_args):
+
+        if self._account_timer_id is not None:
+            self._finish_account_check(is_checked=False)
+
+        elif self._port_timer_id is not None and core.users.login_status == UserStatus.OFFLINE:
+            # In the last step: no need to wait to say it
+            self._cancel_port_timer()
+            self._port_check_timed_out()
+
+        return False
+
+    def _server_disconnect(self, *_args):
+
+        if self._is_changing_account:
+            self._is_changing_account = False
+            return
+
+        self._account_check_failed()
+
+    def _show_footer_note(self, is_checked=True):
+
+        if is_checked:
+            add_css_class(self.footer_label, "dim-label")
+            self.footer_label.set_label(_("You can change everything later in Settings"))
+        else:
+            remove_css_class(self.footer_label, "dim-label")
+            self.footer_label.set_label(_("There's no connection. We'll check your account later"))
+
+    def show_account_error(self, invalid_password, invalid_username):
+        """The server refused the account, in the first step or, with no connection until now, in a later one."""
+
+        self.invalid_password = invalid_password
+        self.invalid_username = invalid_username
+        self._stop_account_check()
+        self._cancel_port_timer()
+        self._show_footer_note()
+        self._show_account_error()
+        self.set_step(0)
+
+    def _show_account_error(self):
+
+        username = config.sections["server"]["login"]
+
+        if self.invalid_password:
+            self.account_error_label.set_label(
+                _("The user %s already exists and the password is wrong. If this is your first time, choose "
+                  "another username.") % username)
+
+        elif self.invalid_username:
+            self.account_error_label.set_label(
+                _("The username %s isn't valid. Choose another one: only letters (A-Z), numbers and "
+                  "spaces.") % username)
+
+        # With an error, what you have to correct comes right after it, without scrolling
+        has_error = self.invalid_password or self.invalid_username
+        self.account_error_label.set_visible(has_error)
+        self.language_field.set_visible(not has_error and len(self.languages) > 1)
 
     # Step 2: your folders #
 
@@ -813,6 +922,9 @@ class SouldiggerWizard(Dialog):
         self._cancel_port_timer()
         # If the server answers later, _server_login checks the port all the same
         self._port_timer_id = GLib.timeout_add_seconds(15, self._port_check_timed_out)
+        self._show_connecting()
+
+    def _show_connecting(self):
 
         chrome = getattr(self.application.window, "sd_chrome", None)
 
@@ -856,7 +968,20 @@ class SouldiggerWizard(Dialog):
 
     def _server_login(self, msg):
 
-        if self.widget.get_visible() and getattr(msg, "success", False):
+        if not self.widget.get_visible():
+            return
+
+        if not getattr(msg, "success", False):
+            # A wrong account comes back through show_account_error()
+            self._account_check_failed()
+            return
+
+        self._show_footer_note()
+
+        if self._account_timer_id is not None:
+            self._finish_account_check()
+
+        elif self.step == self.STEPS:
             self._check_port()
 
     def _check_port_status(self, _port, is_successful):
@@ -927,12 +1052,24 @@ class SouldiggerWizard(Dialog):
 
         complete = True
 
+        is_checking = self._account_timer_id is not None
+
         if self.step == 0:
             complete = bool(self.username_entry.get_text().strip() and self.password_entry.get_text())
 
+        for entry in (self.username_entry, self.password_entry):
+            entry.set_editable(not is_checking)
+
+        for widget in (self.language_dropdown, self.import_card, self.other_import_button):
+            widget.set_sensitive(not is_checking)
+
         self.back_button.set_visible(self.step > 0)
-        self.next_button.set_label(_("Start") if self.step == self.STEPS else _("Next"))
-        self.next_button.set_sensitive(complete)
+        self.next_button.set_sensitive(complete and not is_checking)
+
+        if is_checking:
+            self.next_button.set_label(_("Checking…"))
+        else:
+            self.next_button.set_label(_("Start") if self.step == self.STEPS else _("Next"))
 
     def on_next(self, *_args):
 
@@ -941,6 +1078,10 @@ class SouldiggerWizard(Dialog):
 
         if self.step == self.STEPS:
             self.on_finished()
+            return
+
+        if self.step == 0:
+            self._check_account()
             return
 
         if self.step == 1:
@@ -973,6 +1114,7 @@ class SouldiggerWizard(Dialog):
         """However you leave (Start, the tour, How to fix it or the ✕), the folders you chose are shared."""
 
         self._cancel_port_timer()
+        self._stop_account_check()
 
         if self._finished or self._get_shared_folders() != self._shares_on_show:
             self._finished = False
@@ -1015,19 +1157,7 @@ class SouldiggerWizard(Dialog):
         self.music_suggestion = None
         self._start_music_suggestion()
 
-        if self.invalid_password:
-            self.account_error_label.set_label(
-                _("The user %s already exists and the password is wrong. If this is your first time, choose "
-                  "another username.") % config.sections["server"]["login"])
-
-        elif self.invalid_username:
-            self.account_error_label.set_label(
-                _("The username %s isn't valid. Choose another one: only letters (A-Z), numbers and "
-                  "spaces.") % config.sections["server"]["login"])
-
-        # With an error, what you have to correct comes right after it, without scrolling
-        has_error = self.invalid_password or self.invalid_username
-        self.account_error_label.set_visible(has_error)
-        self.language_field.set_visible(not has_error and len(self.languages) > 1)
+        self._show_account_error()
+        self._show_footer_note()
         self.set_step(0)
         self.stack.set_transition_type(transition_type)

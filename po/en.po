@@ -18445,3 +18445,7 @@ msgstr "They may have canceled it, or their program may have closed. Try again, 
 
 msgid "Done on its own, so you know"
 msgstr "What it does on its own, so you know"
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "There's no connection. We'll check your account later"

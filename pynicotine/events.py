@@ -43,6 +43,7 @@ EVENT_NAMES = {
     "invalid-username",
     "peer-address",
     "privileged-users",
+    "server-connect-failed",
     "server-disconnect",
     "server-login",
     "server-reconnect",
