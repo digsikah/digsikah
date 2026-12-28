@@ -202,6 +202,17 @@ def main():
             results["period"].append(own.period_dropdown.get_selected())
             own.set_period("30")
 
+            # Back from Settings, the page is where you left it
+            adjustment = own.stats_page.scrolled.get_vadjustment()
+            wait(500)
+            adjustment.set_value(120)
+            self.application.on_preferences()
+            wait(500)
+            adjustment.set_value(0)
+            self.sd_chrome.go_back()
+            wait(1500)
+            results["statistics_place"] = [own.page_id, adjustment.get_value()]
+
             # The box of the profile that leads to Statistics, and back
             own.show("profile")
             box = own.profile_box.get_last_child().get_last_child()
