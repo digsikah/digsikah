@@ -135,6 +135,7 @@ class SharesTest(TestCase):
 
     def test_locked_list_keeps_the_pane(self):
         self.assertEqual(self.results["locked"], [[True, True], ["Locked"], "group"])
+        self.assertEqual(self.results["locked-size"], [12])  # everything inside the folder
 
     def test_pane_opens_and_goes_back(self):
 

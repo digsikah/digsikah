@@ -114,6 +114,16 @@ def main():
         results["filled"] = [pane(), group(), "someone" in shares.access_people]
         shares.locked_button.emit("clicked")
         results["locked"] = [view()[:2], [row["name"] for row in shares.file_rows], pane()[0]]
+        scanned = core.shares.share_dbs.get("buddy_files")
+        core.shares.share_dbs["buddy_files"] = {
+            os.path.join(locked_path, "CD 1", "1.mp3"): ["1.mp3", 7, None, None],
+            os.path.join(locked_path, "2.mp3"): ["2.mp3", 5, None, None]}
+        shares.folder_sizes.forget()
+        shares.refresh_files()
+        results["locked-size"] = [row["size"] for row in shares.file_rows]
+        core.shares.share_dbs["buddy_files"] = scanned
+        shares.folder_sizes.forget()
+        shares.refresh_files()
 
         # Back in the pane, a row of it, and Back again
         shares.close_pane_view()
@@ -552,6 +562,7 @@ def main():
         core.shares.share_dbs["public_files"] = {
             path: [os.path.basename(path), 1, None, 600] for path in song_paths}
         shares.shared_songs = SharedSongs()
+        shares.folder_sizes.forget()
         results["album"] = []
 
         for titles in (("Tribe", "Tribe", "Tribe"), ("Tribe", "Tribe", "Timeless")):

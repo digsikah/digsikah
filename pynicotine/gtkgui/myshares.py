@@ -77,6 +77,7 @@ from pynicotine.sddb import Access
 from pynicotine.sddb import AccessSnapshot
 from pynicotine.sddb import PathMode
 from pynicotine.sdfind import strip_accents
+from pynicotine.sdfoldersizes import FolderSizes
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdcheck import is_flac
 from pynicotine.sdsongs import get_album_quality
@@ -337,6 +338,7 @@ class MyShares:
         self.num_search_results = 0
         self._search_index = None  # what's shared, ready to look in: (path, name, folder), without case or accents
         self._num_root_files = None  # {shared folder: how many files it has}, from the last scan
+        self.folder_sizes = FolderSizes()
         self.locked_only = False  # the flat list of everything with a lock
         self.is_locked_from_folder = False  # opened with its line of the tree, not from another section
         # What you're writing in the details pane ("access" or "note": the text), and about what. The fields only show
@@ -762,6 +764,7 @@ class MyShares:
         self.folder_albums.forget()
         self.folder_contents.forget()
         self.song_tags.forget()
+        self.folder_sizes.forget()
         self._search_index = self._num_root_files = None
 
         if self.window.current_page_id == self.page.id:
@@ -900,7 +903,8 @@ class MyShares:
 
         for path, _name, is_folder in found[:MAX_SEARCH_RESULTS]:
             try:
-                size = None if is_folder else os.path.getsize(encode_path(path, prefix=False))
+                size = (self.folder_sizes.get(path) if is_folder
+                        else os.path.getsize(encode_path(path, prefix=False)))
             except OSError:
                 continue  # gone since the last scan
 
@@ -2470,7 +2474,6 @@ class MyShares:
         origins = self._get_origins(database)
 
         if self.current_folder:
-            folder_sizes = self._get_folder_sizes(self.current_folder)
             self._populate_crumbs(self.current_folder)
             root_path = self._get_root_path(self.current_folder) or self.current_folder
             self.root_label.set_text(root_path)
@@ -2497,8 +2500,7 @@ class MyShares:
                                 continue
 
                         try:
-                            size = (folder_sizes.get(entry.name.decode("utf-8", "replace")) if entry.is_dir()
-                                    else entry.stat().st_size)
+                            size = self.folder_sizes.get(path) if entry.is_dir() else entry.stat().st_size
                         except OSError:
                             # A link to something that's gone, or a file deleted just now: the rest still show
                             continue
@@ -2631,7 +2633,7 @@ class MyShares:
 
         size = sum(row["size"] or 0 for row in self.file_rows)
 
-        if size and not self.locked_only and not self.search_query:
+        if size and not self._is_in_list():
             facts.append(human_size(size))
 
         self.files_title.set_text(title)
@@ -2678,7 +2680,8 @@ class MyShares:
                 "path": path,
                 "name": os.path.basename(path),
                 "is_folder": is_folder,
-                "size": None if is_folder else os.path.getsize(encode_path(path, prefix=False)),
+                "size": (self.folder_sizes.get(path) if is_folder
+                         else os.path.getsize(encode_path(path, prefix=False))),
                 "mode": mode,
                 "who": who,
                 "locked_look": True,
@@ -2852,7 +2855,7 @@ class MyShares:
                 "path": path,
                 "name": os.path.relpath(path, os.path.dirname(root_path.rstrip(os.sep))),
                 "is_folder": True,
-                "size": None,
+                "size": self.folder_sizes.get(path),
                 "mode": mode,
                 "who": who,
                 "locked_look": mode != PathMode.PUBLIC,
@@ -2861,11 +2864,6 @@ class MyShares:
             })
 
         return rows
-
-    @staticmethod
-    def _get_folder_sizes(folder_path):
-        from pynicotine.sdsend import get_folder_sizes  # pylint: disable=import-outside-toplevel
-        return get_folder_sizes(folder_path)
 
     def _get_origins(self, database):
         """Who each downloaded file came from (the Origen column): {local path: (user, when)}."""
@@ -3946,7 +3944,7 @@ class MyShares:
         if path == self._get_open_folder():
             return sum(row["size"] or 0 for row in self.file_rows)
 
-        return self._get_folder_sizes(os.path.dirname(path)).get(os.path.basename(path)) or 0
+        return self.folder_sizes.get(path) or 0
 
     def _get_details_facts(self, folder_paths, file_paths, song_paths):
         """What there is in what you selected: (["5 folders", "52 songs"] or the length of the songs, their quality, the
