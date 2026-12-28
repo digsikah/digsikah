@@ -9,6 +9,8 @@ import json
 import os
 import sys
 
+from types import SimpleNamespace
+
 
 def main():
 
@@ -187,7 +189,30 @@ def main():
         yield 300
         results["recent_when_results_come"] = [recent.is_open(), recent.field_list.contains_focus()]
         recent.on_clear()
-        results["recent_after_clear"] = [config.sections["searches"]["history"], recent.open()]
+        results["recent_after_clear"] = [list(config.sections["searches"]["history"]), recent.open()]
+
+        # A click in the field opens the list with the release, not in the middle of the click
+        def release(event_type):
+            event = SimpleNamespace(get_event_type=lambda: event_type)
+            search._sd_on_field_event(SimpleNamespace(get_current_event=lambda: event))
+
+        config.sections["searches"]["history"][:] = ["nina", "tuesday"]
+        field.entry.grab_focus()
+        search._sd_on_field_pressed(None, 1, field.entry.get_width() / 2, 5)
+        release(Gdk.EventType.MOTION_NOTIFY)
+        yield 300
+        results["recent_while_pressed"] = recent.is_open()
+        release(Gdk.EventType.BUTTON_RELEASE)
+        yield 300
+        results["recent_after_release"] = recent.is_open()
+        recent.close()
+        release(Gdk.EventType.BUTTON_RELEASE)
+        yield 300
+        results["recent_after_another_release"] = recent.is_open()
+        search._sd_on_field_pressed(None, 1, 20, field.entry.get_height() + 40)
+        release(Gdk.EventType.BUTTON_RELEASE)
+        yield 300
+        results["recent_after_click_on_list"] = recent.is_open()
 
         # The other fields that share the widget
         window.search.user_search_combobox.set_visible(True)
