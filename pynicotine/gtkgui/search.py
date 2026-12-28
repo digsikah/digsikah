@@ -2664,7 +2664,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # Locked files: the lock after the name, the name a bit dimmed, why on hover, and their "Request access"
             # button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
-                         "text_callback": self.get_album_title_text, "sensitive_column": None,
+                         "narrow_width": 240, "text_callback": self.get_album_title_text, "sensitive_column": None,
                          "sort_value_callback": self.get_title_sort_value,
                          # Cut in the middle: a long path keeps the user at the start and the album at the end
                          "ellipsize": Pango.EllipsizeMode.MIDDLE,
@@ -2674,19 +2674,21 @@ class Search:  # pylint: disable=too-many-public-methods
                          "tag_callback": self._get_state_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
                      "text_callback": self.get_size_text, "sort_value_callback": self.get_size_sort_value},
-            "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
+            "quality": {"column_type": "text", "position": 2, "width": 170, "narrow_width": 118, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
                         "sort_value_callback": self.get_quality_sort_value,
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Digsikah can check it and mark "
                                          "it with a ✓ or as “Suspicious FLAC”.")},
             # Duration, as in Browse (same width, after Quality): an extended version or a radio edit stands apart at
-            # once. Only on songs: a search brings the songs that match, so their total isn't that of the album
-            "length": {"column_type": "text", "position": 3, "width": 64, "use_markup": True,
+            # once. Only on songs: a search brings the songs that match, so their total isn't that of the album. In a
+            # narrow window (half a screen) it steps aside, so the names can be read
+            "length": {"column_type": "text", "position": 3, "width": 64, "hide_when_narrow": True, "use_markup": True,
                        "text_callback": self.get_length_text, "sensitive_column": None,
                        "sort_value_callback": self.get_length_sort_value},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
-                      "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
+                      "narrow_width": 134, "use_markup": True, "text_callback": self.get_queue_speed_text,
+                      "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                            "position": 5, "width": 130, "pinned": True, "label_callback": self.get_row_action,
                            "click_callback": self.on_row_action,

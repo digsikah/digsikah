@@ -423,7 +423,10 @@ class ColumnTreeView:
         self._last_resize_press = (None, 0)
         self._resizable_column_ids = set()
         self._default_widths = {}  # Width of each column before any drag, to go back to it
+        self._narrow_widths = {}   # What the name keeps in a narrow list, and what the others give for it
+        self._is_narrow = False
         self._compact_hidden = set()  # Columns hidden only while the window is narrow
+        self._column_actions = None
         self.has_tree = has_tree
         self.column_index = {}
         self._columns = columns
@@ -630,6 +633,7 @@ class ColumnTreeView:
 
         self._header_controllers = ()
         self.widget.insert_action_group("columns", None)
+        self._column_actions = None
         self.widget.sd_select_row_at = None
         self.sort_model.set_model(None)
 
@@ -700,6 +704,10 @@ class ColumnTreeView:
                 width = max(width, self._get_column_min_width(column))
 
             self._default_widths[column_id] = width
+            narrow_width = column_data.get("narrow_width")
+
+            if narrow_width:
+                self._narrow_widths[column_id] = round(narrow_width * get_ui_scale() * get_text_scale())
 
             if (self._persistent_widths and column_type != "icon"
                     and not column_data.get("expand_column")):
@@ -901,6 +909,7 @@ class ColumnTreeView:
         if self._resize_column is not None or view_width <= 1 or not self.widget.get_mapped():
             return False
 
+        self._update_narrow(view_width)
         sizes = []
 
         for column in self._view_columns.values():
@@ -909,10 +918,23 @@ class ColumnTreeView:
             if not column.get_visible() or wanted_width <= 0:
                 continue
 
+            if column.get_expand() and wanted_width >= (self._default_widths.get(column.get_id()) or 0):
+                # Unless it was made narrower by hand
+                wanted_width = max(wanted_width, self._narrow_widths.get(column.get_id(), 0))
+
             can_give = column.get_id() in self._resizable_column_ids
             min_width = min(self._get_column_min_width(column), wanted_width) if can_give else wanted_width
             default_width = self._default_widths.get(column.get_id()) or wanted_width
-            sizes.append((column, wanted_width, min(max(default_width, min_width), wanted_width), min_width))
+            usual_width = min(max(default_width, min_width), wanted_width)
+            narrow_width = usual_width
+
+            if column.get_expand():
+                usual_width = narrow_width = wanted_width
+
+            elif column.get_id() in self._narrow_widths:
+                narrow_width = min(max(self._narrow_widths[column.get_id()], min_width), usual_width)
+
+            sizes.append((column, wanted_width, usual_width, narrow_width, min_width))
 
         for column, width in self._get_fitted_widths(view_width, sizes).items():
             if column.get_fixed_width() != width:
@@ -920,15 +942,40 @@ class ColumnTreeView:
 
         return False
 
+    def _update_narrow(self, view_width):
+        """The columns with "hide_when_narrow" step aside when the name no longer has its room beside the usual width
+        of the others. Widths given by hand don't count: dragging a line never makes a column go away. Only on a
+        change, so a column shown again from the menu stays."""
+
+        stepping_aside = [column_id for column_id, column_data in self._columns.items()
+                          if column_data.get("hide_when_narrow")]
+
+        if not stepping_aside:
+            return
+
+        needed_width = 0
+
+        for column_id, column in self._view_columns.items():
+            if column.get_visible() or (column_id in self._compact_hidden and column_id in stepping_aside):
+                needed_width += max(self._default_widths.get(column_id) or 0,
+                                    self._narrow_widths.get(column_id, 0) if column.get_expand() else 0)
+
+        is_narrow = view_width < needed_width
+
+        if is_narrow != self._is_narrow:
+            self._is_narrow = is_narrow
+            self.set_compact_hidden(stepping_aside, is_narrow)
+
     @staticmethod
     def _get_fitted_widths(view_width, sizes):
-        """sizes is a list of (column, wanted width, default width, minimum width). The columns that were made wider
-        than usual give first, and then all of them, each in proportion to what it can give."""
+        """sizes is a list of (column, wanted width, usual width, narrow width, minimum width). The columns that were
+        made wider than usual give first, then those that can be narrower without cutting much, and then all of them,
+        each in proportion to what it can give."""
 
-        widths = {column: wanted_width for column, wanted_width, _default_width, _min_width in sizes}
+        widths = {size[0]: size[1] for size in sizes}
         excess = sum(widths.values()) - view_width
 
-        for limit_index in (2, 3):
+        for limit_index in (2, 3, 4):
             room = {size[0]: widths[size[0]] - size[limit_index] for size in sizes}
             total_room = sum(room.values())
 
@@ -1292,6 +1339,13 @@ class ColumnTreeView:
         rectangle.y = int(pos_y)
         rectangle.width = rectangle.height = 1
 
+        for column_id, column in self._view_columns.items():
+            # What you see now: a column that stepped aside has no ✓, and one click brings it back
+            action = self._column_actions.lookup_action(f"toggle-{column_id}")
+
+            if action is not None:
+                action.set_state(GLib.Variant.new_boolean(column.get_visible()))
+
         # Only parent the popover while it is shown: an extra child inside the
         # ColumnView makes GTK abort when the list grabs focus
         popover = Gtk.PopoverMenu(menu_model=self._column_menu, has_arrow=False, halign=Gtk.Align.START)
@@ -1340,6 +1394,7 @@ class ColumnTreeView:
         menu.append_section(None, reset_section)
 
         self.widget.insert_action_group("columns", action_group)
+        self._column_actions = action_group
 
         self._column_menu = menu
         self._column_popover = None
@@ -1353,6 +1408,7 @@ class ColumnTreeView:
             return
 
         action.set_state(state)
+        self._compact_hidden.discard(column.get_id())
         column.set_visible(state.get_boolean())
 
     def on_setup_cell(self, _factory, list_item, column_id, column_data):
