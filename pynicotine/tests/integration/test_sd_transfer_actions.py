@@ -53,6 +53,14 @@ class TransferActionsTest(TestCase):
     def test_no_error(self):
         self.assertEqual(self.results["errors"], [])
 
+    def test_what_changed_while_you_were_on_another_page(self):
+
+        first_state, second_state, num_logged_off, num_updated, num_updated_again = self.results["meanwhile"]
+        self.assertEqual(first_state, [3, "2"])     # an album and its files
+        self.assertEqual(second_state, [124, "122"])
+        self.assertEqual(num_logged_off, 1)
+        self.assertEqual((num_updated, num_updated_again), (121, 0))
+
     def test_delete_wherever_the_focus_is(self):
         """In a field, Delete is for its text."""
 

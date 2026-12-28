@@ -86,6 +86,59 @@ def get_switch_source_texts(page, transfer):
     return texts
 
 
+def show_what_changed_meanwhile(window, results):
+    """Files that change and arrive while Downloads isn't on screen, before it was ever opened and after."""
+
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.transfers import Transfers  # pylint: disable=import-outside-toplevel
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    page = window.downloads
+
+    def add_files(folder, num_files=2):
+        for number in range(num_files):
+            core.downloads.enqueue_download("beta", f"Music\\{folder}\\{number:03d} - Song.mp3", size=10, paused=True)
+
+    def get_state():
+        return [[page.tree_view.get_row_value(row, "status") for row in page.tree_view.iterators.values()],
+                len(page.tree_view.iterators), page.file_counter.get_text()]
+
+    window.change_main_page(window.downloads_page)
+    yield
+    window.change_main_page(window.search_page)
+    yield
+    add_files("Known")
+    # As the list saved from another day, before its page is opened
+    transfer = core.downloads.transfers["betaMusic\\Known\\000 - Song.mp3"]
+    transfer.iterator = page.PENDING_ITERATOR_REBUILD
+    page.file_checked(transfer.username, transfer.virtual_path, "ok")
+    window.change_main_page(window.downloads_page)
+    yield
+    first_state = get_state()
+    window.change_main_page(window.search_page)
+    yield
+    transfer.status = TransferStatus.USER_LOGGED_OFF
+    page.update_model(transfer)
+    add_files("Many", 120)
+    num_updates = []
+    original_update = Transfers.update_specific
+    Transfers.update_specific = lambda *args, **kwargs: num_updates.append(1) or original_update(*args, **kwargs)
+    window.change_main_page(window.downloads_page)
+    yield
+    second_state = get_state()
+    num_changed = len(num_updates)
+    window.change_main_page(window.search_page)
+    yield
+    window.change_main_page(window.downloads_page)
+    yield
+    Transfers.update_specific = original_update
+    results["meanwhile"] = [first_state[1:], second_state[1:], second_state[0].count(page.get_status_text(
+        transfer, transfer.status)), num_changed, len(num_updates) - num_changed]
+
+    core.downloads.clear_downloads()
+    yield
+
+
 def main():
 
     output_path, music_folder_path = sys.argv[1:3]
@@ -287,9 +340,9 @@ def main():
 
         def run_steps():
 
-            for step in (show_transfers, show_red_button):
+            for step in (lambda window: show_what_changed_meanwhile(window, results), show_transfers, show_red_button):
                 try:
-                    yield from step(self if step is show_transfers else self.widget)
+                    yield from step(self.widget if step is show_red_button else self)
                 except Exception as error:  # pylint: disable=broad-except
                     results["errors"].append(f"{step.__name__}: {error!r}")
 

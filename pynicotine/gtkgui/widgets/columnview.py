@@ -56,6 +56,7 @@ class Row(GObject.Object):
         self.values = values
         self.parent = parent
         self.children = None
+        self.order_key = None  # (round, its place in the default order), see _get_order_key()
         self.load_children = None  # adds its children, the first time they're needed
         self.cells = set()
 
@@ -64,6 +65,66 @@ class Row(GObject.Object):
 
     def __eq__(self, other):
         return self is other
+
+
+class _HeldModel(GObject.Object, Gio.ListModel):
+    """The rows of the tree, or those there were when it was held. The list on screen then hears of all the changes at
+    once: it keeps the cells of the rows that are still there, instead of building every one again."""
+
+    def __init__(self, source):
+
+        super().__init__()
+
+        self.source = None
+        self._handler_id = None
+        self._held_items = None
+        self.set_source(source)
+
+    def do_get_item_type(self):
+        return Gtk.TreeListRow.__gtype__
+
+    def do_get_n_items(self):
+
+        if self._held_items is not None:
+            return len(self._held_items)
+
+        return self.source.get_n_items() if self.source is not None else 0
+
+    def do_get_item(self, position):
+
+        if self._held_items is not None:
+            return self._held_items[position] if position < len(self._held_items) else None
+
+        return self.source.get_item(position) if self.source is not None else None
+
+    def set_source(self, source):
+
+        num_items = self.get_n_items()
+
+        if self._handler_id is not None:
+            self.source.disconnect(self._handler_id)
+            self._handler_id = None
+
+        self.source = source
+        self._held_items = None
+
+        if source is not None:
+            self._handler_id = source.connect("items-changed", self._on_items_changed)
+
+        self.items_changed(0, num_items, self.get_n_items())
+
+    def hold(self):
+        self._held_items = [self.source.get_item(position) for position in range(self.source.get_n_items())]
+
+    def release(self):
+
+        num_items = len(self._held_items)
+        self._held_items = None
+        self.items_changed(0, num_items, self.get_n_items())
+
+    def _on_items_changed(self, _source, position, num_removed, num_added):
+        if self._held_items is None:
+            self.items_changed(position, num_removed, num_added)
 
 
 class _Cell:
@@ -412,6 +473,7 @@ class ColumnTreeView:
         self._num_round_rows = 0  # rows added in this round of the main loop
         self._round_idle_id = None
         self._apart = None        # see _set_apart()
+        self._new_children = (None, [])  # (group, its new rows) while the list is apart
         self._is_rebuilding = False
         self._replaced_rows = []  # by begin_rebuild(), until the new ones show
         self._resize_column = None
@@ -447,12 +509,12 @@ class ColumnTreeView:
         self._resort_idle_id = None
         self.sort_round = 0  # Goes up each time the whole list is sorted again
         self._descending_column_ids = set()
+        self._is_default_order = True
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
         self.group_row_class = None
         self.flatten_single_child_groups = False  # A group of one row is shown as that row
-        self.default_sort_callback = None
-        self.default_sort_key_callback = None  # The same as a key, which also lets presort() be fast
+        self.default_sort_key_callback = None
         self._search_entry = search_entry  # type-to-search is not supported yet
         self._column_menu = None
         self._column_popover = None
@@ -498,9 +560,7 @@ class ColumnTreeView:
         if group_sort_callback is not None:
             # Always first, whatever column and direction you sort by: e.g. folders before files, as in File Explorer.
             # The callback returns a number; smaller goes first.
-            self._group_sorter = Gtk.CustomSorter.new(
-                lambda row_a, row_b, *_args: self._compare_values(
-                    group_sort_callback(row_a), group_sort_callback(row_b)))
+            self._group_sorter = Gtk.CustomSorter.new(self._compare_groups)
             self._sorter.append(self._group_sorter)
 
         # Before the list hears of it and sorts the rows, so the comparisons already know the new direction
@@ -508,7 +568,8 @@ class ColumnTreeView:
         self._sorter.append(self.widget.get_sorter())
         self._sorter.append(self._default_sorter)
         self._row_sorter = Gtk.TreeListRowSorter.new(self._sorter)
-        self.sort_model = Gtk.SortListModel(model=self.tree_model, sorter=self._row_sorter)
+        self._held_model = _HeldModel(self.tree_model)
+        self.sort_model = Gtk.SortListModel(model=self._held_model, sorter=self._row_sorter)
 
         # Optional filter on root rows (e.g. "Show: Incomplete Albums"); children follow their root row
         self._root_filter_callback = None
@@ -517,7 +578,8 @@ class ColumnTreeView:
         self._reveal_timer_id = None
         self._is_presorted = False
         self._filter = Gtk.CustomFilter.new(self._filter_tree_row)
-        self.view_model = Gtk.FilterListModel(model=self.sort_model, filter=self._filter)
+        self._root_answers = None  # What the filter said of each root row, while it's asked about all of them
+        self.view_model = Gtk.FilterListModel(model=self.sort_model)
 
         if multi_select:
             self.selection = Gtk.MultiSelection(model=self.view_model)
@@ -584,6 +646,7 @@ class ColumnTreeView:
         self._drop_waiting_rows()
         self._row_to_show = None
         self._apart = None
+        self._new_children = (None, [])
         self._stop_reveal()
 
         if self._round_idle_id is not None:
@@ -636,6 +699,7 @@ class ColumnTreeView:
         self._column_actions = None
         self.widget.sd_select_row_at = None
         self.sort_model.set_model(None)
+        self._held_model.set_source(None)
 
         if self.tree_model is not None:
             self.tree_model.disconnect(self._tree_handler_id)
@@ -1668,6 +1732,8 @@ class ColumnTreeView:
 
         self._descending_column_ids.clear()
 
+        self._is_default_order = sorter.get_primary_sort_column() is None
+
         for index in range(sorter.get_n_sort_columns()):
             column, sort_type = sorter.get_nth_sort_column(index)
 
@@ -1689,21 +1755,45 @@ class ColumnTreeView:
 
         return self._compare_values(value_a, value_b)
 
+    def _get_order_key(self, row):
+        """Its place in the default order, e.g. in Search who will download sooner first. Kept until the whole list is
+        sorted again: GTK looks for the place of a new row as if the list was in order, so a key that changed on its own
+        would show it far from its place."""
+
+        order_key = row.order_key
+
+        if order_key is not None and order_key[0] == self.sort_round:
+            return order_key[1]
+
+        group = self._group_sort_callback(row) if self._group_sort_callback is not None else 0
+        value = row.values[self._default_sort_column]
+        # pylint: disable-next=not-callable  # pylint only sometimes sees that it isn't None here
+        key = (group, self.default_sort_key_callback(row), -value if self._default_sort_descending else value)
+        row.order_key = (self.sort_round, key)
+        return key
+
+    def _compare_order(self, row_a, row_b):
+
+        key_a = self._get_order_key(row_a)
+        key_b = self._get_order_key(row_b)
+
+        if key_a == key_b:
+            return Gtk.Ordering.EQUAL
+
+        return Gtk.Ordering.SMALLER if key_a < key_b else Gtk.Ordering.LARGER
+
+    def _compare_groups(self, row_a, row_b, *_args):
+
+        if self._is_default_order and self.default_sort_key_callback is not None:
+            # The whole order in one go: each question GTK asks costs more than its answer
+            return self._compare_order(row_a, row_b)
+
+        return self._compare_values(self._group_sort_callback(row_a), self._group_sort_callback(row_b))
+
     def _compare_default_rows(self, row_a, row_b, *_args):
 
         if self.default_sort_key_callback is not None:
-            # e.g. Search: who will download sooner first
-            key_a = self.default_sort_key_callback(row_a)
-            key_b = self.default_sort_key_callback(row_b)
-
-            if key_a != key_b:
-                return Gtk.Ordering.SMALLER if key_a < key_b else Gtk.Ordering.LARGER
-
-        elif self.default_sort_callback is not None:
-            result = self.default_sort_callback(row_a, row_b)
-
-            if result:
-                return Gtk.Ordering.SMALLER if result < 0 else Gtk.Ordering.LARGER
+            return self._compare_order(row_a, row_b)
 
         if self._default_sort_column is None:
             return Gtk.Ordering.EQUAL
@@ -1853,6 +1943,7 @@ class ColumnTreeView:
         self._drop_pending_removals()
         self._drop_waiting_rows()
         self._apart = None
+        self._new_children = (None, [])
         self._stop_reveal()
         self._is_presorted = False
         self._is_rebuilding = True
@@ -1865,26 +1956,18 @@ class ColumnTreeView:
         """Put the rows of a rebuild in the default order here, before any is opened: GTK then only has to check it,
         and doesn't call back to Python for thousands of comparisons."""
 
-        sort_key_callback = self.default_sort_key_callback
-        group_sort_callback = self._group_sort_callback or (lambda _row: 0)
-
-        if not callable(sort_key_callback) or self.sort_model.get_model() is self.tree_model:
+        if self.default_sort_key_callback is None or self._held_model.source is self.tree_model:
             return
 
         if self.widget.get_sorter().get_primary_sort_column() is not None:
             # Sorted by a column
             return
 
-        index = self._default_sort_column
-        sign = -1 if self._default_sort_descending else 1
-
-        def get_key(row):
-            # pylint: disable-next=not-callable  # pylint only sometimes sees that it isn't None here
-            return group_sort_callback(row), sort_key_callback(row), sign * row.values[index]
+        self.sort_round += 1
 
         def sort_store(store):
             rows = list(store)
-            sorted_rows = sorted(rows, key=get_key)
+            sorted_rows = sorted(rows, key=self._get_order_key)
 
             if sorted_rows != rows:
                 store.splice(0, len(rows), sorted_rows)
@@ -1901,7 +1984,7 @@ class ColumnTreeView:
 
         self._is_rebuilding = False
 
-        if self.sort_model.get_model() is self.tree_model:
+        if self._held_model.source is self.tree_model:
             return
 
         # From the top already when the rows change, so on_items_changed() keeps it there; otherwise GTK stays by the
@@ -1913,7 +1996,8 @@ class ColumnTreeView:
             self._reveal_limit = self.REVEAL_ROWS
             self._reveal_timer_id = GLib.timeout_add(self.REVEAL_PAUSE, self._reveal_more)
 
-        self.sort_model.set_model(self.tree_model)
+        self._update_filter(Gtk.FilterChange.DIFFERENT)
+        self._held_model.set_source(self.tree_model)
         self._let_go_rows(self._replaced_rows)
         self._replaced_rows.clear()
         self._queue_scroll_top()
@@ -1928,7 +2012,7 @@ class ColumnTreeView:
         if is_last:
             self._reveal_limit = None
 
-        self._filter.changed(Gtk.FilterChange.LESS_STRICT)
+        self._update_filter(Gtk.FilterChange.LESS_STRICT)
 
         if self._reveal_limit is not None:
             # The pause counts from now, once these rows are in
@@ -1949,7 +2033,7 @@ class ColumnTreeView:
 
         if self._reveal_limit is not None:
             self._stop_reveal()
-            self._filter.changed(Gtk.FilterChange.LESS_STRICT)
+            self._update_filter(Gtk.FilterChange.LESS_STRICT)
 
     def set_root_filter(self, callback):
         """Show only the root rows (and their children) for which callback(row) is true.
@@ -1959,7 +2043,21 @@ class ColumnTreeView:
         self.refilter()
 
     def refilter(self):
-        self._filter.changed(Gtk.FilterChange.DIFFERENT)
+        self._update_filter(Gtk.FilterChange.DIFFERENT)
+
+    def _update_filter(self, change):
+        """Without anything to hide there's no filter: it was asked about every row each time the list was sorted."""
+
+        is_needed = bool(self._reveal_limit is not None or self.hidden_rows or self._root_filter_callback is not None)
+        self._root_answers = {}
+
+        if is_needed != (self.view_model.get_filter() is not None):
+            self.view_model.set_filter(self._filter if is_needed else None)
+
+        elif is_needed:
+            self._filter.changed(change)
+
+        self._root_answers = None
 
     def set_hidden_rows(self, rows):
         """Hide these rows and their children (e.g. while "Undo" can still bring them back)."""
@@ -1989,7 +2087,13 @@ class ColumnTreeView:
         while row.parent is not None:
             row = row.parent
 
-        return self._root_filter_callback(row)
+        if self._root_answers is None:
+            return self._root_filter_callback(row)
+
+        if row not in self._root_answers:
+            self._root_answers[row] = self._root_filter_callback(row)
+
+        return self._root_answers[row]
 
     @staticmethod
     def _create_child_model(row):
@@ -2045,6 +2149,7 @@ class ColumnTreeView:
 
     def _get_row_tree_list_row(self, row):
 
+        self._add_new_children()
         parent = row.parent
 
         if parent is None:
@@ -2063,7 +2168,7 @@ class ColumnTreeView:
 
     # From these on, showing the list again costs less than showing each change: more rows in a longer list
     MANY_CHANGES = 50
-    MANY_CHANGES_SHARE = 0.1
+    MANY_CHANGES_SHARE = 0.03
 
     def _are_many_changes(self, num_changes):
         return (num_changes > self.MANY_CHANGES
@@ -2084,6 +2189,15 @@ class ColumnTreeView:
         if self._apart is None and self._are_many_changes(self._num_round_rows):
             self._set_apart()
 
+    def expect_new_rows(self, num_rows):
+        """So many are about to be added that the list waits for them all."""
+
+        if self._apart is None and not self._is_rebuilding and self._are_many_changes(num_rows):
+            self._set_apart()
+
+            if self._round_idle_id is None:
+                self._round_idle_id = GLib.idle_add(self._end_round, priority=GLib.PRIORITY_HIGH)
+
     def _end_round(self):
 
         self._round_idle_id = None
@@ -2095,13 +2209,13 @@ class ColumnTreeView:
         """The list you see lets go of the rows, so they can change without being sorted and drawn each time. What was
         selected and where the list was are kept until _put_back()."""
 
-        if self._apart is not None or self.sort_model.get_model() is not self.tree_model:
+        if self._apart is not None or self._held_model.source is not self.tree_model:
             return False
 
         self._apart = {"selected": set(self.get_selected_rows()), "scroll_to": None,
                        "place": self._vadjustment.get_value()}
         self._keeps_place = self._apart["place"] > 0
-        self.sort_model.set_model(None)
+        self._held_model.hold()
         return True
 
     def _put_back(self):
@@ -2109,8 +2223,9 @@ class ColumnTreeView:
         if self._apart is None:
             return
 
+        self._add_new_children()
         apart, self._apart = self._apart, None
-        self.sort_model.set_model(self.tree_model)
+        self._held_model.release()
         self._keeps_place = False
         selected = apart["selected"]
 
@@ -2178,12 +2293,20 @@ class ColumnTreeView:
             if children is None:
                 children = parent_iterator.children = Gio.ListStore(item_type=Row)
 
-            children.append(row)
+            if self._apart is not None:
+                # In a group that's open, GTK takes as long to add one row as a whole folder
+                if self._new_children[0] is not parent_iterator:
+                    self._add_new_children()
+                    self._new_children = (parent_iterator, [])
 
-            if children.get_n_items() == 1:
-                # The expander appears now that there are children
-                for cell in parent_iterator.cells:
-                    cell.update()
+                self._new_children[1].append(row)
+            else:
+                children.append(row)
+
+                if children.get_n_items() == 1:
+                    # The expander appears now that there are children
+                    for cell in parent_iterator.cells:
+                        cell.update()
 
         else:
             row.parent = None
@@ -2196,6 +2319,19 @@ class ColumnTreeView:
             self.select_row(row)
 
         return row
+
+    def _add_new_children(self):
+
+        parent, rows = self._new_children
+
+        if not rows:
+            return
+
+        self._new_children = (None, [])
+        parent.children.splice(parent.children.get_n_items(), 0, rows)
+
+        for cell in parent.cells:
+            cell.update()
 
     ROWS_AT_ONCE = 1000
     ROWS_PAUSE = 10
@@ -2298,9 +2434,27 @@ class ColumnTreeView:
         for cell in iterator.cells:
             cell.update()
 
-        self._queue_resort()
+        if not self._is_default_order or self._has_new_order_key(iterator):
+            # Not each time a speed changes
+            self._queue_resort()
+
+    def _has_new_order_key(self, row):
+
+        if self.default_sort_key_callback is None:
+            return True
+
+        if row.order_key is None:
+            # The list hasn't asked for its place yet
+            return False
+
+        old_order_key, row.order_key = row.order_key, None
+        is_new = self._get_order_key(row) != old_order_key[1]
+        row.order_key = old_order_key  # until the whole list is sorted again
+        return is_new
 
     def remove_row(self, iterator):
+
+        self._add_new_children()
 
         def forget(row):
             self.iterators.pop(row.values[self._iterator_key_column], None)
@@ -2394,6 +2548,7 @@ class ColumnTreeView:
         self._drop_pending_removals()
         self._drop_waiting_rows()
         self._stop_reveal()
+        self._add_new_children()
         self.root_store.remove_all()
         self._let_go_rows()
         self.hidden_rows.clear()
@@ -2573,6 +2728,7 @@ class ColumnTreeView:
                 if max_depth is None or depth + 1 < max_depth:
                     visit(row.children, tree_row.get_child_row, depth + 1)
 
+        self._add_new_children()
         was_apart = self._apart is not None
         visit(self.root_store, self.tree_model.get_child_row, 0)
 
@@ -2605,6 +2761,8 @@ class ColumnTreeView:
 
     def is_row_expandable(self, iterator):
         """Whether a row is a group that opens and closes."""
+
+        self._add_new_children()
 
         if iterator.load_children is not None:
             return True

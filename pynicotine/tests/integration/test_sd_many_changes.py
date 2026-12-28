@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+# pylint: disable=protected-access
+
 import os
 import time
 
@@ -110,6 +112,80 @@ class ManyChangesTest(TestCase):
         self.settle()
         self.assertIn("01001", self.get_shown())
         self.assertTrue(self.view.is_row_expanded(self.view.iterators["00100"]))
+
+    def test_the_rows_that_stay_keep_their_cells(self):
+        """Building again the rows on screen took half a second."""
+
+        cells = {row: set(row.cells) for row in self.view.iterators.values() if row.cells}
+        self.assertTrue(cells)
+
+        self.add(range(401, 1000))
+        self.settle()
+        self.assertEqual({row: set(row.cells) for row in cells}, cells)
+
+    def test_many_files_in_an_open_row(self):
+
+        parent = self.view.iterators["00100"]
+        self.add([1000], parent)
+        self.view.expand_row(parent)
+        self.settle()
+        self.add(range(1001, 1200), parent)
+
+        # Someone asks before they are all in
+        self.view.remove_row(self.view.iterators["01150"])
+        self.add(range(1200, 1300), parent)
+        self.settle()
+
+        files = [f"{number:05d}" for number in range(1000, 1300) if number != 1150]
+        shown = self.get_shown()
+        self.assertEqual(shown[shown.index("00100") + 1:][:len(files)], files)
+
+    def test_expected_rows(self):
+
+        self.view.expect_new_rows(10)
+        self.assertIsNone(self.view._apart)
+        self.view.expect_new_rows(1000)
+        self.assertIsNotNone(self.view._apart)
+        self.settle()
+        self.assertIsNone(self.view._apart)
+        self.assertEqual(len(self.get_shown()), 200)
+
+    def test_only_sorted_again_when_its_place_changes(self):
+
+        places = {}
+        self.view.default_sort_key_callback = lambda row: places.get(row, 1)
+        self.view._resort()
+        self.settle()
+        row = self.view.iterators["00100"]
+        round_number = self.view.sort_round
+
+        self.view.set_row_value(row, "id", "faster")
+        self.settle(1.2)
+        self.assertEqual(self.view.sort_round, round_number)
+
+        places[row] = 0
+        self.view.set_row_value(row, "id", "finished")
+        self.settle(1.2)
+        self.assertGreater(self.view.sort_round, round_number)
+        self.assertEqual(self.get_shown()[:2], ["finished", "00000"])
+
+    def test_filter_only_while_something_is_hidden(self):
+
+        asked = []
+        self.assertIsNone(self.view.view_model.get_filter())
+        self.add(range(1000, 1010), self.view.iterators["00100"])
+        self.view.expand_row(self.view.iterators["00100"])
+        self.view.set_root_filter(lambda row: asked.append(row) or row.values[1] < "00110")
+        self.assertEqual(len(self.get_shown()), 55 + 10)
+        self.assertEqual(len(asked), 200)  # once for each group, not for each of its files
+
+        self.view.set_hidden_rows([self.view.iterators["00100"]])
+        self.assertEqual(len(self.get_shown()), 54)
+
+        self.view.set_hidden_rows(())
+        self.view.set_root_filter(None)
+        self.assertIsNone(self.view.view_model.get_filter())
+        self.assertEqual(len(self.get_shown()), 210)
 
     def test_clearing_it_or_closing_the_window_meanwhile(self):
 

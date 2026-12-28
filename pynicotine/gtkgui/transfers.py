@@ -216,6 +216,7 @@ class Transfers:
         self.users = {}
         self.paths = {}
         self.pending_folder_rows = set()
+        self.sd_changed_transfers = set()  # while you were on another page
         self.pending_user_rows = set()
         self.grouping_mode = None
         self.row_id = 0
@@ -367,7 +368,7 @@ class Transfers:
             # A folder with only one song can be one row, the song, instead of an album with one file; only if you turn
             # it on (Settings › Downloads). By default the folder and its song, as in Soulseek
             self.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
-            self.tree_view.default_sort_callback = self._compare_album_files
+            self.tree_view.default_sort_key_callback = self._get_sort_key
 
         if SOULDIGGER_THEME_ENABLED:
             # Ctrl+T is a new search everywhere, as in Search and Help, and Ctrl+S ("Save" in Windows) doesn't retry.
@@ -868,56 +869,24 @@ class Transfers:
         transfer = row.values[self.tree_view.column_index["transfer_data"]]
         return int(isinstance(transfer, Transfer) and not is_song(transfer.virtual_path))
 
-    def _compare_album_files(self, row_a, row_b):
-        """The files of an album by name, as in the folder (they arrive in the order they were sent). Albums and
-        people keep their order."""
+    def _get_sort_key(self, row):
+        """The files of an album by name, as in the folder (they arrive in the order they were sent). The folders of a
+        person keep their order, and the albums go by when they finished, oldest first and newest at the bottom, where
+        new ones arrive; those not finished yet after them, in their order. By the order they were added, an album asked
+        for two days ago and finished yesterday would show "1 day ago" among those of "2 days ago"."""
 
-        if row_a.parent is None and row_b.parent is None:
-            # The albums by when they finished, oldest first and newest at the bottom, where new ones arrive; those not
-            # finished yet after them, in their order. By the order they were added, an album asked for two days ago and
-            # finished yesterday would show "1 day ago" among those of "2 days ago"
-            key_a = self._get_finished_sort_key(row_a)
-            key_b = self._get_finished_sort_key(row_b)
-            return (key_a > key_b) - (key_a < key_b)
+        transfer = row.values[self.tree_view.column_index["transfer_data"]]
 
-        transfer_a = self.tree_view.get_row_value(row_a, "transfer_data")
-        transfer_b = self.tree_view.get_row_value(row_b, "transfer_data")
+        if row.parent is not None:
+            return natural_sort_key(transfer.virtual_path.rpartition("\\")[2]) if isinstance(transfer, Transfer) else ()
 
-        if isinstance(transfer_a, TransferParent) or isinstance(transfer_b, TransferParent):
-            return 0
+        if getattr(transfer, "status", None) != TransferStatus.FINISHED:
+            return (1, 0)
 
-        if transfer_a is None or transfer_b is None or row_a.parent is not row_b.parent:
-            return 0
+        if isinstance(transfer, Transfer):
+            return (0, self._get_finished_at(transfer) or 0)
 
-        key_a = natural_sort_key(transfer_a.virtual_path.rpartition("\\")[2])
-        key_b = natural_sort_key(transfer_b.virtual_path.rpartition("\\")[2])
-        return (key_a > key_b) - (key_a < key_b)
-
-    def _get_finished_sort_key(self, row):
-        """(0, when it finished) for a finished album or file, (1, 0) for the rest. Kept on the row until the whole list
-        is sorted again: GTK looks for the place of the files of an album that opens as if the list was in order, so a
-        key that changed on its own would show them far from their album."""
-
-        sort_round = self.tree_view.sort_round
-        cached = getattr(row, "sd_finished_key", None)
-        transfer = self.tree_view.get_row_value(row, "transfer_data")
-
-        if cached is not None and cached[0] == sort_round:
-            return cached[1]
-
-        key = (1, 0)
-
-        if getattr(transfer, "status", None) == TransferStatus.FINISHED:
-            if isinstance(transfer, Transfer):
-                finished_at = self._get_finished_at(transfer)
-            else:
-                finished_at = max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)),
-                                  default=0)
-
-            key = (0, finished_at or 0)
-
-        row.sd_finished_key = (sort_round, key)
-        return key
+        return (0, max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)), default=0))
 
     def _get_filename_text(self, view, row):
         """The name. In a row that is off, "from someone" is as grey as the rest: an opacity of its own would replace
@@ -1319,7 +1288,6 @@ class Transfers:
         self._create_no_match_state()
         self.toolbar_start_content.append(show_bar)  # pylint: disable=no-member
         self.toolbar_end_content.prepend(search_overlay)  # pylint: disable=no-member
-        self.tree_view.set_root_filter(self.is_album_shown)
         self.update_show_chips()
 
     def _create_no_match_state(self):
@@ -1481,11 +1449,16 @@ class Transfers:
             return
 
         self.sd_show = show_id
-        self.tree_view.refilter()
+        self._update_root_filter()
         self.update_no_match_state()
 
+    def _update_root_filter(self):
+
+        search_text = self.sd_search_entry.get_text().strip() if self.sd_search_entry else ""
+        self.tree_view.set_root_filter(self.is_album_shown if search_text or self.sd_show != "all" else None)
+
     def on_show_search_changed(self, *_args):
-        self.tree_view.refilter()
+        self._update_root_filter()
         self.update_no_match_state()
 
     def on_show_search_accelerator(self, *_args):
@@ -1681,7 +1654,7 @@ class Transfers:
 
     def on_focus(self, *_args):
 
-        self.update_model()
+        self._update_changed_transfers()
         self.window.notebook.remove_tab_changed(self.transfer_page)
 
         if self.container.get_parent().get_visible():
@@ -1929,7 +1902,7 @@ class Transfers:
         album = self.paths.get(transfer.username + self.get_transfer_folder_path(transfer))
 
         for iterator in (transfer.iterator, album[0] if album else None):
-            if iterator is not None and iterator != self.PENDING_ITERATOR_ADD:
+            if iterator is not None and iterator not in self.PENDING_ITERATORS:
                 self.tree_view.update_row_cells(iterator)
 
     def translate_status(self, status):
@@ -1984,6 +1957,7 @@ class Transfers:
                 transfer.iterator = self.PENDING_ITERATOR_ADD
 
             # No need to do unnecessary work if transfers are not visible
+            self.sd_changed_transfers.update(self.transfer_list if transfer is None else (transfer,))
             return
 
         has_disabled_sorting = False
@@ -1995,6 +1969,8 @@ class Transfers:
             update_counters = self.update_specific(transfer, use_reverse_file_path=use_reverse_file_path)
 
         elif self.transfer_list:
+            self._expect_new_rows()
+
             for transfer_i in self.transfer_list:
                 select_parent = (not has_selected_parent and transfer_i.iterator == self.PENDING_ITERATOR_ADD)
                 row_added = self.update_specific(transfer_i, select_parent, use_reverse_file_path)
@@ -2007,7 +1983,7 @@ class Transfers:
 
                 update_counters = True
 
-                if not has_disabled_sorting:
+                if not has_disabled_sorting and not self.initialized:
                     # Optimization: disable sorting while adding rows
                     self.tree_view.freeze()
                     has_disabled_sorting = True
@@ -2030,6 +2006,38 @@ class Transfers:
             self.update_album_bar()
 
         self.tree_view.redraw()
+
+    def _expect_new_rows(self):
+        self.tree_view.expect_new_rows(sum(
+            1 for transfer in self.transfer_list
+            if transfer.iterator is None or transfer.iterator in self.PENDING_ITERATORS))
+
+    def _update_changed_transfers(self):
+        """The page is on screen again: only the rows of what changed in the meantime."""
+
+        changed_transfers, self.sd_changed_transfers = self.sd_changed_transfers, set()
+
+        if not self.initialized:
+            self.update_model()
+            return
+
+        self._expect_new_rows()
+        has_selected_parent = False
+
+        for transfer in self.transfer_list:
+            is_new = not transfer.iterator or transfer.iterator in self.PENDING_ITERATORS
+
+            if not is_new and transfer not in changed_transfers:
+                continue
+
+            select_parent = not has_selected_parent and transfer.iterator == self.PENDING_ITERATOR_ADD
+            has_selected_parent = has_selected_parent or select_parent
+            self.update_specific(transfer, select_parent, config.sections["ui"]["reverse_file_paths"])
+            self.update_parent_rows(transfer)
+
+        self._update_pending_parent_rows()
+        self.update_num_users_files()
+        self.update_album_bar()
 
     def _update_pending_parent_rows(self):
 
@@ -2749,6 +2757,7 @@ class Transfers:
 
         iterator = transfer.iterator
         transfer.iterator = None
+        self.sd_changed_transfers.discard(transfer)
 
         if not iterator or iterator in self.PENDING_ITERATORS:
             return
