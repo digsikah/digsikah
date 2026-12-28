@@ -28,6 +28,15 @@ class SwitchSourceTest(TestCase):
         self.assertEqual(search_term_for("@@abc\\Music\\Massive Attack\\Mezzanine (1998) [FLAC]"),
                          "Massive Attack Mezzanine")
 
+        for folder_path, search_term in (
+            # What only one person writes in their folders finds nobody else
+            ("Music\\Lossless\\1959 - Kind of Blue", "Kind of Blue"),
+            ("Music\\Pink Floyd\\The Wall (1979)\\CD1", "Pink Floyd The Wall"),
+            ("Music\\Miles Davis - Kind of Blue [320]", "Miles Davis Kind of Blue"),
+            ("Music\\Taylor Swift\\1989", "Taylor Swift 1989")
+        ):
+            self.assertEqual(search_term_for(folder_path), search_term)
+
     def test_whole_album_in_same_or_better_quality_sorted(self):
 
         responses = [

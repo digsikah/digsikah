@@ -2153,6 +2153,9 @@ class Transfers:
             # A folded album also says why it isn't moving
             return _("%(finished)s of %(total)s · paused") % {"finished": num_finished, "total": num_files}
 
+        if left_statuses == {TransferStatus.USER_LOGGED_OFF}:
+            return _("%(finished)s of %(total)s · offline") % {"finished": num_finished, "total": num_files}
+
         if self.type == "upload" and left_statuses.isdisjoint(self.WAITING_OR_MOVING_STATUSES):
             return _("%(finished)s of %(total)s · stopped") % {"finished": num_finished, "total": num_files}
 

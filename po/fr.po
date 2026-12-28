@@ -18729,6 +18729,11 @@ msgstr "%(finished)s sur %(total)s · en pause"
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
+msgid "%(finished)s of %(total)s · offline"
+msgstr "%(finished)s sur %(total)s · hors ligne"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
 msgid "%(finished)s of %(total)s · stopped"
 msgstr "%(finished)s sur %(total)s · arrêté"
 

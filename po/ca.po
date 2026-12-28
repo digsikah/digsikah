@@ -17823,6 +17823,11 @@ msgstr "%(finished)s de %(total)s · en pausa"
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
+msgid "%(finished)s of %(total)s · offline"
+msgstr "%(finished)s de %(total)s · desconnectat"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
 msgid "%(finished)s of %(total)s · stopped"
 msgstr "%(finished)s de %(total)s · aturada"
 

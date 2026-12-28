@@ -16213,6 +16213,11 @@ msgstr "%(finished)s/%(total)s · pausatuta"
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format
+msgid "%(finished)s of %(total)s · offline"
+msgstr "%(finished)s/%(total)s · deskonektatuta"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
 msgid "%(finished)s of %(total)s · stopped"
 msgstr "%(finished)s/%(total)s · etenda"
 

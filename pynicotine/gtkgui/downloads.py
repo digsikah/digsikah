@@ -32,6 +32,9 @@ from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sddates import format_long_day_month
 from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsources import search_term_for
+from pynicotine.sdtitles import join_album_title
+from pynicotine.sdtitles import split_album_folder
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
@@ -288,14 +291,8 @@ class Downloads(Transfers):
 
     @staticmethod
     def get_album_name(folder_path):
-        """"Artist — Album" from the last two folders, as in the album rows."""
-
-        parts = [part for part in folder_path.split("\\") if part and not part.startswith("@@")]
-
-        if len(parts) >= 2:
-            return f"{parts[-2]} — {parts[-1]}"
-
-        return parts[-1] if parts else folder_path
+        """"Artist — Album", as in the album rows."""
+        return join_album_title(*split_album_folder(folder_path))
 
     def on_keep_waiting(self, *_args):
         """Ask again only after the same time has passed."""
@@ -332,7 +329,7 @@ class Downloads(Transfers):
     def search_album(self, folder_path, transfers):
         """Search the same album, with Free Slot and the same quality filters on."""
 
-        search_term = self.get_album_name(folder_path).replace(" — ", " ")
+        search_term = search_term_for(folder_path) or self.get_album_name(folder_path)
         quality = get_album_quality([
             (transfer.virtual_path, transfer.file_attributes) for transfer in transfers])
         attributes = quality.attributes

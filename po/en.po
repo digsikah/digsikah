@@ -15826,6 +15826,11 @@ msgstr ""
 msgid "%(finished)s of %(total)s · locked"
 msgstr ""
 
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · offline"
+msgstr ""
+
 #: pynicotine/gtkgui
 msgid "If nobody has it, or only locked"
 msgstr ""
