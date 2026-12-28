@@ -40,6 +40,15 @@ class CollectionReadTest(TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+        self.addCleanup(self._wait_for_thread)  # first of all, or what it finds would reach the next test
+
+    def _wait_for_thread(self):
+
+        thread = self.profile._COLLECTION["thread"]  # pylint: disable=protected-access
+
+        if thread is not None:
+            thread.join(timeout=5)
+
     def _scanned(self, paths):
         self.shares.file_path_index = paths
         self.shares.num_file_path_indexes += 1
