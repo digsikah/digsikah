@@ -29,7 +29,6 @@ from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
-from pynicotine.i18n import elide_before_name
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import MentionType
 from pynicotine.slskmessages import MessageType
@@ -881,7 +880,7 @@ class PrivateChat:
         if config.sections["notifications"]["notification_popup_private_message"]:
             core.notifications.show_private_chat_notification(
                 self.username, text,
-                title=elide_before_name(_("Private Message from %(user)s") % {"user": self.username}, self.username)
+                title=_("Private Message from %(user)s") % {"user": self.username}
             )
 
     def message_user(self, msg):
