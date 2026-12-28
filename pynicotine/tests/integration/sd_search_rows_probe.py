@@ -202,6 +202,7 @@ def main():
             # Without presort(), GTK sorts the rows by itself
             view.presort = lambda: None
             page._sd_apply_filters()  # pylint: disable=protected-access
+            view._finish_reveal()  # pylint: disable=protected-access
             results["rows_sorted_by_gtk"] = get_names(view)
 
             try:

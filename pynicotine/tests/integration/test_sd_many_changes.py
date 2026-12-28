@@ -172,7 +172,7 @@ class ManyChangesTest(TestCase):
     def test_filter_only_while_something_is_hidden(self):
 
         asked = []
-        self.assertIsNone(self.view.view_model.get_filter())
+        self.assertIsNone(self.view._filter_model.get_filter())
         self.add(range(1000, 1010), self.view.iterators["00100"])
         self.view.expand_row(self.view.iterators["00100"])
         self.view.set_root_filter(lambda row: asked.append(row) or row.values[1] < "00110")
@@ -184,8 +184,44 @@ class ManyChangesTest(TestCase):
 
         self.view.set_hidden_rows(())
         self.view.set_root_filter(None)
-        self.assertIsNone(self.view.view_model.get_filter())
+        self.assertIsNone(self.view._filter_model.get_filter())
         self.assertEqual(len(self.get_shown()), 210)
+
+    def test_filled_again_a_few_rows_at_a_time(self):
+        """Only the rows that fit at first, and all of them in the end, whatever happens in between."""
+
+        def fill(numbers):
+            self.view.begin_rebuild()
+            self.add(numbers)
+            self.view.end_rebuild()
+
+        everyone = [f"{number:05d}" for number in range(500)]
+
+        fill(range(500))
+        self.assertLess(len(self.get_shown()), 30)
+        self.assertEqual(self.get_shown(), everyone[:len(self.get_shown())])
+
+        # Sorted by a column meanwhile
+        self.view.widget.sort_by_column(self.view.widget.get_columns()[0], 1)
+        self.assertEqual(self.get_shown()[0], everyone[-1])
+        self.settle()
+        self.assertEqual(self.get_shown(), everyone[::-1])
+        self.view.widget.sort_by_column(None, 0)
+
+        # Filled again meanwhile, with fewer rows than fit
+        fill(range(500))
+        fill(range(5))
+        self.assertEqual(self.get_shown(), everyone[:5])
+        self.add(range(5, 500))
+        self.settle()
+        self.assertEqual(self.get_shown(), everyone)
+
+        # Emptied meanwhile
+        fill(range(500))
+        self.view.clear()
+        self.add(range(100))
+        self.settle()
+        self.assertEqual(self.get_shown(), everyone[:100])
 
     def test_clearing_it_or_closing_the_window_meanwhile(self):
 

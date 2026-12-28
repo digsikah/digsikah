@@ -56,6 +56,7 @@ class Row(GObject.Object):
         self.values = values
         self.parent = parent
         self.children = None
+        self.is_in_tree = False    # it gets a list for its children when GTK asks
         self.order_key = None  # (round, its place in the default order), see _get_order_key()
         self.load_children = None  # adds its children, the first time they're needed
         self.cells = set()
@@ -440,11 +441,14 @@ def reset_all_column_widths():
 class ColumnTreeView:
 
     RESORT_DELAY = 1
-    # Rows shown at once after a rebuild (more than fit on a tall screen), and how many more in each step after that.
-    # GTK keeps about 200 rows ready around the ones you see, and making them all in one go is what takes longest
-    REVEAL_ROWS = 60
+    # After a rebuild: the rows that fit on screen first (never more than these), and how many more in each step after
+    # that. GTK keeps about 200 rows ready around the ones you see, and making them all in one go is what takes longest
+    FIRST_ROWS = 60
+    LOWEST_ROW_HEIGHT = 28
+    REVEAL_ROWS = 40
     REVEAL_UNTIL = 210
     REVEAL_PAUSE = 10  # ms, for clicks and drawing
+    ALL_ROWS = GLib.MAXUINT32
 
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
                  persistent_sort=False, persistent_widths=True, name=None, secondary_name=None,
@@ -576,10 +580,11 @@ class ColumnTreeView:
         self.hidden_rows = set()
         self._reveal_limit = None
         self._reveal_timer_id = None
-        self._is_presorted = False
         self._filter = Gtk.CustomFilter.new(self._filter_tree_row)
         self._root_answers = None  # What the filter said of each root row, while it's asked about all of them
-        self.view_model = Gtk.FilterListModel(model=self.sort_model)
+        self._filter_model = Gtk.FilterListModel(model=self.sort_model)
+        # After a rebuild it lets the first rows through, and then the next ones a few at a time
+        self.view_model = Gtk.SliceListModel(model=self._filter_model, size=self.ALL_ROWS)
 
         if multi_select:
             self.selection = Gtk.MultiSelection(model=self.view_model)
@@ -1945,7 +1950,6 @@ class ColumnTreeView:
         self._apart = None
         self._new_children = (None, [])
         self._stop_reveal()
-        self._is_presorted = False
         self._is_rebuilding = True
         self._replaced_rows += self.iterators.values()
         self.iterators.clear()
@@ -1977,7 +1981,6 @@ class ColumnTreeView:
                     sort_store(row.children)
 
         sort_store(self.root_store)
-        self._is_presorted = True
 
     def end_rebuild(self):
         """Show the new rows, all at once and from the first one."""
@@ -1991,16 +1994,31 @@ class ColumnTreeView:
         # rows that go away and ends up at the bottom
         self._vadjustment.set_value(0)
 
-        if self._is_presorted and self.tree_model.get_n_items() > self.REVEAL_ROWS:
-            # Already in order: the first rows of the tree are the first ones on screen
-            self._reveal_limit = self.REVEAL_ROWS
+        # GTK makes the widgets of every row in the list again. The list is already sorted when its rows go through here
+        num_first_rows = self._get_num_first_rows()
+
+        if self.tree_model.get_n_items() > num_first_rows:
+            self._reveal_limit = num_first_rows
+            self.view_model.set_size(num_first_rows)
             self._reveal_timer_id = GLib.timeout_add(self.REVEAL_PAUSE, self._reveal_more)
+        else:
+            self.view_model.set_size(self.ALL_ROWS)
 
         self._update_filter(Gtk.FilterChange.DIFFERENT)
         self._held_model.set_source(self.tree_model)
         self._let_go_rows(self._replaced_rows)
         self._replaced_rows.clear()
         self._queue_scroll_top()
+
+    def _get_num_first_rows(self):
+
+        height = self._vadjustment.get_page_size()
+
+        if height <= 0:
+            # Not on screen yet
+            return self.FIRST_ROWS
+
+        return min(int(height // self.LOWEST_ROW_HEIGHT) + 2, self.FIRST_ROWS)
 
     def _reveal_more(self):
         """The next rows of a rebuilt list, a few at a time, so that clicks and drawing go in between."""
@@ -2012,7 +2030,7 @@ class ColumnTreeView:
         if is_last:
             self._reveal_limit = None
 
-        self._update_filter(Gtk.FilterChange.LESS_STRICT)
+        self.view_model.set_size(self.ALL_ROWS if is_last else self._reveal_limit)
 
         if self._reveal_limit is not None:
             # The pause counts from now, once these rows are in
@@ -2033,7 +2051,7 @@ class ColumnTreeView:
 
         if self._reveal_limit is not None:
             self._stop_reveal()
-            self._update_filter(Gtk.FilterChange.LESS_STRICT)
+            self.view_model.set_size(self.ALL_ROWS)
 
     def set_root_filter(self, callback):
         """Show only the root rows (and their children) for which callback(row) is true.
@@ -2048,11 +2066,11 @@ class ColumnTreeView:
     def _update_filter(self, change):
         """Without anything to hide there's no filter: it was asked about every row each time the list was sorted."""
 
-        is_needed = bool(self._reveal_limit is not None or self.hidden_rows or self._root_filter_callback is not None)
+        is_needed = bool(self.hidden_rows or self._root_filter_callback is not None)
         self._root_answers = {}
 
-        if is_needed != (self.view_model.get_filter() is not None):
-            self.view_model.set_filter(self._filter if is_needed else None)
+        if is_needed != (self._filter_model.get_filter() is not None):
+            self._filter_model.set_filter(self._filter if is_needed else None)
 
         elif is_needed:
             self._filter.changed(change)
@@ -2066,9 +2084,6 @@ class ColumnTreeView:
         self.refilter()
 
     def _filter_tree_row(self, tree_row):
-
-        if self._reveal_limit is not None and tree_row.get_position() >= self._reveal_limit:
-            return False
 
         row = tree_row.get_item()
 
@@ -2097,7 +2112,11 @@ class ColumnTreeView:
 
     @staticmethod
     def _create_child_model(row):
-        # GTK asks when the row comes into view or is opened
+        # GTK asks once if a row can have children, when it comes into view or is opened: they all can, and the expander
+        # only shows when it has some
+        if row.is_in_tree and row.children is None:
+            row.children = Gio.ListStore(item_type=Row)
+
         ColumnTreeView.load_children(row)
         return row.children
 
@@ -2282,10 +2301,7 @@ class ColumnTreeView:
 
         row = Row(list(values), parent=parent_iterator)
 
-        if self.has_tree:
-            # Gtk.TreeListModel asks once if a row can have children, when it's first drawn or opened:
-            # every row gets a list, and the expander only shows when it isn't empty
-            row.children = Gio.ListStore(item_type=Row)
+        row.is_in_tree = self.has_tree
 
         if parent_iterator is not None and self.has_tree:
             children = parent_iterator.children
@@ -2550,6 +2566,7 @@ class ColumnTreeView:
         self._stop_reveal()
         self._add_new_children()
         self.root_store.remove_all()
+        self.view_model.set_size(self.ALL_ROWS)
         self._let_go_rows()
         self.hidden_rows.clear()
         self._row_to_show = None
