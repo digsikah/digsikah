@@ -22,6 +22,7 @@ from pynicotine.sdcollection import get_size_and_date
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
+from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
@@ -42,6 +43,7 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import clear_text
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
@@ -458,6 +460,7 @@ def get_collection_summary(on_read=None):
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
         summary["items"] = create_items(albums, loose, tags, dates)
         summary["artists"] = {file_path: file_tags.artist for file_path, file_tags in tags.items() if file_tags.artist}
+        summary["artist_items"] = create_artist_items(*summary["items"], summary["artists"])
         album_items = sorted(summary["items"][0], key=lambda item: -item.added_at)
 
         if album_items:
@@ -936,6 +939,8 @@ class OwnProfileView:
         self.stack.add_named(self.collection_page.album_page.widget, "album")
         self.stack.add_named(self.collection_page.artist_page.widget, "artist")
         self.toolbar.append(self.collection_page.manage_link)
+        self.neighbor_box = self._create_neighbor_buttons()
+        self.toolbar.append(self.neighbor_box)
         self._create_edit_buttons()
         self.page_motion = PageMotion(self.stack)
         self._moving_album = None
@@ -1039,6 +1044,34 @@ class OwnProfileView:
     def _get_period_days(self):
         return [format_period(self.source.get_period(period)) for period, _label in self._get_periods()]
 
+    def _create_neighbor_buttons(self):
+        """From one artist to the next one, without going back to the list."""
+
+        box = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, visible=False)
+        self.neighbor_buttons = {}
+
+        for step, icon_name in ((-1, "sd-chevron-left-symbolic"), (1, "sd-chevron-right-symbolic")):
+            button = Gtk.Button(icon_name=icon_name)
+            add_css_class(button, "sd-icon-button")
+            button.connect("clicked", lambda _button, step=step: self.collection_page.show_neighbor_artist(step))
+            self.neighbor_buttons[step] = button
+            box.append(button)
+
+        return box
+
+    def _update_neighbor_buttons(self):
+
+        names = {step: self.collection_page.get_neighbor_artist(step) if self.page_id == "artist" else None
+                 for step in self.neighbor_buttons}
+        self.neighbor_box.set_visible(any(names.values()))
+
+        for step, button in self.neighbor_buttons.items():
+            # Whose page it opens. At the ends of the list, it stays in its place
+            button.set_sensitive(names[step] is not None)
+            text = _("Previous") if step < 0 else _("Next")
+            button.set_tooltip_text(names[step] or text)
+            set_name(button, ": ".join(filter(None, (text, names[step]))))
+
     def _create_privacy_button(self):
         """"Only you", beside the title of Statistics: a click says what others can see, and leads to choosing it."""
 
@@ -1135,6 +1168,8 @@ class OwnProfileView:
 
         if self.page_id != "collection":
             self.collection_page.manage_link.set_visible(False)
+
+        self._update_neighbor_buttons()
 
         for button in self.edit_buttons:
             button.set_visible(self.page_id == "edit")
@@ -1396,14 +1431,15 @@ class OwnProfileView:
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 self._before_person, dict(self.stats_page.filters), self.history_user, self.history_only_refused,
-                self.stats_return_filters, self.entry_page, self.collection_page.artist, list(self.collection_page.trail),
-                self.collection_page.album, self.collection_page.is_album_from_profile)
+                self.stats_return_filters, self.entry_page, self.collection_page.artist,
+                list(self.collection_page.trail), self.collection_page.album,
+                self.collection_page.is_album_from_profile)
 
     def show_place_state(self, state):
 
         (page_id, self.history_filter, direction, self.period, self.opened_from_person, self._before_person, filters,
-         self.history_user, self.history_only_refused, stats_return_filters, entry_page, self.collection_page.artist, trail,
-         self.collection_page.album, self.collection_page.is_album_from_profile) = state
+         self.history_user, self.history_only_refused, stats_return_filters, entry_page, self.collection_page.artist,
+         trail, self.collection_page.album, self.collection_page.is_album_from_profile) = state
         self.collection_page.trail = list(trail)
         self.show(page_id, direction=direction, filters=filters)
         self.stats_return_filters = stats_return_filters

@@ -21367,8 +21367,8 @@ msgid "Your music as covers"
 msgstr "La teva música en caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostra la col·lecció», al teu perfil, ensenya el que comparteixes per anys, gèneres o artistes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
+msgstr "«Mostra la col·lecció», al teu perfil, ensenya els teus àlbums, els teus artistes i les cançons soltes. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -22453,3 +22453,47 @@ msgstr "L'espai pausa la cançó"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "Des de tot arreu, amb el reproductor activat. Mentre escrius, fes servir Ctrl+Espai."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures"
+msgstr "Cerca fotos"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large pictures"
+msgstr "Fotos grans"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small pictures"
+msgstr "Fotos petites"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only with loose songs"
+msgstr "Només amb cançons soltes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only songs"
+msgstr "Només cançons"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "No artist with “%s”"
+msgstr "Cap artista amb «%s»"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Mostra els artistes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s artist."
+msgid_plural "There are %(num)s artists."
+msgstr[0] "Hi ha %(num)s artista."
+msgstr[1] "Hi ha %(num)s artistes."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your artists, with their pictures"
+msgstr "Els teus artistes, amb la seva foto"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
+msgstr "«La teva col·lecció» té una pestanya Artistes. Clica'n un per veure tot el que en tens."

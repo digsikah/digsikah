@@ -497,9 +497,12 @@ class Cover(Gtk.Widget):
 
         def on_read(textures):
             if self.key == key:
-                self._set_texture(textures[int(self.is_backdrop)] if textures else None)
+                self._on_read(textures)
 
         loader.get(key, album, on_read)
+
+    def _on_read(self, textures):
+        self._set_texture(textures[int(self.is_backdrop)] if textures else None)
 
     def show_texture(self, key, texture):
         """The cover of this album, that is already on the screen in another place."""

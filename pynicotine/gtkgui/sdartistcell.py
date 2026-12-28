@@ -1,0 +1,154 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""An artist in "Your collection": their picture in a circle, or the initial of their name on its colour, as the people
+with no photo. Large, with the name under it, or in a small row for those you only have a few songs by."""
+
+from gi.repository import Gtk
+
+from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdstatspage import Cover
+from pynicotine.gtkgui.sdstatspage import set_css_class
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import ArtistItem
+from pynicotine.sdfind import fold
+from pynicotine.utils import humanize
+
+RING_ROOM = 8            # beside a circle, what the ring of who is playing takes
+SMALL_SIZE = 32
+SHORT_WIDTH = 132        # with narrower columns, one number under the name
+LARGE_INITIAL_SIZE = 96  # from here on, the initial is larger too
+
+
+def get_artist_counts(item, is_short=False):
+    """"8 albums · 1 song". is_short: only the first one, where both would be cut."""
+
+    counts = []
+
+    if item.num_albums:
+        counts.append(ngettext("%(num)s album", "%(num)s albums", item.num_albums) % {
+            "num": humanize(item.num_albums)})
+
+    if item.num_songs:
+        counts.append(ngettext("%(num)s song", "%(num)s songs", item.num_songs) % {"num": humanize(item.num_songs)})
+
+    return " · ".join(counts[:1] if is_short else counts)
+
+
+class ArtistCircle(Cover):
+    """The picture of an artist. Until it's known if there is one, nothing: hundreds of initials would turn into photos
+    in front of you."""
+
+    __gtype_name__ = "DigsikahArtistCircle"
+
+    def __init__(self, size):
+
+        super().__init__(size)
+        self.is_waiting = False
+        self.set_halign(Gtk.Align.CENTER)
+        self.set_valign(Gtk.Align.CENTER)
+        add_css_class(self, "sd-artist-circle")
+        self._fit_initial()
+
+    def show_artist(self, name, loader):
+        """loader: a CoverLoader."""
+
+        self.set_initial(name)
+        key = ("artist", fold(name)[0])
+
+        if key != self.key:
+            self.is_waiting = True
+            self.show_album(key, ArtistItem(name, "", 0, 0, 0, key[1], ""), loader)
+
+    def set_size(self, size):
+        super().set_size(size)
+        self._fit_initial()
+
+    def _fit_initial(self):
+        set_css_class(self, "sd-artist-circle-small", self.size <= SMALL_SIZE)
+        set_css_class(self, "sd-artist-circle-large", self.size > LARGE_INITIAL_SIZE)
+
+    def _on_read(self, textures):
+        self.is_waiting = False
+        super()._on_read(textures)
+
+    def _show_icon(self, is_shown):
+        super()._show_icon(is_shown and not self.is_waiting)
+
+
+class ArtistCell(Gtk.Button):
+    """In the list, in the place of a CollectionCell: what the page asks one, it asks the other."""
+
+    __gtype_name__ = "DigsikahArtistCell"
+
+    def __init__(self, page, size=SMALL_SIZE, is_small=False):
+
+        self.cell = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL if is_small else Gtk.Orientation.VERTICAL,
+                            spacing=12 if is_small else 8)
+        super().__init__(child=self.cell, valign=Gtk.Align.CENTER if is_small else Gtk.Align.START, hexpand=True)
+        self.page = page
+        self.item = None
+        self.is_small = is_small
+        self.cell.cover = ArtistCircle(self._get_circle_size(size))
+        # The ring goes around the box: a circle cuts what is out of it
+        self.cover_box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, margin_top=0 if is_small else 4)
+        add_css_class(self.cover_box, "sd-artist-ring")
+        self.cover_box.append(self.cell.cover)
+        self.cell.append(self.cover_box)
+
+        xalign = 0 if is_small else 0.5
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
+        self.cell.labels = [new_label(css_classes=("sd-body",), xalign=xalign),
+                            new_label(css_classes=("sd-t2", "sd-small"), xalign=xalign)]
+
+        for label in self.cell.labels:
+            # As wide as its column, never more
+            label.set_max_width_chars(1)
+            label.set_hexpand(True)
+            full_text_when_cut(label)
+            self.texts.append(label)
+
+        self.cell.append(self.texts)
+        add_css_class(self, "flat")
+        add_css_class(self, "sd-artist-cell")
+        set_css_class(self, "sd-artist-cell-small", is_small)
+        self.connect("clicked", lambda *_args: self.page.open_item(self.item))
+        add_context_click(self, lambda pos_x, pos_y: self.page.popup_item_menu(self, self.item, pos_x, pos_y))
+
+    def _get_circle_size(self, size):
+        return size if self.is_small else size - RING_ROOM
+
+    def set_size(self, size):
+        """size: the width of its column."""
+        self.cell.cover.set_size(self._get_circle_size(size))
+
+    def paint_cover(self, snapshot):
+        self.cell.snapshot_child(self.cover_box, snapshot)
+
+    def paint_texts(self, snapshot):
+        self.cell.snapshot_child(self.texts, snapshot)
+
+    def get_painted_width(self):
+        """Of what paint_cover() paints, from the left of the cell."""
+        return self.cover_box.get_width() if self.is_small else self.cell.get_width()
+
+    def show_item(self, item, _last_line=""):
+
+        self.item = item
+        counts = get_artist_counts(item)
+        self.cell.cover.show_artist(item.name, self.page.pictures)
+
+        is_short = not self.is_small and self.page.cover_size < SHORT_WIDTH
+
+        for label, text in zip(self.cell.labels, (item.name, get_artist_counts(item, is_short))):
+            label.set_label(text)
+
+        set_name(self, ", ".join(filter(None, (item.name, counts))))
+        self.update_playing()
+
+    def update_playing(self):
+        if self.item is not None:
+            set_css_class(self, "sd-playing", self.page.get_playing_artist() == self.item.sort_name)

@@ -17239,7 +17239,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows what you share by years, genres or artists. It's a place to look and listen: the files are managed in Shared folders."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
@@ -18329,3 +18329,47 @@ msgstr "Space pauses the song"
 #: pynicotine/gtkgui/sdnews.py
 msgid "From anywhere, with the player on. While you're writing, use Ctrl+Space."
 msgstr "From anywhere, with the player on. While you're writing, use Ctrl+Space."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Search for pictures"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Large pictures"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Small pictures"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only with loose songs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Only songs"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "No artist with “%s”"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "There is %(num)s artist."
+msgid_plural "There are %(num)s artists."
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your artists, with their pictures"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "“Your collection” has an Artists tab. Click one to see all you have by them."
+msgstr ""
