@@ -913,42 +913,72 @@ class MainWindow(Window):
         if tab.toolbar_default_widget is not None:
             tab.toolbar_default_widget.grab_focus()
 
+    def _get_focus_areas(self, page):
+        """The row of buttons and fields at the top of a page, and what is under it"""
+
+        area = page
+
+        while True:
+            if isinstance(area, Gtk.Overlay):
+                # Not what floats over the page
+                area = area.get_child()
+
+            children = []
+            child = area.get_first_child()
+
+            while child is not None:
+                if child.get_mapped() and child.get_height() > 0:
+                    children.append(child)
+
+                child = child.get_next_sibling()
+
+            if len(children) != 1:
+                return children
+
+            area = children[0]
+
     def on_change_focus_view(self, *_args):
-        """F6 - move focus between header bar/toolbar and main content."""
+        """F6 - move focus between the areas of the page: the bar at the top and the content."""
 
         tab = self.tabs[self.current_page_id]
-        title_widget = tab.toolbar_start_content
+        focus = self.widget.get_focus()
+        areas = self._get_focus_areas(tab.page)
+        current = next((index for index, area in enumerate(areas)
+                        if focus is not None and (focus is area or focus.is_ancestor(area))), -1)
 
-        # Find the correct widget to focus in the main view
-        if title_widget.get_focus_child():
-            if isinstance(tab, IconNotebook):
-                # Attempt to focus a widget in a secondary notebook
-                notebook = tab
-                secondary_page = notebook.get_current_page()
+        for step in range(1, len(areas) + 1):
+            index = (current + step) % len(areas)
 
-                if secondary_page is not None:
-                    # The page a section starts with, as in Search and in Users, has no callback
-                    focus_callback = getattr(secondary_page, "focus_callback", None)
+            if index != current and self._focus_area(tab, areas[index], is_bar=index == 0):
+                return
 
-                    if focus_callback is not None:
-                        # Found a focusable widget
-                        focus_callback()
-                        return
+    def _focus_area(self, tab, area, is_bar):
 
-                    if secondary_page.child_focus(Gtk.DirectionType.TAB_FORWARD):
-                        return
-            else:
-                # No notebook present, attempt to focus the main content widget
-                page_container = next(iter(tab.page))
-                content_widget = list(page_container)[-1]
+        def is_inside():
+            focus = self.widget.get_focus()
+            return focus is not None and focus.is_ancestor(area)
 
-                if content_widget.child_focus(Gtk.DirectionType.TAB_FORWARD):
-                    # Found a focusable widget
-                    return
+        if is_bar:
+            # The field to write in, before the buttons beside it
+            field = tab.toolbar_default_widget
 
-        # Find the correct widget to focus in the header bar/toolbar
-        if tab.toolbar_default_widget is not None:
-            tab.toolbar_default_widget.grab_focus()
+            if field is not None and field.get_mapped() and field.is_ancestor(area):
+                field.grab_focus()
+
+                if is_inside():
+                    return True
+
+        elif isinstance(tab, IconNotebook):
+            # The list of the open search or user. The page a section starts with has no callback
+            focus_callback = getattr(tab.get_current_page(), "focus_callback", None)
+
+            if focus_callback is not None:
+                focus_callback()
+
+                if is_inside():
+                    return True
+
+        return sdkeyboard.enter_area(self.widget, area)
 
     # Main Notebook #
 

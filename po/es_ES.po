@@ -23070,3 +23070,7 @@ msgid "The connection was lost. Your last message may not have arrived."
 msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
 msgstr[0] "Se ha cortado la conexión. Puede que tu último mensaje no haya llegado."
 msgstr[1] "Se ha cortado la conexión. Puede que tus últimos %(num)s mensajes no hayan llegado."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "No hay conexión. Comprobaremos tu cuenta más tarde"

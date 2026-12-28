@@ -21143,3 +21143,7 @@ msgid "The connection was lost. Your last message may not have arrived."
 msgid_plural "The connection was lost. Your last %(num)s messages may not have arrived."
 msgstr[0] "Konexioa eten da. Baliteke zure azken mezua ez iristea."
 msgstr[1] "Konexioa eten da. Baliteke zure azken %(num)s mezuak ez iristea."
+
+#: pynicotine/gtkgui/sdwizard.py
+msgid "There's no connection. We'll check your account later"
+msgstr "Ez dago konexiorik. Zure kontua geroago egiaztatuko dugu"

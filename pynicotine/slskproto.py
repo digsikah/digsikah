@@ -1457,6 +1457,7 @@ class NetworkThread(Thread):
         if not self._create_listen_socket():
             self._disable_message_queue()
             events.emit_main_thread("set-connection-stats")  # Reset connection stats
+            events.emit_main_thread("server-connect-failed")
             return
 
         self._manual_server_disconnect = False
@@ -1822,6 +1823,7 @@ class NetworkThread(Thread):
 
         if not self._server_address:
             # We didn't successfully establish a connection to the server
+            events.emit_main_thread("server-connect-failed")
             return
 
         log.add(

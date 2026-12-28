@@ -656,7 +656,8 @@ class Application:
             self.fast_configure = SouldiggerWizard(self)
 
         if (invalid_password or invalid_username) and self.fast_configure.is_visible():
-            self.fast_configure.hide()
+            self.fast_configure.show_account_error(invalid_password, invalid_username)
+            return
 
         self.fast_configure.invalid_password = invalid_password
         self.fast_configure.invalid_username = invalid_username

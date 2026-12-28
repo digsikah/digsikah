@@ -22,7 +22,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "pressed": {}, "starts": {}}
+    results = {"errors": [], "pressed": {}, "starts": {}, "areas": {}}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -137,6 +137,32 @@ def main():
             for action_name in ("change-focus-view", "close-tab"):
                 window.lookup_action(action_name).activate()
                 yield
+
+        # F6 goes round the areas of a page, and never stops at one with nothing to do
+        for name, page in (("search", window.search_page), ("uploads", window.uploads_page),
+                           ("chat", window.private_page), ("shares", window.myshares_ui.page)):
+            window.change_main_page(page)
+            window.widget.set_focus(None)
+            yield
+            # pylint: disable-next=protected-access
+            areas = window._get_focus_areas(window.tabs[window.current_page_id].page)
+            visited = results["areas"][name] = []
+
+            for _number in range(3):
+                window.lookup_action("change-focus-view").activate()
+                yield
+                focus = window.widget.get_focus()
+                is_needless = isinstance(focus, (Gtk.ScrolledWindow, Gtk.Label))
+                visited.append(None if focus is None or is_needless else next(
+                    (index for index, area in enumerate(areas) if focus.is_ancestor(area)), None))
+
+        label = Gtk.Label(label="Someone", selectable=True)
+        toplevel = Gtk.Window(child=label)
+        toplevel.present()
+        yield
+        label.grab_focus()
+        results["selected"] = label.get_selection_bounds()[0]
+        toplevel.destroy()
 
     def init(window, *args, **kwargs):
 

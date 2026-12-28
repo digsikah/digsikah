@@ -927,15 +927,17 @@ class Transfers:
         return text if view.get_row_value(row, "is_sensitive_data") else text.replace(DETAILS_SPAN, "<span>")
 
     def get_album_column_overrides(self):
-        """Columns, in order: File, Size, Quality, Status, Progress, Speed."""
+        """Columns, in order: File, Size, Quality, Status, Progress, Speed. In a narrow window (half a screen),
+        Quality and Speed step aside so the names can be read: Status and Progress say how it goes."""
 
         hidden = {"default_visible": False}
         return {
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
-                         "text_callback": self._get_filename_text},
+                         "narrow_width": 240, "text_callback": self._get_filename_text},
             "size": {"position": 1, "width": 100},
             # As wide as in Search, with room for the ✓
-            "quality": {"position": 2, "width": 170, "use_markup": True, "text_callback": self.get_quality_markup,
+            "quality": {"position": 2, "width": 170, "hide_when_narrow": True, "use_markup": True,
+                        "text_callback": self.get_quality_markup,
                         "tooltip_callback": self._get_quality_tooltip,
                         **({"end_icon_callback": self._get_checked_icon} if self.type == "download" else {})},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
@@ -946,10 +948,10 @@ class Transfers:
                         "position": 8, "width": 40, "pinned": True, "label_callback": self._get_sd_more_button,
                         "click_callback": self._on_sd_more_clicked, "pass_widget": True,
                         "css_classes": ("sd-row-more",), "button_tooltip": _("More")},
-            "percent": {"title": _("Progress"), "position": 5, "width": 100,
+            "percent": {"title": _("Progress"), "position": 5, "width": 100, "narrow_width": 80,
                         "progress_class_callback": self._get_progress_class},
             # A finished one says when it finished in Status; here only the speed of what is moving
-            "speed": {"position": 6, "width": 100, "figure_sample": "99,9 MB/s",
+            "speed": {"position": 6, "width": 100, "hide_when_narrow": True, "figure_sample": "99,9 MB/s",
                       "text_callback": self._get_speed_text},
             # Uploads has the same last column (empty), so Size, Progress and Speed are in the same place in both tabs
             # and nothing jumps when you switch
