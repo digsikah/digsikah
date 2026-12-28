@@ -57,12 +57,23 @@ class RecordListTest(TestCase):
             if not GLib.MainContext.default().iteration(False):
                 time.sleep(0.005)
 
+    def wait_for(self, is_ready):
+        """A busy computer takes longer to draw the window."""
+
+        end_time = time.monotonic() + 10
+
+        while not is_ready() and time.monotonic() < end_time:
+            self.settle(1)
+            time.sleep(0.001)
+
+        self.settle()
+
     def test_only_the_rows_in_sight_are_made(self):
 
         window = self.gtk.Window(child=self.list.widget, default_width=600, default_height=500)
         window.present()
         self.list.show([self.get_record(number) for number in range(100_000)], username="anna")
-        self.settle()
+        self.wait_for(lambda: len(self.created) > 5)
 
         self.assertEqual(self.list.model.get_n_items(), 100_000)
         self.assertGreater(len(self.created), 5)
@@ -81,7 +92,7 @@ class RecordListTest(TestCase):
         search_entry.grab_focus()
         records = [self.get_record(number) for number in range(20_000)]
         self.list.show(records, "Album 000001", "anna")
-        self.settle()
+        self.wait_for(lambda: len(self.created) > 5)
         self.created.clear()
 
         for shown in (records[1::2], records):
@@ -100,11 +111,12 @@ class RecordListTest(TestCase):
         window = self.gtk.Window(child=self.list.widget, default_width=600, default_height=500)
         window.present()
         records = [self.get_record(number) for number in range(2000)]
+        adjustment = self.list.scrolled.get_vadjustment()
         self.list.show(records, username="anna")
-        self.settle()
+        self.wait_for(lambda: adjustment.get_upper() > 10_000)
         self.list.scroll_to("Album 001000")
-        self.settle()
-        place = self.list.scrolled.get_vadjustment().get_value()
+        self.wait_for(lambda: adjustment.get_value() > 0)
+        place = adjustment.get_value()
         self.assertGreater(place, 0)
 
         for number in (5, 1995):

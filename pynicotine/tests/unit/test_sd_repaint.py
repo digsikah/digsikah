@@ -37,7 +37,8 @@ def run_until(is_done, seconds=5):
     ends_at = time.monotonic() + seconds
 
     while not is_done() and time.monotonic() < ends_at:
-        context.iteration(False)
+        if not context.iteration(False):
+            time.sleep(0.001)
 
 
 class WindowTest(TestCase):
