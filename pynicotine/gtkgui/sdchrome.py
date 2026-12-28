@@ -1788,6 +1788,11 @@ class SouldiggerChrome:
         config.sections["ui"]["sd_theme"] = "light" if is_dark else "dark"
         set_dark_mode(not is_dark)
         self.update_theme_button()
+        settings = self.window.application.sd_settings
+
+        if settings is not None:
+            # From the command palette, with "Theme" on the screen
+            settings.update_values()
 
     # Light and dark change at once, as in Windows 11 and its apps (no fade) #
 

@@ -110,6 +110,7 @@ class SettingsAlignTest(TestCase):
 
         self.assertEqual(self.values["uncovered"], [])
         self.assertEqual(self.values["elsewhere"], ["cirera"])
+        self.assertIn(self.values["theme"], (["dark", "dark"], ["light", "light"]))
         self.assertEqual(self.values["restored"], ["turquesa", "system", True, ["turquesa"]])
 
     def test_connection_is_applied_once(self):

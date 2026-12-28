@@ -174,6 +174,11 @@ def main():
         notifications["notification_popup_private_message"] = False
         settings.update_values()
         result["elsewhere"] = [value for value, button in rows["sd_accent"].swatches.items() if button.get_active()]
+        # Light or dark from the command palette, with the page open
+        theme = next(row for row in rows.values()
+                     if row.setter == sdsettings._set_theme)  # pylint: disable=protected-access
+        application.window.sd_chrome.on_toggle_theme()
+        result["theme"] = [theme.values[theme.widget.get_selected()], config.sections["ui"]["sd_theme"]]
         restore("appearance")
         restore("notifications")
         restore("connection")
