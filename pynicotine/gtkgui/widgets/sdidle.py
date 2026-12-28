@@ -7,12 +7,10 @@ What is left for when there's nothing to draw may never run: while something mov
 "Searching…", a ring), a large or slow screen always has another frame to draw first. It happened on Windows with the
 results of Search. This one waits for the same moment, but not for ever."""
 
-from time import monotonic
-
 from gi.repository import GLib
 
 CHECK_INTERVAL = 40  # ms
-SETTLING_TIME = 0.5  # seconds after the last layout: what looks at it may change it again, more than once
+SETTLING_FRAMES = 8  # after the last layout: what looks at it may change it again, more than once
 MAX_CHECKS = 3       # After a long task there's time for a frame between two of them, so sizes are up to date
 
 
@@ -123,7 +121,7 @@ class _FrameWatch:
         self.clock = clock
         self.looks = []
         self._is_updating = False
-        self._settled_at = 0
+        self._num_frames_left = 0
 
         clock.connect("before-paint", self._on_frame)
         clock.connect_after("layout", self.wake)
@@ -148,7 +146,9 @@ class _FrameWatch:
 
     def wake(self, *_args):
 
-        self._settled_at = monotonic() + SETTLING_TIME
+        # Frames, not a time: the player moves its bar twice a second, and with half a second it never rested while a
+        # song played
+        self._num_frames_left = SETTLING_FRAMES
 
         if not self._is_updating and self.looks:
             self._is_updating = True
@@ -160,7 +160,9 @@ class _FrameWatch:
             if look in self.looks:
                 look()
 
-        if monotonic() > self._settled_at:
+        self._num_frames_left -= 1
+
+        if self._num_frames_left <= 0:
             self._stop_updating()
 
 
