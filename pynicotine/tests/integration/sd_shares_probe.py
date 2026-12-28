@@ -523,6 +523,12 @@ def main():
         shares.set_locked_only(True)
         shares.set_health_view("untagged")
         results["health"] = [shares.health_view, view()[1]]
+        shares.set_health_view(None)
+        shares.health = {"unrecognized": [], "untagged": [music_path], "confusing": [], "total": 1}
+        shares.set_locked_only(True)
+        results["health-strip"] = [shares.health_banner.get_visible()]
+        shares.set_locked_only(False)
+        results["health-strip"].append(shares.health_banner.get_visible())
         shares.on_preview_clicked()
         shares.set_locked_only(True)
         results["preview"] = [shares.preview_as, shares.preview_bar.get_visible()]

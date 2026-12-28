@@ -198,11 +198,16 @@ class BackTest(TestCase):
 
         self.assertEqual({
             name for name in self.results if not name.startswith(("link-", "focus-", "palette"))
-        }, set(EXPECTED))
+        }, {*EXPECTED, "settings-position"})
 
         for name, expected in EXPECTED.items():
             with self.subTest(jump=name):
                 self.assertEqual(self.results[name], expected)
+
+    def test_place_inside_a_page(self):
+        """Settings as far down as it was."""
+
+        self.assertIn(200, self.results["settings-position"])
 
     def test_links_of_your_profile(self):
         """Each one goes to its section, whatever was under your profile, and back returns to your profile."""

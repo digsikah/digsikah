@@ -518,6 +518,8 @@ class PersonProfileView:
             add_css_class(dot, "sd-status-dot")
             add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
                 status, "sd-status-offline"))
+            # Not known yet: nothing instead of "offline", which can be wrong, and the name doesn't move when it's known
+            dot.set_opacity(int(status is not None))
             name_row.append(dot)
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):

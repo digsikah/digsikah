@@ -1178,6 +1178,7 @@ class StatisticsPage:
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
         self._selected_transfers = {}
         self._down_height = LIST_HEIGHT
+        self._opening_tick_id = None
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -1384,29 +1385,65 @@ class StatisticsPage:
     def show_from_card(self, card_id=None):
         """Where the page is when it opens: at a card, once it has its size, or at the top (also if it's hidden)."""
 
-        adjustment = self.scrolled.get_vadjustment()
-        adjustment.set_value(0)
+        self.scrolled.get_vadjustment().set_value(0)
 
         if card_id not in self.board.visible_order:
+            self._stop_opening()
             return
 
+        def get_card_position():
+
+            is_valid, bounds = self.board.cards[card_id].compute_bounds(self.content)
+
+            if not is_valid or bounds.get_height() <= 0:
+                return None
+
+            return bounds.get_y(), bounds.get_y() + bounds.get_height()
+
+        self._open_at(get_card_position)
+
+    def get_scroll_position(self):
+        return self.scrolled.get_vadjustment().get_value()
+
+    def show_from_position(self, position):
+        """Where you left the page, when you come back to it."""
+
+        if position <= 0:
+            self._stop_opening()
+            return
+
+        page_size = self.scrolled.get_vadjustment().get_page_size()
+        self._open_at(lambda: (position, position + page_size))
+
+    def _stop_opening(self):
+
+        if self._opening_tick_id is not None:
+            self.widget.remove_tick_callback(self._opening_tick_id)
+            self._opening_tick_id = None
+
+    def _open_at(self, get_position):
+        """get_position(): where to scroll to and how long the page has to be for that, or None if it isn't known yet.
+        It waits for the page to have its size, a second at most."""
+
+        self._stop_opening()
+        adjustment = self.scrolled.get_vadjustment()
         started_at = monotonic()
 
         def on_tick(*_args):
 
-            if monotonic() - started_at > 1:
-                return GLib.SOURCE_REMOVE
+            place = get_position()
 
-            is_valid, bounds = self.board.cards[card_id].compute_bounds(self.content)
-
-            if (not self.widget.get_mapped() or not is_valid or bounds.get_height() <= 0
-                    or adjustment.get_upper() < bounds.get_y() + bounds.get_height()):
+            if monotonic() - started_at <= 1 and (
+                    not self.widget.get_mapped() or place is None or adjustment.get_upper() < place[1]):
                 return GLib.SOURCE_CONTINUE
 
-            adjustment.set_value(bounds.get_y())
+            if place is not None:
+                adjustment.set_value(place[0])
+
+            self._opening_tick_id = None
             return GLib.SOURCE_REMOVE
 
-        self.widget.add_tick_callback(on_tick)
+        self._opening_tick_id = self.widget.add_tick_callback(on_tick)
 
     def _on_user_hovered(self, row):
 

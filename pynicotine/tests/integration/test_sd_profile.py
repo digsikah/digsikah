@@ -99,6 +99,9 @@ class ProfileTest(TestCase):
     def test_the_profile_leads_to_statistics(self):
         self.assertEqual(self.results["statistics_link"], ["stats", "profile"])
 
+    def test_statistics_open_where_you_left_them(self):
+        self.assertEqual(self.results["statistics_place"], ["stats", 120])
+
     def test_someones_profile_and_folders_take_turns_in_a_narrow_card(self):
         self.assertEqual(self.results["someone"], [[True, True, True], [True, False, True]])
 
