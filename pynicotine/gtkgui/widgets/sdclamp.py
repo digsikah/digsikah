@@ -186,9 +186,10 @@ def card_width(label):
 
 
 def card_text(label):
-    """The label of a text in Settings. It's one or two sentences next to a control, looked up and not read one after
-    another: at 60 letters it left half of the card empty, and up to the control, as in a SettingsCard, it ran too close
-    to it. So it's wider than a text to read, but always leaves free space before the control."""
+    """The label of a short text in a box: a card of Settings, a note, what a list says when it's empty. It's one or two
+    sentences, looked up and not read one after another: at 60 letters it left half of the box empty, and up to the
+    control, as in a SettingsCard, it ran too close to it. So it's wider than a text to read, but always leaves free
+    space before the control."""
 
     return card_width(tie_label_words(label, CARD_TEXT_LAST_LETTERS))
 

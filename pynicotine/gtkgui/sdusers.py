@@ -26,7 +26,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdmotion import when_still
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -809,7 +809,7 @@ class UsersView:
         box = Gtk.Box(spacing=16)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         texts.append(new_label(_("Access you asked for"), css_classes=("sd-list-strong",)))
-        texts.append(readable_text(new_label("\n".join(lines), css_classes=("sd-t2",), wrap=True)))
+        texts.append(card_text(new_label("\n".join(lines), css_classes=("sd-t2",), wrap=True)))
         box.append(texts)
         box.append(button)
         return box
