@@ -21,6 +21,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.filechooser import ImageChooser
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_note
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -241,7 +242,9 @@ class CoverFinder:
         }.get(state, (_("Search for the cover"), self.search))
 
         if state == SEARCHING:
-            place.append(Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER, width_request=32, height_request=32))
+            spinner = Spinner(size=32, halign=Gtk.Align.CENTER)
+            spinner.start()
+            place.append(spinner)
         else:
             size = round(64 * get_ui_scale())
             place.append(Gtk.Image(icon_name="sd-cover-album-symbolic", pixel_size=size, halign=Gtk.Align.CENTER))

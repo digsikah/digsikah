@@ -25,6 +25,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import animated_icon
@@ -205,7 +206,7 @@ class SouldiggerChrome:
                                                margin_bottom=GAP)
         add_css_class(banner, "sd-offline-banner")
         self.offline_icon = Gtk.Image(icon_name="sd-globe-symbolic", valign=Gtk.Align.CENTER)
-        self.offline_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        self.offline_spinner = Spinner(valign=Gtk.Align.CENTER, visible=False)
         self.offline_label = Gtk.Label(xalign=0, wrap=True, hexpand=True, valign=Gtk.Align.CENTER)
         self.offline_button = Gtk.Button(label=_("Connect"), valign=Gtk.Align.CENTER)
         self.offline_button.connect("clicked", self.on_offline_connect)

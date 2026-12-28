@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
+from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
@@ -1829,9 +1830,8 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_summary_label = Gtk.Label(xalign=0, margin_start=6)  # 12 with the spacing of the bar
             add_css_class(self.sd_summary_label, "sd-toolbar-summary")
             # While results are still arriving, a progress ring after the count: when it goes, the count doesn't move
-            self.sd_summary_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False,
-                                                  tooltip_text=_("Results are still arriving"))
-            add_css_class(self.sd_summary_spinner, "sd-inline-spinner")
+            self.sd_summary_spinner = Spinner("sd-inline-spinner", valign=Gtk.Align.CENTER, visible=False,
+                                              tooltip_text=_("Results are still arriving"))
             summary_box = Gtk.Box(spacing=8, hexpand=True)
             summary_box.append(self.sd_summary_label)
             summary_box.append(self.sd_summary_spinner)
