@@ -309,18 +309,34 @@ def find_photos(artist, albums, songs, fetch_slowly, fetch):
     return photos, pages
 
 
-def _search(artist, albums, songs, callback):
+class _NotWantedError(Exception):
+    pass
+
+
+def _search(artist, albums, songs, callback, is_wanted):
 
     answers = []
 
+    def check():
+        if not is_wanted():
+            raise _NotWantedError
+
     def fetch(url):
+        check()
         data = core.covers.fetch(url)
         answers.append(data is not None)
         return data
 
+    def fetch_slowly(url):
+        check()
+        return core.covers.fetch_slowly(url)
+
     try:
-        photos, pages = find_photos(artist, albums, songs, core.covers.fetch_slowly, fetch)
+        photos, pages = find_photos(artist, albums, songs, fetch_slowly, fetch)
         has_answered = not answers or any(answers)
+
+    except _NotWantedError:
+        return
 
     except (NoConnectionError, ValueError) as error:
         log.add_debug("Artist photos: MusicBrainz doesn't answer: %s", error)
@@ -330,6 +346,7 @@ def _search(artist, albums, songs, callback):
     events.invoke_main_thread(callback, PhotoSearch(status, tuple(photos), pages))
 
 
-def search(artist, albums, songs, callback):
-    """callback(PhotoSearch), in the main thread. albums and songs: titles of what you have by them."""
-    core.covers.add_job(_search, artist, albums, songs, callback)
+def search(artist, albums, songs, callback, is_wanted=lambda: True):
+    """callback(PhotoSearch), in the main thread. albums and songs: titles of what you have by them. is_wanted(): asked
+    before each request, in another thread. Once it isn't, nothing else is sent and there's no callback."""
+    core.covers.add_job(_search, artist, albums, songs, callback, is_wanted)

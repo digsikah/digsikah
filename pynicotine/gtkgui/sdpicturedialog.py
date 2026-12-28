@@ -117,12 +117,13 @@ class CropArea(Gtk.Widget):
 
     __gtype_name__ = "DigsikahCropArea"
 
-    def __init__(self, on_changed):
+    def __init__(self, on_changed, size=CROP_SIZE):
 
         super().__init__(focusable=True, overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER,
                          tooltip_text=_("Drag to move the picture. Use the mouse wheel to zoom."))
         add_css_class(self, "sd-crop-area")
         self.on_changed = on_changed
+        self.size = size
         self.pixbuf = None
         self.zoom = 1.0
         self.center_x = self.center_y = 0.0
@@ -169,6 +170,11 @@ class CropArea(Gtk.Widget):
             self.zoom = zoom
             self._changed()
 
+    def get_placement(self):
+        """(zoom, centre from 0 to 1), as set_pixbuf() takes it."""
+        return (round(self.zoom, 3), round(self.center_x / self.pixbuf.get_width(), 4),
+                round(self.center_y / self.pixbuf.get_height(), 4))
+
     def get_crop(self):
         return sdprofilepicture.crop_rectangle(self.pixbuf.get_width(), self.pixbuf.get_height(),
                                                self.zoom, self.center_x, self.center_y)
@@ -195,7 +201,7 @@ class CropArea(Gtk.Widget):
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
-        size = round(CROP_SIZE * get_ui_scale())
+        size = round(self.size * get_ui_scale())
         return size, size, -1, -1
 
     @staticmethod
@@ -286,6 +292,71 @@ class CropArea(Gtk.Widget):
         return False
 
 
+def create_icon_button(icon_name, text, on_clicked):
+
+    button = Gtk.Button(icon_name=icon_name, tooltip_text=text, valign=Gtk.Align.CENTER)
+    add_css_class(button, "flat")
+    add_css_class(button, "sd-icon-button")
+    set_name(button, text)
+    button.connect("clicked", on_clicked)
+    return button
+
+
+class CropEditor(Gtk.Box):
+    """The picture with its circle and, in one row under it, the zoom. More buttons can go in tools."""
+
+    __gtype_name__ = "DigsikahCropEditor"
+
+    def __init__(self, on_changed=None, size=CROP_SIZE):
+
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.on_changed = on_changed
+        self.is_updating = False
+        self.crop_area = CropArea(self.on_crop_changed, size)
+        self.append(self.crop_area)
+
+        self.zoom_out_button = create_icon_button(
+            "sd-subtract-symbolic", _("Zoom out"), lambda *_args: self.on_zoom_step(1 / ZOOM_STEP))
+        self.zoom_in_button = create_icon_button(
+            "sd-add-symbolic", _("Zoom in"), lambda *_args: self.on_zoom_step(ZOOM_STEP))
+        self.zoom_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1.0, sdprofilepicture.MAX_ZOOM, 0.05)
+        self.zoom_scale.set_draw_value(False)
+        self.zoom_scale.set_hexpand(True)
+        self.zoom_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Zoom")])
+        self.zoom_scale.connect("value-changed", self.on_zoom_changed)
+
+        self.tools = Gtk.Box(spacing=4)
+        add_css_class(self.tools, "sd-crop-tools")
+
+        for widget in (self.zoom_out_button, self.zoom_scale, self.zoom_in_button):
+            self.tools.append(widget)
+
+        self.append(self.tools)
+
+    def on_crop_changed(self):
+
+        self.zoom_out_button.set_sensitive(self.crop_area.zoom > 1.0)
+        self.zoom_in_button.set_sensitive(self.crop_area.zoom < sdprofilepicture.MAX_ZOOM)
+
+        if not self.is_updating:
+            self.is_updating = True
+            self.zoom_scale.set_value(self.crop_area.zoom)
+            self.is_updating = False
+
+        if self.on_changed is not None:
+            self.on_changed()
+
+    def on_zoom_changed(self, scale):
+
+        if not self.is_updating:
+            self.is_updating = True
+            self.crop_area.set_zoom(scale.get_value())
+            self.is_updating = False
+
+    def on_zoom_step(self, factor):
+        self.crop_area.set_zoom(self.crop_area.zoom * factor)
+
+
 class PictureDialog(Dialog):
     """store: where the picture is kept, sdprofilepicture or an ArtistPicture."""
 
@@ -295,7 +366,6 @@ class PictureDialog(Dialog):
         self.is_profile = store is sdprofilepicture
         self.source_path = None
         self.on_done = on_done
-        self.updating_zoom = False
         self.has_picture = bool(store.get_source_path())
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -308,9 +378,10 @@ class PictureDialog(Dialog):
         text_box.append(self.note_label)
         box.append(text_box)
 
-        self.crop_area = CropArea(self.on_crop_changed)
+        self.editor = self._create_editor()
+        self.crop_area = self.editor.crop_area
         self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
-        self.stack.add_named(self._create_picture_page(), "picture")
+        self.stack.add_named(self.editor, "picture")
         self.stack.add_named(self._create_empty_page(), "empty")
         box.append(self.stack)
 
@@ -336,47 +407,18 @@ class PictureDialog(Dialog):
 
         self.show_picture(pixbuf, source_path)
 
-    @staticmethod
-    def _create_icon_button(icon_name, text, on_clicked):
-
-        button = Gtk.Button(icon_name=icon_name, tooltip_text=text, valign=Gtk.Align.CENTER)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-icon-button")
-        set_name(button, text)
-        button.connect("clicked", on_clicked)
-        return button
-
-    def _create_picture_page(self):
+    def _create_editor(self):
         """The picture and, in one row under it, everything that is done to it."""
 
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        page.append(self.crop_area)
-
-        self.zoom_out_button = self._create_icon_button(
-            "sd-subtract-symbolic", _("Zoom out"), lambda *_args: self.on_zoom_step(1 / ZOOM_STEP))
-        self.zoom_in_button = self._create_icon_button(
-            "sd-add-symbolic", _("Zoom in"), lambda *_args: self.on_zoom_step(ZOOM_STEP))
-        self.zoom_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1.0, sdprofilepicture.MAX_ZOOM, 0.05)
-        self.zoom_scale.set_draw_value(False)
-        self.zoom_scale.set_hexpand(True)
-        self.zoom_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Zoom")])
-        self.zoom_scale.connect("value-changed", self.on_zoom_changed)
-
-        choose_button = self._create_icon_button(
+        editor = CropEditor(self.on_crop_changed)
+        choose_button = create_icon_button(
             "sd-fl-image-symbolic", _("Choose another picture…"), self.on_choose_another)
         choose_button.set_margin_start(8)
-        remove_button = self._create_icon_button(
-            "sd-fl-delete-symbolic", _("Remove Picture"), self.on_remove)
+        remove_button = create_icon_button("sd-fl-delete-symbolic", _("Remove Picture"), self.on_remove)
         remove_button.set_visible(self.has_picture)
-
-        row = Gtk.Box(spacing=4)
-        add_css_class(row, "sd-crop-tools")
-
-        for widget in (self.zoom_out_button, self.zoom_scale, self.zoom_in_button, choose_button, remove_button):
-            row.append(widget)
-
-        page.append(row)
-        return page
+        editor.tools.append(choose_button)
+        editor.tools.append(remove_button)
+        return editor
 
     def _create_empty_page(self):
         """After removing the picture, what shows in its place. Nothing is removed until Save."""
@@ -416,9 +458,6 @@ class PictureDialog(Dialog):
         self.text_label.set_label(_("Drag the picture to place it."))
         self.stack.set_visible_child_name("picture")
         self.crop_area.set_pixbuf(pixbuf, self.store.get_last_crop(source_path))
-        self.updating_zoom = True
-        self.zoom_scale.set_value(self.crop_area.zoom)
-        self.updating_zoom = False
 
     def on_crop_changed(self):
 
@@ -432,24 +471,6 @@ class PictureDialog(Dialog):
             self.note_label.set_label(_("Other Soulseek programs show it square.") if self.is_profile else
                                       _("Only you will see it."))
             remove_css_class(self.note_label, "warning")
-
-        self.zoom_out_button.set_sensitive(self.crop_area.zoom > 1.0)
-        self.zoom_in_button.set_sensitive(self.crop_area.zoom < sdprofilepicture.MAX_ZOOM)
-
-        if not self.updating_zoom:
-            self.updating_zoom = True
-            self.zoom_scale.set_value(self.crop_area.zoom)
-            self.updating_zoom = False
-
-    def on_zoom_changed(self, scale):
-
-        if not self.updating_zoom:
-            self.updating_zoom = True
-            self.crop_area.set_zoom(scale.get_value())
-            self.updating_zoom = False
-
-    def on_zoom_step(self, factor):
-        self.crop_area.set_zoom(self.crop_area.zoom * factor)
 
     def on_choose_another(self, *_args):
 
@@ -475,9 +496,8 @@ class PictureDialog(Dialog):
         crop_area = self.crop_area
         pixbuf = crop_area.pixbuf
 
-        if save_copy(pixbuf, crop_area.get_crop(), self.source_path, (
-                round(crop_area.zoom, 3), round(crop_area.center_x / pixbuf.get_width(), 4),
-                round(crop_area.center_y / pixbuf.get_height(), 4)), self.store):
+        if save_copy(pixbuf, crop_area.get_crop(), self.source_path, crop_area.get_placement(),
+                     self.store):
             self.close()
             self.on_done()
             return
