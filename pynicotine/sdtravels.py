@@ -53,7 +53,7 @@ class Find(NamedTuple):
 class Trend(NamedTuple):
 
     country: str
-    genre: str
+    name: str                # of the genre or of the artist
     num_fans: int
     num_users: int
     num_other_fans: int
@@ -117,8 +117,17 @@ def get_clear_genre(genre):
     return name
 
 
-def _get_genre_users(transfers):
-    """({username: country}, {genre in lower case: usernames}) of the ones whose country is known."""
+def _get_artist(transfer):
+    return transfer.artist
+
+
+def _get_genre(transfer):
+    return get_clear_genre(transfer.genre)
+
+
+def _get_genre_users(transfers, get_name=_get_genre):
+    """({username: country}, {genre in lower case: usernames}) of the ones whose country is known. get_name(transfer):
+    for something else than the genre."""
 
     countries = {}
     genre_users = {}
@@ -128,7 +137,7 @@ def _get_genre_users(transfers):
             continue
 
         countries[transfer.username] = transfer.country
-        genre = get_clear_genre(transfer.genre)
+        genre = get_name(transfer)
 
         if genre is not None:
             genre_users.setdefault(genre.casefold(), set()).add(transfer.username)
@@ -263,11 +272,21 @@ def _get_luck(num_fans, num_users, num_all_fans, num_all_users):
     return ways / math.comb(num_all_users, num_users)
 
 
-def get_trend(transfers):
-    """The genre that most of the users of a country take, and far fewer of the others, or None. By users and not by
-    files, so that one who takes a lot isn't a whole country, and only when it's hardly by chance."""
+def count_users(transfers, country):
+    """(users from the country, users from the others) that a trend can be told from."""
 
-    countries, genre_users = _get_genre_users(transfers)
+    countries, _genre_users = _get_genre_users(transfers)
+    num_users = sum(1 for user_country in countries.values() if user_country == country)
+    return num_users, len(countries) - num_users
+
+
+def get_trend(transfers, of_country=None, by_artist=False):
+    """The genre, or the artist, that most of the users of a country take, and far fewer of the others, or None. By
+    users and not by files, so that one who takes a lot isn't a whole country, and only when it's hardly by chance.
+    of_country: only for this one."""
+
+    get_name = _get_artist if by_artist else _get_genre
+    countries, genre_users = _get_genre_users(transfers, get_name)
     country_users = {}
     names = {}
     best = None
@@ -276,13 +295,16 @@ def get_trend(transfers):
         country_users.setdefault(country, set()).add(username)
 
     for transfer in transfers:
-        genre = get_clear_genre(transfer.genre)
+        genre = get_name(transfer)
 
         if genre is not None:
             names.setdefault(genre.casefold(), genre)
 
     for country, users in sorted(country_users.items()):
         num_others = len(countries) - len(users)
+
+        if of_country is not None and country != of_country:
+            continue
 
         if len(users) < MIN_TREND_USERS or num_others < MIN_TREND_USERS:
             continue
