@@ -568,16 +568,17 @@ class MyShares:
         top_bar.append(preview_button)
         preview_button.set_valign(Gtk.Align.CENTER)
 
-        # Rescanning is automatic, and the status bar tells it while it goes on. Here it only says so when it failed,
-        # with the reason in the tooltip and "Try again"
+        # Rescanning is automatic, and the status bar tells it while it goes on. Here it only says so when it failed or
+        # when a shared folder is in a disk that isn't there, with the reason in the tooltip and "Try again"
+        self._has_scan_failed = False
         self.scan_failed_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
-        failed_dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        failed_dot.add_css_class("sd-status-dot")
-        failed_dot.add_css_class("sd-status-error")
-        self.scan_failed_box.append(failed_dot)
-        failed_label = _label(_("Rescan failed"), css_classes=("dim-label",))
-        failed_label.set_hexpand(True)
-        self.scan_failed_box.append(failed_label)
+        self.scan_failed_dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.scan_failed_dot.add_css_class("sd-status-dot")
+        self.scan_failed_box.append(self.scan_failed_dot)
+        self.scan_failed_label = _label(_("Rescan failed"), css_classes=("dim-label",))
+        self.scan_failed_label.set_hexpand(True)
+        self.scan_failed_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.scan_failed_box.append(self.scan_failed_label)
         retry_button = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Try again"), valign=Gtk.Align.CENTER)
         sdkeyboard.set_name(retry_button, _("Try again"))
         retry_button.add_css_class("flat")
@@ -615,6 +616,7 @@ class MyShares:
             ("access-request-removed", self._requests_changed),
             ("shares-ready", self._shares_ready),
             ("shares-scanning", self._shares_scanning),
+            ("shares-unavailable", self._shares_unavailable),
             ("souldigger-check-changed", self._check_changed),
             ("souldigger-file-checked", self._check_changed),
             ("server-login", self._watch_people),
@@ -850,9 +852,8 @@ class MyShares:
 
     def _shares_ready(self, successful):
 
-        self.scan_failed_box.set_tooltip_text(
-            None if successful else core.shares.last_scan_error or _("We couldn't read your shared folders."))
-        self._show_scan_failed(not successful)
+        self._has_scan_failed = not successful
+        self._show_scan_failed()
         self.requested_items.forget()
         self.song_titles.forget()
         self.shared_songs.forget()
@@ -869,10 +870,41 @@ class MyShares:
         look_for_new_tags(self.update_health)
 
     def _shares_scanning(self, *_args):
-        self._show_scan_failed(False)
+        self._has_scan_failed = False
+        self._show_scan_failed()
 
-    def _show_scan_failed(self, has_failed):
-        self.scan_failed_box.set_visible(has_failed)
+    def _shares_unavailable(self, *_args):
+        self._show_scan_failed()
+
+    def _show_scan_failed(self):
+
+        unavailable_shares = core.shares.unavailable_shares
+        text = tooltip = None
+
+        if self._has_scan_failed:
+            text = _("Rescan failed")
+            tooltip = core.shares.last_scan_error or _("We couldn't read your shared folders.")
+
+        elif unavailable_shares:
+            if len(unavailable_shares) == 1:
+                text = _("“%s” is missing") % unavailable_shares[0][0]
+            else:
+                text = _("%s folders are missing") % len(unavailable_shares)
+
+            tooltip = _(
+                "Others still see it, but can't download it until it's back. Its locks and access are the same.")
+            tooltip += "\n\n" + "\n".join(folder_path for _virtual_name, folder_path in unavailable_shares)
+
+        for css_class, is_used in (("sd-status-error", self._has_scan_failed),
+                                   ("sd-status-caution", not self._has_scan_failed)):
+            if is_used:
+                self.scan_failed_dot.add_css_class(css_class)
+            else:
+                self.scan_failed_dot.remove_css_class(css_class)
+
+        self.scan_failed_label.set_label(text or "")
+        self.scan_failed_box.set_tooltip_text(tooltip)
+        self.scan_failed_box.set_visible(text is not None)
         self._place_scan_failed()
 
     def _requests_changed(self, *_args):
@@ -2760,6 +2792,30 @@ class MyShares:
         self.files_facts.set_text(" · ".join(facts))
         self._fit_crumbs()
 
+    @staticmethod
+    def _find_in_missing_disk(database, rule_path, root_path):
+        """(real path, size, None for a folder) of something with a lock in a disk that isn't there, from the last scan.
+        None if it isn't in one."""
+
+        if root_path not in {folder_path for _virtual_name, folder_path in core.shares.unavailable_shares}:
+            return None
+
+        num_parts = rule_path.count(os.sep) + 1
+
+        for destination in ("public_files", "buddy_files", "trusted_files"):
+            files = core.shares.share_dbs.get(destination, {})
+
+            for file_path in files:
+                key = database.normalize_path(file_path)
+
+                if key == rule_path:
+                    return file_path, files[file_path][1]
+
+                if database.is_inside(key, rule_path):
+                    return os.sep.join(file_path.split(os.sep)[:num_parts]), None
+
+        return None
+
     def _get_locked_rows(self, database):
         """Everything with its own lock (or hidden) under the folders you share, in one list."""
 
@@ -2787,9 +2843,20 @@ class MyShares:
                 real_name = _real_name(os.path.join(path, part)) if database.case_insensitive_paths else part
                 path = os.path.join(path, real_name)
 
-            is_folder = os.path.isdir(encode_path(path, prefix=False))
+            missing_item = self._find_in_missing_disk(database, rule["path"], root_path)
 
-            if not is_folder and not os.path.exists(encode_path(path, prefix=False)):
+            if missing_item is not None:
+                path, size = missing_item
+                is_folder = (size is None)
+
+            elif os.path.isdir(encode_path(path, prefix=False)):
+                is_folder = True
+
+            elif os.path.exists(encode_path(path, prefix=False)):
+                is_folder = False
+                size = os.path.getsize(encode_path(path, prefix=False))
+
+            else:
                 continue
 
             mode, who = self._describe_who(path, access)
@@ -2798,8 +2865,7 @@ class MyShares:
                 "path": path,
                 "name": os.path.basename(path),
                 "is_folder": is_folder,
-                "size": (self.folder_sizes.get(path) if is_folder
-                         else os.path.getsize(encode_path(path, prefix=False))),
+                "size": self.folder_sizes.get(path) if is_folder else size,
                 "mode": mode,
                 "who": who,
                 "locked_look": True,
@@ -4132,7 +4198,9 @@ class MyShares:
         is, a taste of what's inside, who can download it, and its note."""
 
         database = get_database()
-        folder_paths = [path for path in paths if os.path.isdir(encode_path(path, prefix=False))]
+        # A shared folder in a disk that isn't there is still a folder
+        folder_paths = [path for path in paths
+                        if path in self.root_paths or os.path.isdir(encode_path(path, prefix=False))]
         file_paths = [path for path in paths if path not in folder_paths]
 
         album = self._get_details_album(paths, folder_paths)

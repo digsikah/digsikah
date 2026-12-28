@@ -517,17 +517,6 @@ msgstr "_Geratu erretiluan"
 msgid "Quit Digsikah"
 msgstr "Irten Digsikah-etik"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Partekatutako karpetak ez daude erabilgarri"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Egiaztatu kanpoko diskoak muntatuta daudela eta karpeten baimenak zuzenak "
-"direla."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1512,14 +1501,6 @@ msgid ""
 msgstr ""
 "%s erabiltzaile-izena ez da baliozkoa; aukeratu beste bat. Erabiltzaile-"
 "izenek letrak (A-Z), zenbakiak eta zuriuneak bakarrik izan ditzakete."
-
-#: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Begiratu kanpoko diskoak konektatuta dauden. Hala ere eskaneatzen baduzu, falta dena partekatzeari utziko zaio, hurrengo eskaneatze batek aurkitu arte."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Eskaneatu hala ere"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -11585,15 +11566,6 @@ msgstr ""
 "Soulseek kontu berri bat sortzeko, bete nahi duzun erabiltzaile-izena eta "
 "pasahitza. Kontu bat baduzu jada, bete zure saio-hasierako datuak."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Partekatutako hauek ez daude erabilgarri:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Berriro eskaneatzen saiatu? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13455,12 +13427,6 @@ msgstr "Errorea %(path)s fitxategiaren metadatuak eskaneatzean: %(error)s"
 msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "Ezin dira giltzarrapoak aldatu: Digsikah-en datu-basea ez dago erabilgarri"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"Berriro eskaneatzea eten da partekatutako batzuk erabilgarri ez daudelako: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -20965,7 +20931,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] "Fitxategi %(num)s giltzarrapoarekin"
 msgstr[1] "%(num)s fitxategi giltzarrapoarekin"
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -21294,3 +21259,22 @@ msgstr "Gehitu"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Agian ez da hau: begiratu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Others still see it, but can't download it until it's back. Its locks and access are the same."
+msgstr "Besteek oraindik ikusten dute, baina ezin izango dute deskargatu itzuli arte. Giltzarrapoak eta sarbideak berdinak dira."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "%s karpeta partekatua ez dago eskuragarri orain. Bertan zegoena partekatuta dago oraindik."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "«%s» falta da"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "%s karpeta falta dira"

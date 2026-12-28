@@ -527,29 +527,6 @@ class Application:
         dialog.widget.connect("close-request", self.on_confirm_quit_closed)
         dialog.present()
 
-    def on_shares_unavailable_response(self, _dialog, response_id, _data):
-        core.shares.rescan_shares(force=(response_id == "force_rescan"))
-
-    def on_shares_unavailable(self, shares):
-
-        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
-
-        shares_list_message = "\n".join(f"{virtual_name} · {folder_path}" for virtual_name, folder_path in shares)
-
-        OptionDialog(
-            application=self,
-            title=_("Shares Not Available"),
-            message=_("Check that the external drives are plugged in. If you scan anyway, what is missing stops being "
-                      "shared until the next scan that finds it."),
-            long_message=shares_list_message,
-            buttons=[
-                ("cancel", _("_Cancel")),
-                ("ok", _("_Retry")),
-                ("force_rescan", _("Scan anyway"))
-            ],
-            callback=self.on_shares_unavailable_response
-        ).present()
-
     def on_invalid_password(self, *_args):
         self.on_fast_configure(invalid_password=True)
 
@@ -1121,7 +1098,6 @@ class Application:
             ("server-login", self.on_server_login),
             ("server-disconnect", self.on_server_disconnect),
             ("setup", self.on_fast_configure),
-            ("shares-unavailable", self.on_shares_unavailable),
             ("show-notification", self._show_notification),
             ("souldigger-note", self.on_note),
             ("show-chatroom-notification", self._show_chatroom_notification),

@@ -521,17 +521,6 @@ msgstr "Im _Infobereich bleiben"
 msgid "Quit Digsikah"
 msgstr "Digsikah beenden"
 
-#: pynicotine/gtkgui/application.py:639
-msgid "Shares Not Available"
-msgstr "Freigegebene Ordner nicht verfügbar"
-
-#: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
-msgid ""
-"Verify that external disks are mounted and folder permissions are correct."
-msgstr ""
-"Überprüfe, ob externe Festplatten eingebunden sind und die "
-"Ordnerberechtigungen stimmen."
-
 #: pynicotine/gtkgui/application.py:643 pynicotine/gtkgui/application.py:670
 #: pynicotine/gtkgui/chatrooms.py:234 pynicotine/gtkgui/chatrooms.py:1599
 #: pynicotine/gtkgui/dialogs/chathistory.py:304
@@ -1522,17 +1511,6 @@ msgid ""
 msgstr ""
 "Benutzername %s ist ungültig, bitte wähle einen anderen. Benutzernamen dürfen"
 " nur Buchstaben (A–Z), Zahlen und Leerzeichen enthalten."
-
-#: pynicotine/gtkgui
-msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr ""
-"Prüfe, ob die externen Laufwerke angeschlossen sind. Wenn du trotzdem "
-"einliest, wird das Fehlende nicht mehr freigegeben, bis es beim nächsten "
-"Einlesen gefunden wird."
-
-#: pynicotine/gtkgui
-msgid "Scan anyway"
-msgstr "Trotzdem einlesen"
 
 #: pynicotine/gtkgui
 msgid "What this computer has saved from this room is deleted. It can't be undone."
@@ -11606,15 +11584,6 @@ msgstr ""
 "Benutzernamen und dein Passwort ein. Wenn du schon ein Konto hast, benutze "
 "deine vorhandenen Anmeldedaten."
 
-#: pynicotine/headless/application.py:120
-msgid "The following shares are unavailable:"
-msgstr "Die folgenden freigegebenen Ordner sind nicht verfügbar:"
-
-#: pynicotine/headless/application.py:128
-#, python-format
-msgid "Retry rescan? %s"
-msgstr "Erneut einlesen? %s"
-
 #: pynicotine/logfacility.py:158
 #, python-format
 msgid "Couldn't write to log file \"%(filename)s\": %(error)s"
@@ -13487,13 +13456,6 @@ msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
 "Schlösser können nicht geändert werden: Die Digsikah-Datenbank ist nicht "
 "verfügbar"
-
-#: pynicotine/shares.py:1583
-#, python-format
-msgid "Rescan aborted due to unavailable shares: %s"
-msgstr ""
-"Das erneute Einlesen wurde abgebrochen, weil freigegebene Ordner nicht "
-"verfügbar sind: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -23905,7 +23867,6 @@ msgid_plural "%(num)s locked files"
 msgstr[0] "%(num)s Datei mit Schloss"
 msgstr[1] "%(num)s Dateien mit Schloss"
 
-
 #: pynicotine/gtkgui/sdstories.py
 #, python-format
 msgid "%s km"
@@ -24234,3 +24195,22 @@ msgstr "Hinzufügen"
 #: pynicotine/gtkgui/wishes.py
 msgid "It may not be this one: take a look"
 msgstr "Vielleicht nicht der richtige: bitte ansehen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Others still see it, but can't download it until it's back. Its locks and access are the same."
+msgstr "Andere sehen es weiterhin, können es aber erst herunterladen, wenn es wieder da ist. Sperren und Zugriffe bleiben gleich."
+
+#: pynicotine/shares.py
+#, python-format
+msgid "Shared folder %s isn't available now. What was in it is still in your shares."
+msgstr "Der freigegebene Ordner %s ist gerade nicht verfügbar. Sein Inhalt bleibt freigegeben."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "“%s” is missing"
+msgstr "„%s“ fehlt"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%s folders are missing"
+msgstr "%s Ordner fehlen"

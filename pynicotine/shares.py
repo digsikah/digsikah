@@ -32,6 +32,7 @@ from os import (
 from stat import FILE_ATTRIBUTE_HIDDEN
 from struct import Struct
 from threading import Thread
+from types import SimpleNamespace
 from typing import Literal, NoReturn, TypeAlias
 
 from pynicotine import rename_process
@@ -169,6 +170,21 @@ PATH_MODES = {
 }
 
 
+def is_folder_available(folder_path: str) -> bool:
+    """False if a shared folder can't be read now, such as one in an unplugged disk. It can take a while with a network
+    drive, so never in the main thread."""
+
+    try:
+        with os.scandir(encode_path(folder_path, prefix=False)):
+            return True
+
+    except NotADirectoryError:
+        return True
+
+    except OSError:
+        return False
+
+
 class PermissionLevel(StrEnum):
     PUBLIC = "public"
     BUDDY = "buddy"
@@ -179,6 +195,29 @@ class PermissionLevel(StrEnum):
 class ScannerState(StrEnum):
     INITIALIZED = "initialized"
     SUCCESS = "success"
+
+
+class KnownEntry:
+    """A file or folder that can't be read now, as the last scan saw it. Used like an entry of os.scandir()."""
+
+    __slots__ = ("name", "_is_dir", "_file_stat")
+
+    def __init__(self, basename: str, is_dir: bool, size: int = 0, mtime: float = 0):
+
+        self.name = basename.encode("utf-8", "replace")
+        self._is_dir = is_dir
+        self._file_stat = SimpleNamespace(st_size=size, st_mtime=mtime, st_file_attributes=0)
+
+    def is_dir(self) -> bool:
+        return self._is_dir
+
+    def stat(self):
+        return self._file_stat
+
+
+@dataclass(slots=True, eq=False)
+class ScannerUnavailableFolders:
+    folder_paths: list[str]
 
 
 @dataclass(slots=True, eq=False)
@@ -342,11 +381,16 @@ class Scanner:
                  "files", "streams", "mtimes", "word_index", "processed_share_names",
                  "processed_share_paths", "current_file_index", "current_folder_count",
                  "lowercase_paths", "share_filters", "file_filter_regex", "folder_filter_regex",
-                 "num_previous_folders", "path_levels", "casefold_paths")
+                 "num_previous_folders", "path_levels", "casefold_paths", "keep_unavailable",
+                 "unavailable_folders", "known_files", "known_folders", "is_metadata_unread")
+
+    # Added to the name of the new databases until the scan ends: if it's stopped halfway, the previous ones are whole
+    NEW_FILE_SUFFIX = ".new"
 
     def __init__(self, writer, share_groups, share_db_paths: dict[str, str], init: bool = False, rescan: bool = True,
                  rebuild: bool = False, reveal_buddy_shares: bool = False, reveal_trusted_shares: bool = False,
-                 num_previous_folders: int = 0, share_filters=None, path_levels=None, casefold_paths=False):
+                 num_previous_folders: int = 0, share_filters=None, path_levels=None, casefold_paths=False,
+                 keep_unavailable: bool = True):
 
         self.writer = writer
         self.share_groups = share_groups
@@ -366,6 +410,14 @@ class Scanner:
             normalize_path(path, casefold_paths): level for path, level in (path_levels or {}).items()
             if level in {PermissionLevel.PUBLIC, PermissionLevel.BUDDY, PermissionLevel.TRUSTED}
         }
+        # Shared folders that can't be read now (an unplugged disk, a network drive): what the last scan knew of them
+        # stays shared, with the locks of now. Without this, one missing disk would stop every scan, also those that
+        # lock something, or its files would disappear
+        self.keep_unavailable = keep_unavailable
+        self.unavailable_folders: list[str] = []
+        self.known_files: dict[str, tuple[FileInfo, float]] = {}  # {path: (file info, modification time)}
+        self.known_folders: dict[str, dict[str, bool]] = {}       # {folder path: {name inside: is it a folder?}}
+        self.is_metadata_unread = False                           # the disk failed while reading the last file
         self.files = {}
         self.streams = {}
         self.mtimes = {}
@@ -420,12 +472,9 @@ class Scanner:
                 )
                 self.load_filters()
 
-                # Delete previous word index and lowercase path databases. This ensures that we don't
-                # end up with inconsistent data in case the scanner process is terminated. A rescan
-                # will also be attempted on startup due to the missing databases.
-                for destination in ("words", "lowercase_paths"):
-                    share_db_path = self.share_db_paths[destination]
-                    Shares.remove_db_file(share_db_path)
+                for folder_path, _permission_level in self.get_root_folders():
+                    if self.keep_unavailable and not is_folder_available(folder_path):
+                        self.keep_known(folder_path, is_root=True)
 
                 # Scan shares
                 for permission_level in (
@@ -438,6 +487,9 @@ class Scanner:
                 self.set_shares(word_index=self.word_index, lowercase_paths=self.lowercase_paths)
                 self.word_index.clear()
                 self.lowercase_paths.clear()
+                self.known_files.clear()
+                self.known_folders.clear()
+                self.replace_databases()
 
                 self.create_compressed_shares()
                 self.create_file_path_index()
@@ -452,6 +504,8 @@ class Scanner:
                         {"num": humanize(self.current_folder_count)}
                     )
                 )
+
+                self.writer.send(ScannerUnavailableFolders(self.unavailable_folders))
 
             self.writer.send(ScannerState.SUCCESS)
 
@@ -586,12 +640,124 @@ class Scanner:
 
             try:
                 share_db_path = self.share_db_paths[destination]
-                share_db = Shares.create_db_file(share_db_path)
+                share_db = Shares.create_db_file(share_db_path + self.NEW_FILE_SUFFIX)
                 share_db.update(source)
 
             finally:
                 if share_db is not None:
                     share_db.close()
+
+    def replace_databases(self) -> None:
+        """The scan has ended: the new databases take the place of the previous ones."""
+
+        indexes = ("words", "lowercase_paths")
+
+        # Delete previous word index and lowercase path databases. This ensures that we don't
+        # end up with inconsistent data in case the scanner process is terminated. A rescan
+        # will also be attempted on startup due to the missing databases.
+        for destination in indexes:
+            Shares.remove_db_file(self.share_db_paths[destination])
+
+        for destination in (*(name for name in self.share_db_paths if name not in indexes), *indexes):
+            share_db_path = self.share_db_paths[destination]
+            os.replace(encode_path(share_db_path + self.NEW_FILE_SUFFIX), encode_path(share_db_path))
+
+    # Folders that can't be read now #
+
+    def keep_known(self, folder_path: str, is_root: bool = False) -> None:
+        """From now on, what's inside this folder comes from the last scan instead of the disk."""
+
+        if is_root and folder_path not in self.unavailable_folders:
+            self.unavailable_folders.append(folder_path)
+            self.writer.send(
+                ScannerLogMessage(
+                    _("Shared folder %s isn't available now. What was in it is still in your shares."),
+                    (folder_path,)
+                )
+            )
+
+        self.known_folders.setdefault(folder_path, {})
+        path_start = os.path.join(folder_path, "")
+
+        # A file can have changed level since then, so it's looked for in all of them
+        for permission_level in (PermissionLevel.PUBLIC, PermissionLevel.BUDDY, PermissionLevel.TRUSTED):
+            databases = {}
+
+            try:
+                for name in ("files", "mtimes"):
+                    db_path = self.share_db_paths[f"{permission_level}_{name}"]
+                    databases[name] = Database(encode_path(db_path), overwrite=False)
+
+                for path in databases["files"]:
+                    if path.startswith(path_start):
+                        self.add_known_file(folder_path, path[len(path_start):], path,
+                                            databases["files"][path], databases["mtimes"].get(path, 0))
+
+            except (OSError, ValueError, DatabaseError, pickle.UnpicklingError):
+                # Nothing is known of this level
+                continue
+
+            finally:
+                Shares.close_shares(databases)
+
+    def add_known_file(self, folder_path: str, inner_path: str, path: str, file_data, mtime: float) -> None:
+
+        *folder_names, basename = inner_path.split(os.sep)
+
+        for folder_name in folder_names:
+            self.known_folders.setdefault(folder_path, {})[folder_name] = True
+            folder_path = os.path.join(folder_path, folder_name)
+
+        self.known_folders.setdefault(folder_path, {})[basename] = False
+        self.known_files[path] = (file_data, mtime)
+
+    def keep_unreadable(self, folder_path: str, root_path: str, error: OSError) -> bool:
+        """A folder couldn't be read: True if what the last scan knew of it has to be used."""
+
+        if not self.keep_unavailable:
+            return False
+
+        if folder_path in self.known_folders:
+            return True
+
+        if not is_folder_available(root_path):
+            # The disk went away during the scan
+            self.keep_known(root_path, is_root=True)
+
+        elif not isinstance(error, PermissionError) and os.path.isdir(encode_path(folder_path, prefix=False)):
+            # It's there, so it wasn't deleted: a network drive that failed for a moment
+            self.keep_known(folder_path)
+
+        return folder_path in self.known_folders
+
+    def get_entries(self, folder_path: str, root_path: str):
+        """What's directly inside a folder."""
+
+        if folder_path not in self.known_folders:
+            try:
+                with os.scandir(encode_path(folder_path, prefix=False)) as entries:
+                    yield from entries
+
+                return
+
+            except OSError as error:
+                if not self.keep_unreadable(folder_path, root_path, error):
+                    raise
+
+        for basename, is_dir in self.known_folders[folder_path].items():
+            yield KnownEntry(basename, is_dir)
+
+    def get_file_stat(self, entry, path: str, folder_path: str, root_path: str):
+
+        try:
+            return entry.stat()
+
+        except OSError as error:
+            if path not in self.known_files and not (
+                    self.keep_unreadable(folder_path, root_path, error) and path in self.known_files):
+                raise
+
+            return KnownEntry("", is_dir=False).stat()
 
     def rescan_dirs(self, permission_level: PermissionLevel) -> None:
 
@@ -700,7 +866,8 @@ class Scanner:
                     # The locked file or folder doesn't exist anymore
                     break
 
-                if os.path.isdir(real_path):
+                if real_path in self.known_folders or (
+                        real_path not in self.known_files and os.path.isdir(real_path)):
                     folder_starts.append((real_path, root_path, root_level, True))
                 else:
                     file_parent_starts.append((os.path.dirname(real_path), root_path, root_level, False))
@@ -723,8 +890,7 @@ class Scanner:
                 continue
 
             try:
-                with os.scandir(encode_path(real_path, prefix=False)) as entries:
-                    names = [entry.name.decode("utf-8", "replace") for entry in entries]
+                names = [entry.name.decode("utf-8", "replace") for entry in self.get_entries(real_path, root_path)]
 
             except OSError:
                 return None
@@ -801,80 +967,90 @@ class Scanner:
             virtual_folder_words = virtual_folder_path_lower.translate(TRANSLATE_PUNCTUATION).split()
 
             try:
-                with os.scandir(encode_path(folder_path, prefix=False)) as entries:
-                    for entry in entries:
-                        if self.is_hidden(entry):
+                for entry in self.get_entries(folder_path, root_path):
+                    if self.is_hidden(entry):
+                        continue
+
+                    basename = basename_escaped = entry.name.decode("utf-8", "replace")
+
+                    if "\\" in basename:
+                        # Substitute backslashes with backslash sentinels in basenames. This is necessary
+                        # due to the Soulseek network using backslashes as path separators, conflicting
+                        # with non-Windows systems where backslashes are valid (but uncommon) file name
+                        # characters. We restore the original backslash later when a user downloads the file.
+                        basename_escaped = basename.replace("\\", Shares.BACKSLASH_SENTINEL)
+
+                    path = os.path.join(folder_path, basename)
+
+                    if entry.is_dir():
+                        if recursive:
+                            folder_paths.append(path)
+                        continue
+
+                    if has_locked_paths:
+                        file_level = self.path_levels.get(normalize_path(path, self.casefold_paths), folder_level)
+
+                        if file_level != permission_level:
+                            # File belongs to another permission level
                             continue
 
-                        basename = basename_escaped = entry.name.decode("utf-8", "replace")
-
-                        if "\\" in basename:
-                            # Substitute backslashes with backslash sentinels in basenames. This is necessary
-                            # due to the Soulseek network using backslashes as path separators, conflicting
-                            # with non-Windows systems where backslashes are valid (but uncommon) file name
-                            # characters. We restore the original backslash later when a user downloads the file.
-                            basename_escaped = basename.replace("\\", Shares.BACKSLASH_SENTINEL)
-
-                        path = os.path.join(folder_path, basename)
-
-                        if entry.is_dir():
-                            if recursive:
-                                folder_paths.append(path)
+                    try:
+                        if path in self.files:
+                            # Two files with slightly different names, but utf-8 decoded paths become
+                            # identical. Only process one of the files to prevent corrupting the file index.
                             continue
 
-                        if has_locked_paths:
-                            file_level = self.path_levels.get(normalize_path(path, self.casefold_paths), folder_level)
+                        virtual_file_path = f"{virtual_folder_path}\\{basename_escaped}"
 
-                            if file_level != permission_level:
-                                # File belongs to another permission level
-                                continue
+                        if (self.file_filter_regex
+                                and self.file_filter_regex.search("\\" + virtual_file_path) is not None):
+                            continue
 
-                        try:
-                            if path in self.files:
-                                # Two files with slightly different names, but utf-8 decoded paths become
-                                # identical. Only process one of the files to prevent corrupting the file index.
-                                continue
+                        file_stat = self.get_file_stat(entry, path, folder_path, root_path)
+                        self.mtimes[path] = file_mtime = file_stat.st_mtime
+                        known_file = self.known_files.get(path)
 
-                            virtual_file_path = f"{virtual_folder_path}\\{basename_escaped}"
+                        if known_file is not None:
+                            # It can't be read now. With its old time, so that it's read again if it has changed
+                            file_data, self.mtimes[path] = known_file
+                            full_path_file_data = file_data[:]
+                            full_path_file_data[0] = virtual_file_path
 
-                            if (self.file_filter_regex
-                                    and self.file_filter_regex.search("\\" + virtual_file_path) is not None):
-                                continue
+                        elif (not self.rebuild and old_mtimes and old_files
+                                and file_mtime == old_mtimes.get(path) and path in old_files):
+                            full_path_file_data = old_files[path]
+                            full_path_file_data[0] = virtual_file_path  # Virtual name might have changed
+                        else:
+                            full_path_file_data = self.get_file_info(virtual_file_path, path, file_stat)
 
-                            file_stat = entry.stat()
-                            self.mtimes[path] = file_mtime = file_stat.st_mtime
+                            if self.is_metadata_unread:
+                                # The next scan tries it again, even if the file is the same
+                                self.mtimes[path] = 0
 
-                            if (not self.rebuild and old_mtimes and old_files
-                                    and file_mtime == old_mtimes.get(path) and path in old_files):
-                                full_path_file_data = old_files[path]
-                                full_path_file_data[0] = virtual_file_path  # Virtual name might have changed
-                            else:
-                                full_path_file_data = self.get_file_info(virtual_file_path, path, file_stat)
+                        basename_file_data = full_path_file_data[:]
+                        basename_file_data[0] = basename_escaped
+                        file_list.append(basename_file_data)
 
-                            basename_file_data = full_path_file_data[:]
-                            basename_file_data[0] = basename_escaped
-                            file_list.append(basename_file_data)
+                        file_index = self.current_file_index
+                        basename_escaped_lower = basename_escaped.lower()
 
-                            file_index = self.current_file_index
-                            basename_escaped_lower = basename_escaped.lower()
+                        for k in set(
+                            virtual_folder_words + basename_escaped_lower.translate(TRANSLATE_PUNCTUATION).split()
+                        ):
+                            self.word_index[k].append(file_index)
 
-                            for k in set(
-                                virtual_folder_words + basename_escaped_lower.translate(TRANSLATE_PUNCTUATION).split()
-                            ):
-                                self.word_index[k].append(file_index)
+                        self.files[path] = full_path_file_data
+                        self.lowercase_paths[virtual_folder_path_lower][basename_escaped_lower] = file_index
 
-                            self.files[path] = full_path_file_data
-                            self.lowercase_paths[virtual_folder_path_lower][basename_escaped_lower] = file_index
+                        self.current_file_index += 1
 
-                            self.current_file_index += 1
-
-                        except OSError as error:
-                            self.writer.send(
-                                ScannerLogMessage(
-                                    _("Error while scanning file %(path)s: %(error)s"),
-                                    {"path": path, "error": error}
-                                )
+                    except OSError as error:
+                        self.writer.send(
+                            ScannerLogMessage(
+                                _("Error while scanning file %(path)s: %(error)s"),
+                                {"path": path, "error": error}
                             )
+                        )
 
             except OSError as error:
                 self.writer.send(
@@ -905,6 +1081,7 @@ class Scanner:
         quality = None
         duration = None
         size = file_stat.st_size
+        self.is_metadata_unread = False
 
         # We skip metadata scanning of files without meaningful content
         if size > 128:
@@ -915,6 +1092,7 @@ class Scanner:
                 pass
 
             except Exception as error:
+                self.is_metadata_unread = isinstance(error, OSError)
                 self.writer.send(
                     ScannerLogMessage(
                         _("Error while scanning metadata for file %(path)s: %(error)s"),
@@ -973,7 +1151,7 @@ class Shares:
     __slots__ = ("share_dbs", "initialized", "compressed_shares", "share_db_paths",
                  "file_path_index", "num_file_path_indexes", "_scanner_process", "_scanner_reader",
                  "_rescan_daily_timer_id", "_requested_share_times", "last_scan_error", "_granted_files_cache",
-                 "_granted_list_cache")
+                 "_granted_list_cache", "unavailable_shares")
 
     # How long the answer for someone with access to locked files is kept, so that asking again and again
     # doesn't go through all the locked files every time
@@ -985,6 +1163,7 @@ class Shares:
 
         self.share_dbs = {}
         self.initialized = False
+        self.unavailable_shares = []  # [(virtual name, folder path)] that can't be read now, such as an unplugged disk
         self.last_scan_error = ""  # why the last rescan failed, shown in Shared folders
         self.compressed_shares = {
             PermissionLevel.PUBLIC: SharedFileListResponse(permission_level=PermissionLevel.PUBLIC),
@@ -1849,25 +2028,14 @@ class Shares:
         use_thread: bool = True, force: bool = False
     ):
 
+        """With force, what can't be read now (an unplugged disk) leaves the shares."""
+
         self.stop_scanner()
-
-        if rescan and not force:
-            # Verify all shares are mounted before allowing destructive rescan
-            unavailable_shares = self.check_shares_available()
-
-            if unavailable_shares:
-                log.add(_("Rescan aborted due to unavailable shares: %s"), unavailable_shares)
-                rescan = False
-
-                events.emit("shares-unavailable", unavailable_shares)
-
-                if not init:
-                    return None
 
         # Hand over database control to the scanner process
         share_groups = self.get_shared_folders()
         self._scanner_process, self._scanner_reader, writer = self._build_scanner_process(
-            share_groups, init, rescan, rebuild)
+            share_groups, init, rescan, rebuild, keep_unavailable=not force)
 
         self.close_shares(self.share_dbs)
         self.file_path_index = ()
@@ -1924,17 +2092,18 @@ class Shares:
 
             self._scanner_reader = None
 
-    def check_shares_available(self):
+    def set_unavailable_folders(self, folder_paths) -> None:
+        """The shared folders that can't be read now, found by a scan or by the folder watcher."""
 
-        share_groups = self.get_shared_folders()
-        unavailable_shares = []
+        unavailable_shares = [
+            (virtual_name, folder_path)
+            for shares in self.get_shared_folders() for virtual_name, folder_path, *_unused in shares
+            if folder_path in folder_paths
+        ]
 
-        for share in share_groups:
-            for virtual_name, folder_path, *_unused in share:
-                if not os.access(encode_path(folder_path), os.R_OK):
-                    unavailable_shares.append((virtual_name, folder_path))
-
-        return unavailable_shares
+        if unavailable_shares != self.unavailable_shares:
+            self.unavailable_shares = unavailable_shares
+            events.emit("shares-unavailable", unavailable_shares)
 
     def start_rescan_daily_timer(self) -> None:
 
@@ -1956,7 +2125,8 @@ class Shares:
             timestamp=target_time.timestamp(), callback=self.rescan_shares)
 
     def _build_scanner_process(
-        self, share_groups=None, init: bool = False, rescan: bool = True, rebuild: bool = False
+        self, share_groups=None, init: bool = False, rescan: bool = True, rebuild: bool = False,
+        keep_unavailable: bool = True
     ) -> tuple[BaseProcess, Connection, Connection]:
 
         context = multiprocessing.get_context(method="spawn")
@@ -1976,7 +2146,8 @@ class Shares:
             ),
             share_filters=get_share_filters(),
             path_levels=self.get_scan_levels(),
-            casefold_paths=(sys.platform == "win32")
+            casefold_paths=(sys.platform == "win32"),
+            keep_unavailable=keep_unavailable
         )
         scanner_process = context.Process(target=scanner.run, daemon=True)
         return scanner_process, reader, writer
@@ -2006,6 +2177,12 @@ class Shares:
                     last_message = item.msg % item.msg_args if item.msg_args else item.msg
                 except (TypeError, ValueError, KeyError):
                     last_message = item.msg
+
+            elif isinstance(item, ScannerUnavailableFolders):
+                if emit_event is not None:
+                    events.invoke_main_thread(self.set_unavailable_folders, item.folder_paths)
+                else:
+                    self.set_unavailable_folders(item.folder_paths)
 
             elif isinstance(item, tuple):
                 self.file_path_index = item

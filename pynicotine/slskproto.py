@@ -373,6 +373,8 @@ class NetworkThread(Thread):
     """
 
     CONNECTION_INIT_TIMEOUT = 2
+    NETWORK_RETURNED_DELAY = 2
+    NO_IP_ADDRESS = "0.0.0.0"
     INDIRECT_REQUEST_TIMEOUT = 20
     CONNECTION_MAX_IDLE = 60
     CONNECTION_MAX_IDLE_GHOST = 10
@@ -454,6 +456,7 @@ class NetworkThread(Thread):
         self._login_username = None
         self._server_timeout_time = None
         self._server_timeout_value = -1
+        self._waiting_ip_address = None
         self._manual_server_disconnect = False
         self._manual_server_reconnect = False
         self._server_relogged = False
@@ -738,6 +741,17 @@ class NetworkThread(Thread):
         return False
 
     def _find_local_ip_address(self):
+        """The address of this computer in its network, or NO_IP_ADDRESS without one."""
+
+        try:
+            return self._get_local_ip_address()
+
+        except OSError:
+            # Windows can give an error without a network, such as just after waking up
+            return self.NO_IP_ADDRESS
+
+    @staticmethod
+    def _get_local_ip_address():
 
         # Create a UDP socket
         with socket(AF_INET, SOCK_DGRAM) as local_socket:
@@ -1369,8 +1383,29 @@ class NetworkThread(Thread):
             self._server_timeout_value *= 2
 
         self._server_timeout_time = time.monotonic() + self._server_timeout_value
+        self._waiting_ip_address = self._find_local_ip_address()
         log.add(_("Reconnecting to server in %(duration)s"),
                 {"duration": human_duration_approx(self._server_timeout_value)})
+
+    def _check_network_returned(self, current_time: float) -> None:
+        """While we wait to connect again: with a network that wasn't there before (the computer wakes up, another
+        Wi-Fi), there's no need to wait for the rest of the time, which can be several minutes by now."""
+
+        if not self._server_timeout_time:
+            return
+
+        ip_address = self._find_local_ip_address()
+
+        if ip_address == self._waiting_ip_address:
+            return
+
+        self._waiting_ip_address = ip_address
+
+        if ip_address == self.NO_IP_ADDRESS:
+            return
+
+        self._server_timeout_value = -1
+        self._server_timeout_time = min(self._server_timeout_time, current_time + self.NETWORK_RETURNED_DELAY)
 
     @staticmethod
     def _set_server_socket_keepalive(sock: socket, idle: int = 10, interval: int = 2) -> None:
@@ -1520,6 +1555,10 @@ class NetworkThread(Thread):
         username = conn.username
         password = conn.password
         conn.username = conn.password = None
+
+        if self._local_ip_address == self.NO_IP_ADDRESS:
+            # The network arrived between listening and connecting
+            self._local_ip_address = self._find_local_ip_address()
 
         self._user_addresses[username] = UserAddress(
             Address(self._local_ip_address, self._listen_port)
@@ -3239,6 +3278,7 @@ class NetworkThread(Thread):
                 self._total_upload_bandwidth = 0
 
                 self._last_cycle_time = current_time
+                self._check_network_returned(current_time)
 
             if not self._should_process_queue:
                 if self._server_timeout_time and (self._server_timeout_time - current_time) <= 0:

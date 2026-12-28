@@ -2291,6 +2291,7 @@ label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
 button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
 .sd-status-dot.sd-status-error { background-color: var(--sd-red); }
+.sd-status-dot.sd-status-caution { background-color: var(--sd-warn); }
 /* User status icons (tab chips, user lists): the same colours as the dots */
 .user-status { -gtk-icon-palette: success var(--sd-ok), warning var(--sd-away), error var(--sd-t3); }
 levelbar.sd-profile-bar > trough { min-height: 4px; padding: 0; border: none; border-radius: 2px; background-color: var(--sd-l2); box-shadow: none; }
