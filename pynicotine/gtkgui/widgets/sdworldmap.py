@@ -20,6 +20,7 @@ from pynicotine.gtkgui.widgets.sdcharts import EASE
 from pynicotine.gtkgui.widgets.sdcharts import Glide
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_grab_cursor
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 WORLD = (0.0, 0.0, 800.0, 350.0)
@@ -428,7 +429,7 @@ class WorldMap(Gtk.Widget):
             self._zoom.finish()
             self._drag_view = self._view
             self.set_highlighted(None)
-            self.set_cursor_from_name("grabbing")
+            self.set_cursor(get_grab_cursor(is_grabbing=True))
 
         left, top, width, _height = self._drag_view
         scale = self._get_transform(self._drag_view)[0]
