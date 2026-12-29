@@ -696,7 +696,7 @@ class CollectionRow(Gtk.Box):
             add_css_class(self.title_line, "sd-collection-line")
             self.append(self.title_line)
             self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, vexpand=True)
-            self.title_label = new_label(css_classes=("sd-subtitle",))
+            self.title_label = new_label(css_classes=("sd-large-strong",))
             self.title_label.set_valign(Gtk.Align.BASELINE)
             self.title_count = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
             self.title_count.set_valign(Gtk.Align.BASELINE)

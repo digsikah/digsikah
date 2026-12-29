@@ -2224,7 +2224,7 @@ class OwnProfileView:
 
         header = Gtk.Box(spacing=12)
         add_css_class(header, "sd-dash-header")
-        header.append(new_label(title, css_classes=("sd-subtitle",), hexpand=True))
+        header.append(new_label(title, css_classes=("sd-large-strong",), hexpand=True))
 
         if note:
             OwnProfileView.add_header_note(header, note)
