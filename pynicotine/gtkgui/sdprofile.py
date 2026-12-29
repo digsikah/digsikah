@@ -1103,8 +1103,6 @@ class OwnProfileView:
         self.crumb_box = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(self.crumb_box, "sd-own-profile-crumb")
         toolbar.append(self.crumb_box)
-        self.privacy_button = self._create_privacy_button()
-        toolbar.append(self.privacy_button)
         toolbar.append(Gtk.Box(hexpand=True))
 
         # No "N files uploaded · size" summary here: the tiles right below say the same, and the title would be cut and
@@ -1160,18 +1158,31 @@ class OwnProfileView:
     def _fill_stats_menu(self, menu_button):
 
         menu = Gio.Menu()
+        is_stats = self.page_id == "stats"
 
-        if self.page_id == "stats":
-            section = Gio.Menu()
-            section.append(_("Customize"), "sdstats.customize")
-            menu.append_section(None, section)
+        section = Gio.Menu()
 
-        if self.direction != "played":
+        for label, action_name, is_shown in (
+            (_("Customize"), "customize", is_stats), (_("Export as CSV…"), "export", self.direction != "played")
+        ):
+            if is_shown:
+                item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
+                item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
+                section.append_item(item)
+
+        menu.append_section(None, section)
+
+        if is_stats:
             section = Gio.Menu()
-            section.append(_("Export as CSV…"), "sdstats.export")
+            item = Gio.MenuItem.new(None, None)
+            item.set_attribute_value("custom", GLib.Variant("s", "privacy"))
+            section.append_item(item)
             menu.append_section(None, section)
 
         menu_button.set_menu_model(menu)
+
+        if is_stats:
+            menu_button.get_popover().add_child(self._create_privacy_line(), "privacy")
 
     def fit_filters(self):
         """The filters after the controls, or in a row of their own if they don't fit."""
@@ -1223,28 +1234,15 @@ class OwnProfileView:
             button.set_tooltip_text(names[step] or text)
             set_name(button, ": ".join(filter(None, (text, names[step]))))
 
-    def _create_privacy_button(self):
-        """"Only you", beside the title of Statistics: a click says what is never shown."""
+    @staticmethod
+    def _create_privacy_line():
+        """Who sees Statistics, at the end of its "…". It only informs: there's nothing to press."""
 
-        content = Gtk.Box(spacing=8)
-        content.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
-        self.privacy_label = Gtk.Label(label=_("Only you"))
-        content.append(self.privacy_label)
-        flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        flyout.append(new_label(_("Only you can see these statistics"), css_classes=("sd-list-strong",)))
-
-        label = new_label(_("Who downloads from you, from where and at what time is never shown."),
-                          css_classes=("sd-t2",), wrap=True)
-        label.set_width_chars(40)
-        label.set_max_width_chars(40)
-        flyout.append(label)
-        popover = Gtk.Popover(child=flyout)
-        add_css_class(popover, "sd-dash-flyout")
-
-        button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False, valign=Gtk.Align.CENTER,
-                                margin_start=4)
-        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Only you")])
-        return button
+        line = Gtk.Box(spacing=12, tooltip_text=_("Nobody else can see who downloads from you or when"))
+        add_css_class(line, "sd-menu-note")
+        line.append(Gtk.Image(icon_name="sd-eye-symbolic"))
+        line.append(new_label(_("Only you can see them"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        return line
 
     def on_customize(self, *_args):
         self.stats_page.popup_customize(self.stats_menu_button)
@@ -1252,26 +1250,10 @@ class OwnProfileView:
     def on_toolbar_width(self, width):
 
         self.toolbar_width = width
-        self._fit_privacy_text()
         self._fit_crumbs()
         self._fit_edit_buttons()
         self.fit_filters()
         return GLib.SOURCE_REMOVE
-
-    def _fit_privacy_text(self):
-
-        if not self.toolbar_width or not self.privacy_button.get_visible():
-            return
-
-        self._show_privacy_text(True)
-
-        if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.toolbar_width:
-            # Better the icon alone than the title cut
-            self._show_privacy_text(False)
-
-    def _show_privacy_text(self, is_shown):
-        self.privacy_label.set_visible(is_shown)
-        self.privacy_button.set_tooltip_text(None if is_shown else self.privacy_label.get_label())
 
     @staticmethod
     def _segmented(choices, current, callback):
@@ -1309,7 +1291,6 @@ class OwnProfileView:
             self.toolbar_clamp.maximum = maximum
             self.toolbar_clamp.queue_resize()
 
-        self.privacy_button.set_visible(self.page_id == "stats")
         # What you listen to isn't a transfer
         self.history_button.set_visible(self.page_id == "stats" and self.direction != "played")
 
@@ -1324,7 +1305,6 @@ class OwnProfileView:
         self.edit_stack.set_visible(self.page_id in {"profile", "edit"})
         self.edit_stack.set_visible_child(self.done_button if self.page_id == "edit" else self.edit_button)
 
-        self._fit_privacy_text()
         self._fit_crumbs()
         self._fit_edit_buttons()
 

@@ -21096,10 +21096,6 @@ msgstr "Retirer %s"
 msgid "Cards to show"
 msgstr "Cartes affichées"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Put it back as it was at first"
-msgstr "Tout remettre comme au début"
-
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
 msgstr "Temps forts"
@@ -21146,13 +21142,21 @@ msgstr "Le jour record"
 msgid "Card options"
 msgstr "Options de la carte"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move before"
-msgstr "Déplacer avant"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Déplacer vers la gauche"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move after"
-msgstr "Déplacer après"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Déplacer vers la droite"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Only you can see them"
+msgstr "Vous seul(e) les voyez"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you or when"
+msgstr "Personne d'autre ne peut voir qui télécharge chez vous ni quand"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -21623,12 +21627,6 @@ msgstr "Les derniers que vous avez ajoutés"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Aime"
-
-msgid "Only you can see these statistics"
-msgstr "Ces statistiques ne sont visibles que par vous"
-
-msgid "Who downloads from you, from where and at what time is never shown."
-msgstr "Qui télécharge chez vous, d'où et à quelle heure n'est jamais affiché."
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Ouvrir votre morceau ou télécharger celui que vous avez sélectionné. Comme un double-clic"

@@ -6868,10 +6868,8 @@ msgid "Other"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:561
-#, fuzzy
-#| msgid "Custom Filters"
 msgid "Customize"
-msgstr "Custom filters"
+msgstr "Customize"
 
 #: pynicotine/gtkgui/sdprofile.py:570 pynicotine/gtkgui/sdprofile.py:1547
 msgid "Export as CSV…"
@@ -16304,10 +16302,6 @@ msgstr "Remove %s"
 msgid "Cards to show"
 msgstr "Cards to show"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Put it back as it was at first"
-msgstr "Put it back as it was at first"
-
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
 msgstr "Highlights"
@@ -16354,13 +16348,21 @@ msgstr "Best day"
 msgid "Card options"
 msgstr "Card options"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move before"
-msgstr "Move before"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Move left"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move after"
-msgstr "Move after"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Move right"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Only you can see them"
+msgstr "Only you can see them"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you or when"
+msgstr "Nobody else can see who downloads from you or when"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -16830,12 +16832,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
-msgstr ""
-
-msgid "Only you can see these statistics"
-msgstr ""
-
-msgid "Who downloads from you, from where and at what time is never shown."
 msgstr ""
 
 msgid "Forget recent names"

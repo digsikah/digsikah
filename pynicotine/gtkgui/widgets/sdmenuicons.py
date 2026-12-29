@@ -65,9 +65,9 @@ MENU_ICONS = {
     "Collapse": "sd-chevron-up-symbolic",
     "Collapse All": "sd-collapse-all-symbolic",  # as the button of Search and Transfers
 
-    # A card of Statistics
-    "Move before": "sd-arrow-left-symbolic",
-    "Move after": "sd-arrow-right-symbolic",
+    # A card of Statistics, and the page
+    "Customize": "sd-fl-options-symbolic",
+    "Export as CSV…": "sd-fl-save-symbolic",
     "Hide this card": "sd-eye-off-symbolic",
 
     # An album of someone, as its buttons

@@ -640,8 +640,6 @@ popover.menu modelbutton.sd-mi-ind {
 popover.menu modelbutton.sd-mi-dot { background-position: 36px center; }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-album { background-image: -gtk-icontheme("sd-fl-album-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
@@ -704,6 +702,7 @@ popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-att
 popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-play-next-symbolic"); }
 popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
 popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
+popover.menu modelbutton.sd-mi-fl-options { background-image: -gtk-icontheme("sd-fl-options-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
@@ -3565,9 +3564,11 @@ menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* Between two parts of a card the line doesn't touch its edges: the same 16 px of air as the content */
 grid > .sd-dash-cell-after:not(.sd-card), .sd-stats-beside {
   border-left: 1px solid;
-  border-image: linear-gradient(to bottom, transparent 16px, var(--sd-l1) 16px, var(--sd-l1) calc(100% - 16px), transparent calc(100% - 16px)) 1;
+  border-image: linear-gradient(to bottom, transparent 16px, var(--sd-part-line, var(--sd-l1)) 16px, var(--sd-part-line, var(--sd-l1)) calc(100% - 16px), transparent calc(100% - 16px)) 1;
 }
-grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
+grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-part-line, var(--sd-l1)); }
+/* The image of the line at its left would replace the one over it */
+grid > .sd-dash-cell-after.sd-dash-cell-below:not(.sd-card) { border-top: none; box-shadow: inset 0 1px var(--sd-part-line, var(--sd-l1)); }
 image.sd-dash-line-icon { min-width: 32px; min-height: 32px; border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t1); }
 /* Your collection: its latest albums and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; }
@@ -4139,6 +4140,9 @@ listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-album.sd-dim { opaci
 button.sd-stats-fact:hover { background-color: var(--sd-hover); }
 button.sd-stats-fact:active { background-color: var(--sd-press); }
 button.sd-stats-fact:focus-visible { outline-offset: -2px; }
+/* As clear as those of the numbers of your profile: on dark, --sd-l1 isn't seen on a card */
+@media (prefers-color-scheme: dark) { .sd-stats-fact, .sd-stats-beside { --sd-part-line: rgba(255, 255, 255, .084); } }
+.sd-stats-fact label.sd-large-strong { min-height: 24px; }
 image.sd-stats-chevron { -gtk-icon-size: 12px; color: var(--sd-t2); }
 image.sd-stats-large-flag { -gtk-icon-size: 40px; }
 label.sd-stats-story { font-size: var(--sd-fs-body); }
@@ -4201,6 +4205,12 @@ box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 4px; padding: 0 4px
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; }
 box.sd-stats-customize { padding: 12px; }
+box.sd-stats-customize > label.sd-box-title { margin-bottom: 4px; }
+box.sd-stats-customize > checkbutton { margin-left: -4px; }  /* its box lined up with the title */
+/* "Move" and its two arrows, in the menu of a card: a row as tall as the others, with its text in their column */
+popover.menu box.sd-menu-note { min-height: 32px; padding: 0 12px; }
+popover.menu box.sd-menu-note > image { color: var(--sd-t2); }
+popover.menu box.sd-board-move { min-height: 32px; padding: 0 4px 0 40px; }
 
 /* "Your collection": the covers of what you share, and an album */
 listview.sd-collection-list { background: none; padding: 0; }

@@ -108,7 +108,9 @@ class MenuIconsTest(TestCase):
             # Stop what is going on: a download, and checking the FLACs
             "sd-dismiss-symbolic",
             # A new group, and a new list of songs
-            "sd-add-symbolic"
+            "sd-add-symbolic",
+            # Keep a list in a file: of songs, or of what is in Statistics
+            "sd-fl-save-symbolic"
         }
         counts = {}
 
