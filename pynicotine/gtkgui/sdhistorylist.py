@@ -3,6 +3,8 @@
 
 """The list of History: every transfer of a period, with the files of an album folded in one row."""
 
+import os
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -10,9 +12,11 @@ from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import is_banned
 from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdopen import show_in_shares
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
@@ -379,6 +383,22 @@ class HistoryList(Gtk.Box):
 
         return tree_row
 
+    def _get_shared_path(self, history_item):
+        """Where an upload, or the folder of an album, is on your computer. None if you don't share it any more: the
+        history only keeps the path that others see. Of a download it keeps the one of the other person."""
+
+        if not self.is_up:
+            return None
+
+        from pynicotine.gtkgui.sdprofile import is_in_shares  # pylint: disable=import-outside-toplevel
+
+        path = core.shares.virtual2real(history_item.rows[0]["virtual_path"])
+
+        if not is_in_shares(path):
+            return None
+
+        return os.path.dirname(path) if history_item.is_group else path
+
     def _create_row_menu(self, tree_row):
         """What is about the row itself. The path shows nowhere else in History, so it can be copied."""
 
@@ -410,6 +430,12 @@ class HistoryList(Gtk.Box):
         if tree_row.is_expandable():
             text, accelerator = (_("Collapse"), "Left") if tree_row.get_expanded() else (_("Expand"), "Right")
             add_item("toggle", text, lambda: self._toggle(tree_row), accelerator)
+
+        shared_path = self._get_shared_path(history_item)
+
+        if shared_path is not None:
+            add_item("show-shares", _("Show in Shared folders"),
+                     lambda: show_in_shares(self.application.window, shared_path))
 
         add_item("copy-path", copy_text, lambda: clipboard.copy_text(path))
         self.insert_action_group("sdhistory", group)

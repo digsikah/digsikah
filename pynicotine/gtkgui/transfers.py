@@ -454,6 +454,8 @@ class Transfers:
                 ("#" + _("Open folder"), self.on_open_file_manager),
             )
 
+        # Hidden for what isn't in a shared folder, such as most downloads
+        self.popup_menu.add_items(("=" + _("Show in Shared folders"), self._on_sd_show_in_shares))
         self.popup_menu.add_expand_item(self.tree_view)
         self.popup_menu.add_items(("", None))
 
@@ -3098,7 +3100,8 @@ class Transfers:
             # Only finished downloads can be opened; an album header opens its folder instead
             ("open_file", not is_downloads or TransferStatus.FINISHED in statuses),
             (_("Play"), is_downloads and self._has_sd_playable_file()),
-            (_("View spectrogram"), is_downloads and self._get_sd_spectrogram_file() is not None)
+            (_("View spectrogram"), is_downloads and self._get_sd_spectrogram_file() is not None),
+            (_("Show in Shared folders"), self._get_sd_shared_path() is not None)
         ):
             action = menu.actions.get(label)
 
@@ -3445,6 +3448,29 @@ class Transfers:
 
         if file_path and getattr(self.window, "sd_player", None) is not None:
             self.window.sd_player.play_file(file_path)
+
+    def _get_sd_shared_path(self):
+        """What "Show in Shared folders" shows: the first selected file that is there, or its folder on the row of an
+        album. None if there isn't any."""
+
+        from pynicotine.gtkgui.sdprofile import is_in_shares  # pylint: disable=import-outside-toplevel
+
+        for transfer, file_path in zip(self.selected_transfers, self.get_selected_paths()):
+            if self.type == "download" and transfer.status != TransferStatus.FINISHED:
+                continue
+
+            if is_in_shares(file_path):
+                is_album = self.tree_view.get_selected_groups_action() is not None
+                return os.path.dirname(file_path) if is_album else file_path
+
+        return None
+
+    def _on_sd_show_in_shares(self, *_args):
+
+        path = self._get_sd_shared_path()
+
+        if path is not None:
+            sdopen.show_in_shares(self.window, path)
 
     def get_selected_paths(self):
         # Implemented in subclasses

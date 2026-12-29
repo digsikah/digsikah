@@ -31,6 +31,9 @@ class GesturesTest(TestCase):
         with open(SONG_PATH, "wb") as file_handle:
             file_handle.write(b"0123456789")
 
+        os.makedirs(os.path.join(MUSIC_FOLDER_PATH, "Record"), exist_ok=True)
+        shutil.copy(SONG_PATH, os.path.join(MUSIC_FOLDER_PATH, "Record"))
+
         with open(config_path, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'gesturestest'\npassw = 'x'\nauto_connect_startup = False\n"
                               f"[transfers]\nshared = [('Music', {MUSIC_FOLDER_PATH!r})]\n"
@@ -80,10 +83,23 @@ class GesturesTest(TestCase):
                 self.assertEqual(shortcuts[next(label for label in shortcuts if label.startswith("_Open"))], open_file)
                 self.assertEqual(shortcuts["Open folder"], open_folder)
 
+    def test_show_in_shared_folders(self):
+        """Chosen in its folder, and back returns to where you were. Nothing to show for what you don't share."""
+
+        song = ["myshares", "Record", ["1 - One.mp3"]]
+
+        for name in ("upload", "download"):
+            with self.subTest(name=name):
+                self.assertEqual(self.results[f"{name} show"], {
+                    "shared": [True, song, f"{name}s"], "gone": [True, f"{name}s"], "outside": [False]})
+
+        self.assertEqual(self.results["history show"], [
+            ["Music\\Record\\1 - One.mp3", True], ["Old\\Record\\1 - One.mp3", False], song, ["history", True]])
+
     def test_same_order(self):
 
         self.assert_order("download Finished menu", [
-            "Open folder", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
+            "Open folder", "Show in Shared folders", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assert_order("search menu", [
             "download_files", "Tell me when it's unlocked", "Copy slsk:// link", "Properties"])
         self.assertEqual(self.results["search menu"][-1], ["Properties", "<Alt>Return"])
