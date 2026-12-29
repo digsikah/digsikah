@@ -1519,9 +1519,9 @@ class StatisticsPage:
 
     def _on_country_hovered(self, row):
 
-        if row is None or row.key != self.filters.get("country"):
-            # The chosen one already has its outline, and its name with the filters
-            self._on_user_hovered(row)
+        if self.map is not None:
+            # Only its outline: its name is already in the list, under the pointer
+            self.map.set_highlighted(row.key if row is not None else None)
 
     def _get_filter_text(self, kind, value):
 

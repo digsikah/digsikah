@@ -446,18 +446,18 @@ class WorldMap(Gtk.Widget):
     # The country under the pointer #
 
     def set_highlighted(self, code, name=None):
-        """The country under the pointer, here or in a list beside the map. name: what to call it, from a list."""
+        """The country under the pointer, here or in a list beside the map. name: what to call it, from a list that
+        doesn't say it."""
 
         if code != self.highlighted:
             self.highlighted = code
             self.queue_draw()
 
-        if code is None:
-            self._hide_bubble()
-
-        elif name:
+        if code is not None and name:
             self._pointer = None
             self._show_bubble(name)
+        else:
+            self._hide_bubble()
 
     def _show_bubble(self, text):
 

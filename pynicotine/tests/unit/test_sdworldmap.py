@@ -159,6 +159,22 @@ class WorldMapNameTest(TestCase):
         self.assertEqual(self._get_at(WORLD, {"ES": 1}, 270, 150), (None, None))
 
 
+class WorldMapListTest(TestCase):
+
+    def test_the_name_is_not_said_twice(self):
+        """From the list of countries, that says it, only the outline. From the one of users, the name too."""
+
+        said = []
+        world_map = SimpleNamespace(highlighted=None, _pointer=(5, 5), queue_draw=lambda: None,
+                                    _show_bubble=said.append, _hide_bubble=lambda: said.append(None))
+
+        WorldMap.set_highlighted(world_map, "ES", "Spain")
+        self.assertEqual((world_map.highlighted, said.pop()), ("ES", "Spain"))
+
+        WorldMap.set_highlighted(world_map, "NO")
+        self.assertEqual((world_map.highlighted, said.pop()), ("NO", None))
+
+
 class WorldMapMoveTest(TestCase):
 
     CLOSE = (455.0, 110.0, 20.0, 8.75)
