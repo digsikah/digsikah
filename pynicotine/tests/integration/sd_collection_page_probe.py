@@ -1121,6 +1121,17 @@ def main():
         yield 300
         results["scanned"].append(page.num_shown)
 
+        # From your profile, from the top, with the rows it had
+        page.scrolled.get_vadjustment().set_value(2000)
+        yield 300
+        num_fills = page._num_fills  # pylint: disable=protected-access
+        window.sd_users.show_own_profile("profile")
+        yield 300
+        profile.show("collection")
+        yield 300
+        results["scanned"] += [page._num_fills == num_fills,  # pylint: disable=protected-access
+                               page.scrolled.get_vadjustment().get_value()]
+
         # From another section, it's read again before you come back
         page.show_album(page.items["albums"][0])
         yield 300

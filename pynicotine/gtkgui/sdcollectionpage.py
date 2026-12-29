@@ -1247,10 +1247,24 @@ class CollectionPage:
         self.is_various = False
         self._before_search = None
         self._kind_places = {}
-        self._shown = None
         self._awaited_view = None
         self._left_place = None
         self._set_search_text("")
+        self._go_to_top()
+
+    def _go_to_top(self):
+        """With the rows it has, if they are still the right ones: to make them again takes longer than all the rest of
+        opening the page."""
+
+        self._held_place = None
+        self._stop_jump()
+        self.jump_motion.finish()
+        self.motion.finish()
+        self.jumped_place = None
+        self.scrolled.get_vadjustment().set_value(0)
+
+        if self._shown is not None and self.places:
+            self._show_place(self.places[0])
 
     def _set_search_text(self, text):
         self._setting = True

@@ -1049,7 +1049,8 @@ class OwnProfileView:
         self.widget.append(self.toolbar_clamp)
 
         # Each page as narrow as it can be, not as the widest of the hidden ones
-        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False,
+        # As long as the fade of Settings
+        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False, transition_duration=83,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
         # left over stays under it, not inside the tiles
@@ -1360,10 +1361,11 @@ class OwnProfileView:
 
         album = self._hold_album_page(page_id or self.page_id)
         left_item = None
-        # Coming from another section, the page that was left here isn't what you were looking at. And with a fade, the
-        # bars that only Your collection has would move the page that is leaving
+        # Coming from another section, the page that was left here isn't what you were looking at. To and from the covers
+        # there's no fade either: a large screen full of them takes 40 ms to paint, so it was seen in jerks, and the bars
+        # that only Your collection has moved the page that was leaving
         has_fade = (album is None and not self.is_arriving
-                    and self.is_section_page() == self.is_section_page(page_id))
+                    and not {self.page_id, page_id or self.page_id} & set(COLLECTION_PAGES))
         self.is_arriving = False
 
         if page_id is not None:
