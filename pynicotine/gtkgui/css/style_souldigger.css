@@ -2267,10 +2267,6 @@ list.sd-order-list > row { border-radius: 4px; padding: 0 16px 0 8px; min-height
 list.sd-order-list > row:hover { background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent); }
 box.sd-list-missing { padding: 12px 16px; border-bottom: 1px solid var(--sd-l1); }
 menubutton.sd-list-more > button { min-width: 32px; padding: 0; }
-.sd-album-songs > row.sd-dragged { opacity: 0.5; }
-.sd-album-songs > row.sd-drop-over { box-shadow: inset 0 2px var(--sd-accent); }
-.sd-album-songs > row.sd-drop-under { box-shadow: inset 0 -2px var(--sd-accent); }
-list.sd-order-list > row.sd-order-drop { box-shadow: inset 0 2px var(--sd-accent); }
 .sd-order-handle { color: var(--sd-t3); -gtk-icon-size: 16px; }
 list.sd-order-list > row:hover .sd-order-handle { color: var(--sd-t2); }
 
@@ -2805,10 +2801,6 @@ popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
 listview.sd-player-next { background: transparent; }
 listview.sd-player-next > row { min-height: 48px; padding: 0 16px; border-radius: 0; }
 listview.sd-player-next > row + row { min-height: 47px; border-top: 1px solid var(--sd-l1); }
-listview.sd-player-next > row > box:drop(active) { border: none; box-shadow: none; }  /* the line says it */
-listview.sd-player-next > row.sd-dragged { opacity: 0.5; }
-listview.sd-player-next > row.sd-drop-over { box-shadow: inset 0 2px var(--sd-accent); }
-listview.sd-player-next > row.sd-drop-under { box-shadow: inset 0 -2px var(--sd-accent); }
 /* Where the list goes under its title and over the song */
 .sd-player-next-box { border-top: 1px solid var(--sd-l1); border-bottom: 1px solid var(--sd-l1); }
 /* The × takes the place of the length. Its lines end where the digits do */
@@ -2819,6 +2811,16 @@ listview.sd-player-next > row:hover button.sd-next-remove { opacity: 1; }
 listview.sd-player-next > row:hover overlay > label { opacity: 0; }
 .sd-player-note { margin: 12px 16px 0; padding: 4px 4px 4px 12px; border: 1px solid var(--sd-l2); border-radius: 4px; background-color: var(--sd-tile); }
 listview.sd-player-next > row:selected { background-position: 4px center; }
+/* A row while it's dragged (widgets/sdreorder.py, that adds its shadow): a card over the others, near the color it has
+   when it falls, chosen. Under the pointer there is another row that is painted elsewhere: nothing shows it */
+.sd-reordering.sd-reordering > row:hover:not(.sd-lifted):not(:selected) { background-color: transparent; }
+.sd-reordering.sd-reordering > row.activatable.sd-lifted.sd-lifted, .sd-reordering.sd-order-list > row.sd-lifted.sd-lifted {
+    background: linear-gradient(var(--sd-tint), var(--sd-tint)), var(--sd-fly);
+    background-origin: border-box; background-size: auto; border-color: transparent; box-shadow: none; outline: none;
+}
+listview.sd-player-next.sd-reordering > row:hover button.sd-next-remove { opacity: 0; }
+list.sd-album-songs.sd-reordering.sd-reordering > row:hover:not(.sd-lifted) button.sd-row-heart:not(.sd-on) { opacity: 0; }
+listview.sd-player-next.sd-reordering > row:hover overlay > label { opacity: 1; }
 listview.sd-player-next > row:focus-visible { outline-offset: -2px; }
 /* The keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top and bottom and
    only two loose vertical lines were left. The same for the tabs inside a section, whose capsule is tight around them */
@@ -4299,11 +4301,11 @@ button.sd-album-song:focus-visible { outline-offset: -2px; }
 /* As the tables: the pill 4 px in, and it all starts at 16, under the title of the box */
 list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
 /* The same line between them too */
-list.sd-album-songs > row.activatable + row.activatable:not(.sd-drop-over):not(.sd-drop-under) {
+list.sd-album-songs > row.activatable + row.activatable {
     box-shadow: inset 0 1px var(--sd-l1); }  /* Not a border: a row 1 px lower inside places its heart 1 px off its letters */
 /* Beside a cover they don't fill the box: the lines, as wide as the texts */
 list.sd-album-songs.sd-beside-cover { padding: 4px 0; }
-list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable:not(.sd-drop-over):not(.sd-drop-under) { box-shadow: none; }
+list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable { box-shadow: none; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { box-shadow: inset 0 1px var(--sd-l1); }
 list.sd-album-songs > row:selected label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 list.sd-album-songs > row:selected { background-position: 4px center; }

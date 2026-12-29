@@ -35,7 +35,6 @@ from pynicotine.gtkgui.sdplayer import describe_failure
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdplayer import read_song_info
-from pynicotine.gtkgui.sdsonglists import EdgeScroll
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_duration
@@ -55,7 +54,7 @@ from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdcoverflight import START_TIME
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
-from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdreorder import RowReorder
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -215,70 +214,18 @@ class NextRow(Gtk.Box):
         self.duration_label.set_text(format_time(info.duration) if info is not None and info.duration else "")
 
 
-class NextDrag:
-    """The songs that come next change places when you drag them, as those of a list of yours (sdsonglists.RowDrag)."""
+class NextList(Gtk.ListView):
+    """The songs that come next. They change places when you drag them, as those of a list of yours."""
 
-    def __init__(self, on_move):
-        """on_move(position of the one dragged, position where it goes)"""
+    __gtype_name__ = "DigsikahPlayerNextList"
 
-        self.on_move = on_move
-        self._marked_row = None
+    def __init__(self, on_move, **kwargs):
+        super().__init__(**kwargs)
+        self.reorder = RowReorder(self, on_move, inset=8)  # up to the scroll bar, which is over the rows
 
-    def add_to(self, song_row):
-
-        source = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
-        source.connect("prepare", lambda *_args: Gdk.ContentProvider.new_for_value(song_row.list_item.get_position()))
-        source.connect("drag-begin", self._on_drag_begin, song_row)
-        source.connect("drag-end", self._on_drag_end, song_row)
-        song_row.add_controller(source)
-
-        target = Gtk.DropTarget.new(int, Gdk.DragAction.MOVE)
-        target.set_preload(True)
-        target.connect("motion", self._on_motion, song_row)
-        target.connect("leave", lambda _target: self._show_place(None, 0))
-        target.connect("drop", self._on_drop, song_row)
-        song_row.add_controller(target)
-
-    @staticmethod
-    def _on_drag_begin(source, _drag, song_row):
-        source.set_icon(Gtk.WidgetPaintable(widget=song_row.cover).get_current_image(), 0, 0)
-        add_css_class(song_row.row, "sd-dragged")
-
-    def _on_drag_end(self, _source, _drag, _is_moved, song_row):
-
-        self._show_place(None, 0)
-
-        if song_row.row is not None:
-            remove_css_class(song_row.row, "sd-dragged")
-
-    def _show_place(self, song_row, index):
-        """A line where it will go: over this row if it comes from below, and under it if it comes from above."""
-
-        if self._marked_row is not None:
-            for css_class in ("sd-drop-over", "sd-drop-under"):
-                remove_css_class(self._marked_row, css_class)
-
-        self._marked_row = song_row.row if song_row is not None else None
-
-        if self._marked_row is not None and song_row.list_item.get_position() != index:
-            add_css_class(self._marked_row,
-                          "sd-drop-over" if song_row.list_item.get_position() < index else "sd-drop-under")
-
-    def _on_motion(self, target, _pos_x, _pos_y, song_row):
-
-        index = target.get_value()
-
-        if index is not None:
-            self._show_place(song_row, index)
-
-        return Gdk.DragAction.MOVE
-
-    def _on_drop(self, _target, index, _pos_x, _pos_y, song_row):
-
-        self._show_place(None, 0)
-        # Not while GTK is still in the middle of the drag
-        idle_add(self.on_move, int(index), song_row.list_item.get_position())
-        return True
+    def do_snapshot(self, snapshot):
+        if not self.reorder.paint(snapshot):
+            Gtk.ListView.do_snapshot(self, snapshot)
 
 
 def get_loose_song(file_path, info):
@@ -590,7 +537,7 @@ class PlayerWindow(Window):
         factory.connect("unbind", self._on_unbind_row)
         self.next_files = Gtk.StringList()
         selection = Gtk.SingleSelection(model=self.next_files, autoselect=False, can_unselect=True)
-        self.next_view = Gtk.ListView(model=selection, factory=factory)
+        self.next_view = NextList(self._on_song_dragged, model=selection, factory=factory)
         self.next_view.connect("activate", self.on_song_activated)
         add_css_class(self.next_view, "sd-rows")
         add_css_class(self.next_view, "sd-player-next")
@@ -598,8 +545,6 @@ class PlayerWindow(Window):
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=self.next_view, vexpand=True)
         add_css_class(scrolled, "sd-player-next-box")
         add_unselect_on_empty_click(scrolled, selection)
-        self.drag = NextDrag(self._on_song_dragged)
-        EdgeScroll(scrolled)
         keys = Gtk.EventControllerKey()
         keys.connect("key-pressed", self._on_list_key_pressed)
         self.next_view.add_controller(keys)
@@ -906,6 +851,12 @@ class PlayerWindow(Window):
         if files == old_files:
             return
 
+        if self.next_view.reorder.is_dragging:
+            # Where they were is no longer true. A song that was already falling changes the list
+            self.next_view.reorder.cancel()
+            self._update_next()
+            return
+
         # Only what changes: the rest of the list stays where it is, also the row you chose
         shortest = min(len(files), len(old_files))
         start = next((i for i in range(shortest) if files[i] != old_files[i]), shortest)
@@ -941,7 +892,6 @@ class PlayerWindow(Window):
 
         row = NextRow(list_item, self.remove_song)
         list_item.set_child(row)
-        self.drag.add_to(row)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, pos_x, pos_y))
 
     def _on_bind_row(self, _factory, list_item):

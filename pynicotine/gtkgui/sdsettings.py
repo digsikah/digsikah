@@ -24,6 +24,7 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
+from pynicotine.gtkgui.widgets.sdreorder import RowReorder
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -603,6 +604,20 @@ def _set_notification_kind(kind, value):
     kinds = dict(notifications.get("sd_kinds") or {})
     kinds[kind] = value
     notifications["sd_kinds"] = kinds
+
+
+class OrderList(Gtk.ListBox):
+    """The names of the tabs, that change places when you drag them."""
+
+    __gtype_name__ = "DigsikahOrderList"
+
+    def __init__(self, on_move):
+        super().__init__(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.START)
+        self.reorder = RowReorder(self, on_move)
+
+    def do_snapshot(self, snapshot):
+        if not self.reorder.paint(snapshot):
+            Gtk.ListBox.do_snapshot(self, snapshot)
 
 
 class SouldiggerSettings:
@@ -1989,7 +2004,7 @@ class SouldiggerSettings:
                        margin_top=12, margin_bottom=12)
         add_css_class(card, "sd-order")
 
-        row.widget = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.START)
+        row.widget = OrderList(lambda index, target: self._move_order_item(row, index, target))
         add_css_class(row.widget, "sd-order-list")
         row.widget.update_property([Gtk.AccessibleProperty.LABEL], [row.title])
         card.append(row.widget)
@@ -2041,18 +2056,6 @@ class SouldiggerSettings:
 
             list_row = Gtk.ListBoxRow(child=line, activatable=False)
             row.widget.append(list_row)
-
-            # Drag by the handle (or anywhere on the line) to another place in the list
-            drag_source = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
-            drag_source.connect("prepare", self._on_order_drag_prepare, index)
-            drag_source.connect("drag-begin", self._on_order_drag_begin, list_row)
-            list_row.add_controller(drag_source)
-
-            drop_target = Gtk.DropTarget.new(int, Gdk.DragAction.MOVE)
-            drop_target.connect("enter", self._on_order_drop_enter, list_row)
-            drop_target.connect("leave", self._on_order_drop_leave, list_row)
-            drop_target.connect("drop", self._on_order_drop, row, index)
-            list_row.add_controller(drop_target)
 
             # Alt+↑ / Alt+↓, as in Windows lists that can be put in order
             key_controller = Gtk.EventControllerKey()
@@ -2112,28 +2115,6 @@ class SouldiggerSettings:
             return True
 
         return False
-
-    @staticmethod
-    def _on_order_drag_prepare(_source, _x, _y, index):
-        return Gdk.ContentProvider.new_for_value(index)
-
-    @staticmethod
-    def _on_order_drag_begin(source, _drag, list_row):
-        source.set_icon(Gtk.WidgetPaintable(widget=list_row), 16, 16)
-
-    @staticmethod
-    def _on_order_drop_enter(_target, _x, _y, list_row):
-        add_css_class(list_row, "sd-order-drop")
-        return Gdk.DragAction.MOVE
-
-    @staticmethod
-    def _on_order_drop_leave(_target, list_row):
-        remove_css_class(list_row, "sd-order-drop")
-
-    def _on_order_drop(self, _target, value, _x, _y, row, index):
-
-        idle_add(self._move_order_item, row, int(value), index)
-        return True
 
     @staticmethod
     def _create_long_text(row):
