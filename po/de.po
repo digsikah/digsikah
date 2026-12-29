@@ -24497,3 +24497,15 @@ msgstr "Latin und Weltmusik"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Klassik und Soundtracks"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No albums"
+msgstr "Keine Alben"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No artists"
+msgstr "Keine Künstler"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose songs"
+msgstr "Keine einzelnen Songs"

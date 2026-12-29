@@ -554,3 +554,19 @@ class SavedTagsTest(TestCase):
 
         self.assertEqual(list(found), ["1.mp3", "2.mp3"])
         self.assertEqual(database.get_file_tags(), {})
+
+
+class TidyTagsTest(TestCase):
+
+    def test_in_one_line(self):
+
+        self.assertEqual(sdstats.tidy_tag("One\r\ntwo\tthree\x00"), "One two three")
+        self.assertEqual(sdstats.tidy_tag("\u202eabc\u202c def\u2028ghi"), "abc def ghi")
+        self.assertIsNone(sdstats.tidy_tag("\n"))
+        self.assertIsNone(sdstats.tidy_tag(None))
+        self.assertEqual(sdstats.tidy_tag("Sigur Rós – ( )"), "Sigur Rós – ( )")
+
+        tags = FileTags("Dub", "A  B", "C", None, 1999)
+        self.assertIs(sdstats.tidy_tags(tags), tags)
+        self.assertEqual(sdstats.tidy_tags(FileTags("Dub\nJazz", "A", "\x00", None, 1999)),
+                         FileTags("Dub Jazz", "A", None, None, 1999))

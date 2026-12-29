@@ -155,6 +155,27 @@ def get_song_title(local_path, artist=None):
     return title or name
 
 
+_LINE_CHARS = re.compile(r"\s*[\x00-\x1f\x7f-\x9f\u2028\u2029]+\s*")
+_DIRECTION_CHARS = re.compile(r"[\u202a-\u202e\u2066-\u2069]")
+
+
+def tidy_tag(text):
+    """What a tag says, in one line: a line break in a title would push down what is under it. Without the characters
+    that make the text after them go backwards either."""
+
+    if not text or text.isalnum():
+        return text
+
+    return _LINE_CHARS.sub(" ", _DIRECTION_CHARS.sub("", text)).strip() or None
+
+
+def tidy_tags(file_tags):
+    """The same FileTags when there is nothing to change, as in nearly all."""
+
+    texts = genre, artist, album, album_artist = tuple(tidy_tag(text) for text in file_tags[:4])
+    return file_tags if texts == file_tags[:4] else FileTags(genre, artist, album, album_artist, file_tags.year)
+
+
 def read_file_tags(file_path):
     """The tags as they are written, all None when the file has none or can't be read."""
 
@@ -172,7 +193,8 @@ def read_file_tags(file_path):
     album = (tag.album or "").strip()
     album = LEADING_YEAR_PATTERN.sub("", album).strip() or album  # "1984" is all its title
 
-    return FileTags(genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
+    return tidy_tags(FileTags(
+        genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year)))
 
 
 def get_year(text):

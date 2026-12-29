@@ -111,7 +111,7 @@ class SongTile(Gtk.Box):
 
     def set_chosen(self, is_chosen):
         set_css_class(self, "sd-current", is_chosen)
-        self.update_state([Gtk.AccessibleState.SELECTED], [is_chosen])
+        self.update_state([Gtk.AccessibleState.SELECTED], [int(is_chosen)])
 
     def _on_released(self, _click, num_press, pos_x, pos_y):
 
@@ -363,7 +363,7 @@ class PileSongs(Gtk.ListBox):
 
         artist = self.collection_page.get_item_text(item)
         line = SongLine(is_narrow)
-        line.show_song(item, artist, duration, self.collection_page.covers)
+        line.show_song(item, artist, duration, self.collection_page.get_song_covers())
         row = Gtk.ListBoxRow(child=line)
         row.sd_cover = None  # as the songs of an album: a ▶ would leave nothing of the cover to choose it with
         row.sd_bars = line.bars

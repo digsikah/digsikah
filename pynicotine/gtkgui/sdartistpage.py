@@ -14,7 +14,6 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
@@ -24,6 +23,7 @@ from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdpicturedialog import PictureFrame
@@ -71,7 +71,6 @@ NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
 RELATED_COLUMNS = 5
 RELATED_SIZE = 104
-MAX_TITLE_LINES = 3      # of the only album
 MAX_SONGS = 8  # the rest, with a click
 
 
@@ -356,7 +355,7 @@ class ArtistPage:
         """What is over the picture, or under the initial."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        box.append(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True))
+        box.append(limit_lines(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True)))
 
         if summary := self._get_summary():
             box.append(new_label(summary, css_classes=("sd-body", "sd-artist-summary"), wrap=True))
@@ -654,12 +653,11 @@ class ArtistPage:
         cell.shows_playing = False
         self._show_album(cell, album)
         self.album_cells.append(cell)
-        # There is room under it: the whole name
-        title_label = cell.cell.labels[0]
-        title_label.set_wrap(True)
-        title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        title_label.set_lines(MAX_TITLE_LINES)
-        content.append(cell)
+        # There is room under it for the whole name
+        limit_lines(cell.cell.labels[0])
+        # With a long one, it would grow wider to be shorter, and the image of the cover would be cut
+        cell.set_size_request(int(size), -1)
+        content.append(FixedColumn(cell))
 
         songs = [self._read_songs[file_path] for file_path in self._album_order if file_path in self._read_songs]
         self.song_list = self._create_song_list(album, songs)
@@ -827,7 +825,7 @@ class ArtistPage:
         item = song.item
         content = Gtk.Box(spacing=GAP)
         cover = SongCover(SONG_COVER_SIZE, lambda: self.play_songs(song.file_path, can_pause=True))
-        cover.show_album(item.key, item, self.collection_page.covers)
+        cover.show_album(item.key, item, self.collection_page.get_song_covers())
         content.append(cover)
 
         # Who else made it

@@ -446,3 +446,26 @@ class CollectionItemsTest(TestCase):
         self.assertEqual([(album.title, paths) for album, paths in find_artist_appearances("A", albums, tags)],
                          [("2", ["/m/2/1.flac", "/m/2/3.flac"]), ("3", ["/m/3/2.flac"])])
         self.assertEqual(find_artist_appearances("D", albums, tags), [])
+
+    def test_the_name_of_an_artist_as_most_songs_say_it(self):
+
+        artists = {f"/m/{number}.mp3": name for number, name in enumerate(
+            ["Björk", "Björk", "björk", "Bjork", "BJÖRK", "moby", "Moby", "MOBY", "MØ"])}
+
+        for name in ("björk", "BJÖRK", "Bjork"):
+            self.assertEqual(pick_artist(name, artists), "Björk")
+
+        # As many of each
+        self.assertEqual(pick_artist("moby", artists), "Moby")
+        self.assertEqual(pick_artist("MØ", artists), "MØ")
+        self.assertEqual(pick_artist("k.d. lang", {}), "k.d. lang")
+
+    def test_signs_before_a_name(self):
+
+        names = ("Zed", "(Sandy) Alex G", "...And You Will Know Us", "Salt", "¥€$", "Abba", "“Weird Al” Yankovic")
+        albums = create_albums(*((name, "Title", 2000, "Pop") for name in names))
+        items = arrange_items(albums, NAME)[0].items
+
+        # Beside the letter that each one is found with
+        self.assertEqual([item.artist for item in items], [
+            "¥€$", "Abba", "...And You Will Know Us", "Salt", "(Sandy) Alex G", "“Weird Al” Yankovic", "Zed"])

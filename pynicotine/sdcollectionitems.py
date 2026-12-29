@@ -49,6 +49,7 @@ _JOINER = re.compile(r"\s*[,;/+&]\s*|\s+[\[(]?(?:feat|ft|featuring)\b\.?\s*"
 _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 _WORD = re.compile(r"\w+")
+_SIGNS_AT_START = re.compile(r"^[\W_]+")
 MAX_COVER_SONGS = 24  # looked at, for the four covers of a pile
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
 
@@ -419,6 +420,14 @@ def _count_artists(song_artists):
     return counts, spellings
 
 
+def _get_usual_spelling(name, known):
+    """"Björk" for "BJÖRK", if most of the songs say so. As often, one with capitals, but not only capitals."""
+
+    spellings = known[1].get(fold(name)[0])
+    return max(spellings, key=lambda text: (
+        spellings[text], text != text.lower(), text != text.upper())) if spellings else name
+
+
 def pick_artist(text, song_artists, known=None):
     """Who the page of an artist is about, when you come from "KOAN Sound & Asa": KOAN Sound, if you have more by them
     alone than by both, or if what you have by both is little beside it: one record of "FAENNA & Trozos De Groove" and
@@ -429,18 +438,19 @@ def pick_artist(text, song_artists, known=None):
     names = [name for name in _COLLABORATION.split(text) if name]
     first_name = _AND.split(names[0])[0] if names else ""
     names = [name for name in (*names, first_name) if name and name != text]
+    known = known or _count_artists(song_artists)
 
     if not names:
-        return text
+        return _get_usual_spelling(text, known)
 
-    counts, spellings = known or _count_artists(song_artists)
+    counts, spellings = known
     num_together = counts[fold(text)[0]]
 
     for name in names:
         key = fold(name)[0]
 
         if counts[key] and counts[key] >= num_together:
-            return spellings[key].most_common(1)[0][0]
+            return _get_usual_spelling(name, known)
 
     # A record together counts as two songs. Only for who is named first, or one song by someone called Status would
     # take "Chase & Status"
@@ -452,9 +462,9 @@ def pick_artist(text, song_artists, known=None):
                         if format_artist(artist) in together}
 
         if counts[key] >= 2 * len(folder_paths):
-            return spellings[key].most_common(1)[0][0]
+            return _get_usual_spelling(key, known)
 
-    return text
+    return _get_usual_spelling(text, known)
 
 
 def _get_first_word(text):
@@ -630,8 +640,12 @@ def has_title(item, text):
 
 
 def _by_artist(item):
-    # Compilations at the end, and before them those whose artist isn't known
-    return item.is_compilation, not item.sort_name, item.sort_name, item.year or 0, item.title.casefold()
+    """Compilations at the end, and before them those whose artist isn't known. "(Sandy) Alex G" is among the S, which
+    is where its letter goes to, and the names that are only signs are the first ones."""
+
+    name = _SIGNS_AT_START.sub("", item.sort_name)
+    return (item.is_compilation, not item.sort_name, bool(name), name, item.sort_name, item.year or 0,
+            item.title.casefold())
 
 
 def _by_year(item):
