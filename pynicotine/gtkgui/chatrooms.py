@@ -8,7 +8,6 @@
 # SPDX-FileCopyrightText: 2003-2004 Hyriand <hyriand@thegraveyard.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import random
 import time
 
 from gi.repository import Gdk
@@ -678,7 +677,6 @@ class ChatRoom:
         self.sd_filter_dropdown = None
         self.sd_room_view = "people"
         self.sd_title_views = self.sd_resources = self.sd_member_view = None
-        self.sd_say_hello_button = None
         self.sd_people_widgets = []
         self.sd_exchanged = (0, {})    # when it was read, and what you've exchanged with each person
 
@@ -1370,10 +1368,8 @@ class ChatRoom:
 
         if not is_global:
             self._sd_add_people_header()
-            # The wall and the greeting are of the room, so they go with its name. They're there too when a narrow
-            # window hides the people
+            # The wall is of the room, so it goes with its name. It's there too when a narrow window hides the people
             header.insert_child_after(self.room_wall_button, more_button.get_prev_sibling())
-            header.insert_child_after(self.sd_say_hello_button, self.room_wall_button)
 
             # Soulseek doesn't keep what was said before you came, so a room you've just joined is empty
             self.chat_view.set_empty_state(
@@ -1471,24 +1467,6 @@ class ChatRoom:
         self.room_wall_button.set_has_frame(True)
         self.room_wall_label.get_prev_sibling().set_visible(False)
         self.update_room_wall_label()
-
-        self.sd_say_hello_button = Gtk.Button(
-            icon_name="sd-hand-wave-symbolic", valign=Gtk.Align.CENTER, visible=True,
-            tooltip_text=_("Write a greeting to the room, to send whenever you want"))
-        add_css_class(self.sd_say_hello_button, "sd-icon-button")
-        set_name(self.sd_say_hello_button, _("Say hello"))
-        self.sd_say_hello_button.connect("clicked", self.on_sd_say_hello)
-
-    def on_sd_say_hello(self, *_args):
-
-        from pynicotine.gtkgui.sdchat import ROOM_GREETINGS  # pylint: disable=import-outside-toplevel
-
-        message_entry = self.chatrooms.message_entry
-        # In English, as the message to leechers, because a room gathers people of any language. One of a few, so it
-        # doesn't read as a bot; it stays in the field so you can change it before sending
-        message_entry.set_text(random.choice(ROOM_GREETINGS))
-        message_entry.grab_focus()
-        message_entry.set_position(-1)
 
     def _sd_arrange_people(self):
         """Status · Flag · User · Speed · Files, with the column headers of the other tables."""
@@ -1830,7 +1808,6 @@ class ChatRoom:
 
         joined_room = core.chatrooms.joined_rooms.get(self.room_name)
         absence = self.sd_absence_text()
-        self.sd_say_hello_button.set_sensitive(absence is None)
         self.sd_header_count.set_tooltip_text(self.sd_absence_text(long=True) if absence else None)
 
         if absence or joined_room is None:

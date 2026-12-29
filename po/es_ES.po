@@ -17569,14 +17569,6 @@ msgid "People you follow who are here: %s"
 msgstr "Usuarios que sigues que están aquí: %s"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Say hello"
-msgstr "Saluda"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Hi everyone! 👋"
-msgstr "¡Hola a todos! 👋"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "%(num)s room open now"
 msgid_plural "%(num)s rooms open now"
 msgstr[0] "%(num)s sala abierta ahora"
@@ -21976,10 +21968,6 @@ msgstr[1] "%(num)s canciones más"
 #: pynicotine/gtkgui/chatrooms.py
 msgid "_Wall"
 msgstr "Mur_o"
-
-#: pynicotine/gtkgui/chatrooms.py
-msgid "Write a greeting to the room, to send whenever you want"
-msgstr "Escribe un saludo a la sala y envíalo cuando quieras"
 
 #: pynicotine/gtkgui/chatrooms.py
 msgid "You follow"

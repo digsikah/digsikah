@@ -17536,10 +17536,6 @@ msgid "_Wall"
 msgstr "_Wall"
 
 #: pynicotine/gtkgui/chatrooms.py
-msgid "Write a greeting to the room, to send whenever you want"
-msgstr "Write a greeting to the room, to send whenever you want"
-
-#: pynicotine/gtkgui/chatrooms.py
 msgid "You follow"
 msgstr "You follow"
 
