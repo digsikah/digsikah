@@ -320,8 +320,8 @@ def main():
             return results
 
         def keep_only_locked():
-            """The chip says how many of their albums are locked and leaves only those. Folders has another, that also
-            counts what isn't music, and its files are only the locked ones"""
+            """The chip says how many of their albums are locked and leaves only those. Folders has another, that
+            counts files, also of what isn't music, and its files are only the locked ones"""
 
             page = window.sd_users.following_page
 
@@ -345,12 +345,19 @@ def main():
             results += [get_shown(), page.num_albums_label.get_text()]
             page.open_folders()
             folders = window.userbrowse.pages["friend"]
-            folders.sd_chips.chips["locked"].set_active(True)
+            folders.sd_locked_toggle.set_active(True)
             folders._sd_open_folder("Music\\Mixed")  # pylint: disable=protected-access
-            results += [folders.sd_chips.counts["locked"].get_text(), folders.active_folder_path,
+            results += [folders.sd_locked_toggle.get_tooltip_text(), folders.active_folder_path,
                         sorted(folders.file_list_view.iterators)]
-            folders.sd_chips.chips["all"].set_active(True)
+            folders.sd_locked_toggle.set_active(False)
             results.append(sorted(folders.file_list_view.iterators))
+            # On, and their new list has nothing locked: it turns itself off and shows all of it
+            folders.sd_locked_toggle.set_active(True)
+            core.userbrowse.users["friend"].private_folders = {}
+            folders._sd_index = None  # pylint: disable=protected-access
+            folders.rebuild_model()
+            folders._sd_open_folder("Music\\Mixed")  # pylint: disable=protected-access
+            results += [folders.sd_locked_toggle.get_active(), sorted(folders.file_list_view.iterators)]
             page.show_music("albums")
             share([])
             results += [page.locked_chip.get_visible(), page.locked_chip.get_active(), get_shown()]

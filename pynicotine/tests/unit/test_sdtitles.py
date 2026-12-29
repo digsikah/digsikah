@@ -60,6 +60,30 @@ class TitlesTest(TestCase):
         # Files without tags don't count
         self.assertEqual(get_folder_title("music\\Maldonados\\2013 - Primeres", ["none"]), "Maldonados — Primeres")
 
+    def test_track_titles(self):
+
+        for names, artist, album, titles in (
+            (["01 - Kaneda", "02. Tetsuo"], "", "", [("1", "Kaneda"), ("2", "Tetsuo")]),
+            # Numbers that are part of the title
+            (["7 Rings", "99 Luftballons", "1979"], "", "", [("", "7 Rings"), ("", "99 Luftballons"), ("", "1979")]),
+            (["01. Intro", "02. 99 Luftballons"], "", "", [("1", "Intro"), ("2", "99 Luftballons")]),
+            # A compilation keeps who sings each one
+            (["01 - Nena - 99 Luftballons", "02 - ABBA - SOS"], "", "Hits",
+             [("1", "Nena - 99 Luftballons"), ("2", "ABBA - SOS")]),
+            (["01 - Kalashnikov - Peace", "02 - Kalashnikov - Kalashnikov"], "Kalashnikov", "Oh",
+             [("1", "Peace"), ("2", "Kalashnikov")]),
+            (["Pink Floyd - Animals - 01 - Dogs", "Pink Floyd - Animals - 02 - Pigs"], "Pink Floyd", "Animals (1977)",
+             [("1", "Dogs"), ("2", "Pigs")]),
+            (["1-01 Airbag", "1-02 Lucky", "2-01 Karma"], "Radiohead", "OK",
+             [("1", "Airbag"), ("2", "Lucky"), ("1", "Karma")]),
+            # Not all of them have one
+            (["01 One", "bonus", "other"], "", "", [("", "01 One"), ("", "bonus"), ("", "other")]),
+            (["01 - Solo"], "", "", [("", "01 - Solo")]),
+            ([], "", "", []),
+        ):
+            with self.subTest(names=names):
+                self.assertEqual(sdtitles.get_track_titles(names, artist, album), titles)
+
     def test_song(self):
 
         self._with_tags({"va": ("Various Artists", "Someone"), "1": ("", "Maldonados")})

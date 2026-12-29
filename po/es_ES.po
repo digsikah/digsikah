@@ -4057,8 +4057,8 @@ msgid "Deny"
 msgstr "Denegar"
 
 #: pynicotine/gtkgui/myshares.py:2318
-msgid "We remember the last duration"
-msgstr "Recordamos la última duración"
+msgid "Choose for how long. We remember the last one."
+msgstr "Elige durante cuánto tiempo. Recordamos la última duración."
 
 #: pynicotine/gtkgui/myshares.py:2339
 msgid "Downloaded from you"
@@ -19192,10 +19192,17 @@ msgstr[1] "%(num)s archivos en total no se pueden descargar sin permiso"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s con candado dentro"
-msgstr[1] "%(num)s con candado dentro"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "%(num)s álbum con candado"
+msgstr[1] "%(num)s álbumes con candado"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "%(num)s carpeta con candado"
+msgstr[1] "%(num)s carpetas con candado"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
@@ -23372,3 +23379,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o archivo con candado"
 msgstr[1] "%s carpetas o archivos con candado"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "Tienes %(num)s de %(total)s canción"
+msgstr[1] "Tienes %(num)s de %(total)s canciones"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Descarga la que falta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Descarga las %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "faltan %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Ábrelo"

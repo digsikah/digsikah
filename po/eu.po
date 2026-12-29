@@ -4056,8 +4056,8 @@ msgid "Deny"
 msgstr "Ukatu"
 
 #: pynicotine/gtkgui/myshares.py:2318
-msgid "We remember the last duration"
-msgstr "Azken iraupena gogoratzen dugu"
+msgid "Choose for how long. We remember the last one."
+msgstr "Aukeratu zenbat denborarako. Azken iraupena gogoratzen dugu."
 
 #: pynicotine/gtkgui/myshares.py:2339
 msgid "Downloaded from you"
@@ -17272,10 +17272,17 @@ msgstr[1] "Guztira %(num)s fitxategi ezin dira baimenik gabe deskargatu"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s giltzarrapoarekin barruan"
-msgstr[1] "%(num)s giltzarrapoarekin barruan"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "Album %(num)s giltzarrapoarekin"
+msgstr[1] "%(num)s album giltzarrapoarekin"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "Karpeta %(num)s giltzarrapoarekin"
+msgstr[1] "%(num)s karpeta giltzarrapoarekin"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
@@ -21445,3 +21452,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "Giltzarrapodun karpeta edo fitxategi %s"
 msgstr[1] "Giltzarrapodun %s karpeta edo fitxategi"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "Abesti %(total)setik %(num)s duzu"
+msgstr[1] "%(total)s abestitik %(num)s dituzu"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Deskargatu falta dena"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Deskargatu %sak"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "%s falta dira"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Ireki"

@@ -70,12 +70,12 @@ class OwnedFiles:
     def _mark_dirty(self, *_args):
         self._dirty = True
 
-    def _add(self, basename, size, length, rank):
+    def _add(self, basename, size, length, rank, path=None):
 
         title = normalize_title(basename)
 
         if title:
-            self._titles.setdefault(title, []).append((size, length, rank))
+            self._titles.setdefault(title, []).append((size, length, rank, path))
 
     def _rebuild(self):
 
@@ -97,7 +97,8 @@ class OwnedFiles:
                         bitrate, _vbr, sample_rate, bit_depth = quality
 
                     basename = os.path.basename(real_path)
-                    self._add(basename, size, duration, get_quality_rank(basename, bitrate, bit_depth, sample_rate))
+                    self._add(basename, size, duration, get_quality_rank(basename, bitrate, bit_depth, sample_rate),
+                              real_path)
 
         if core.downloads is not None:
             for transfer in core.downloads.transfers.values():
@@ -116,6 +117,32 @@ class OwnedFiles:
 
                 self._add(basename, transfer.size, length,
                           get_quality_rank(basename, bitrate, bit_depth, sample_rate))
+
+    @staticmethod
+    def _is_same_song(size, length, my_size, my_length):
+
+        if length and my_length:
+            return abs(length - my_length) <= MAX_LENGTH_DIFFERENCE
+
+        return size == my_size
+
+    def find_folder_file(self, files):
+        """One of your shared files from the folder of yours that has more of these, or None: to go to your copy.
+        files: [(basename, size, attributes)]."""
+
+        folders = {}
+        titles = self.get_titles()
+
+        for basename, size, attributes in files:
+            length = getattr(attributes, "length", None)
+            paths = {os.path.dirname(path): path
+                     for my_size, my_length, _rank, path in titles.get(normalize_title(basename), ())
+                     if path and self._is_same_song(size, length, my_size, my_length)}
+
+            for folder_path, path in paths.items():
+                folders.setdefault(folder_path, []).append(path)
+
+        return max(folders.values(), key=len)[0] if folders else None
 
     def get_titles(self):
         """What you have now, for check() in a thread: there it can't be read again from the database."""
@@ -147,13 +174,8 @@ class OwnedFiles:
         rank = get_quality_rank(basename, bitrate, bit_depth, sample_rate)
         best_rank = None
 
-        for my_size, my_length, my_rank in mine:
-            if length and my_length:
-                same_song = abs(length - my_length) <= MAX_LENGTH_DIFFERENCE
-            else:
-                same_song = size == my_size
-
-            if same_song and (best_rank is None or my_rank > best_rank):
+        for my_size, my_length, my_rank, _path in mine:
+            if self._is_same_song(size, length, my_size, my_length) and (best_rank is None or my_rank > best_rank):
                 best_rank = my_rank
 
         if best_rank is None:
