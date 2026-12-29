@@ -30,6 +30,8 @@ from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import PileSongs
+from pynicotine.gtkgui.sdalbumsongs import SongCover
+from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistcell import get_picture_key
@@ -400,22 +402,20 @@ class CollectionCell(Gtk.Button):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
 
 
-class SongCell(Gtk.Button):
-    """A loose song by date or in a search, in the place of a CollectionCell: its cover, its name and whose it is. As in
-    the page of an artist, it plays with a click."""
+class SongCell(SongTile):
+    """A loose song by date or in a search, in the place of a CollectionCell: its cover, its name and whose it is."""
 
     __gtype_name__ = "DigsikahSongCell"
 
     def __init__(self, page):
 
         self.cell = Gtk.Box(spacing=12)
-        super().__init__(child=self.cell, valign=Gtk.Align.START, hexpand=True)
+        super().__init__(self.cell)
+        self.set_valign(Gtk.Align.START)
         self.page = page
         self.item = None
-        self.cell.cover = Cover(SONG_COVER_SIZE)
-        self.cell.cover.set_icon_name("sd-music-note-symbolic")
-        self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
-        self.cover_box.append(self.cell.cover)
+        self.cover_box = SongCover(SONG_COVER_SIZE, self.play)
+        self.cell.cover = self.cover_box.cover
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",), hexpand=True))
         self.title_label.set_max_width_chars(1)
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
@@ -433,11 +433,17 @@ class SongCell(Gtk.Button):
         for widget in (self.cover_box, self.texts, self.bars, self.failed_mark):
             self.cell.append(widget)
 
-        for css_class in ("flat", "sd-song-tile", "sd-song-cell"):
-            add_css_class(self, css_class)
-
-        self.connect("clicked", lambda *_args: self.page.open_item(self.item))
+        add_css_class(self, "sd-song-cell")
         add_context_click(self, self._on_menu)
+
+    def choose(self):
+        self.page.choose_song(self.item.file_path)
+
+    def play(self):
+        self.page.play_song(self.item.file_path)
+
+    def update_chosen(self):
+        self.set_chosen(self.item is not None and self.item.file_path == self.page.chosen_path)
 
     def set_size(self, _size):
         """Always the same one."""
@@ -469,6 +475,7 @@ class SongCell(Gtk.Button):
             (self.page.small_cell_width - SONG_COVER_SIZE - self.cell.get_spacing()) * get_ui_scale()))
         set_name(self, ", ".join(filter(None, (item.title, artist))))
         self.update_playing()
+        self.update_chosen()
 
     def update_playing(self):
 
@@ -480,9 +487,11 @@ class SongCell(Gtk.Button):
         set_css_class(self, "sd-playing", is_open)
         self.bars.set_visible(is_open)
         self.bars.set_playing(is_open and is_playing)
+        self.cover_box.set_playing(is_open and is_playing)
         self.failed_mark.update(self.page.get_player(), self.item.file_path)
 
     def _on_menu(self, pos_x, pos_y):
+        self.choose()
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
 
 
@@ -735,6 +744,7 @@ class CollectionPage:
         self._num_jumps = 0
         self.is_place_queued = False
         self.is_listening = False
+        self.chosen_path = None      # the loose song that a click chose
         self._playing_artist = (None, None)  # (path, sort_name)
         self.is_reading = False   # the tags, for the first time
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
@@ -2482,7 +2492,8 @@ class CollectionPage:
             self.is_listening = True
             player.file_callbacks.append(self._update_playing)
 
-    def _update_playing(self):
+    def _get_cells(self):
+        """All of them, also the ones that wait out of sight."""
 
         child = self.view.get_first_child()
 
@@ -2490,10 +2501,22 @@ class CollectionPage:
             row = child.get_first_child()
 
             if isinstance(row, CollectionRow):
-                for cell in row.cells:
-                    cell.update_playing()
+                yield from row.cells
 
             child = child.get_next_sibling()
+
+    def _update_playing(self):
+        for cell in self._get_cells():
+            cell.update_playing()
+
+    def choose_song(self, file_path):
+        """A loose song, as in a list: only one at a time, and it doesn't sound for it."""
+
+        self.chosen_path = file_path
+
+        for cell in self._get_cells():
+            if isinstance(cell, SongCell):
+                cell.update_chosen()
 
     def play_song(self, file_path, can_pause=True):
         """A loose song of the list, and from there to its end."""
