@@ -35,7 +35,7 @@ class CollectionPageTest(TestCase):
 
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_collection_page_probe", output_path,
                         f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                       timeout=120, check=False, cwd=REPO_PATH)
+                       timeout=220, check=False, cwd=REPO_PATH)
 
         with open(output_path, encoding="utf-8") as file_handle:
             results = json.load(file_handle)

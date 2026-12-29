@@ -24892,3 +24892,23 @@ msgstr "In seinem Fenster, mit einem Mond, der die Musik zum Einschlafen stoppt.
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
 msgstr "Kurze Pause, ohne Pause oder Überblenden: Wähle unter Einstellungen › Allgemein."
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move"
+msgstr "Verschieben"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Up"
+msgstr "Nach oben"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Down"
+msgstr "Nach unten"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the start"
+msgstr "An den Anfang verschieben"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the end"
+msgstr "An das Ende verschieben"

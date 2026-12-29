@@ -23886,3 +23886,23 @@ msgstr "En su ventana, con una luna que para la música cuando te vas a dormir."
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
 msgstr "Elige una pausa corta, sin cortes o un fundido encadenado en Configuración › General."
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move"
+msgstr "Mover"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Up"
+msgstr "Subir"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Down"
+msgstr "Bajar"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the start"
+msgstr "Mover al principio"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the end"
+msgstr "Mover al final"

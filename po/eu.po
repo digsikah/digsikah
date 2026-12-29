@@ -21957,3 +21957,23 @@ msgstr "Bere leihoan, lotara zoazenean musika gelditzen duen ilargi batekin."
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
 msgstr "Aukeratu etenaldi laburra, etenik gabe edo gurutzatutako iraungipena: Ezarpenak › Orokorra."
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move"
+msgstr "Mugitu"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Up"
+msgstr "Eraman gora"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Down"
+msgstr "Eraman behera"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the start"
+msgstr "Eraman hasierara"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the end"
+msgstr "Eraman amaierara"

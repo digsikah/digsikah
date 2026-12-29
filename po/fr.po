@@ -24400,3 +24400,23 @@ msgstr "Dans sa fenêtre, avec une lune qui arrête la musique quand vous allez 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
 msgstr "Choisissez une courte pause, sans blanc ou un fondu enchaîné dans Paramètres › Général."
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move"
+msgstr "Déplacer"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Up"
+msgstr "Monter"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Down"
+msgstr "Descendre"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the start"
+msgstr "Déplacer au début"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the end"
+msgstr "Déplacer à la fin"

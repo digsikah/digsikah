@@ -19362,3 +19362,23 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
 msgstr ""
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Up"
+msgstr "Move up"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move Down"
+msgstr "Move down"
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the start"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsonglists.py
+msgid "Move to the end"
+msgstr ""
