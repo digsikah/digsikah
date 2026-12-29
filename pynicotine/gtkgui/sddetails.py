@@ -15,6 +15,8 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdartistcell import get_picture_item
+from pynicotine.gtkgui.sdartistcell import get_picture_key
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdrequestcard import BackgroundReader
 from pynicotine.gtkgui.sdstatspage import Cover
@@ -327,13 +329,14 @@ class SharedSongs:
 
 
 class DetailsCover(Gtk.Grid):
-    """The cover of an album, four together for a folder with several, or a tile with an icon when there's none."""
+    """The cover of an album, four together for a folder with several, or a tile with an icon when there's none.
+    For the folder of an artist, their picture: square, as it stands for a folder. The circles are for people."""
 
     __gtype_name__ = "SdDetailsCover"
 
-    def __init__(self, song_paths, icon_name, loader, is_of_songs=False, seed=0):
+    def __init__(self, song_paths, icon_name, loader, is_of_songs=False, seed=0, artist=None):
         """is_of_songs: the songs you selected, each with a cover of its own. Without it, one for each folder; with more
-        of them than fit, the seed says which ones."""
+        of them than fit, the seed says which ones. artist: from get_pictured_artist."""
 
         super().__init__(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.START, valign=Gtk.Align.START)
         add_css_class(self, "sd-details-cover")
@@ -351,14 +354,38 @@ class DetailsCover(Gtk.Grid):
         self.tile.set_icon_name(icon_name)
         self.tile.icon.set_visible(not self.albums)  # it would flash before each cover
         self.attach(self.tile, 0, 0, 1, 1)
-        self.choose(seed)
+        self.artist = artist
+
+        if artist is None:
+            self.choose(seed)
+        else:
+            self._show_artist(seed)
+
+    def _show_artist(self, seed):
+
+        key, item = get_picture_key(self.artist), get_picture_item(self.artist)
+
+        def on_read(textures):
+
+            if textures is None:
+                # A damaged file
+                self.artist = None
+                self.choose(seed)
+                return
+
+            self.remove(self.tile)
+            cover = Cover(COVER_SIZE)
+            cover.show_album(key, item, self.loader)
+            self.attach(cover, 0, 0, 1, 1)
+
+        self.loader.get(key, item, on_read)
 
     def choose(self, seed):
         """Other covers, when there are more than the ones that fit. The ones on screen stay until these are read."""
 
         has_more = len(self.albums) > MOSAIC_COVERS and not self.is_of_songs
 
-        if not self.albums or (self.seed is not None and not has_more):
+        if self.artist is not None or not self.albums or (self.seed is not None and not has_more):
             return
 
         self.seed = seed

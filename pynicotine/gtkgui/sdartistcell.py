@@ -32,6 +32,11 @@ def get_picture_key(name):
     return "artist", fold(name)[0]
 
 
+def get_picture_item(name):
+    """What a CoverLoader needs to read the picture of an artist."""
+    return ArtistItem(name, "", 0, 0, 0, get_picture_key(name)[1], "")
+
+
 def get_artist_counts(item, is_short=False):
     """"8 albums · 1 song". is_short: only the first one, where both would be cut."""
 
@@ -70,7 +75,7 @@ class ArtistCircle(Cover):
 
         if key != self.key:
             self.is_waiting = True
-            self.show_album(key, ArtistItem(name, "", 0, 0, 0, key[1], ""), loader)
+            self.show_album(key, get_picture_item(name), loader)
 
     def set_size(self, size):
         super().set_size(size)
