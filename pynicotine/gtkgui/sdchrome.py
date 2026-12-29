@@ -168,9 +168,7 @@ class SouldiggerChrome:
         window.notebook.widget.set_margin_start(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_end(NOTEBOOK_MARGIN)
 
-        # The same 20 px below the last box. Above the first row, the 12 px the window leaves under the tabs, as many as
-        # between the row and its box
-        window.notebook.widget.set_margin_bottom(NOTEBOOK_MARGIN)
+        # Nothing more at the bottom: the pages' own 12 px, as many as the window leaves under the tabs
         self._create_offline_banner()
 
         # 12 px in the whole main window. Without it, buttons, fields, drop-downs and trees take the 14 px of the

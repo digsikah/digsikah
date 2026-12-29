@@ -473,7 +473,8 @@ class MiniPlayer:
 
     def place(self, overlay_box, has_page_margin=False):
         """At the end of the box of a page that covers the sections, or with None, over the status bar.
-        has_page_margin: the page leaves 20 px under it. The gap is always the 12 px between boxes."""
+        has_page_margin: the page leaves 20 px under it. The gap is always the 12 px between boxes, and under the player
+        there is as much space as above the page: 12 px in the sections, 20 px in the pages that cover them."""
 
         for css_class, is_set in (("sd-player-under-page", overlay_box is not None and not has_page_margin),
                                   ("sd-player-under-margin", overlay_box is not None and has_page_margin)):
@@ -836,18 +837,9 @@ class MiniPlayer:
         return sdaudio.FAILED if self._is_missing else backend.get_state()
 
     def _set_bar_visible(self, visible):
-        """The player is one more box under the section's box, aligned with it: the 20 px of the window's edge on
-        both sides and under it, and the 12 px between boxes above it."""
-
-        # pylint: disable-next=import-outside-toplevel
-        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN, PAGE_MARGIN, GAP
-
+        """The player is one more box under the section's box, aligned with it. The page's own 12 px at the bottom are
+        the gap between the two, and under the player there are as many (see the CSS)."""
         self.player_bar.set_visible(visible)
-        notebook = getattr(self.window, "notebook", None)
-
-        if notebook is not None:
-            # The pages keep their own 12 px at the bottom, which are the gap between the two boxes
-            notebook.widget.set_margin_bottom(max(0, GAP - PAGE_MARGIN) if visible else NOTEBOOK_MARGIN)
 
     def toggle(self):
 

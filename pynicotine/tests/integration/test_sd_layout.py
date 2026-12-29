@@ -14,7 +14,6 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import GAP
 
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_layout_data")
-CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 SCALES = (1.0, 1.25, 1.5, 1.75)
 MIN_WINDOW_WIDTH = 640
 # Being redone: take them out of here when their bars fit in a narrow window
@@ -28,30 +27,43 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class LayoutTest(TestCase):
-    """The space around the big boxes of every section is the same: EDGE px at the sides and at the bottom, and GAP px
-    between boxes and from the tabs to the first row."""
+    """The space around the big boxes of every section is the same: EDGE px at the sides, and GAP px
+    between boxes, from the tabs to the first row and from the last box to the status bar."""
 
     @classmethod
     def setUpClass(cls):
 
-        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
-
-        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
-            file_handle.write("[server]\nlogin = 'layouttest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              "[ui]\nwidth = 1280\nheight = 800\n")
-
-        # At 100 % and at 125 % of Windows (GTK draws at 100 % there, and Digsikah scales the px itself)
+        # At 100 % and at 125 % of Windows (GTK draws at 100 % there, and Digsikah scales the px itself). All at once,
+        # each with its own data: most of the time they only wait
         cls.results = {}
+        cls.covers = {}
+        probes = {}
 
         for scale in SCALES:
-            output_path = os.path.join(DATA_FOLDER_PATH, f"layout-{scale}.json")
-            env = dict(os.environ, SOULDIGGER_UI_SCALE=str(scale))
-            subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path,
-                            f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                           timeout=90, check=False, cwd=REPO_PATH, env=env)
+            folder_path = os.path.join(DATA_FOLDER_PATH, str(scale))
+            config_file = os.path.join(folder_path, "config")
+            output_path = os.path.join(folder_path, "layout.json")
+            os.makedirs(folder_path, exist_ok=True)
+
+            with open(config_file, "w", encoding="utf-8") as file_handle:
+                file_handle.write("[server]\nlogin = 'layouttest'\npassw = 'x'\nauto_connect_startup = False\n"
+                                  "[ui]\nwidth = 1280\nheight = 800\n")
+
+            probes[scale] = output_path, subprocess.Popen(  # pylint: disable=consider-using-with
+                [sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path,
+                 f"--config={config_file}", f"--user-data={folder_path}", "--ci-mode"],
+                cwd=REPO_PATH, env=dict(os.environ, SOULDIGGER_UI_SCALE=str(scale)))
+
+        for scale, (output_path, process) in probes.items():
+            try:
+                process.wait(timeout=120)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
 
             with open(output_path, encoding="utf-8") as file_handle:
                 cls.results[scale] = json.load(file_handle)
+                cls.covers[scale] = cls.results[scale].pop("covers")
 
     @classmethod
     def tearDownClass(cls):
@@ -107,8 +119,17 @@ class LayoutTest(TestCase):
                     else:
                         self.assertAlmostEqual(result["top"] - result["tab_row"][3], gap, delta=0.5,
                                                msg=f"top (what sets it: {result['top_chain']})")
-                    self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
-                                           msg="bottom")
+
+                    # As much space under the last box, or under the player, as above the first row
+                    player = result.get("player")
+
+                    if player:
+                        self.assertAlmostEqual(player[1] - result["bottom"], gap, delta=0.5, msg="above the player")
+                        self.assertAlmostEqual(player[0], edge, delta=0.5, msg="player left")
+                        self.assertAlmostEqual(player[2], width - edge, delta=0.5, msg="player right")
+
+                    last_bottom = player[3] if player else result["bottom"]
+                    self.assertAlmostEqual(result["status_bar"][1] - last_bottom, gap, delta=0.5, msg="bottom")
 
                     # One line on the left for the start of the title bar (the ←, else the logo), the icon of the first
                     # tab and the boxes
@@ -121,7 +142,7 @@ class LayoutTest(TestCase):
                     # A window of half a 1280 px screen still fits (Windows' small windows go to 640)
                     self.assertEqual(result["unnamed"], [], msg="buttons with an icon and no name (tooltip)")
 
-                    if section not in NARROW_PENDING | SWITCHES_WHEN_NARROW:
+                    if section.removesuffix("-player") not in NARROW_PENDING | SWITCHES_WHEN_NARROW:
                         self.assertLessEqual(result["min_width"], round(MIN_WINDOW_WIDTH * scale) - 2 * edge,
                                              msg="the page doesn't let the window be narrower")
 
@@ -137,3 +158,21 @@ class LayoutTest(TestCase):
 
                     for space in result["gaps"]:
                         self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")
+
+    def test_player_under_the_pages_that_cover_the_sections(self):
+        """Settings, Help and your profile start EDGE px under the title bar: the player ends EDGE px before the end of
+        the window, and not stuck to it."""
+
+        for scale, covers in self.covers.items():
+            for name, result in covers.items():
+                with self.subTest(scale=scale, page=name):
+                    left, top, right, bottom = result["player"]
+                    width, height = result["window"]
+                    edge = round(EDGE * scale)
+                    # Your profile leaves EDGE px of its own under it, the others nothing
+                    own_space = edge if name.startswith("own-profile") else 0
+                    self.assertAlmostEqual(height - bottom, edge, delta=0.5, msg="under the player")
+                    self.assertAlmostEqual(top - result["page"][3] + own_space, round(GAP * scale), delta=0.5,
+                                           msg="above the player")
+                    self.assertAlmostEqual(left, edge, delta=0.5, msg="left")
+                    self.assertAlmostEqual(width - right, edge, delta=0.5, msg="right")

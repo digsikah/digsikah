@@ -2635,20 +2635,22 @@ button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
 button.sd-swatch:checked,
 button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }
 
-/* Small player: one more box under the section's, aligned with it. The 20 px of the window's edge at the sides and
-   below, 12 px to the box above (set by sdplayer.py), 16 px inside like the cards, 48 px tall like the box headers */
+/* Small player: one more box under the section's, aligned with it. The 20 px of the window's edge at the sides,
+   12 px to the box above (the page's own) and to the status bar, as above the first row; 16 px inside like the cards,
+   48 px tall like the box headers */
 .sd-player {
     min-height: 48px;
-    margin: 0 20px 20px 20px;
+    margin: 0 20px 12px 20px;
     padding: 0 12px;  /* and 4 more in sdplayer.py */
     background-color: var(--sd-card);
     background-clip: padding-box;
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
 }
-/* On the pages that cover the sections: 12 px from the page, as between boxes. Your profile leaves 20 of its own */
-.sd-player.sd-player-under-page { margin-top: 12px; }
-.sd-player.sd-player-under-margin { margin-top: -8px; }
+/* On the pages that cover the sections: 12 px from the page, as between boxes, and 20 to the end of the window, as above
+   their title. Your profile leaves 20 of its own */
+.sd-player.sd-player-under-page { margin-top: 12px; margin-bottom: 20px; }
+.sd-player.sd-player-under-margin { margin-top: -8px; margin-bottom: 20px; }
 /* An accent ring, not a filled circle: the three icons keep the same color, as in Windows' Media Player, and it doesn't
    compete with the page's accent button */
 .sd-player button.sd-player-play {
