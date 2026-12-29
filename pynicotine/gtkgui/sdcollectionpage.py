@@ -3439,7 +3439,9 @@ class CollectionPage:
         """Only the one of this artist is read again: the others stay as they are."""
 
         key = get_picture_key(artist)
-        self.pictures.forget(key)
+
+        for loader in CoverLoader.loaders:
+            loader.forget(key)  # your profile has them too
 
         if self.artist is not None and get_picture_key(self.artist) == key:
             self.artist_page.update_picture()

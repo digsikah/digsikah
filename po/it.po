@@ -21121,10 +21121,6 @@ msgstr "In evidenza"
 msgid "Albums they download most"
 msgstr "Album più scaricati da te"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Chi scarica da te"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mappa"
@@ -22611,10 +22607,6 @@ msgstr "In Cartelle condivise, fai clic su «Con lucchetto», sopra le cartelle:
 msgid "Last 7 days"
 msgstr "Ultimi 7 giorni"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Ultimi 30 giorni"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Precedenti"
@@ -22670,16 +22662,6 @@ msgstr "Mostra la collezione"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Le tue statistiche"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s e %(countries)s in 30 giorni"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s in 30 giorni"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -24117,3 +24099,38 @@ msgstr "Attiva la campanella nella pagina di un artista e riceverai un avviso qu
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "uscita, album, campanella, avviso, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Dal primo giorno"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Hai inviato"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Scaricati da te"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Ha scaricato"
+msgstr[1] "Hanno scaricato"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Hai raggiunto"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "L'artista più scaricato"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They also download a lot"
+msgstr "Molto scaricati anche"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"

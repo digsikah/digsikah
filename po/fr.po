@@ -21151,10 +21151,6 @@ msgstr "Temps forts"
 msgid "Albums they download most"
 msgstr "Albums les plus téléchargés chez vous"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Qui télécharge chez vous"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Carte"
@@ -22641,10 +22637,6 @@ msgstr "Dans Dossiers partagés, cliquez sur « Verrouillés », au-dessus d
 msgid "Last 7 days"
 msgstr "7 derniers jours"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "30 derniers jours"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Plus anciennes"
@@ -22700,16 +22692,6 @@ msgstr "Voir la collection"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Vos statistiques"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s et %(countries)s en 30 jours"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s en 30 jours"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -24147,3 +24129,38 @@ msgstr "Activez la cloche sur la page d'un artiste et vous recevrez un avis quan
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "release, album, bell, MusicBrainz"
 msgstr "sortie, album, cloche, avis, MusicBrainz"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Depuis le premier jour"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Vous avez envoyé"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Téléchargés chez vous"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "A téléchargé"
+msgstr[1] "Ont téléchargé"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Vous avez atteint"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "L'artiste le plus téléchargé"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They also download a lot"
+msgstr "Très téléchargés aussi"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s : %(users)s"
