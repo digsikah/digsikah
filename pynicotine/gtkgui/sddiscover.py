@@ -33,8 +33,6 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_actions
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdidle import idle_add
-from pynicotine.gtkgui.widgets.sdidle import on_every_frame
-from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -94,7 +92,6 @@ FOLDER_ROWS_TWO_LINES_BELOW = 720
 PERSON_MIN_WIDTH = 368  # px at 100 %: the card of the person, with only the icons of the buttons
 # Narrower than this (px at 100 %), who they are goes in the header, so the albums and the songs have all the height
 PERSON_COLUMN_FROM = 1320
-HEAD_ICONS_BELOW = 560  # px at 100 %: the buttons of the person keep only their icon
 SEEDED_LIKES = 10
 # Who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -318,49 +315,30 @@ class PersonHead:
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
         self.widget.append(self.buttons)
 
-        self._is_narrow = False
-        on_every_frame(self.widget, self._on_tick)
-        on_new_width(self.widget, lambda: self._on_tick(self.widget, None))
-
-    def _on_tick(self, widget, _clock):
-        """In a narrow card the buttons keep only their icon, with the name in the tooltip, as a CommandBar, or there's
-        no room left for the name of the person."""
-
-        width = widget.get_width()
-        is_narrow = 0 < width < round(HEAD_ICONS_BELOW * get_ui_scale())
-
-        if width > 0 and is_narrow != self._is_narrow:
-            self._is_narrow = is_narrow
-            self._update_button_texts(self.buttons)
-
-        return True
-
-    def _update_button_texts(self, widget, button=None):
+    def _keep_only_icons(self, widget, button=None):
+        """The buttons of a header have only their icon, with the name in the tooltip, as a CommandBar and as every
+        other header with a person in the program (the chat, who has access). Their text is only in the card with the
+        big picture, where they are what you came for."""
 
         if isinstance(widget, Gtk.Label):
-            widget.set_visible(not self._is_narrow)
+            widget.set_visible(False)
 
-            if button is not None and (button.get_tooltip_text() or widget.get_text()) == widget.get_text():
-                button.set_tooltip_text(widget.get_text() if self._is_narrow else None)
+            if button is not None:
+                if not button.get_tooltip_text():
+                    button.set_tooltip_text(widget.get_text())
+
                 button.update_property([Gtk.AccessibleProperty.LABEL], [widget.get_text()])
+                add_css_class(button, "sd-pane-icon-button")
+                widget.get_parent().set_halign(Gtk.Align.CENTER)
             return
 
         if isinstance(widget, Gtk.Button):
             button = widget
-        elif isinstance(widget, Gtk.Stack):
-            # Follow, Following: the tooltip is the one of the text you see
-            shown = widget.get_visible_child()
-            child = widget.get_first_child()
-
-            while child is not None:
-                self._update_button_texts(child, button if child is shown else None)
-                child = child.get_next_sibling()
-            return
 
         child = widget.get_first_child()
 
         while child is not None:
-            self._update_button_texts(child, button)
+            self._keep_only_icons(child, button)
             child = child.get_next_sibling()
 
     def _on_info_tooltip(self, label, _pos_x, _pos_y, _keyboard_mode, tooltip):
@@ -410,7 +388,7 @@ class PersonHead:
 
         if buttons is not None:
             self.buttons.append(buttons)
-            self._update_button_texts(buttons)
+            self._keep_only_icons(buttons)
 
 
 def add_person_card(page, parent, beside=None, wrap=None):
@@ -1294,7 +1272,7 @@ class DiscoverPage(PeopleRecords):
         self.add_row.append(self.add_entry)
         self.add_row.append(confirm_button)
 
-        self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER)
+        self.refresh_button = Gtk.Button(icon_name="sd-fl-arrow-sync-circle-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.refresh_button, "flat")
         add_css_class(self.refresh_button, "sd-icon-button")
         self.refresh_button.connect("clicked", self.on_refresh)

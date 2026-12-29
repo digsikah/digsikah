@@ -1284,7 +1284,7 @@ class MyShares:
         TeachingTip("locks", self.lock_button, _("How do locks work?"), help_text).show_when_mapped()
 
         access_content = Gtk.Box(spacing=6)
-        access_content.append(Gtk.Image(icon_name="sd-fl-people-team-symbolic"))
+        access_content.append(Gtk.Image(icon_name="sd-key-symbolic"))
         access_label = _label(_("Who has access…"), ellipsize=False)
         access_content.append(access_label)
         self.access_count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
@@ -5352,8 +5352,8 @@ class MyShares:
     def _fill_person_header(self, username):
 
         self.person_status_label = self._detail_header(self.person_header, self._avatar(username), username, "", (
-            ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
-            ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
+            ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username)),
+            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username))
         ))
         self._show_person_status(username)
 
@@ -5637,8 +5637,8 @@ class MyShares:
 
         # Who, as in the details of a user: following them and their folders are in their profile
         self._detail_header(self.request_header, self._avatar(username), username, " · ".join(relation), (
-            ("sd-person-symbolic", _("Open their profile"), lambda *_args: core.userinfo.show_user(username)),
-            ("sd-chat-symbolic", _("Write to them"), lambda *_args: core.privatechat.show_user(username))
+            ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username)),
+            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username))
         ))
 
         # What we know about them, from our own history
@@ -5722,8 +5722,7 @@ class MyShares:
         self.request_footer.append(Gtk.Separator())
         buttons = Gtk.Box(spacing=12)
         buttons.append(split_button)
-        # In the 360 px pane "We remember the last duration" goes to the arrow's tooltip
-        duration_button.set_tooltip_text(_("We remember the last duration"))
+        duration_button.set_tooltip_text(_("Choose for how long. We remember the last one."))
         buttons.append(Gtk.Box(hexpand=True))
         buttons.append(deny_button)
         self.request_footer.append(buttons)

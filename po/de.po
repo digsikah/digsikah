@@ -4076,8 +4076,8 @@ msgid "Deny"
 msgstr "Ablehnen"
 
 #: pynicotine/gtkgui/myshares.py:2318
-msgid "We remember the last duration"
-msgstr "Wir merken uns die letzte Dauer"
+msgid "Choose for how long. We remember the last one."
+msgstr "Wähle, für wie lange. Wir merken uns die letzte Dauer."
 
 #: pynicotine/gtkgui/myshares.py:2339
 msgid "Downloaded from you"

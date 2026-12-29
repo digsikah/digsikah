@@ -63,7 +63,7 @@ class MenuIconsTest(TestCase):
         shared = {
             "sd-open-external-symbolic", "sd-folder-open-symbolic", "sd-retry-symbolic", "sd-search-symbolic",
             "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
-            "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
+            "sd-attach-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
             "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
             "sd-browse-symbolic", "sd-fl-pin-symbolic",
@@ -103,3 +103,32 @@ class MenuIconsTest(TestCase):
         # A file and a folder are not the same download
         self.assertNotEqual(MENU_ICONS_BY_ID["download_files"], MENU_ICONS_BY_ID["download_folder"])
         self.assertNotEqual(MENU_ICONS_BY_ID["upload_files"], MENU_ICONS_BY_ID["upload_folder"])
+
+    def test_a_button_has_the_icon_of_its_menu_item(self):
+        """The same command, the same icon: people learn it once. A button without text depends on it."""
+
+        def plain(text):
+            return text.replace("_", "").rstrip("….").strip()
+
+        menu_icons = {}
+
+        for text, icon_name in MENU_ICONS.items():
+            menu_icons.setdefault(plain(text), set()).add(icon_name)
+
+        code = _read_gtkgui_code()
+        name = r'_\("((?:[^"\\]|\\.)+)"\)'
+        icon = r'"(sd-[a-z0-9-]+-symbolic)"'
+        buttons = [(match[1], match[0]) for match in re.findall(
+            r'Gtk\.Button\(\s*icon_name=' + icon + r',[^()]*?tooltip_text=' + name, code)]
+        buttons += re.findall(
+            r'with_icon\(\s*Gtk\.Button\((?:[^()]|\([^()]*\))*?label=' + name + r'(?:[^()]|\([^()]*\))*\),\s*' + icon,
+            code)
+
+        self.assertGreater(len(buttons), 20)
+
+        # The trash of a menu takes rows out of a list; the × of a rule or a card takes away the element it is on
+        elements = {("Remove", "sd-dismiss-symbolic"), ("Remove from list", "sd-dismiss-symbolic")}
+
+        for text, icon_name in buttons:
+            if plain(text) in menu_icons and (text, icon_name) not in elements:
+                self.assertIn(icon_name, menu_icons[plain(text)], text)

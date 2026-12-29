@@ -220,6 +220,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             filters_content.append(self.sd_filters_count)
             self.sd_filters_button = Gtk.ToggleButton(child=filters_content, valign=Gtk.Align.CENTER,
                                                       visible=False)
+            set_name(self.sd_filters_button, _("Filters"))
             add_css_class(self.sd_filters_button, "sd-chip")
             add_css_class(self.sd_filters_button, "sd-filters-proxy")
             self.sd_filters_button.connect("toggled", self._sd_on_filters_proxy_toggled)
@@ -1036,6 +1037,44 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         if getattr(tab, "sd_filters_panel", None) is None and button.get_active() != tab.filters_button.get_active():
             button.set_active(tab.filters_button.get_active())
+
+    def sd_update_toolbar_texts(self):
+        """In a narrow window the last quick filter was cut. What the row can do without goes first: "Filters" keeps
+        only its funnel, with the name in the tooltip, and then the count says only the results, with the users in the
+        tooltip."""
+
+        tab = self.sd_filters_tab
+        row = self.sd_filters_button.get_parent()
+
+        if tab is None or row is None or row.get_width() <= 0 or tab.sd_summary_label is None:
+            return
+
+        def get_text_width(label, text):
+            return label.create_pango_layout(text).get_pixel_size()[0]
+
+        filters_label, summary_label = self.sd_filters_label, tab.sd_summary_label
+        results_text, whole_text = tab.sd_summary_texts
+        name_width = (get_text_width(filters_label, filters_label.get_text())
+                      + filters_label.get_parent().get_spacing())
+        whole_width = get_text_width(summary_label, whole_text)
+
+        # As wide as the row would like to be with all its texts
+        needed_width = (row.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                        - row.get_margin_start() - row.get_margin_end()
+                        + (0 if filters_label.get_visible() else name_width)
+                        + whole_width - get_text_width(summary_label, summary_label.get_text()))
+        has_name = needed_width <= row.get_width()
+        has_users = has_name or needed_width - name_width <= row.get_width()
+
+        if has_name != filters_label.get_visible():
+            filters_label.set_visible(has_name)
+            self.sd_filters_button.set_tooltip_text(None if has_name else filters_label.get_text())
+
+        text = whole_text if has_users else results_text
+
+        if text != summary_label.get_text():
+            summary_label.set_text(text)
+            summary_label.set_tooltip_text(None if has_users else whole_text)
 
     def _sd_on_filters_proxy_toggled(self, button):
         """Opens the filters of the open search in a flyout under "Filters N", as "Wishes" opens its own."""
@@ -1857,6 +1896,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # "214 results · 38 users" right after the filters, which change it, instead of the counter on the left
             self.results_button.get_parent().set_visible(False)
             self.expand_button.set_visible(False)
+            self.sd_summary_texts = ("", "")  # the results, and with the users too
             self.sd_summary_label = Gtk.Label(xalign=0, margin_start=6)  # 12 with the spacing of the bar
             add_css_class(self.sd_summary_label, "sd-toolbar-summary")
             # While results are still arriving, a progress ring after the count: when it goes, the count doesn't move
@@ -2060,7 +2100,13 @@ class Search:  # pylint: disable=too-many-public-methods
         chips_row = self.add_wish_button.get_parent()
         # In a narrow window the last chips are cut instead of making the window wider
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
-        chips_row.prepend(shrinkable(chips_box))
+        chips_scroll = shrinkable(chips_box)
+        chips_row.prepend(chips_scroll)
+
+        if hasattr(self.searches, "sd_filters_label"):
+            # The row, when the window changes; the filters, when the count of results needs more room
+            for widget in (chips_row, chips_scroll):
+                on_new_width(widget, self.searches.sd_update_toolbar_texts)
 
         # The result filters go one under the other when there's no room for two in a row
         flow_box = self.filters_container.get_child().get_first_child()
@@ -5020,12 +5066,14 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if self.sd_summary_label is not None:
             num_users = len(self.users) + len(self.sd_held_users)
-            self.sd_summary_label.set_text(
-                (ngettext("%(num)s result", "%(num)s results", self.num_results_matching)
-                 % {"num": humanize(self.num_results_matching) + str_plus})
-                + " · "
-                + ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
-            )
+            results_text = (ngettext("%(num)s result", "%(num)s results", self.num_results_matching)
+                            % {"num": humanize(self.num_results_matching) + str_plus})
+            self.sd_summary_texts = (results_text, results_text + " · " + ngettext(
+                "%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)})
+            self.sd_summary_label.set_text(self.sd_summary_texts[1])
+
+            if self.searches.sd_filters_tab is self:
+                self.searches.sd_update_toolbar_texts()
 
     def on_quality_tooltip(self, treeview, iterator):
 
