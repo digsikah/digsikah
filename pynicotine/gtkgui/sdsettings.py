@@ -2529,12 +2529,21 @@ class SouldiggerSettings:
         pill_width, pill_height = max(width, round(3 * get_ui_scale())), round(16 * get_ui_scale())
         return x, y + (height - pill_height) / 2, pill_width, pill_height
 
+    def _turn_part(self, is_forward):
+
+        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
+
+        if MODE != "none":
+            self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
+            self.application.window.sd_chrome.turn_part(self.stack, is_forward, is_vertical=True)
+
     def on_section_selected(self, _list_box, list_row):
 
         if list_row is None:
             return
 
         if list_row is not self.pill_row:
+            self._turn_part(self.pill_row is None or list_row.get_index() > self.pill_row.get_index())
             self.sidebar_line.slide(self.pill_row, list_row)
             self.pill_row = list_row
 

@@ -1348,6 +1348,7 @@ class OwnProfileView:
         has_fade = (album is None and not self.is_arriving
                     and not {self.page_id, page_id or self.page_id} & set(COLLECTION_PAGES))
         self.is_arriving = False
+        self._turn_page(page_id, album)
 
         if page_id is not None:
             self.collection_page.keep_place()
@@ -1397,7 +1398,7 @@ class OwnProfileView:
         focus_widget = window.get_focus()
         had_focus = focus_widget is not None and focus_widget.is_ancestor(self.stack)
         self.stack.set_transition_type(
-            Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
+            Gtk.StackTransitionType.CROSSFADE if has_fade and not self._is_turning() else Gtk.StackTransitionType.NONE)
         self.refresh()
 
         if album is not None:
@@ -1422,6 +1423,23 @@ class OwnProfileView:
 
         if chrome is not None:
             chrome.update_back_button()
+
+    @staticmethod
+    def _is_turning():
+        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
+        return MODE != "none"
+
+    def _turn_page(self, page_id, album):
+        """PROTOTYPE."""
+
+        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
+        chrome = getattr(self.users_view.window, "sd_chrome", None)
+
+        if MODE == "none" or chrome is None or album is not None or page_id in {None, self.page_id}:
+            return
+
+        order = ["profile", "edit", "history", "stats", "collection", "artist", "album"]
+        chrome.turn_part(self.stack, order.index(page_id) > order.index(self.page_id))
 
     def _hold_album_page(self, page_id):
         """The album whose cover goes from this page to the next one, or None if there's no such movement."""

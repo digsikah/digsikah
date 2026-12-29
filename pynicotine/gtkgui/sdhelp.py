@@ -854,6 +854,8 @@ class HelpDialog:
     def on_topic_selected(self, _list_box, row):
 
         if row is not None:
+            is_forward = self.current_row is None or row.get_index() > self.current_row.get_index()
+            self.application.window.sd_chrome.turn_part(self.stack, is_forward, is_vertical=True)
             self.current_row = row
             self.found_query = self.found_topic_id = None
             self.search_entry.set_text("")

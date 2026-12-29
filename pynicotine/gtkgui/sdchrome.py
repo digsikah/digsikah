@@ -437,6 +437,7 @@ class SouldiggerChrome:
         self.overlay_places = {}  # name of show_settings(): (label, get its state, show it again with a state)
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
+        self.page_turn = None
         self.content_stack = None
         self.overlay_box = None
         self.settings_escape_handlers = {}  # and its own Esc, for when the focus is out of the page
@@ -471,6 +472,10 @@ class SouldiggerChrome:
             self.content_stack.add_named(settings_widget, name)
 
         previous_name = self.content_stack.get_visible_child_name()
+
+        if previous_name != name:
+            self.turn_page()
+
         self.keep_collection()
 
         if previous_name != name:
@@ -570,6 +575,7 @@ class SouldiggerChrome:
         if self.content_stack is None:
             return
 
+        self.turn_page()
         previous_name = self.content_stack.get_visible_child_name()
         self.keep_collection()
 
@@ -590,7 +596,8 @@ class SouldiggerChrome:
         """To and from Your collection there's no fade, as between the other sections. The two bars change place: with a
         fade they went out and came back, and the page that was leaving jumped up to where they had been."""
 
-        has_fade = not is_collection and not self.is_in_collection()
+        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
+        has_fade = MODE == "none" and not is_collection and not self.is_in_collection()
         self.content_stack.set_transition_type(
             Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
 
@@ -839,6 +846,8 @@ class SouldiggerChrome:
 
         if not page.get_visible():
             return False
+
+        self.turn_page()
 
         tab = self.window.tabs.get(page.id)
 
@@ -1944,10 +1953,102 @@ class SouldiggerChrome:
     # Light and dark change at once, as in Windows 11 and its apps (no fade) #
 
     def _get_content(self):
-        return self.window.widget.get_child()
+        return next(iter(self.page_turn), None) if self.page_turn is not None else self.window.widget.get_child()
 
     def _set_content(self, widget):
-        self.window.widget.set_child(widget)
+
+        if self.page_turn is not None:
+            self.page_turn.set_content(widget)
+        else:
+            self.window.widget.set_child(widget)
+
+    def turn_page(self):
+        """PROTOTYPE. Before any change of page."""
+
+        if self.page_turn is None:
+            from pynicotine.gtkgui.widgets.sdpageturn import PageTurn  # pylint: disable=import-outside-toplevel
+            content = self._get_content()
+            self._set_content(None)
+            self.page_turn = PageTurn()
+            self.window.widget.set_child(self.page_turn)
+            self.page_turn.set_content(content)
+            return
+
+        old = self._get_turn_place()
+        is_back = self._going_back
+        self.page_turn.hold(lambda: self._get_turn_region(old), lambda: self._get_turn_direction(old, is_back),
+                            self._get_turned_page)
+
+    def turn_part(self, widget, is_forward, is_vertical=False):
+        """PROTOTYPE. Only what's inside this widget changes."""
+
+        if self.page_turn is None or not widget.get_mapped():
+            return
+
+        def get_region():
+            _is_valid, bounds = widget.compute_bounds(self.page_turn)
+            return bounds.get_x(), bounds.get_y(), bounds.get_width(), bounds.get_height()
+
+        side = 1 if is_forward and not self._going_back else -1
+        self.page_turn.hold(get_region, lambda: (0, side) if is_vertical else (side, 0),
+                            widget.get_visible_child)
+
+    def _get_turned_page(self):
+        if self._is_settings_visible():
+            return self.content_stack.get_visible_child()
+        return self.window.notebook.get_current_page()
+
+    def _get_turn_place(self):
+
+        page_id = self.current_page_id
+        overlay = (self.content_stack.get_visible_child_name()
+                   if self.content_stack is not None and self._is_settings_visible() else None)
+        bars = []
+
+        for bar in (self.tab_row, self.status_bar, self.window.sd_player.player_bar):
+            is_valid, bounds = bar.compute_bounds(self.page_turn) if bar is not None and bar.get_mapped() else (0, None)
+            bars.append((round(bounds.get_y()), round(bounds.get_y() + bounds.get_height())) if is_valid else None)
+
+        group_ids = [group[0] for group in self.get_ordered_groups()]
+        group_id = COLLECTION if self.is_in_collection() else self.group_of_page.get(page_id)
+        order = (group_ids.index(group_id) if group_id in group_ids else 0,
+                 list(self.group_of_page).index(page_id) if page_id in self.group_of_page else 0)
+
+        if overlay and group_id != COLLECTION:
+            order = (99, 0)
+
+        return page_id, overlay, bars, order, group_id
+
+    def _get_turn_region(self, old):
+
+        new = self._get_turn_place()
+        top, bottom = 0, self.page_turn.get_height()
+
+        if old[2][0] and old[2][0] == new[2][0]:
+            top = new[2][0][1]
+
+            if old[4] == new[4] and old[0] != new[0] and not new[1]:
+                # Between two pages of a section, their selector stays: its piece is sliding
+                toolbar = self.window.tabs[new[0]].toolbar
+
+                if toolbar.get_mapped():
+                    _is_valid, bounds = toolbar.compute_bounds(self.page_turn)
+                    top = bounds.get_y() + bounds.get_height()
+
+        for bar, other in zip(old[2][1:], new[2][1:]):
+            if bar and bar == other:
+                bottom = min(bottom, bar[0])
+
+        return 0, top, self.page_turn.get_width(), bottom - top
+
+    def _get_turn_direction(self, old, is_back):
+
+        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
+
+        if MODE == "rise":
+            return 0, 1
+
+        return -1 if is_back or self._get_turn_place()[3] < old[3] else 1, 0
 
     def update_theme_button(self, *_args):
 
