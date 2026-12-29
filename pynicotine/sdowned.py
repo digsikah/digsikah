@@ -144,6 +144,28 @@ class OwnedFiles:
 
         return max(folders.values(), key=len)[0] if folders else None
 
+    def find_copy(self, basename, size, attributes=None):
+        """Your best copy of a song, in your shared folders. None if you don't share it: a download has no path here."""
+
+        length = getattr(attributes, "length", None)
+        mine = self.get_titles().get(normalize_title(basename), ())
+        copies = [(rank, path) for my_size, my_length, rank, path in mine
+                  if path and self._is_same_song(size, length, my_size, my_length)]
+
+        return max(copies, key=lambda copy: copy[0])[1] if copies else None
+
+    def describe_owned(self, basename, size, attributes=None):
+        """The words of the mark of a song you have: "you have it", with the format of yours if it's another one."""
+
+        extension = basename.rpartition(".")[2].lower()
+        path = self.find_copy(basename, size, attributes)
+        my_extension = os.path.splitext(path)[1][1:].lower() if path else ""
+
+        if not my_extension or my_extension == extension:
+            return _("you have it")
+
+        return _("you have it, in %s") % my_extension.upper()
+
     def get_missing_files(self, item):
         """The files of a record or folder of someone that you don't have, if you have some of the others: what
         downloading it asks for. None: the whole folder. item: with its "files", and "audio_files" if they were told

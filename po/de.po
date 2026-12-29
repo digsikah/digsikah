@@ -9996,6 +9996,11 @@ msgstr "%(num)s neue Ergebnisse anzeigen"
 msgid "you have it"
 msgstr "hast du schon"
 
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr "hast du schon, als %s"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
 msgstr "Hast du schon"
@@ -22554,6 +22559,10 @@ msgstr "Dateien unter „Freigegebene Ordner“ verwalten"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show in Shared folders"
 msgstr "Unter „Freigegebene Ordner“ anzeigen"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
+msgstr "Deine Kopie öffnen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No year"

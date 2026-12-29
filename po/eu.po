@@ -9983,6 +9983,11 @@ msgstr "Erakutsi %(num)s emaitza berri"
 msgid "you have it"
 msgstr "baduzu"
 
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr "baduzu, %s formatuan"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
 msgstr "Baduzu"
@@ -19618,6 +19623,10 @@ msgstr "Kudeatu fitxategiak Partekatutako karpetetan"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show in Shared folders"
 msgstr "Erakutsi Partekatutako karpetetan"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
+msgstr "Ireki zure kopia"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No year"

@@ -9947,6 +9947,11 @@ msgstr "Mostrar %(num)s resultados nuevos"
 msgid "you have it"
 msgstr "ya lo tienes"
 
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr "ya lo tienes, en %s"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
 msgstr "Ya lo tienes"
@@ -21547,6 +21552,10 @@ msgstr "Gestionar los archivos en Carpetas compartidas"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show in Shared folders"
 msgstr "Mostrar en Carpetas compartidas"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
+msgstr "Abrir tu copia"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No year"

@@ -9436,6 +9436,11 @@ msgstr "%(num)s unread message"
 msgid "you have it"
 msgstr ""
 
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr ""
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
 msgstr ""
@@ -17093,6 +17098,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show in Shared folders"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
