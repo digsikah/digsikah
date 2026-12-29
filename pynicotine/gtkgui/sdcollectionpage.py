@@ -594,7 +594,7 @@ class SongCell(SongTile):
             self.year_label.set_label(last_line)
             # By what you listen to, it's how many times, or how long ago
             self.year_label.set_size_request(
-                PLAYED_WIDTH if self.page.grouping == PLAYED and self.page.kind == SONGS else YEAR_WIDTH, -1)
+                PLAYED_WIDTH if self.page.grouping == PLAYED else YEAR_WIDTH, -1)
 
         # A loose one has no album to say: its title may take all the line
         self.album_label.set_visible(not self.is_track and self.page.has_album_column and bool(item.album_title))
