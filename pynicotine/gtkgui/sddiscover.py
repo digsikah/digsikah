@@ -1296,7 +1296,7 @@ class DiscoverPage(PeopleRecords):
         self.add_row.append(self.add_entry)
         self.add_row.append(confirm_button)
 
-        self.refresh_button = Gtk.Button(icon_name="sd-fl-arrow-sync-circle-symbolic", valign=Gtk.Align.CENTER)
+        self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(self.refresh_button, "flat")
         add_css_class(self.refresh_button, "sd-icon-button")
         self.refresh_button.connect("clicked", self.on_refresh)

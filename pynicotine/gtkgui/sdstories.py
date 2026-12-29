@@ -640,7 +640,7 @@ class StoryStrip(Stories):
         self._ban_marks = []
 
         self.more_button = Gtk.Button(
-            icon_name="sd-fl-arrow-sync-circle-symbolic", tooltip_text=_("Show others"), visible=False)
+            icon_name="view-refresh-symbolic", tooltip_text=_("Show others"), visible=False)
         self.more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Show others")])
         add_css_class(self.more_button, "flat")
         add_css_class(self.more_button, "sd-pane-icon-button")

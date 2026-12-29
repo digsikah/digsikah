@@ -1011,60 +1011,33 @@ class TileGrid(Gtk.Grid):
             self.add_tile(tile)
 
 
-class ChosenCountry(Gtk.Box):
-    """The country the page is about, beside the title over the map, with a button to forget it and two to go through
-    the others."""
+class CountryArrows(Gtk.Box):
+    """The two arrows in the header over the map, to go through its countries. Which one the page is about is said
+    once, with the filters: they stay in sight however far down the page is."""
 
-    __gtype_name__ = "SdStatsChosenCountry"
+    __gtype_name__ = "SdStatsCountryArrows"
 
-    def __init__(self, on_choose, on_remove):
-        """on_choose(code); on_remove()."""
+    def __init__(self, on_choose):
+        """on_choose(code)."""
 
-        super().__init__(spacing=4, visible=False, valign=Gtk.Align.CENTER)
-        add_css_class(self, "sd-chosen-country")
+        super().__init__(spacing=4, valign=Gtk.Align.CENTER)
         self._codes = {}  # step: country before (-1) or after (1)
-        self._buttons = {}
+        self.buttons = {}
 
-        # Before the name, so that they stay under the pointer whatever its length
         for step, icon_name in ((-1, "sd-chevron-left-symbolic"), (1, "sd-chevron-right-symbolic")):
-            self._buttons[step] = button = self._create_button(
-                icon_name, lambda _button, step=step: on_choose(self._codes[step]))
+            self.buttons[step] = button = Gtk.Button(icon_name=icon_name)
+            add_css_class(button, "sd-icon-button")
+            button.connect("clicked", lambda _button, step=step: on_choose(self._codes[step]))
             self.append(button)
 
-        self.flag = Gtk.Image(valign=Gtk.Align.CENTER, margin_start=8, margin_end=4)
-        add_css_class(self.flag, "sd-stats-flag")
-        self.append(self.flag)
-        self.name_label = full_text_when_cut(new_label())
-        self.append(self.name_label)
-        self.remove_button = self._create_button("sd-dismiss-symbolic", lambda _button: on_remove())
-        self.append(self.remove_button)
-
-    @staticmethod
-    def _create_button(icon_name, on_click):
-
-        button = Gtk.Button(icon_name=icon_name, valign=Gtk.Align.CENTER)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-pane-icon-button")
-        button.connect("clicked", on_click)
-        return button
-
     def set_country(self, code, codes=()):
-        """codes: those of the list, in its order."""
+        """codes: those of the list, in its order. With none chosen, the next one is the first."""
 
-        self.set_visible(code is not None)
+        index = codes.index(code) if code in codes else -1
+        self.set_visible(bool(codes))
 
-        if code is None:
-            return
-
-        name = get_country_name(code)
-        self.flag.set_from_icon_name(get_flag_icon_name(code))
-        self.name_label.set_label(name)
-        self.remove_button.set_tooltip_text(_("Remove %s") % name)
-        set_name(self.remove_button, _("Remove %s") % name)
-        index = codes.index(code) if code in codes else None
-
-        for step, button in self._buttons.items():
-            is_there = index is not None and 0 <= index + step < len(codes)
+        for step, button in self.buttons.items():
+            is_there = 0 <= index + step < len(codes)
             self._codes[step] = codes[index + step] if is_there else None
             neighbor = get_country_name(self._codes[step]) if is_there else None
             text = _("Previous") if step < 0 else _("Next")
@@ -1325,9 +1298,8 @@ class StatisticsPage:
         # Whose users they are, when the page is about a country
         self.users_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         cards["users"].extras.append(self.users_label)
-        self.chosen_country = ChosenCountry(
-            lambda code: self.toggle("country", code), self._on_country_removed)
-        self.board.groups["users"].add_detail(self.chosen_country)
+        self.country_arrows = CountryArrows(lambda code: self.toggle("country", code))
+        cards["map"].add_controls(self.country_arrows)
 
         for card_id, content in contents.items():
             if card_id != "map":
@@ -1530,14 +1502,8 @@ class StatisticsPage:
     def _on_country_hovered(self, row):
 
         if row is None or row.key != self.filters.get("country"):
-            # The chosen one already has its outline, and its name over the map
+            # The chosen one already has its outline, and its name with the filters
             self._on_user_hovered(row)
-
-    def _on_country_removed(self):
-
-        self.clear_filters("country")
-        # The button that was pressed is gone, as when a filter is removed from above
-        self.own_profile.stats_menu_button.grab_focus()
 
     def _get_filter_text(self, kind, value):
 
@@ -2094,7 +2060,8 @@ class StatisticsPage:
         num_unknown = total - sum(count.num_files for count in known)
         maximum = known[0].num_files if known else 1
         self._num_country_files = total
-        self.chosen_country.set_country(self.filters.get("country"), [count.key for count in known])
+        self.country_arrows.set_country(
+            self.filters.get("country"), [count.key for count in known] if self._is_up else [])
         rows = [
             Row(count.key, get_country_name(count.key), count.num_files / maximum,
                 format_percent(count.num_files, total),
