@@ -114,6 +114,18 @@ def main():
                 "wait": quit_from_tray(True, answer="quit", wait=True),
                 "stay": quit_from_tray(True, answer="run_background")
             }
+
+            # From the taskbar, with the window open: asked twice, there's one question
+            type(core.uploads).has_active_uploads = lambda _self: True
+            window.application.activate()
+            pump()
+            window.application.on_quit_request()
+            window.application.on_quit_request()
+            results["questions"] = len(Window.active_dialogs)
+            pump()
+            Window.active_dialogs[-1].close()
+            pump()
+            results["questions_after"] = [len(Window.active_dialogs), window.is_visible()]
             type(core).quit, type(core.uploads).has_active_uploads = quit_core, has_active_uploads
             type(core.uploads).request_shutdown = request_shutdown
             window.application.activate()
