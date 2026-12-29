@@ -512,7 +512,8 @@ class CollectionRow(Gtk.Box):
         self.cells = []
         self.grid = None
         self.names_grid = None
-        self.title_box = self.title_label = self.title_count = None
+        self.title_box = self.title_label = self.title_count = self.title_button = None
+        self.shown_kind = ""  # what the button beside the title shows all of
         self.is_outdated = False
         self.is_queued = False
         self.connect("map", self._on_map)
@@ -712,6 +713,7 @@ class CollectionPage:
         self.pictures = CoverLoader(max_covers=MAX_PICTURES)  # of the artists
         self.items = {kind: [] for kind in KINDS}
         self._album_songs = (None, [])  # (albums, their songs), for the search
+        self.found_songs = []        # by a search of everything: more than the ones in sight
         self.row_kinds = None        # what is in each row, when there are a few of each
         self.is_song_list = False    # the loose songs one by one, not in piles
         self._piles = (None, None, [])  # (songs, grouping, their piles)
@@ -1085,6 +1087,9 @@ class CollectionPage:
     def reset(self):
         """Opened from your profile: from the top, without the search of the last time."""
 
+        if self.kind == ALL:
+            self._set_kind(self._before_search[0] if self._before_search is not None else ALBUMS)
+
         self.query = ""
         self.is_reviewing = False
         self.is_various = False
@@ -1165,7 +1170,7 @@ class CollectionPage:
             self._set_items(summary)
             albums, songs = found
 
-            if not self.has_chosen_kind and not albums and songs:
+            if not self.has_chosen_kind and not self.query and not albums and songs:
                 self._set_kind(SONGS)
 
         width = self._get_width()
@@ -1466,6 +1471,7 @@ class CollectionPage:
         self.small_genres = set()
         self.first_small_row = None
         self.shown_kind = ALL
+        self.found_songs = found[SONGS]
         self.num_shown = len(found[ALL])
         self.genre_panel.close()
         titles = {ALBUMS: _("Albums"), ARTISTS: _("Artists"), SONGS: _("Songs")}
@@ -1502,6 +1508,7 @@ class CollectionPage:
     def _fill_list(self, items):
 
         self.row_kinds = None
+        self.found_songs = []
         self.shown_kind = self.kind
 
         items, small_items = self._split_artists(items) if self.kind == ARTISTS else (items, [])
@@ -2370,7 +2377,7 @@ class CollectionPage:
             self.jump_motion.finish()
             return False
 
-        if step_y and not self.is_song_list:
+        if step_y and not self.is_song_list and self.kind != ALL:
             button = self.size_box.get_first_child() if step_y < 0 else self.size_box.get_last_child()
             button.set_active(True)
 
@@ -2629,8 +2636,9 @@ class CollectionPage:
     def play_song(self, file_path, can_pause=True):
         """A loose song of the list, and from there to its end."""
 
-        self.play_album([item.file_path for row in self.rows for item in row
-                         if not isinstance(item, Divider) and item.is_song], file_path, can_pause)
+        songs = self.found_songs or [
+            item for row in self.rows for item in row if not isinstance(item, Divider) and item.is_song]
+        self.play_album([item.file_path for item in songs], file_path, can_pause)
 
     def show_album(self, album):
         """From the covers, from your profile, from an artist or from another album: that is where Back goes."""
@@ -2782,7 +2790,8 @@ class CollectionPage:
 
         album = next((item for item in self.items[ALBUMS] if file_path in item.file_paths), None)
 
-        if album is None and not (is_here and self.own_profile.page_id == "collection" and self.is_song_list
+        if album is None and not (is_here and self.own_profile.page_id == "collection"
+                                  and (self.is_song_list or self.row_kinds is not None)
                                   and any(
                                       item.key == (True, file_path) for row in self.rows for item in row
                                       if not isinstance(item, Divider))):
@@ -2808,7 +2817,7 @@ class CollectionPage:
         shown = self._shown
         is_in_search = is_here and any(song in row for row in self.rows)
 
-        if song is not None and (self.kind != SONGS or (self.query and not is_in_search)):
+        if song is not None and not is_in_search and (self.kind != SONGS or self.query):
             # Among all of them: a search could leave it out
             self.reset()
             self._set_kind(SONGS)
@@ -2934,6 +2943,9 @@ class CollectionPage:
         if item.sort_name and not item.is_compilation:
             self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
 
+        if item.is_song and item.album_title:
+            self.own_profile.append_menu_item(menu, _("Go to album"), item.file_path, "sdcollection.album")
+
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"),
                                           item.file_path if item.is_song else item.folder_path, "sdcollection.show")
 
@@ -2953,7 +2965,8 @@ class CollectionPage:
             ("embed-cover", self.on_embed_cover, "s"),
             ("play-pile", self.on_play_pile, "s"), ("shuffle-pile", self.on_shuffle_pile, "s"),
             ("play-artist", lambda _action, artist: self.artist_page.play_artist(artist.get_string()), "s"),
-            ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s")
+            ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s"),
+            ("album", lambda _action, file_path: self.show_file(file_path.get_string()), "s")
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type))
             action.connect("activate", callback)

@@ -17179,6 +17179,22 @@ msgid "No album with “%s”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No results for “%s”"
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Go to album"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection, in one search"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Type a name in “Your collection”: albums, artists and songs come up together."
+msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No loose song with “%s”"
 msgstr ""
 
@@ -17220,7 +17236,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. It's a place to look and listen: the files are managed in Shared folders."
+msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py

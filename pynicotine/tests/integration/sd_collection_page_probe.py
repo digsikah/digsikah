@@ -427,6 +427,7 @@ def main():
         results["escape"] = [get_list_place()]
         page.search_entry.set_text("album 1")
         yield 400
+        page.show_kind("albums")
         page.grouping_buttons["genres"].set_active(True)
         yield 300
         num_found = page.num_shown
@@ -572,6 +573,10 @@ def main():
                                           ("", True, True)):
             page.search_entry.set_text(query)
             yield 400
+
+            if query:
+                page.show_kind("albums")
+
             page.scrolled.get_vadjustment().set_value(900)
             yield 300
             states = [get_list_state()]
@@ -817,12 +822,43 @@ def main():
         yield 300
         page.search_entry.set_text("house")
         yield 500
+        page.show_kind("songs")
+        yield 300
         piles["search"] = [len(page.rows), page.is_song_list, page.size_box.get_visible()]
         cell = page._get_rows().__next__().cells[0]  # pylint: disable=protected-access
         cell.emit("clicked")
         piles["click"] = len(played)
         page.search_entry.set_text("")
         yield 300
+        piles["after_search"] = [page.kind, page.kind_buttons["all"].get_visible()]
+
+        # A search of everything, from any tab: a few of each, also the songs that are inside of the albums
+        def get_found():
+            return [page.kind, page.header.get_visible(), page.sort_box.get_visible(), page.size_box.get_visible(),
+                    page.num_shown, [(row[0].title, row[0].count, row[0].kind) if kind is None
+                                     else (kind, len(row)) for row, kind in zip(page.rows, page.row_kinds)]]
+
+        page.search_entry.set_text("artist 0")
+        yield 500
+        piles["found"] = [get_found()]
+        song = next(item for row in page.rows for item in row if getattr(item, "album_title", ""))
+        played.clear()
+        page.play_song(song.file_path)
+        file_paths, first_path = played.pop()
+        piles["found_played"] = [len(file_paths), first_path == song.file_path]
+        page.widget.activate_action("sdcollection.album", GLib.Variant("s", song.file_path))
+        yield 500
+        piles["found_album"] = [profile.page_id, page.album.title == song.album_title]
+        profile.go_back()
+        yield 400
+        piles["found"].append(get_found())
+        page.search_entry.set_text("nothing like this")
+        yield 400
+        piles["not_found"] = [page.kind, page.state_box.get_visible(), page.sort_box.get_visible()]
+        page.reset()
+        page.refresh()
+        yield 300
+        piles["after_reset"] = [page.kind, page.query, page.kind_buttons["all"].get_visible()]
         page.grouping_buttons["recent"].set_active(True)
         yield 300
         piles["by_date"] = [len(page.rows), page.is_song_list]
