@@ -308,6 +308,13 @@ class ArtistSearchTest(TestCase):
                  "/artist/": {"artists": [{"id": ARTIST_ID, "country": "JP"}]}}
         self.assertEqual(search(_Internet(known)), ([True], {"Boris": "JP"}))
         self.assertEqual(search(_Internet({})), ([True], {}))
+
+        # Only the city is known: the country where it is
+        city = {**known, "/artist/": {"artists": [{"id": ARTIST_ID, "area": {"id": OTHER_ID, "type": "City"}}]}}
+        self.addCleanup(sdartistsearch.sdartistplaces._area_countries.clear)  # pylint: disable=protected-access
+        internet = _Internet({**city, "/area/": {"areas": [{"id": OTHER_ID, "iso-3166-2-codes": ["JP-13"]}]}})
+        self.assertEqual(search(internet), ([True], {"Boris": "JP"}))
+        self.assertTrue(internet.urls[-1].endswith(f"aid:({OTHER_ID})&fmt=json&limit=100"))
         self.assertEqual(search(Mock(side_effect=NoConnectionError)), ([NO_CONNECTION], {}))
 
     def test_known_by_name(self):

@@ -2778,7 +2778,7 @@ class Search:  # pylint: disable=too-many-public-methods
                          "start_icon_callback": self.get_flag_icon, "start_icon_classes": ("sd-cell-flag",),
                          "start_icon_tooltip_callback": self.get_flag_tooltip,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
-                         "tag_callback": self._get_state_tag, "tag_classes": ("sd-cell-tag-accent",)},
+                         "tag_callback": self._get_state_tag},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
                      "text_callback": self.get_size_text, "sort_value_callback": self.get_size_sort_value},
             "quality": {"column_type": "text", "position": 2, "width": 170, "narrow_width": 118, "use_markup": True,
@@ -4684,31 +4684,48 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def _get_state_tag(tree_view, row):
-        """What goes after a name: "you have it", "requested", "in Downloads" or "↑ better quality"."""
+        """The mark after a name: "you have it", "requested", "in Downloads" or "better quality". A folder says it in
+        words; on its files the icon is enough, and the words are in its tooltip."""
 
         is_file = bool(tree_view.get_row_value(row, "filename"))
         owned_state = None
 
-        if is_file and config.sections["searches"]["sd_mark_owned"]:
-            owned_state = Search.get_owned_state(
-                tree_view.get_row_value(row, "file_data"), tree_view.get_row_value(row, "size_data"))
+        if config.sections["searches"]["sd_mark_owned"]:
+            owned_state = Search._get_row_owned_state(tree_view, row)
 
         if owned_state == OWNED:
-            return _("you have it"), None, "sd-checkmark-symbolic"
+            return _("you have it"), "sd-checkmark-symbolic", is_file
 
         if Search.is_asked_for(tree_view, row):
             is_locked = (not tree_view.get_row_value(row, "public_data") if is_file
                          else getattr(row, "sd_has_locked", False))
 
             if is_locked:
-                return _("requested"), None, "sd-history-symbolic"
+                return _("requested"), "sd-fl-clock-symbolic", is_file
 
-            return _("in Downloads"), None, "sd-arrow-download-symbolic"
+            return _("in Downloads"), "sd-arrow-download-symbolic", is_file
 
         if owned_state == BETTER:
-            return _("↑ better quality"), "sd-cell-tag-accent"
+            return _("better quality"), "sd-fl-arrow-circle-up-symbolic", is_file
 
-        return "", None
+        return "", None, False
+
+    @staticmethod
+    def _get_row_owned_state(tree_view, row):
+        """OWNED or BETTER for a file. For a folder, only BETTER, when all its files here are: that you have some of its
+        files doesn't mean that you have the album."""
+
+        if tree_view.get_row_value(row, "filename"):
+            return Search.get_owned_state(
+                tree_view.get_row_value(row, "file_data"), tree_view.get_row_value(row, "size_data"))
+
+        children = tuple(row.children or ())
+
+        if children and all(tree_view.get_row_value(child, "filename")
+                            and Search._get_row_owned_state(tree_view, child) == BETTER for child in children):
+            return BETTER
+
+        return None
 
     @staticmethod
     def get_owned_state(file_data, size):

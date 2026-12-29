@@ -3,8 +3,8 @@
 
 """On the page of an artist of yours, the albums by them that you don't have and others share. The artist is searched
 for once, in the background, when you stay on the page; a click on one of the albums is a search like any other. When
-there's nothing to show, the box isn't there. With the pictures of artists on, each album has its cover too, if it's
-found (sdmissingcovers)."""
+there's nothing to show, the box isn't there. What was found is kept, to show it at once the next time. With the
+pictures of artists on, each album has its cover too, if it's found (sdmissingcovers)."""
 
 import threading
 import time
@@ -17,23 +17,32 @@ from pynicotine import sdmissingcovers
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
+from pynicotine.gtkgui.widgets.sdlinebreaks import SHORT_WORD_NUMBER
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdmissing import get_name_key
 from pynicotine.sdmissing import get_search_text
 from pynicotine.sdmissing import get_title_key
+from pynicotine.sdmissing import keep_albums
 from pynicotine.sdmissing import pick_missing
+from pynicotine.sdmissing import read_kept_albums
 from pynicotine.search import SearchMode
 
 START_WAIT_MS = 800       # you're looking at the page, not passing by
-LOOKS_AFTER = (5, 20)     # seconds: the first answers, and then almost all of them
+EARLY_LOOK = 3            # seconds, if many have answered already
+MIN_EARLY_ANSWERS = 30    # people: with fewer, other albums would come soon
+FIRST_LOOK = 5            # the first answers
+LAST_LOOK = 20            # almost all of them
 SEARCH_AGAIN_AFTER = 600  # nothing found: others will be connected later
 MAX_ANSWERS = 100         # people; with these, the albums most of them have are clear
 MAX_ALBUMS = 6
 COVER_SIZE = 48           # as the loose songs of the same page
+MAX_TITLE_LINES = 3
 
 
 def create_two_lines(title, details, after_title=None):
@@ -82,7 +91,7 @@ class ArtistSearch:
         self.token = core.search.do_hidden_search(get_search_text(artist))
 
         if self.token is not None:
-            for seconds in LOOKS_AFTER:
+            for seconds in (EARLY_LOOK, FIRST_LOOK, LAST_LOOK):
                 self.timer_ids[seconds] = GLib.timeout_add_seconds(seconds, self._on_time, seconds)
 
     def is_finished(self):
@@ -108,7 +117,10 @@ class ArtistSearch:
     def _on_time(self, seconds):
 
         del self.timer_ids[seconds]
-        self._look()
+
+        if (seconds == LAST_LOOK or (seconds == FIRST_LOOK and not self.num_looks)
+                or (len(self.answers) >= MIN_EARLY_ANSWERS and not self.num_looks)):
+            self._look()
 
         if not self.timer_ids:
             self.stop()
@@ -128,7 +140,7 @@ class ArtistSearch:
 
     def _on_albums(self, number, albums):
 
-        if number == self.num_looks and albums != self.albums:
+        if number == self.num_looks and (albums != self.albums or self.is_finished()):
             self.albums = albums
             self.callback()
 
@@ -155,10 +167,11 @@ class MoreAlbums:
         self.get_own_albums = get_own_albums
         self.artist = None
         self._searches = {}  # artist key: ArtistSearch, until you close the program
+        self._kept_albums = []  # of the last time
+        self._is_kept_recent = False
         self._shown = None
         self._has_covers = False
         self._cover_boxes = {}      # album: Cover
-        self._asked_covers = set()  # (artist, album): asked about already, or being asked
         self._missing_covers = None
         self._start_timer_id = None
 
@@ -185,9 +198,9 @@ class MoreAlbums:
             self._cover_boxes = {}
             self.widget.set_child(None)
             self.widget.set_visible(False)
+            self._kept_albums, self._is_kept_recent = read_kept_albums(artist)
 
         self._update()
-        self._search_covers()
         self._wait_to_start()
 
     def _wait_to_start(self):
@@ -195,10 +208,7 @@ class MoreAlbums:
         if self.artist is None or self._start_timer_id is not None or not self._page.get_mapped():
             return
 
-        search = self._searches.get(get_name_key(self.artist))
-
-        if search is None or search.is_old():
-            self._start_timer_id = GLib.timeout_add(START_WAIT_MS, self._start)
+        self._start_timer_id = GLib.timeout_add(START_WAIT_MS, self._start)
 
     def _cancel_start(self):
 
@@ -212,13 +222,32 @@ class MoreAlbums:
         artist = self.artist
         key = get_name_key(artist)
 
-        if key:
-            search = ArtistSearch(artist, self.get_own_albums(artist), self._update)
+        if not key:
+            return GLib.SOURCE_REMOVE
+
+        own_albums = self.get_own_albums(artist)
+        search = self._searches.get(key)
+
+        if search.is_old() if search is not None else not self._is_kept_recent:
+            search = ArtistSearch(artist, own_albums, lambda: self._on_search_changed(key))
 
             if not search.is_finished():
                 self._searches[key] = search
 
+        if (search is not None and not search.is_finished()) or self._shown:
+            # Meanwhile, their covers
+            self._prepare_covers(artist, own_albums)
+
         return GLib.SOURCE_REMOVE
+
+    def _on_search_changed(self, key):
+
+        search = self._searches.get(key)
+
+        if search is not None and search.is_finished() and search.albums:
+            keep_albums(search.artist, search.albums)
+
+        self._update()
 
     def _on_answer(self, msg):
 
@@ -240,7 +269,11 @@ class MoreAlbums:
     def _update(self):
 
         search = self._searches.get(get_name_key(self.artist)) if self.artist is not None else None
-        albums = search.albums if search is not None else []
+        albums = self._kept_albums
+
+        if search is not None and search.albums and (search.is_finished() or not albums):
+            # In front of those of the last time, only when everyone has answered
+            albums = search.albums
 
         if albums:
             # Without the ones you've got since then
@@ -266,15 +299,9 @@ class MoreAlbums:
         self._has_covers = sdmissingcovers.is_enabled()
         self._cover_boxes = {}
         box = self.own_profile.create_dash_box(_("Albums you don't have"))
-
-        if self._has_covers:
-            # As the loose songs
-            rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=8, margin_end=8,
-                           margin_top=12, margin_bottom=12)
-        else:
-            rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            add_css_class(rows, "sd-album-songs")
-
+        # As the loose songs
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=8, margin_end=8, margin_top=12,
+                       margin_bottom=12)
         box.append(rows)
 
         for album in albums:
@@ -283,84 +310,84 @@ class MoreAlbums:
         self.widget.set_child(box)
         self.widget.set_visible(True)
         self.widget.set_reveal_child(True)
-        self._search_covers()
+        self._show_covers()
 
     def _create_row(self, album):
 
         row = Gtk.Box(spacing=12)
-        icon = Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-t2")
-        # Not how many have it: they're only the ones who answered in a few seconds, and it reads as a total
-        texts = create_two_lines(album.title, album.year)
 
         if self._has_covers:
-            # The magnifier is still there: with a cover alone, it would look like an album of yours
             cover = self._cover_boxes[album] = Cover(COVER_SIZE)
             cover.set_valign(Gtk.Align.CENTER)
-            pieces, css_classes = (cover, texts, icon), ("flat", "sd-song-tile")
-        else:
-            pieces, css_classes = (icon, texts), ("sd-album-song", "sd-artist-missing")
+            row.append(cover)
 
-        for piece in pieces:
-            row.append(piece)
+        # What a click does, when you're about to: always in sight, it took its room from the name
+        search_text = _("Search for “%s”") % album.title
+        hint = Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER, tooltip_text=search_text)
+        add_css_class(hint, "sd-row-hint")
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        title = SHORT_WORD_NUMBER.sub(r"\1" + NO_BREAK_SPACE, album.title)
+        title_label = limit_lines(new_label(title, css_classes=("sd-body",), hexpand=True), MAX_TITLE_LINES)
+        title_label.set_max_width_chars(1)
+        texts.append(title_label)
+        row.append(texts)
+
+        if album.year:
+            # Not how many have it: they're only the ones who answered in a few seconds, and it reads as a total
+            line = Gtk.Box(spacing=8)
+            line.append(new_label(album.year, css_classes=("sd-t2", "sd-small"), hexpand=True))
+            line.append(hint)
+            texts.append(line)
+        else:
+            row.append(hint)
 
         button = Gtk.Button(child=row)
 
-        for css_class in css_classes:
+        for css_class in ("flat", "sd-song-tile"):
             add_css_class(button, css_class)
 
-        set_name(button, _("Search for “%s”") % album.title)
+        set_name(button, search_text)
         button.connect("clicked", self._on_album_clicked, album.title)
         return button
 
-    def _search_covers(self):
-        """The ones that are kept are shown now, and the others when they come, each in its place."""
+    def _prepare_covers(self, artist, own_albums):
 
-        if not self._has_covers or not self._cover_boxes or self.artist is None or core.covers is None:
+        if (missing_covers := self._get_missing_covers()) is not None:
+            missing_covers.prepare(artist, [title for title, _file_paths in own_albums])
+            self._show_covers()
+
+    def _get_missing_covers(self):
+
+        if self._missing_covers is None and core.covers is not None:
+            self._missing_covers = sdmissingcovers.MissingCovers(core.covers, lambda: self._show_covers(is_new=True))
+
+        return self._missing_covers if sdmissingcovers.is_enabled() else None
+
+    def _show_covers(self, is_new=False):
+        """Those that are here already, each in its place. is_new: they've just come."""
+
+        missing_covers = self._get_missing_covers()
+
+        if self.artist is None or missing_covers is None:
             return
-
-        if self._missing_covers is None:
-            self._missing_covers = sdmissingcovers.MissingCovers(core.covers)
-
-        artist = self.artist
-        wanted = []
 
         for album, cover in self._cover_boxes.items():
             if cover.key is not None:
                 continue
 
-            image = self._missing_covers.read(artist, album)
+            image = missing_covers.get_cover(self.artist, album)
 
-            if image is not None:
-                self._show_cover(artist, album, image, is_new=False)
+            if image is None:
+                continue
 
-            elif (artist, album) not in self._asked_covers:
-                self._asked_covers.add((artist, album))
-                wanted.append(album)
+            try:
+                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(image))
+            except GLib.Error:
+                # Damaged: the icon stays
+                continue
 
-        if wanted:
-            self._missing_covers.search(
-                artist, wanted, lambda album, image: self._show_cover(artist, album, image, is_new=True),
-                lambda albums: self._on_covers_failed(artist, albums))
-
-    def _show_cover(self, artist, album, image, is_new):
-
-        cover = self._cover_boxes.get(album)
-
-        if artist != self.artist or cover is None:
-            return
-
-        try:
-            texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(image))
-        except GLib.Error:
-            # Damaged: the icon stays
-            return
-
-        cover.show_texture((artist, album), texture, is_new)
-
-    def _on_covers_failed(self, artist, albums):
-        """No internet, or a busy site: the next time you open the artist."""
-        self._asked_covers.difference_update((artist, album) for album in albums)
+            cover.show_texture((self.artist, album), texture, is_new)
 
     def _on_album_clicked(self, _button, title):
         core.search.do_search(get_search_text(f"{self.artist} {title}"), SearchMode.GLOBAL)

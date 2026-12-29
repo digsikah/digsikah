@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 Digsikah Contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#2e3436" d="M2 2.9C2 2.14 2.82 1.66 3.48 2.03L7.5 4.34C8.17 4.72 8.17 5.68 7.5 6.06L3.48 8.37C2.82 8.74 2 8.26 2 7.5zM10 4.7H13.5a.5.5 0 0 1 0 1H10a.5.5 0 0 1 0-1zM2.5 9.6H13.5a.5.5 0 0 1 0 1H2.5a.5.5 0 0 1 0-1zM2.5 13H13.5a.5.5 0 0 1 0 1H2.5a.5.5 0 0 1 0-1z"/></svg>

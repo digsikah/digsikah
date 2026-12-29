@@ -110,7 +110,8 @@ class _Covers:
 
     def __init__(self):
         self.urls = []
-        self.albums = [("Someone", "One", "2001", "Album"), ("Someone", "Two", "2002", "Album")]
+        self.albums = [("Someone", "One", "2001", "Album"), ("Someone", "Two", "2002", "Album"),
+                       ("Someone", "Short", "2003", "EP")]
         self.image = IMAGE
         self.is_down = False
 
@@ -118,12 +119,9 @@ class _Covers:
     def add_job(function, *args):
         function(*args)
 
-    def let_others_pass(self):
-        pass
+    def fetch_slowly(self, url, is_patient=False, retry_waits=()):
 
-    def fetch_slowly(self, url, is_patient=False):
-
-        assert is_patient
+        assert is_patient and retry_waits
         self.urls.append(unquote(url))
 
         if self.is_down:
@@ -135,6 +133,10 @@ class _Covers:
 
         assert max_wait
         self.urls.append(url)
+
+        if self.is_down:
+            raise NoConnectionError("Busy")
+
         return self.image
 
 
@@ -158,75 +160,136 @@ class MissingCoversTest(TestCase):
             patch.object(config, "data_folder_path", self.folder_path),
             patch.dict(config.sections, {"souldigger": self.options}),
             patch.object(sdmissingcovers, "events", _Events),
+            patch.object(MissingCovers, "_start_worker", MissingCovers._work),  # pylint: disable=protected-access
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
 
         self.covers = _Covers()
-        self.missing = MissingCovers(self.covers)
+        self.num_changes = 0
+        self._open_again()
 
-    def _search(self, *albums):
+    def _open_again(self):
 
-        found, failed = [], []
-        self.missing.search("Someone", [MissingAlbum(title, year, 2) for title, year in albums],
-                            lambda album, image: found.append((album.title, image)), failed.extend)
-        return found, [album.title for album in failed]
+        def on_change():
+            self.num_changes += 1
 
-    def test_one_request_with_the_artist_alone(self):
+        self.covers.urls.clear()
+        self.missing = MissingCovers(self.covers, on_change)
 
-        found, failed = self._search(("One", "2001"), ("Two", "2002"), ("Three", "2003"))
-        self.assertEqual((found, failed), ([("One", IMAGE), ("Two", IMAGE)], []))
-        self.assertEqual(len(self.covers.urls), 3)
+    def _get(self, title, year):
+        return self.missing.get_cover("Someone", MissingAlbum(title, year, 2))
+
+    def test_brought_before_they_are_shown(self):
+        """With the name of the artist alone, and not the ones that you have."""
+
+        self.missing.prepare("Someone", ["Two (Remastered)", "Two"])
+        self.assertEqual(self.covers.urls[1:], [sdmissingcovers.SMALL_COVER_URL % (ALBUM_ID % 0)])
         self.assertIn('artistname:"Someone"', self.covers.urls[0])
-        self.assertFalse(any(title in self.covers.urls[0] for title in ("One", "Two", "Three")))
+        self.assertFalse(any(title in self.covers.urls[0] for title in ("One", "Two", "Short")))
+        self.assertGreater(self.num_changes, 0)
+        self.assertEqual(self._get("One", "2001"), IMAGE)
+        self.assertEqual(len(self.covers.urls), 2)
+
+    def test_the_others_when_they_are_shown(self):
+
+        self.missing.prepare("Someone", [])
+        num_urls = len(self.covers.urls)
+        self.assertIsNone(self._get("Another", "2001"))
+        self.assertEqual(len(self.covers.urls), num_urls)
+        self._get("Short", "2003")
+        self.assertEqual(self._get("Short", "2003"), IMAGE)
+        self.assertEqual(len(self.covers.urls), num_urls + 1)
 
     def test_nothing_is_asked_twice(self):
 
-        self._search(("One", "2001"), ("Three", "2003"))
-        self.covers.urls.clear()
-        self.missing = MissingCovers(self.covers)  # opened again
-        self.assertEqual(self._search(("One", "2001"), ("Three", "2003")), ([], []))
+        self.missing.prepare("Someone", [])
+        self._open_again()
+        self.assertEqual(self._get("One", "2001"), IMAGE)  # at once, before anything is prepared
+        self.missing.prepare("Someone", [])
         self.assertEqual(self.covers.urls, [])
-        self.assertEqual(self.missing.read("Someone", MissingAlbum("One", "2001", 5)), IMAGE)
-        self.assertIsNone(self.missing.read("Someone", MissingAlbum("Three", "2003", 5)))
 
     def test_one_without_a_cover_is_asked_about_after_a_month(self):
 
-        self._search(("Three", "2003"))
-        path, = (entry.path for entry in os.scandir(os.path.join(self.folder_path, "album-covers")))
+        self.covers.image = None
+        self.missing.prepare("Someone", [])
+        self.covers.image = IMAGE
+        self._open_again()
+        self.assertIsNone(self._get("One", "2001"))
+        self.assertEqual(self.covers.urls, [])
+
         old_time = time.time() - sdmissingcovers.SEARCH_AGAIN_AFTER - 10
-        os.utime(path, (old_time, old_time))
-        self.covers.albums.append(("Someone", "Three", "2003", "Album"))
-        self.missing = MissingCovers(self.covers)
-        self.assertEqual(self._search(("Three", "2003")), ([("Three", IMAGE)], []))
+
+        for entry in os.scandir(os.path.join(self.folder_path, "album-covers")):
+            os.utime(entry.path, (old_time, old_time))
+
+        self._open_again()
+        self.missing.prepare("Someone", [])
+        self.assertEqual(self._get("One", "2001"), IMAGE)
 
     def test_option_off(self):
 
         self.options["artist_pictures"] = False
-        self.assertEqual(self._search(("One", "2001")), ([], []))
+        self.missing.prepare("Someone", [])
+        self.assertIsNone(self._get("One", "2001"))
         self.assertEqual(self.covers.urls, [])
 
     def test_no_internet_is_not_an_answer(self):
 
         self.covers.is_down = True
-        self.assertEqual(self._search(("One", "2001"), ("Two", "2002")), ([], ["One", "Two"]))
+        self.missing.prepare("Someone", [])
+        self.assertIsNone(self._get("One", "2001"))
         self.covers.is_down = False
-        self.assertEqual(self._search(("One", "2001")), ([("One", IMAGE)], []))
+        self.missing.prepare("Someone", [])
+        self.assertEqual(self._get("One", "2001"), IMAGE)
+
+    def test_an_image_that_fails_waits_for_the_next_time(self):
+
+        self.missing.prepare("Someone", [])
+        self.covers.is_down = True
+        self.covers.urls.clear()
+
+        for _number in range(3):
+            self.assertIsNone(self._get("Short", "2003"))
+
+        self.assertEqual(len(self.covers.urls), 1)
+        self.covers.is_down = False
+        self.missing.prepare("Someone", [])
+        self._get("Short", "2003")
+        self.assertEqual(self._get("Short", "2003"), IMAGE)
 
     def test_what_is_not_an_image(self):
 
         self.covers.image = b"<html>Busy</html>"
-        self.assertEqual(self._search(("One", "2001")), ([], []))
-        self.assertIsNone(self.missing.read("Someone", MissingAlbum("One", "2001", 1)))
+        self.missing.prepare("Someone", [])
+        self.assertIsNone(self._get("One", "2001"))
+
+    def test_a_broken_list_is_asked_for_again(self):
+
+        self.missing.prepare("Someone", [])
+        folder_path = os.path.join(self.folder_path, "album-covers")
+        list_path, = (entry.path for entry in os.scandir(folder_path) if entry.name.endswith(".json"))
+
+        for content in ("", "[[1]]", '[["../x", "One", "2001", "Album", true]]'):
+            with open(list_path, "w", encoding="utf-8") as file_handle:
+                file_handle.write(content)
+
+            self._open_again()
+            self.missing.prepare("Someone", [])
+            self.assertEqual(len(self.covers.urls), 1)
+            self.assertEqual(self._get("One", "2001"), IMAGE)
 
     def test_the_oldest_go(self):
 
-        self._search(("One", "2001"))
-        path, = (entry.path for entry in os.scandir(os.path.join(self.folder_path, "album-covers")))
+        self.missing.prepare("Someone", ["Two"])
+        path = os.path.join(self.folder_path, "album-covers", f"{ALBUM_ID % 0}.jpg")
         os.utime(path, (1000, 1000))
 
-        with patch.object(sdmissingcovers, "MAX_FOLDER_SIZE", len(IMAGE) + 5):
-            self._search(("Two", "2002"))
+        with patch.object(sdmissingcovers, "MAX_FOLDER_SIZE", 1000):
+            self._get("Short", "2003")
+            self.assertTrue(os.path.exists(path))
 
-        self.assertIsNone(self.missing.read("Someone", MissingAlbum("One", "2001", 1)))
-        self.assertEqual(self.missing.read("Someone", MissingAlbum("Two", "2002", 1)), IMAGE)
+        with patch.object(sdmissingcovers, "MAX_FOLDER_SIZE", 30):
+            self._get("Two", "2002")
+
+        self.assertFalse(os.path.exists(path))

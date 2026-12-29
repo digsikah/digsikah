@@ -782,6 +782,7 @@ class StoryList(Stories):
 
         self.widget.append(self._create_tile(self.shown[self.num_rows], self.has_click))
         self.num_rows += 1
+        self.widget.set_visible(True)
         self.title.set_label(ngettext("Today's fun fact", "Today's fun facts", self.num_rows))
         return True
 

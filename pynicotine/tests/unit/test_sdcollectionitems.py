@@ -400,6 +400,36 @@ class CollectionItemsTest(TestCase):
         for text in ("d'agostino", "D’AGOSTINO", "l’amour"):
             self.assertEqual(len(find_items(albums, text)), 1, text)
 
+    def test_find_the_compilations_by_what_they_are_called(self):
+        """However it's written, with other words or not, and before what only has those letters."""
+
+        tags = {}
+
+        for title, artist, genre in (("Vanilla", "A", "House"), ("Hits", None, "House"), ("Nova", "B", "Dub"),
+                                     ("Riddims", None, "Dub"), ("Variations", "C", "Jazz")):
+            for number in range(3):
+                tags[f"/{title}/{number}.flac"] = FileTags(genre, artist or f"Artist {title} {number}", title)
+
+        albums, _songs = create_items(
+            [(f"/{title}", [path for path in tags if path.startswith(f"/{title}/")])
+             for title in ("Vanilla", "Hits", "Nova", "Riddims", "Variations")], [], tags, {})
+
+        def find(text):
+            return [item.title for item in sort_found({"albums": find_items(albums, text)}, text)["albums"]]
+
+        self.assertEqual([item.title for item in albums if item.is_compilation], ["Hits", "Riddims"])
+
+        for text in ("VA", "va", "V.A.", "v.a", " Various Artists ", "Diversos artistes", "varios artistas"):
+            with self.subTest(text):
+                self.assertEqual(find(text)[:2], ["Hits", "Riddims"])
+
+        self.assertEqual(find("V.A."), ["Hits", "Riddims"])
+        self.assertEqual(find("VA house"), ["Hits"])
+        self.assertEqual(find("dub v.a."), ["Riddims"])
+        self.assertEqual(find("vari"), ["Variations", "Hits", "Riddims"])
+        self.assertEqual(find("van"), ["Vanilla"])
+        self.assertEqual(find("art"), [])
+
     def test_songs_inside_the_albums(self):
 
         file_tags = {"/m/Own/01 - Walk This Land.flac": FileTags("Jungle", "E-Z Rollers", "Own", None, 1999),
@@ -423,8 +453,17 @@ class CollectionItemsTest(TestCase):
             ("Artist", "Chateau", 1990, "Hot"), ("Hot Band", "Other", 1991, ""), ("Artist", "Shot To", 1992, ""),
             ("Artist", "Very Hot To", 1993, ""), ("Artist", "Hot Together", 1994, ""))
 
-        self.assertEqual(sort(albums, "hot to"), ["Hot Together", "Very Hot To", "Shot To"])
+        self.assertEqual(sort(albums, "hot to"), ["Very Hot To", "Hot Together", "Shot To"])
         self.assertEqual(sort(albums, "hot"), ["Hot Together", "Very Hot To", "Shot To", "Other"])
+
+        # Whole words before those that only start with it
+        ska = create_albums(*(("Artist", title, 1990, "") for title in (
+            "Skank In The Air", "Big Skank", "Klub Ska", "Ska Dub", "Ska")))
+        self.assertEqual(sort(ska, "ska"), ["Ska", "Ska Dub", "Klub Ska", "Skank In The Air", "Big Skank"])
+
+        # In brackets, after all of them
+        ska = create_albums(*(("Artist", title, 1990, "") for title in ("Hey (Ska Remix)", "Big Skank", "Ska (Live)")))
+        self.assertEqual(sort(ska, "ska"), ["Ska (Live)", "Big Skank", "Hey (Ska Remix)"])
 
         # By the genre or the year, only when no name has it
         self.assertEqual(sort(albums, "1990"), ["Chateau"])

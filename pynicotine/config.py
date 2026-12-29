@@ -366,7 +366,7 @@ class Config:
                 "requests_ignore_repeats": True,
                 "last_grant_duration": "week",
                 "watch_interval": 120,
-                "public_interest": False,
+                "public_interest": False,  # No longer offered; only read to take the interest away at login
                 # The cards of Statistics, in the order chosen by dragging them; empty, the original one
                 "stats_board_order": [],
                 "stats_board_hidden": [],

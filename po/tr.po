@@ -8728,7 +8728,7 @@ msgid "you have it"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2290
-msgid "↑ better quality"
+msgid "better quality"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2307

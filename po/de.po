@@ -942,21 +942,12 @@ msgstr "%s ist dem Raum beigetreten"
 msgid "%s left the room"
 msgstr "%s hat den Raum verlassen"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:681
-msgid "All public rooms"
-msgstr "Alle öffentlichen Räume"
-
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:583
 #: pynicotine/gtkgui/sdchrome.py:693 pynicotine/gtkgui/sdpersonprofile.py:378
 #: pynicotine/gtkgui/sdprofile.py:585 pynicotine/gtkgui/sdusers.py:362
 #: pynicotine/gtkgui/sdusers.py:894 pynicotine/gtkgui/wishes.py:137
 msgid "More"
 msgstr "Mehr"
-
-#: pynicotine/gtkgui/chatrooms.py:1193
-msgid "Messages from all public rooms. You can only read them."
-msgstr ""
-"Nachrichten aus allen öffentlichen Räumen. Sie können nur gelesen werden."
 
 #: pynicotine/gtkgui/chatrooms.py:1209
 msgid "In the room"
@@ -3792,8 +3783,8 @@ msgstr "Diesen Ordner nicht mehr freigeben?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
-msgstr "Andere Benutzer sehen „%s“ nicht mehr. Nichts wird von deinem Computer gelöscht, und wenn du ihn wieder freigibst, sind Schlösser, Zugriffe und öffentliche Notizen noch da."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgstr "Andere Benutzer sehen „%s“ nicht mehr. Nichts wird von deinem Computer gelöscht, und wenn du ihn wieder freigibst, sind Schlösser und Zugriffe noch da."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -8184,18 +8175,6 @@ msgstr ""
 msgid "Digsikah Users"
 msgstr "Digsikah-Benutzer"
 
-#: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Digsikah users find me"
-msgstr "Andere Digsikah-Benutzer mich finden lassen"
-
-#: pynicotine/gtkgui/sdsettings.py:655
-msgid ""
-"Adds the public interest “digsikah”. Without it, only the invisible mark is"
-" used"
-msgstr ""
-"Fügt das öffentliche Interesse „digsikah“ hinzu. Ohne das nur die "
-"versteckte Markierung"
-
 #: pynicotine/gtkgui/sdsettings.py:670
 msgid "Where and how"
 msgstr "Wo und wie"
@@ -8493,8 +8472,8 @@ msgid "Mark what you already have"
 msgstr "Markieren, was du schon hast"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
-msgstr "Zeigt „hast du schon“ an, und „↑ bessere Qualität“, wenn die Kopie des anderen besser ist"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
+msgstr "Zeigt „hast du schon“ an, und „bessere Qualität“, wenn die Kopie des anderen besser ist"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8613,14 +8592,6 @@ msgstr "Mehrere Zeilen gehen als einzelne Nachrichten raus: bis zu 4 im Raum und
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
 msgstr "Einladungen in private Räume annehmen"
-
-#: pynicotine/gtkgui/sdsettings.py:850
-msgid "Read all public rooms at once"
-msgstr "Alle öffentlichen Räume gleichzeitig lesen"
-
-#: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
-msgstr "Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu. Nur zum Lesen, ohne Antworten"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -10048,8 +10019,8 @@ msgid "You have it"
 msgstr "Hast du schon"
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
-msgstr "↑ bessere Qualität"
+msgid "better quality"
+msgstr "bessere Qualität"
 
 #: pynicotine/gtkgui/search.py:2581
 msgid "_Filters"
@@ -18586,14 +18557,6 @@ msgid "People you follow who are here: %s"
 msgstr "Benutzer, denen du folgst, die hier sind: %s"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Say hello"
-msgstr "Hallo sagen"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Hi everyone! 👋"
-msgstr "Hallo zusammen! 👋"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "%(num)s room open now"
 msgid_plural "%(num)s rooms open now"
 msgstr[0] "%(num)s Raum gerade offen"
@@ -21644,10 +21607,6 @@ msgstr "Highlights"
 msgid "Albums they download most"
 msgstr "Alben, die am meisten bei dir heruntergeladen werden"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Wer von dir lädt"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Karte"
@@ -21697,10 +21656,6 @@ msgstr "Nach hinten verschieben"
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Diese Karte ausblenden"
-
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Weltkarte in den Statistiken"
 
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
@@ -22459,14 +22414,6 @@ msgstr "Öffentliche Notiz hinzufügen…"
 msgid "Edit the public note…"
 msgstr "Öffentliche Notiz bearbeiten…"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "A public note"
-msgstr "Eine öffentliche Notiz"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
-msgstr "Klicke in „Freigegebene Ordner“ mit der rechten Maustaste auf einen Ordner oder eine Datei und wähle „Öffentliche Notiz hinzufügen…“, zum Beispiel um zu sagen, woher deine Kopie stammt. Benutzer von Digsikah sehen sie neben dem Namen. Zum Ändern klicke sie rechts im Bereich an; zum Entfernen lass sie leer."
-
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."
 msgstr "Benutzer von Digsikah sehen sie."
@@ -22987,10 +22934,6 @@ msgid "_Wall"
 msgstr "Pinn_wand"
 
 #: pynicotine/gtkgui/chatrooms.py
-msgid "Write a greeting to the room, to send whenever you want"
-msgstr "Schreib dem Raum einen Gruß und sende ihn, wann du willst"
-
-#: pynicotine/gtkgui/chatrooms.py
 msgid "You follow"
 msgstr "Denen du folgst"
 
@@ -23134,10 +23077,6 @@ msgstr "Klicke unter „Freigegebene Ordner“ auf „Verschlossen“ über dein
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Letzte 30 Tage"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Älter"
@@ -23193,16 +23132,6 @@ msgstr "Sammlung anzeigen"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Deine Statistiken"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s und %(countries)s in 30 Tagen"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s in 30 Tagen"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -24134,8 +24063,8 @@ msgstr "„%s“ enthält einen, den du schon freigibst"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
-msgstr "„%(folder)s“ wird in „%(shared_folder)s“ angezeigt und nicht mehr extra. Schlösser, Zugriffe und öffentliche Notizen bleiben gleich."
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
+msgstr "„%(folder)s“ wird in „%(shared_folder)s“ angezeigt und nicht mehr extra. Schlösser und Zugriffe bleiben gleich."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -24143,8 +24072,8 @@ msgstr "Du gibst schon Ordner darin frei"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
-msgstr "Diese werden darin angezeigt und nicht mehr extra: %s. Schlösser, Zugriffe und öffentliche Notizen bleiben gleich."
+msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
+msgstr "Diese werden darin angezeigt und nicht mehr extra: %s. Schlösser und Zugriffe bleiben gleich."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"
@@ -24385,11 +24314,7 @@ msgstr "Öffnen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Alles mischen"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Mischen"
+msgstr "Alles zufällig"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -24473,8 +24398,8 @@ msgid "Play next"
 msgstr "Als Nächstes abspielen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
-msgstr "Zuletzt abspielen"
+msgid "Add to queue"
+msgstr "Zur Warteschlange hinzufügen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -24483,8 +24408,8 @@ msgstr "Als Nächstes: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
-msgstr "Zuletzt: %s"
+msgid "Added to queue: %s"
+msgstr "Zur Warteschlange hinzugefügt: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -24649,3 +24574,42 @@ msgstr "Die Leiste im Player-Fenster zeigt, wie laut jede Stelle ist"
 
 msgid "sound, loudness, SoundCloud, position, bar"
 msgstr "Ton, Lautstärke, SoundCloud, Position, Leiste, Waveform"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Seit dem ersten Tag"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Hochgeladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Bei dir geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Hat geladen"
+msgstr[1] "Haben geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Du erreichst"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "Am meisten geladen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Andere oft geladene Künstler"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Wo am meisten geladen wird"

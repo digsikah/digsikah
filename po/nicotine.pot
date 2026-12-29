@@ -8155,7 +8155,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py:800
 msgid ""
 "In the results, “you have it” on files you already share or downloaded, and "
-"“↑ better quality” when theirs is better than yours"
+"“better quality” when theirs is better than yours"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:803
@@ -9733,7 +9733,7 @@ msgid "you have it"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
+msgid "better quality"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2581
@@ -15093,10 +15093,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
-msgstr ""
-
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py

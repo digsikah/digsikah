@@ -939,20 +939,12 @@ msgstr "%s gelara sartu da"
 msgid "%s left the room"
 msgstr "%s gelatik irten da"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:681
-msgid "All public rooms"
-msgstr "Gela publiko guztiak"
-
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:583
 #: pynicotine/gtkgui/sdchrome.py:693 pynicotine/gtkgui/sdpersonprofile.py:378
 #: pynicotine/gtkgui/sdprofile.py:585 pynicotine/gtkgui/sdusers.py:362
 #: pynicotine/gtkgui/sdusers.py:894 pynicotine/gtkgui/wishes.py:137
 msgid "More"
 msgstr "Gehiago"
-
-#: pynicotine/gtkgui/chatrooms.py:1193
-msgid "Messages from all public rooms. You can only read them."
-msgstr "Gela publiko guztietako mezuak. Irakurri bakarrik egin daitezke."
 
 #: pynicotine/gtkgui/chatrooms.py:1209
 msgid "In the room"
@@ -3774,8 +3766,8 @@ msgstr "Karpeta hau partekatzeari utzi?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
-msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek, sarbide-baimenek eta ohar publikoek bertan jarraituko dute."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek eta sarbide-baimenek bertan jarraituko dute."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -8159,18 +8151,6 @@ msgstr "Ingelesez, denek uler dezaten. %item% desblokeatu duzuna da"
 msgid "Digsikah Users"
 msgstr "Digsikah erabiltzaileak"
 
-#: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Digsikah users find me"
-msgstr "Utzi Digsikah-en beste erabiltzaileei ni aurkitzen"
-
-#: pynicotine/gtkgui/sdsettings.py:655
-msgid ""
-"Adds the public interest “digsikah”. Without it, only the invisible mark is"
-" used"
-msgstr ""
-"«digsikah» interes publikoa gehitzen du. Hori gabe, marka ikusezina "
-"bakarrik erabiltzen da"
-
 #: pynicotine/gtkgui/sdsettings.py:670
 msgid "Where and how"
 msgstr "Non eta nola"
@@ -8469,8 +8449,8 @@ msgid "Mark what you already have"
 msgstr "Markatu dagoeneko duzuna"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
-msgstr "«baduzu» jartzen du daukazunean, eta «↑ kalitate hobea» bestearen kopia hobea bada"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
+msgstr "«baduzu» jartzen du daukazunean, eta «kalitate hobea» bestearen kopia hobea bada"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8588,14 +8568,6 @@ msgstr "Hainbat lerroko testua mezu bereizietan doa: gehienez 4 gela batean eta 
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
 msgstr "Onartu gela pribatuetarako gonbidapenak"
-
-#: pynicotine/gtkgui/sdsettings.py:850
-msgid "Read all public rooms at once"
-msgstr "Irakurri gela publiko guztiak batera"
-
-#: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
-msgstr "«Gela publiko guztiak» gehitzen die zure gelei. Irakur daiteke, baina ez erantzun"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -10035,8 +10007,8 @@ msgid "You have it"
 msgstr "Baduzu"
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
-msgstr "↑ kalitate hobea"
+msgid "better quality"
+msgstr "kalitate hobea"
 
 #: pynicotine/gtkgui/search.py:2581
 msgid "_Filters"
@@ -15654,14 +15626,6 @@ msgid "People you follow who are here: %s"
 msgstr "Hemen dauden jarraitzen dituzunak: %s"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Say hello"
-msgstr "Agurtu"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Hi everyone! 👋"
-msgstr "Kaixo guztioi! 👋"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "%(num)s room open now"
 msgid_plural "%(num)s rooms open now"
 msgstr[0] "%(num)s gela irekita orain"
@@ -18708,10 +18672,6 @@ msgstr "Nabarmenak"
 msgid "Albums they download most"
 msgstr "Gehien deskargatzen dizkizuten albumak"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Nork deskargatzen dizun"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -18761,10 +18721,6 @@ msgstr "Eraman atzera"
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Ezkutatu txartel hau"
-
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Estatistiketako munduko mapa"
 
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
@@ -19523,14 +19479,6 @@ msgstr "Gehitu ohar publikoa…"
 msgid "Edit the public note…"
 msgstr "Editatu ohar publikoa…"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "A public note"
-msgstr "Ohar publiko bat"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
-msgstr "Egin klik eskuineko botoiarekin Partekatutako karpetak ataleko karpeta edo fitxategi batean eta aukeratu «Gehitu ohar publikoa…», adibidez zure kopia nondik datorren esateko. Digsikah erabiltzen dutenek izenaren ondoan ikusten dute. Aldatzeko, egin klik oharrean eskuineko panelean; kentzeko, utzi hutsik."
-
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."
 msgstr "Digsikah erabiltzen duten erabiltzaileek ikusiko dute."
@@ -20051,10 +19999,6 @@ msgid "_Wall"
 msgstr "_Horma"
 
 #: pynicotine/gtkgui/chatrooms.py
-msgid "Write a greeting to the room, to send whenever you want"
-msgstr "Idatzi agur bat gelari eta bidali nahi duzunean"
-
-#: pynicotine/gtkgui/chatrooms.py
 msgid "You follow"
 msgstr "Jarraituak"
 
@@ -20198,10 +20142,6 @@ msgstr "Partekatutako karpetetan, egin klik «Giltzarrapoarekin» aukeran, karpe
 msgid "Last 7 days"
 msgstr "Azken 7 egunak"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Azken 30 egunak"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Zaharragoak"
@@ -20257,16 +20197,6 @@ msgstr "Erakutsi bilduma"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Zure estatistikak"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s eta %(countries)s 30 egunean"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s 30 egunean"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -21198,8 +21128,8 @@ msgstr "«%s» karpetak lehendik partekatzen duzun bat dauka"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
-msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak eta sarbideak berdin geratuko dira."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -21207,8 +21137,8 @@ msgstr "Lehendik partekatzen dituzu barruko karpetak"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
-msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
+msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak eta sarbideak berdin geratuko dira."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"
@@ -21449,11 +21379,7 @@ msgstr "Ireki"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Nahastu dena"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Nahastu"
+msgstr "Dena ausaz"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -21537,8 +21463,8 @@ msgid "Play next"
 msgstr "Erreproduzitu ondoren"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
-msgstr "Erreproduzitu amaieran"
+msgid "Add to queue"
+msgstr "Gehitu ilarara"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -21547,8 +21473,8 @@ msgstr "Ondoren: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
-msgstr "Amaieran: %s"
+msgid "Added to queue: %s"
+msgstr "Ilarara gehituta: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -21713,3 +21639,42 @@ msgstr "Erreproduzigailuaren leihoko barrak zati bakoitza zein ozen dagoen eraku
 
 msgid "sound, loudness, SoundCloud, position, bar"
 msgstr "soinua, bolumena, SoundCloud, posizioa, barra, waveform"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Lehen egunetik"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Igo duzu"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "Deskargatu dizute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Zugandik deskargatu du"
+msgstr[1] "Zugandik deskargatu dute"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Hona iritsi zara"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "Gehien deskargatzen dizuten artista"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Deskargatzen dizkizuten beste artistak"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "Herrialde nagusiak"

@@ -98,6 +98,7 @@ from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdcollectionitems import PileItem
 from pynicotine.sdcollectionitems import Section
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdcollectionitems import count_words
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
@@ -168,7 +169,7 @@ def get_artist_text(item):
     """Whose it is. A song without tags says at least the folder it's in: with nothing, all of them look the same."""
 
     if item.is_compilation:
-        return _("Various artists")
+        return VARIOUS
 
     return item.artist or (item.is_song and os.path.basename(item.folder_path)) or "—"
 
@@ -408,8 +409,11 @@ class CollectionCell(Gtk.Button):
         self.cell.show_item(
             AlbumItem(item.key, item, item.title, artist, ending, None),
             self.page.covers, False, False)
+        # The abbreviation, in full under the pointer and for a screen reader
+        full_name = _("Various artists") if artist == VARIOUS else None
+        self.cell.labels[1].set_tooltip_text(full_name)
         set_name(self, ", ".join(filter(None, (
-            _("Play “%s”") % item.title if item.is_song else item.title, artist))))
+            _("Play “%s”") % item.title if item.is_song else item.title, full_name or artist))))
         self._fit_second_line(artist)
 
     def _fit_second_line(self, text):
@@ -654,7 +658,7 @@ class CollectionRow(Gtk.Box):
             self.title_button.connect("clicked", lambda *_args: self.page.show_kind(self.shown_kind))
             self.title_box.append(self.title_button)
             self.genre_button = Gtk.Button(child=self.page.own_profile._icon_and_label(
-                "sd-shuffle-symbolic", _("Shuffle them")), halign=Gtk.Align.END, hexpand=True,
+                "sd-shuffle-symbolic", _("Shuffle")), halign=Gtk.Align.END, hexpand=True,
                 valign=Gtk.Align.CENTER)
             self.genre_button.connect("clicked", lambda *_args: self.page.shuffle_genre(self.shown_genre))
             self.title_box.append(self.genre_button)
@@ -672,7 +676,7 @@ class CollectionRow(Gtk.Box):
 
         for label in (self.title_label, self.title_count):
             # Its capitals at the height of those of the button
-            label.set_margin_bottom(4 if divider.genre else 0)
+            label.set_margin_bottom(4 if divider.genre or self.page.row_kinds is not None else 0)
 
         self.title_box.set_margin_bottom(MARGIN if divider.genre else TITLE_MARGIN)
 
@@ -1000,10 +1004,11 @@ class CollectionPage:
         self.various_box = Gtk.Box(spacing=8, visible=False)
         self.various_box.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=12, margin_bottom=12))
         various_content = Gtk.Box(spacing=8)
-        various_content.append(Gtk.Label(label=_("Various artists")))
+        various_content.append(Gtk.Label(label=VARIOUS))
         self.various_count = new_label(css_classes=("sd-t2",), ellipsize=False)
         various_content.append(self.various_count)
-        self.various_button = Gtk.ToggleButton(child=various_content, valign=Gtk.Align.CENTER)
+        self.various_button = Gtk.ToggleButton(child=various_content, valign=Gtk.Align.CENTER,
+                                               tooltip_text=_("Various artists"))
         set_name(self.various_button, _("Various artists"))
         add_css_class(self.various_button, "flat")
         add_css_class(self.various_button, "sd-collection-place")
@@ -1488,9 +1493,6 @@ class CollectionPage:
             text = humanize(len(found[kind])) if found[kind] or self.query else ""
             label.set_visible(has_music and not self.is_reading and bool(text))  # or its gap would be there
             label.set_label(text)
-            label.set_xalign(0)
-            # While you search, what is beside it stays where it was
-            label.set_width_chars(max(len(humanize(len(self.items[kind]))), 2) if self.query and kind != ALL else -1)
 
         various = [item for item in found[ALBUMS] if item.is_compilation]
         is_various = self.is_various and self.kind == ALBUMS and bool(various)
@@ -1587,12 +1589,14 @@ class CollectionPage:
             if not items:
                 continue
 
-            num_columns = self.num_columns if kind == ALBUMS else self.num_small_columns
+            num_columns = self.num_small_columns if kind == SONGS else self.num_columns
             num_rows = MAX_FOUND_ROWS[kind]
 
             if kind == SONGS:
                 num_titles = sum(has_title(item, self.query) for item in items)
                 num_rows = min(num_rows, max(MIN_FOUND_SONG_ROWS, math.ceil(num_titles / num_columns)))
+                # In a tall window, all those that fit
+                num_rows = max(num_rows, self._get_num_fitting_songs())
 
             num_items = num_columns * num_rows
 
@@ -1609,6 +1613,13 @@ class CollectionPage:
                 self.row_kinds.append(kind)
 
         self._show_rows()
+
+    def _get_num_fitting_songs(self):
+        """How many rows of songs there is room for, under their title and the rows so far."""
+
+        used_height = TITLE_HEIGHT + LIST_MARGIN - 4 + sum(
+            self.get_row_height(index) + self.get_row_margin(index) for index in range(len(self.rows)))
+        return int((self.scrolled.get_height() / get_ui_scale() - used_height) // SONG_HEIGHT)
 
     def _fill_list(self, items):
 
@@ -1744,10 +1755,6 @@ class CollectionPage:
                       for index in range(0, len(items), self.num_small_columns)]
 
     def is_small_row(self, index):
-
-        if self.row_kinds is not None:
-            return index < len(self.row_kinds) and self.row_kinds[index] == ARTISTS
-
         return self.first_small_row is not None and index >= self.first_small_row
 
     def is_song_row(self, index):
@@ -1766,7 +1773,8 @@ class CollectionPage:
         if self.is_song_row(index):
             return SONGS, self.num_small_columns, 0
 
-        return ARTISTS if self.kind == ARTISTS else ALBUMS, self.num_columns, self.cover_size
+        kind = self.kind if self.row_kinds is None else self.row_kinds[index]
+        return ARTISTS if kind == ARTISTS else ALBUMS, self.num_columns, self.cover_size
 
     def create_cell(self, kind, size):
 
@@ -1839,14 +1847,16 @@ class CollectionPage:
 
         if self.is_small_row(index):
             # Nothing under it separates the last one from the end of the box
-            return SMALL_ARTIST_HEIGHT + (
-                MARGIN // 2 if index == len(self.rows) - 1 or self.row_kinds is not None else 0)
+            return SMALL_ARTIST_HEIGHT + (MARGIN // 2 if index == len(self.rows) - 1 else 0)
 
         if self.is_song_row(index):
             return SONG_HEIGHT + (LIST_MARGIN - 4 if index == len(self.rows) - 1 else 0)
 
         names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
-        return names_height + self.cover_size + TEXTS_HEIGHT + GAP
+        found_kind = self.row_kinds[index] if self.row_kinds is not None and index < len(self.row_kinds) else None
+        # The texts under a circle end higher than those under a cover, that starts lower too
+        return names_height + self.cover_size + TEXTS_HEIGHT + GAP - (
+            FOUND_ALBUM_MARGIN if found_kind == ARTISTS else 0)
 
     def is_out_of_sight(self, index):
         return self._num_first_rows is not None and index >= self._num_first_rows
@@ -3257,7 +3267,7 @@ class CollectionPage:
 
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), genre, "sdcollection.play-genre")
-        self.own_profile.append_menu_item(menu, _("Shuffle them"), genre, "sdcollection.shuffle-genre")
+        self.own_profile.append_menu_item(menu, _("Shuffle"), genre, "sdcollection.shuffle-genre")
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
 
@@ -3279,7 +3289,7 @@ class CollectionPage:
     def shuffle_genre(self, genre):
         self.shuffle([file_path for album in self.genre_albums.get(genre, ()) for file_path in album.file_paths])
 
-    # Next or last #
+    # Next, or at the end of the queue #
 
     def append_next_items(self, menu, file_path, is_album=False):
         """Only after a song: without one, it would be the same as Play."""
@@ -3291,7 +3301,7 @@ class CollectionPage:
 
         kind = "-album" if is_album else ""
         self.own_profile.append_menu_item(menu, _("Play next"), file_path, f"sdcollection.next{kind}")
-        self.own_profile.append_menu_item(menu, _("Play last"), file_path, f"sdcollection.last{kind}")
+        self.own_profile.append_menu_item(menu, _("Add to queue"), file_path, f"sdcollection.last{kind}")
 
     def add_song(self, file_path, is_next):
         self._add_files([file_path], read_song_info(file_path).title, is_next)
@@ -3314,7 +3324,7 @@ class CollectionPage:
             if len(file_paths) > 1:
                 title = f"{title} · {count_text(len(file_paths), SONGS)}"
 
-            text = _("Playing next: %s") if is_next else _("Playing last: %s")
+            text = _("Playing next: %s") if is_next else _("Added to queue: %s")
             show_note(text % title, undo=undo)
 
     def popup_item_menu(self, widget, item, pos_x, pos_y):
@@ -3326,22 +3336,19 @@ class CollectionPage:
 
         if isinstance(item, ArtistItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.name, "sdcollection.play-artist")
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.name, "sdcollection.shuffle-artist")
+            self.own_profile.append_menu_item(menu, _("Shuffle"), item.name, "sdcollection.shuffle-artist")
             self.artist_page.append_picture_items(menu, item.name)
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
         if isinstance(item, PileItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.title, "sdcollection.play-pile")
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.title, "sdcollection.shuffle-pile")
+            self.own_profile.append_menu_item(menu, _("Shuffle"), item.title, "sdcollection.shuffle-pile")
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
-
-        if not item.is_song and len(item.file_paths) > 1:
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.file_path, "sdcollection.shuffle-album")
 
         self.append_next_items(menu, item.file_path, is_album=not item.is_song)
 
@@ -3373,7 +3380,6 @@ class CollectionPage:
             ("next-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=True), "s"),
             ("last-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=False), "s"),
             ("shuffle-artist", lambda _action, artist: self.artist_page.shuffle_artist(artist.get_string()), "s"),
-            ("shuffle-album", self.on_shuffle_album, "s"),
             ("play-genre", lambda _action, genre: self.play_genre(genre.get_string()), "s"),
             ("shuffle-genre", lambda _action, genre: self.shuffle_genre(genre.get_string()), "s"),
             ("play-pile", self.on_play_pile, "s"), ("shuffle-pile", self.on_shuffle_pile, "s"),
@@ -3439,7 +3445,9 @@ class CollectionPage:
         """Only the one of this artist is read again: the others stay as they are."""
 
         key = get_picture_key(artist)
-        self.pictures.forget(key)
+
+        for loader in CoverLoader.loaders:
+            loader.forget(key)  # your profile has them too
 
         if self.artist is not None and get_picture_key(self.artist) == key:
             self.artist_page.update_picture()
@@ -3526,10 +3534,6 @@ class CollectionPage:
         if album is not None:
             read_album_songs(album, lambda songs: self.play_album(
                 [song.file_path for song in songs], can_pause=False))
-
-    def on_shuffle_album(self, _action, parameter):
-        if (album := self.find_album((False, parameter.get_string()))) is not None:
-            self.shuffle(album.file_paths)
 
     def _find_pile(self, title):
         return next((pile for pile in self.get_piles() if pile.title == title), None)
@@ -3897,6 +3901,10 @@ class AlbumPage:
         else:
             texts.append(artist_label)
 
+            if album.is_compilation:
+                artist_label.set_tooltip_text(_("Various artists"))
+                set_name(artist_label, _("Various artists"))
+
         if fold(album.title)[0] != fold(artist)[0]:
             title_label = limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))
             title_label.set_margin_top(4)
@@ -3989,7 +3997,7 @@ class AlbumPage:
 
         buttons = self._build_play_button()
         shuffle_button = Gtk.Button(child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
-            "sd-shuffle-symbolic", _("Shuffle them")))
+            "sd-shuffle-symbolic", _("Shuffle")))
         shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(pile.file_paths))
         buttons.append(shuffle_button)
         texts.append(buttons)

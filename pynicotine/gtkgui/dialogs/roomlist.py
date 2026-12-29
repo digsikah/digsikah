@@ -45,7 +45,7 @@ class RoomList(Dialog):
             resizable=False
         )
 
-        # The feed of all public rooms is only in Settings › Chat › Advanced options
+        # Digsikah doesn't offer the feed of all public rooms
         self.public_feed_toggle.get_parent().set_visible(False)
 
         self.list_view = TreeView(

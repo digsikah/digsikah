@@ -186,7 +186,9 @@ class PictureFillerTest(TestCase):
         self._identify()
         self.on_finished.assert_called_once_with(0, True)
         self._wait()
-        self.assertEqual([artist.name for artist in self.places[0][0]], ["Manel"])
+
+        # Also those without a picture: the site may not have answered where they are from
+        self.assertEqual([artist.name for artist in self.places[0][0]], ["Manel", "Boris", "Mishima"])
 
         # Another search, or the switch off in Settings, stops it
         self.filler.start(self.artists[1:])

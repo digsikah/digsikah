@@ -107,3 +107,18 @@ class CollectionReadTest(TestCase):
         self.assertIsNotNone(self._ask())
         self._scanned(PATHS)
         self.assertIsNone(self._ask())
+
+    def test_opened_with_only_a_part_of_it_read(self):
+        """Who asks between that part and the rest is told about the rest too."""
+
+        self._scanned(PATHS)
+        key = (len(PATHS), self.shares.num_file_path_indexes, id(PATHS))
+        thread = SimpleNamespace(join=lambda **_kwargs: None)
+        self.profile._COLLECTION["thread"] = thread  # pylint: disable=protected-access
+        self.profile._collection_read(key, {"files": 2}, False)  # pylint: disable=protected-access
+
+        self.assertNotIn("items", self._ask())
+        self.profile._collection_read(key, {"files": 2, "items": ([], [])})  # pylint: disable=protected-access
+
+        self.assertEqual(len(self.asked), 2)
+        self.assertIn("items", self.asked[-1])

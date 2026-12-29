@@ -935,20 +935,12 @@ msgstr "%s ha entrat a la sala"
 msgid "%s left the room"
 msgstr "%s ha sortit de la sala"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:681
-msgid "All public rooms"
-msgstr "Totes les sales públiques"
-
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:583
 #: pynicotine/gtkgui/sdchrome.py:693 pynicotine/gtkgui/sdpersonprofile.py:378
 #: pynicotine/gtkgui/sdprofile.py:585 pynicotine/gtkgui/sdusers.py:362
 #: pynicotine/gtkgui/sdusers.py:894 pynicotine/gtkgui/wishes.py:137
 msgid "More"
 msgstr "Més"
-
-#: pynicotine/gtkgui/chatrooms.py:1193
-msgid "Messages from all public rooms. You can only read them."
-msgstr "Missatges de totes les sales públiques. Només es poden llegir."
 
 #: pynicotine/gtkgui/chatrooms.py:1209
 msgid "In the room"
@@ -3761,8 +3753,8 @@ msgstr "Vols deixar de compartir aquesta carpeta?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
-msgstr "Els usuaris ja no veuran «%s». No s'esborra res de l'ordinador, i si la tornes a compartir, els candaus, els accessos i les notes públiques hi seguiran."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgstr "Els usuaris ja no veuran «%s». No s'esborra res de l'ordinador, i si la tornes a compartir, els candaus i els accessos hi seguiran."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -8107,17 +8099,6 @@ msgstr "En anglès, perquè l'entengui tothom. %item% és el que li has obert"
 msgid "Digsikah Users"
 msgstr "Usuaris de Digsikah"
 
-#: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Digsikah users find me"
-msgstr "Deixa que altres usuaris de Digsikah em trobin"
-
-#: pynicotine/gtkgui/sdsettings.py:655
-msgid ""
-"Adds the public interest “digsikah”. Without it, only the invisible mark is"
-" used"
-msgstr ""
-"Afegeix l'interès públic «digsikah». Sense això, només la marca amagada"
-
 #: pynicotine/gtkgui/sdsettings.py:670
 msgid "Where and how"
 msgstr "On i com"
@@ -8418,8 +8399,8 @@ msgid "Mark what you already have"
 msgstr "Marca el que ja tens"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
-msgstr "Posa «ja el tens» al que ja tens, i «↑ més qualitat» si la còpia de l'altre usuari és millor"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
+msgstr "Posa «ja el tens» al que ja tens, i «més qualitat» si la còpia de l'altre usuari és millor"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8537,14 +8518,6 @@ msgstr "Un text de diverses línies surt en missatges separats: fins a 4 en una 
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
 msgstr "Accepta invitacions a sales privades"
-
-#: pynicotine/gtkgui/sdsettings.py:850
-msgid "Read all public rooms at once"
-msgstr "Llegeix totes les sales públiques alhora"
-
-#: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
-msgstr "Afegeix «Totes les sales públiques» a les teves sales. S'hi pot llegir, però no respondre"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -9955,8 +9928,8 @@ msgid "You have it"
 msgstr "Ja el tens"
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
-msgstr "↑ més qualitat"
+msgid "better quality"
+msgstr "més qualitat"
 
 #: pynicotine/gtkgui/search.py:2581
 msgid "_Filters"
@@ -17228,14 +17201,6 @@ msgid "People you follow who are here: %s"
 msgstr "Usuaris que segueixes que hi són: %s"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Say hello"
-msgstr "Saluda"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "Hi everyone! 👋"
-msgstr "Hola a tothom! 👋"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "%(num)s room open now"
 msgid_plural "%(num)s rooms open now"
 msgstr[0] "%(num)s sala oberta ara"
@@ -20316,10 +20281,6 @@ msgstr "Destacats"
 msgid "Albums they download most"
 msgstr "Àlbums que més et baixen"
 
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Qui et baixa"
-
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -20369,10 +20330,6 @@ msgstr "Mou després"
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
 msgstr "Amaga aquesta targeta"
-
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Mapa del món d'Estadístiques"
 
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
@@ -21131,14 +21088,6 @@ msgstr "Afegeix una nota pública…"
 msgid "Edit the public note…"
 msgstr "Edita la nota pública…"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "A public note"
-msgstr "Una nota pública"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
-msgstr "Fes clic dret en una carpeta o un fitxer de Carpetes compartides i tria «Afegeix una nota pública…», per exemple per dir d'on surt la teva còpia. Els usuaris de Digsikah la veuen al costat del nom. Per canviar-la, clica-la al panell de la dreta; per treure-la, deixa-la buida."
-
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."
 msgstr "La veuran els usuaris que facin servir Digsikah."
@@ -21659,10 +21608,6 @@ msgid "_Wall"
 msgstr "_Mur"
 
 #: pynicotine/gtkgui/chatrooms.py
-msgid "Write a greeting to the room, to send whenever you want"
-msgstr "Escriu una salutació a la sala i envia-la quan vulguis"
-
-#: pynicotine/gtkgui/chatrooms.py
 msgid "You follow"
 msgstr "Que segueixes"
 
@@ -21806,10 +21751,6 @@ msgstr "A Carpetes compartides, clica «Amb candau», a sobre de les carpetes: a
 msgid "Last 7 days"
 msgstr "Últims 7 dies"
 
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Últims 30 dies"
-
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Anteriors"
@@ -21865,16 +21806,6 @@ msgstr "Mostra la col·lecció"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Your statistics"
 msgstr "Les teves estadístiques"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(users)s and %(countries)s in 30 days"
-msgstr "%(users)s i %(countries)s en 30 dies"
-
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%s in 30 days"
-msgstr "%s en 30 dies"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose up to five."
@@ -22806,8 +22737,8 @@ msgstr "«%s» en conté una que ja comparteixes"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
-msgstr "«%(folder)s» sortirà dins de «%(shared_folder)s», i ja no a part. Els candaus, els accessos i les notes públiques es queden igual."
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
+msgstr "«%(folder)s» sortirà dins de «%(shared_folder)s», i ja no a part. Els candaus i els accessos es queden igual."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -22815,8 +22746,8 @@ msgstr "Ja comparteixes carpetes de dins"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
-msgstr "Aquestes sortiran a dins, i ja no a part: %s. Els candaus, els accessos i les notes públiques es queden igual."
+msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
+msgstr "Aquestes sortiran a dins, i ja no a part: %s. Els candaus i els accessos es queden igual."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"
@@ -23057,11 +22988,7 @@ msgstr "Obre'l"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Barreja-ho tot"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Barreja"
+msgstr "Tot en aleatori"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -23145,8 +23072,8 @@ msgid "Play next"
 msgstr "Reprodueix a continuació"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
-msgstr "Reprodueix al final"
+msgid "Add to queue"
+msgstr "Afegeix a la cua"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23155,8 +23082,8 @@ msgstr "Sonarà a continuació: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
-msgstr "Sonarà al final: %s"
+msgid "Added to queue: %s"
+msgstr "Afegit a la cua: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23321,3 +23248,42 @@ msgstr "La barra de la finestra del reproductor ensenya com de fort sona cada pa
 
 msgid "sound, loudness, SoundCloud, position, bar"
 msgstr "so, volum, SoundCloud, posició, barra, waveform"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Since the first day"
+msgstr "Des del primer dia"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've uploaded"
+msgstr "Has pujat"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "They've downloaded"
+msgstr "T'han baixat"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Has downloaded from you"
+msgid_plural "Have downloaded from you"
+msgstr[0] "Ha baixat de tu"
+msgstr[1] "Han baixat de tu"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "You've reached"
+msgstr "Has arribat a"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "The artist they download most"
+msgstr "L'artista que més et baixen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Other artists they download"
+msgstr "Altres artistes que et baixen"
+
+#: pynicotine/gtkgui/sdglimpse.py
+#, python-format
+msgid "%(country)s: %(users)s"
+msgstr "%(country)s: %(users)s"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Where they download most"
+msgstr "On més et baixen"

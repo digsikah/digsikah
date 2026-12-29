@@ -52,8 +52,14 @@ _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 _WORD = re.compile(r"\w+")
 _SIGNS_AT_START = re.compile(r"^[\W_]+")
+_IN_BRACKETS = re.compile(r"\s*[(\[][^()\[\]]*[)\]]")
 MAX_COVER_SONGS = 24  # looked at, for the four covers of a pile
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
+NO_NAME_RANK = 7  # of what a search only finds by its genre or its year
+VARIOUS = "V.A."  # whose a compilation is, in any language; its whole name goes under the pointer
+_VARIOUS_NAMES = ("various artists", "varios artistas", "diversos artistes")
+_VARIOUS_ALIASES = r"v\.?a\.?"
+MIN_VARIOUS_LETTERS = 4  # "vari" is on its way to "various artists"; with fewer it can be anything
 
 
 class CollectionItem(NamedTuple):
@@ -580,11 +586,36 @@ def find_same_genre(artist, artists):
                   key=lambda item: (-item.num_albums, -item.num_songs, item.sort_name))
 
 
-def find_items(items, text):
-    """Those with all the words, wherever they are, without case or accents."""
+def _split_various(text):
+    """(what is left of a folded text without the name of the compilations, if the name is whole): for "va house",
+    (["house"], True), and for "vari", ([], False). (None, False) when it isn't in it."""
 
-    words = fold(text)[0].split()
-    return [item for item in items if all(word in item.search_text for word in words)] if words else items
+    names = {*_VARIOUS_NAMES, fold(_("Various artists"))[0]}
+    pattern = "|".join((*map(re.escape, names), _VARIOUS_ALIASES))
+    rest, num_names = re.subn(rf"(?<!\S)(?:{pattern})(?!\S)", " ", text)
+
+    if num_names:
+        return rest.split(), True
+
+    is_start = len(text) >= MIN_VARIOUS_LETTERS and any(name.startswith(text) for name in names)
+    return ([] if is_start else None), False
+
+
+def find_items(items, text):
+    """Those with all the words, wherever they are, without case or accents. The compilations, also by what they are
+    called: "VA", "V.A." or the whole name."""
+
+    text = fold(text)[0].strip()
+    words = text.split()
+
+    if not words:
+        return items
+
+    various_words, _is_whole = _split_various(text)
+
+    return [item for item in items if all(word in item.search_text for word in words) or (
+        various_words is not None and item.is_compilation
+        and all(word in item.search_text for word in various_words))]
 
 
 def count_words(items):
@@ -675,34 +706,55 @@ def create_album_songs(albums, song_artists, song_titles):
     return songs
 
 
-def sort_found(found, text):
-    """What find_items() found, {kind: items}, with the best first: a title that starts with what you typed, one that
-    has it, and one that has all the words. What only matches by its genre or its year is left out when a name has it:
-    nothing on it would say why it's there."""
+def _create_ranker(text):
+    """A function that says how well the title of an item is what you typed: 0 if it's just that, and more the less it
+    looks like it."""
 
-    text = fold(text)[0]
+    text = fold(text)[0].strip()
     words = text.split()
+    various_words, is_whole = _split_various(text)
+    start = re.escape(text)
+    patterns = [re.compile(pattern) for pattern in (
+        rf"^{start}(?!\w)", rf"(?<!\w){start}(?!\w)", rf"^{start}", rf"(?<!\w){start}")]
 
     def get_rank(item):
 
         title = fold(item.title)[0]
 
-        if title.startswith(text):
+        is_various = (various_words is not None and item.is_compilation
+                      and all(word in item.search_text for word in various_words))
+
+        if title == text or is_various and is_whole:
             return 0
 
-        if re.search(rf"\b{re.escape(text)}", title):
-            return 1
+        # "(feat. ...)" and "(... Remix)" say less about what it is, and they're the first thing to be cut
+        name = _IN_BRACKETS.sub(" ", title)
+
+        for rank, pattern in enumerate(patterns, 1):
+            if pattern.search(name):
+                return rank
 
         if all(word in title for word in words):
-            return 2
+            return 5
 
-        return 3 if all(word in f"{title} {item.sort_name}" for word in words) else 4
+        is_named = is_various or all(word in f"{title} {item.sort_name}" for word in words)
+        return 6 if is_named else NO_NAME_RANK
 
+    return get_rank
+
+
+def sort_found(found, text):
+    """What find_items() found, {kind: items}, with the best first: a title that is what you typed, one that has it as
+    whole words, at its start or further on ("Ska Dub", "Klub Ska"), one where it only starts a word ("Skank"), and one
+    that has all the words, or has them in brackets. What only matches by its genre or its year is left out when a name
+    has it: nothing on it would say why it's there."""
+
+    get_rank = _create_ranker(text)
     ranked = {kind: [(get_rank(item), item) for item in items] for kind, items in found.items()}
-    has_names = any(rank < 4 for items in ranked.values() for rank, _item in items)
+    has_names = any(rank < NO_NAME_RANK for items in ranked.values() for rank, _item in items)
 
     return {kind: [item for _rank, item in sorted(
-        (pair for pair in items if pair[0] < 4 or not has_names),
+        (pair for pair in items if pair[0] < NO_NAME_RANK or not has_names),
         key=lambda pair: (pair[0], -pair[1].num_albums if isinstance(pair[1], ArtistItem) else bool(
             getattr(pair[1], "album_title", ""))))] for kind, items in ranked.items()}
 

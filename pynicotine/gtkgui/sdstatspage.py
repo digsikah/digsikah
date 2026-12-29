@@ -68,6 +68,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_css_class
 from pynicotine.sddates import format_days_ago
 from pynicotine.sddates import get_weekday_name
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdstats import WORLD_COUNTRIES
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
@@ -2023,9 +2024,10 @@ class StatisticsPage:
             album = self.statistics.albums[key]
             items.append(AlbumItem(
                 key=(kind, key), album=album, title=album.title,
-                artist=_("Various artists") if album.is_compilation else album.artist,
+                artist=VARIOUS if album.is_compilation else album.artist,
                 value=f"{day} · {format_files(num_files)}",
-                tooltip="\n".join((transfer.username, _("Open the folder"))), initial=album.artist or album.title))
+                tooltip="\n".join((*([_("Various artists")] if album.is_compilation else []), transfer.username,
+                                   _("Open the folder"))), initial=album.artist or album.title))
 
         return items
 
@@ -2051,8 +2053,9 @@ class StatisticsPage:
 
         return AlbumItem(
             key=count.key, album=album, title=album.title,
-            artist=_("Various artists") if album.is_compilation else album.artist, value=texts[0],
-            tooltip=self._join_tooltip(f"{texts[1]} · {human_size(count.num_bytes)}",
+            artist=VARIOUS if album.is_compilation else album.artist, value=texts[0],
+            tooltip=self._join_tooltip(_("Various artists") if album.is_compilation else "",
+                                       f"{texts[1]} · {human_size(count.num_bytes)}",
                                        is_selected=self.filters.get("album") == count.key))
 
     def _fill_users(self):

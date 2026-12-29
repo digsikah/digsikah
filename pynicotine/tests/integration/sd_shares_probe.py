@@ -42,6 +42,7 @@ def main():
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import myshares  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sddetails import SharedSongs  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
@@ -474,7 +475,28 @@ def main():
         results["same-lock"] = shares.details_lock.get_selected_item().get_string()
         core.shares.set_locked_paths([cover_path], None, rescan=False)
 
-        # A note is written in the pane too
+        # The public note isn't offered, even if there's one from before
+        def says_note(menu):
+            for index in range(menu.get_n_items()):
+                label = menu.get_item_attribute_value(index, "label", None)
+                section = menu.get_item_link(index, "section")
+
+                if (label is not None and "note" in label.get_string()) or (section and says_note(section)):
+                    return True
+            return False
+
+        shares.file_selection.unselect_all()
+        shares.file_selection.select_item(0, True)
+        database.set_public_note(paths[0], "From before")
+        shares._write_in_details("note")  # pylint: disable=protected-access
+        results["note-offered"] = [
+            says_note(shares._create_open_folder_menu(os.path.dirname(paths[0]))),  # pylint: disable=protected-access
+            shares.note_button.get_parent() is not None, "note" in shares.details_entries]
+        shares.details_writing.pop("note", None)
+        database.set_public_note(paths[0], None)
+
+        # When it is, it's written in the pane
+        myshares.PUBLIC_NOTES_SHOWN = True
         shares.file_selection.unselect_all()
         shares.file_selection.select_item(0, True)
         shares.on_note_clicked()
@@ -482,6 +504,7 @@ def main():
         shares.details_entries["note"].emit("activate")
         results["note"] = [database.get_public_note(paths[0]), list(shares.details_writing)]
         database.set_public_note(paths[0], None)
+        myshares.PUBLIC_NOTES_SHOWN = False
         shares.file_selection.unselect_all()
         shares.refresh()
 

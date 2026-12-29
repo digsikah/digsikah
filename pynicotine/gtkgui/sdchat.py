@@ -893,13 +893,12 @@ class ChatSidebar:
     def _create_directory_row(room_name, num_users, is_private, reason):
         """An empty row, which _build_directory_row fills when it's about to be seen."""
 
-        title = _("All public rooms") if room_name == core.chatrooms.GLOBAL_ROOM_NAME else room_name
         row = Gtk.ListBoxRow(visible=True)
         row.sd_room = (room_name, is_private)
-        row.sd_title = title
+        row.sd_title = room_name
         row.sd_num_users = num_users
         row.sd_reason = reason
-        row.sd_search = fold(title)[0]
+        row.sd_search = fold(room_name)[0]
         row.sd_place = None
         row.sd_is_near = False
         return row
@@ -2382,18 +2381,12 @@ class ChatSidebar:
 
 
 def get_room_icon_name(room_name, is_private=False):
-
-    if room_name == core.chatrooms.GLOBAL_ROOM_NAME:
-        # The feed of all public rooms says what it is
-        return "sd-globe-symbolic"
-
     return "sd-lock-symbolic" if is_private else "sd-fl-chat-multiple-symbolic"
 
 
 class RoomPicture:
     """A room in the lists and headers: its initial on a colour that is always the same for the same name, as people
-    have, but on a square, so a room isn't taken for a person. A private room keeps its lock and the feed of all public
-    rooms its globe."""
+    have, but on a square, so a room isn't taken for a person. A private room keeps its lock."""
 
     def __init__(self, room_name="", is_private=False):
 
@@ -2409,7 +2402,7 @@ class RoomPicture:
 
     def set_room(self, room_name, is_private=False):
 
-        has_icon = is_private or (bool(room_name) and room_name == core.chatrooms.GLOBAL_ROOM_NAME)
+        has_icon = is_private
 
         if self._colour_class is not None:
             remove_css_class(self.widget, self._colour_class)
@@ -2450,9 +2443,6 @@ def create_chat_header(name, username=None, on_name_clicked=None, is_private=Fal
     if username is None:
         header.sd_picture = RoomPicture(name, is_private)
         header.append(header.sd_picture.widget)
-
-        if name and name == core.chatrooms.GLOBAL_ROOM_NAME:
-            name_label.set_text(_("All public rooms"))
 
         texts.append(full_text_when_cut(name_label))
     else:
@@ -2549,15 +2539,6 @@ def create_room_menu(room_name):
     item.set_action_and_target_value("sdchat.leave-room", target)
     menu.append_item(item)
     return menu
-
-
-ROOM_GREETINGS = (
-    "Hi everyone! 👋",
-    "Hey all, what are you listening to today?",
-    "Hello! Happy to be here 👋",
-    "Hi all! Any recommendations lately?",
-    "Hey everyone, nice to meet you! 🎶"
-)
 
 
 # In a room, someone's Profile and Folders in the column on the right #

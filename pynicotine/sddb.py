@@ -37,7 +37,6 @@ from pynicotine.sdbackup import take_result
 from pynicotine.sdbackup import write_extras
 from pynicotine.sddates import format_date
 from pynicotine.sdquality import get_shared_quality
-from pynicotine.slskmessages import AddThingILike
 from pynicotine.slskmessages import RemoveThingILike
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
@@ -2129,8 +2128,8 @@ class Digsikah:
 
     # Being found by other Digsikah users #
 
-    PUBLIC_INTEREST = "digsikah"
-    OLD_PUBLIC_INTEREST = "souldigger"  # added by the test versions; it goes away at login
+    # Older versions could add them to your interests; they go away at login
+    OLD_PUBLIC_INTERESTS = ("digsikah", "souldigger")
 
     def _server_login(self, msg) -> None:
 
@@ -2141,11 +2140,13 @@ class Digsikah:
             self._country_timer_id = events.schedule(delay=30, callback=self.ask_missing_countries)
 
         if msg.success and config.sections["souldigger"]["public_interest"]:
-            core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
+            # Only those who had the old option on got them; unless the person also likes it on their own
+            for interest in self.OLD_PUBLIC_INTERESTS:
+                if interest not in config.sections["interests"]["likes"]:
+                    core.send_message_to_server(RemoveThingILike(interest))
 
-            if self.OLD_PUBLIC_INTEREST not in config.sections["interests"]["likes"]:
-                # Only those who had it on got the old one; unless the person also likes it on their own
-                core.send_message_to_server(RemoveThingILike(self.OLD_PUBLIC_INTEREST))
+            config.sections["souldigger"]["public_interest"] = False
+            config.write_configuration()
 
     # One list of people you follow #
 
@@ -2342,23 +2343,6 @@ class Digsikah:
 
         person = self.db.get_person(username)
         return person["last_seen_at"] if person is not None else None
-
-    def set_public_interest(self, enabled: bool) -> None:
-        """The public interest that lets other users of Digsikah find you. Off by default: by default there is only
-        the hidden marker."""
-
-        config.sections["souldigger"]["public_interest"] = enabled
-        config.write_configuration()
-
-        if core.users is None or core.users.login_status == UserStatus.OFFLINE:
-            return
-
-        if enabled:
-            core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
-
-        elif self.PUBLIC_INTEREST not in config.sections["interests"]["likes"]:
-            # Unless the person also likes it on their own
-            core.send_message_to_server(RemoveThingILike(self.PUBLIC_INTEREST))
 
     def user_seen_with_marker(self, username: str) -> None:
         """Remember who uses Digsikah. The marker can be faked: it never gives access to anything."""

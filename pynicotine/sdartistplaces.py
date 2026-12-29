@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Where the artists of your collection are from, for their page and for the fun facts of Statistics. It comes in the
-answer of MusicBrainz when their photo is searched for. If you let Digsikah add pictures on its own, those that already
-had one are asked about too, once. For a band that began in a city, Wikidata is asked how that city is called in each
-language, without saying who it's for."""
+answer of MusicBrainz when their photo is searched for. If you let Digsikah add pictures on its own, those that
+already had one are asked about too, once. When only the city or the region is known, MusicBrainz is asked which
+country it's in, once each time that Digsikah is open. For a band that began in a city, Wikidata is asked how that
+city is called in each language, without saying who it's for."""
 
 import re
 
 from typing import NamedTuple
+from urllib.parse import quote
 
 from pynicotine.core import core
 from pynicotine.events import events
@@ -26,6 +28,9 @@ CITY_URL = ("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json
             + "|".join(NAME_LANGUAGES) + "&ids=%s")
 COUNTRY_URL = "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=%s"
 COUNTRY_PROPERTY, COUNTRY_CODE_PROPERTY = "P17", "P297"
+AREAS_URL = "https://musicbrainz.org/ws/2/area/?query=%s&fmt=json&limit=100"
+MAX_AREA_LEVELS = 5   # a district, its city, the county, the region and the country
+MAX_AREAS = 50        # asked about at once
 COUNTRY_PATTERN = re.compile(r"^[A-Z]{2}$")
 ENTITY_PATTERN = re.compile(r"^Q\d+$")
 NOT_COUNTRIES = frozenset(("XE", "XW", "XC", "XG", "SU", "YU"))  # Europe, the world and the ones that are no more
@@ -33,6 +38,7 @@ BAND_TYPES = frozenset(("Group", "Orchestra", "Choir"))
 MAX_CITY_NAME = 40
 MAX_BUSY_WAIT = 5
 _asked_cities = set()   # those that are being searched for, only in the main thread
+_area_countries = {}    # {id of a city or region: its country, or None}, until Digsikah closes
 
 
 class ArtistPlace(NamedTuple):
@@ -41,13 +47,89 @@ class ArtistPlace(NamedTuple):
     city: str = ""   # in the language of the program
 
 
+def _is_id(text):
+    return isinstance(text, str) and RELEASE_ID_PATTERN.match(text) is not None
+
+
+def _is_country(code):
+    return isinstance(code, str) and COUNTRY_PATTERN.match(code) is not None and code not in NOT_COUNTRIES
+
+
+def get_area_id(details):
+    """The city or region of an artist whose country MusicBrainz doesn't say, or None."""
+
+    area = details.get("area")
+
+    if details.get("country") or not isinstance(area, dict) or area.get("type") == "Country":
+        return None
+
+    area_id = area.get("id")
+    return area_id if _is_id(area_id) else None
+
+
+def _read_area_countries(area):
+    """Of its codes: "FR", or "FR-31" for a part of it."""
+
+    codes = area.get("iso-3166-1-codes") or [str(code)[:2] for code in area.get("iso-3166-2-codes") or []]
+    return {code for code in codes if _is_country(code)}
+
+
+def _read_area(area):
+    """(its countries, what it's part of)"""
+
+    parents = [
+        parent["id"] for group in area.get("relation-list") or [] for relation in group.get("relations") or []
+        if relation.get("type") == "part of" and relation.get("direction") == "backward" and not relation.get("ended")
+        and isinstance(parent := relation.get("area") or {}, dict) and _is_id(parent.get("id"))]
+
+    return _read_area_countries(area), parents
+
+
+def find_area_countries(area_ids, fetch, load):
+    """{id: country} of the cities and regions whose country is known, and is only one. They're all asked for at once,
+    one level at a time: what they're part of, until it says its country. Raises NoConnectionError."""
+
+    areas = {}   # {id: (countries, parents)}
+    levels = {area_id: {area_id} for area_id in area_ids if area_id not in _area_countries}
+
+    for _number in range(MAX_AREA_LEVELS):
+        wanted = sorted({area_id for level in levels.values() for area_id in level} - set(areas))[:MAX_AREAS]
+
+        if wanted:
+            data = load(fetch(AREAS_URL % quote(f"aid:({' OR '.join(wanted)})")))
+            areas.update({area_id: (set(), []) for area_id in wanted})
+            areas.update({area["id"]: _read_area(area) for area in data.get("areas") or [] if area.get("id") in areas})
+
+        for area_id, level in list(levels.items()):
+            if not level <= set(areas):
+                # Too many at once: in the next request
+                continue
+
+            found = [areas[asked_id] for asked_id in level]
+            countries = {country for codes, _parents in found for country in codes}
+            parents = {parent_id for _codes, parent_ids in found for parent_id in parent_ids}
+
+            if countries or not parents:
+                _area_countries[area_id] = countries.pop() if len(countries) == 1 else None
+                del levels[area_id]
+            else:
+                levels[area_id] = parents
+
+        if not levels:
+            break
+
+    # Too many levels
+    _area_countries.update(dict.fromkeys(levels))
+    return {area_id: country for area_id in area_ids if (country := _area_countries[area_id]) is not None}
+
+
 def read_place(details):
     """(country, id of the city or None) of the answer of MusicBrainz about an artist, or None when it doesn't say the
     country. Of a person, the city would only be the one where they were born."""
 
     country = details.get("country")
 
-    if not isinstance(country, str) or not COUNTRY_PATTERN.match(country) or country in NOT_COUNTRIES:
+    if not _is_country(country):
         return None
 
     area = details.get("begin-area")
@@ -57,7 +139,7 @@ def read_place(details):
         return country, None
 
     city_id = area.get("id")
-    return country, city_id if isinstance(city_id, str) and RELEASE_ID_PATTERN.match(city_id) else None
+    return country, city_id if _is_id(city_id) else None
 
 
 def _get_values(entity, name):

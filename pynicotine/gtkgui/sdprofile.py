@@ -30,6 +30,7 @@ from pynicotine.sdcollection import get_size_and_date
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdfoldertags import add_folder_tags
@@ -419,6 +420,11 @@ def get_collection_summary(on_read=None):
 
     if _COLLECTION["key"] == key or (not file_paths and _COLLECTION["summary"] is not None):
         # While your folders are scanned again, what there was
+        if (on_read is not None and _COLLECTION["thread"] is not None and "items" not in (_COLLECTION["summary"] or {})
+                and on_read not in _COLLECTION["callbacks"]):
+            # Only a part of it so far, as the tags are still being read: the rest comes later
+            _COLLECTION["callbacks"].append(on_read)
+
         return _COLLECTION["summary"]
 
     if on_read is not None and on_read not in _COLLECTION["callbacks"]:
@@ -988,7 +994,7 @@ class OwnProfileView:
     WIDE_CONTENT_WIDTH = 1320  # History and Statistics, with a table and several columns of cards
     PROFILE_CARD_WIDTH = 320
     STACKED_WIDTH = 900  # with less, who you are goes over your music, not beside it
-    GLIMPSE_PERIOD = "30"
+    STORIES_PERIOD = "30"
     MIN_CRUMB_CHARS = 12  # of an artist in the path
 
     def __init__(self, users_view):
@@ -2290,62 +2296,39 @@ class OwnProfileView:
     # Statistics #
 
     def _build_glimpse(self):
-        """Who took your music in the last month, what they want most and a fun fact, another one each day. Until
-        there's enough to compare, only how many people and the fun facts. Nobody else sees it."""
+        """How much you've given since the first day, how far it got and which artists people want most. The fun facts
+        of today, only where there's room for them. Nobody else sees it."""
 
         from pynicotine.gtkgui.sdglimpse import Glimpse  # pylint: disable=import-outside-toplevel,cyclic-import
-        from pynicotine.gtkgui.sdglimpse import get_top_albums  # pylint: disable=import-outside-toplevel,cyclic-import
         from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel,cyclic-import
 
         statistics = self.source.get_statistics("up")
-        period = self.source.get_period(self.GLIMPSE_PERIOD)
-        uploads = statistics.get_period_transfers(period)
-        albums = get_top_albums(statistics, uploads)
-        numbers = _("Last 30 days") if albums else ""
-
-        if uploads and not albums:
-            num_users = len({transfer.username for transfer in uploads})
-            num_countries = len({transfer.country for transfer in uploads if transfer.country is not None})
-            numbers = ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
-
-            if num_countries:
-                numbers = _("%(users)s and %(countries)s in 30 days") % {
-                    "users": numbers,
-                    "countries": ngettext("%(num)s country", "%(num)s countries", num_countries) % {
-                        "num": humanize(num_countries)}}
-            else:
-                numbers = _("%s in 30 days") % numbers
+        uploads = statistics.transfers
 
         if self.page_id == "edit":
             # As your collection: nothing to edit and nowhere to go
             control = None
         else:
             control = Gtk.Button(label=_("Show statistics"))
-            # The page says the same as the box: the last 30 days, or everything if there's only activity from before
-            control.connect("clicked", lambda *_args: self._open_statistics(
-                period=self.GLIMPSE_PERIOD if uploads or not statistics.transfers else "all"))
+            # The page says the same as the box: everything
+            control.connect("clicked", lambda *_args: self._open_statistics(period="all"))
 
-        box = self._create_summary_box(_("Your statistics"), numbers, control)
-        stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
-        stories.fill(statistics, uploads, period.today, True, self.source.is_reading("up", period))
-        self.stories = None if albums else stories
+        box = self._create_summary_box(_("Your statistics"), _("Since the first day") if uploads else "", control)
+        add_css_class(box, "sd-glimpse-box")
 
-        if albums:
-            box.append(Glimpse(statistics, uploads, albums, self.covers, stories,
-                               None if self.page_id == "edit" else partial(
-                                   self._open_statistics, period=self.GLIMPSE_PERIOD)))
+        if uploads:
+            box.append(Glimpse(statistics, uploads, self.covers, None if self.page_id == "edit" else partial(
+                self._open_statistics, period="all")))
+            period = self.source.get_period(self.STORIES_PERIOD)
+            self.stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
+            self.stories.fill(statistics, statistics.get_period_transfers(period), period.today, True,
+                              self.source.is_reading("up", period))
+            self.stories.widget.set_visible(False)  # until there's room for one
+            box.append(self.stories.widget)
             return box
 
-        if stories.stories:
-            stories.show_more()
-            box.append(stories.widget)
-            return box
-
+        self.stories = None
         text = _("Nobody has downloaded anything from you yet")
-
-        if statistics.transfers:
-            text = _("Nobody has downloaded anything from you in the last 30 days")
-
         content = Gtk.Box(spacing=12)
         add_css_class(content, "sd-dash-latest")
         icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)
@@ -2532,7 +2515,8 @@ class OwnProfileView:
                 continue
 
             folder_path, album, title, artist = albums[index]
-            artist = _("Various artists") if artist == "" else artist or "—"
+            full_artist = _("Various artists") if artist == "" else artist or "—"
+            artist = VARIOUS if artist == "" else full_artist
             cell = AlbumCell(self._get_cover_size())
             cell.cover.can_shrink = True
             self.latest_covers.append(cell.cover)
@@ -2546,7 +2530,7 @@ class OwnProfileView:
 
             added = as_line_start(format_when(album.added_at)) if album is not None else ""
             button = Gtk.Button(child=cell, hexpand=True, valign=Gtk.Align.START,
-                                tooltip_text="\n".join(part for part in (title, artist, added) if part))
+                                tooltip_text="\n".join(part for part in (title, full_artist, added) if part))
             add_css_class(button, "flat")
             add_css_class(button, "sd-dash-album")
 
@@ -2604,8 +2588,15 @@ class OwnProfileView:
             texts.append(part)
 
         if others:
-            texts.append(new_label(_("%s others") % percent(others), css_classes=("sd-t2", "sd-small"),
-                                   ellipsize=False))
+            value = percent(others)
+            before, value, after = (_("%s others") % value).partition(value)
+            part = Gtk.Box(spacing=4)
+
+            for text, css_class in ((before, "sd-t2"), (value, "sd-stats-strong"), (after, "sd-t2")):
+                if text.strip():
+                    part.append(new_label(text.strip(), css_classes=(css_class, "sd-small"), ellipsize=False))
+
+            texts.append(part)
 
         content.append(texts)
 
