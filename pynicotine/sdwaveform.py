@@ -14,11 +14,11 @@ from collections import OrderedDict
 
 from pynicotine import sdequalizer
 from pynicotine.logfacility import log
+from pynicotine.sdfade import PowerMeter
 
 NUM_LEVELS = 240       # of each song: more than the bars that fit in the window
 MAX_KNOWN_SONGS = 100
 PIECE_TIME = 0.1       # seconds
-SAMPLES_PER_SECOND = 3000  # that are looked at: enough to know how loud it is, and many times faster than all
 
 
 def get_levels(powers, num_levels=NUM_LEVELS):
@@ -55,37 +55,6 @@ def fit_levels(levels, num_bars):
     return bars
 
 
-class PowerMeter:
-    """Gets the samples of a song in pieces of any length, and measures them in pieces of the same time."""
-
-    def __init__(self, rate, channels):
-
-        self.powers = []
-        self._step = max(1, rate // SAMPLES_PER_SECOND) * channels  # one channel is enough
-        self._num_wanted = max(1, round(rate * PIECE_TIME * channels / self._step))
-        self._offset = 0
-        self._sum = 0.0
-        self._count = 0
-
-    def add(self, data):
-        """data: bytes, of samples of 32 bits."""
-
-        samples = memoryview(data).cast("f")
-        chosen = samples[self._offset::self._step].tolist()
-        self._offset = (self._offset - len(samples)) % self._step
-
-        while chosen:
-            part = chosen[:self._num_wanted - self._count]
-            chosen = chosen[len(part):]
-            self._sum += sum(sample * sample for sample in part)
-            self._count += len(part)
-
-            if self._count == self._num_wanted:
-                self.powers.append(self._sum / self._count)
-                self._sum = 0.0
-                self._count = 0
-
-
 class _WindowsSong(sdequalizer.SongFile):
 
     def read_levels(self, is_wanted):
@@ -95,7 +64,7 @@ class _WindowsSong(sdequalizer.SongFile):
 
         try:
             self._open_file()
-            meter = PowerMeter(self._format.rate, self._format.channels)
+            meter = PowerMeter(self._format.rate, self._format.channels, PIECE_TIME)
 
             while not self._is_read:
                 if not is_wanted():

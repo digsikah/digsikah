@@ -377,11 +377,11 @@ class EqualizerSwitch:
             if self._file_path is not None:
                 self._change_to(player)
 
-    def set_next(self, file_path, fade=0):
+    def set_next(self, file_path, fade=0, is_same_album=False):
         """fade: seconds in which it takes the place of the one that sounds. Without them, it comes right after."""
 
         if self.is_equalized and self._wanted_player is self._equalized_player:
-            self._equalized_player.set_next(file_path, fade)
+            self._equalized_player.set_next(file_path, fade, is_same_album)
 
     def take_moved(self):
         """The song it has gone on with by itself, if it has."""

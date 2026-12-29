@@ -21694,7 +21694,7 @@ msgstr "Etenik gabe"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Crossfade"
-msgstr "Gurutzatutako iraungipena"
+msgstr "Abestien arteko iraungipena"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "gapless, crossfade, silence, album, mix, DJ"
@@ -21979,7 +21979,7 @@ msgstr "Bere leihoan, lotara zoazenean musika gelditzen duen ilargi batekin."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
-msgstr "Aukeratu etenaldi laburra, etenik gabe edo gurutzatutako iraungipena: Ezarpenak › Erreproduzitzailea."
+msgstr "Aukeratu etenaldi laburra, etenik gabe edo abestien arteko iraungipena: Ezarpenak › Erreproduzitzailea."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"

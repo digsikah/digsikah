@@ -68,7 +68,9 @@ COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
 MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
 WARNING_ICON = "dialog-warning-symbolic"
-NEXT_TIME = 15       # seconds before the end: the next song is given to the player, that opens it for when it's needed
+# Seconds before the end: the next song is given to the player, that opens it for when it's needed, and looks for where
+# this one ends for the ear, which can be long before
+NEXT_TIME = 25
 FADE_TIME = 5        # seconds of two songs at once
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
@@ -444,6 +446,7 @@ class MiniPlayer:
         self.position_scale.connect("change-value", self.on_seek)
         ignore_wheel(self.position_scale)
         self.song_clock = SongClock()
+        self._album_paths = None, False  # of two songs, and whether the second one follows the first in its album
         self.position_thumb = GlidingThumb(self.position_scale, self.song_clock)
 
         # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
@@ -1233,8 +1236,22 @@ class MiniPlayer:
             if transition == "fade" and duration > 4 * FADE_TIME:
                 fade = FADE_TIME
 
-        backend.set_next(next_path if fade or transition == "seamless" else None, fade)
+        backend.set_next(next_path if fade or transition == "seamless" else None, fade,
+                         bool(fade and next_path) and self._is_next_of_album(next_path))
         return False
+
+    def _is_next_of_album(self, next_path):
+        """Whether it's the one that comes after this one in the same album, whose music may not stop between them."""
+
+        paths = self.file_path, next_path
+
+        if self._album_paths[0] != paths:
+            info, next_info = self.info, read_song_info(next_path)
+            self._album_paths = paths, bool(
+                info.album and info.album == next_info.album and info.number and next_info.number == info.number + 1
+                and os.path.dirname(self.file_path) == os.path.dirname(next_path))
+
+        return self._album_paths[1]
 
     def is_equalizer_failing(self):
         """It's on, but this song can't go through it."""

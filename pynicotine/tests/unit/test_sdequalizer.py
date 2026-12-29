@@ -114,12 +114,12 @@ class EqualizerTest(TestCase):
         self.assertTrue(self.switch.is_equalized)
         self.assertEqual((equalized.opened, equalized.gains), (["a.flac"], [0, 0, 0, 0]))
         self.switch.set_next("b.flac")
-        equalized.set_next.assert_called_once_with("b.flac", 0)
+        equalized.set_next.assert_called_once_with("b.flac", 0, False)
         equalized.take_moved.return_value = "b.flac"
         self.assertEqual(self.switch.take_moved(), "b.flac")
 
-        self.switch.set_next("c.flac", 5)
-        equalized.set_next.assert_called_with("c.flac", 5)
+        self.switch.set_next("c.flac", 5, True)
+        equalized.set_next.assert_called_with("c.flac", 5, True)
         # The usual player again, with the song that sounds
         self.switch.set_seamless(False)
         self.assertFalse(self.switch.is_equalized)
@@ -496,10 +496,12 @@ class SeamlessTest(TestCase):
         song = self.song
         other = song.next_song = Mock(fade_seconds=1, state="loading")
         other.set = Mock(side_effect=lambda **values: other.configure_mock(**values))
+        song.source._number = 0x3f  # loud
 
         self.play(1.6)
         self.assertFalse(song.is_leaving)
-        self.assertEqual(self.voice, [1] * 25)
+        self.assertEqual(self.voice, [0x3f] * 25)
+        self.assertTrue(song.goes_on)
 
         # It wasn't ready until now: it's done in what is left
         other.state = "paused"
@@ -521,6 +523,33 @@ class SeamlessTest(TestCase):
         self.play(1.2)
         self.assertEqual((song._get_fade(), song.fade_seconds), (1, 0))
 
+    def test_the_silence_is_left_out(self):
+        """The one before it, and the one after it."""
+
+        song = self.song
+        song._leaves_silence_out = True
+        pieces = [[0] * 3, [0, 0, 0x3f], [0x3f] * 3, [0x3f] * 14, [0] * 20]
+        song.read_data = lambda: self._read_piece(song, pieces)
+        song.next_song = Mock(fade_seconds=1, state="paused", goes_on=False)
+        self.play(0.1)
+        self.assertEqual(self.voice, [0] + [0x3f] * 18 + [0] * 20)
+        self.assertFalse(song.goes_on)
+        self.assertAlmostEqual(song.position, 0.5)
+
+        self.play(0.7)
+        self.assertFalse(song.is_leaving)
+        self.play(0.2)
+        self.assertTrue(song.is_leaving)
+        self.play(1)
+        self.assertTrue(song._must_end)
+
+    @staticmethod
+    def _read_piece(song, pieces):
+
+        piece = pieces.pop(0)
+        song._is_read = not pieces
+        return 0, b"".join(bytes([number] * 4) for number in piece)
+
 
 class FakeSong:
     """What the player asks of each one."""
@@ -530,7 +559,7 @@ class FakeSong:
     def __init__(self, _windows, file_path, _gains, _volume, fade=0):
 
         self.file_path, self.fade_seconds = file_path, fade
-        self.is_wanted = self.is_leaving = self.is_over = False
+        self.is_wanted = self.is_leaving = self.is_over = self.goes_on = False
         self.next_path = self.next_song = self.moved_to = self.seek_to = None
         self.state, self.position, self.duration = "paused", 0, 40
         self.made.append(self)
@@ -578,6 +607,16 @@ class FadeTest(TestCase):
         self.assertTrue(FakeSong.made[2].is_over)
         self.assertIsNone(self.first.next_song)
         self.assertFalse(self.first.is_over)
+
+    def test_an_album_that_does_not_stop(self):
+
+        self.first.goes_on = True
+        self.player.set_next("b", 5, is_same_album=False)
+        self.assertIs(self.first.next_song, self.second)
+
+        self.player.set_next("b", 5, is_same_album=True)
+        self.assertTrue(self.second.is_over)
+        self.assertEqual((self.first.next_song, self.first.next_path), (None, "b"))
 
     def test_the_other_one_is_the_one_that_counts(self):
 

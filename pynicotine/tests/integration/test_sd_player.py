@@ -220,7 +220,7 @@ class PlayerTest(TestCase):
 
         # pylint: disable=import-outside-toplevel,protected-access
         from pynicotine import sdaudio
-        from pynicotine.gtkgui.sdplayer import FADE_TIME, MiniPlayer
+        from pynicotine.gtkgui.sdplayer import FADE_TIME, MiniPlayer, SongInfo
         from pynicotine.sdsleep import SleepTimer, SONG
 
         player = MiniPlayer.__new__(MiniPlayer)
@@ -228,6 +228,7 @@ class PlayerTest(TestCase):
         player._tag_duration = 200
         player._get_file_after_end = lambda: "b"
         player.play_file, player._open_file = Mock(), Mock()
+        player.file_path, player.info, player._album_paths = "a", SongInfo("A", album="X", number=1), (None, False)
         backend = Mock(**{"take_moved.return_value": None, "get_duration.return_value": 200})
 
         def go_on(transition, position, state=sdaudio.PLAYING):
@@ -242,9 +243,9 @@ class PlayerTest(TestCase):
         # A bar that was moved before doesn't change anything
         player._seek_value = 180
         self.assertFalse(go_on("seamless", 100))
-        backend.set_next.assert_called_once_with(None, 0)
+        backend.set_next.assert_called_once_with(None, 0, False)
         self.assertFalse(go_on("seamless", 190))
-        backend.set_next.assert_called_once_with("b", 0)
+        backend.set_next.assert_called_once_with("b", 0, False)
 
         # While it's being moved, it isn't known where the song will be
         player._seek_id = 1
@@ -260,20 +261,31 @@ class PlayerTest(TestCase):
 
         self.assertFalse(go_on("fade", 197, sdaudio.PAUSED))
         backend.set_next.assert_not_called()
-        self.assertFalse(go_on("fade", 190))
-        backend.set_next.assert_called_once_with("b", FADE_TIME)
+        with patch("pynicotine.gtkgui.sdplayer.read_song_info", return_value=SongInfo("B", album="X", number=2)):
+            self.assertFalse(go_on("fade", 190))
+
+        backend.set_next.assert_called_once_with("b", FADE_TIME, True)
+
+        # Two songs that aren't together in their album
+        for info in (SongInfo("B", album="X", number=3), SongInfo("B", album="Y", number=2), SongInfo("B")):
+            player._album_paths = None, False
+
+            with patch("pynicotine.gtkgui.sdplayer.read_song_info", return_value=info):
+                go_on("fade", 190)
+
+            backend.set_next.assert_called_once_with("b", FADE_TIME, False)
 
         # Too short for that
         player._tag_duration = 15
         self.assertFalse(go_on("fade", 12))
-        backend.set_next.assert_called_once_with(None, 0)
+        backend.set_next.assert_called_once_with(None, 0, False)
         player._tag_duration = 200
 
         # It stops when the song ends
         player.sleep.set(SONG)
         self.assertFalse(go_on("fade", 196))
         self.assertFalse(go_on("seamless", 196))
-        backend.set_next.assert_called_once_with(None, 0)
+        backend.set_next.assert_called_once_with(None, 0, False)
 
     def test_sleep_timer_pauses_the_song(self):
         """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
