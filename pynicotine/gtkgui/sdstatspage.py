@@ -541,11 +541,14 @@ class Cover(Gtk.Widget):
     def _on_read(self, textures):
         self._set_texture(textures[int(self.is_backdrop)] if textures else None)
 
-    def show_texture(self, key, texture):
-        """The cover of this album, that is already on the screen in another place."""
+    def show_texture(self, key, texture, is_new=False):
+        """The cover of this album, that is already on the screen in another place, or else is_new."""
 
         self.key = key
-        skip_fade(self.get_fade_key(key, self.is_backdrop))
+
+        if not is_new:
+            skip_fade(self.get_fade_key(key, self.is_backdrop))
+
         self._set_texture(texture)
 
     def clear(self):

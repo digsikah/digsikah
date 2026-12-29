@@ -22663,8 +22663,8 @@ msgid "Also for the artists that come"
 msgstr "També als artistes que arribin"
 
 #: pynicotine/gtkgui/sdartistpass.py
-msgid "Sends their name and a few titles to MusicBrainz."
-msgstr "Envia el seu nom i alguns títols a MusicBrainz."
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."
+msgstr "I caràtules als àlbums que no tens. Envia el seu nom i alguns títols a MusicBrainz."
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Remove the picture"
@@ -22700,12 +22700,12 @@ msgid "Add pictures to the artists of your collection"
 msgstr "Posa fotos als artistes de la teva col·lecció"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "Also to those that come. Sends their name and a few titles to MusicBrainz"
-msgstr "També als que arribin. Envia el seu nom i alguns títols a MusicBrainz"
+msgid "And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz"
+msgstr "I caràtules als àlbums que no tens. Envia el seu nom i alguns títols a MusicBrainz"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
-msgid "photo, image, automatic, MusicBrainz"
-msgstr "fotografia, imatge, automàtic, MusicBrainz"
+msgid "photo, image, cover, automatic, MusicBrainz"
+msgstr "fotografia, imatge, caràtula, automàtic, MusicBrainz"
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Pictures of artists, on their own"
@@ -23169,3 +23169,11 @@ msgstr "Llatina i del món"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Clàssica i bandes sonores"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Covers of the albums you don't have"
+msgstr "Caràtules dels àlbums que no tens"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
+msgstr "Només si les fotos dels artistes estan activades (Configuració › Baixades). Quan obres un artista, enviem només el seu nom a MusicBrainz, i les caràtules venen de l'Internet Archive, que veu de quins àlbums són. Tots dos veuen la teva adreça IP, però no el teu nom d'usuari ni els teus fitxers."

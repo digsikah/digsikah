@@ -84,7 +84,8 @@ class StartDialog(Dialog):
         self.count_label = new_label(css_classes=("sd-t2", "sd-small"))
         body.append(self.count_label)
         self.new_check = self._create_check(
-            _("Also for the artists that come"), _("Sends their name and a few titles to MusicBrainz."))
+            _("Also for the artists that come"),
+            _("And covers to the albums you don't have. Sends their name and a few titles to MusicBrainz."))
         self.new_check.set_active(True)
         body.append(self.new_check)
 
