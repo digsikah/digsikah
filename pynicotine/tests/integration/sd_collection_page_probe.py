@@ -523,7 +523,14 @@ def main():
         panel = page.genre_panel
         results["genre_panel"] = genre_panel = {}
         adjustment.set_value(0)
-        yield 200
+
+        for _try in range(50):
+            # The genre in sight is looked for once the page is painted: a busy computer takes longer
+            yield 100
+
+            if page.shown_place == page.places[0]:
+                break
+
         page.more_button.emit("clicked")
         yield 400
         genre_panel["is_inside"] = panel.popover.get_child().get_width() <= page.scrolled.get_width() - 2 * 32

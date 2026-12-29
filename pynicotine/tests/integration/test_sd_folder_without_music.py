@@ -112,7 +112,7 @@ class FolderWithoutMusicTest(TestCase):
         self.songs._is_owned.return_value = True  # pylint: disable=no-member
         owned_files = SimpleNamespace(find_folder_file=lambda _files: "/music/Akira/01.flac")
 
-        with patch.object(sdrecordsongs.core, "ownedfiles", owned_files, create=True):
+        with patch.object(sdrecordsongs.core, "ownedfiles", owned_files):
             facts, can_download, _label = self.show("01 - Kaneda.flac", "02 - Tetsuo.flac")
             self.assertTrue(facts.startswith(" · 2 songs"))
             self.assertEqual((self.songs.status.get_text(), can_download), ("You have it", False))

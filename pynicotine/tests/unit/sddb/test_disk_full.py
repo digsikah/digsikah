@@ -80,7 +80,7 @@ class DiskFullTest(TestCase):
         self._fill_disk()
         details = {"country": "ES", "type": "Group", "begin-area": {"id": CITY_ID, "name": "Madrid"}}
 
-        with patch.object(core, "covers", Mock(), create=True):
+        with patch.object(core, "covers", Mock()):
             sdartistplaces.save("a" * 300000, details, None, lambda: True)
 
         sdartistplaces._save_city(CITY_ID, "ES", {"ca": "a" * 300000})  # pylint: disable=protected-access

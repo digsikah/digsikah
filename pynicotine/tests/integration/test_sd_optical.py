@@ -122,6 +122,10 @@ class OpticalTest(TestCase):
         for scale, places in self.results.items():
             for place, problems in places.items():
                 for rule, what in problems:
+                    if rule == "empty-strip" and not self.has_windows_letters:
+                        # Where a line ends depends on how wide its letters are
+                        continue
+
                     with self.subTest(scale=scale, place=place, rule=rule):
                         self.fail(what)
 
