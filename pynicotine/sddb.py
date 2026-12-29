@@ -361,6 +361,17 @@ SCHEMA_MIGRATIONS = (
         city_names   TEXT
     );
     """,
+
+    # Version 16: when each song of your collection got there, which the date of its file doesn't say: a folder that you
+    # share today can have been on the disk for years. size and created_at tell a song that was moved from a new one
+    """
+    CREATE TABLE collection_songs (
+        path       TEXT PRIMARY KEY,
+        size       INTEGER NOT NULL,
+        created_at REAL NOT NULL,
+        added_at   REAL NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -912,6 +923,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
                                ("original_sizes", "path"), ("cleaned_tags", "path"),
+                               ("collection_songs", "path"),
                                ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
@@ -921,7 +933,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                     inner_path = row["path"][len(old_path):].lstrip(separator)
                     moved_path = new_path.rstrip(separator) + separator + inner_path if inner_path else new_path
 
-                    if table in {"path_rules", "public_notes", "file_checks", "original_sizes", "cleaned_tags"}:
+                    if table not in {"grants", "access_request_items"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
@@ -1383,6 +1395,21 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 "INSERT OR REPLACE INTO file_tags (local_path, genre, artist, album, album_artist, year, "
                 "modified_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [(local_path, *tags, modified_at) for local_path, (tags, modified_at) in found.items()])
+
+    # When the songs of your collection came #
+
+    def get_collection_songs(self) -> dict[str, tuple]:
+        """{normalized path: (size, date of the file, when it came)}. Also of the ones that are no longer there."""
+
+        return {row["path"]: (row["size"], row["created_at"], row["added_at"])
+                for row in self._query("SELECT * FROM collection_songs")}
+
+    def set_collection_songs(self, songs: dict[str, tuple]) -> None:
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "INSERT OR REPLACE INTO collection_songs (path, size, created_at, added_at) VALUES (?, ?, ?, ?)",
+                [(path, *song) for path, song in songs.items()])
 
     # Where artists are from #
 
@@ -2495,9 +2522,26 @@ class Digsikah:
                 # Closed while quitting: they are read when Statistics opens
                 return
 
-    def _shares_ready(self, _successful: bool) -> None:
+    def _shares_ready(self, successful: bool) -> None:
+
+        if successful and self.db is not None and core.shares is not None and core.shares.file_path_index:
+            # Now, and not the next time that you open your collection. In a thread: it looks at the new files
+            threading.Thread(target=self._save_arrivals, args=(self.db, core.shares.file_path_index),
+                             name="DigsikahArrivals", daemon=True).start()
+
         # The shared folders are still closed: they open in their own answer to this event, which comes later
         events.invoke_main_thread(self._fill_missing_qualities)
+
+    @staticmethod
+    def _save_arrivals(database: SouldiggerDatabase, file_paths: tuple) -> None:
+
+        from pynicotine.sdarrivals import update_arrivals  # pylint: disable=import-outside-toplevel
+
+        try:
+            try_to_save(update_arrivals, database, file_paths)
+        except sqlite3.ProgrammingError:
+            # Closed while quitting
+            pass
 
     def _fill_missing_qualities(self) -> None:
         """The quality of what the history has without it, if the file is still in your shared folders."""

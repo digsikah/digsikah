@@ -4123,6 +4123,12 @@ button.sd-song-cell.sd-chosen { background: linear-gradient(var(--sd-accent), va
     background-color: var(--sd-row-chosen); }
 button.sd-song-cell.sd-chosen:hover { background-color: var(--sd-row-chosen-hover); }
 button.sd-song-cell.sd-playing:not(.sd-chosen) label, button.sd-song-cell.sd-playing .sd-playing-bars { color: var(--sd-accent); }
+/* A loose song in the page of its artist: 8 px around it, that light up */
+button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
+    font-weight: normal; }
+button.sd-song-tile:hover { background-color: var(--sd-hover); }
+button.sd-song-tile:active { background-color: var(--sd-press); }
+button.sd-song-tile.sd-playing label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
 button.sd-album-artist:hover { background-color: var(--sd-hover); }

@@ -20,6 +20,8 @@ from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdartistnames import apply_artist_names
 from pynicotine.sdartistnames import find_artist_names
 from pynicotine.sdartistnames import set_collection_names
+from pynicotine.sdarrivals import update_arrivals
+from pynicotine.sdarrivals import update_marks
 from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import get_size_and_date
@@ -440,14 +442,34 @@ def get_collection_summary(on_read=None):
             call_from_thread(_collection_finished, threading.current_thread())
 
     def read_collection():
-        dates = {}
+        infos = {}
 
-        def get_file_info(file_path):
-            size, date = get_size_and_date(file_path)
-            dates[file_path] = date
-            return size, date
+        for file_path in paths:
+            try:
+                infos[file_path] = get_size_and_date(file_path)
+            except OSError:
+                pass
 
-        summary = summarize_collection(paths, get_file_info)
+        def get_known_info(file_path):
+            if file_path not in infos:
+                raise FileNotFoundError(file_path)
+
+            return infos[file_path]
+
+        dates = {file_path: date for file_path, (_size, date) in infos.items()}
+
+        if database is not None:
+            # When it came to the collection, and not to the disk; of what was downloaded here, when it was
+            try:
+                dates.update(update_arrivals(database, paths, get_known_info))
+                update_marks(database, infos)
+                dates.update((path, day) for path, day in database.get_download_dates().items() if path in dates)
+
+            except (sqlite3.Error, DatabaseError) as error:
+                log.add_debug("Cannot read when the songs of the collection came: %s", error)
+
+        summary = summarize_collection(
+            paths, lambda file_path: (get_known_info(file_path)[0], dates[file_path]))
         # The titles of the albums you recommend, by their folder
         summary["titles"] = {}
         summary["latest"] = [(album, *read_album_title(album)) for album in summary["albums"][:MAX_LATEST_ALBUMS]]
@@ -459,7 +481,6 @@ def get_collection_summary(on_read=None):
 
         try:
             known = database.get_file_tags()
-            dates.update((path, day) for path, day in database.get_download_dates().items() if path in dates)
 
             if any(file_path not in known for file_path in songs):
                 # The first time it takes a while: the rest shows meanwhile, without saying how many albums there are

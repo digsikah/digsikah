@@ -27,7 +27,6 @@ from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import FailedMark
-from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdhere
@@ -62,14 +61,15 @@ GAP = 12
 MAX_COLUMNS = 4
 MIN_COLUMNS = 2
 MIN_COVER_SIZE = 140
-SONG_HEIGHT = 52
-SONG_COVER_SIZE = 32
+SONG_COVER_SIZE = 48
+SONG_PADDING = 8        # around it, for when the pointer is over it
+MIN_SONG_WIDTH = 240    # with less, one under the other
 PICTURE_SIZE = LEFT_WIDTH - 2  # from edge to edge of the card
 NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
 RELATED_COLUMNS = 5
 RELATED_SIZE = 104
-MAX_SONGS = 50  # the rest, with a click
+MAX_SONGS = 8  # the rest, with a click
 
 
 class ArtistPoster(PictureFrame):
@@ -227,11 +227,11 @@ class ArtistPage:
         elif self.albums:
             right.append(self._build_albums())
 
-        if self.appearances:
-            right.append(self._build_appearances())
-
         if self._get_loose_songs():
             right.append(self._build_songs())
+
+        if self.appearances:
+            right.append(self._build_appearances())
 
         if (related_box := self._build_related()) is not None:
             right.append(related_box)
@@ -252,10 +252,12 @@ class ArtistPage:
         self._update_playing()
 
     def _get_summary(self):
-        """The genre and the years: those of the albums; without any, those of the songs."""
+        """The genre, which is that of the albums if there is any, and the years of all that is theirs. An album of
+        others says neither."""
 
-        items = self.albums or [song.item for song in self.songs]
-        years = [item.year for item in items if item.year]
+        songs = [song.item for song in self._get_loose_songs()]
+        items = self.albums or songs or [song.item for song in self.songs]
+        years = [item.year for item in (*self.albums, *songs) or items if item.year]
         genres = Counter(item.genre for item in items if item.genre).most_common(1)
         details = [genres[0][0]] if genres else []
 
@@ -755,112 +757,75 @@ class ArtistPage:
         last_label.set_label("")
 
     def _build_songs(self):
+        """Smaller than the albums, which come first, and with their names in sight."""
 
-        box = self.own_profile.create_dash_box(_("Other songs") if self.albums or self.appearances else _("Songs"))
+        songs = self._get_shown_songs()
         num_songs = len(self._get_loose_songs())
-        song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        controls = []
 
-        for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
-            add_css_class(song_list, css_class)
-
-        set_name(song_list, _("Songs"))
-        song_list.connect("row-activated", lambda _song_list, row: self.play_songs(row.sd_file_path, can_pause=True))
-        box.append(song_list)
-
-        if not self.is_showing_all and num_songs > MAX_SONGS:
-            show_button = Gtk.Button(
-                label=_("Show all %s") % humanize(num_songs), halign=Gtk.Align.START, margin_start=MARGIN,
-                margin_top=8, margin_bottom=MARGIN)
+        if len(songs) < num_songs:
+            show_button = Gtk.Button(label=_("Show all %s") % humanize(num_songs), valign=Gtk.Align.CENTER)
             show_button.connect("clicked", self.on_show_all)
-            box.append(show_button)
+            controls.append(show_button)
 
-        self._read_and_fill(song_list)
+        box = self.own_profile.create_dash_box(_("Loose songs"), controls)
+        num_columns = 2 if self._get_music_width() >= 2 * MIN_SONG_WIDTH else 1
+        margin = MARGIN - SONG_PADDING
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=4, margin_start=margin,
+                        margin_end=margin, margin_top=GAP, margin_bottom=GAP)
+
+        for index in range(max(num_columns, len(songs))):
+            row, column = divmod(index, num_columns)
+            grid.attach(self._build_song(songs[index]) if index < len(songs) else Gtk.Box(hexpand=True),
+                        column, row, 1, 1)
+
+        box.append(grid)
         return box
 
     def on_show_all(self, *_args):
         self.is_showing_all = True
         self._fill()
 
-    def _read_and_fill(self, song_list):
-        """The titles and how long they are come from the files, in a thread: the disk may be slow."""
-
-        from pynicotine.gtkgui.sdcollectionpage import read_song  # pylint: disable=import-outside-toplevel
-
-        songs = self._get_shown_songs()
-        file_paths = [song.file_path for song in songs if song.file_path not in self._read_songs]
-        artist = self.artist
-
-        if not file_paths:
-            self._fill_songs(song_list, songs)
-            return
-
-        # Their room, so that nothing moves when they come
-        song_list.set_size_request(-1, len(songs) * SONG_HEIGHT)
-
-        def on_read(found):
-
-            if artist != self.artist:
-                return
-
-            self._read_songs.update(found)
-
-            if song_list.get_root() is not None or song_list.get_parent() is not None:
-                song_list.set_size_request(-1, -1)
-                self._fill_songs(song_list, songs)
-                self._update_playing()
-
-        threading.Thread(
-            target=lambda: call_from_thread(on_read, {file_path: read_song(file_path) for file_path in file_paths}),
-            name="DigsikahArtistSongs", daemon=True).start()
-
-    def _fill_songs(self, song_list, songs):
-
-        duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
-
-        for song in songs:
-            song_list.append(self._build_song(song, self._read_songs[song.file_path], duration_sizes))
-
-    def _build_song(self, song, read_song, duration_sizes):
+    def _build_song(self, song):
+        """Its cover, its name and its year, that play with a click, as the cover of an album opens."""
 
         item = song.item
-        title = item.title if item.is_song else read_song.title
         content = Gtk.Box(spacing=GAP)
         cover = Cover(SONG_COVER_SIZE)
         cover.set_valign(Gtk.Align.CENTER)
-        cover.set_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
+        cover.set_icon_name("sd-music-note-symbolic")
         cover.show_album(item.key, item, self.collection_page.covers)
         content.append(cover)
 
-        # Where it is; of a loose one, who else made it
-        place = item.title if not item.is_song else song.artist if item.sort_name != fold(self.artist)[0] else ""
-        content.append(create_two_lines(title, " · ".join(part for part in (place, str(item.year or "")) if part)))
+        # Who else made it
+        artist = song.artist if item.sort_name != fold(self.artist)[0] else ""
+        content.append(create_two_lines(
+            item.title, " · ".join(part for part in (artist, str(item.year or "")) if part)))
         bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         content.append(bars)
         failed_mark = FailedMark()
         content.append(failed_mark)
-        duration_label = new_label(format_time(read_song.duration) if read_song.duration else "",
-                                   css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
-        duration_sizes.add_widget(duration_label)
-        content.append(duration_label)
 
-        row = Gtk.ListBoxRow(child=content)
-        row.sd_bars = bars
-        row.sd_failed_mark = failed_mark
-        row.sd_name = title
-        row.sd_file_path = song.file_path
-        set_name(row, title)
-        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
-        self.song_rows[song.file_path] = row
-        return row
+        button = Gtk.Button(child=content, hexpand=True)
+        button.sd_bars = bars
+        button.sd_failed_mark = failed_mark
+        button.sd_name = item.title
+        button.sd_file_path = song.file_path
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-song-tile")
+        set_name(button, item.title)
+        button.connect("clicked", lambda *_args: self.play_songs(song.file_path, can_pause=True))
+        add_context_click(button, lambda pos_x, pos_y: self._popup_song_menu(button, song, pos_x, pos_y))
+        self.song_rows[song.file_path] = button
+        return button
 
-    def _popup_song_menu(self, row, song, pos_x, pos_y):
+    def _popup_song_menu(self, button, song, pos_x, pos_y):
 
-        row.get_parent().select_row(row)
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(row, menu, pos_x, pos_y)
+        popup_menu_at(button, menu, pos_x, pos_y)
         return True
 
     # Playing #
