@@ -4088,7 +4088,7 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
 @keyframes sd-here-beat-small { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
 .sd-here-ring, button.sd-dash-album.sd-playing .sd-cover-box.sd-here-ring { outline: 6px solid var(--sd-accent);
     outline-offset: 0; }
-.sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-cell.sd-here-light {
+.sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-tile.sd-here-light {
     background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
 box.sd-album-songs, list.sd-album-songs { padding: 4px 0; }
 label.sd-album-disc { padding: 12px 0 4px 0; }
@@ -4107,28 +4107,18 @@ list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
 list.sd-album-songs > row.sd-playing:not(:selected) label, list.sd-album-songs > row.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Over the light, the accent color would be hard to read */
 list.sd-album-songs > row.sd-playing.sd-found label, list.sd-album-songs > row.sd-playing.sd-here-light label,
-button.sd-song-cell.sd-playing.sd-found label, button.sd-song-cell.sd-playing.sd-here-light label { color: var(--sd-t0); }
+button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd-here-light label { color: var(--sd-t0); }
 button.sd-album-song.sd-artist-missing { min-height: 44px; }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
 list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
-/* The same rows in the list of the collection, up to the edges of the box */
-button.sd-song-cell { min-height: 51px; padding: 0 16px; margin: 0 -16px; border: none; border-top: 1px solid var(--sd-l1);
-    border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
-.sd-first-row button.sd-song-cell { border-top-color: transparent; }  /* the header already has its line */
-button.sd-song-cell:hover { background-color: var(--sd-hover); }
-button.sd-song-cell:active { background-color: var(--sd-press); }
-button.sd-song-cell:focus-visible { outline-offset: -2px; }
-button.sd-song-cell.sd-chosen { background: linear-gradient(var(--sd-accent), var(--sd-accent)) 4px center / 3px 14px no-repeat;
-    background-color: var(--sd-row-chosen); }
-button.sd-song-cell.sd-chosen:hover { background-color: var(--sd-row-chosen-hover); }
-button.sd-song-cell.sd-playing:not(.sd-chosen) label, button.sd-song-cell.sd-playing .sd-playing-bars { color: var(--sd-accent); }
-/* A loose song in the page of its artist: 8 px around it, that light up */
+/* A loose song in the page of its artist, by date or in a search: 8 px around it, that light up */
 button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
     font-weight: normal; }
+button.sd-song-cell { margin: 0 -8px; }  /* its cover, level with the title of the box */
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
-button.sd-song-tile.sd-playing label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
+button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
 button.sd-album-artist:hover { background-color: var(--sd-hover); }

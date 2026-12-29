@@ -27,7 +27,6 @@ from pynicotine.sdcollectionitems import get_song_artists
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
-GENRE_WIDTH = 200
 YEAR_WIDTH = 48
 DURATION_WIDTH = 48
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
@@ -160,12 +159,11 @@ class AlbumSongs(Gtk.ListBox):
 
 
 class SongLine(Gtk.Box):
-    """A loose song: its cover, what it is and whose, its genre where they are all together, its year and how long it
-    is."""
+    """A loose song of a genre or a decade: its cover, what it is and whose, its year and how long it is."""
 
     __gtype_name__ = "DigsikahSongLine"
 
-    def __init__(self, is_narrow=False, has_genre=False):
+    def __init__(self, is_narrow=False):
         """is_narrow: the year after the artist, without a column of its own."""
 
         super().__init__(spacing=12)
@@ -190,19 +188,15 @@ class SongLine(Gtk.Box):
         self.failed_mark = FailedMark()
         self.append(self.failed_mark)
         self.append(Gtk.Box(hexpand=True))
-        self.genre_label, self.year_label, self.duration_label = (
-            new_label(css_classes=("sd-t2", "sd-small"), xalign=xalign, ellipsize=ellipsize)
-            for xalign, ellipsize in ((0, True), (1, False), (1, False)))
+        self.year_label, self.duration_label = (
+            new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False) for _index in range(2))
 
-        for label, width, is_shown in ((self.genre_label, GENRE_WIDTH, has_genre and not is_narrow),
-                                       (self.year_label, YEAR_WIDTH, not is_narrow),
+        for label, width, is_shown in ((self.year_label, YEAR_WIDTH, not is_narrow),
                                        (self.duration_label, DURATION_WIDTH, True)):
             label.set_size_request(width, -1)
             label.set_visible(is_shown)
             self.append(label)
 
-        full_text_when_cut(self.genre_label)
-        self.genre_label.set_max_width_chars(1)
         self.labels = (self.title_label, self.artist_label, self.year_label)
 
     def show_song(self, item, artist, duration, loader):
@@ -211,7 +205,6 @@ class SongLine(Gtk.Box):
         self.title_label.set_label(item.title)
         year = str(item.year or "")
         self.artist_label.set_label(" · ".join(filter(None, (artist, year if self.is_narrow else ""))))
-        self.genre_label.set_label(item.genre)
         self.year_label.set_label(year)
         self.show_duration(duration)
 

@@ -791,10 +791,8 @@ def main():
         yield 500
         piles["search"] = [len(page.rows), page.is_song_list, page.size_box.get_visible()]
         cell = page._get_rows().__next__().cells[0]  # pylint: disable=protected-access
-        cell.on_pressed(None, 1, 0, 0)
-        piles["clicks"] = [len(played), cell.has_css_class("sd-chosen")]
-        cell.on_pressed(None, 2, 0, 0)
-        piles["clicks"].append(len(played))
+        cell.emit("clicked")
+        piles["click"] = len(played)
         page.search_entry.set_text("")
         yield 300
         page.grouping_buttons["recent"].set_active(True)

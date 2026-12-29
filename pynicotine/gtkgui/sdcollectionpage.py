@@ -30,7 +30,6 @@ from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import PileSongs
-from pynicotine.gtkgui.sdalbumsongs import SongLine
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
 from pynicotine.gtkgui.sdartistcell import get_picture_key
@@ -105,10 +104,11 @@ from pynicotine.utils import humanize
 ALBUMS, ARTISTS, SONGS = KINDS = ("albums", "artists", "songs")
 COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 ARTIST_SIZES = {"large": 148, "small": 108}
-SMALL_ARTIST_WIDTH = 288                    # and their small rows
+SMALL_WIDTH = 288                           # about: the small rows of artists, and the songs
 SMALL_ARTIST_HEIGHT = 48
-SONG_HEIGHT = 52
-LIST_MARGIN = 4                             # over a list of songs, as in a box
+SONG_COVER_SIZE = 48
+SONG_HEIGHT = 60                            # 4 px around it light up, and 4 more to the next one
+LIST_MARGIN = 12                            # over the first ones, and those 4
 MAX_TIMED_SONGS = 3000                      # how long they are is read from the disk
 GAP = 16
 MARGIN = 16
@@ -251,6 +251,33 @@ def _new_place_label(title):
     return label
 
 
+def fit_before_year(text, label, year_label, available):
+    """A label that is cut takes all the width there is, and leaves a gap before the year: the text is cut here, and the
+    year follows it. available: for both."""
+
+    available -= min(year_label.create_pango_layout(year_label.get_label()).get_pixel_size()[0], available // 2)
+    layout = label.create_pango_layout(text)
+    label.set_label(text)
+    label.set_tooltip_text(None)
+
+    if layout.get_pixel_size()[0] <= available:
+        return
+
+    shortest, longest = 0, len(text)
+
+    while shortest < longest:
+        length = (shortest + longest + 1) // 2
+        layout.set_text(text[:length].rstrip() + "…", -1)
+
+        if layout.get_pixel_size()[0] <= available:
+            shortest = length
+        else:
+            longest = length - 1
+
+    label.set_label(text[:shortest].rstrip() + "…")
+    label.set_tooltip_text(text)
+
+
 class CollectionCell(Gtk.Button):
     """The cover of an album or a song, and what it is. An album opens; a song plays, and says so with a ▶."""
 
@@ -350,31 +377,7 @@ class CollectionCell(Gtk.Button):
         self._fit_second_line(artist)
 
     def _fit_second_line(self, text):
-        """A label that is cut takes all the width there is, and leaves a gap before the year: the text is cut here, and
-        the year follows it."""
-
-        _first_label, label, last_label = self.cell.labels
-        available = int((self.width or self.page.cell_width) * get_ui_scale())
-        available -= min(last_label.create_pango_layout(last_label.get_label()).get_pixel_size()[0], available // 2)
-        layout = label.create_pango_layout(text)
-        label.set_tooltip_text(None)
-
-        if layout.get_pixel_size()[0] <= available:
-            return
-
-        shortest, longest = 0, len(text)
-
-        while shortest < longest:
-            length = (shortest + longest + 1) // 2
-            layout.set_text(text[:length].rstrip() + "…", -1)
-
-            if layout.get_pixel_size()[0] <= available:
-                shortest = length
-            else:
-                longest = length - 1
-
-        label.set_label(text[:shortest].rstrip() + "…")
-        label.set_tooltip_text(text)
+        fit_before_year(text, *self.cell.labels[1:], int((self.width or self.page.cell_width) * get_ui_scale()))
 
     def update_playing(self):
         """What sounds, in the accent color, and over a song, its button to pause it."""
@@ -396,32 +399,49 @@ class CollectionCell(Gtk.Button):
 
 
 class SongCell(Gtk.Button):
-    """A loose song in a list, in the place of a CollectionCell. As in every list of songs, a click chooses it, and it
-    plays with a double click or Enter."""
+    """A loose song by date or in a search, in the place of a CollectionCell: its cover, its name and whose it is. As in
+    the page of an artist, it plays with a click."""
 
     __gtype_name__ = "DigsikahSongCell"
 
     def __init__(self, page):
 
-        self.cell = SongLine(page.is_narrow, has_genre=True)
-        super().__init__(child=self.cell, hexpand=True)
+        self.cell = Gtk.Box(spacing=12)
+        super().__init__(child=self.cell, valign=Gtk.Align.START, hexpand=True)
         self.page = page
         self.item = None
-        self.cover_box = self.cell.cover_box
-        self.bars = self.cell.bars
-        add_css_class(self, "flat")
-        add_css_class(self, "sd-song-cell")
-        self.connect("activate", lambda *_args: self.page.open_item(self.item))  # only from the keyboard
-        click = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        click.connect("pressed", self.on_pressed)
-        self.add_controller(click)
+        self.cell.cover = Cover(SONG_COVER_SIZE)
+        self.cell.cover.set_icon_name("sd-music-note-symbolic")
+        self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.cover_box.append(self.cell.cover)
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",), hexpand=True))
+        self.title_label.set_max_width_chars(1)
+        self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
+        self.year_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        line = Gtk.Box()
+        line.append(self.artist_label)
+        line.append(self.year_label)
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        self.texts.append(self.title_label)
+        self.texts.append(line)
+        self.bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.bars, "sd-playing-bars")
+        self.failed_mark = FailedMark()
+
+        for widget in (self.cover_box, self.texts, self.bars, self.failed_mark):
+            self.cell.append(widget)
+
+        for css_class in ("flat", "sd-song-tile", "sd-song-cell"):
+            add_css_class(self, css_class)
+
+        self.connect("clicked", lambda *_args: self.page.open_item(self.item))
         add_context_click(self, self._on_menu)
 
     def set_size(self, _size):
         """Always the same one."""
 
     def point_out(self):
-        """As a row of any list of songs."""
+        """All of it, and not only its small cover."""
         sdhere.light_up(self)
 
     def paint_cover(self, snapshot):
@@ -431,7 +451,7 @@ class SongCell(Gtk.Button):
         return self.cover_box.get_width()
 
     def paint_texts(self, snapshot):
-        self.cell.snapshot_child(self.cell.texts, snapshot)
+        self.cell.snapshot_child(self.texts, snapshot)
 
     def show_item(self, item, _last_line=""):
 
@@ -440,13 +460,13 @@ class SongCell(Gtk.Button):
 
         self.item = item
         artist = self.page.get_item_text(item)
-        self.cell.show_song(item, artist, self.page.get_duration((item,)), self.page.covers)
+        self.cell.cover.show_album(item.key, item, self.page.covers)
+        self.title_label.set_label(item.title)
+        self.year_label.set_label(f" · {item.year}" if item.year else "")
+        fit_before_year(artist, self.artist_label, self.year_label, int(
+            (self.page.small_cell_width - SONG_COVER_SIZE - self.cell.get_spacing()) * get_ui_scale()))
         set_name(self, ", ".join(filter(None, (item.title, artist))))
-        self.update_chosen()
         self.update_playing()
-
-    def update_chosen(self):
-        set_css_class(self, "sd-chosen", self.item is not None and self.page.chosen_path == self.item.file_path)
 
     def update_playing(self):
 
@@ -458,17 +478,9 @@ class SongCell(Gtk.Button):
         set_css_class(self, "sd-playing", is_open)
         self.bars.set_visible(is_open)
         self.bars.set_playing(is_open and is_playing)
-        self.cell.failed_mark.update(self.page.get_player(), self.item.file_path)
-
-    def on_pressed(self, _gesture, num_presses, _pos_x, _pos_y):
-
-        self.page.choose_song(self.item)
-
-        if num_presses == 2:
-            self.page.open_item(self.item)
+        self.failed_mark.update(self.page.get_player(), self.item.file_path)
 
     def _on_menu(self, pos_x, pos_y):
-        self.page.choose_song(self.item)
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
 
 
@@ -497,7 +509,6 @@ class CollectionRow(Gtk.Box):
 
         self.index = index
         self.is_outdated = True
-        set_css_class(self, "sd-first-row", index == 0)
         margin_top = self.page.get_top_margin() if index == 0 else 0
         self.set_size_request(-1, self.page.get_row_height(index) + margin_top)
 
@@ -681,9 +692,7 @@ class CollectionPage:
         self.covers = CoverLoader(max_covers=MAX_COVERS)
         self.pictures = CoverLoader(max_covers=MAX_PICTURES)  # of the artists
         self.items = {kind: [] for kind in KINDS}
-        self.is_song_list = False    # the loose songs one under another, not in piles
-        self.is_narrow = False
-        self.chosen_path = None      # in that list
+        self.is_song_list = False    # the loose songs one by one, not in piles
         self._piles = (None, None, [])  # (songs, grouping, their piles)
         self._loose_paths = frozenset()
         self._timed_songs = None     # the loose songs whose durations are read, or being read
@@ -700,6 +709,7 @@ class CollectionPage:
         self.small_genres = set()
         self.num_columns = 6
         self.num_small_columns = 4
+        self.small_cell_width = SMALL_WIDTH
         self.first_small_row = None  # from there on, the artists you only have a few songs by
         self.cover_size = self.cell_width = COVER_SIZES["large"]
         self.album = None         # the one that is open
@@ -980,7 +990,6 @@ class CollectionPage:
     def on_width(self, width):
 
         self._fit_bar(width)
-        self.is_narrow = width / get_ui_scale() < self.own_profile.STACKED_WIDTH
 
         if self.own_profile.page_id != "collection":
             self._fit_covers(width)
@@ -1034,7 +1043,8 @@ class CollectionPage:
         width = width / get_ui_scale() - 2 - 2 * MARGIN
         sizes = ARTIST_SIZES if self.kind == ARTISTS else COVER_SIZES
         num_columns = max(2, round((width + GAP) / (sizes[self.covers_name] + GAP)))
-        self.num_small_columns = max(1, int((width + GAP) / (SMALL_ARTIST_WIDTH + GAP)))
+        self.num_small_columns = max(1, int((width + GAP) / (SMALL_WIDTH + GAP)))
+        self.small_cell_width = (width - GAP * (self.num_small_columns - 1)) / self.num_small_columns
         self.cell_width = (width - GAP * (num_columns - 1)) / num_columns
         fitted = (num_columns, int(self.cell_width))
         is_changed = fitted != (self.num_columns, self.cover_size)
@@ -1264,15 +1274,6 @@ class CollectionPage:
         self.note_label.set_label(format_duration(duration) if duration else "")
         self.note_label.set_visible(bool(duration) and self.count_label.get_visible())
 
-    def choose_song(self, item):
-
-        self.chosen_path = item.file_path
-
-        for row in self._get_rows():
-            for cell in row.cells:
-                if isinstance(cell, SongCell):
-                    cell.update_chosen()
-
     def shuffle(self, songs):
         """All of them, in any order, this time only: the mode of the player stays as you have it."""
 
@@ -1407,7 +1408,7 @@ class CollectionPage:
         small_items = [item for section in arrange_items(small_items, self.grouping, is_flat=True)
                        for item in section.items]
         self.num_shown = len(items) + len(small_items)
-        num_columns = 1 if self.is_song_list else self.num_columns
+        num_columns = self.num_small_columns if self.is_song_list else self.num_columns
 
         if self.kind == SONGS and not self.is_song_list:
             sections = [Section(None, self.get_piles())]
@@ -1500,7 +1501,7 @@ class CollectionPage:
             return "small-artists", self.num_small_columns, 0
 
         if self.is_song_list:
-            return SONGS if not self.is_narrow else "narrow-songs", 1, 0
+            return SONGS, self.num_small_columns, 0
 
         return ARTISTS if self.kind == ARTISTS else ALBUMS, self.num_columns, self.cover_size
 
@@ -1509,7 +1510,7 @@ class CollectionPage:
         if kind == ALBUMS:
             return CollectionCell(size, self)
 
-        if kind in {SONGS, "narrow-songs"}:
+        if kind == SONGS:
             return SongCell(self)
 
         return ArtistCell(self, size) if kind == ARTISTS else ArtistCell(self, is_small=True)
@@ -1564,7 +1565,7 @@ class CollectionPage:
             return SMALL_ARTIST_HEIGHT + (MARGIN // 2 if index == len(self.rows) - 1 else 0)
 
         if self.is_song_list:
-            return SONG_HEIGHT + (LIST_MARGIN if index == len(self.rows) - 1 else 0)
+            return SONG_HEIGHT + (LIST_MARGIN - 4 if index == len(self.rows) - 1 else 0)
 
         names_height = NAME_HEIGHT + NAME_GAP if index < len(self.rows) and self.get_names(self.rows[index]) else 0
         return names_height + self.cover_size + TEXTS_HEIGHT + GAP
@@ -2589,7 +2590,9 @@ class CollectionPage:
         album = next((item for item in self.items[ALBUMS] if file_path in item.file_paths), None)
 
         if album is None and not (is_here and self.own_profile.page_id == "collection" and self.is_song_list
-                                  and any(row[0].key == (True, file_path) for row in self.rows)):
+                                  and any(
+                                      item.key == (True, file_path) for row in self.rows for item in row
+                                      if not isinstance(item, Divider))):
             # A loose one, in its genre or its decade
             album = next((pile for pile in self.get_piles() if file_path in pile.file_paths), None)
 

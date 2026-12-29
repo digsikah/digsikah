@@ -156,7 +156,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["piles"], {
             "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
-            "from_player": ["House", True], "search": [4, True, False], "clicks": [0, True, 1], "by_date": [9, True],
+            "from_player": ["House", True], "search": [2, True, False], "click": 1, "by_date": [3, True],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
             "loose": [3, 1], "appearance": ["Mix", "Back to Artist 0", True]})
 
