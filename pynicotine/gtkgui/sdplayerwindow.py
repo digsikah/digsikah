@@ -17,6 +17,7 @@ import threading
 from collections import deque
 
 from gi.repository import Gdk
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
@@ -55,6 +56,8 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.window import Window
 from pynicotine.logfacility import log
+from pynicotine.sdsleep import OFF
+from pynicotine.sdsleep import SONG
 from pynicotine.slskmessages import FileAttributes
 
 COVER_SIZE = 320             # as wide as the window
@@ -302,7 +305,8 @@ class PlayerWindow(Window):
     # What it's made of #
 
     def _create_window_buttons(self):
-        """Over the cover, that stays clean until the pointer is on the window or the keyboard on them."""
+        """Over the cover, that stays clean until the pointer is on the window or the keyboard on them. The sleep timer,
+        that stays in sight while it's on, has the other corner for itself; over the list, the title is there."""
 
         self.pin_button = Gtk.ToggleButton(
             icon_name="sd-fl-pin-symbolic", tooltip_text=_("Always on top"), visible=STAYS_ON_TOP,
@@ -314,16 +318,76 @@ class PlayerWindow(Window):
         add_css_class(close_button, "sd-player-close")
         close_button.connect("clicked", self.close)
 
+        self.sleep_action = Gio.SimpleAction.new_stateful("sleep", GLib.VariantType.new("s"), GLib.Variant("s", OFF))
+        self.sleep_action.connect("change-state", lambda _action, choice: self.player.set_sleep(choice.get_string()))
+        actions = Gio.SimpleActionGroup()
+        actions.add_action(self.sleep_action)
+        menu = Gio.Menu()
+
+        for choice, label in ((OFF, _("Off")), ("15", _("In 15 minutes")), ("30", _("In 30 minutes")),
+                              ("45", _("In 45 minutes")), ("60", _("In an hour")), (SONG, _("When the song ends"))):
+            item = Gio.MenuItem.new(label, None)
+            item.set_action_and_target_value("sdplayer.sleep", GLib.Variant("s", choice))
+            menu.append_item(item)
+
+        self.sleep_button = Gtk.MenuButton(icon_name="sd-fl-weather-moon-symbolic", menu_model=menu,
+                                           focus_on_click=False, has_tooltip=True)
+        self.sleep_button.insert_action_group("sdplayer", actions)
+        self.sleep_button.connect("query-tooltip", self._on_sleep_tooltip)
+        self.sleep_button.get_popover().connect("closed", self._on_sleep_menu_closed)
+        set_name(self.sleep_button, _("Sleep timer"))
+
         box = self.window_buttons = Gtk.Box(
             spacing=4, halign=Gtk.Align.END, valign=Gtk.Align.START, margin_top=8, margin_end=8)
         add_css_class(box, "sd-player-window-buttons")
         add_css_class(box, "sd-over-cover")
 
-        for button in (self.pin_button, close_button):
-            add_css_class(button, "sd-icon-button")
-            box.append(button)
+        self.sleep_box = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.START, margin_top=8, margin_start=8)
+        add_css_class(self.sleep_box, "sd-player-window-buttons")
+        add_css_class(self.sleep_box, "sd-over-cover")
 
-        return box
+        for button in (self.sleep_button, self.pin_button, close_button):
+            add_css_class(button, "sd-icon-button")
+            (self.sleep_box if button == self.sleep_button else box).append(button)
+
+    def _on_sleep_tooltip(self, _button, _x, _y, _is_keyboard, tooltip):
+        tooltip.set_text(self._get_sleep_text())
+        return True
+
+    def _on_sleep_menu_closed(self, *_args):
+        """With the pointer, the keyboard doesn't stay on it: the buttons would stay over the cover."""
+
+        def leave():
+            if not self.widget.get_focus_visible():
+                self.play_button.grab_focus()
+
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(leave)
+
+    def _place_sleep_button(self, is_list):
+
+        box = self.window_buttons if is_list else self.sleep_box
+
+        if self.sleep_button.get_parent() != box:
+            self.sleep_button.get_parent().remove(self.sleep_button)
+            box.prepend(self.sleep_button)
+
+    def _get_sleep_text(self):
+
+        sleep = self.player.sleep
+        minutes = sleep.get_minutes_left()
+
+        if minutes is not None:
+            return ngettext("The music stops in %s minute", "The music stops in %s minutes", minutes) % minutes
+
+        return _("The music stops when the song ends") if sleep.is_on else _("Sleep timer")
+
+    def _update_sleep(self):
+
+        sleep = self.player.sleep
+        self.sleep_action.set_state(GLib.Variant("s", sleep.choice))
+        (add_css_class if sleep.is_on else remove_css_class)(self.sleep_button, "sd-on")
 
     def _create_stage(self):
 
@@ -337,7 +401,9 @@ class PlayerWindow(Window):
         self.stage.add_named(self._create_next_box(), "list")
 
         overlay = Gtk.Overlay(child=self.stage)
-        overlay.add_overlay(self._create_window_buttons())
+        self._create_window_buttons()
+        overlay.add_overlay(self.sleep_box)
+        overlay.add_overlay(self.window_buttons)
         return overlay
 
     def _create_texts(self):
@@ -362,9 +428,10 @@ class PlayerWindow(Window):
 
     def _create_next_box(self):
 
-        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN)
+        # Until the buttons of the window, that are over it
+        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
         header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
-        self.count_label = new_label(css_classes=("sd-t2", "sd-small"))
+        self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         header.append(self.count_label)
 
         factory = Gtk.SignalListItemFactory()
@@ -567,6 +634,7 @@ class PlayerWindow(Window):
             self._show_cover()
 
         self._update_next()
+        self._update_sleep()
         self.equalizer_popover.update()
 
         if self.is_visible():
@@ -695,6 +763,7 @@ class PlayerWindow(Window):
         self.stage.set_transition_duration(FADE_TIME if animations_enabled() else 0)
         self.stage.set_visible_child_name("list" if is_list else "cover")
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
+        self._place_sleep_button(is_list)
         self._update_view_button()
 
         if self.is_visible():

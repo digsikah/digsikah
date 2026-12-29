@@ -216,6 +216,41 @@ class PlayerTest(TestCase):
             player.update_similar()
             self.assertEqual(player.get_next_files(), ())
 
+    def test_sleep_timer_pauses_the_song(self):
+        """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine import sdaudio
+        from pynicotine.gtkgui.sdplayer import MiniPlayer
+        from pynicotine.sdsleep import OFF, SleepTimer, SONG
+
+        now = [0]
+        player, backend = MiniPlayer.__new__(MiniPlayer), Mock()
+        player.sleep, player._is_silenced, player.muted = SleepTimer(lambda: now[0]), False, False
+        player.volume_scale = Mock(**{"get_value.return_value": 80})
+        player._tell_file = Mock()
+
+        player.sleep.set("15")
+        self.assertFalse(player._update_sleep(backend, sdaudio.PLAYING))
+        backend.set_volume.assert_not_called()
+
+        now[0] = 15 * 60 - 5
+        self.assertFalse(player._update_sleep(backend, sdaudio.PLAYING))
+        backend.set_volume.assert_called_once_with(0.4)
+
+        now[0] = 15 * 60
+        self.assertTrue(player._update_sleep(backend, sdaudio.PLAYING))
+        self.assertEqual([call[0] for call in backend.method_calls], ["set_volume", "pause"])
+        self.assertFalse(player.sleep.is_on)
+
+        self.assertFalse(player._update_sleep(backend, sdaudio.PAUSED))
+        backend.set_volume.assert_called_with(0.8)
+
+        self.assertFalse(player._sleep_after_song())
+        player.sleep.set(SONG)
+        self.assertTrue(player._sleep_after_song())
+        self.assertEqual(player.sleep.choice, OFF)
+
     def test_the_button_does_what_it_says(self):
         """While a song is being opened, which takes a while from a slow disk, it says "Pause"."""
 
@@ -338,6 +373,7 @@ class PlayerTest(TestCase):
                               failed_paths=set())
                 player._get_state.return_value = sdaudio.FAILED
                 player._skip_failed.return_value = False
+                player._update_sleep.return_value = False  # pylint: disable=protected-access
                 sdplayer.MiniPlayer._update(player)  # pylint: disable=protected-access
                 player.details_label.set_text.assert_called_once_with(text)
 

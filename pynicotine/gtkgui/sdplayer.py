@@ -38,6 +38,9 @@ from pynicotine.sdautoplay import pick_similar
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdfind import fold
 from pynicotine.sdlistening import Listening
+from pynicotine.sdsleep import OFF
+from pynicotine.sdsleep import SleepTimer
+from pynicotine.sdsleep import SONG
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -341,6 +344,8 @@ class MiniPlayer:
         self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
         self.listening = Listening(get_database)
+        self.sleep = SleepTimer()
+        self._is_silenced = False  # by the sleep timer, that gives the volume back once the song has stopped
         self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
         self._save_id = None
@@ -888,6 +893,51 @@ class MiniPlayer:
         next_files = self.get_next_files()
         return bool(next_files) and set(next_files) <= set(self.similar)
 
+    # Sleep timer #
+
+    def set_sleep(self, choice):
+
+        self.sleep.set(choice)
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            # It may have been going down already
+            backend.set_volume(self._get_volume())
+
+        self._tell_file()
+
+    def _sleep_after_song(self):
+
+        if self.sleep.choice != SONG:
+            return False
+
+        self.sleep.set(OFF)
+        self._tell_file()
+        return True
+
+    def _update_sleep(self, backend, state):
+        """Whether it's time, and the song has been paused: tomorrow it goes on from here."""
+
+        if self._is_silenced:
+            self._is_silenced = False
+            backend.set_volume(self._get_volume())
+
+        if self.sleep.is_over():
+            self.sleep.set(OFF)
+            is_playing = state in {sdaudio.PLAYING, sdaudio.LOADING}
+
+            if is_playing:
+                backend.pause()
+
+            self._is_silenced = True
+            self._tell_file()
+            return is_playing
+
+        if self.sleep.get_loudness() < 1:
+            backend.set_volume(self._get_volume())
+
+        return False
+
     def _update_next_files(self):
         self.next_button.set_sensitive(self._get_file(1) is not None)
         self._tell_file()
@@ -1067,7 +1117,8 @@ class MiniPlayer:
         self._cancel_seek()
         self.listening.stop()
         self.file_path = self.info = None
-        self.queue = self.given_queue = self.added = self.order = ()
+        self.queue = self.given_queue = self.added = self.order = self.similar = ()
+        self.sleep.set(OFF)
         self.goes_on = self.is_playing = self.is_mixed = False
         self._set_bar_visible(False)
 
@@ -1114,7 +1165,7 @@ class MiniPlayer:
         state = self._get_state(backend)
 
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
-            next_path = self._get_file_after_end()
+            next_path = None if self._sleep_after_song() else self._get_file_after_end()
 
             if next_path:
                 self.play_file(next_path, self.queue, self.goes_on, step=1)
@@ -1134,6 +1185,10 @@ class MiniPlayer:
                 self._tell_file()
 
         self._last_state = state
+
+        if self._update_sleep(backend, state):
+            state = self._last_state = sdaudio.PAUSED
+
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
 
         if is_playing != self.is_playing:
@@ -1403,7 +1458,7 @@ class MiniPlayer:
         self._queue_save()
 
     def _get_volume(self):
-        return 0.0 if self.muted else self.volume_scale.get_value() / 100
+        return 0.0 if self.muted else self.volume_scale.get_value() / 100 * self.sleep.get_loudness()
 
     def _update_mute_button(self):
 

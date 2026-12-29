@@ -23257,6 +23257,41 @@ msgid "autoplay, radio, genre, album, playlist, keep playing"
 msgstr "autoplay, ràdio, gènere, àlbum, llista, que continuï sol"
 
 #: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Sleep timer"
+msgstr "Temporitzador per dormir"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 15 minutes"
+msgstr "D'aquí a 15 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 30 minutes"
+msgstr "D'aquí a 30 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 45 minutes"
+msgstr "D'aquí a 45 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In an hour"
+msgstr "D'aquí a una hora"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "When the song ends"
+msgstr "Quan s'acabi la cançó"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "The music stops when the song ends"
+msgstr "La música s'atura quan s'acabi la cançó"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+#, python-format
+msgid "The music stops in %s minute"
+msgid_plural "The music stops in %s minutes"
+msgstr[0] "La música s'atura d'aquí a %s minut"
+msgstr[1] "La música s'atura d'aquí a %s minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
 msgid "Similar music"
 msgstr "Música semblant"
 
