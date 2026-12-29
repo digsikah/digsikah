@@ -24,6 +24,8 @@ TEXT_BOTTOM = 6
 TEXT_SIZE = 12
 LINE_HEIGHT = 16
 NOTE_SIZE = 40
+NOTE_SHIFT = 1.4  # Its drawing is at the left of its square
+NO_COVER_COLOR = "#454b53"  # Apart from the grey that Windows has around it
 DISABLED_ALPHA = 0.36
 COVER_CENTER = 0.25  # of what doesn't fit, how much is cut at the top: faces and titles tend to be there
 
@@ -99,7 +101,7 @@ def draw_picture(widget, width, height, title, artist, texture):
     bounds = Graphene.Rect().init(0, 0, PICTURE_WIDTH, full_height)
     snapshot = Gtk.Snapshot()
     snapshot.scale(scale, scale)
-    snapshot.append_color(get_color("#2b2f34"), bounds)
+    snapshot.append_color(get_color(NO_COVER_COLOR), bounds)
 
     lines = [line for line in ((title, Pango.Weight.SEMIBOLD, "#ffffff"),
                                (artist, Pango.Weight.NORMAL, "rgba(255,255,255,0.82)")) if line[0]]
@@ -125,8 +127,8 @@ def draw_picture(widget, width, height, title, artist, texture):
     else:
         top = (full_height - TEXT_BOTTOM - LINE_HEIGHT * len(lines) - NOTE_SIZE) / 2
         snapshot.save()
-        snapshot.translate(Graphene.Point().init((PICTURE_WIDTH - NOTE_SIZE) / 2, max(0, top)))
-        _append_icon(snapshot, widget, "sd-music-note-symbolic", NOTE_SIZE, get_color("rgba(255,255,255,0.54)"))
+        snapshot.translate(Graphene.Point().init((PICTURE_WIDTH - NOTE_SIZE) / 2 + NOTE_SHIFT, max(0, top)))
+        _append_icon(snapshot, widget, "sd-music-note-symbolic", NOTE_SIZE, get_color("rgba(255,255,255,0.6)"))
         snapshot.restore()
 
     y_pos = full_height - TEXT_BOTTOM - LINE_HEIGHT * len(lines)
@@ -313,7 +315,7 @@ class TaskbarPlayer:
             (NEXT, "sd-next-filled-symbolic", _("Next"), is_hidden or (0 if has_next else THBF_DISABLED)),
             (HEART, "sd-heart-filled-symbolic" if is_favorite else "sd-heart-symbolic",
              _("Remove from favorites") if is_favorite else _("Add to favorites"),
-             THBF_HIDDEN if is_favorite is None else is_hidden)
+             is_hidden or (THBF_DISABLED if is_favorite is None else 0))
         )
 
     def _update_buttons(self, look):

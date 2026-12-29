@@ -54,7 +54,7 @@ class TaskbarTest(TestCase):
 
         for title, artist in (("", ""), ("A very long title that doesn't fit in there", "Artist"), ("03", "")):
             with self.subTest(title=title):
-                self.assertLess(self.draw(title, artist, None)(2, 2), 80)
+                self.assertLess(self.draw(title, artist, None)(2, 2), 90)
 
     def test_buttons(self):
 
@@ -65,7 +65,7 @@ class TaskbarTest(TestCase):
 
         for is_open, state, flags in (
             (True, (True, True, True, False), [0, 0, 0, 0]),
-            (True, (False, False, None, False), [0, 0, disabled, hidden]),
+            (True, (False, False, None, False), [0, 0, disabled, disabled]),
             (True, (False, True, False, True), [0, disabled, 0, 0]),
             (False, (True, False, True, True), [hidden] * 4)
         ):
