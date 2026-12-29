@@ -18339,6 +18339,18 @@ msgstr "Apaga-les si l'ordinador va lent. Si a Windows estan apagades, continuen
 msgid "motion, movement, effects, slow, performance"
 msgstr "moviment, efectes, lent, rendiment"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Bounce at the end"
+msgstr "Rebot al final"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
+msgstr "Les pàgines i les llistes cedeixen una mica si continues desplaçant-te i no hi ha res més"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "overscroll, elastic, spring, wheel, scroll"
+msgstr "rebot, elàstic, molla, roda, desplaçament, final"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Fons Mica"

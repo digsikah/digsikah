@@ -144,6 +144,7 @@ OPTION_ICONS = {
     'Font size': "sd-text-size-symbolic",
     'Mica background': "sd-fl-transparency-square-symbolic",
     'Animations': "sd-fl-slide-transition-symbolic",
+    'Bounce at the end': "sd-fl-arrow-bounce-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Your collection tab': "sd-fl-music-note-2-symbolic",
     'Shared folders': "sd-fl-folder-multiple-symbolic",
@@ -842,6 +843,9 @@ class SouldiggerSettings:
             Row("switch", _("Animations"),
                 _("Turn them off if your computer is slow. If they're off in Windows, they stay off"),
                 "ui", "sd_animations", apply=_apply_animations),
+            Row("switch", _("Bounce at the end"),
+                _("Pages and lists give way a little when you keep scrolling and there's nothing more"),
+                "ui", "sd_overscroll", sensitive=lambda: config.sections["ui"]["sd_animations"]),
             # Its line says the order there is now; the list to change it is under the ˅
             order_row,
             Row("switch", _("Your collection tab"),

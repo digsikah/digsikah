@@ -839,7 +839,7 @@ def _place(widget, left, top, width, height):
 
 def _scroll_page(page, controller, delta_y):
 
-    notice_wheel(page, delta_y)
+    notice_wheel(page, delta_y, controller.get_unit())
     adjustment = page.get_vadjustment()
     # The same step as GTK's
     step = 1 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else adjustment.get_page_size() ** (2 / 3)

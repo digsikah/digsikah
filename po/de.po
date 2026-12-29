@@ -19683,6 +19683,18 @@ msgstr "Schalte sie aus, wenn dein PC langsam ist. Sind sie in Windows aus, blei
 msgid "motion, movement, effects, slow, performance"
 msgstr "Bewegung, Effekte, langsam, Leistung"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Bounce at the end"
+msgstr "Zurückfedern am Ende"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
+msgstr "Seiten und Listen geben etwas nach, wenn du weiterscrollst und nichts mehr kommt"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "overscroll, elastic, spring, wheel, scroll"
+msgstr "Federn, elastisch, Mausrad, Scrollen, Bildlauf, Ende"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Mica-Hintergrund"

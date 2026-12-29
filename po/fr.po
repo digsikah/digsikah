@@ -19182,6 +19182,18 @@ msgstr "Désactivez-les si votre ordinateur est lent. Désactivées dans Windows
 msgid "motion, movement, effects, slow, performance"
 msgstr "mouvement, effets, lent, performances"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Bounce at the end"
+msgstr "Rebond en fin de page"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
+msgstr "Pages et listes cèdent un peu si vous continuez à défiler et qu'il n'y a plus rien"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "overscroll, elastic, spring, wheel, scroll"
+msgstr "rebond, élastique, ressort, molette, défilement, fin"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Arrière-plan Mica"

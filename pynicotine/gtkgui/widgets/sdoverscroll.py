@@ -7,79 +7,123 @@ GTK only draws a glow, and hardly ever with the wheel of a mouse, so the wheel s
 for every scrolled area made afterwards. A list inside a page doesn't move while the page can still go on, and what
 fits whole never does: there is no end to reach."""
 
+import math
+
 from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import GObject
+from gi.repository import Graphene
+from gi.repository import Gsk
 from gi.repository import Gtk
 
+from pynicotine.config import config
 from pynicotine.gtkgui.sdlayout import animations_enabled
-from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 
-DISTANCE = 16     # px
-OUT_TIME = 120    # ms
-BACK_TIME = 250
-HOLD_TIME = 100   # after the last turn of the wheel. While it goes on turning, it stays there instead of shaking
+# What pulls the content out is a force that fades, and the content follows it on a spring that never goes past its
+# place. A turn of the wheel only adds force, so many in a row are one movement: nothing starts again from zero
+PUSH = 24          # px, with one notch of the wheel. The content gets to a bit more than half of it
+LIMIT = 38         # px. The further out, the less each notch adds
+FADE_TIME = 0.13   # s
+STIFFNESS = 28     # 1/s
+STEP_TIME = 0.004  # s
+MAX_FRAME = 0.04   # s. After a slow frame it goes on from where it was, instead of jumping ahead
+MAX_NOTCHES = 3    # at once
 
-MOVING_CLASS = "sd-overscroll"
-TOP_CLASS = "sd-overscroll-top"
-BOTTOM_CLASS = "sd-overscroll-bottom"
-
-_state = {"installed": False, "provider": None, "scale": None}
-_turn = {"source_id": None, "moves": False, "scrolled": None, "is_down": False}
+_state = {"installed": False}
+_turn = {"source_id": None, "moves": False, "scrolled": None, "notches": 0}
 _bounces = {}
 
 
 class Bounce:
-    """What's in a scrolled area, out of its place while the wheel turns against the end."""
+    """What's in a scrolled area, out of its place while the wheel turns against the end.
 
-    def __init__(self, scrolled, is_down):
+    It's moved by placing it again in each frame, which GTK does without a new layout. With a CSS class, it would look
+    for the style of everything inside again, and the largest pages stumbled. Always whole pixels: text painted between
+    two of them is blurred, and it shimmers as it moves."""
+
+    def __init__(self, scrolled):
 
         self.scrolled = scrolled
-        self.is_down = is_down
         self.overflow = scrolled.get_overflow()
-        self.widgets = _get_content(scrolled)
-        self._timer_id = None
+        self.places = _get_places(scrolled)
+        self.force = self.position = self.speed = 0.0
+        self.offset = 0
+        self._last_time = None
 
         # A text moves whole, out of the area
         scrolled.set_overflow(Gtk.Overflow.HIDDEN)
 
-        for widget in self.widgets:
-            add_css_class(widget, MOVING_CLASS)
-            add_css_class(widget, BOTTOM_CLASS if is_down else TOP_CLASS)
+        self._clock = scrolled.get_frame_clock()
+        self._tick_id = scrolled.add_tick_callback(self._on_tick)
+        adjustment = scrolled.get_vadjustment()
+        self._handlers = [
+            # Whatever GTK placed again in this frame goes back out, before it's painted
+            (self._clock, self._clock.connect_after("layout", self._place)),
+            # The page moves on its own again, or its content is another
+            (adjustment, adjustment.connect("value-changed", self.end)),
+            (adjustment, adjustment.connect("changed", self.end)),
+            (scrolled, scrolled.connect("unmap", self.end))
+        ]
 
-        self.hold()
+    def push(self, notches):
+        """notches: below zero at the top."""
 
-    def _set_timer(self, delay, callback):
+        sign = 1 if notches > 0 else -1
+        room = max(0, 1 - sign * self.force / LIMIT)
+        self.force = max(-LIMIT, min(LIMIT, self.force + PUSH * notches * room))
 
-        if self._timer_id is not None:
-            GLib.source_remove(self._timer_id)
+    def _on_tick(self, _widget, clock):
 
-        self._timer_id = GLib.timeout_add(delay, callback)
+        now = clock.get_frame_time() / 1000000
+        elapsed = min(now - self._last_time, MAX_FRAME) if self._last_time is not None else 0
+        self._last_time = now
 
-    def hold(self):
-        self._set_timer(HOLD_TIME, self.release)
+        num_steps = math.ceil(elapsed / STEP_TIME)
 
-    def release(self):
+        for _ in range(num_steps):
+            step = elapsed / num_steps
+            self.force *= math.exp(-step / FADE_TIME)
+            self.speed += (STIFFNESS ** 2 * (self.force - self.position) - 2 * STIFFNESS * self.speed) * step
+            self.position += self.speed * step
 
-        for widget in self.widgets:
-            remove_css_class(widget, BOTTOM_CLASS if self.is_down else TOP_CLASS)
+        scale = self.scrolled.get_scale_factor()
+        self.offset = round(self.position * get_ui_scale() * scale) / scale
 
-        self._set_timer(BACK_TIME + 50, self.end)
-        return GLib.SOURCE_REMOVE
+        if not self.offset and abs(self.force) < 0.5:
+            self.end()
+            return GLib.SOURCE_REMOVE
 
-    def end(self):
+        self._place()
+        return GLib.SOURCE_CONTINUE
 
-        GLib.source_remove(self._timer_id)
+    def _place(self, *_args):
 
-        for widget in self.widgets:
-            for css_class in (TOP_CLASS, BOTTOM_CLASS, MOVING_CLASS):
-                remove_css_class(widget, css_class)
+        for widget, left, top, width, height in self.places:
+            place = Graphene.Point().init(left, top - self.offset)
+            widget.allocate(width, height, -1, Gsk.Transform().translate(place))
 
-        self.scrolled.set_overflow(self.overflow)
+    def end(self, *_args):
+
+        if _bounces.get(self.scrolled) is not self:
+            return
+
         del _bounces[self.scrolled]
-        return GLib.SOURCE_REMOVE
+        self.scrolled.remove_tick_callback(self._tick_id)
+
+        for instance, handler_id in self._handlers:
+            instance.disconnect(handler_id)
+
+        self.offset = 0
+        self._place()
+        self.scrolled.set_overflow(self.overflow)
+
+        # From here on, their place is GTK's business again
+        for parent in {widget.get_parent() for widget, *_place in self.places}:
+            if parent is not None:
+                parent.queue_allocate()
+
+        self.places = []
 
 
 def _get_children(widget):
@@ -91,93 +135,82 @@ def _get_children(widget):
         child = child.get_next_sibling()
 
 
-def _get_content(scrolled):
-    """The widgets to move, always inside another that cuts what comes out."""
+def _get_place(widget):
+    """A widget, and what its parent gave it: margins included.
+
+    The bounds have the border and the padding, which get_width() and get_height() leave out."""
+
+    bounds = widget.compute_bounds(widget.get_parent())[1]
+    margin = widget.get_style_context().get_margin()
+    left, top = margin.left + widget.get_margin_start(), margin.top + widget.get_margin_top()
+
+    return (widget, bounds.get_x() - left, bounds.get_y() - top,
+            round(bounds.get_width()) + left + margin.right + widget.get_margin_end(),
+            round(bounds.get_height()) + top + margin.bottom + widget.get_margin_bottom())
+
+
+def _get_places(scrolled):
+    """The widgets to move, always inside another that cuts what comes out, and where they are."""
 
     child = scrolled.get_child()
 
     if isinstance(child, Gtk.Viewport):
-        return [child.get_child()]
+        across, down = scrolled.get_hadjustment(), scrolled.get_vadjustment()
+        return [(child.get_child(), -across.get_value(), -down.get_value(),
+                 round(across.get_upper()), round(down.get_upper()))]
 
     if isinstance(child, Gtk.ColumnView):
         # The titles of the columns stay
         child = next(part for part in _get_children(child) if part.get_css_name() == "listview")
 
     elif not isinstance(child, (Gtk.ListView, Gtk.GridView)):
-        return [child]
+        return [_get_place(child)]
 
     # A list keeps many more rows ready than it shows
     height = child.get_height()
-    rows = []
+    reach = LIMIT * get_ui_scale()
+    places = []
 
     for row in _get_children(child):
         is_known, bounds = row.compute_bounds(child)
 
-        if is_known and row.get_mapped() and bounds.get_y() < height and bounds.get_y() + bounds.get_height() > 0:
-            rows.append(row)
+        if (is_known and row.get_mapped()
+                and bounds.get_y() < height + reach and bounds.get_y() + bounds.get_height() > -reach):
+            places.append(_get_place(row))
 
-    return rows
+    return places
 
 
-def _load_css():
-    """In a provider of its own: the rows have other transitions, with more specific rules."""
+def _bounce(scrolled, notches):
 
-    scale = get_ui_scale()
+    child = scrolled.get_child()
 
-    if _state["scale"] == scale:
+    if (not config.sections["ui"]["sd_overscroll"] or not animations_enabled() or not scrolled.get_mapped()
+            or child is None or (isinstance(child, Gtk.Viewport) and child.get_child() is None)):
         return
 
-    if _state["provider"] is None:
-        _state["provider"] = Gtk.CssProvider()
-        Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), _state["provider"], Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+    if scrolled not in _bounces:
+        _bounces[scrolled] = Bounce(scrolled)
 
-    _state["scale"] = scale
-    distance = round(DISTANCE * scale)
-    css = f"""
-        .{MOVING_CLASS} {{ transition: transform {BACK_TIME}ms cubic-bezier(.55, .55, 0, 1); }}
-        .{TOP_CLASS}, .{BOTTOM_CLASS} {{ transition: transform {OUT_TIME}ms cubic-bezier(0, 0, 0, 1); }}
-        .{TOP_CLASS} {{ transform: translateY({distance}px); }}
-        .{BOTTOM_CLASS} {{ transform: translateY(-{distance}px); }}
-    """
-    _state["provider"].load_from_data(css.encode())
-
-
-def _bounce(scrolled, is_down):
-
-    if not animations_enabled() or not scrolled.get_mapped() or scrolled.get_child() is None:
-        return
-
-    bounce = _bounces.get(scrolled)
-
-    if bounce is not None and bounce.is_down == is_down:
-        for widget in bounce.widgets:
-            add_css_class(widget, BOTTOM_CLASS if is_down else TOP_CLASS)
-
-        bounce.hold()
-        return
-
-    if bounce is not None:
-        bounce.end()
-
-    _load_css()
-    _bounces[scrolled] = Bounce(scrolled, is_down)
+    _bounces[scrolled].push(notches)
 
 
 def _on_turn_end():
 
-    scrolled, moves = _turn["scrolled"], _turn["moves"]
-    _turn.update(source_id=None, moves=False, scrolled=None)
+    scrolled, moves, notches = _turn["scrolled"], _turn["moves"], _turn["notches"]
+    _turn.update(source_id=None, moves=False, scrolled=None, notches=0)
 
     if scrolled is not None and not moves:
-        _bounce(scrolled, _turn["is_down"])
+        _bounce(scrolled, max(-MAX_NOTCHES, min(MAX_NOTCHES, notches)))
 
     return GLib.SOURCE_REMOVE
 
 
-def notice_wheel(scrolled, delta_y):
-    """The wheel is about to turn over "scrolled". Called for each area under the pointer, from the outside in: if none
-    can go further, the outer one is at the end."""
+def notice_wheel(scrolled, delta_y, unit=Gdk.ScrollUnit.WHEEL):
+    """The wheel is about to turn over "scrolled". A touchpad counts in pixels instead of notches.
+
+    Called for each area under the pointer, from the outside in: if none can go further, the outer one is at the
+    end."""
 
     adjustment = scrolled.get_vadjustment()
     value, lower = adjustment.get_value(), adjustment.get_lower()
@@ -191,11 +224,10 @@ def notice_wheel(scrolled, delta_y):
     if (value < last - 1) if is_down else (value > lower + 1):
         _turn["moves"] = True
 
-        if scrolled in _bounces:
-            _bounces[scrolled].release()
-
-    elif _turn["scrolled"] is None:
-        _turn.update(scrolled=scrolled, is_down=is_down)
+    elif _turn["scrolled"] in {None, scrolled}:
+        # As many pixels as GTK moves the page with a notch
+        notch = 1 if unit == Gdk.ScrollUnit.WHEEL else adjustment.get_page_size() ** (2 / 3)
+        _turn.update(scrolled=scrolled, notches=_turn["notches"] + delta_y / notch)
 
     if _turn["source_id"] is None:
         _turn["source_id"] = GLib.idle_add(_on_turn_end, priority=GLib.PRIORITY_HIGH)
@@ -210,7 +242,7 @@ def _on_scroll(controller, delta_x, delta_y, scrolled):
             and not modifiers & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK)
             # Over a menu that was opened from the page, the page is not under the pointer
             and (event is None or event.get_surface() == scrolled.get_native().get_surface())):
-        notice_wheel(scrolled, delta_y)
+        notice_wheel(scrolled, delta_y, controller.get_unit())
 
     return Gdk.EVENT_PROPAGATE
 
