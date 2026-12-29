@@ -48,6 +48,20 @@ def main():
             yield from get_open_popovers(child)
             child = child.get_next_sibling()
 
+    def show_numbers():
+        """The numbers with a fill of their own only appear when something waits: they are measured too."""
+
+        # pylint: disable=import-outside-toplevel
+        from pynicotine.tests.integration.sd_guidelines_audit import walk
+        from pynicotine.tests.integration.sd_optical_audit import BADGE_CLASSES
+
+        for window in Gtk.Window.list_toplevels():
+            for label in walk(window):
+                if isinstance(label, Gtk.Label) and not label.get_visible() and (
+                        BADGE_CLASSES & set(label.get_css_classes())):
+                    label.set_text("3")
+                    label.set_visible(True)
+
     def measure():
         problems = []
 
@@ -356,6 +370,7 @@ def main():
 
             window.change_main_page(window.search_page)
             core.search.do_search("a song", "global")
+            window.search.sd_filters_tab.filter_file_type_combobox.set_text("flac")  # With the number of filters
             window.search.sd_filters_button.set_active(True)
 
         yield from (
@@ -447,6 +462,9 @@ def main():
             try:
                 state["place"], show = next(places)
                 show()
+
+                if os.environ.get("SD_AUDIT") == "optical":
+                    show_numbers()
 
             except StopIteration:
                 with open(output_path, "w", encoding="utf-8") as file_handle:

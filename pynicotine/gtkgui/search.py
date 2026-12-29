@@ -222,7 +222,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_label = Gtk.Label(label=_("Filters"))
             filters_content.append(self.sd_filters_label)
             self.sd_filters_count = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
-            add_css_class(self.sd_filters_count, "sd-badge")
+            # Grey, as the other counts: the accent is for what waits for you, and here for the filters that are on
+            add_css_class(self.sd_filters_count, "sd-subtab-count")
             filters_content.append(self.sd_filters_count)
             self.sd_filters_button = Gtk.ToggleButton(child=filters_content, valign=Gtk.Align.CENTER,
                                                       visible=False)

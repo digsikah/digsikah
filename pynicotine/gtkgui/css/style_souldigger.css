@@ -2205,13 +2205,12 @@ button.sd-swatch:hover { box-shadow: 0 0 0 2px var(--sd-l3); }
 button.sd-swatch:checked { box-shadow: 0 0 0 2px var(--sd-win), 0 0 0 4px var(--sd-t0); }
 button.sd-swatch-windows { background-color: #0078d4; color: #ffffff; border-radius: 4px; }
 button.sd-swatch-windows image { -gtk-icon-size: 14px; }
-button.sd-swatch-custom { background-color: transparent; background-image: none; border: 1px dashed var(--sd-l3); color: var(--sd-t2); }
+button.sd-swatch-custom { background-color: transparent; background-image: none; border: 1px dashed var(--sd-l3); color: var(--sd-t2); min-width: calc(22px - 1px - 1px); min-height: calc(22px - 1px - 1px); }  /* With its border, as big as the others */
 button.sd-swatch-custom image { -gtk-icon-size: 14px; }
-button.sd-swatch-custom.sd-swatch-on { border: none; box-shadow: 0 0 0 2px var(--sd-win), 0 0 0 4px var(--sd-t0); }
+button.sd-swatch-custom.sd-swatch-on { min-width: 22px; min-height: 22px; border: none; box-shadow: 0 0 0 2px var(--sd-win), 0 0 0 4px var(--sd-t0); }
 label.sd-settings-row-title { font-size: var(--sd-fs-body); color: var(--sd-t00); }
 /* Search: "Filters 2", as tall as the quick filters beside it. It opens a flyout, so pressed it isn't filled like them */
 button.sd-chip.sd-filters-proxy:checked { background-color: transparent; color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
-button.sd-chip.sd-filters-proxy .sd-badge { transform: none; }  /* The number has a box of its own, already centred */
 /* Cards are separated by a gap, never by a line: the paned handles don't draw */
 .sd-main paned > separator, .sd-settings paned > separator {
     background-color: transparent;
@@ -2672,7 +2671,7 @@ spinner.sd-state-spinner { min-width: 32px; min-height: 32px; color: var(--sd-ac
 }
 .sd-selector-bar > button.sd-view-tab,
 .sd-selector-bar > button.sd-view-tab:hover {
-    min-height: 28px;
+    min-height: calc(32px - 2px - 2px);
     padding: 0 10px;  /* + the 2 px of the capsule = 12 px of air before the first text */
     border-radius: 4px;
     font-weight: normal;
@@ -2836,7 +2835,7 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
     border-spacing: 2px;
     background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
 }
-.sd-segmented:not(.sd-selector-bar) > button { min-height: 28px; border-radius: 4px; }  /* 32 in all, as the controls beside it */
+.sd-segmented:not(.sd-selector-bar) > button { min-height: calc(32px - 2px - 2px); border-radius: 4px; }  /* With its padding, 32 at any scale: 28 is 35 at 125 %, and it was 41 beside a control of 40 */
 .sd-segmented:not(.sd-selector-bar) > button:checked,
 .sd-segmented:not(.sd-selector-bar) > button:checked:hover {
     color: var(--sd-t00);
@@ -3070,6 +3069,18 @@ label.sd-subtab-count {
     color: var(--sd-t1);
     background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent);
 }
+
+/* A number with a fill of its own: the fill is in the middle of the row and only the number goes up its pixel. With the
+   margin of every text both went up, and it was 2 px from the top of its button and 5 from the bottom. 16 px high, as
+   WinUI's InfoBadge, where the line of the letters alone took 17 */
+label.sd-badge,
+label.sd-subtab-count {
+    margin: 0;
+    min-height: 0;
+    padding-bottom: 2px;
+    line-height: calc(16px - 2px);
+}
+button.sd-tree-line label.sd-badge { margin-top: 1px; }  /* 35 px high at 125 %: the odd pixel goes over it, as over its text */
 
 /* The rows of Statistics you can click (genres, artists, users) start at the same left edge as the card's title and the
    rows you can't (Others, countries), and their bars in the same column: the row moves left by its padding, so the
@@ -3737,7 +3748,7 @@ box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
 /* Social's first row (the views · field · New message) is as tall as the selector rows of the other sections, so
    the box starts at the same height */
-box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
+box.sd-social-row-strut { min-height: calc(32px - 2px - 2px); padding: 2px 0; min-width: 0; }
 
 /* The card of a person (sdpersoncard), the same beside a chat, at full width, in a room, in Discover and in Banned users:
    the card of your own profile, a line, and their music */
@@ -4084,7 +4095,6 @@ window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width
 label.sd-board-group { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
 button.sd-board-group-button { margin: -7px 0 -9px -4px; }
 box.sd-board-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
-.sd-board-card menubutton.sd-board-menu > button { color: var(--sd-t2); }
 /* What is being dragged is over the page, with the shadow of a flyout */
 .sd-board-card.sd-lifted { box-shadow: 0 8px 16px rgba(0, 0, 0, .28), 0 2px 4px rgba(0, 0, 0, .28); }
 .sd-board-slot { border-radius: 4px; border: 1px solid var(--sd-accent); background-color: var(--sd-tint); }

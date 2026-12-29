@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """What is seen on every screen, not the boxes of the widgets: icons level with their text, the texts of a line on the
-same baseline, rows in the middle of their lines, no empty strip beside a text that wraps, and no secondary text over
-the main one. The rules are in sd_optical_audit.
+same baseline, rows in the middle of their lines, the controls of a row as tall as each other, numbers in the middle of
+their fill, no empty strip beside a text that wraps, and no secondary text over the main one. The rules are in
+sd_optical_audit.
 
 The icons only show their real place with the measures of Segoe UI: without them that part is skipped. With
 SD_WINDOWS_LETTERS=1 the letters have to be there, so that it can't be skipped without anyone noticing."""
@@ -33,7 +34,8 @@ from pynicotine.tests.integration import sd_optical_audit
 Gtk.Settings.get_default().set_property("gtk-font-rendering", Gtk.FontRendering.MANUAL)
 Gtk.Settings.get_default().set_property("gtk-hint-font-metrics", True)
 css = Gtk.CssProvider()
-css.load_from_string("window { font-family: 'Segoe UI'; font-size: 12px; } .large { font-size: 14px; }")
+css.load_from_string("window { font-family: 'Segoe UI'; font-size: 12px; } .large { font-size: 14px; } "
+                     ".bare { padding: 0; border: none; min-height: 0; }")
 window = Gtk.Window(default_width=600, default_height=300)
 Gtk.StyleContext.add_provider_for_display(window.get_display(), css, 900)
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["sd-card"])
@@ -54,6 +56,14 @@ box.append(songs)
 songs.append(Gtk.Label(label="With room over it"))
 songs.append(Gtk.Label(label="Another one"))
 songs.get_row_at_index(0).set_margin_top(4)
+controls = Gtk.Box(spacing=8)
+box.append(controls)
+for height, room in ((40, 0), (41, 0), (40, 2)):
+    text = Gtk.Label(label="A button", margin_top=room)
+    controls.append(Gtk.Button(child=text, height_request=height, valign=Gtk.Align.START, css_classes=["bare"]))
+counts = Gtk.Box(spacing=8, height_request=40)
+counts.append(Gtk.Label(label="7", css_classes=["sd-badge"], valign=Gtk.Align.CENTER, margin_bottom=6))
+box.append(counts)
 window.set_child(box)
 window.present()
 
@@ -118,10 +128,10 @@ class OpticalTest(TestCase):
 
     def test_it_sees_what_is_wrong(self):
 
-        expected = {"empty-strip", "text-rank", "row-centre"}
+        expected = {"empty-strip", "text-rank", "row-centre", "control-height"}
 
         if self.has_windows_letters:
-            expected |= {"icon-level", "text-base"}
+            expected |= {"icon-level", "text-base", "control-text", "badge-level"}
 
         self.assertEqual(set(self.found), expected)
 
