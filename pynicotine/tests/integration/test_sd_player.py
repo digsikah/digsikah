@@ -506,7 +506,6 @@ class PlayerTest(TestCase):
                 patch.object(sdplayerwindow.sdwaveform.WaveformReader, "read") as read:
             player.on_cover_pointed()
 
-        self.addCleanup(player.window_view.destroy)
         self.assertFalse(player.window_view.is_visible())
         self.assertEqual(read.call_args.args[0], tuple(songs))
 
