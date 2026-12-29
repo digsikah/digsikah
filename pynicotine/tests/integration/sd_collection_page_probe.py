@@ -748,6 +748,16 @@ def main():
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"] = [bars.is_moving()]
+
+        # Paused, they go down to the dots and then cost nothing
+        page.get_playing = lambda: (loose_song.file_paths[0], False)
+        page._update_playing()  # pylint: disable=protected-access
+        results["bars_moving"].append(bars.is_moving())
+        yield 500
+        results["bars_moving"].append(bars.is_moving())
+        page.get_playing = lambda: (loose_song.file_paths[0], True)
+        page._update_playing()  # pylint: disable=protected-access
+        results["bars_moving"].append(bars.is_moving())
         profile.show("profile")
         yield 600
         results["bars_moving"].append(bars.is_moving())
@@ -958,6 +968,14 @@ def main():
         yield 500
         piles["appearances"] = [cell.item.title for cell in artist_page.appearance_cells]
         piles["loose"] = [len(artist_page.song_rows), len(artist_page.albums)]
+        # The title of each disc says how much of the album is in it
+        songs = [
+            sdcollectionpage.AlbumSong(f"/p/Discs/{disc}-{number}.flac", "Song", "", number, disc, 90 * disc, 1, None)
+            for disc, number in ((1, 1), (1, 2), (2, 1))]
+        disc_list = sdcollectionpage.AlbumSongs(page, page.items["albums"][0], songs)
+        piles["discs"] = [[label.get_label() for label in disc_list.get_row_at_index(index).get_child()]
+                          for index in (0, 3)]
+
         # Two lines for a name that doesn't fit, and only then
         title_label = artist_page.appearance_cells[0].cell.labels[0]
         title, piles["title_lines"] = title_label.get_label(), []

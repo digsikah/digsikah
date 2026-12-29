@@ -174,6 +174,7 @@ class CollectionPageTest(TestCase):
             "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
             "loose": [3, 1], "title_lines": [[False, -1], [True, 2], [False, -1]],
+            "discs": [["Disc 1", "2 songs · 3 min"], ["Disc 2", "1 song · 3 min"]],
             "appearance": ["Mix", "Back to Artist 0", True]})
 
         self.assertEqual(results["here"], {
@@ -218,7 +219,7 @@ class CollectionPageTest(TestCase):
             self.assertEqual(before, after)
 
         self.assertEqual(len(results["returning"]), 4)
-        self.assertEqual(results["bars_moving"], [True, False])
+        self.assertEqual(results["bars_moving"], [True, True, False, True, False])
 
         shown, in_sight = results["place_after_going"]
         self.assertGreater(in_sight, 0)
