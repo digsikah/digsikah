@@ -77,6 +77,7 @@ from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
+from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
@@ -1270,6 +1271,7 @@ class StatisticsPage:
         self.source = own_profile.source
         self.filters = {}
         self.covers = CoverLoader()
+        self._moved_paths = {}  # card: where the download is now
         self.period = None
         self.statistics = None
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
@@ -2124,7 +2126,7 @@ class StatisticsPage:
                     tooltip="\n".join((transfer.username, _("Open the song"))), initial=transfer.artist or title))
                 continue
 
-            album = self.statistics.albums[key]
+            album = self._find_moved((kind, key), self.statistics.albums[key])
             items.append(AlbumItem(
                 key=(kind, key), album=album, title=album.title,
                 artist=VARIOUS if album.is_compilation else album.artist,
@@ -2133,6 +2135,24 @@ class StatisticsPage:
                                    _("Open the folder"))), initial=album.artist or album.title))
 
         return items
+
+    def _find_moved(self, key, album):
+        """A download that you have put with the rest of your music: where it is now, for its cover and to open it."""
+
+        if os.path.exists(encode_path(album.file_path)):
+            return album
+
+        found = self.own_profile.collection_page.find_same_album(album)
+
+        if found is None:
+            return album
+
+        if self._moved_paths.get(key) != found.file_path:
+            # Its cover may have been looked for where it was
+            self._moved_paths[key] = found.file_path
+            self.covers.forget(key)
+
+        return album._replace(folder_paths=found.folder_paths, file_path=found.file_path)
 
     def _get_nothing_text(self, text=None):
         return text if text and not self.filters else _("Nothing with this filter.")

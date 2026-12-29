@@ -31,6 +31,7 @@ from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import find_artist_transfers
+from pynicotine.sdcollectionitems import find_same_album
 from pynicotine.sdcollectionitems import find_same_genre
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_song_artists
@@ -39,6 +40,7 @@ from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdcollectionitems import suggest_query
+from pynicotine.sdstats import Album
 from pynicotine.sdstats import FileTags
 
 
@@ -273,6 +275,20 @@ class CollectionItemsTest(TestCase):
 
         for artist, expected in (("A; B", "A, B"), ("A/ B", "A, B"), ("AC/DC", "AC/DC"), (None, "")):
             self.assertEqual(format_artist(artist), expected)
+
+    def test_the_same_album_wherever_it_is(self):
+
+        albums = create_albums(
+            ("D12", "World", 2004, None), ("Eurosis", "Mañana", 2001, None), ("A", "Twice", 1, None),
+            ("A", "Twice", 2, None))
+
+        def find(title, artist, is_compilation=False):
+            return find_same_album(albums, Album(title, artist, is_compilation, ("/d",), "/d/1.flac"))
+
+        self.assertEqual(find("Manana", "EUROSIS").folder_paths, ("/m/1",))
+        self.assertIsNone(find("World", "Another"))
+        self.assertIsNone(find("World", "", is_compilation=True))
+        self.assertIsNone(find("Twice", "A"))
 
     def test_years_go_by_decades_and_those_without_one_at_the_end(self):
 
