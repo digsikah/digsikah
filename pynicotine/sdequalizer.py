@@ -171,6 +171,250 @@ def get_mp3_silence(file_path):
     return (1152 if is_mpeg_1 else 576) + before + 1, max(0, after - 529)
 
 
+def get_m4a_silence(file_path):
+    """The same, in seconds, for an M4A: which part of the sound is the song is written among its tables."""
+
+    tables = {}
+
+    def read_boxes(file, end):
+
+        while file.tell() + 8 <= end:
+            start = file.tell()
+            header = file.read(8)
+            size, kind = int.from_bytes(header[:4], "big"), header[4:]
+
+            if size == 1:
+                size = int.from_bytes(file.read(8), "big")
+
+            box_end = start + size if size else end
+
+            if box_end <= start or box_end > end:
+                return
+
+            if kind in {b"moov", b"trak", b"edts", b"mdia", b"minf", b"stbl"}:
+                read_boxes(file, box_end)
+
+            elif kind in {b"mvhd", b"mdhd", b"elst", b"stts", b"hdlr"}:
+                data = file.read(min(box_end - file.tell(), 1 << 16))
+                tables.setdefault(kind, []).append(data)
+
+            file.seek(box_end)
+
+    def read_number(data, place, size):
+        return int.from_bytes(data[place:place + size], "big")
+
+    with open(encode_path(file_path), "rb") as file:
+        size = file.seek(0, 2)
+        file.seek(0)
+        read_boxes(file, size)
+
+    if any(len(tables.get(kind, ())) != 1 for kind in (b"mvhd", b"mdhd", b"elst", b"stts")):
+        return 0, 0  # nothing is said, or there are more things inside than a song
+
+    movie, media, edits, times = (tables[kind][0] for kind in (b"mvhd", b"mdhd", b"elst", b"stts"))
+    movie_scale = read_number(movie, 20 if movie[0] else 12, 4)
+    media_scale = read_number(media, 20 if media[0] else 12, 4)
+    number_size = 8 if edits[0] else 4
+    num_times, piece_size = read_number(times, 4, 4), read_number(times, 12, 4)
+
+    if read_number(edits, 4, 4) != 1 or not movie_scale or not media_scale or not piece_size:
+        return 0, 0
+
+    length = read_number(edits, 8, number_size) / movie_scale
+    before = read_number(edits, 8 + number_size, number_size)
+
+    if before >> (8 * number_size - 1) or not length:
+        return 0, 0
+
+    # Windows decodes the last piece whole, although it says that it's shorter
+    num_pieces = sum(read_number(times, 8 + 8 * index, 4) for index in range(num_times))
+    before /= media_scale
+    after = num_pieces * piece_size / media_scale - before - length
+    return (before, max(0, after)) if before < 0.2 and after < 0.2 else (0, 0)
+
+
+class FlacFrames:
+    """Where the pieces (frames) of a FLAC are. Without a table of points, Windows goes to a point of it as if every
+    second took the same room: it can be many seconds away, and it doesn't say so. Each piece has its number written,
+    though, so it's known where Windows ends up, and what to ask it for to be just before the point."""
+
+    PIECE_SIZE = 1 << 17   # no piece is longer, in stereo
+
+    def __init__(self, file_path):
+
+        self.points = []       # samples, of the table
+        self.has_table = False
+        self.rate = self.num_samples = self.block_size = 0
+        self._path = encode_path(file_path)
+        self._start = 0
+
+        with open(self._path, "rb") as file:
+            header = file.read(10)
+
+            if header[:3] == b"ID3":
+                file.seek(10 + sum((byte & 0x7f) << shift for byte, shift in zip(header[6:], (21, 14, 7, 0))))
+            else:
+                file.seek(0)
+
+            if file.read(4) != b"fLaC":
+                raise OSError("it isn't a FLAC")
+
+            is_last = False
+
+            while not is_last:
+                header = file.read(4)
+
+                if len(header) < 4:
+                    raise OSError("the FLAC is cut")
+
+                is_last, kind, size = bool(header[0] & 0x80), header[0] & 0x7f, int.from_bytes(header[1:], "big")
+
+                if kind == 0:
+                    data = file.read(size)
+                    self.block_size = int.from_bytes(data[:2], "big")
+                    values = int.from_bytes(data[10:18], "big")
+                    self.rate, self.num_samples = values >> 44, values & 0xfffffffff
+
+                elif kind == 3:
+                    data = file.read(size)
+                    self.has_table = True
+                    points = (int.from_bytes(data[index:index + 8], "big") for index in range(0, size - 17, 18))
+                    self.points = [point for point in points if point != 0xffffffffffffffff]
+
+                else:
+                    file.seek(size, 1)
+
+            self._start = file.tell()
+            self._size = file.seek(0, 2) - self._start
+
+    @staticmethod
+    def _has_right_sum(header, check):
+
+        value = 0
+
+        for byte in header:
+            value ^= byte
+
+            for _bit in range(8):
+                value = (value << 1 ^ 0x107) if value & 0x80 else value << 1
+
+        return value == check
+
+    def _get_first_sample(self, data, index):
+        """Of the piece that starts at this byte, or None if none does."""
+
+        header = data[index:index + 16]
+
+        if len(header) < 16 or header[0] != 0xff or header[1] & 0xfe != 0xf8 or header[3] & 1:
+            return None
+
+        # Its number takes as many bytes as it needs, as a letter in UTF-8
+        num_ones = 8 - (header[4] ^ 0xff).bit_length()
+
+        if num_ones == 1 or num_ones > 7:
+            return None
+
+        number = header[4] & (0x7f >> num_ones)
+
+        for byte in header[5:4 + num_ones]:
+            number = number << 6 | byte & 0x3f
+
+        end = 4 + max(1, num_ones) + {6: 1, 7: 2}.get(header[2] >> 4, 0) + {12: 1, 13: 2, 14: 2}.get(header[2] & 15, 0)
+
+        if end >= len(header) or not self._has_right_sum(header[:end], header[end]):
+            return None
+
+        return number if header[1] & 1 else number * self.block_size
+
+    def _find(self, file, place):
+        """The first piece that starts at this byte of the sound or after it: (its first sample, its byte)."""
+
+        file.seek(self._start + place)
+        data = file.read(self.PIECE_SIZE)
+        index = data.find(b"\xff")
+
+        while index != -1:
+            sample = self._get_first_sample(data, index)
+
+            if sample is not None and sample < self.num_samples:
+                return sample, place + index
+
+            index = data.find(b"\xff", index + 1)
+
+        return None
+
+    def find(self, seconds):
+        """The last piece that starts at this point or before it: the seconds to ask Windows for, and where that is."""
+
+        if not self.num_samples or not self.rate or not self.block_size:
+            raise OSError("the FLAC doesn't say how long it is")
+
+        wanted = round(seconds * self.rate)
+        first, last = 0, self._size   # the piece starts between them
+        found = 0, 0
+
+        with open(self._path, "rb") as file:
+            while last - first > 1:
+                middle = (first + last) // 2
+                piece = self._find(file, middle)
+
+                if piece is None or piece[0] > wanted:
+                    last = middle
+                else:
+                    found = piece
+                    first = max(middle, piece[1])
+
+        sample, place = found
+        # A little before it, so that Windows doesn't miss it by a hair
+        return max(0, place - 8) / self._size * self.num_samples / self.rate, sample / self.rate
+
+
+def is_uneven_mp3(file_path):
+    """Whether each second of it takes a different room and it doesn't say so: nobody knows then where a point is."""
+
+    with open(encode_path(file_path), "rb") as file:
+        size = file.seek(0, 2)
+        file.seek(0)
+        start = file.read(1 << 16)
+
+        if any(mark in start for mark in (b"Xing", b"Info", b"VBRI")):
+            return False
+
+        rates = set()
+
+        for part in range(1, 20):
+            file.seek(size * part // 20)
+            data = file.read(1 << 13)
+
+            for index in range(len(data) - 4):
+                if data[index] != 0xff or data[index + 1] & 0xe6 != 0xe2 or not 0 < data[index + 2] >> 4 < 15:
+                    continue
+
+                # The next one is where this one says, or it only looked like one
+                length = get_mp3_frame_size(data[index:index + 4])
+                following = data[index + length:index + length + 2]
+
+                if length and len(following) == 2 and following[0] == 0xff and following[1] == data[index + 1]:
+                    rates.add(data[index + 2] >> 4)
+                    break
+
+    return len(rates) > 1
+
+
+def get_mp3_frame_size(header):
+
+    is_mpeg_1 = header[1] & 0x18 == 0x18
+    rates = ((32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320) if is_mpeg_1
+             else (8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))
+    sample_rate = {0: 44100, 1: 48000, 2: 32000}.get(header[2] >> 2 & 3)
+
+    if sample_rate is None or not 0 < header[2] >> 4 < 15 or header[1] & 0x18 == 0x08:
+        return 0
+
+    sample_rate //= {0x18: 1, 0x10: 2, 0x00: 4}[header[1] & 0x18]
+    return (144 if is_mpeg_1 else 72) * rates[(header[2] >> 4) - 1] * 1000 // sample_rate + (header[2] >> 1 & 1)
+
+
 class SongFile:
     """A file that Windows decodes, piece by piece, into samples of 32 bits."""
 
@@ -189,6 +433,11 @@ class SongFile:
         self._silence = 0, 0       # samples before and after the song, that aren't part of it
         self._num_skipped = 0      # bytes, of the ones before
         self._last_data = b""      # it may be of the ones after
+        self._first_piece = None   # what was read to know what it's like
+        self._wanted = None        # the point that it has been sent to, in seconds, until it's there
+        self._place = None         # where it is after going to a point, if it's known better than Windows
+        self._flac_frames = None
+        self._must_restart = None  # only from the start it's known where it is
 
     @property
     def is_read(self):
@@ -202,13 +451,23 @@ class SongFile:
 
         self._open_file()
 
-        if self.file_path.lower().endswith(".mp3"):
+        name = self.file_path.lower()
+
+        if name.endswith(".mp3"):
             self._silence = get_mp3_silence(self.file_path)
 
-    def read_data(self):
-        """The next piece of the song, without the silence of its format."""
+        elif name.endswith(".m4a"):
+            before, after = get_m4a_silence(self.file_path)
+            self._silence = round(before * self._format.rate), round(after * self._format.rate)
 
-        seconds, data = self._read_data()
+    def read_data(self):
+        """The next piece of the song, without the silence of its format. After going to a point, from that very one."""
+
+        if self._wanted is not None:
+            seconds, data = self._read_from_point()
+        else:
+            seconds, data = self._read_data()
+
         before, after = (num_samples * self._format.block for num_samples in self._silence)
 
         if self._num_skipped < before:
@@ -223,11 +482,89 @@ class SongFile:
 
         return seconds, data
 
-    def _skip_silence(self, is_at_start):
-        """After going to another point."""
+    # Going to a point #
 
-        self._num_skipped = 0 if is_at_start else self._silence[0] * self._format.block
+    def _look_at_format(self):
+        """What has to be known of the file itself, because Windows doesn't say it."""
+
+        self._must_restart = False
+        name = self.file_path.lower()
+
+        try:
+            if name.endswith(".flac"):
+                self._flac_frames = FlacFrames(self.file_path)
+
+            elif name.endswith(".mp3"):
+                self._must_restart = is_uneven_mp3(self.file_path)
+
+        except OSError as error:
+            log.add_debug("Player: %s can't be looked at: %s", (self.file_path, error))
+            self._must_restart = name.endswith(".flac")
+
+    def go_to(self, seconds):
+        """What is read next starts at this point. Windows goes to one near it, before or after, depending on the
+        format: here it's found out which one, and what is before the point is read and left out."""
+
+        if self._must_restart is None:
+            self._look_at_format()
+
+        if not self._is_started:
+            # Until something is read, Windows says yes and stays at the start
+            self.windows.release(self._read_sample()[1])
+
+        self._first_piece = None
         self._last_data = b""
+        self._num_skipped = self._silence[0] * self._format.block
+        self._wanted = max(0, seconds) + self._silence[0] / self._format.rate
+        self._place, asked = None, self._wanted
+
+        if self._must_restart:
+            self._place = asked = 0
+
+        elif self._flac_frames is not None and not self._flac_frames.has_table:
+            try:
+                asked, self._place = self._flac_frames.find(self._wanted)
+            except OSError as error:
+                log.add_debug("Player: no points in %s: %s", (self.file_path, error))
+                self._place = asked = 0
+
+        self._send_to(asked)
+
+    def _send_to(self, seconds):
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        value = windows.PropVariant(vt=20, value=int(seconds * self.UNITS))
+        windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
+        self._is_read = False
+
+    def _is_true(self, seconds):
+        """Whether Windows is where it says. In a FLAC, that's one of the points of its table."""
+
+        frames = self._flac_frames
+        return (frames is None or not seconds
+                or any(abs(point / frames.rate - seconds) < 0.01 for point in frames.points))
+
+    def _read_from_point(self):
+
+        seconds, data = self._read_data()
+
+        while not data and not self._is_read:
+            seconds, data = self._read_data()
+
+        if self._place is None and data and not self._is_true(seconds):
+            self._place = 0
+            self._send_to(0)
+            _seconds, data = self._read_data()
+
+        place = seconds if self._place is None else self._place
+        num_bytes = max(0, round((self._wanted - place) * self._format.rate)) * self._format.block
+        wanted, self._wanted = self._wanted, None
+
+        while num_bytes >= len(data) and not self._is_read:
+            num_bytes -= len(data)
+            _seconds, data = self._read_data()
+
+        return wanted, data[num_bytes:]
 
     def close(self):
         self.windows.release(self._reader)
@@ -241,6 +578,8 @@ class SongFile:
             other.file_path, other.duration, other._reader, other._format)
         self._is_started, self._is_read = other._is_started, other._is_read
         self._silence, self._num_skipped, self._last_data = other._silence, other._num_skipped, other._last_data
+        self._first_piece, self._wanted, self._place = other._first_piece, other._wanted, other._place
+        self._flac_frames, self._must_restart = other._flac_frames, other._must_restart
         other._reader = None
 
     def _open_file(self):
@@ -264,8 +603,27 @@ class SongFile:
         finally:
             windows.release(media_type)
 
+        self._read_format()
+        # Some M4A turn out to be otherwise once they are read: with the first format they'd sound too fast
+        piece = self._read_data()
+        self._first_piece = *piece, self._is_read
+        self._is_read = False
+        self._read_format()
+
+        value = windows.PropVariant()
+
+        try:
+            windows.call(reader, 12, ctypes.c_uint32(self.WHOLE_FILE), ctypes.byref(windows.DURATION),
+                         ctypes.byref(value))
+            self.duration = value.value / self.UNITS
+        except OSError:
+            pass  # the tags usually say it
+
+    def _read_format(self):
+
+        windows, ctypes = self.windows, self.windows.ctypes
         media_type = ctypes.c_void_p()
-        windows.call(reader, 6, first_audio, ctypes.byref(media_type))
+        windows.call(self._reader, 6, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.byref(media_type))
         channels, rate = ctypes.c_uint32(), ctypes.c_uint32()
 
         try:
@@ -276,15 +634,6 @@ class SongFile:
 
         block = 4 * channels.value
         self._format = windows.WaveFormat(3, channels.value, rate.value, rate.value * block, block, 32, 0)
-
-        value = windows.PropVariant()
-
-        try:
-            windows.call(reader, 12, ctypes.c_uint32(self.WHOLE_FILE), ctypes.byref(windows.DURATION),
-                         ctypes.byref(value))
-            self.duration = value.value / self.UNITS
-        except OSError:
-            pass  # the tags usually say it
 
     def _read_sample(self):
         """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
@@ -306,6 +655,10 @@ class SongFile:
 
     def _read_data(self):
         """The time of the next piece, and its bytes, if there are any."""
+
+        if self._first_piece is not None:
+            (seconds, data, self._is_read), self._first_piece = self._first_piece, None
+            return seconds, data
 
         windows, ctypes = self.windows, self.windows.ctypes
         seconds, sample = self._read_sample()
@@ -335,7 +688,7 @@ class _Song(SongFile, threading.Thread):
 
     AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
     WAIT = 0.03
-    MAX_TIME_ERROR = 1   # seconds
+    FADE_WAIT = 0.01     # the volume goes in steps: this small, they aren't heard
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
 
     # Methods of the voices of XAudio2
@@ -343,7 +696,7 @@ class _Song(SongFile, threading.Thread):
     SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
 
     def __init__(self, windows, file_path, gains, volume, fade=0):
-        """fade: seconds that it takes to be heard whole."""
+        """fade: seconds that it takes to be heard whole, over the end of another one."""
 
         threading.Thread.__init__(self, name="DigsikahEqualizer", daemon=True)
         SongFile.__init__(self, windows, file_path)
@@ -359,9 +712,11 @@ class _Song(SongFile, threading.Thread):
         self._refused_path = None  # one that can't come right after, because it isn't like this one or can't be read
         self._next_start = None    # its first sample, among all the ones that this voice was given
         self._first_sample = 0     # the same, of this song
-        self._fade_seconds = fade
-        self._fade_start = None
-        self._is_leaving = False
+        self.next_song = None      # the one that comes in while this one ends, instead: ready, and still silent
+        self.is_leaving = False    # it has come in
+        self.fade_seconds = fade
+        self._fade_start = 0       # in samples of this voice
+        self._num_played = 0
         self._must_end = False
         self._wake = threading.Event()
         self._engine = self._effect = None
@@ -384,37 +739,41 @@ class _Song(SongFile, threading.Thread):
         self._must_end = True
         self._wake.set()
 
-    def leave(self, seconds):
-        """It goes down little by little, and ends."""
-
-        # The seconds go last: its thread looks at them first
-        self._fade_seconds = 0
-        self._fade_start, self._is_leaving = time.monotonic(), True
-        self._fade_seconds = seconds
-        self._wake.set()
-
     def _get_fade(self):
-        """How loud it is while it comes in or leaves, from 0 to 1. Two songs at once sound as loud as one."""
+        """How loud it is while it comes in or leaves, from 0 to 1. Two songs at once sound as loud as one. It goes by
+        what has sounded, not by the clock: in a pause it waits, and the end of a song is heard at the end of it."""
 
-        if not self._fade_seconds:
+        if not self.fade_seconds:
             return 1
 
-        if self._fade_start is None:
-            if not self.is_wanted:
-                return 0
+        done = min(1, max(0, self._num_played - self._fade_start) / self._format.rate / self.fade_seconds)
 
-            self._fade_start = time.monotonic()
-
-        done = min(1, (time.monotonic() - self._fade_start) / self._fade_seconds)
-
-        if self._is_leaving:
-            self._must_end = self._must_end or done == 1
+        if self.is_leaving:
             return math.cos(done * math.pi / 2)
 
         if done == 1:
-            self._fade_seconds = 0
+            self.fade_seconds = 0
 
         return math.sin(done * math.pi / 2)
+
+    def _give_way(self):
+        """When what is left is what the other one takes to come in, it does. Later if it isn't ready: then it's done
+        in what is left. It's known for sure where the song ends, because it has been read already."""
+
+        next_song = self.next_song
+
+        if (next_song is None or self.is_leaving or not self._is_read or not self.is_wanted
+                or self.seek_to is not None or next_song.state != "paused"):
+            return
+
+        seconds_left = self._get_time_ahead(self._num_played)
+
+        if not 0 < seconds_left <= next_song.fade_seconds:
+            return
+
+        self._fade_start, self.fade_seconds = self._num_played, seconds_left
+        next_song.set(fade_seconds=seconds_left, is_wanted=True)
+        self.is_leaving = True
 
     def run(self):
 
@@ -430,7 +789,7 @@ class _Song(SongFile, threading.Thread):
 
             while not self._must_end:
                 self._step()
-                self._wake.wait(self.WAIT)
+                self._wake.wait(self.FADE_WAIT if self.fade_seconds else self.WAIT)
                 self._wake.clear()
 
         except Exception as error:  # pylint: disable=broad-except
@@ -512,12 +871,11 @@ class _Song(SongFile, threading.Thread):
 
     def _step(self):
 
-        self._apply()
-
         if self.seek_to is not None:
             self._seek()
 
         num_queued, num_played = self._get_voice_state()
+        self._num_played = num_played
 
         while len(self._buffers) > num_queued:
             self._buffers.popleft()
@@ -525,9 +883,15 @@ class _Song(SongFile, threading.Thread):
         if self._next_start is not None and num_played >= self._next_start:
             self._move_to_next()
 
-        while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < self.AHEAD:
+        # Before another one comes in over its end, it must be known where that is
+        next_song = self.next_song
+        ahead = self.AHEAD + (next_song.fade_seconds if next_song is not None else 0)
+
+        while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < ahead:
             self._read()
 
+        self._give_way()
+        self._apply()
         self._prepare_next()
 
         while (self._is_read and self._next_file is not None and not self._next_file.is_read and not self._must_end
@@ -580,20 +944,15 @@ class _Song(SongFile, threading.Thread):
 
     def _seek(self):
 
-        windows, ctypes = self.windows, self.windows.ctypes
         self.position = seconds = self.seek_to
         self.seek_to = None
         self._close_voice()
         self._close_next()
 
-        if not self._is_started:
-            # Until something is read, Windows says yes and stays at the start
-            windows.release(self._read_sample()[1])
-
-        value = windows.PropVariant(vt=20, value=int(max(0, seconds) * self.UNITS))
-        windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
+        self.go_to(seconds)
         self._open_voice()
-        self._skip_silence(is_at_start=seconds <= 0)
+        self._num_played = self._fade_start = 0
+        self.fade_seconds = 0
         self._asked_time = seconds
 
     # The next one, without a silence #
@@ -670,9 +1029,7 @@ class _Song(SongFile, threading.Thread):
             return
 
         if self._start_time is None:
-            # A FLAC without a table of points goes to the right place, but the time it gives is another one
-            is_wrong = self._asked_time is not None and abs(seconds - self._asked_time) > self.MAX_TIME_ERROR
-            self._start_time = self._asked_time if is_wrong else seconds
+            self._start_time = seconds if self._asked_time is None else self._asked_time
             self._num_given = 0
 
         self._num_given += len(data) // self._format.block
@@ -694,6 +1051,8 @@ class EqualizedPlayer:
         self._windows = Windows()
         self._song = None
         self._leaving_song = None  # it goes down while the next one comes in
+        self._next_song = None     # the one that will do that, already open
+        self._moved_to = None      # it has, and nobody has been told yet
         self._volume = 0.7
         self._gains = (0,) * len(BANDS)
 
@@ -701,52 +1060,90 @@ class EqualizedPlayer:
 
         self._gains = tuple(gains)
 
-        if self._song is not None:
-            self._song.set(gains=self._gains)
+        for song in (self._song, self._leaving_song, self._next_song):
+            if song is not None:
+                song.set(gains=self._gains)
 
-    def open(self, file_path, fade=0):
-        """fade: seconds in which it takes the place of the one that sounds."""
+    def open(self, file_path):
 
-        if fade and self._song is not None and self.get_state() == "playing":
-            self._end_leaving()
-            self._leaving_song, self._song = self._song, None
-            self._leaving_song.leave(fade)
-        else:
-            fade = 0
-            self.close()
-
-        self._song = _Song(self._windows, file_path, self._gains, self._get_level(), fade)
+        self.close()
+        self._song = _Song(self._windows, file_path, self._gains, self._get_level())
         self._song.start()
         return True
 
-    def set_next(self, file_path):
-        """The song to go on with when this one ends, without a silence, or None."""
+    def set_next(self, file_path, fade=0):
+        """The song to go on with when this one ends, without a silence, or None. fade: seconds in which it comes in
+        while this one leaves."""
 
-        if self._song is not None and self._song.next_path != file_path and self._song.moved_to is None:
-            self._song.set(next_path=file_path)
+        self._follow()
+        song = self._song
+
+        if song is None or self._moved_to is not None or song.moved_to is not None:
+            return
+
+        if self._next_song is not None and (not fade or self._next_song.file_path != file_path):
+            # In this order: it could be coming in right now
+            song.set(next_song=None)
+            self._follow()
+
+            if song is not self._song:
+                return
+
+            self._next_song.end()
+            self._next_song = None
+
+        if fade and file_path is not None:
+            if self._next_song is None:
+                # It waits open and in silence: a disk can take seconds to wake up
+                self._next_song = _Song(self._windows, file_path, self._gains, self._get_level(), fade)
+                self._next_song.start()
+
+            song.set(next_path=None, next_song=self._next_song)
+
+        elif song.next_path != file_path:
+            song.set(next_path=file_path)
+
+    def _follow(self):
+        """The song that came in over the end of the other one is the one that counts now."""
+
+        if self._next_song is not None and self._song.is_leaving:
+            self._end_leaving()
+            self._leaving_song, self._song, self._next_song = self._song, self._next_song, None
+            self._moved_to = self._song.file_path
 
     def take_moved(self):
         """The song that it has gone on with, only once."""
 
+        self._follow()
+
         if self._song is None:
             return None
 
-        moved_to, self._song.moved_to = self._song.moved_to, None
+        if self._moved_to is not None:
+            moved_to, self._moved_to = self._moved_to, None
+        else:
+            moved_to, self._song.moved_to = self._song.moved_to, None
+
         return moved_to
 
+    def _set_wanted(self, is_wanted):
+
+        self._follow()
+
+        # Both, in the middle of a fade: it goes on from there
+        for song in (self._song, self._leaving_song):
+            if song is not None:
+                song.set(is_wanted=is_wanted)
+
     def play(self):
-        if self._song is not None:
-            self._song.set(is_wanted=True)
+        self._set_wanted(True)
 
     def pause(self):
-
-        self._end_leaving()
-
-        if self._song is not None:
-            self._song.set(is_wanted=False)
+        self._set_wanted(False)
 
     def get_state(self):
 
+        self._follow()
         song = self._song
 
         if song is None:
@@ -760,6 +1157,8 @@ class EqualizedPlayer:
 
     def get_position(self):
 
+        self._follow()
+
         if self._song is None:
             return None
 
@@ -770,6 +1169,10 @@ class EqualizedPlayer:
         return self._song.duration if self._song is not None else None
 
     def seek(self, seconds):
+
+        self._follow()
+        self._end_leaving()
+
         if self._song is not None:
             self._song.set(seek_to=seconds, state="paused" if self._song.state == "ended" else self._song.state)
 
@@ -781,7 +1184,7 @@ class EqualizedPlayer:
 
         self._volume = volume
 
-        for song in (self._song, self._leaving_song):
+        for song in (self._song, self._leaving_song, self._next_song):
             if song is not None:
                 song.set(volume=self._get_level())
 
@@ -794,10 +1197,13 @@ class EqualizedPlayer:
     def close(self):
 
         self._end_leaving()
+        self._moved_to = None
 
-        if self._song is not None:
-            self._song.end()
-            self._song = None
+        for song in (self._song, self._next_song):
+            if song is not None:
+                song.end()
+
+        self._song = self._next_song = None
 
 
 def create_player():

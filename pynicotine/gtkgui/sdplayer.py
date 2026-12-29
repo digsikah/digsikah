@@ -566,15 +566,14 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path, queue=(), goes_on=True, step=0, fade=0):
+    def play_file(self, file_path, queue=(), goes_on=True, step=0):
         """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends. step: 1 or -1
-        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped.
-        fade: seconds in which it takes the place of the one that sounds."""
+        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped."""
 
         self._num_skipped = 0
-        self._open_file(file_path, queue, goes_on, step, fade)
+        self._open_file(file_path, queue, goes_on, step)
 
-    def _open_file(self, file_path, queue, goes_on, step, fade=0, is_sounding=False):
+    def _open_file(self, file_path, queue, goes_on, step, is_sounding=False):
         """is_sounding: the one before has gone on with this one by itself."""
 
         backend = sdaudio.get_backend()
@@ -622,7 +621,7 @@ class MiniPlayer:
         if self._is_missing:
             backend.close()
 
-        elif not is_sounding and (backend.open_over(file_path, fade) if fade else backend.open(file_path)):
+        elif not is_sounding and backend.open(file_path):
             backend.set_volume(self._get_volume())
             backend.play()
 
@@ -1078,7 +1077,8 @@ class MiniPlayer:
         if backend is not None and self.file_path is not None:
             self._give_equalizer(backend)
 
-            if self.get_transition() != "seamless":
+            if sdaudio.has_equalizer():
+                # What was ready was for the other way: it's given again if it's still needed
                 backend.set_next(None)
 
     def _go_on(self, backend, state):
@@ -1096,23 +1096,26 @@ class MiniPlayer:
             self._open_file(moved_to, self.queue, self.goes_on, step=1, is_sounding=True)
             return True
 
-        if state != sdaudio.PLAYING or self._seek_value is not None:
+        # While the bar is being moved, it isn't known yet where the song will be
+        if state != sdaudio.PLAYING or self._seek_id is not None:
             return False
 
-        position, duration = backend.get_position(), backend.get_duration()
+        position = backend.get_position()
+        duration = self._get_known_duration(backend, position) or backend.get_duration()
 
-        if not position or not duration or duration - position > NEXT_TIME:
+        if not position or not duration:
             return False
 
-        next_path = None if self.sleep.choice == SONG else self._get_file_after_end()
+        next_path, fade = None, 0
 
-        if transition == "seamless":
-            backend.set_next(next_path)
+        # A song that was ready isn't any more after going back, or when it has been taken out of the list
+        if duration - position <= NEXT_TIME and self.sleep.choice != SONG:
+            next_path = self._get_file_after_end()
 
-        elif next_path and duration - position <= FADE_TIME and duration > 4 * FADE_TIME:
-            self.play_file(next_path, self.queue, self.goes_on, step=1, fade=FADE_TIME)
-            return True
+            if transition == "fade" and duration > 4 * FADE_TIME:
+                fade = FADE_TIME
 
+        backend.set_next(next_path if fade or transition == "seamless" else None, fade)
         return False
 
     def is_equalizer_failing(self):

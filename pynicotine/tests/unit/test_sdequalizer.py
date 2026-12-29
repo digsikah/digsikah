@@ -113,18 +113,16 @@ class EqualizerTest(TestCase):
         self.assertTrue(self.switch.is_equalized)
         self.assertEqual((equalized.opened, equalized.gains), (["a.flac"], [0, 0, 0, 0]))
         self.switch.set_next("b.flac")
-        equalized.set_next.assert_called_once_with("b.flac")
+        equalized.set_next.assert_called_once_with("b.flac", 0)
         equalized.take_moved.return_value = "b.flac"
         self.assertEqual(self.switch.take_moved(), "b.flac")
 
-        equalized.open = Mock(return_value=True)
-        self.assertTrue(self.switch.open_over("c.flac", 5))
-        equalized.open.assert_called_once_with("c.flac", 5)
-
+        self.switch.set_next("c.flac", 5)
+        equalized.set_next.assert_called_with("c.flac", 5)
         # The usual player again, with the song that sounds
         self.switch.set_seamless(False)
         self.assertFalse(self.switch.is_equalized)
-        self.assertEqual(self.player.opened, ["a.flac", "c.flac"])
+        self.assertEqual(self.player.opened, ["a.flac", "b.flac"])
 
     def test_off_again_it_waits_in_silence_for_the_song_to_load(self):
 
@@ -266,14 +264,79 @@ class SilenceTest(TestCase):
         song = sdequalizer.SongFile(None, "song.mp3")
         song._format, song._silence = SimpleNamespace(block=1), (4, 5)
 
-        def read(is_at_start):
-            song._skip_silence(is_at_start)
-            pieces = [b"___", b"_ab", b"cdefgh", b"ij", b"...", b"..", b""]
-            song._read_data = lambda: (0, pieces.pop(0))
-            return b"".join(song.read_data()[1] for _index in range(7))
+        pieces = [b"___", b"_ab", b"cdefgh", b"ij", b"...", b"..", b""]
+        song._read_data = lambda: (0, pieces.pop(0))
+        self.assertEqual(b"".join(song.read_data()[1] for _index in range(7)), b"abcdefghij")
 
-        self.assertEqual(read(True), b"abcdefghij")
-        self.assertEqual(read(False), b"____abcdefghij")
+    def test_silence_of_an_m4a(self):
+
+        folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
+
+        for name, rate, silence in (("tone.m4a", 44100, (1024, 888)), ("low_rate.m4a", 22050, (1024, 897)),
+                                    ("tone.flac", 44100, (0, 0))):
+            with self.subTest(name=name):
+                values = sdequalizer.get_m4a_silence(os.path.join(folder_path, name))
+                self.assertEqual(tuple(round(value * rate) for value in values), silence)
+
+
+class PointsTest(TestCase):
+    """What the files say of where each second is, for when Windows doesn't."""
+
+    folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
+
+    def test_flac_without_a_table(self):
+
+        frames = sdequalizer.FlacFrames(os.path.join(self.folder_path, "uneven.flac"))
+        self.assertFalse(frames.has_table)
+        self.assertEqual((frames.rate, frames.block_size), (11025, 4096))
+
+        for seconds in (0, 0.2, 7.3, 11.9, 12.1, 25, 30.6):
+            with self.subTest(seconds=seconds):
+                asked, place = frames.find(seconds)
+                number = place * 11025 / 4096
+                self.assertAlmostEqual(number, round(number), places=6)
+                self.assertTrue(place <= seconds < place + 4096 / 11025)
+                self.assertTrue(0 <= asked <= seconds + 0.3)
+
+    def test_flac_with_one(self):
+
+        frames = sdequalizer.FlacFrames(os.path.join(self.folder_path, "far_points.flac"))
+        self.assertTrue(frames.has_table)
+        self.assertEqual(frames.points, [0, 438272, 880640, 1318912, 1761280, 2203648])
+
+        song = sdequalizer.SongFile(None, "a.flac")
+        song._flac_frames = frames  # pylint: disable=protected-access
+
+        for seconds, is_true in ((9.9381405, True), (0, True), (29.256827, False)):
+            self.assertEqual(song._is_true(seconds), is_true)  # pylint: disable=protected-access
+
+    def test_uneven_mp3(self):
+
+        self.assertTrue(sdequalizer.is_uneven_mp3(os.path.join(self.folder_path, "uneven.mp3")))
+        self.assertFalse(sdequalizer.is_uneven_mp3(os.path.join(self.folder_path, "tone.mp3")))
+
+    def test_what_is_before_the_point_is_left_out(self):
+
+        # pylint: disable=protected-access
+        for place, says, expected in ((None, 1, b"defghijkl"), (0, 7, b"hijkl"), (None, 2.6, b"abcdefghijkl")):
+            with self.subTest(place=place, says=says):
+                song = sdequalizer.SongFile(None, "song.mp3")
+                song._format = SimpleNamespace(block=1, rate=5)
+                song._wanted, song._place = (1.6 if place is None else 1.4), place
+                pieces = [b"", b"abc", b"defgh", b"ij", b"kl"]
+
+                def read_data(song=song, pieces=pieces, says=says):
+                    song._is_read = len(pieces) == 1
+                    return says, pieces.pop(0)
+
+                song._read_data = read_data
+                seconds, data = song.read_data()
+                self.assertEqual(seconds, 1.6 if place is None else 1.4)
+
+                while not song.is_read:
+                    data += song.read_data()[1]
+
+                self.assertEqual(data, expected)
 
 
 class FakeFile:
@@ -426,27 +489,127 @@ class SeamlessTest(TestCase):
                 self.assertEqual(self.voice, [1] * 25)
 
     def test_fade(self):
+        """The other one comes in when what is left is what it takes, and this one ends in silence at its very end."""
 
         song = self.song
+        other = song.next_song = Mock(fade_seconds=1, state="loading")
+        other.set = Mock(side_effect=lambda **values: other.configure_mock(**values))
 
-        with patch.object(sdequalizer.time, "monotonic", return_value=100) as clock:
-            self.assertEqual(song._get_fade(), 1)
-            song.leave(4)
-            clock.return_value = 102
-            self.assertAlmostEqual(song._get_fade() ** 2, 0.5)
-            self.assertFalse(song._must_end)
-            clock.return_value = 104
-            self.assertAlmostEqual(song._get_fade(), 0)
-            self.assertTrue(song._must_end)
+        self.play(1.6)
+        self.assertFalse(song.is_leaving)
+        self.assertEqual(self.voice, [1] * 25)
 
-            entering = sdequalizer._Song(None, "b", (0, 0, 0, 0), 1, fade=4)
-            self.assertEqual(entering._get_fade(), 0)
-            entering.is_wanted = True
-            self.assertEqual(entering._get_fade(), 0)
-            clock.return_value = 106
-            self.assertAlmostEqual(entering._get_fade() ** 2, 0.5)
-            clock.return_value = 109
-            self.assertEqual((entering._get_fade(), entering._get_fade()), (1, 1))
+        # It wasn't ready until now: it's done in what is left
+        other.state = "paused"
+        self.play(0.1)
+        self.assertTrue(song.is_leaving)
+        other.set.assert_called_once_with(fade_seconds=0.9, is_wanted=True)
+        self.assertGreater(song._get_fade(), 0.98)
+        self.play(0.8)
+        self.assertAlmostEqual(song._get_fade(), 0)
+        self.assertEqual(song.state, "ended")
+
+    def test_the_one_that_comes_in(self):
+
+        song = self.song
+        song.fade_seconds = 2
+        self.assertEqual(song._get_fade(), 0)
+        self.play(1)
+        self.assertAlmostEqual(song._get_fade() ** 2, 0.5)
+        self.play(1.2)
+        self.assertEqual((song._get_fade(), song.fade_seconds), (1, 0))
+
+
+class FakeSong:
+    """What the player asks of each one."""
+
+    made = []
+
+    def __init__(self, _windows, file_path, _gains, _volume, fade=0):
+
+        self.file_path, self.fade_seconds = file_path, fade
+        self.is_wanted = self.is_leaving = self.is_over = False
+        self.next_path = self.next_song = self.moved_to = self.seek_to = None
+        self.state, self.position, self.duration = "paused", 0, 40
+        self.made.append(self)
+
+    def start(self):
+        pass
+
+    def set(self, **values):
+        for name, value in values.items():
+            setattr(self, name, value)
+
+    def end(self):
+        self.is_over = True
+
+
+class FadeTest(TestCase):
+
+    def setUp(self):
+
+        FakeSong.made = []
+
+        for name, value in (("_Song", FakeSong), ("Windows", Mock())):
+            patcher = patch.object(sdequalizer, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+        self.player = sdequalizer.EqualizedPlayer()
+        self.player.open("a")
+        self.player.play()
+        self.player.set_next("b", 5)
+        self.player.set_next("b", 5)
+        self.first, self.second = FakeSong.made
+
+    def test_it_waits_open(self):
+
+        self.assertIs(self.first.next_song, self.second)
+        self.assertFalse(self.second.is_wanted)
+        self.assertIsNone(self.player.take_moved())
+
+        # Another one comes next, or none
+        self.player.set_next("c", 5)
+        self.assertTrue(self.second.is_over)
+        self.player.set_next(None)
+        self.assertTrue(FakeSong.made[2].is_over)
+        self.assertIsNone(self.first.next_song)
+        self.assertFalse(self.first.is_over)
+
+    def test_the_other_one_is_the_one_that_counts(self):
+
+        self.first.is_leaving = self.second.is_wanted = True
+        self.first.position, self.second.position = 36, 1
+        self.assertEqual(self.player.get_position(), 1)
+        self.assertEqual(self.player.take_moved(), "b")
+        self.assertIsNone(self.player.take_moved())
+
+        # A pause stops both, and they go on together
+        self.player.pause()
+        self.assertEqual((self.first.is_wanted, self.second.is_wanted), (False, False))
+        self.player.play()
+        self.assertEqual((self.first.is_wanted, self.second.is_wanted), (True, True))
+
+        # Nothing of the first one is left after going to a point of the second
+        self.player.seek(20)
+        self.assertEqual((self.first.is_over, self.second.is_over, self.second.seek_to), (True, False, 20))
+
+    def test_it_comes_in_just_when_it_is_called_off(self):
+
+        def set_values(**values):
+            FakeSong.set(self.first, is_leaving=True, **values)
+
+        self.first.set = set_values
+        self.player.set_next(None)
+        self.assertFalse(self.second.is_over)
+        self.assertEqual(self.player.take_moved(), "b")
+
+    def test_another_song_ends_all(self):
+
+        self.first.is_leaving = True
+        self.player.open("c")
+        self.assertTrue(self.first.is_over and self.second.is_over)
+        self.assertIsNone(self.player.take_moved())
 
 
 @skipUnless(sys.platform == "win32", "It's for Windows")
@@ -477,8 +640,8 @@ class WindowsSongTest(TestCase):
 
                 windows.release(song._reader)
 
-    def test_it_does_not_stay_at_a_point_of_the_table(self):
-        """The points can be ten seconds apart: the ones asked for here aren't near any of them."""
+    def test_it_goes_to_the_very_sample(self):
+        """What is heard after going to a point is the same as when the song gets there by itself."""
 
         # pylint: disable=protected-access
         windows = sdequalizer.Windows()
@@ -486,30 +649,37 @@ class WindowsSongTest(TestCase):
         windows.check(windows.mfplat.MFStartup(0x20070, 1))
         self.addCleanup(windows.mfplat.MFShutdown)
         folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
-        places = []
 
-        for name in ("far_points.flac", "table.flac", "seconds.flac"):
-            song = SilentSong(windows, os.path.join(folder_path, name))
-            song._open_file()
-            said = []
-            read_data = song.read_data
+        def read_all(song):
 
-            def keep_time(read_data=read_data, said=said):
-                seconds, data = read_data()
-                said.append(seconds)
-                return seconds, data
+            data = b""
 
-            song.read_data = keep_time
+            while not song.is_read:
+                data += song.read_data()[1]
 
-            for seconds in (18.5, 48.5, 7.5, 33.5, 58.5):
-                said.clear()
-                shown, heard = song.get_place(seconds)
-                places.append((name, seconds, said[0], shown, heard))
+            return data
 
-            windows.release(song._reader)
+        for name, seconds, error in (
+                ("far_points.flac", 60, 0), ("table.flac", 60, 0), ("seconds.flac", 60, 0), ("uneven.flac", 30.7, 0),
+                ("uneven.mp3", 20.3, 0.1), ("low_rate.m4a", 20.3, 0.1)):
+            song = sdequalizer.SongFile(windows, os.path.join(folder_path, name))
+            song.open()
+            whole = read_all(song)
+            block, rate = song._format.block, song._format.rate
 
-        wrong = [place for place in places if place[4] != int(place[1])]
-        self.assertEqual(wrong, [], f"(file, asked, what Windows says, shown, heard): {places}")
+            with self.subTest(name=name):
+                self.assertAlmostEqual(len(whole) / block / rate, seconds, delta=0.1)
+
+            for asked in (18.5, 7.3, seconds - 1.7, 0, 0.3, 12.1):
+                with self.subTest(name=name, asked=asked):
+                    song.go_to(asked)
+                    data = read_all(song)
+                    self.assertAlmostEqual((len(whole) - len(data)) / block / rate, asked, delta=error + 0.0001)
+
+                    if not error:
+                        self.assertTrue(data == whole[len(whole) - len(data):])
+
+            song.close()
 
     def test_songs_come_without_the_silence_of_their_format(self):
         """A tone of two seconds: nothing before it nor after it."""
@@ -521,7 +691,7 @@ class WindowsSongTest(TestCase):
         self.addCleanup(windows.mfplat.MFShutdown)
         folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
 
-        for name in ("tone.flac", "tone.mp3"):
+        for name in ("tone.flac", "tone.mp3", "tone.m4a"):
             with self.subTest(name=name):
                 song = sdequalizer.SongFile(windows, os.path.join(folder_path, name))
                 song.open()
@@ -534,5 +704,5 @@ class WindowsSongTest(TestCase):
                 samples = struct.unpack(f"<{len(data) // 4}f", data)
                 self.assertEqual(song.sound_format, (1, 44100))
                 self.assertEqual(len(samples), 88200)
-                self.assertGreater(samples[0], 0.4)
+                self.assertGreater(samples[0], 0.3 if name == "tone.m4a" else 0.4)
                 self.assertGreater(samples[-1], 0.4)
