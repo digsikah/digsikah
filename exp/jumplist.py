@@ -11,7 +11,7 @@ sdjumplist.is_available = lambda: True
 original = sdjumplist.set_tasks
 def set_tasks(tasks):
     t = time.perf_counter()
-    original([(a, b, '"' + os.path.join(os.getcwd(), "nicotine") + '" ' + c, d) for a, b, c, d in tasks])
+    original([(a, b, '"' + os.path.join(os.getcwd(), "exp", "quitlog.py").replace("/", chr(92)) + '" ' + c, d) for a, b, c, d in tasks])
     print("CHILD list set in ms", round((time.perf_counter() - t) * 1000), tasks, flush=True)
 sdjumplist.set_tasks = set_tasks
 delete = sdjumplist.delete_tasks
@@ -57,6 +57,17 @@ def main():
     child = os.path.join(REPO, "exp", "child.py")
     with open(child, "w") as f:
         f.write(CHILD)
+    with open(os.path.join(REPO, "exp", "quitlog.py"), "w") as f:
+        f.write("""
+import os, sys, traceback
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, root)
+out = open(os.path.join(root, "exp", "quit.log"), "a"); print("started", sys.argv, file=out, flush=True)
+try:
+    from pynicotine import sdquit
+    print("quit_running", sdquit.quit_running(), file=out, flush=True)
+except BaseException: traceback.print_exc(file=out)
+out.close()
+""")
     ps = os.path.join(REPO, "exp", "menu.ps1")
     with open(ps, "w") as f:
         f.write(PS)
@@ -69,6 +80,9 @@ def main():
     print("running", p.poll() is None, flush=True)
     menu("0"); time.sleep(1)
     menu("1")
+    time.sleep(4)
+    log = os.path.join(REPO, "exp", "quit.log")
+    print("LOG", open(log).read() if os.path.exists(log) else "never started", flush=True)
     t = time.time()
     try:
         print("RESULT ended with", p.wait(timeout=25), "after s", round(time.time() - t, 1), flush=True)
