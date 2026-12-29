@@ -22286,9 +22286,8 @@ msgid "You can start with users who have tastes like yours."
 msgstr "Vous pouvez commencer par des utilisateurs aux goûts proches des vôtres."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "Others you have by %s"
-msgstr "Autres que vous avez de %s"
+msgid "Other albums"
+msgstr "Autres albums"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your tastes, and “Users like you”"

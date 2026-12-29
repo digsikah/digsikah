@@ -66,6 +66,13 @@ class MenuIconsTest(TestCase):
         for text in texts:
             self.assertIn(text, MENU_ICONS)
 
+    def test_shared_folders_as_its_section(self):
+        """What takes you to Shared folders has the icon of the section, in a menu and in a button."""
+
+        self.assertEqual(MENU_ICONS["Show in Shared folders"], "sd-shared-folder-symbolic")
+        self.assertRegex(_read_gtkgui_code(), r'_and_label\("sd-shared-folder-symbolic", _\("Folders"\)\),\s+'
+                                              r'tooltip_text=_\("Show in Shared folders"\)')
+
     def test_one_icon_one_meaning(self):
         """The same icon for commands that do different things would confuse. The icons that are shared are listed
         here on purpose: they do the same thing in different places."""
@@ -94,7 +101,7 @@ class MenuIconsTest(TestCase):
             "sd-eye-off-symbolic",
             # Edit a wish or a rule, and the public note of a file
             "sd-edit-symbolic",
-            # Where something is, in a list from many folders: yours, and other people's
+            # Where something is, in a list from many folders: in the history, and in other people's
             "sd-fl-folder-arrow-right-symbolic",
             # Check the FLACs, for the first time or again
             "sd-fl-checkmark-circle-symbolic",

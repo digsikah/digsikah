@@ -86,7 +86,7 @@ MENU_ICONS = {
     "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # An explanation, like Help
     "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
     "Show it in its folder": "sd-fl-folder-arrow-right-symbolic",
-    "Show in Shared folders": "sd-fl-folder-arrow-right-symbolic",
+    "Show in Shared folders": "sd-shared-folder-symbolic",  # as the section where it takes you
     "Embed the cover…": "sd-fl-image-multiple-symbolic",
 
     # Remove

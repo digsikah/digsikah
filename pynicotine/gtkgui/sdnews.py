@@ -71,7 +71,7 @@ def get_news():
         ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
-            ("sd-fl-folder-multiple-symbolic", _("Shared folders, with covers"),
+            ("sd-shared-folder-symbolic", _("Shared folders, with covers"),
              _("The pane on the right shows what's inside a folder and who can download it.")),
             ("sd-users-symbolic", _("Users: albums and folders in one place"),
              _("“Folders”, over someone's albums, shows everything they share."))
