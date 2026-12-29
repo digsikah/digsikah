@@ -65,7 +65,9 @@ from pynicotine.slskmessages import FileAttributes
 COVER_SIZE = 320             # as wide as the window
 MARGIN = 16
 ROW_COVER_SIZE = 32
-WAVEFORM_MARGIN = 6           # under it: its line is almost as tall as the button of Play
+WAVEFORM_MARGIN = 12         # from the waveform to its lines, and from the second one to Play
+CONTROLS_MARGIN = 4
+WAVEFORM_CONTROLS_MARGIN = 11  # so that the last button ends where the lines do
 FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
@@ -289,8 +291,15 @@ class PlayerWindow(Window):
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
         body.append(self._create_texts())
-        body.append(self._create_position())
-        body.append(self._create_controls())
+        # The waveform is between two lines. The usual bar is thin, and needs none
+        self.waveform_lines = [Gtk.Separator(margin_start=MARGIN, margin_end=MARGIN) for _index in range(2)]
+        self.waveform_lines[0].set_margin_top(8)  # and what the text has under its letters
+
+        for line, box in zip(self.waveform_lines, (self._create_position(), self._create_controls())):
+            add_css_class(line, "sd-waveform-line")
+            body.append(line)
+            body.append(box)
+
         widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
         # It isn't given to the application, that closes with the last of its windows
@@ -488,7 +497,7 @@ class PlayerWindow(Window):
         duration_button.connect("clicked", player.on_duration_clicked)
         self._follow_name(player.duration_button, duration_button)
 
-        box = self.position_box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
+        box = self.position_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN)
         box.append(position_label)
         box.append(self.waveform.widget)
         box.append(duration_button)
@@ -497,7 +506,7 @@ class PlayerWindow(Window):
     def _create_controls(self):
         """All in a row, with Play in the middle of the window."""
 
-        box = Gtk.Box(homogeneous=True, margin_top=4, margin_bottom=12, margin_start=4, margin_end=4)
+        box = self.controls_box = Gtk.Box(homogeneous=True, margin_bottom=12)
 
         for button in (*self._create_sound_buttons(), *self._create_song_buttons(), *self._create_view_buttons()):
             button.set_halign(Gtk.Align.CENTER)
@@ -652,7 +661,16 @@ class PlayerWindow(Window):
 
         is_enabled = config.sections["souldigger"]["player_waveform"] and sdwaveform.is_available()
         self.waveform.set_enabled(is_enabled)
+        self.position_box.set_margin_top(WAVEFORM_MARGIN if is_enabled else 8)
         self.position_box.set_margin_bottom(WAVEFORM_MARGIN if is_enabled else 0)
+        self.controls_box.set_margin_top(WAVEFORM_MARGIN if is_enabled else 4)
+        controls_margin = WAVEFORM_CONTROLS_MARGIN if is_enabled else CONTROLS_MARGIN
+        self.controls_box.set_margin_start(controls_margin)
+        self.controls_box.set_margin_end(controls_margin)
+
+        for line in self.waveform_lines:
+            line.set_visible(is_enabled)
+
         self._waveform_path = None
 
         if not is_enabled:
