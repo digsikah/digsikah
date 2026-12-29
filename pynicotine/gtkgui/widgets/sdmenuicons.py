@@ -57,6 +57,7 @@ MENU_ICONS = {
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
     "Open in File Manager": "sd-folder-open-symbolic",
+    "Open your copy": "sd-shared-folder-symbolic",  # as the section where it takes you
     "Stop sharing this folder…": "sd-fl-folder-prohibited-symbolic",  # no trash can: nothing is deleted
 
     # A group of a list
@@ -87,7 +88,6 @@ MENU_ICONS = {
     "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
     "Show it in its folder": "sd-fl-folder-arrow-right-symbolic",
     "Show in Shared folders": "sd-fl-folder-arrow-right-symbolic",
-    "Open your copy": "sd-shared-folder-symbolic",  # as the section where it takes you
     "Embed the cover…": "sd-fl-image-multiple-symbolic",
 
     # Remove
