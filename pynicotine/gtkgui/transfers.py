@@ -720,16 +720,14 @@ class Transfers:
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
 
     def _get_quality_tooltip(self, view, row):
-        """What the ✓ means, and what it doesn't. Without one, only when a song doesn't say its quality, why, or how
-        many of an album do."""
+        """What the ✓ or the ? means, and what it doesn't. Without them, only when a song doesn't say its quality, why, or
+        how many of an album do."""
 
-        if self._get_checked_icon(view, row)[0]:
-            return sdflaccheck.get_ok_tooltip()
+        checked_mark = self._get_checked_mark(view, row)
 
-        flac_results = [result for is_flac_file, result in self._get_check_results(view, row) if is_flac_file]
-
-        if len(flac_results) == 1 and flac_results[0] == "unclear":
-            return sdflaccheck.get_unclear_tooltip()
+        if checked_mark is not None:
+            _icon_name, _label, tooltip = checked_mark
+            return tooltip
 
         transfer = view.get_row_value(row, "transfer_data")
 
@@ -1945,18 +1943,24 @@ class Transfers:
 
         return None, 0
 
+    def _get_checked_mark(self, view, row):
+        return sdflaccheck.get_checked_mark([
+            result for is_flac_file, result in self._get_check_results(view, row) if is_flac_file])
+
     def _get_checked_icon(self, view, row):
-        """A ✓ beside the quality when the check found nothing wrong: on an album, in none of its FLACs."""
+        """Beside the quality, a ✓ when the check found nothing wrong, or a ? without a clear answer. On an album, when
+        all its FLACs have been checked."""
 
-        flac_results = [result for is_flac_file, result in self._get_check_results(view, row) if is_flac_file]
+        checked_mark = self._get_checked_mark(view, row)
 
-        if flac_results and all(result == "ok" for result in flac_results):
-            return "sd-checkmark-symbolic", "sd-cell-checked", _("Checked")
+        if checked_mark is None:
+            return None, None, None
 
-        return None, None, None
+        icon_name, label, _tooltip = checked_mark
+        return icon_name, "sd-cell-checked", label
 
     def update_checked_rows(self, transfer):
-        """The ✓ of a song and of its album, which aren't a value of the row."""
+        """The ✓ or ? of a song and of its album, which aren't a value of the row."""
 
         if self.tree_view is None or not self.transfer_list:
             return

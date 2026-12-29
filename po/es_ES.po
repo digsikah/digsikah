@@ -10285,6 +10285,11 @@ msgstr "%(num)s sin respuesta clara"
 
 #: pynicotine/gtkgui/sdflaccheck.py
 #, python-format
+msgid "%(num)s of %(total)s without a clear answer"
+msgstr "%(num)s de %(total)s sin respuesta clara"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
 msgid "%(num)s couldn't be checked"
 msgstr "%(num)s sin poder comprobar"
 

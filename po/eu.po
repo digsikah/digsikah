@@ -10321,6 +10321,11 @@ msgstr "%(num)s erantzun argirik gabe"
 
 #: pynicotine/gtkgui/sdflaccheck.py
 #, python-format
+msgid "%(num)s of %(total)s without a clear answer"
+msgstr "%(num)s/%(total)s erantzun argirik gabe"
+
+#: pynicotine/gtkgui/sdflaccheck.py
+#, python-format
 msgid "%(num)s couldn't be checked"
 msgstr "%(num)s ezin izan dira egiaztatu"
 
