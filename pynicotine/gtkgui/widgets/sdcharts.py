@@ -31,6 +31,7 @@ class Glide:
         self.value = value
         self.goal = value
         self.duration = duration
+        self.ease = EASE
         self._start_value = value
         self._started_at = 0
         self._tick_id = None
@@ -81,7 +82,7 @@ class Glide:
             self.on_change(self.value)
             return GLib.SOURCE_REMOVE
 
-        self.value = self._start_value + (self.goal - self._start_value) * EASE(progress)
+        self.value = self._start_value + (self.goal - self._start_value) * self.ease(progress)
         self.on_change(self.value)
         return GLib.SOURCE_CONTINUE
 

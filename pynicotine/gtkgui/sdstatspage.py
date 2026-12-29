@@ -2164,7 +2164,11 @@ class StatisticsPage:
 
     def _get_country_tooltip(self, code):
 
-        count = self.counts["country"][code]
+        count = self.counts["country"].get(code)
+
+        if count is None:
+            return get_country_name(code)
+
         return self._join_tooltip(
             f"{get_country_name(code)} · {format_percent(count.num_files, self._num_country_files)}",
             f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
