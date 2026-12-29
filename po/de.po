@@ -22569,6 +22569,10 @@ msgstr "CD %s"
 msgid "More by %s"
 msgstr "Mehr von %s"
 
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "„%s“ pausieren"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Play “%s”"
 msgstr "„%s“ abspielen"

@@ -1005,6 +1005,31 @@ def main():
         profile.go_back()
         yield 400
         piles["found"].append(get_found())
+
+        # All the songs found by their artist: those of an album under its header, in its order, and then the others
+        page.show_kind("songs")
+        yield 900
+        rows = sorted(page._get_rows(), key=lambda row: row.index)  # pylint: disable=protected-access
+        header = rows[0].album_header
+        piles["by_album"] = by_album = {
+            "titles": [(index, row[0].title) for index, row in enumerate(page.rows)
+                       if isinstance(row[0], sdcollectionpage.Divider)],
+            "num_songs": [len(page.track_paths), len(page.rows)],
+            "in_order": [page.rows[index][0].file_path for index in range(1, 5)] == list(header.album.file_paths),
+            "details": header.details_label.get_label(),
+            "are_tracks": [row.cells[0].is_track for row in rows if row.index in {1, 4, 6}]}
+        played.clear()
+        header.play_button.emit("clicked")
+        yield 500
+        by_album["played"] = [played[0][0] == list(header.album.file_paths)] if played else None
+        header.open_button.emit("clicked")
+        yield 500
+        by_album["opened"] = [profile.page_id, page.album is header.album]
+        profile.go_back()
+        yield 400
+        by_album["back"] = [page.kind, page.query]
+        page.show_kind("all")
+        yield 300
         page.search_entry.set_text("nothing like this")
         yield 400
         piles["not_found"] = [page.kind, page.state_box.get_visible(), page.sort_box.get_visible()]

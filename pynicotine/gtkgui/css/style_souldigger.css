@@ -4260,11 +4260,14 @@ button.sd-row-heart:hover { background-color: var(--sd-hover); color: var(--sd-t
 button.sd-row-heart:active { background-color: var(--sd-press); }
 list.sd-album-songs > row:not(:hover):not(:selected):not(:focus-visible) button.sd-row-heart:not(.sd-on),
 button.sd-song-tile:not(:hover):not(.sd-current):not(:focus-visible) button.sd-row-heart:not(.sd-on) { opacity: 0; }
-/* A loose song by date or in a search: 8 px around it, that light up */
-button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
+/* A song by date or in a search: as the rows of the other lists of songs, from edge to edge */
+button.sd-song-tile { min-height: 52px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }
-/* Its cover, level with the title of the box, and between two columns the same 4 px as between two rows */
-button.sd-song-cell { margin: 0 -4px 0 -8px; padding-right: 4px; }
+button.sd-song-tile.sd-lined { min-height: 51px; border-top: 1px solid var(--sd-l1); }
+button.sd-song-tile.sd-song-track { min-height: 32px; }
+button.sd-song-tile.sd-song-track.sd-lined { min-height: 31px; }
+button.sd-song-tile:focus-visible { outline-offset: -2px; }
+button.sd-song-tile.sd-current label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
 /* What a click on the row does, only when you're about to */
@@ -4272,7 +4275,7 @@ button.sd-song-tile:active { background-color: var(--sd-press); }
 button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }
 /* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
 button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
-    background-size: 3px 14px; background-position: left center; background-repeat: no-repeat; }
+    background-size: 3px 14px; background-position: 4px center; background-repeat: no-repeat; }
 button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light):not(.sd-current) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
@@ -4288,6 +4291,8 @@ button.sd-artist-picture:focus-visible { outline-offset: -4px; }
 .sd-artist-shade label { color: #ffffff; }
 label.sd-artist-summary { color: var(--sd-t2); }
 .sd-artist-shade label.sd-artist-summary { color: #ffffff; }
+/* An album with its songs under it: 16 px around its cover, and 12 to them, with the 4 of the list */
+box.sd-album-header { padding: 16px 16px 8px 16px; }
 button.sd-artist-command { min-width: 32px; padding: 0; }
 button.sd-artist-command:checked { background-color: color-mix(in srgb, var(--sd-accent) 38%, transparent); color: var(--sd-t00); }
 button.sd-artist-command:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 46%, transparent); }

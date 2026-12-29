@@ -34,6 +34,7 @@ from pynicotine.sdcollectionitems import split_guests
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
+BLOCK_COVER_SIZE = 80
 YEAR_WIDTH = 48
 DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
@@ -280,6 +281,69 @@ class AlbumSongs(Gtk.ListBox):
 
         for file_path, row in self.song_rows.items():
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
+
+
+class AlbumHeader(Gtk.Box):
+    """What is over the songs of an album, among others: its cover and what it is, that open it, and a ▶ of its own."""
+
+    __gtype_name__ = "DigsikahAlbumHeader"
+
+    def __init__(self, collection_page, play):
+        """play(): called when it isn't the one in the player."""
+
+        super().__init__(spacing=12)
+        self.collection_page = collection_page
+        self.play = play
+        self.album = None
+        self.cover = Cover(BLOCK_COVER_SIZE)
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-subtitle",)))
+        self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        texts.append(self.title_label)
+        texts.append(self.details_label)
+        content = Gtk.Box(spacing=16)
+        content.append(self.cover)
+        content.append(texts)
+        self.open_button = Gtk.Button(child=content, halign=Gtk.Align.START, hexpand=True)
+        add_css_class(self.open_button, "flat")
+        add_css_class(self.open_button, "sd-dash-album")
+        self.open_button.connect("clicked", lambda *_args: collection_page.open_item(self.album))
+        add_context_click(self.open_button, lambda pos_x, pos_y: collection_page.popup_item_menu(
+            self.open_button, self.album, pos_x, pos_y))
+
+        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(self.play_button, "sd-artist-command")
+        self.play_button.connect("clicked", self.on_play_clicked)
+        add_css_class(self, "sd-album-header")
+        self.append(self.open_button)
+        self.append(self.play_button)
+
+    def show_album(self, album, details):
+        """details: the parts of its second line."""
+
+        self.album = album
+        self.cover.show_album(album.key, album, self.collection_page.covers)
+        self.title_label.set_label(album.title)
+        self.details_label.set_label(" · ".join(part for part in details if part))
+        set_name(self.open_button, album.title)
+        self.update_playing()
+
+    def on_play_clicked(self, *_args):
+
+        if self.collection_page.get_playing()[0] in self.album.file_paths:
+            self.collection_page.get_player().toggle()
+        else:
+            self.play()
+
+    def update_playing(self):
+
+        file_path, is_playing = self.collection_page.get_playing()
+        is_playing = is_playing and file_path in self.album.file_paths
+        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
+        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
+        self.play_button.set_tooltip_text(text)
+        set_name(self.play_button, text)
 
 
 class SongLine(Gtk.Box):

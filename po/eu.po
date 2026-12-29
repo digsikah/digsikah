@@ -19634,6 +19634,10 @@ msgstr "%s. diskoa"
 msgid "More by %s"
 msgstr "%s: gehiago"
 
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "Pausatu «%s»"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Play “%s”"
 msgstr "Erreproduzitu «%s»"

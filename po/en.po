@@ -17123,6 +17123,10 @@ msgstr ""
 msgid "More by %s"
 msgstr ""
 
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr ""
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Play “%s”"
 msgstr ""
