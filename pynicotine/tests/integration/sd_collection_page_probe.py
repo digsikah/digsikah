@@ -302,6 +302,15 @@ def main():
             results["bars"].append((row.sd_bars.get_visible(), row.sd_bars.is_moving(),
                                     row.has_css_class("sd-playing")))
 
+        # The mark of what is playing goes from this album to another one of the artist, and back
+        other_cell = album_page.other_cells[0]
+        results["other_marks"] = []
+
+        for file_path in (song_path, other_cell.item.file_paths[0], song_path):
+            page.get_playing = lambda file_path=file_path: (file_path, True)
+            album_page._update_playing()  # pylint: disable=protected-access
+            results["other_marks"].append(other_cell.playing_mark.get_visible())
+
         # Said once: over the cover, but not when its songs are beside it
         page.get_playing = lambda: (song_path, True)
         results["cover_marks"] = []
