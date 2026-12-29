@@ -89,6 +89,7 @@ from pynicotine.sdquality import get_shared_file
 from pynicotine.sdcheck import is_flac
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.sdtitles import split_disc_folder
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
@@ -1619,7 +1620,7 @@ class MyShares:
 
         elif key == "where":
             # The folder it's in, with the whole path under the pointer
-            label.set_text(os.path.basename(os.path.dirname(row["path"].rstrip(os.sep))) if row.get("where") else "")
+            label.set_text(self._get_folder_name(row["path"]) if row.get("where") else "")
             label.add_css_class("sd-t2")
             box.set_tooltip_text(row.get("where") or None)
 
@@ -4142,8 +4143,13 @@ class MyShares:
         heading.append(_label(title, css_classes=("sd-body-strong",), ellipsize=False))
         number = _label(humanize(len(rows)), css_classes=("sd-badge" if are_waiting else "sd-t2",),
                         xalign=0.5 if are_waiting else 0, ellipsize=False)
-        number.set_valign(Gtk.Align.CENTER)
         heading.append(number)
+
+        if are_waiting:
+            number.set_valign(Gtk.Align.CENTER)
+        else:
+            sdlayout.stand_on_line(heading)
+
         section.append(heading)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -4493,7 +4499,8 @@ class MyShares:
         elif folder_paths or not song_paths:
             add_line(_real_name(paths[0]), "sd-subtitle")
             # The number of its songs is over them
-            facts = [contents if inside is None or inside[0] else [], [quality, size]]
+            # The size apart: with two formats it was left alone under a dot at the end of the line
+            facts = [contents if inside is None or inside[0] else [], [quality], [size]]
 
         else:
             title, artist, album_title, year = read_song(paths[0])
@@ -4990,7 +4997,9 @@ class MyShares:
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):
             row = Gtk.Box(spacing=12)
-            row.append(self._round_icon(icon_name, valign=Gtk.Align.START))
+            icon = self._round_icon(icon_name, valign=Gtk.Align.START)
+            icon.set_margin_top(2)  # level with the title and the first line under it
+            row.append(icon)
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text_box.append(_label(title))
             text_box.append(pane_text(_label(text, css_classes=("sd-t2",), wrap=True)))
@@ -5167,6 +5176,7 @@ class MyShares:
         if when:
             # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
             top.append(_label(as_line_start(when), css_classes=("dim-label",)))
+            sdlayout.stand_on_line(top)
 
         text_box.append(top)
         text_box.append(description)
@@ -5238,6 +5248,13 @@ class MyShares:
         row_box.append(text_box)
 
         return Gtk.ListBoxRow(child=row_box)
+
+    @staticmethod
+    def _get_folder_name(path):
+        """The folder it's in: "[2012] The Princess · CD1", since "CD1" alone doesn't say of which record."""
+
+        parts, disc = split_disc_folder(os.path.dirname(path.rstrip(os.sep)).replace(os.sep, "\\"))
+        return " · ".join(part for part in (parts[-1] if parts else "", disc) if part)
 
     def _where(self, path):
         """"musica › Electrònica": the folder where it is, from the shared folder (as the details pane)."""

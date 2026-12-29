@@ -38,7 +38,7 @@ class SettingsIconsTest(TestCase):
 
         section_icons = re.findall(r'^\s+\("[a-z]+", _\("[^"]+"\), "(sd-[a-z-]+)", [a-z]+\),?$', source, flags=re.M)
 
-        self.assertEqual(len(section_icons), 12)
+        self.assertEqual(len(section_icons), 13)
         self.assertTrue(option_icons)
 
         seen = {}

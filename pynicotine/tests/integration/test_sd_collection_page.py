@@ -69,9 +69,11 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["hidden_field"], [False, False])
 
         # Between the title of the page (28) and the names (14), in the same 48 px and its line
-        self.assertEqual(results["box_title"]["sizes"], [[20, 600], [12, 400]])
+        self.assertEqual(results["box_title"]["sizes"], [[18, 600], [12, 400]])
         self.assertEqual(results["box_title"]["height"], 49)
-        self.assertLessEqual(abs(results["box_title"]["lines"][0] - results["box_title"]["lines"][1]), 1)
+        # The margin of the note is for the letters of Segoe UI, where both end on the same pixel at 100 and 125 %.
+        # Those of the tests (Inter) are a little off; without the margin, by more than 2 px
+        self.assertLess(abs(results["box_title"]["lines"][0] - results["box_title"]["lines"][1]), 1.5)
 
         self.assertEqual(results["num_out_of_sight"], 0)
         self.assertEqual(results["marked"], [results["places"], results["places"][::-1]])
@@ -96,7 +98,15 @@ class CollectionPageTest(TestCase):
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
 
+        # The names, that open the artist, the buttons and, under a line, what it is
+        self.assertEqual(results["album_card"][:4], ["Button", "Box", "Separator", "Label"])
+
+        for artist_text, year_text, year in results["other_texts"]:
+            self.assertEqual((artist_text, year_text), ("", year))
+
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
+        # On a cover too, the dots of what is paused are where the bars stood
+        self.assertEqual(results["cover_bars"], [[[19, True]] * 4, [[19, False]] * 4])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]
         self.assertTrue(song["is_chosen"])
@@ -141,8 +151,17 @@ class CollectionPageTest(TestCase):
                          {("Someone", "Not mine"), ("Someone", "Another")})
         self.assertEqual(artist["songs"], ["/none/loose.flac"])
         self.assertEqual(artist["played"], [[1, "/none/loose.flac"], [301, None]])
+        (oldest_first, is_filled, num_covers), (newest_first, is_filled_again, _num), covers = artist["blocks"]
+        years = [year for year in oldest_first if year]
+        self.assertEqual(years, sorted(years))
+        self.assertEqual(newest_first, years[::-1] + oldest_first[len(years):])
+        self.assertEqual((len(oldest_first), is_filled, is_filled_again, num_covers), (300, True, True, 0))
+        self.assertEqual(covers, [[], True, 300])
+        self.assertEqual(artist["blocks_chosen"], [False, True])
+        self.assertEqual(artist["blocks_played"], [[True, True]])
         self.assertEqual(results["favorites"], [
             [False, 0, False], [True, 1, True], [True, 5, True], [True, 7, True], [False, 0, False]])
+        self.assertEqual(results["row_moves"], [[0, True], [0, False], [0, True], [0, False]])
         self.assertEqual(results["favorites_list"], ["Favorites", 7])
 
         for width, height in artist["covers"]:
@@ -173,14 +192,18 @@ class CollectionPageTest(TestCase):
         # [the tab, the header, "Sort by", the sizes, how many, the rows]: of the songs by their artist, only two
         found = ["all", False, False, False, 11, [
             ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["artists", 1],
-            ["Songs", "9", "songs"], ["songs", 3], ["songs", 3]]]
+            ["Songs", "9", "songs"], *[["songs", 1]] * 4]]
         self.assertEqual(results["piles"], {
             "has_menu": True,
             "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
-            "from_player": ["House", True], "search": [2, True, False],
-            "click": [[0, True], [1, True], False], "by_date": [3, True],
+            "from_player": ["House", True], "search": [4, True, False],
+            "click": [[0, True], [1, True], False], "by_date": [9, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
+            "by_album": {
+                "titles": [[0, "Own"], [5, "Other songs"]], "num_songs": [4, 11], "in_order": True,
+                "details": "Artist 0 · 2000 · 4 songs", "are_tracks": [True, True, False], "played": [True],
+                "opened": ["album", True], "back": ["songs", "artist 0"]},
             "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
             "loose": [3, 1], "title_lines": [[False, -1], [True, 2], [False, -1]],
@@ -244,6 +267,9 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(len(results["returning"]), 4)
         self.assertEqual(results["bars_moving"], [True, True, False, True, False])
+        # The dots of what is paused are where the bars stood
+        self.assertEqual(results["bars_feet"], [[17], [17], [17]])
+        self.assertEqual(results["bars_paused"], [3, 3, 3, 3])
 
         shown, in_sight = results["place_after_going"]
         self.assertGreater(in_sight, 0)
@@ -260,4 +286,4 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["counts"], [False, False])
 
         # What came or went is in the list without leaving it
-        self.assertEqual(results["scanned"], [True, 300, 299])
+        self.assertEqual(results["scanned"], [True, 300, 299, True, 0, 298])

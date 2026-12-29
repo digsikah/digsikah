@@ -4219,7 +4219,9 @@ msgid "_Create"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py:913
-msgid "Who do you want to write to? Type their Soulseek username:"
+msgid ""
+"Who do you want to write to?\n"
+"Type their Soulseek username."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py:914
@@ -8546,11 +8548,11 @@ msgid "Save chat rooms"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "Save the transfer history"
+msgid "Save a transfer log"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "All downloads and uploads, with date and user"
+msgid "All downloads and uploads in text files, with date and user"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:963

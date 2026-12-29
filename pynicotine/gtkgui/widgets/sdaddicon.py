@@ -3,16 +3,16 @@
 
 """The icon of New message (a bubble with a +) and that of New room (a +), one in the place of the other as you go from
 Conversations to Rooms: the + stays and grows or shrinks to its size, and the bubble is drawn or rubbed out around it,
-from its tail, while the grey of the names slides. Still, it's the Fluent icon; on its way, this paints it. With the
-animations of Windows off, it changes at once."""
+from its tail. It takes longer than the change of page, which doesn't wait for it. Still, it's the Fluent icon; on its
+way, this paints it. With the animations of Windows off, it changes at once."""
 
 from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets.sdmotion import Motion
-from pynicotine.gtkgui.widgets.sdselector import DURATION
-from pynicotine.gtkgui.widgets.sdselector import EASE
+from pynicotine.gtkgui.widgets.sdslide import ICON_DURATION
+from pynicotine.gtkgui.widgets.sdslide import ICON_EASE
 
 BUBBLE_ICON = "sd-fl-chat-add-symbolic"
 PLUS_ICON = "sd-add-symbolic"
@@ -35,7 +35,8 @@ class AddIcon(Gtk.Box):
         super().__init__(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, visible=True)
         self.append(Gtk.Image(icon_name=BUBBLE_ICON if has_bubble else PLUS_ICON, visible=True))
         self.has_bubble = has_bubble
-        self._motion = Motion(self, DURATION, lambda _progress: self.queue_draw(), self.queue_draw)
+        self._motion = Motion(
+            self, ICON_DURATION, lambda _progress: self.queue_draw(), self.queue_draw, delays_work=False)
 
     def is_moving(self):
         return self._motion.is_running()
@@ -53,7 +54,7 @@ class AddIcon(Gtk.Box):
             self.snapshot_child(self.get_first_child(), snapshot)
             return
 
-        amount = EASE(self._motion.progress)
+        amount = ICON_EASE(self._motion.progress)
 
         snapshot.save()
         # As big as the icon, which grows with the size of the text in Windows

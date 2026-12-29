@@ -77,6 +77,9 @@ def check_arguments():
         help=_("display version and exit")
     )
 
+    # Quits the instance that is already open; used by the taskbar on Windows
+    parser.add_argument("--quit", action="store_true", help=argparse.SUPPRESS)
+
     # Disables critical error dialog; used for integration tests
     parser.add_argument("--ci-mode", action="store_true", help=argparse.SUPPRESS)
 
@@ -90,6 +93,11 @@ def check_arguments():
     parser.add_argument("--isolated", action="store_true", help=argparse.SUPPRESS)
 
     args, unhandled_args = parser.parse_known_args()
+
+    if args.quit:
+        from pynicotine.sdquit import quit_running
+        sys.exit(0 if quit_running() else 1)
+
     gui_argv = None
     multi_instance = False
 

@@ -24,14 +24,17 @@ _waiting = {"timer_id": None}
 
 
 class Motion:
-    """on_step(progress, from 0 to 1) for every frame, then on_end(). Started again halfway, it starts over."""
+    """on_step(progress, from 0 to 1) for every frame, then on_end(). Started again halfway, it starts over.
 
-    def __init__(self, widget, duration, on_step, on_end):
+    delays_work: what can wait (when_still) waits for it to get there. Not for a small one that takes its time."""
+
+    def __init__(self, widget, duration, on_step, on_end, delays_work=True):
 
         self.widget = widget
         self.duration = duration
         self.on_step = on_step
         self.on_end = on_end
+        self.delays_work = delays_work
         self.progress = 0
         self._is_ready = False
         self._started_at = 0
@@ -53,7 +56,9 @@ class Motion:
         self._is_ready = is_ready
         self._started_at = monotonic()
         self._last_time = None
-        _running.add(self)
+
+        if self.delays_work:
+            _running.add(self)
 
         if self._tick_id is None:
             self._tick_id = self.widget.add_tick_callback(self._on_tick)

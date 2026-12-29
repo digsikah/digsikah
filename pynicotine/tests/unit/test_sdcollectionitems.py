@@ -21,6 +21,7 @@ from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import count_words
+from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
@@ -30,6 +31,7 @@ from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import find_artist_transfers
+from pynicotine.sdcollectionitems import find_same_album
 from pynicotine.sdcollectionitems import find_same_genre
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdcollectionitems import get_song_artists
@@ -38,6 +40,7 @@ from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import split_guests
 from pynicotine.sdcollectionitems import suggest_query
+from pynicotine.sdstats import Album
 from pynicotine.sdstats import FileTags
 
 
@@ -273,6 +276,20 @@ class CollectionItemsTest(TestCase):
         for artist, expected in (("A; B", "A, B"), ("A/ B", "A, B"), ("AC/DC", "AC/DC"), (None, "")):
             self.assertEqual(format_artist(artist), expected)
 
+    def test_the_same_album_wherever_it_is(self):
+
+        albums = create_albums(
+            ("D12", "World", 2004, None), ("Eurosis", "Mañana", 2001, None), ("A", "Twice", 1, None),
+            ("A", "Twice", 2, None))
+
+        def find(title, artist, is_compilation=False):
+            return find_same_album(albums, Album(title, artist, is_compilation, ("/d",), "/d/1.flac"))
+
+        self.assertEqual(find("Manana", "EUROSIS").folder_paths, ("/m/1",))
+        self.assertIsNone(find("World", "Another"))
+        self.assertIsNone(find("World", "", is_compilation=True))
+        self.assertIsNone(find("Twice", "A"))
+
     def test_years_go_by_decades_and_those_without_one_at_the_end(self):
 
         albums = create_albums(("A", "Old", 1994, ""), ("A", "None", None, ""), ("A", "New", 2009, ""),
@@ -460,6 +477,10 @@ class CollectionItemsTest(TestCase):
         ska = create_albums(*(("Artist", title, 1990, "") for title in (
             "Skank In The Air", "Big Skank", "Klub Ska", "Ska Dub", "Ska")))
         self.assertEqual(sort(ska, "ska"), ["Ska", "Ska Dub", "Klub Ska", "Skank In The Air", "Big Skank"])
+
+        # Your lists are found together with all the rest
+        found = {"albums": ska, "lists": [ListItem("Ska forever", "", 1, (), ()), ListItem("Skate", "", 2, (), ())]}
+        self.assertEqual([item.title for item in sort_found(found, "ska")["lists"]], ["Ska forever", "Skate"])
 
         # In brackets, after all of them
         ska = create_albums(*(("Artist", title, 1990, "") for title in ("Hey (Ska Remix)", "Big Skank", "Ska (Live)")))

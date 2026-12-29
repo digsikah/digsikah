@@ -2847,7 +2847,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """The mark after the name that says you already have it: in words on a folder, only the icon on a file."""
 
         if self.username != config.sections["server"]["login"] and self._get_sd_owned_state(tree_view, row) == OWNED:
-            return _("you have it"), "sd-checkmark-symbolic", not self._is_sd_folder_row(tree_view, row)
+            if self._is_sd_folder_row(tree_view, row):
+                return _("you have it"), "sd-checkmark-symbolic", False
+
+            return core.ownedfiles.describe_owned(
+                tree_view.get_row_value(row, "filename"), tree_view.get_row_value(row, "size_data"),
+                tree_view.get_row_value(row, "file_attributes_data")), "sd-checkmark-symbolic", True
 
         return "", None, False
 

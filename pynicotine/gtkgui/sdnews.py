@@ -24,6 +24,14 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (16, [
+            ("sd-fl-album-symbolic", _("All the albums of an artist, with their songs"),
+             _("On an artist's page, choose “With their songs”: one album under the other, ready to play.")),
+            ("sd-queue-symbolic", _("Change what comes next"),
+             _("In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back.")),
+            ("sd-fl-document-copy-symbolic", _("From Search to your copy"),
+             _("Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."))
+        ]),
         (15, [
             ("sd-fl-music-note-2-symbolic", _("Your collection has its own tab"),
              _("Your music, one click away. If you don't want the tab, hide it in Settings › Appearance.")),
@@ -34,7 +42,7 @@ def get_news():
             ("sd-waveform-symbolic", _("The player, with the waveform"),
              _("In its window, with a moon that stops the music when you go to sleep.")),
             ("sd-headphones-symbolic", _("Between songs"),
-             _("Choose a short pause, no gaps or a crossfade in Settings › General."))
+             _("Choose a short pause, no gaps or a crossfade in Settings › Player."))
         ]),
         (14, [
             ("sd-activity-symbolic", _("New music by your artists"),
@@ -63,7 +71,7 @@ def get_news():
         # Also replaces the small player of number 1
         (9, [
             ("sd-headphones-symbolic", _("The player, in a window"),
-             _("Click its cover to see it large, with an equalizer. Turn it on in Settings › General.")),
+             _("Click its cover to see it large, with an equalizer. Turn it on in Settings › Player.")),
             ("sd-fl-image-symbolic", _("Covers for the albums without one"),
              _("In “Your collection”, “Search for the cover” finds it and can put it inside the songs.")),
             ("sd-fl-tag-symbolic", _("Tags without junk"),
@@ -71,7 +79,7 @@ def get_news():
         ]),
         # Replaces number 5 (Shared folders in one screen), which had the requests beside the folders
         (8, [
-            ("sd-fl-folder-multiple-symbolic", _("Shared folders, with covers"),
+            ("sd-shared-folder-symbolic", _("Shared folders, with covers"),
              _("The pane on the right shows what's inside a folder and who can download it.")),
             ("sd-users-symbolic", _("Users: albums and folders in one place"),
              _("“Folders”, over someone's albums, shows everything they share."))

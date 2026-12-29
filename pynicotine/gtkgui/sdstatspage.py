@@ -77,6 +77,7 @@ from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
+from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
@@ -888,28 +889,37 @@ class Fact(NamedTuple):
     text: str
     on_click: object = None           # what it opens; None: it only says something
     tooltip: "str | None" = None      # what a click opens, or more about it
+    is_note: bool = False             # its title says there's nothing to tell yet: never large
 
 
 class FactStrip(Gtk.Box):
-    """A few facts side by side, or two by two in a narrow window."""
+    """A few facts side by side, or two by two in a narrow window. What each one says is as large as the numbers of your
+    profile, or all of them smaller when one of them wouldn't fit."""
 
     __gtype_name__ = "SdStatsFacts"
 
-    MIN_TILE_WIDTH = 172
-    ROW_HEIGHT = 80
+    MIN_TILE_WIDTH = 200
+    ROW_HEIGHT = 80        # of stories
+    FACT_ROW_HEIGHT = 88
+    FACT_PADDING = 76      # in a fact, what isn't text: both sides, the icon and its space
+    CHEVRON_WIDTH = 24
 
     def __init__(self, min_tile_width=MIN_TILE_WIDTH):
         super().__init__()
         self.min_tile_width = min_tile_width
         self.width = 0
         self.grid = None
+        self._title_width = None  # of the longest title when it's large, in real px
+        self._titles = []
+        self._has_note = False
 
     def get_card_height(self, width):
 
         scale = get_ui_scale()
         num_facts = max(1, len(self.grid.tiles) if self.grid is not None else 0)
         num_columns = num_facts if width / scale >= num_facts * self.min_tile_width else max(1, num_facts // 2)
-        return round(self.ROW_HEIGHT * scale) * -(-num_facts // num_columns)
+        row_height = self.FACT_ROW_HEIGHT if self._titles and not self._has_note else self.ROW_HEIGHT
+        return round(row_height * scale) * -(-num_facts // num_columns)
 
     def set_card_size(self, width, _height):
 
@@ -917,6 +927,7 @@ class FactStrip(Gtk.Box):
 
         if self.grid is not None:
             self.grid.set_width(self.width)
+            self._update_titles()
 
     def set_facts(self, tiles):
         """The buttons or boxes made by create_strip_tile()."""
@@ -930,10 +941,33 @@ class FactStrip(Gtk.Box):
         for tile in tiles:
             self.grid.add_tile(tile)
 
+        self._titles = [tile.sd_title for tile in tiles if hasattr(tile, "sd_title")]
+        self._title_width = None
+        self._has_note = any(title.sd_is_note for title in self._titles)
+        self.append(self.grid)
+
         if self.width:
             self.grid.set_width(self.width)
+            self._update_titles()
 
-        self.append(self.grid)
+    def _update_titles(self):
+
+        if not self._titles or self.get_root() is None:
+            return
+
+        scale = get_ui_scale()
+
+        if self._title_width is None:
+            # They start large
+            self._title_width = max(title.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + (
+                self.CHEVRON_WIDTH * scale if title.sd_has_chevron else 0) for title in self._titles)
+
+        text_width = (self.width / self.grid.num_columns - self.FACT_PADDING) * scale
+        is_large = not self._has_note and self._title_width <= text_width
+
+        for title in self._titles:
+            set_css_class(title, "sd-large-strong", is_large)
+            set_css_class(title, "sd-box-title", not is_large)
 
     @staticmethod
     def create_tile(fact):
@@ -945,11 +979,16 @@ class FactStrip(Gtk.Box):
         content.append(icon)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
         texts.append(full_text_when_cut(new_label(fact.caption, css_classes=("sd-t2", "sd-small"))))
-        texts.append(full_text_when_cut(new_label(fact.title, css_classes=("sd-box-title",))))
+        title = full_text_when_cut(new_label(fact.title, css_classes=("sd-large-strong",)))
+        title.sd_has_chevron = fact.on_click is not None
+        title.sd_is_note = fact.is_note
+        texts.append(title)
         texts.append(full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small"))))
         content.append(texts)
 
-        return create_strip_tile(content, fact.on_click, fact.tooltip)
+        tile = create_strip_tile(content, fact.on_click, fact.tooltip)
+        tile.sd_title = title
+        return tile
 
 
 def get_refused_lines(reasons):
@@ -1179,7 +1218,9 @@ class WorldProgress(Gtk.Box):
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
-    GROUPS = ("music", "activity", "users", "facts", "tastes")
+    GROUPS = ("music", "activity", "users", "tastes", "facts")
+    # What a country likes, in the place of the fun facts, goes right under the map where it's chosen
+    COUNTRY_GROUPS = ("music", "activity", "users", "facts", "tastes")
     CARDS = {
         "albums": CardShape("music", span=2),
         "artists": CardShape("music"),
@@ -1187,11 +1228,11 @@ class StatisticsPage:
         "activity": CardShape("activity", span=4, has_header=False),
         "map": CardShape("users", span=3, height=344),
         "users": CardShape("users", height=344),
-        "facts": CardShape("facts", span=4, has_header=False),
         "genres": CardShape("tastes"),
         "decades": CardShape("tastes"),
         "formats": CardShape("tastes"),
-        "new_artists": CardShape("tastes")
+        "new_artists": CardShape("tastes"),
+        "facts": CardShape("facts", span=4, has_header=False)
     }
     # What others take says what they like most. You download each thing once: what came last and, below, only what
     # repeats
@@ -1230,6 +1271,7 @@ class StatisticsPage:
         self.source = own_profile.source
         self.filters = {}
         self.covers = CoverLoader()
+        self._moved_paths = {}  # card: where the download is now
         self.period = None
         self.statistics = None
         self.counts = {}   # kind: {key: Count}, for the tooltips and the menus
@@ -1519,9 +1561,9 @@ class StatisticsPage:
 
     def _on_country_hovered(self, row):
 
-        if row is None or row.key != self.filters.get("country"):
-            # The chosen one already has its outline, and its name with the filters
-            self._on_user_hovered(row)
+        if self.map is not None:
+            # Only its outline: its name is already in the list, under the pointer
+            self.map.set_highlighted(row.key if row is not None else None)
 
     def _get_filter_text(self, kind, value):
 
@@ -1636,7 +1678,7 @@ class StatisticsPage:
         popover = Gtk.Popover(has_arrow=False)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(box, "sd-stats-customize")
-        box.append(new_label(_("Cards to show"), css_classes=("sd-profile-card-title",)))
+        box.append(new_label(_("Cards to show"), css_classes=("sd-box-title",)))
         checks = {}
 
         for card_id in self.board.order:
@@ -1645,7 +1687,7 @@ class StatisticsPage:
             check.connect("toggled", self._on_card_toggled, card_id, lambda: update_reset())
             box.append(check)
 
-        reset_button = Gtk.Button(label=_("Put it back as it was at first"), halign=Gtk.Align.START, margin_top=8)
+        reset_button = Gtk.Button(label=_("Reset"), halign=Gtk.Align.END, margin_top=8)
         reset_button.connect("clicked", lambda *_args: (popover.popdown(), self.board.reset()))
         box.append(reset_button)
 
@@ -1731,6 +1773,7 @@ class StatisticsPage:
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
         self._update_withheld()
+        self._place_facts()
         self.few_label.set_visible(self._has_few and not is_empty)
         self._update_all_hidden()
 
@@ -1752,6 +1795,28 @@ class StatisticsPage:
 
         self._update_down_height()
         self._fill_activity()
+
+    def _place_facts(self):
+        """The fun facts close the page, and what a country likes is seen without leaving the map."""
+
+        if not self._is_up:
+            return
+
+        groups = self.GROUPS if self.stories.country is None else self.COUNTRY_GROUPS
+        old_groups = list(self.board.groups)
+
+        if old_groups == list(groups):
+            return
+
+        below_map = self.board.get_group_top(old_groups[old_groups.index("users") + 1])
+        old_top = self.board.get_group_top("tastes")
+        self.board.set_group_order(groups)
+        new_top = self.board.get_group_top("tastes")
+        adjustment = self.scrolled.get_vadjustment()
+
+        if None not in {below_map, old_top, new_top} and adjustment.get_value() > below_map:
+            # What you are looking at, further down than the map, stays under your eyes
+            adjustment.set_value(adjustment.get_value() + new_top - old_top)
 
     def _fill_empty(self):
 
@@ -2061,7 +2126,7 @@ class StatisticsPage:
                     tooltip="\n".join((transfer.username, _("Open the song"))), initial=transfer.artist or title))
                 continue
 
-            album = self.statistics.albums[key]
+            album = self._find_moved((kind, key), self.statistics.albums[key])
             items.append(AlbumItem(
                 key=(kind, key), album=album, title=album.title,
                 artist=VARIOUS if album.is_compilation else album.artist,
@@ -2070,6 +2135,24 @@ class StatisticsPage:
                                    _("Open the folder"))), initial=album.artist or album.title))
 
         return items
+
+    def _find_moved(self, key, album):
+        """A download that you have put with the rest of your music: where it is now, for its cover and to open it."""
+
+        if os.path.exists(encode_path(album.file_path)):
+            return album
+
+        found = self.own_profile.collection_page.find_same_album(album)
+
+        if found is None:
+            return album
+
+        if self._moved_paths.get(key) != found.file_path:
+            # Its cover may have been looked for where it was
+            self._moved_paths[key] = found.file_path
+            self.covers.forget(key)
+
+        return album._replace(folder_paths=found.folder_paths, file_path=found.file_path)
 
     def _get_nothing_text(self, text=None):
         return text if text and not self.filters else _("Nothing with this filter.")
@@ -2164,7 +2247,11 @@ class StatisticsPage:
 
     def _get_country_tooltip(self, code):
 
-        count = self.counts["country"][code]
+        count = self.counts["country"].get(code)
+
+        if count is None:
+            return get_country_name(code)
+
         return self._join_tooltip(
             f"{get_country_name(code)} · {format_percent(count.num_files, self._num_country_files)}",
             f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",

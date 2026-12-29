@@ -117,6 +117,11 @@ class FlyoutsTest(TestCase):
         self.assertGreaterEqual(list_width, 240)
         self.assertLess(field_width, list_width)
 
+    def test_dialog_with_a_field(self):
+        """It can't be accepted with nothing written, and its text takes the width of the field."""
+
+        self.assertEqual(self.results["entry_dialog"], {"is_ready": [False, False, True], "is_text_wider": False})
+
     def test_dropdown_as_wide_as_the_option_it_shows(self):
         """As wide as its longest option, a short one left a gap before the arrow. The list shows them all whole."""
 

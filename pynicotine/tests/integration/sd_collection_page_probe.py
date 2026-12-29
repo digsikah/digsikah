@@ -31,6 +31,7 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+    from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
@@ -258,6 +259,19 @@ def main():
         results["album_covers"] = [
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
+        # Whose they are is said once, above: under each one, only its year
+        results["other_texts"] = [
+            [label.get_label() for label in cell.cell.labels[1:]] + [str(cell.item.year or "")]
+            for cell in album_page.other_cells]
+
+        # Its card, from top to bottom: the names, what can be done with it, a line and what it is
+        texts = album_page.play_button.get_parent().get_parent()
+        results["album_card"] = []
+        part = texts.get_first_child()
+
+        while part is not None:
+            results["album_card"].append(type(part).__name__)
+            part = part.get_next_sibling()
 
         # The title of a box, and what is said of it beside it, with their letters on the same line
         box = profile.create_dash_box("Songs", note="34 min")
@@ -297,6 +311,13 @@ def main():
             cell.shows_playing = shows_playing
             cell.show_item(album_page.album, "")
             results["cover_marks"].append((cell.playing_mark.get_visible(), cell.has_css_class("sd-playing")))
+
+        results["cover_bars"] = []
+
+        for is_playing in (True, False):
+            cell.bars.set_playing(is_playing)
+            results["cover_bars"].append([(round(y + height, 3), height > width)
+                                          for _x, y, width, height in cell.bars.get_shapes(20, 20)])
 
         page.get_playing = get_playing
 
@@ -408,6 +429,47 @@ def main():
         yield 1500
         results["artist"]["played"] = [(len(file_paths), first_path) for file_paths, first_path in played]
 
+        # All the albums with their songs, one under the other: they play down the page, and either end can go first
+        def get_blocks():
+            return [[block.album.year for block in artist_page.album_blocks],
+                    all(len(block.song_list.song_rows) == len(block.album.file_paths)
+                        for block in artist_page.album_blocks),
+                    len(artist_page.album_cells)]
+
+        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, True)
+
+        for _try in range(100):
+            yield 100
+
+            if get_blocks()[1]:
+                break
+
+        results["artist"]["blocks"] = [get_blocks()]
+        blocks = artist_page.album_blocks
+        rows = [block.song_list.get_row_at_index(0) for block in blocks[:2]]
+        blocks[0].song_list.select_row(rows[0])
+        blocks[1].song_list.select_row(rows[1])
+        results["artist"]["blocks_chosen"] = [
+            block.song_list.get_selected_row() is not None for block in blocks[:2]]
+        num_played = len(played)
+        blocks[1].song_list.emit("row-activated", rows[1])
+        results["artist"]["blocks_played"] = [
+            [len(file_paths) == sum(len(album.file_paths) for album in artist_page.albums),
+             first_path == rows[1].sd_file_path] for file_paths, first_path in played[num_played:]]
+        artist_page.on_order_clicked()
+
+        for _try in range(100):
+            yield 100
+
+            if get_blocks()[1]:
+                break
+
+        results["artist"]["blocks"].append(get_blocks())
+        artist_page.on_order_clicked()
+        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, False)
+        yield 300
+        results["artist"]["blocks"].append(get_blocks())
+
         # The hearts: a loose song and six of the albums. With more than five, the rest are one click away
         def get_favorites():
             song_list = artist_page.favorites_list
@@ -416,6 +478,27 @@ def main():
                     artist_page.song_rows["/none/loose.flac"].sd_heart.is_on]
 
         results["favorites"] = favorites = [get_favorites()]
+
+        # The block that comes out above doesn't move the row from under the pointer, on a long page or on a short one
+        def get_row_top():
+            row = artist_page.song_rows["/none/loose.flac"]
+            return row.compute_point(artist_page.widget, Graphene.Point())[1].y
+
+        results["row_moves"] = row_moves = []
+        adjustment = artist_page.widget.get_vadjustment()
+
+        for is_short in (False, True):
+            artist_page.box.get_last_child().get_last_child().set_visible(not is_short)
+            adjustment.set_value(0)
+            yield 300
+
+            for _click in range(2):
+                top = get_row_top()
+                artist_page.loose_list.set_state_flags(Gtk.StateFlags.PRELIGHT, False)
+                artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
+                yield 300
+                row_moves.append([round(get_row_top() - top), adjustment.get_value() > 0])
+
         artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
         yield 300
         favorites.append(get_favorites())
@@ -793,16 +876,24 @@ def main():
         yield 500
         bars = next(cell.bars for row in page._get_rows()  # pylint: disable=protected-access
                     for cell in row.cells if cell.item is loose_song and cell.get_mapped())
+
+        def get_feet():
+            return sorted({round(y + height, 3) for _x, y, _width, height in bars.get_shapes(20, 20)})
+
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"] = [bars.is_moving()]
+        results["bars_feet"] = [get_feet()]
 
         # Paused, they go down to the dots and then cost nothing
         page.get_playing = lambda: (loose_song.file_paths[0], False)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"].append(bars.is_moving())
+        results["bars_feet"].append(get_feet())
         yield 500
+        results["bars_feet"].append(get_feet())
         results["bars_moving"].append(bars.is_moving())
+        results["bars_paused"] = [height for *_place, height in bars.get_shapes(20, 20)]
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"].append(bars.is_moving())
@@ -1005,6 +1096,31 @@ def main():
         profile.go_back()
         yield 400
         piles["found"].append(get_found())
+
+        # All the songs found by their artist: those of an album under its header, in its order, and then the others
+        page.show_kind("songs")
+        yield 900
+        rows = sorted(page._get_rows(), key=lambda row: row.index)  # pylint: disable=protected-access
+        header = rows[0].album_header
+        piles["by_album"] = by_album = {
+            "titles": [(index, row[0].title) for index, row in enumerate(page.rows)
+                       if isinstance(row[0], sdcollectionpage.Divider)],
+            "num_songs": [len(page.track_paths), len(page.rows)],
+            "in_order": [page.rows[index][0].file_path for index in range(1, 5)] == list(header.album.file_paths),
+            "details": header.details_label.get_label(),
+            "are_tracks": [row.cells[0].is_track for row in rows if row.index in {1, 4, 6}]}
+        played.clear()
+        header.play_button.emit("clicked")
+        yield 500
+        by_album["played"] = [played[0][0] == list(header.album.file_paths)] if played else None
+        header.open_button.emit("clicked")
+        yield 500
+        by_album["opened"] = [profile.page_id, page.album is header.album]
+        profile.go_back()
+        yield 400
+        by_album["back"] = [page.kind, page.query]
+        page.show_kind("all")
+        yield 300
         page.search_entry.set_text("nothing like this")
         yield 400
         piles["not_found"] = [page.kind, page.state_box.get_visible(), page.sort_box.get_visible()]
@@ -1120,6 +1236,28 @@ def main():
         events.emit("shares-ready", True)
         yield 300
         results["scanned"].append(page.num_shown)
+
+        # From your profile, from the top, with the rows it had
+        page.scrolled.get_vadjustment().set_value(2000)
+        yield 300
+        num_fills = page._num_fills  # pylint: disable=protected-access
+        window.sd_users.show_own_profile("profile")
+        yield 300
+        profile.show("collection")
+        yield 300
+        results["scanned"] += [page._num_fills == num_fills,  # pylint: disable=protected-access
+                               page.scrolled.get_vadjustment().get_value()]
+
+        # From another section, it's read again before you come back
+        page.show_album(page.items["albums"][0])
+        yield 300
+        window.sd_users.hide_own_profile()
+        summary = {"items": (create_albums()[2:], []), "artists": {}}
+        events.emit("shares-ready", True)
+        yield 2000
+        results["scanned"].append(len(page.items["albums"]))
+        window.sd_users.show_own_profile("collection")
+        yield 300
 
         # Your lists of songs: none yet, and one with an album, that opens and changes in its place
         lists = page.lists.lists

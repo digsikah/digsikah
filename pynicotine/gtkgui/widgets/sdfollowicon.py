@@ -11,8 +11,8 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.widgets.sdmotion import Motion
-from pynicotine.gtkgui.widgets.sdselector import DURATION
-from pynicotine.gtkgui.widgets.sdselector import EASE
+from pynicotine.gtkgui.widgets.sdslide import ICON_DURATION
+from pynicotine.gtkgui.widgets.sdslide import ICON_EASE
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 FOLLOW_ICON = "sd-person-add-symbolic"
@@ -41,7 +41,7 @@ class FollowIcon(Gtk.Box):
         self.append(Gtk.Image(icon_name=FOLLOWING_ICON if is_followed else FOLLOW_ICON, visible=True))
         self.is_followed = is_followed
         self._has_changed = has_changed
-        self._motion = Motion(self, DURATION, lambda _progress: self.queue_draw(), self.queue_draw)
+        self._motion = Motion(self, ICON_DURATION, lambda _progress: self.queue_draw(), self.queue_draw)
         add_css_class(self, "sd-follow-icon")
 
         if is_followed:
@@ -65,7 +65,7 @@ class FollowIcon(Gtk.Box):
             self.snapshot_child(self.get_first_child(), snapshot)
             return
 
-        amount = EASE(self._motion.progress)
+        amount = ICON_EASE(self._motion.progress)
 
         snapshot.save()
         # As big as the icon, which grows with the size of the text in Windows

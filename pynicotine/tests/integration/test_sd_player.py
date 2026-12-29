@@ -179,7 +179,7 @@ class PlayerTest(TestCase):
         page.get_all_songs.return_value = ((), ())
         player._update_next_files = Mock()
         player.queue = player.given_queue = ("a", "b")
-        player.added, player.is_mixed, player.goes_on, player.file_path = (), False, True, "a"
+        player.added, player.goes_on, player.file_path = (), True, "a"
         options = {"player_shuffle": False, "player_end": "stop", "player_similar": True}
 
         with (patch.dict(config.sections["souldigger"], options),
@@ -224,7 +224,8 @@ class PlayerTest(TestCase):
         from pynicotine.sdsleep import SleepTimer, SONG
 
         player = MiniPlayer.__new__(MiniPlayer)
-        player.sleep, player._seek_value, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player.sleep, player._seek_id, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player._tag_duration = 200
         player._get_file_after_end = lambda: "b"
         player.play_file, player._open_file = Mock(), Mock()
         backend = Mock(**{"take_moved.return_value": None, "get_duration.return_value": 200})
@@ -236,10 +237,20 @@ class PlayerTest(TestCase):
             return player._go_on(backend, state)
 
         self.assertFalse(go_on("pause", 199))
-        self.assertFalse(go_on("seamless", 100))
         backend.set_next.assert_not_called()
+
+        # A bar that was moved before doesn't change anything
+        player._seek_value = 180
+        self.assertFalse(go_on("seamless", 100))
+        backend.set_next.assert_called_once_with(None, 0)
         self.assertFalse(go_on("seamless", 190))
-        backend.set_next.assert_called_once_with("b")
+        backend.set_next.assert_called_once_with("b", 0)
+
+        # While it's being moved, it isn't known where the song will be
+        player._seek_id = 1
+        self.assertFalse(go_on("seamless", 190))
+        backend.set_next.assert_not_called()
+        player._seek_id = None
 
         # In another song already
         backend.take_moved.return_value = "b"
@@ -247,17 +258,22 @@ class PlayerTest(TestCase):
         player._open_file.assert_called_once_with("b", ("a", "b"), True, step=1, is_sounding=True)
         backend.take_moved.return_value = None
 
-        self.assertFalse(go_on("fade", 190))
         self.assertFalse(go_on("fade", 197, sdaudio.PAUSED))
-        player.play_file.assert_not_called()
-        self.assertTrue(go_on("fade", 196))
-        player.play_file.assert_called_once_with("b", ("a", "b"), True, step=1, fade=FADE_TIME)
+        backend.set_next.assert_not_called()
+        self.assertFalse(go_on("fade", 190))
+        backend.set_next.assert_called_once_with("b", FADE_TIME)
+
+        # Too short for that
+        player._tag_duration = 15
+        self.assertFalse(go_on("fade", 12))
+        backend.set_next.assert_called_once_with(None, 0)
+        player._tag_duration = 200
 
         # It stops when the song ends
         player.sleep.set(SONG)
         self.assertFalse(go_on("fade", 196))
         self.assertFalse(go_on("seamless", 196))
-        backend.set_next.assert_called_once_with(None)
+        backend.set_next.assert_called_once_with(None, 0)
 
     def test_sleep_timer_pauses_the_song(self):
         """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
@@ -393,6 +409,80 @@ class PlayerTest(TestCase):
 
             line.show_text("It can't be played")
             self.assertFalse(line.rest_label.get_visible())
+
+    def test_the_time_left_is_next_to_the_moon(self):
+        """Over the list it's next to the title, with how many songs there are under it. Off, there's only the moon."""
+
+        songs = self._create_songs(2)
+        player = self._play(songs, broken=())
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.gtkgui import sdplayerwindow
+        from pynicotine.sdsleep import OFF, SONG
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
+        window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())  # it goes with the player
+        player.window_view, now = window, [0]
+        player.sleep._get_time = lambda: now[0]
+        label, button = window.sleep_label, window.sleep_button
+
+        for is_list in (False, True):
+            with self.subTest(is_list=is_list):
+                window.show_list(is_list)
+                off_box = window.window_buttons if is_list else window.sleep_box
+                self.assertEqual((label.get_visible(), button.get_parent()), (False, off_box))
+
+                player.set_sleep("15")
+                self.assertEqual((label.get_text(), label.get_visible()), ("15 min", True))
+                self.assertEqual(button.get_parent(), window.sleep_title_box if is_list else window.sleep_box)
+                self.assertTrue(window.count_label.get_visible())
+
+                now[0] += 14 * 60 + 40
+                player._update()
+                self.assertEqual(label.get_text(), "1 min")
+
+                # When the song ends: what's left of it, if it's known
+                player.set_sleep(SONG)
+                player._duration, player._position = 246, 60
+                window.update_sleep_time()
+                self.assertEqual(label.get_text(), "4 min")
+                player._duration = None
+                window.update_sleep_time()
+                self.assertFalse(label.get_visible())
+
+                player.set_sleep(OFF)
+                self.assertFalse(button.has_css_class("sd-timed"))
+                self.assertEqual(button.get_parent(), off_box)
+                self.assertTrue(window.count_label.get_visible())
+
+    def test_the_waveform_is_between_two_lines(self):
+        """With the usual bar there are none, and the window is as tall as before."""
+
+        songs = self._create_songs(1)
+        player = self._play(songs, broken=())
+
+        from pynicotine.gtkgui import sdplayerwindow  # pylint: disable=import-outside-toplevel
+
+        options = sdplayerwindow.config.sections["souldigger"]
+        options["player_waveform"] = True
+        heights = []
+
+        with patch.object(sdplayerwindow.sdwaveform, "is_available", return_value=True):
+            window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
+            self.addCleanup(window.destroy)
+            _first_line, last_line = window.waveform_lines
+
+            for is_enabled in (True, False, True):
+                options["player_waveform"] = is_enabled
+                window.update_waveform()
+                self.assertEqual([line.get_visible() for line in window.waveform_lines], [is_enabled] * 2)
+                heights.append(window.widget.get_child().measure(1, -1)[1])
+
+        self.assertGreater(heights[0], heights[1])
+        self.assertEqual(heights[0], heights[2])
+        # As much room over the last line as under it
+        self.assertEqual(window.position_box.get_margin_bottom(), window.controls_box.get_margin_top())
+        self.assertEqual(last_line.get_next_sibling(), window.controls_box)
 
     def test_a_song_that_is_gone_is_not_for_another_player(self):
 
@@ -556,7 +646,6 @@ class PlayerTest(TestCase):
         player.add_files([songs[3]], is_next=True)
         player.add_files([others[1]], is_next=False)
         self.assertEqual(player.get_next_files(), (songs[3], others[0], songs[1], songs[2], songs[4], others[1]))
-        self.assertTrue(player.is_mixed)
 
         # The one that plays can't come after itself
         self.assertFalse(player.can_add(songs[0]))
@@ -574,7 +663,7 @@ class PlayerTest(TestCase):
 
         # Another list takes its place
         player.play_file(others[2], others)
-        self.assertEqual((player.queue, player.added, player.is_mixed), (tuple(others), (), False))
+        self.assertEqual((player.queue, player.added), (tuple(others), ()))
 
     def test_songs_you_put_next_when_shuffled(self):
 
@@ -618,7 +707,7 @@ class PlayerTest(TestCase):
         others = self._create_songs(2)
         player = self._play(songs, broken=())
         player.add_files([songs[2]], is_next=True)()
-        self.assertEqual((player.queue, player.added, player.is_mixed), (tuple(songs), (), False))
+        self.assertEqual((player.queue, player.added), (tuple(songs), ()))
 
         # Too late for the one that has started already
         undo = player.add_files(others, is_next=True)
@@ -626,6 +715,113 @@ class PlayerTest(TestCase):
         undo()
         self.assertEqual(player.file_path, others[0])
         self.assertEqual(player.get_next_files(), tuple(songs[1:]))
+
+    def test_a_song_is_taken_out_of_the_ones_that_come_next(self):
+
+        songs = self._create_songs(5)
+        player = self._play(songs, broken=())
+        self.assertIsNone(player.take_out(songs[0]))
+
+        undo = player.take_out(songs[2])
+        self.assertEqual(player.get_next_files(), (songs[1], songs[3], songs[4]))
+        undo()
+        self.assertEqual(player.get_next_files(), tuple(songs[1:]))
+
+        # Undone when the one it went after has been heard, and even the one after it
+        for num_heard, expected in ((1, songs[2:]), (2, [songs[2], songs[4]])):
+            player.play_file(songs[0], songs)
+            undo = player.take_out(songs[2])
+
+            for _index in range(num_heard):
+                player.on_next()
+
+            undo()
+            self.assertEqual(player.get_next_files(), tuple(expected))
+            player.play_file(self._create_songs(1)[0], ())
+
+        # With another music in the player, there's nothing to put it back in
+        player.play_file(songs[0], songs)
+        undo = player.take_out(songs[2])
+        others = self._create_songs(2)
+        player.play_file(others[0], others)
+        undo()
+        self.assertEqual(player.queue, tuple(others))
+
+        # Chosen in its album after taking it out, the album is whole again
+        player.play_file(songs[0], songs)
+        player.take_out(songs[2])
+        player.play_file(songs[2], songs)
+        self.assertEqual(player.get_next_files(), tuple(songs[3:]))
+
+    def test_a_song_that_comes_next_is_moved(self):
+
+        songs = self._create_songs(5)
+        others = self._create_songs(2)
+        player = self._play(songs, broken=())
+        self.assertFalse(player.move_next(songs[1], 0))
+        self.assertTrue(player.move_next(songs[4], 0))
+        self.assertEqual(player.get_next_files(), (songs[4], songs[1], songs[2], songs[3]))
+
+        # One put next goes before the one moved to the front, that stays before the rest
+        player.add_files([others[0]], is_next=True)
+        self.assertEqual(player.get_next_files()[:3], (others[0], songs[4], songs[1]))
+
+        # Further down, it isn't one of those put next any more
+        player.move_next(others[0], 3)
+        self.assertEqual(player.added, (songs[4],))
+        player.add_files([others[1]], is_next=True)
+        self.assertEqual(player.get_next_files(), (others[1], songs[4], songs[1], songs[2], others[0], songs[3]))
+        self.assertEqual(player.queue.index(player.file_path), 0)
+
+    def test_shuffled_songs_are_moved_and_taken_out(self):
+
+        songs = self._create_songs(8)
+        player = self._play(songs, broken=())
+        player.set_shuffled(True)
+        next_files = list(player.get_next_files())
+        undo = player.take_out(next_files[2])
+        player.move_next(next_files[6], 1)
+        expected = [next_files[i] for i in (0, 6, 1, 3, 4, 5)]
+        self.assertEqual(player.get_next_files(), tuple(expected))
+        undo()
+        self.assertEqual(player.get_next_files(), tuple(next_files[i] for i in (0, 6, 1, 2, 3, 4, 5)))
+        player.on_next()
+        self.assertEqual(player.file_path, next_files[0])
+        player.set_shuffled(False)
+
+    def test_the_list_of_what_comes_next(self):
+        """Only the rows that change are made again, and what's taken out can be put back there."""
+
+        songs = self._create_songs(6)
+        player = self._play(songs, broken=())
+        player.covers = Mock()
+
+        from pynicotine.gtkgui import sdplayerwindow  # pylint: disable=import-outside-toplevel
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
+        window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
+        self.addCleanup(window.destroy)
+        changes = []
+        window.next_files.connect("items-changed", lambda _files, *change: changes.append(change))
+
+        def get_shown():
+            return tuple(item.get_string() for item in window.next_files)
+
+        for change, expected in (
+            (lambda: player.move_next(songs[2], 3), (1, 3, 3)),
+            (lambda: window.remove_song(songs[3]), (1, 1, 0)),
+            (player.on_next, (0, 1, 0))
+        ):
+            changes.clear()
+            change()
+            window.update()
+            self.assertEqual(get_shown(), player.get_next_files())
+            self.assertEqual(changes, [expected])
+
+        window.on_undo()
+        window.update()
+        self.assertIn(songs[3], get_shown())
+        self.assertFalse(window.note.get_visible())
 
     def test_what_you_listen_to_is_written_down(self):
 

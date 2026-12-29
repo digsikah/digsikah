@@ -120,6 +120,7 @@
     --sd-fs-small: 12px;
     --sd-fs-list: 12px;
     --sd-fs-body: 14px;
+    --sd-fs-large: 18px;
     --sd-fs-subtitle: 20px;
     --sd-fs-title: 28px;
     --sd-fs-tab: 13px;                     /* Top tabs */
@@ -305,6 +306,11 @@ popover.sd-tour-popover { font-size: var(--sd-fs-body); }
    (WinUI does it with the 5 px above and 6 below of its buttons). Don't undo it in one place: test_sd_optical measures
    it on every screen */
 label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
+/* Letters of several sizes on the same baseline: the line goes up as a whole, since GTK loses count of a baseline with
+   a negative margin, and leaves each text 2 px under what isn't a text */
+.sd-same-line { margin-top: -1px; margin-bottom: 1px; }
+.sd-same-line label { margin-top: 0; margin-bottom: 0; }
+.sd-same-line button.sd-row-heart { margin-top: 1px; margin-bottom: -1px; }
 
 /* Type ramp. The names are those of the Windows 11 ramp (Fluent "Type ramp"), plus Digsikah's dense
    "List" size. For new text, use these classes or one of the --sd-fs-* variables: never loose px
@@ -316,8 +322,9 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
      Body          14  400   .sd-body                     Settings, long texts to read
      Body Strong   14  600   .sd-body-strong              titles of the other boxes and of dialogs, group
                                                           titles above cards, empty screens
-     Subtitle      20  600   .sd-subtitle                 section titles, the person's name, the boxes of your
-                                                          profile, of an artist and of an album
+     Body Large    18  600   .sd-large-strong             titles of the boxes of your profile, of an artist and of
+       Strong                                             an album, and of the groups in Statistics and the collection
+     Subtitle      20  600   .sd-subtitle                 section titles, the person's name
      Title         28  600   .sd-title                    page title (Settings, Help, assistant), the name of
                                                           an artist in their page */
 .sd-caption, .sd-small { font-size: var(--sd-fs-small); }
@@ -325,6 +332,7 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
 .sd-list-strong { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t00); }
 .sd-body     { font-size: var(--sd-fs-body); }
 .sd-body-strong { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
+.sd-large-strong { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
 .sd-subtitle { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-title    { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); }
 .sd-strong   { font-weight: 600; }
@@ -632,13 +640,12 @@ popover.menu modelbutton.sd-mi-ind {
 popover.menu modelbutton.sd-mi-dot { background-position: 36px center; }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-album { background-image: -gtk-icontheme("sd-fl-album-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-image-multiple { background-image: -gtk-icontheme("sd-fl-image-multiple-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-checkmark-circle { background-image: -gtk-icontheme("sd-fl-checkmark-circle-symbolic"); }
+popover.menu modelbutton.sd-mi-shared-folder { background-image: -gtk-icontheme("sd-shared-folder-symbolic"); }
 popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("sd-chevron-down-symbolic"); }
@@ -695,6 +702,7 @@ popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-att
 popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-play-next-symbolic"); }
 popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
 popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
+popover.menu modelbutton.sd-mi-fl-options { background-image: -gtk-icontheme("sd-fl-options-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
@@ -1147,6 +1155,8 @@ scale:active > trough > slider { border-width: 5px; min-width: 6px; min-height: 
 /* The position with the shape of the song (widgets/sdwaveform.py): the track goes, and the thumb is a line as tall as it */
 .sd-waveform-box { margin-left: 4px; color: var(--sd-t0); }
 .sd-waveform { min-height: 34px; color: var(--sd-accent); }
+/* The lines over and under it: a veil, as DividerStrokeColorDefault, as faint over any Mica */
+separator.sd-waveform-line { min-height: 1px; background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent); }
 scale.sd-over-waveform { padding: 0; }
 scale.sd-over-waveform > trough { min-height: 34px; border-radius: 0; background: none; }
 scale.sd-over-waveform > trough > highlight { background: none; }
@@ -2764,6 +2774,9 @@ button.sd-player-cover.sd-away:active image.sd-player-cover-veil { color: var(--
 .sd-player-window .sd-album-artist label.sd-player-large-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; transform-origin: bottom left; transition: opacity 167ms ease-out, transform 250ms cubic-bezier(0, 0, 0, 1); }
 .sd-player-window .sd-player-large-cover.sd-arriving { opacity: 0; transform: scale(0.8); transition: none; }
+/* What is under the cover appears when it arrives from the bar */
+.sd-player-window .sd-player-row { transition: opacity 167ms ease-out; }
+.sd-player-window .sd-player-row.sd-arriving { opacity: 0; transition: none; }
 /* Its window buttons. Over any cover, on a dark plate of their own, so the cover isn't darkened */
 .sd-player-window-buttons > * { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
 window.sd-player-window:hover .sd-player-window-buttons > *, .sd-player-window-buttons:focus-within > * { opacity: 1; }
@@ -2780,16 +2793,31 @@ menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button,
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { color: oklch(from var(--sd-accent) 0.78 c h); background-color: rgba(32, 32, 32, 0.8); }
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { background-color: rgba(64, 64, 64, 0.9); }
+/* With the time that's left. The text needs a plate a bit darker, and out of the cover, more contrast */
+.sd-player-window-buttons > menubutton.sd-icon-button.sd-timed > button { padding: 0 8px; }
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-timed > button:not(:hover) { background-color: rgba(32, 32, 32, 0.86); }
+.sd-player-window-buttons:not(.sd-over-cover) > menubutton.sd-icon-button.sd-timed > button { color: color-mix(in oklab, var(--sd-accent) 65%, var(--sd-t0)); }
 popover.sd-equalizer > contents { padding: 16px; }
 popover.sd-player-volume > contents { padding: 8px 16px 8px 8px; }
 popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
 .sd-gain-fill { color: var(--sd-accent); }
 .sd-gain-fill:disabled { opacity: 0.4; }
 listview.sd-player-next { background: transparent; }
-listview.sd-player-next > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
-listview.sd-player-next > row + row { min-height: 31px; border-top: 1px solid var(--sd-l1); }
-listview.sd-player-next.sd-player-loose > row { min-height: 48px; }
-listview.sd-player-next.sd-player-loose > row + row { min-height: 47px; }
+listview.sd-player-next > row { min-height: 48px; padding: 0 16px; border-radius: 0; }
+listview.sd-player-next > row + row { min-height: 47px; border-top: 1px solid var(--sd-l1); }
+listview.sd-player-next > row > box:drop(active) { border: none; box-shadow: none; }  /* the line says it */
+listview.sd-player-next > row.sd-dragged { opacity: 0.5; }
+listview.sd-player-next > row.sd-drop-over { box-shadow: inset 0 2px var(--sd-accent); }
+listview.sd-player-next > row.sd-drop-under { box-shadow: inset 0 -2px var(--sd-accent); }
+/* Where the list goes under its title and over the song */
+.sd-player-next-box { border-top: 1px solid var(--sd-l1); border-bottom: 1px solid var(--sd-l1); }
+/* The × takes the place of the length. Its lines end where the digits do */
+button.sd-next-remove { min-width: 28px; min-height: 28px; margin-right: -8px; padding: 0; border: none; border-radius: 4px; background: none; box-shadow: none; color: var(--sd-t2); opacity: 0; }
+button.sd-next-remove:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
+button.sd-next-remove:active { background-color: var(--sd-press); }
+listview.sd-player-next > row:hover button.sd-next-remove { opacity: 1; }
+listview.sd-player-next > row:hover overlay > label { opacity: 0; }
+.sd-player-note { margin: 12px 16px 0; padding: 4px 4px 4px 12px; border: 1px solid var(--sd-l2); border-radius: 4px; background-color: var(--sd-tile); }
 listview.sd-player-next > row:selected { background-position: 4px center; }
 listview.sd-player-next > row:focus-visible { outline-offset: -2px; }
 /* The keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top and bottom and
@@ -3536,9 +3564,11 @@ menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* Between two parts of a card the line doesn't touch its edges: the same 16 px of air as the content */
 grid > .sd-dash-cell-after:not(.sd-card), .sd-stats-beside {
   border-left: 1px solid;
-  border-image: linear-gradient(to bottom, transparent 16px, var(--sd-l1) 16px, var(--sd-l1) calc(100% - 16px), transparent calc(100% - 16px)) 1;
+  border-image: linear-gradient(to bottom, transparent 16px, var(--sd-part-line, var(--sd-l1)) 16px, var(--sd-part-line, var(--sd-l1)) calc(100% - 16px), transparent calc(100% - 16px)) 1;
 }
-grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
+grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-part-line, var(--sd-l1)); }
+/* The image of the line at its left would replace the one over it */
+grid > .sd-dash-cell-after.sd-dash-cell-below:not(.sd-card) { border-top: none; box-shadow: inset 0 1px var(--sd-part-line, var(--sd-l1)); }
 image.sd-dash-line-icon { min-width: 32px; min-height: 32px; border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t1); }
 /* Your collection: its latest albums and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; }
@@ -4051,7 +4081,7 @@ window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width
 }
 
 /* ===== Statistics: a board of cards that can be moved, hidden and clicked ===== */
-label.sd-board-group { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+label.sd-board-group { font-size: var(--sd-fs-large); font-weight: 600; color: var(--sd-t00); }
 button.sd-board-group-button { margin: -7px 0 -9px -4px; }
 box.sd-board-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 .sd-board-card menubutton.sd-board-menu > button { color: var(--sd-t2); }
@@ -4110,6 +4140,9 @@ listview.sd-stats-shelf > row:focus:focus-visible .sd-stats-album.sd-dim { opaci
 button.sd-stats-fact:hover { background-color: var(--sd-hover); }
 button.sd-stats-fact:active { background-color: var(--sd-press); }
 button.sd-stats-fact:focus-visible { outline-offset: -2px; }
+/* As clear as those of the numbers of your profile: on dark, --sd-l1 isn't seen on a card */
+@media (prefers-color-scheme: dark) { .sd-stats-fact, .sd-stats-beside { --sd-part-line: rgba(255, 255, 255, .084); } }
+.sd-stats-fact label.sd-large-strong { min-height: 24px; }
 image.sd-stats-chevron { -gtk-icon-size: 12px; color: var(--sd-t2); }
 image.sd-stats-large-flag { -gtk-icon-size: 40px; }
 label.sd-stats-story { font-size: var(--sd-fs-body); }
@@ -4126,7 +4159,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 .sd-glimpse-number:first-child { padding-left: 16px; }
 .sd-glimpse-number:last-child { padding-right: 16px; }
 .sd-glimpse-number:not(:first-child) { border-left: 1px solid var(--sd-glimpse-line); }
-.sd-glimpse-number label.sd-subtitle { min-height: 28px; }
+.sd-glimpse-number label.sd-large-strong { min-height: 28px; }
 .sd-glimpse-country { margin-top: 4px; }
 .sd-glimpse-country image { -gtk-icon-size: 16px; -gtk-icon-shadow: 1px 0 rgba(0, 0, 0, .2), -1px 0 rgba(0, 0, 0, .2), 0 1px rgba(0, 0, 0, .2), 0 -1px rgba(0, 0, 0, .2); }
 .sd-glimpse-numbers:last-child > :first-child { border-bottom-left-radius: 4px; }
@@ -4135,7 +4168,7 @@ button.sd-glimpse-number, box.sd-glimpse-number { padding: 12px 8px 12px 12px; b
 button.sd-glimpse-first-artist, box.sd-glimpse-first-artist { margin: 8px 4px 8px 8px; padding: 8px; }
 button.sd-glimpse-artist, box.sd-glimpse-artist { padding: 4px 8px; margin: 0 8px 0 0; }
 button.sd-glimpse-first-artist, box.sd-glimpse-first-artist, button.sd-glimpse-artist, box.sd-glimpse-artist { min-height: 0; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
-.sd-glimpse-first-artist label.sd-subtitle, .sd-glimpse-first-artist label.sd-body-strong { margin-top: 4px; }
+.sd-glimpse-first-artist label.sd-large-strong, .sd-glimpse-first-artist label.sd-body-strong { margin-top: 4px; }
 .sd-glimpse-artists label.sd-glimpse-title { padding: 16px 8px 0 8px; }
 .sd-glimpse-artists grid { margin-bottom: 12px; }
 .sd-glimpse-artist .sd-artist-circle label.sd-cover-initial { font-size: var(--sd-fs-body); }
@@ -4172,6 +4205,12 @@ box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 4px; padding: 0 4px
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; }
 box.sd-stats-customize { padding: 12px; }
+box.sd-stats-customize > label.sd-box-title { margin-bottom: 4px; }
+box.sd-stats-customize > checkbutton { margin-left: -4px; }  /* its box lined up with the title */
+/* "Move" and its two arrows, in the menu of a card: a row as tall as the others, with its text in their column */
+popover.menu box.sd-menu-note { min-height: 32px; padding: 0 12px; }
+popover.menu box.sd-menu-note > image { color: var(--sd-t2); }
+popover.menu box.sd-board-move { min-height: 32px; padding: 0 4px 0 40px; }
 
 /* "Your collection": the covers of what you share, and an album */
 listview.sd-collection-list { background: none; padding: 0; }
@@ -4225,10 +4264,12 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
     outline-offset: 0; }
 .sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-tile.sd-here-light {
     background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
-box.sd-album-songs, list.sd-album-songs { padding: 4px 0; }
+/* No room over the first song nor under the last one: each is in the middle of its two lines. The last one ends as the box */
+list.sd-album-songs { padding: 0; }
+list.sd-album-songs > row:last-child { border-radius: 0 0 4px 4px; }
 /* The title of a disc: far from the songs over it, and close to its own */
 box.sd-album-disc { margin: 24px 0 4px 0; }
-list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 12px; }
+list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 16px; }
 button.sd-album-song { min-height: 32px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }
 button.sd-album-song:hover { background-color: var(--sd-hover); }
@@ -4237,10 +4278,12 @@ button.sd-album-song:focus-visible { outline-offset: -2px; }
 /* As the tables: the pill 4 px in, and it all starts at 16, under the title of the box */
 list.sd-album-songs > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
 /* The same line between them too */
-list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; border-top: 1px solid var(--sd-l1); }
+list.sd-album-songs > row.activatable + row.activatable:not(.sd-drop-over):not(.sd-drop-under) {
+    box-shadow: inset 0 1px var(--sd-l1); }  /* Not a border: a row 1 px lower inside places its heart 1 px off its letters */
 /* Beside a cover they don't fill the box: the lines, as wide as the texts */
-list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable { min-height: 32px; border-top: none; }
-list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { border-top: 1px solid var(--sd-l1); }
+list.sd-album-songs.sd-beside-cover { padding: 4px 0; }
+list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable:not(.sd-drop-over):not(.sd-drop-under) { box-shadow: none; }
+list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { box-shadow: inset 0 1px var(--sd-l1); }
 list.sd-album-songs > row:selected label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
@@ -4251,7 +4294,6 @@ list.sd-album-songs > row.sd-playing.sd-found label, list.sd-album-songs > row.s
 button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd-here-light label { color: var(--sd-t0); }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
-list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
 /* The heart of a favorite song. The empty one, only when you're about to click it */
 button.sd-heart.sd-on, button.sd-heart.sd-on:hover { color: var(--sd-accent); }
 button.sd-row-heart { min-width: 24px; min-height: 24px; padding: 0; border: none; border-radius: 4px; background: none;
@@ -4260,11 +4302,13 @@ button.sd-row-heart:hover { background-color: var(--sd-hover); color: var(--sd-t
 button.sd-row-heart:active { background-color: var(--sd-press); }
 list.sd-album-songs > row:not(:hover):not(:selected):not(:focus-visible) button.sd-row-heart:not(.sd-on),
 button.sd-song-tile:not(:hover):not(.sd-current):not(:focus-visible) button.sd-row-heart:not(.sd-on) { opacity: 0; }
-/* A loose song by date or in a search: 8 px around it, that light up */
-button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
+/* A song by date or in a search: as the rows of the other lists of songs, from edge to edge */
+button.sd-song-tile { min-height: 52px; padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none;
     font-weight: normal; }
-/* Its cover, level with the title of the box, and between two columns the same 4 px as between two rows */
-button.sd-song-cell { margin: 0 -4px 0 -8px; padding-right: 4px; }
+button.sd-song-tile.sd-lined { box-shadow: inset 0 1px var(--sd-l1); }
+button.sd-song-tile.sd-song-track { min-height: 32px; }
+button.sd-song-tile:focus-visible { outline-offset: -2px; }
+button.sd-song-tile.sd-current label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
 /* What a click on the row does, only when you're about to */
@@ -4272,7 +4316,7 @@ button.sd-song-tile:active { background-color: var(--sd-press); }
 button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }
 /* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
 button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
-    background-size: 3px 14px; background-position: left center; background-repeat: no-repeat; }
+    background-size: 3px 14px; background-position: 4px center; background-repeat: no-repeat; }
 button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light):not(.sd-current) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
@@ -4288,6 +4332,8 @@ button.sd-artist-picture:focus-visible { outline-offset: -4px; }
 .sd-artist-shade label { color: #ffffff; }
 label.sd-artist-summary { color: var(--sd-t2); }
 .sd-artist-shade label.sd-artist-summary { color: #ffffff; }
+/* An album with its songs under it: 16 px around its cover, and 12 to them, with the 4 of the list */
+box.sd-album-header { padding: 16px 16px 8px 16px; }
 button.sd-artist-command { min-width: 32px; padding: 0; }
 button.sd-artist-command:checked { background-color: color-mix(in srgb, var(--sd-accent) 38%, transparent); color: var(--sd-t00); }
 button.sd-artist-command:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 46%, transparent); }

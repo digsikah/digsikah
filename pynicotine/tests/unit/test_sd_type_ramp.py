@@ -65,12 +65,12 @@ class TypeRampTest(TestCase):
     def test_every_text_size_has_every_step(self):
 
         for name, sizes in sdtheme.FONT_SIZES.items():
-            self.assertEqual(len(sizes), 6, name)
-            small, list_size, body, subtitle, title, _tab = sizes
+            self.assertEqual(len(sizes), 7, name)
+            small, list_size, body, large, subtitle, title, _tab = sizes
             # The hierarchy is the same with every text size
-            self.assertTrue(small <= list_size < body < subtitle < title, name)
+            self.assertTrue(small <= list_size < body < large < subtitle < title, name)
 
         css = sdtheme.get_css()
 
-        for step in ("small", "list", "body", "subtitle", "title", "tab"):
+        for step in ("small", "list", "body", "large", "subtitle", "title", "tab"):
             self.assertIn(f"--sd-fs-{step}:", css)

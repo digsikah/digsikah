@@ -9,6 +9,7 @@ import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 
+from pynicotine import sdmissing
 from pynicotine.config import config
 from pynicotine.sdmissing import MissingAlbum
 from pynicotine.sdmissing import find_albums
@@ -131,6 +132,22 @@ class MissingAlbumsTest(TestCase):
         self.assertEqual(pick("Pink Floyd\\1977 - Animals", "Pink Floyd\\Pink_Floyd-Animals-1977-GRP"),
                          [("Animals", "1977")])
 
+        # How it was copied, after a dash and out of brackets
+        self.assertEqual(pick("Bunji Garlin\\Bunji Garlin - Revelation - 2002 - CD - FLAC",
+                              "Bunji Garlin\\Bunji Garlin - Aylian - WEB", artist="Bunji Garlin"),
+                         [("Revelation", "2002"), ("Aylian", "")])
+
+        for name, title in (
+                ("Revelation - - CD - FLAC", "Revelation"), ("Aylian - WEB", "Aylian"),
+                ("Aylian - WEB [FLAC]", "Aylian"),
+                ("Meddle - 24-96", "Meddle"), ("Meddle – 2LP – Vinyl", "Meddle"), ("Meddle - WEB FLAC", "Meddle"),
+                ("Meddle - 320 kbps", "Meddle"), ("Meddle FLAC", "Meddle"), ("Meddle - 16 bit - FLAC", "Meddle"),
+                ("Dark Web", None), ("Black Vinyl", None), ("Vinyl", None), ("24", None), ("Flac", None),
+                ("Live - Unplugged", None), ("Chapter - 24", None), ("Re-Vinyl", None), ("Spider-Web", None),
+                ("Songs - Part 2", None), ("Blue Lines - EP", None), ("Area 128", None), ("Webs - Spider", None)):
+            self.assertEqual(sdmissing._clean_title(name), title or name)  # pylint: disable=protected-access
+            self.assertEqual(get_title_key(name), get_title_key(title or name))
+
         # Someone else playing it
         self.assertEqual(pick("Karaoke\\Pink Floyd - The Wall", "Pink Floyd - The Wall (Tribute)"), [])
         self.assertEqual(pick("The Beatles\\1965 - Help!", "Beatles, The\\1966 - Revolver",
@@ -160,3 +177,9 @@ class KeptAlbumsTest(TestCase):
                     file_handle.write(content)
 
                 self.assertEqual(read_kept_albums("Someone")[0], [])
+
+    def test_names_that_an_older_version_kept(self):
+
+        with tempfile.TemporaryDirectory() as folder_path, patch.object(config, "data_folder_path", folder_path):
+            keep_albums("Someone", [MissingAlbum("Aylian - WEB", "", 1)])
+            self.assertEqual(read_kept_albums("Someone")[0], [MissingAlbum("Aylian", "", 1)])

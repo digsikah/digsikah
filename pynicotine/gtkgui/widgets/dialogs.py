@@ -484,9 +484,10 @@ class MessageDialog(Window):
         self.callback_data = callback_data
         self.destructive_response_id = destructive_response_id
         self.button_icons = button_icons or {}
-        self.container = Gtk.Box(hexpand=True, orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
+        self.container = Gtk.Box(hexpand=True, orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
         self.parent = None
         self.message_label = None
+        self.sd_message_clamp = None
         self.default_focus_widget = None
         self.sd_primary_response_id = None
         self.sd_action_area = None
@@ -556,7 +557,8 @@ class MessageDialog(Window):
             box.append(message_area)                                  # pylint: disable=no-member
 
             message_area.append(title_label)                          # pylint: disable=no-member
-            message_area.append(readable_text(self.message_label))  # pylint: disable=no-member
+            self.sd_message_clamp = readable_text(self.message_label)
+            message_area.append(self.sd_message_clamp)  # pylint: disable=no-member
             message_area.append(self.container)                       # pylint: disable=no-member
             self.sd_message_area = message_area
 
@@ -820,7 +822,9 @@ class EntryDialog(OptionDialog):
     def __init__(self, *args, default="", use_second_entry=False, entry_editable=True, second_entry_editable=True,
                  second_default="", action_button_label=_("_OK"), droplist=None, second_droplist=None,
                  visibility=True, second_visibility=True, max_length=0, second_max_length=0,
-                 multiline=False, show_emoji_icon=False, placeholder="", **kwargs):
+                 multiline=False, show_emoji_icon=False, placeholder="", can_be_empty=False, **kwargs):
+        """can_be_empty: leaving nothing written is an answer too, such as removing a note. Otherwise there's nothing to
+        do until something is written, and the main button waits, as in New Wish."""
 
         super().__init__(*args, buttons=[
             ("cancel", _("_Cancel")),
@@ -845,6 +849,32 @@ class EntryDialog(OptionDialog):
                 visibility=second_visibility, max_length=second_max_length, show_emoji_icon=show_emoji_icon,
                 multiline=multiline, droplist=second_droplist
             )
+
+        if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
+            self._sd_arrange_field(can_be_empty or multiline)
+
+    def _sd_arrange_field(self, can_be_empty):
+
+        # What the text says is the label of the field: as wide as the field, so that it doesn't make the dialog wider
+        self.sd_message_clamp.maximum_callback = None
+        self.sd_message_clamp.maximum = self.ENTRY_WIDTH
+        message = self.message_label.get_label()
+
+        if "\n\n" not in message:  # with an error above, all of it stays as text
+            self.message_label.set_label(message.removesuffix(":").rstrip())
+            add_css_class(self.message_label, "sd-dialog-label")
+
+        if can_be_empty:
+            return
+
+        button = self.widget.get_default_widget()
+        entry = getattr(self.entry_combobox, "entry", None) or self.entry_combobox
+
+        def on_changed(*_args):
+            button.set_sensitive(bool(entry.get_text().strip()))
+
+        entry.connect("notify::text", on_changed)
+        on_changed()
 
     def _add_combobox(self, items, has_entry=True, max_length=0, visibility=True):
 

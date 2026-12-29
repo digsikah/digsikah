@@ -46,6 +46,7 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
@@ -1028,6 +1029,7 @@ class OwnProfileView:
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
+        self.is_arriving = False    # from another section, on the way to one of these pages
         self._is_outdated = False   # more tags were read while the page wasn't on screen
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
@@ -1048,7 +1050,8 @@ class OwnProfileView:
         self.widget.append(self.toolbar_clamp)
 
         # Each page as narrow as it can be, not as the widest of the hidden ones
-        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False,
+        # As long as the fade of Settings
+        self.stack = PageStack(hexpand=True, vexpand=True, hhomogeneous=False, transition_duration=83,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
         # left over stays under it, not inside the tiles
@@ -1101,8 +1104,6 @@ class OwnProfileView:
         self.crumb_box = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(self.crumb_box, "sd-own-profile-crumb")
         toolbar.append(self.crumb_box)
-        self.privacy_button = self._create_privacy_button()
-        toolbar.append(self.privacy_button)
         toolbar.append(Gtk.Box(hexpand=True))
 
         # No "N files uploaded · size" summary here: the tiles right below say the same, and the title would be cut and
@@ -1158,18 +1159,31 @@ class OwnProfileView:
     def _fill_stats_menu(self, menu_button):
 
         menu = Gio.Menu()
+        is_stats = self.page_id == "stats"
 
-        if self.page_id == "stats":
-            section = Gio.Menu()
-            section.append(_("Customize"), "sdstats.customize")
-            menu.append_section(None, section)
+        section = Gio.Menu()
 
-        if self.direction != "played":
+        for label, action_name, is_shown in (
+            (_("Customize"), "customize", is_stats), (_("Export as CSV…"), "export", self.direction != "played")
+        ):
+            if is_shown:
+                item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
+                item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
+                section.append_item(item)
+
+        menu.append_section(None, section)
+
+        if is_stats:
             section = Gio.Menu()
-            section.append(_("Export as CSV…"), "sdstats.export")
+            item = Gio.MenuItem.new(None, None)
+            item.set_attribute_value("custom", GLib.Variant("s", "privacy"))
+            section.append_item(item)
             menu.append_section(None, section)
 
         menu_button.set_menu_model(menu)
+
+        if is_stats:
+            menu_button.get_popover().add_child(self._create_privacy_line(), "privacy")
 
     def fit_filters(self):
         """The filters after the controls, or in a row of their own if they don't fit."""
@@ -1221,28 +1235,15 @@ class OwnProfileView:
             button.set_tooltip_text(names[step] or text)
             set_name(button, ": ".join(filter(None, (text, names[step]))))
 
-    def _create_privacy_button(self):
-        """"Only you", beside the title of Statistics: a click says what is never shown."""
+    @staticmethod
+    def _create_privacy_line():
+        """Who sees Statistics, at the end of its "…". It only informs: there's nothing to press."""
 
-        content = Gtk.Box(spacing=8)
-        content.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
-        self.privacy_label = Gtk.Label(label=_("Only you"))
-        content.append(self.privacy_label)
-        flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        flyout.append(new_label(_("Only you can see these statistics"), css_classes=("sd-list-strong",)))
-
-        label = new_label(_("Who downloads from you, from where and at what time is never shown."),
-                          css_classes=("sd-t2",), wrap=True)
-        label.set_width_chars(40)
-        label.set_max_width_chars(40)
-        flyout.append(label)
-        popover = Gtk.Popover(child=flyout)
-        add_css_class(popover, "sd-dash-flyout")
-
-        button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False, valign=Gtk.Align.CENTER,
-                                margin_start=4)
-        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Only you")])
-        return button
+        line = Gtk.Box(spacing=12, tooltip_text=_("Nobody else can see who downloads from you or when"))
+        add_css_class(line, "sd-menu-note")
+        line.append(Gtk.Image(icon_name="sd-eye-symbolic"))
+        line.append(new_label(_("Only you can see them"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        return line
 
     def on_customize(self, *_args):
         self.stats_page.popup_customize(self.stats_menu_button)
@@ -1250,26 +1251,10 @@ class OwnProfileView:
     def on_toolbar_width(self, width):
 
         self.toolbar_width = width
-        self._fit_privacy_text()
         self._fit_crumbs()
         self._fit_edit_buttons()
         self.fit_filters()
         return GLib.SOURCE_REMOVE
-
-    def _fit_privacy_text(self):
-
-        if not self.toolbar_width or not self.privacy_button.get_visible():
-            return
-
-        self._show_privacy_text(True)
-
-        if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.toolbar_width:
-            # Better the icon alone than the title cut
-            self._show_privacy_text(False)
-
-    def _show_privacy_text(self, is_shown):
-        self.privacy_label.set_visible(is_shown)
-        self.privacy_button.set_tooltip_text(None if is_shown else self.privacy_label.get_label())
 
     @staticmethod
     def _segmented(choices, current, callback):
@@ -1307,7 +1292,6 @@ class OwnProfileView:
             self.toolbar_clamp.maximum = maximum
             self.toolbar_clamp.queue_resize()
 
-        self.privacy_button.set_visible(self.page_id == "stats")
         # What you listen to isn't a transfer
         self.history_button.set_visible(self.page_id == "stats" and self.direction != "played")
 
@@ -1322,7 +1306,6 @@ class OwnProfileView:
         self.edit_stack.set_visible(self.page_id in {"profile", "edit"})
         self.edit_stack.set_visible_child(self.done_button if self.page_id == "edit" else self.edit_button)
 
-        self._fit_privacy_text()
         self._fit_crumbs()
         self._fit_edit_buttons()
 
@@ -1359,6 +1342,12 @@ class OwnProfileView:
 
         album = self._hold_album_page(page_id or self.page_id)
         left_item = None
+        # Coming from another section, the page that was left here isn't what you were looking at. To and from the
+        # covers there's no fade either: a large screen full of them takes 40 ms to paint, so it was seen in jerks, and
+        # the bars that only Your collection has moved the page that was leaving
+        has_fade = (album is None and not self.is_arriving
+                    and not {self.page_id, page_id or self.page_id} & set(COLLECTION_PAGES))
+        self.is_arriving = False
 
         if page_id is not None:
             self.collection_page.keep_place()
@@ -1408,7 +1397,7 @@ class OwnProfileView:
         focus_widget = window.get_focus()
         had_focus = focus_widget is not None and focus_widget.is_ancestor(self.stack)
         self.stack.set_transition_type(
-            Gtk.StackTransitionType.CROSSFADE if album is None else Gtk.StackTransitionType.NONE)
+            Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
         self.refresh()
 
         if album is not None:
@@ -1552,9 +1541,10 @@ class OwnProfileView:
     def is_whole_collection(self):
         return self.page_id == "collection"
 
-    def is_section_page(self):
-        """Under the tab of Your collection, and not one more page of your profile."""
-        return is_collection_shown() and self.is_collection_page()
+    def is_section_page(self, page_id=None):
+        """Under the tab of Your collection, and not one more page of your profile. page_id: the one on screen, if it
+        isn't said."""
+        return is_collection_shown() and (page_id or self.page_id) in COLLECTION_PAGES
 
     def is_section_top(self):
         """Where Esc has nothing to close: leaving from here is going to another section."""
@@ -2224,7 +2214,7 @@ class OwnProfileView:
 
         header = Gtk.Box(spacing=12)
         add_css_class(header, "sd-dash-header")
-        header.append(new_label(title, css_classes=("sd-subtitle",), hexpand=True))
+        header.append(new_label(title, css_classes=("sd-large-strong",), hexpand=True))
 
         if note:
             OwnProfileView.add_header_note(header, note)
@@ -2967,10 +2957,13 @@ class OwnProfileView:
         add_css_class(card, "sd-headed")
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
-        header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
-                                css_classes=("sd-box-title",), ellipsize=False))
+        texts = Gtk.Box(spacing=12, hexpand=True)
+        texts.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
+                               css_classes=("sd-box-title",), ellipsize=False))
         self.history_numbers = full_text_when_cut(new_label(css_classes=("sd-t2",), hexpand=True))
-        header.append(self.history_numbers)
+        texts.append(self.history_numbers)
+        stand_on_line(texts)
+        header.append(texts)
 
         # As wide as what it says, like the field of "Your collection"
         self.history_entry = search_entry = Gtk.SearchEntry(

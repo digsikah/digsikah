@@ -350,18 +350,22 @@ class ChatSidebar:
         views = self.chat_views[current] = TitleViews((
             ("chats", "sd-chat-symbolic", _("Conversations"), None),
             ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms"), None)
-        ), current, lambda view: self._on_chat_view_clicked(current, view))
+        ), current, self.show_view)
         return views
 
-    def _on_chat_view_clicked(self, current, view):
+    def slide_chat_view(self, previous_page_id, page_id):
+        """From one of the two lists to the other, their pages look like one that changes."""
 
-        self.show_view(view)
-        self.chat_views[view].slide_from(current)
+        views = {"private": "chats", "chatrooms": "rooms"}
 
-        if view != current:
-            # The buttons of the two pages are in the same place, so it looks like one that changes
-            button = self.new_room_button if view == "rooms" else self.new_message_button
-            button.get_child().come_from_the_other()
+        if previous_page_id == page_id or previous_page_id not in views or page_id not in views:
+            return
+
+        self.chat_views[views[page_id]].slide_from(views[previous_page_id])
+
+        # The buttons of the two pages are in the same place too
+        button = self.new_room_button if page_id == "chatrooms" else self.new_message_button
+        button.get_child().come_from_the_other()
 
     # The list of your conversations #
     def _build_users_card(self):
@@ -2355,7 +2359,7 @@ class ChatSidebar:
         EntryDialog(
             application=self.window.application,
             title=_("New message"),
-            message=_("Who do you want to write to? Type their Soulseek username:"),
+            message=_("Who do you want to write to?\nType their Soulseek username."),
             action_button_label=_("_Write"),
             droplist=sorted(core.buddies.users),
             callback=self.on_new_message_response
