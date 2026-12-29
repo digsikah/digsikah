@@ -4465,8 +4465,12 @@ msgid "_Create"
 msgstr "_Crea"
 
 #: pynicotine/gtkgui/sdchat.py:913
-msgid "Who do you want to write to? Type their Soulseek username:"
-msgstr "A chi vuoi scrivere? Scrivi il suo nome utente di Soulseek:"
+msgid ""
+"Who do you want to write to?\n"
+"Type their Soulseek username."
+msgstr ""
+"A chi vuoi scrivere?\n"
+"Scrivi il suo nome utente di Soulseek."
 
 #: pynicotine/gtkgui/sdchat.py:914
 msgid "_Write"

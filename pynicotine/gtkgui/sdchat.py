@@ -2357,7 +2357,7 @@ class ChatSidebar:
         EntryDialog(
             application=self.window.application,
             title=_("New message"),
-            message=_("Who do you want to write to? Type their Soulseek username:"),
+            message=_("Who do you want to write to?\nType their Soulseek username."),
             action_button_label=_("_Write"),
             droplist=sorted(core.buddies.users),
             callback=self.on_new_message_response
