@@ -173,14 +173,68 @@ def get_loose_song(file_path, info):
                      (os.path.dirname(file_path),), file_path)
 
 
-def get_info_text(file_path, info):
-    """"Set It Off · 2002 · FLAC 16-bit · 44.1 kHz". The album, if it isn't called like the song or the artist."""
+def get_info_parts(file_path, info):
+    """"Set It Off", "2002" and "FLAC 16-bit · 44.1 kHz". The album, if it isn't called like the song or the artist."""
 
     attributes = FileAttributes(
         bitrate=round(info.bitrate) if info.bitrate and not info.bit_depth else None,
         sample_rate=info.sample_rate if info.bit_depth else None, bit_depth=info.bit_depth)
     quality = format_quality(os.path.basename(file_path), attributes)
-    return " · ".join(part for part in (info.other_album, info.year, quality) if part)
+    return info.other_album, info.year, quality
+
+
+class InfoLine(Gtk.Box):
+    """Album, year and quality in one line. What doesn't fit goes whole, starting by the least important: first the
+    kHz, then the year. Only then is the album cut, and the format always shows. The whole line is in the tooltip."""
+
+    __gtype_name__ = "DigsikahPlayerInfoLine"
+
+    def __init__(self, width):
+        """width: the logical pixels there are for it."""
+
+        super().__init__()
+        self.width = width
+        self.text = ""
+        self.album_label, self.rest_label = (
+            new_label(css_classes=("sd-t2", "sd-small"), ellipsize=is_album) for is_album in (True, False))
+        self.append(self.album_label)
+        self.append(self.rest_label)
+        # The text is only measured right with its size, that comes with the window
+        self.connect("map", lambda *_args: self._fit())
+        self._parts = ("", "", "")
+
+    def show_text(self, text):
+        self.show_parts(text, "", "")
+
+    def show_parts(self, album, year, quality):
+
+        self._parts = (album, year, quality)
+        self.text = " · ".join(part for part in self._parts if part)
+        self._fit()
+
+    def _fit(self):
+
+        album, year, quality = self._parts
+        file_format = quality.split(" · ", maxsplit=1)[0]
+        width = round(self.width * get_ui_scale())
+
+        for rest in ((year, quality), (year, file_format), (file_format,)):
+            rest_text = " · ".join(part for part in rest if part)
+
+            if album and rest_text:
+                rest_text = " · " + rest_text
+
+            text = album + rest_text
+
+            if self.album_label.create_pango_layout(text).get_pixel_size()[0] <= width:
+                break
+
+        self.album_label.set_text(album)
+        self.rest_label.set_text(rest_text)
+        self.album_label.set_visible(bool(album))
+        self.rest_label.set_visible(bool(rest_text))
+        is_whole = text == self.text and self.album_label.create_pango_layout(text).get_pixel_size()[0] <= width
+        self.set_tooltip_text(None if is_whole else self.text)
 
 
 class PlayerWindow(Window):
@@ -281,9 +335,9 @@ class PlayerWindow(Window):
             button.connect("clicked", on_clicked)
             box.append(button)
 
-        self.info_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        self.info_label.set_margin_top(4)
-        box.append(self.info_label)
+        self.info_line = InfoLine(COVER_SIZE - 2 * MARGIN)
+        self.info_line.set_margin_top(4)
+        box.append(self.info_line)
         return Gtk.WindowHandle(child=box)
 
     def _create_next_box(self):
@@ -474,7 +528,6 @@ class PlayerWindow(Window):
         self._shown_path = player.file_path
         # Without tags, the folder says more than an empty line
         artist = info.artist or os.path.basename(os.path.dirname(player.file_path))
-        info_text = describe_failure(player.file_path) if player.is_failed else get_info_text(player.file_path, info)
         is_in_collection = player.is_in_collection()
 
         for button, text, can_go in ((self.title_button, info.title, is_in_collection),
@@ -483,7 +536,10 @@ class PlayerWindow(Window):
             button.set_can_target(can_go)
             button.set_focusable(can_go)
 
-        self.info_label.set_text(info_text)
+        if player.is_failed:
+            self.info_line.show_text(describe_failure(player.file_path))
+        else:
+            self.info_line.show_parts(*get_info_parts(player.file_path, info))
 
         self.widget.set_title(f"{info.title} · {info.artist}" if info.artist else info.title)
 

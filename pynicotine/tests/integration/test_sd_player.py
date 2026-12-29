@@ -212,7 +212,7 @@ class PlayerTest(TestCase):
         import gi  # pylint: disable=import-outside-toplevel
         gi.require_version("Gtk", "4.0")
         from pynicotine.gtkgui.sdplayer import SongInfo  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdplayerwindow import get_info_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import get_info_parts  # pylint: disable=import-outside-toplevel
 
         file_path = os.path.join("music", "Tapes", "03.flac")
 
@@ -228,8 +228,42 @@ class PlayerTest(TestCase):
             with self.subTest(title=title, artist=artist, album=album):
                 info = SongInfo(title, artist=artist, album=album, year="2019")
                 self.assertEqual(info.get_details(file_path), details)
-                self.assertTrue(get_info_text(file_path, info).startswith(f"{window_album} · 2019" if window_album
-                                                                          else "2019"))
+                self.assertEqual(get_info_parts(file_path, info)[:2], (window_album, "2019"))
+
+    def test_the_line_of_the_window_drops_whole_pieces(self):
+        """The kHz first, then the year. The album is only cut when it doesn't fit with the format alone."""
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        if not Gtk.init_check():
+            self.skipTest("No display")
+
+        from pynicotine.gtkgui.sdplayerwindow import InfoLine  # pylint: disable=import-outside-toplevel
+
+        quality = "FLAC 16-bit · 44.1 kHz"
+        line = InfoLine(0)
+
+        def get_width(text):
+            return line.album_label.create_pango_layout(text).get_pixel_size()[0]
+
+        whole = f"Album · 1998 · {quality}"
+
+        with patch("pynicotine.gtkgui.sdplayerwindow.get_ui_scale", return_value=1):
+            for shown in (whole, "Album · 1998 · FLAC 16-bit", "Album · FLAC 16-bit"):
+                line.width = get_width(shown)
+                line.show_parts("Album", "1998", quality)
+                self.assertEqual(line.album_label.get_text() + line.rest_label.get_text(), shown)
+                self.assertEqual(line.get_tooltip_text(), None if shown == whole else whole)
+
+            line.width = get_width("Album · FLAC 16-bit") - 1
+            line.show_parts("Album", "1998", quality)
+            self.assertEqual(line.rest_label.get_text(), " · FLAC 16-bit")
+            self.assertEqual(line.get_tooltip_text(), whole)
+
+            line.show_text("It can't be played")
+            self.assertFalse(line.rest_label.get_visible())
 
     def test_a_song_that_is_gone_is_not_for_another_player(self):
 
