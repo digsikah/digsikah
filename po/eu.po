@@ -21448,3 +21448,11 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "Giltzarrapodun karpeta edo fitxategi %s"
 msgstr[1] "Giltzarrapodun %s karpeta edo fitxategi"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Azken 30 egunak"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Nork deskargatzen dizun"

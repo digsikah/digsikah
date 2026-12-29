@@ -23056,3 +23056,11 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o fitxer amb candau"
 msgstr[1] "%s carpetes o fitxers amb candau"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Últims 30 dies"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Qui et baixa"

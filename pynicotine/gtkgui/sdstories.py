@@ -127,6 +127,7 @@ class Stories:
     MIN_ARTIST_COUNTRIES = 5
     MAX_FINDS = 7      # the most unusual ones, a different one each day
     ART_SIZE = 40
+    SMALL_ART_SIZE = 32
 
     def __init__(self, own_profile, covers):
 
@@ -494,10 +495,10 @@ class Stories:
         self.is_reading = is_reading
         self.stories = self.get_stories()
 
-    def _create_art(self, story):
+    def _create_art(self, story, is_small=False):
 
         if story.album is not None:
-            art = Cover(self.ART_SIZE)
+            art = Cover(self.SMALL_ART_SIZE if is_small else self.ART_SIZE)
             add_css_class(art, "sd-small-cover")
             art.show_album(*story.album, self.covers)
 
@@ -506,7 +507,7 @@ class Stories:
             add_css_class(art, "sd-stats-large-flag")
 
         elif story.username is not None:
-            avatar = PersonAvatar(story.username)
+            avatar = PersonAvatar(story.username, size="small" if is_small else "normal")
             avatar.set_username(story.username)
             art = avatar.widget
 
@@ -537,10 +538,17 @@ class Stories:
 
         return box
 
-    def _create_tile(self, story, has_click=True):
+    def create_tile(self, story, on_click, click_text):
+        """A small one with a click of its own, or without any."""
+
+        details = (story.note, self._format_day(story.day), click_text if on_click is not None else None)
+        tooltip = " · ".join(text for text in details if text)
+        return create_strip_tile(self._create_content(story, is_small=True), on_click, tooltip or None)
+
+    def _create_content(self, story, is_small=False):
 
         content = Gtk.Box(spacing=12)
-        content.append(self._create_art(story))
+        content.append(self._create_art(story, is_small))
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER, hexpand=True)
         label = Gtk.Label(
             label=get_markup(story.text), use_markup=True, xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
@@ -553,6 +561,14 @@ class Stories:
             texts.append(self._create_flags(story.countries))
 
         content.append(texts)
+
+        if story.username is not None and not story.folder_paths:
+            self._add_ban_mark(content, story.username)
+
+        return content
+
+    def _create_tile(self, story, has_click=True):
+
         own_profile = self.own_profile
         on_click = click_text = None
 
@@ -563,11 +579,8 @@ class Stories:
         elif story.username is not None:
             on_click, click_text = lambda: own_profile.show_user(story.username), _("Open their profile")
 
-        if story.username is not None and not story.folder_paths:
-            self._add_ban_mark(content, story.username)
-
         tooltip = " · ".join(text for text in (story.note, self._format_day(story.day), click_text) if text)
-        tile = create_strip_tile(content, on_click, tooltip or None)
+        tile = create_strip_tile(self._create_content(story), on_click, tooltip or None)
 
         if on_click is not None:
             add_context_click(tile, lambda pos_x, pos_y: self._popup_menu(tile, story, pos_x, pos_y))

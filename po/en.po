@@ -18844,3 +18844,11 @@ msgstr "Request from %s denied"
 #: pynicotine/gtkgui/application.py
 msgid "Shared folders up to date"
 msgstr "Shared folders up to date"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Who downloads from you"

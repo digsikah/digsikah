@@ -24384,3 +24384,11 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s verschlossener Ordner oder verschlossene Datei"
 msgstr[1] "%s verschlossene Ordner oder Dateien"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Wer von dir lädt"

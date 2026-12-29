@@ -9,6 +9,7 @@ import threading
 import time
 
 from collections import Counter
+from functools import partial
 
 from gi.repository import Gio
 from gi.repository import GLib
@@ -1011,7 +1012,7 @@ class OwnProfileView:
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.profile_width = self.CONTENT_WIDTH
-        self.stories = None         # the fun facts under your collection
+        self.stories = None         # the fun facts under your collection, while they are all the glimpse has
         self.collection_tag = None  # who sees it, while you edit your profile
         self.is_profile_stacked = False
         self.is_about_open = False  # the whole About me, if it's long
@@ -1725,6 +1726,8 @@ class OwnProfileView:
         """Both columns end at the same height: when the card on the left is taller, more fun facts. If it's taller
         still, the boxes on the right end before it, without a gap inside."""
 
+        from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel,cyclic-import
+
         scale = get_ui_scale()
         left_height = left.measure(Gtk.Orientation.VERTICAL, round(self.PROFILE_CARD_WIDTH * scale))[1]
 
@@ -1732,10 +1735,12 @@ class OwnProfileView:
             return left_height - right.measure(
                 Gtk.Orientation.VERTICAL, round(self._get_music_width() * scale))[1]
 
-        while get_missing() > self.stories.ROW_HEIGHT * scale / 2 and self.stories.show_more():
+        max_missing = StoryList.ROW_HEIGHT * scale / 2
+
+        while self.stories is not None and get_missing() > max_missing and self.stories.show_more():
             pass
 
-        right.set_valign(Gtk.Align.START if get_missing() > self.stories.ROW_HEIGHT * scale / 2 else Gtk.Align.FILL)
+        right.set_valign(Gtk.Align.START if get_missing() > max_missing else Gtk.Align.FILL)
 
     def _fill_music(self, box):
 
@@ -2173,17 +2178,20 @@ class OwnProfileView:
     # Statistics #
 
     def _build_glimpse(self):
-        """How many people took your music in the last month and a few fun facts, others each day. Nobody else sees
-        it."""
+        """Who took your music in the last month, what they want most and a fun fact, another one each day. Until
+        there's enough to compare, only how many people and the fun facts. Nobody else sees it."""
 
+        from pynicotine.gtkgui.sdglimpse import Glimpse  # pylint: disable=import-outside-toplevel,cyclic-import
+        from pynicotine.gtkgui.sdglimpse import get_top_albums  # pylint: disable=import-outside-toplevel,cyclic-import
         from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel,cyclic-import
 
         statistics = self.source.get_statistics("up")
         period = self.source.get_period(self.GLIMPSE_PERIOD)
         uploads = statistics.get_period_transfers(period)
-        numbers = ""
+        albums = get_top_albums(statistics, uploads)
+        numbers = _("Last 30 days") if albums else ""
 
-        if uploads:
+        if uploads and not albums:
             num_users = len({transfer.username for transfer in uploads})
             num_countries = len({transfer.country for transfer in uploads if transfer.country is not None})
             numbers = ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
@@ -2206,12 +2214,19 @@ class OwnProfileView:
                 period=self.GLIMPSE_PERIOD if uploads or not statistics.transfers else "all"))
 
         box = self._create_summary_box(_("Your statistics"), numbers, control)
-        self.stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
-        self.stories.fill(statistics, uploads, period.today, True, self.source.is_reading("up", period))
+        stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
+        stories.fill(statistics, uploads, period.today, True, self.source.is_reading("up", period))
+        self.stories = None if albums else stories
 
-        if self.stories.stories:
-            self.stories.show_more()
-            box.append(self.stories.widget)
+        if albums:
+            box.append(Glimpse(statistics, uploads, albums, self.covers, stories,
+                               None if self.page_id == "edit" else partial(
+                                   self._open_statistics, period=self.GLIMPSE_PERIOD)))
+            return box
+
+        if stories.stories:
+            stories.show_more()
+            box.append(stories.widget)
             return box
 
         text = _("Nobody has downloaded anything from you yet")
