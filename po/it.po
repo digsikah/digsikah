@@ -23872,3 +23872,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s cartella o file con lucchetto"
 msgstr[1] "%s cartelle o file con lucchetto"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "Hai %(num)s brano su %(total)s"
+msgstr[1] "Hai %(num)s brani su %(total)s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Scarica quello che manca"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Scarica i %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "mancano %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Aprilo"

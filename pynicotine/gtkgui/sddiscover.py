@@ -293,9 +293,11 @@ class PersonBlock:
 
 class PersonHead:
     """The header of a conversation: picture, name and a grey line in 48 px, its line level with the box on the left.
-    In a narrow Discover it's also the one of the chosen person, with their buttons on the right."""
+    In a narrow Discover it's also the one of the chosen person, with their buttons on the right.
+    has_only_icons: the buttons never have a text, however wide it is: there are more under it.
+    on_back: ← before the picture, that show_back() shows."""
 
-    def __init__(self, on_name_clicked=None):
+    def __init__(self, on_name_clicked=None, has_only_icons=False, on_back=None):
 
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
 
@@ -318,16 +320,36 @@ class PersonHead:
         self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
         self.widget.append(self.buttons)
 
+        self.has_only_icons = has_only_icons
+        self.back_button = None
+
+        if on_back is not None:
+            self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back"),
+                                          valign=Gtk.Align.CENTER, visible=False)
+            self.back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back")])
+
+            for css_class in ("sd-back-arrow", "flat", "sd-icon-button", "sd-header-back"):
+                add_css_class(self.back_button, css_class)
+
+            self.back_button.connect("clicked", lambda *_args: on_back())
+            self.widget.prepend(self.back_button)
+
         self._is_narrow = False
         on_every_frame(self.widget, self._on_tick)
         on_new_width(self.widget, lambda: self._on_tick(self.widget, None))
+
+    def show_back(self, is_shown):
+        """While something they have takes the place of what the page shows: their name no longer opens it."""
+
+        self.back_button.set_visible(is_shown)
+        self.widget.sd_set_name_link(not is_shown)
 
     def _on_tick(self, widget, _clock):
         """In a narrow card the buttons keep only their icon, with the name in the tooltip, as a CommandBar, or there's
         no room left for the name of the person."""
 
         width = widget.get_width()
-        is_narrow = 0 < width < round(HEAD_ICONS_BELOW * get_ui_scale())
+        is_narrow = width > 0 and (self.has_only_icons or width < round(HEAD_ICONS_BELOW * get_ui_scale()))
 
         if width > 0 and is_narrow != self._is_narrow:
             self._is_narrow = is_narrow
@@ -342,6 +364,9 @@ class PersonHead:
 
             if button is not None and (button.get_tooltip_text() or widget.get_text()) == widget.get_text():
                 button.set_tooltip_text(widget.get_text() if self._is_narrow else None)
+                # As square as the ones that never have a text
+                (add_css_class if self._is_narrow else remove_css_class)(button, "sd-pane-icon-button")
+                widget.get_parent().set_halign(Gtk.Align.CENTER if self._is_narrow else Gtk.Align.FILL)
                 button.update_property([Gtk.AccessibleProperty.LABEL], [widget.get_text()])
             return
 
@@ -441,7 +466,9 @@ def add_person_card(page, parent, beside=None, wrap=None):
     frame.set_margin_start(12)
     parent.append(frame)
 
-    head = PersonHead()
+    # As in a conversation, the name opens the profile. It goes in place of what the page shows, and ← brings it back
+    head = PersonHead(on_name_clicked=lambda: page.person_block.show_profile(True), has_only_icons=True,
+                      on_back=lambda: page.person_block.show_profile(False))
     card.append(head.widget)
     page.person_block = PersonBlock(page, card, head, on_profile_toggled=lambda: on_profile_toggled())
     page.person_views = PersonViews(page.window, page.person_block)
@@ -475,6 +502,7 @@ def add_person_card(page, parent, beside=None, wrap=None):
             page.album_columns.set_has_songs(has_person)
 
         head.widget.set_visible(has_person and is_short)
+        head.show_back(has_person and is_short and page.person_block.sd_shows_profile)
         reference.set_visible(has_person and not is_short)
 
         if beside is not None:
@@ -528,7 +556,8 @@ class RecordRows:
 
     def _add_group(self, entries, order, title, count):
 
-        entries.append(WidgetEntry(("group", order), ("group", order, title, count, order in self._collapsed_groups),
+        entries.append(WidgetEntry(("group", order), (
+            "group", order, title, self._count_records(count), order in self._collapsed_groups),
                                    lambda: self._create_group_row(order, title, count)))
 
     def on_group_clicked(self, _button, order):
@@ -714,7 +743,7 @@ class PeopleRecords(RecordRows):
 
     def on_album_columns_changed(self):
         """The songs are beside the records, in their place or hidden: ← goes with them when they're alone."""
-        self.record_songs.back_button.set_visible(self.album_columns.shows_only_songs)
+        self.record_songs.set_alone(self.album_columns.shows_only_songs)
 
     def show_columns(self, shows_list, shows_detail):
         """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
@@ -1422,7 +1451,8 @@ class DiscoverPage(PeopleRecords):
         # screen. After it, the songs of the album you pick
         from pynicotine.gtkgui.sdrecordsongs import RecordSongs  # pylint: disable=import-outside-toplevel
         self.record_songs = RecordSongs(
-            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder)
+            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder,
+            lambda file_path: self.window.sd_users.show_in_collection(file_path))
         right = add_person_card(self, body, beside=self.record_songs.widget)
         self.albums_header, _title = sdpersoncard.music_header(_("Albums"))
         right.append(self.albums_header)

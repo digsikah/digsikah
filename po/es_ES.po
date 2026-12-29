@@ -23386,3 +23386,28 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o archivo con candado"
 msgstr[1] "%s carpetas o archivos con candado"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "You have %(num)s of %(total)s song"
+msgid_plural "You have %(num)s of %(total)s songs"
+msgstr[0] "Tienes %(num)s de %(total)s canción"
+msgstr[1] "Tienes %(num)s de %(total)s canciones"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download the missing one"
+msgstr "Descarga la que falta"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "Download the other %s"
+msgstr "Descarga las %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s missing"
+msgstr "faltan %s"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Open it"
+msgstr "Ábrelo"

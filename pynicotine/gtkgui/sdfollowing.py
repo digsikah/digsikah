@@ -142,7 +142,8 @@ class FollowingPage(PeopleRecords):
         self.container.append(self.people_card)
 
         self.record_songs = RecordSongs(
-            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder)
+            self.on_download_folder, lambda: self.album_columns.open_songs(False), self.choose_download_folder,
+            lambda file_path: self.window.sd_users.show_in_collection(file_path))
         right = add_person_card(self, self.container, beside=self.record_songs.widget, wrap=self._add_folders_view)
         self.albums_header, title = music_header("")
         title.set_visible(False)
@@ -925,7 +926,10 @@ class FollowingPage(PeopleRecords):
 
             if item is None:
                 quality, is_lossless = self._get_downloaded_quality(folder)
-                item = self._item(folder_path, [], folder["num_files"], quality=quality, size=folder["size"])
+                # A folder without music isn't among their records, but its files are in their list
+                folder_files, is_locked = files.get(folder_path, ((), False))
+                item = self._item(folder_path, list(folder_files), len(folder_files) or folder["num_files"],
+                                  quality=quality, size=folder["size"], is_locked=is_locked)
                 item["is_lossless"] = is_lossless
 
             if folder_path not in files:

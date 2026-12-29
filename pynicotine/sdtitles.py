@@ -21,6 +21,11 @@ DISC_FOLDER_PATTERN = re.compile(
     r"([0-9]{1,3}|[a-d]|[ivx]{1,4})\s*+[\])]?\s*+$",
     re.IGNORECASE)
 
+# "01 - ", "3. ", "07 " and, with the number of the disc, "1-07 "
+_TRACK_NUMBER = re.compile(r"\s*(?:\d{1,2}[-.](?=\d{2}(?!\d)))?(?P<number>\d{1,3})(?P<separator>\s*[-._)]+\s*|\s+)(?=\S)")
+_YEAR_IN_BRACKETS = re.compile(r"\s*[(\[]\d{4}[)\]]")
+_NOT_WORD = re.compile(r"[\W_]+")
+
 
 def split_disc_folder(folder_path):
     """"music\\The Wall\\CD2" → (["music", "The Wall"], "CD2"): "CD2" alone doesn't say which record it is."""
@@ -160,6 +165,53 @@ def get_full_song_title(virtual_path, file_path=None):
         artist = get_folder_artist(virtual_path.rpartition("\\")[0], [file_path] if file_path else ())
 
     return f"{artist} — {without_artist(title, artist)}" if artist else title
+
+
+def _fold_name(text):
+    return _NOT_WORD.sub(" ", text.casefold()).strip()
+
+
+def _without_common_start(names, known_names):
+    """Without the "Artist - " or "Album - " that every name of the folder starts with."""
+
+    while len(names) > 1 and all(" - " in name for name in names):
+        starts = {_fold_name(name.partition(" - ")[0]) for name in names}
+
+        if len(starts) != 1 or not starts <= known_names:
+            break
+
+        names = [name.partition(" - ")[2].strip() for name in names]
+
+        if not all(names):
+            break
+
+    return names
+
+
+def get_track_titles(names, artist=None, album=None):
+    """[(number or "", title)] of the songs of a folder, from the names of their files without the extension:
+    "01 - Nina Simone - Sinnerman" → ("1", "Sinnerman"). Only what the whole folder agrees on is taken off, so a name
+    that says something else stays as it is: "7 Rings" isn't the seventh song."""
+
+    known_names = {_fold_name(name) for name in (
+        artist or "", LEADING_YEAR_PATTERN.sub("", album or ""), _YEAR_IN_BRACKETS.sub("", album or "")) if name}
+    known_names.discard("")
+    titles = _without_common_start(
+        [name.replace("_", " ") if " " not in name else name for name in names], known_names)
+    matches = [_TRACK_NUMBER.match(title) for title in titles]
+    num_matches = sum(match is not None for match in matches)
+    has_numbers = num_matches > 1 and num_matches >= 0.8 * len(titles) and all(
+        # A number and only a space can be the start of a title, unless it's written as 01
+        match["separator"].strip() or match["number"].startswith("0") or int(match["number"]) <= len(titles)
+        for match in matches if match)
+    numbers = [""] * len(titles)
+
+    if has_numbers:
+        numbers = [str(int(match["number"])) if match else "" for match in matches]
+        titles = _without_common_start(
+            [title[match.end():] if match else title for title, match in zip(titles, matches)], known_names)
+
+    return [(number, title.strip() or name) for number, title, name in zip(numbers, titles, names)]
 
 
 def format_artist(artist):

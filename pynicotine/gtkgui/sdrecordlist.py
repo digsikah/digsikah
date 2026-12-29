@@ -272,6 +272,8 @@ class FolderRow(Gtk.Box):
         self.place.set_visible(bool(entry.place))
         self.line.set_text(line)
         self.line.set_visible(bool(line) and not is_narrow)
+        # Over a second line, the name starts at the top of the row; alone, it's in the middle
+        self.icon.set_margin_top(0 if is_narrow or line or entry.place else 2)
         self._show_facts(((line, False), (quality, item.get("is_lossless")), (size, False)), is_narrow)
         self.quality.set_text(quality)
         self._mark(self.quality, item.get("is_lossless"))

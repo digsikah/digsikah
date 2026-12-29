@@ -20,8 +20,8 @@ class OwnedFilesTest(TestCase):
         self.owned = OwnedFiles()
         self.owned._dirty = False  # pylint: disable=protected-access
         self.owned._titles = {  # pylint: disable=protected-access
-            "brakhage": [(5_000_000, 290, get_quality_rank("Brakhage.mp3", bitrate=320))],
-            "miss modular": [(29_000_000, None, get_quality_rank("Miss Modular.flac", bit_depth=16))]
+            "brakhage": [(5_000_000, 290, get_quality_rank("Brakhage.mp3", bitrate=320), "/music/Dots/01.mp3")],
+            "miss modular": [(29_000_000, None, get_quality_rank("Miss Modular.flac", bit_depth=16), None)]
         }
 
     def test_normalize_title(self):
@@ -50,3 +50,20 @@ class OwnedFilesTest(TestCase):
 
     def test_unknown_title(self):
         self.assertIsNone(self.owned.check("Percolator.flac", 1, None))
+
+    def test_your_copy_of_a_folder(self):
+
+        titles = self.owned.get_titles()
+        titles["brakhage"].append((9_000_000, 290, 0, "/music/Mix/07.mp3"))
+        titles["percolator"] = [(1, 200, 0, "/music/Dots/02.mp3")]
+        brakhage = ("01 - Brakhage.flac", 38_000_000, FileAttributes(length=289))
+        percolator = ("02 - Percolator.flac", 1, FileAttributes(length=200))
+
+        # The folder with more of its songs, never one of a mix with a single one
+        self.assertEqual(self.owned.find_folder_file([percolator, brakhage]), "/music/Dots/02.mp3")
+        self.assertEqual(self.owned.find_folder_file([brakhage, percolator]), "/music/Dots/01.mp3")
+
+        # Another recording, or a download that isn't shared: nothing to open
+        self.assertIsNone(self.owned.find_folder_file([("Brakhage.mp3", 1, FileAttributes(length=400))]))
+        self.assertIsNone(self.owned.find_folder_file([("Miss Modular.flac", 29_000_000, None)]))
+        self.assertIsNone(self.owned.find_folder_file([]))
