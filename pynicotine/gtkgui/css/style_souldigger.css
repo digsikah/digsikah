@@ -4211,7 +4211,7 @@ button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
 list.sd-album-songs.sd-artist-songs > row.activatable + row.activatable { min-height: 51px; }
-/* A loose song in the page of its artist, by date or in a search: 8 px around it, that light up */
+/* A loose song by date or in a search: 8 px around it, that light up */
 button.sd-song-tile { min-height: 48px; padding: 4px 8px; border: none; border-radius: 4px; background: none; box-shadow: none;
     font-weight: normal; }
 /* Its cover, level with the title of the box, and between two columns the same 4 px as between two rows */

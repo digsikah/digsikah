@@ -45,31 +45,15 @@ COVER_SIZE = 48           # as the loose songs of the same page
 MAX_TITLE_LINES = 3
 
 
-def create_two_lines(title, details, after_title=None):
-    """Without details, the title alone in the middle. Up to the end of the row, or with after_title only as wide as
-    they are, and it follows the title in its line."""
+def create_two_lines(title, details):
+    """Without details, the title alone in the middle."""
 
-    is_filling = after_title is None
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=is_filling, valign=Gtk.Align.CENTER)
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
 
     for text, css_classes in ((title, ("sd-body",)), (details, ("sd-t2", "sd-small"))):
-        if not text:
-            # An album without a year: its name alone, centered
-            continue
-
-        label = full_text_when_cut(new_label(text, css_classes=css_classes, hexpand=is_filling))
-
-        if is_filling:
+        if text:
+            label = full_text_when_cut(new_label(text, css_classes=css_classes, hexpand=True))
             label.set_max_width_chars(1)
-
-        label.set_visible(bool(text))
-
-        if after_title is not None and text is title:
-            line = Gtk.Box(spacing=8)
-            line.append(label)
-            line.append(after_title)
-            texts.append(line)
-        else:
             texts.append(label)
 
     return texts
