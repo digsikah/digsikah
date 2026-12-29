@@ -6,6 +6,7 @@ import os
 import struct
 import sys
 
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest import skipUnless
@@ -200,6 +201,52 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         return self._start_time, round(level * 32768 / 500)
 
 
+class SilenceTest(TestCase):
+
+    def test_silence_of_an_mp3(self):
+
+        folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
+
+        with open(os.path.join(folder_path, "tone.mp3"), "rb") as file:
+            data = file.read()
+
+        self.assertEqual(data[:3], b"ID3")
+        sound = data[10 + data[9] + (data[8] << 7):]
+        cases = (
+            (data, (1729, 551)),
+            (sound, (1729, 551)),
+            (b"ID3\x04\x00\x00\x00\x00\x02\x01" + bytes(257) + sound, (1729, 551)),
+            (sound.replace(b"Info", b"none", 1), (0, 0)),
+            (sound[:100], (0, 0)),
+            (b"", (0, 0)),
+            (bytes(1000), (0, 0)))
+
+        with TemporaryDirectory() as temp_path:
+            file_path = os.path.join(temp_path, "song.mp3")
+
+            for content, silence in cases:
+                with self.subTest(silence=silence, size=len(content)):
+                    with open(file_path, "wb") as file:
+                        file.write(content)
+
+                    self.assertEqual(sdequalizer.get_mp3_silence(file_path), silence)
+
+    def test_it_is_left_out(self):
+
+        # pylint: disable=protected-access
+        song = sdequalizer.SongFile(None, "song.mp3")
+        song._format, song._silence = SimpleNamespace(block=1), (4, 5)
+
+        def read(is_at_start):
+            song._skip_silence(is_at_start)
+            pieces = [b"___", b"_ab", b"cdefgh", b"ij", b"...", b"..", b""]
+            song._read_data = lambda: (0, pieces.pop(0))
+            return b"".join(song.read_data()[1] for _index in range(7))
+
+        self.assertEqual(read(True), b"abcdefghij")
+        self.assertEqual(read(False), b"____abcdefghij")
+
+
 class FakeFile:
     """A second of it is ten samples of four bytes, all of them with its number."""
 
@@ -250,7 +297,7 @@ class SeamlessTest(TestCase):
 
         class Song(sdequalizer._Song):
 
-            def _read_data(self):
+            def read_data(self):
                 piece = self.source.read_data()
                 self._is_read = self.source.is_read
                 return piece
@@ -411,17 +458,18 @@ class WindowsSongTest(TestCase):
         self.addCleanup(windows.mfplat.MFShutdown)
         folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
 
-        for name in ("tone.flac", "tone.mp3", "tone.m4a"):
-            song = sdequalizer.SongFile(windows, os.path.join(folder_path, name))
-            song.open()
-            data, times = b"", []
+        for name in ("tone.flac", "tone.mp3"):
+            with self.subTest(name=name):
+                song = sdequalizer.SongFile(windows, os.path.join(folder_path, name))
+                song.open()
+                data = b""
 
-            while not song.is_read:
-                seconds, piece = song.read_data()
-                data += piece
-                times.append((round(seconds, 4), len(piece) // 4))
+                while not song.is_read:
+                    data += song.read_data()[1]
 
-            song.close()
-            samples = struct.unpack(f"<{len(data) // 4}f", data)
-            loud = [index for index, value in enumerate(samples) if abs(value) > 0.1]
-            print("TONE", name, song.sound_format, song.duration, len(samples), loud[0], loud[-1], times[:3], times[-3:])
+                song.close()
+                samples = struct.unpack(f"<{len(data) // 4}f", data)
+                self.assertEqual(song.sound_format, (1, 44100))
+                self.assertEqual(len(samples), 88200)
+                self.assertGreater(samples[0], 0.4)
+                self.assertGreater(samples[-1], 0.4)

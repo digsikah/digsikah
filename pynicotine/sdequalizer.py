@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The equalizer of the player: how much louder or softer the low, the middle and the high sounds are. And one song after
-another without a silence, or over the end of the one before, which the usual player can't do either.
+"""The equalizer of the player: how much louder or softer the low, the middle and the high sounds are. And one song
+after another without a silence, or over the end of the one before, which the usual player can't do either.
 
 On Windows, a song that goes through it is decoded by Media Foundation (IMFSourceReader) and sounds through XAudio2,
 whose effect of four bands does the work. Both come with Windows. The usual player (sdaudio.py) can't be given an effect
@@ -17,6 +17,7 @@ from collections import deque
 
 from pynicotine.logfacility import log
 from pynicotine.sdcom import ComCaller
+from pynicotine.utils import encode_path
 
 # Where each band is, in Hz: bass, mids, vocals, treble
 BANDS = (90, 500, 2500, 9000)
@@ -130,6 +131,46 @@ class Windows(ComCaller):
         self.Gains = ctypes.c_float * (3 * len(BANDS))
 
 
+def get_mp3_silence(file_path):
+    """How many samples of silence the MP3 format puts before and after the song, as Windows decodes it. Most programs
+    that make an MP3 write it down, in a first frame that has no sound; without that, it isn't known: (0, 0)."""
+
+    with open(encode_path(file_path), "rb") as file:
+        header = file.read(10)
+        start = 0
+
+        while header[:3] == b"ID3" and len(header) == 10:
+            # Seven bits in each byte of the size, and maybe a copy of the header at the end
+            size = sum((byte & 0x7f) << shift for byte, shift in zip(header[6:], (21, 14, 7, 0)))
+            start += 10 + size + (10 if header[5] & 0x10 else 0)
+            file.seek(start)
+            header = file.read(10)
+
+        file.seek(start)
+        frame = file.read(200)
+
+    if len(frame) < 200 or frame[0] != 0xff or frame[1] & 0xe6 != 0xe2:
+        return 0, 0  # it doesn't start with a frame of MP3
+
+    is_mpeg_1, is_mono = frame[1] & 0x18 == 0x18, frame[3] & 0xc0 == 0xc0
+    place = 4 + ((17 if is_mono else 32) if is_mpeg_1 else (9 if is_mono else 17))
+
+    if frame[place:place + 4] not in {b"Xing", b"Info"}:
+        return 0, 0
+
+    flags = frame[place + 7]
+    place += 8 + sum(size for flag, size in ((1, 4), (2, 4), (4, 100), (8, 4)) if flags & flag)
+
+    if frame[place:place + 4] not in {b"LAME", b"Lavf", b"Lavc"}:
+        return 0, 0
+
+    values = int.from_bytes(frame[place + 21:place + 24], "big")
+    before, after = values >> 12, values & 0xfff
+
+    # Windows decodes that first frame too, and leaves out the first 528 samples that any decoder is late by
+    return (1152 if is_mpeg_1 else 576) + before + 1, max(0, after - 529)
+
+
 class SongFile:
     """A file that Windows decodes, piece by piece, into samples of 32 bits."""
 
@@ -145,6 +186,9 @@ class SongFile:
         self._format = None
         self._is_started = False   # something of the file has been read
         self._is_read = False      # all of it
+        self._silence = 0, 0       # samples before and after the song, that aren't part of it
+        self._num_skipped = 0      # bytes, of the ones before
+        self._last_data = b""      # it may be of the ones after
 
     @property
     def is_read(self):
@@ -155,10 +199,35 @@ class SongFile:
         return self._format.channels, self._format.rate
 
     def open(self):
+
         self._open_file()
 
+        if self.file_path.lower().endswith(".mp3"):
+            self._silence = get_mp3_silence(self.file_path)
+
     def read_data(self):
-        return self._read_data()
+        """The next piece of the song, without the silence of its format."""
+
+        seconds, data = self._read_data()
+        before, after = (num_samples * self._format.block for num_samples in self._silence)
+
+        if self._num_skipped < before:
+            num_bytes = min(before - self._num_skipped, len(data))
+            self._num_skipped += num_bytes
+            data = data[num_bytes:]
+
+        if after:
+            data = self._last_data + data
+            self._last_data = data[-after:]
+            data = data[:-after]
+
+        return seconds, data
+
+    def _skip_silence(self, is_at_start):
+        """After going to another point."""
+
+        self._num_skipped = 0 if is_at_start else self._silence[0] * self._format.block
+        self._last_data = b""
 
     def close(self):
         self.windows.release(self._reader)
@@ -171,6 +240,7 @@ class SongFile:
         self.file_path, self.duration, self._reader, self._format = (
             other.file_path, other.duration, other._reader, other._format)
         self._is_started, self._is_read = other._is_started, other._is_read
+        self._silence, self._num_skipped, self._last_data = other._silence, other._num_skipped, other._last_data
         other._reader = None
 
     def _open_file(self):
@@ -355,7 +425,7 @@ class _Song(SongFile, threading.Thread):
         try:
             windows.check(windows.mfplat.MFStartup(0x20070, 1))
             has_started = True
-            self._open_file()
+            self.open()
             self._open_sound()
 
             while not self._must_end:
@@ -523,6 +593,7 @@ class _Song(SongFile, threading.Thread):
         value = windows.PropVariant(vt=20, value=int(max(0, seconds) * self.UNITS))
         windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
         self._open_voice()
+        self._skip_silence(is_at_start=seconds <= 0)
         self._asked_time = seconds
 
     # The next one, without a silence #
@@ -593,7 +664,7 @@ class _Song(SongFile, threading.Thread):
     def _read(self):
         """Decodes one more piece of the file and leaves it in the queue of the voice."""
 
-        seconds, data = self._read_data()
+        seconds, data = self.read_data()
 
         if not data:
             return

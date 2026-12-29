@@ -325,7 +325,7 @@ class _GStreamerPlayer:
 
 class EqualizerSwitch:
     """The usual player and, while the equalizer is on, the one that goes through it: with it off, everything sounds
-    exactly as without one. The songs that follow without a silence, or over the end of the one before, go through it too,
+    exactly as without one. Songs that follow without a silence, or over the end of the one before, go through it too,
     with all its bands at 0. Changing from one to the other goes on from the same point of the song. A file that the
     equalizer can't play goes through the usual one."""
 
