@@ -90,22 +90,25 @@ class ArtistCell(Gtk.Button):
 
     __gtype_name__ = "DigsikahArtistCell"
 
-    def __init__(self, page, size=SMALL_SIZE, is_small=False):
+    def __init__(self, page, size=SMALL_SIZE, is_small=False, is_like_albums=False):
+        """is_like_albums: between rows of albums and songs, that start at the left of their column."""
 
+        self.is_like_albums = is_like_albums
         self.cell = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL if is_small else Gtk.Orientation.VERTICAL,
-                            spacing=12 if is_small else 8)
+                            spacing=12 if is_small else 6 if is_like_albums else 8)
         super().__init__(child=self.cell, valign=Gtk.Align.CENTER if is_small else Gtk.Align.START, hexpand=True)
         self.page = page
         self.item = None
         self.is_small = is_small
         self.cell.cover = ArtistCircle(self._get_circle_size(size))
         # The ring goes around the box: a circle cuts what is out of it
-        self.cover_box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, margin_top=0 if is_small else 4)
+        self.cover_box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
+                                 margin_top=0 if is_small or is_like_albums else 4)
         add_css_class(self.cover_box, "sd-artist-ring")
         self.cover_box.append(self.cell.cover)
         self.cell.append(self.cover_box)
 
-        xalign = 0 if is_small else 0.5
+        xalign = 0 if is_small or is_like_albums else 0.5
         self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
         self.cell.labels = [new_label(css_classes=("sd-body",), xalign=xalign),
                             new_label(css_classes=("sd-t2", "sd-small"), xalign=xalign)]
@@ -125,7 +128,7 @@ class ArtistCell(Gtk.Button):
         add_context_click(self, lambda pos_x, pos_y: self.page.popup_item_menu(self, self.item, pos_x, pos_y))
 
     def _get_circle_size(self, size):
-        return size if self.is_small else size - RING_ROOM
+        return size if self.is_small or self.is_like_albums else size - RING_ROOM
 
     def set_size(self, size):
         """size: the width of its column."""

@@ -717,25 +717,38 @@ def _create_ranker(text):
     patterns = [re.compile(pattern) for pattern in (
         rf"^{start}(?!\w)", rf"(?<!\w){start}(?!\w)", rf"^{start}", rf"(?<!\w){start}")]
 
-    def get_rank(item):
+    def get_name_rank(name):
+        """name: folded."""
 
-        title = fold(item.title)[0]
+        if name == text:
+            return 0
+
+        # "(feat. ...)" and "(... Remix)" say less about what it is, and they're the first thing to be cut
+        name_start = _IN_BRACKETS.sub(" ", name)
+
+        for rank, pattern in enumerate(patterns, 1):
+            if pattern.search(name_start):
+                return rank
+
+        return 5 if all(word in name for word in words) else NO_NAME_RANK
+
+    def get_rank(item):
 
         is_various = (various_words is not None and item.is_compilation
                       and all(word in item.search_text for word in various_words))
 
-        if title == text or is_various and is_whole:
+        if is_various and is_whole:
             return 0
 
-        # "(feat. ...)" and "(... Remix)" say less about what it is, and they're the first thing to be cut
-        name = _IN_BRACKETS.sub(" ", title)
+        title = fold(item.title)[0]
+        rank = get_name_rank(title)
 
-        for rank, pattern in enumerate(patterns, 1):
-            if pattern.search(name):
-                return rank
+        if not item.is_song and not isinstance(item, ArtistItem):
+            # The albums of who you typed are all alike: the one with their name on it isn't better than the others
+            rank = min(rank, get_name_rank(item.sort_name))
 
-        if all(word in title for word in words):
-            return 5
+        if rank < NO_NAME_RANK:
+            return rank
 
         is_named = is_various or all(word in f"{title} {item.sort_name}" for word in words)
         return 6 if is_named else NO_NAME_RANK
@@ -747,7 +760,18 @@ def sort_found(found, text):
     """What find_items() found, {kind: items}, with the best first: a title that is what you typed, one that has it as
     whole words, at its start or further on ("Ska Dub", "Klub Ska"), one where it only starts a word ("Skank"), and one
     that has all the words, or has them in brackets. What only matches by its genre or its year is left out when a name
-    has it: nothing on it would say why it's there."""
+    has it: nothing on it would say why it's there.
+
+    Those that are as good as each other go as in the page of an artist: from the first album to the last. The songs of
+    an album keep the order they have in it, and the loose ones go before them."""
+
+    def get_order(item):
+
+        if isinstance(item, ArtistItem):
+            return (-item.num_albums,)
+
+        album_title = item.album_title if item.is_song else item.title
+        return bool(item.album_title), item.sort_name, *get_release_order(item.year, album_title or "")
 
     get_rank = _create_ranker(text)
     ranked = {kind: [(get_rank(item), item) for item in items] for kind, items in found.items()}
@@ -755,8 +779,7 @@ def sort_found(found, text):
 
     return {kind: [item for _rank, item in sorted(
         (pair for pair in items if pair[0] < NO_NAME_RANK or not has_names),
-        key=lambda pair: (pair[0], -pair[1].num_albums if isinstance(pair[1], ArtistItem) else bool(
-            getattr(pair[1], "album_title", ""))))] for kind, items in ranked.items()}
+        key=lambda pair: (pair[0], *get_order(pair[1])))] for kind, items in ranked.items()}
 
 
 def has_title(item, text):
