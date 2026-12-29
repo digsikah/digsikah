@@ -157,7 +157,9 @@ class SelectorBar(ChoiceBox):
         if settings is not None and not settings.props.gtk_enable_animations:
             return
 
-        if button is self._chosen and self.get_mapped() and not self.is_sliding() and not self._knock_motion.is_running():
+        is_moving = self.is_sliding() or self._knock_motion.is_running()
+
+        if button is self._chosen and self.get_mapped() and not is_moving:
             self._knock_motion.start(is_ready=True)
 
     def _on_knock_step(self, progress):
