@@ -327,8 +327,8 @@ def get_row_problems(root):
         first, second = (rows.get_row_at_index(0), rows.get_row_at_index(1)) if header is not None else (None, None)
 
         if (first is None or second is None or not (header.get_mapped() and first.get_mapped() and second.get_mapped())
-                or not header.has_css_class("sd-dash-header")  # its line is a shadow, not a border
-                or not second.get_style_context().get_border().top):
+                or not header.has_css_class("sd-dash-header") or not rows.has_css_class("sd-album-songs")):
+            # The ones with a line under the header and another over each row, all of them shadows
             continue
 
         room = first.compute_bounds(root)[1].get_y() - (
