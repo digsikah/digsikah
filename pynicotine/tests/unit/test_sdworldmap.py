@@ -206,3 +206,29 @@ class WorldMapMoveTest(TestCase):
         self.assertGreater(max(widths), 200)
         self.assertLessEqual(max(widths), WORLD[2])
         self.assertEqual(way(1), (700.0, 260.0, 60.0, 26.25))
+
+
+class WorldMapMarkTest(TestCase):
+
+    def _get_drawn(self, selected, highlighted):
+
+        drawn = []
+        snapshot = SimpleNamespace(
+            save=lambda: None, restore=lambda: None, translate=lambda _point: None, scale=lambda *_scale: None,
+            push_mask=lambda _mode: drawn.append("mask"), pop=lambda: None,
+            append_fill=lambda _path, _rule, colour: drawn.append(colour if isinstance(colour, str) else "country"),
+            append_stroke=lambda _path, _stroke, colour: drawn.append(colour))
+        world_map = SimpleNamespace(
+            selected=selected, highlighted=highlighted, _get_transform=lambda: (1, 0, 0),
+            _is_dot=lambda *_args: False, _get_is_coarse=lambda: False)
+
+        WorldMap._draw_marks(world_map, snapshot, {"light": "light", "mark": "line"})
+        return drawn
+
+    def test_pointer_lights_and_click_draws_the_line(self):
+
+        self.assertEqual(self._get_drawn(None, None), [])
+        self.assertEqual(self._get_drawn(None, "ES"), ["light"])
+        self.assertEqual(self._get_drawn("ES", None), ["mask", "country", "line"])  # what is inside, left out
+        self.assertEqual(self._get_drawn("ES", "ES"), ["light", "mask", "country", "line"])
+        self.assertEqual(sorted(self._get_drawn("ES", "RU")), ["country", "light", "line", "mask"])

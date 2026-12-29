@@ -4197,6 +4197,9 @@ image.sd-stats-tile { min-width: 32px; min-height: 32px; border-radius: 4px; bac
 window.sd-mica .sd-map-border { color: rgba(255, 255, 255, .92); }
 @media (prefers-color-scheme: dark) { window.sd-mica .sd-map-border { color: rgba(0, 0, 0, .5); } }
 .sd-map-mark { color: var(--sd-t00); }
+/* Over the green of the country under the pointer: less in light mode, or it would look like one with more files */
+.sd-map-light { color: color-mix(in srgb, var(--sd-t00) 24%, transparent); }
+@media (prefers-color-scheme: dark) { .sd-map-light { color: color-mix(in srgb, var(--sd-t00) 30%, transparent); } }
 /* The name of the country under the pointer: the same look as a tooltip */
 label.sd-map-bubble { padding: 4px 8px; border-radius: 4px; background-color: var(--sd-fly); color: var(--sd-t0); border: 1px solid var(--sd-l2); font-size: var(--sd-fs-small); }
 

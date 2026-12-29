@@ -236,8 +236,8 @@ class WorldMap(Gtk.Widget):
 
     # The colours, from the CSS
     LEVELS = tuple(f"level-{level}" for level in range(1, NUM_LEVELS + 1))
-    COLOURS = ("land", "border", "mark", *LEVELS)
-    UNCHOSEN = 0.5  # what is left of the colour of the others, when there is a chosen one
+    COLOURS = ("land", "border", "mark", "light", *LEVELS)
+    UNCHOSEN = 0.38  # what is left of the colour of the others, when there is a chosen one
     ZOOM_DURATION = 0.2
     TRAVEL_DURATIONS = (0.4, 0.8)  # from the shortest trip to the longest one
 
@@ -696,7 +696,10 @@ class WorldMap(Gtk.Widget):
 
             path = country.coarse_path if is_coarse else country.path
             snapshot.append_fill(path, winding, colour)
-            snapshot.append_stroke(path, borders, colours["border"])
+
+            if country.code != self.selected:
+                # The chosen one has a line of its own, and both together look like a double one
+                snapshot.append_stroke(path, borders, colours["border"])
 
             if self._is_dot(country, scale):
                 dots.append((get_dot(country.box, DOT_SIZE * get_ui_scale() / scale), colour))
@@ -708,24 +711,36 @@ class WorldMap(Gtk.Widget):
         snapshot.restore()
 
     def _draw_marks(self, snapshot, colours):
-        """The outline of the chosen country and of the one under the pointer, over the borders of the neighbours."""
+        """The country under the pointer lights up, and the chosen one has a thin line around. Each one keeps the green
+        that says how much it has."""
 
         scale, left, top = self._get_transform()
+        winding = Gsk.FillRule.WINDING
         snapshot.save()
         snapshot.translate(Graphene.Point().init(left, top))
         snapshot.scale(scale, scale)
 
         for country in get_countries():
-            if country.code and country.code in (self.selected, self.highlighted):
-                if self._is_dot(country, scale):
-                    # Only its half outside: the colour of the dot is under it
-                    path = get_dot(country.box, (DOT_SIZE + 0.8) * get_ui_scale() / scale)
-                    width = 0.8
-                else:
-                    path = country.coarse_path if self._get_is_coarse() else country.path
-                    width = 1.6
+            if not country.code or country.code not in (self.selected, self.highlighted):
+                continue
 
-                snapshot.append_stroke(path, Gsk.Stroke.new(width / scale), colours["mark"])
+            if self._is_dot(country, scale):
+                path = get_dot(country.box, DOT_SIZE * get_ui_scale() / scale)
+            else:
+                path = country.coarse_path if self._get_is_coarse() else country.path
+
+            if country.code == self.highlighted:
+                snapshot.append_fill(path, winding, colours["light"])
+
+            if country.code == self.selected:
+                # Only the half outside: over the land, it would cover the smallest islands
+                line = Gsk.Stroke.new(2 / scale)
+                line.set_line_join(Gsk.LineJoin.ROUND)
+                snapshot.push_mask(Gsk.MaskMode.INVERTED_ALPHA)
+                snapshot.append_fill(path, winding, Gdk.RGBA(alpha=1))
+                snapshot.pop()
+                snapshot.append_stroke(path, line, colours["mark"])
+                snapshot.pop()
 
         snapshot.restore()
 
