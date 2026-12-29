@@ -4463,6 +4463,10 @@ class MyShares:
         facts = ((str(item.year or ""), num_songs) if is_same_artist
                  else (get_artist_text(item) if item.is_compilation else item.artist, str(item.year or "")))
         row = create_album_row(item, " · ".join(filter(None, facts)) or num_songs, self.requested_items.covers)
+
+        if item.is_compilation and not is_same_artist:
+            row.set_tooltip_text(_("Various artists"))
+
         row.connect("clicked", lambda *_args: self._open_from_pane(item.folder_path, is_folder=True))
         return row
 
@@ -4519,7 +4523,11 @@ class MyShares:
 
         elif album is not None:
             add_line(album.title, "sd-subtitle")
-            add_line(get_artist_text(album) if album.is_compilation else album.artist, max_lines=1)
+            line = add_line(get_artist_text(album) if album.is_compilation else album.artist, max_lines=1)
+
+            if album.is_compilation:
+                line.set_tooltip_text(_("Various artists"))
+
             facts = [[str(album.year or ""), album.genre], [quality]]  # the rest is over its songs
 
         elif folder_paths or not song_paths:
