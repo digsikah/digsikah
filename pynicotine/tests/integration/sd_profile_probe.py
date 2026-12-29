@@ -223,7 +223,7 @@ def main():
             results["statistics_link"].append(own.page_id)
             check_collection(own)
             check_collection_page(own, wait)
-            own.show("profile")  # with a collection that everyone sees now
+            own.show("profile")
             check_likes(own)
             description = "\n\n".join(["First paragraph of who I am, a text that I wrote in a few lines."] * 9)
             save_settings(own, {"descr": repr(description)})
@@ -491,53 +491,42 @@ def main():
             results["reading"].append(is_waiting())
 
         def check_collection(own):
-            """"Your collection" is yours alone until you choose who sees it, and the preview says so."""
+            """"Your collection" is yours alone, and the preview says so."""
 
             from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
 
-            options = config.sections["souldigger"]
-            options["profile_collection_visible"] = "nobody"
             core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
-            # Statistics says it's private, and its link goes where you choose what others see
             own.show("stats")
-            own.privacy_link.emit("clicked")
-            results["privacy_link"] = [own.page_id]
-            own.go_back()
-            results["privacy_link"].append(own.page_id)
-            own.show("edit")
-            own.go_back()
-            results["privacy_link"].append(own.page_id)
+            flyout = own.privacy_button.get_popover().get_child()
+            results["privacy_has_button"] = isinstance(flyout.get_last_child(), Gtk.Button)
             own.show("edit")
             only_you = _("Only you")
-            results["only_you"] = [get_texts(own.profile_box).count(only_you)]
+            texts = get_texts(own.edit_music_box)
+            # The albums you recommend come first, and those do have who sees them
+            results["only_you"] = [texts[texts.index(_("Your collection")):].count(only_you)]
+            results["edit_buttons"] = [own.edit_stack.get_visible_child() is own.done_button]
             others = own.seen_by_others
 
-            def look():
+            def is_format_seen():
                 others.update()
-                return [own.collection_tag.widget.get_menu_model().get_n_items() > 3,
-                        any("FLAC" in text for text in get_texts(others.preview_box))]
+                return any("FLAC" in text for text in get_texts(others.preview_box))
 
-            results["collection"] = [look()]
-            own.collection_tag.widget.activate_action("visibility.who", GLib.Variant("s", "everyone"))
-
-            for _attempt in range(20):
-                # It changes once there is nothing else to do, later in a busy computer
-                wait(200)
-
-                if all(seen := look()):
-                    break
-
-            results["collection"].append(seen)
+            results["collection"] = [is_format_seen()]
             assert isinstance(others.selector, SelectorBar)
             others.selector.get_last_child().set_active(True)
-            results["collection"].append(look())
-            results["collection"].append(options["profile_collection_visible"])  # saved at once
-            own.on_edit_done()
+            results["collection"].append(is_format_seen())
+            wait(300)
+            widths = [own.edit_stack.get_width()]
+            own.done_button.emit("clicked")
+            wait(300)
+            widths.append(own.edit_stack.get_width())
             results["collection"].append(own.page_id)
-            options["profile_collection_visible"] = "nobody"
-            own.refresh()
+            results["edit_buttons"] += [own.edit_stack.get_visible_child() is own.edit_button,
+                                        widths[0] == widths[1] > 0]
+            own.show("stats")
+            results["edit_buttons"].append(own.edit_stack.get_visible())
+            own.show("profile")
             results["only_you"].append(get_texts(own.profile_box).count(only_you))
-            options["profile_collection_visible"] = "everyone"
 
         def check_editing(own, wait):
             """Each text is edited where it's read: saved when you leave it, as it was with Esc, and back with Undo."""
@@ -570,7 +559,7 @@ def main():
             about.open()
             about.entry.get_buffer().set_text("Changed")
             wait(200)
-            own.edit_button.grab_focus()
+            own.done_button.grab_focus()
             wait(300)
             seen["left"] = [unescape(userinfo["descr"]), about.is_open()]
             Note.current.on_button()

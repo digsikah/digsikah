@@ -129,19 +129,21 @@ class ProfileTest(TestCase):
         """As in Settings: EDGE over the title and 16 px under it."""
         self.assertEqual(self.results["title_air"], [20, 16])
 
-    def test_private_statistics_link_to_what_others_see(self):
-        """And back to Statistics from there; opened from the profile, back to the profile."""
-        self.assertEqual(self.results["privacy_link"], ["edit", "stats", "profile"])
+    def test_private_statistics_only_say_so(self):
+        """The flyout of "Only you" has nothing to choose: nothing of Statistics or of your collection is sent."""
+        self.assertFalse(self.results["privacy_has_button"])
 
-    def test_collection_is_yours_until_you_say_who_sees_it(self):
-        self.assertEqual(self.results["collection"],
-                         [[False, False], [True, True], [True, True], "everyone", "profile"])
+    def test_nothing_of_your_collection_reaches_the_others(self):
+        """Neither in the card of Digsikah nor in the text of the other programs."""
+        self.assertEqual(self.results["collection"], [False, False, "profile"])
 
-    def test_who_sees_it_is_said_where_its_chosen(self):
-        """In "Edit profile", of your collection, your wishes and your statistics; on your profile, nowhere."""
-        edit, profile = self.results["only_you"]
-        self.assertGreaterEqual(edit, 2)
-        self.assertEqual(profile, 0)
+    def test_boxes_that_are_not_edited_say_nothing(self):
+        """Neither your collection nor your statistics say "Only you", in your profile or while you edit it."""
+        self.assertEqual(self.results["only_you"], [0, 0])
+
+    def test_done_is_where_edit_was(self):
+        """At the right of the title, one in the place of the other and as wide; not on the other pages."""
+        self.assertEqual(self.results["edit_buttons"], [True, True, True, False])
 
     def test_your_collection_as_covers(self):
 

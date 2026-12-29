@@ -7360,10 +7360,6 @@ msgid "Where I live"
 msgstr "Non bizi naizen"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Folders with a lock never count."
-msgstr "Giltzarrapodun karpetek ez dute inoiz kontatzen."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "This is how the people you follow see it."
 msgstr "Honela ikusten dute jarraitzen dituzun erabiltzaileek."
 
@@ -19126,9 +19122,6 @@ msgstr "Nire bilduma"
 msgid "Their collection"
 msgstr "Bere bilduma"
 
-msgid "Size and formats"
-msgstr "Tamaina eta formatuak"
-
 msgid "Other programs"
 msgstr "Beste programak"
 
@@ -19207,14 +19200,8 @@ msgstr "Gustuko du"
 msgid "Only you can see these statistics"
 msgstr "Estatistika hauek zuk bakarrik ikusten dituzu"
 
-msgid "If you want, your profile can show a summary of the music you share."
-msgstr "Nahi baduzu, zure profilak partekatzen duzun musikaren laburpena erakuts dezake."
-
 msgid "Who downloads from you, from where and at what time is never shown."
 msgstr "Inoiz ez da erakusten nork deskargatzen dizun, nongoa den eta zein ordutan."
-
-msgid "Choose what others see"
-msgstr "Aukeratu besteek zer ikusi"
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Ireki zure abestia edo deskargatu hautatutakoa. Klik bikoitzaren gauza bera egiten du"
@@ -20132,10 +20119,6 @@ msgstr "Eraman «Niri buruz»-era"
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Then everyone sees it"
 msgstr "Orduan denek ikusten dute"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "What they see"
-msgstr "Zer ikusten duten"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

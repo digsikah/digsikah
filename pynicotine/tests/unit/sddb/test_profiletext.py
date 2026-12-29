@@ -7,6 +7,7 @@ import os
 import shutil
 import tempfile
 
+from types import SimpleNamespace
 from unittest import TestCase
 
 from pynicotine.config import config
@@ -14,6 +15,8 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdprofiletext import build_profile_text
 from pynicotine.sdprofiletext import merge_sections
+from pynicotine.sdprofiletext import split_collection_lines
+from pynicotine.sdprofiletext import split_profile_text
 from pynicotine.sdprofiletext import split_rules
 from pynicotine.utils import unescape
 
@@ -42,7 +45,6 @@ class ProfileTextTest(TestCase):
         options["profile_recommended_visible"] = options["profile_city_visible"] = "everyone"
         config.sections["transfers"]["shared"] = []
         options["profile_default_line"] = True
-        options["profile_collection_visible"] = "nobody"
 
     def tearDown(self):
         core.quit()
@@ -53,6 +55,42 @@ class ProfileTextTest(TestCase):
         text = build_profile_text("stranger")
         self.assertEqual(text, ("Vinyl rips from Barcelona.\n\n" + _("My rules")
                                 + ":\n· Ask before a whole discography.\n\nLooking for: Japanese jazz"))
+
+    def test_your_collection_is_never_sent(self):
+        """Not even by who chose it when it could be chosen: the option is forgotten."""
+
+        with open(config.config_file_path, "a", encoding="utf-8") as file_handle:
+            file_handle.write("\n[souldigger]\nprofile_collection_visible = everyone\nprofile_collection_size = True\n")
+
+        config.load_config(isolated_mode=True)
+        config.sections["souldigger"]["profile_default_line"] = False
+        core.shares = SimpleNamespace(share_dbs={"public_files": {
+            os.path.join(os.sep, "music", "INNA - Hot", "1.flac"): ("", 1000000, None, None)}}, quit=lambda: None)
+        self.addCleanup(setattr, core, "shares", None)
+
+        for username, followed in (("stranger", False), ("friend", True), (None, None)):
+            text = build_profile_text(username, followed)
+            self.assertNotIn(_("My collection"), text)
+            self.assertNotIn("FLAC", text)
+
+        config.write_configuration()
+
+        with open(config.config_file_path, encoding="utf-8") as file_handle:
+            self.assertNotIn("profile_collection", file_handle.read())
+
+    def test_the_collection_of_an_older_version_is_read(self):
+
+        rest, blocks = split_profile_text(
+            "Hi\n\nMy collection:\n· 9 files, 2 albums, 8.5 MB\n· 100% FLAC\n"
+            "· Genres: Techno (50%), Ragga Jungle (38%), eurodance (12%)\n· Artists: Congo Natty, INNA")
+        self.assertEqual(rest, "Hi")
+        before, genres, after = split_collection_lines(blocks["collection"])
+        self.assertEqual(before[1], "100% FLAC")
+        self.assertEqual(genres, [("Techno", 50), ("Ragga Jungle", 38), ("eurodance", 12)])
+        self.assertEqual(after, ["Artists: Congo Natty, INNA"])
+
+        # Written by hand, it's only text
+        self.assertEqual(split_collection_lines(["I like: Dub (a lot)", "x"]), (["I like: Dub (a lot)", "x"], [], []))
 
     def test_rules_only_for_people_you_follow(self):
 

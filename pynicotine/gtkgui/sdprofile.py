@@ -32,6 +32,7 @@ from pynicotine.sdcollection import summarize_collection
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdfoldertags import add_folder_tags
+from pynicotine.sdtastes import FOLDER_ARTISTS as _FOLDER_ARTISTS
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
@@ -68,9 +69,6 @@ from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
-from pynicotine.sdpubliccollection import FOLDER_ARTISTS as _FOLDER_ARTISTS
-from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
-from pynicotine.sdpubliccollection import set_song_albums
 from pynicotine.sdprofiletext import merge_sections
 from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sdsafety import get_cell_text
@@ -284,8 +282,8 @@ def create_chip(text):
 
 
 def create_only_you():
-    """That nobody else sees a card, at the right of its title. Your profile doesn't say who sees each part: that's said
-    where it's chosen, in "Edit profile"."""
+    """That nobody else sees a card, at the right of its title, in someone else's profile. Yours only says who sees
+    each part where it's chosen, in "Edit profile"."""
 
     mark = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
     icon = Gtk.Image(icon_name="sd-eye-off-symbolic")
@@ -497,8 +495,7 @@ def get_collection_summary(on_read=None):
         names = find_artist_names(tags)
         tags = apply_artist_names(tags, names)
         set_collection_names(names)
-        titles = {file_path: file_tags.album for file_path, file_tags in tags.items()}
-        albums, loose = group_albums(titles)
+        albums, loose = group_albums({file_path: file_tags.album for file_path, file_tags in tags.items()})
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
         summary["items"] = create_items(albums, loose, tags, dates)
         summary["artists"] = {file_path: file_tags.artist for file_path, file_tags in tags.items() if file_tags.artist}
@@ -510,21 +507,18 @@ def get_collection_summary(on_read=None):
             summary["latest"] = [(item, item.title, "" if item.is_compilation else item.artist or None)
                                  for item in album_items[:MAX_LATEST_ALBUMS]]
 
-        call_from_thread(_collection_read, key, summary, True, titles)
+        call_from_thread(_collection_read, key, summary)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
     thread.start()
     return None
 
 
-def _collection_read(key, summary, is_complete=True, titles=None):
+def _collection_read(key, summary, is_complete=True):
 
     _COLLECTION["key"] = key
     _COLLECTION["summary"] = summary
     callbacks = list(_COLLECTION["callbacks"])
-
-    if titles is not None:
-        set_song_albums(titles)
 
     if is_complete:
         _COLLECTION["callbacks"].clear()
@@ -909,9 +903,8 @@ def _folder_artists_read(found, songs):
 
     _FOLDER_READ_SONGS.update(songs)
 
-    for folder_path, (artist, genre) in found.items():
+    for folder_path, (artist, _genre) in found.items():
         _FOLDER_ARTISTS[folder_path] = artist
-        _FOLDER_GENRES[folder_path] = genre
 
     callbacks = _ARTIST_READING["callbacks"]
     _ARTIST_READING["callbacks"] = []
@@ -1037,7 +1030,6 @@ class OwnProfileView:
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.profile_width = self.CONTENT_WIDTH
         self.stories = None         # the fun facts under your collection, while they are all the glimpse has
-        self.collection_tag = None  # who sees it, while you edit your profile
         self.is_profile_stacked = False
         self.is_about_open = False  # the whole About me, if it's long
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
@@ -1188,7 +1180,7 @@ class OwnProfileView:
             set_name(button, ": ".join(filter(None, (text, names[step]))))
 
     def _create_privacy_button(self):
-        """"Only you", beside the title of Statistics: a click says what others can see, and leads to choosing it."""
+        """"Only you", beside the title of Statistics: a click says what is never shown."""
 
         content = Gtk.Box(spacing=8)
         content.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
@@ -1197,30 +1189,18 @@ class OwnProfileView:
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("Only you can see these statistics"), css_classes=("sd-list-strong",)))
 
-        for text in (_("If you want, your profile can show a summary of the music you share."),
-                     _("Who downloads from you, from where and at what time is never shown.")):
-            label = new_label(text, css_classes=("sd-t2",), wrap=True)
-            label.set_width_chars(40)
-            label.set_max_width_chars(40)
-            flyout.append(label)
-
-        self.privacy_link = Gtk.Button(label=_("Choose what others see"), halign=Gtk.Align.START, margin_top=4)
+        label = new_label(_("Who downloads from you, from where and at what time is never shown."),
+                          css_classes=("sd-t2",), wrap=True)
+        label.set_width_chars(40)
+        label.set_max_width_chars(40)
+        flyout.append(label)
         popover = Gtk.Popover(child=flyout)
         add_css_class(popover, "sd-dash-flyout")
-        self.privacy_link.connect("clicked", self.on_choose_public, popover)
-        flyout.append(self.privacy_link)
 
         button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False, valign=Gtk.Align.CENTER,
                                 margin_start=4)
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("Only you")])
         return button
-
-    def on_choose_public(self, _button, popover):
-
-        filters = dict(self.stats_page.filters)
-        popover.popdown()
-        self.show_edit_part("visibility")
-        self.stats_return_filters = filters
 
     def on_customize(self, *_args):
         self.stats_page.popup_customize(self.stats_menu_button)
@@ -1289,6 +1269,9 @@ class OwnProfileView:
 
         for button in self.edit_buttons:
             button.set_visible(self.page_id == "edit")
+
+        self.edit_stack.set_visible(self.page_id in {"profile", "edit"})
+        self.edit_stack.set_visible_child(self.done_button if self.page_id == "edit" else self.edit_button)
 
         self._fit_privacy_text()
         self._fit_crumbs()
@@ -1948,17 +1931,6 @@ class OwnProfileView:
         # sections under the line start at the left
         left.append(identity)
 
-        # One button that edits everything, the picture too (no pencil on the picture)
-        if is_editing:
-            self.edit_button = Gtk.Button(label=_("Done"), halign=Gtk.Align.CENTER)
-            add_css_class(self.edit_button, "suggested-action")
-            self.edit_button.connect("clicked", self.on_edit_done)
-        else:
-            self.edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")),
-                                          halign=Gtk.Align.CENTER)
-            self.edit_button.connect("clicked", self.on_edit_profile)
-
-        left.append(self.edit_button)
         left.append(Gtk.Separator())
 
         if is_editing:
@@ -2093,7 +2065,7 @@ class OwnProfileView:
         return flow
 
     def show_edit_part(self, part):
-        """Opens "Edit profile" with one part ready to write (the links of the empty sections), or who sees each."""
+        """Opens "Edit profile" with one part ready to write (the links of the empty sections)."""
 
         self.show("edit")
         idle_add(self._open_edit_part, part)
@@ -2109,8 +2081,6 @@ class OwnProfileView:
             self.editor.on_add_rule()
         elif part == "likes":
             self.editor.like_field.open()
-        elif self.collection_tag is not None:
-            self.collection_tag.widget.popup()
 
         return False
 
@@ -2297,8 +2267,8 @@ class OwnProfileView:
                 numbers = _("%s in 30 days") % numbers
 
         if self.page_id == "edit":
-            # At the edge, as who sees the other boxes. Here there's nothing to choose
-            control = create_only_you()
+            # As your collection: nothing to edit and nowhere to go
+            control = None
         else:
             control = Gtk.Button(label=_("Show statistics"))
             # The page says the same as the box: the last 30 days, or everything if there's only activity from before
@@ -2404,9 +2374,8 @@ class OwnProfileView:
         control = None
 
         if self.page_id == "edit":
-            # Nothing here leads away while you edit: only who sees it, at the edge of every box
-            self.collection_tag = VisibilityTag(self, "profile_collection_visible")
-            control = self.collection_tag.widget
+            # Nothing here is edited, and nothing leads away while you edit
+            control = None
         elif has_music or collection_pending():
             control = Gtk.Button(label=_("Show collection"))
             control.connect("clicked", lambda *_args: self.show("collection"))
@@ -2638,6 +2607,7 @@ class OwnProfileView:
 
     def on_edit_profile(self, *_args):
         self.show("edit")
+        self.done_button.grab_focus()  # in the place of the one that was pressed
 
     # Edit profile #
 
@@ -2649,7 +2619,8 @@ class OwnProfileView:
             self.edit_button.grab_focus()
 
     def _create_edit_buttons(self):
-        """At the right of the title while you edit: how others see you."""
+        """At the right of the title, as the commands of a page: "Edit profile", and "Done" in its very place and as
+        wide as it, so the pointer doesn't move. While you edit, how others see you comes before."""
 
         self.seen_by_others = SeenByOthersFlyout(self)
         preview_button = create_flyout_button(
@@ -2658,6 +2629,18 @@ class OwnProfileView:
 
         for button in self.edit_buttons:
             self.toolbar.append(button)
+
+        # One button that edits everything, the picture too
+        self.edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")))
+        self.edit_button.get_child().set_halign(Gtk.Align.CENTER)
+        self.edit_button.connect("clicked", self.on_edit_profile)
+        self.done_button = Gtk.Button(label=_("Done"))
+        add_css_class(self.done_button, "suggested-action")
+        self.done_button.connect("clicked", self.on_edit_done)
+        self.edit_stack = Gtk.Stack(valign=Gtk.Align.CENTER)
+        self.edit_stack.add_child(self.edit_button)
+        self.edit_stack.add_child(self.done_button)
+        self.toolbar.append(self.edit_stack)
 
     def _fit_edit_buttons(self):
 
@@ -2711,12 +2694,6 @@ class OwnProfileView:
 
         if self.page_id in {"profile", "edit"}:
             self.refresh()
-
-    def on_visibility_changed(self, key):
-
-        if key.startswith("profile_collection") and (
-                config.sections["souldigger"]["profile_collection_visible"] != "nobody"):
-            get_own_top_artists(0)  # the tags, if they weren't read yet
 
     def build_text_preview(self, text):
         """What the other programs show: the same text they get."""
@@ -2779,7 +2756,7 @@ class OwnProfileView:
                  if os.path.normpath(path) != os.path.normpath(folder_path)]
 
         # The ✕ goes away with its album
-        self.edit_button.grab_focus()
+        self.done_button.grab_focus()
 
         save_settings(self, {"profile_recommended": paths})
         self.refresh()

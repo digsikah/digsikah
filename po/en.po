@@ -16780,22 +16780,10 @@ msgstr ""
 msgid "Their collection"
 msgstr ""
 
-msgid "A summary of what you share, without the folders with a lock."
-msgstr ""
-
-msgid "Size and formats"
-msgstr ""
-
 msgid "Other programs"
 msgstr ""
 
 msgid "The other Soulseek programs only show text"
-msgstr ""
-
-msgid "Only the people you follow see “My collection”."
-msgstr ""
-
-msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr ""
 
 msgid "Only you"
@@ -16870,13 +16858,7 @@ msgstr ""
 msgid "Only you can see these statistics"
 msgstr ""
 
-msgid "If you want, your profile can show a summary of the music you share."
-msgstr ""
-
 msgid "Who downloads from you, from where and at what time is never shown."
-msgstr ""
-
-msgid "Choose what others see"
 msgstr ""
 
 msgid "Forget recent names"
@@ -17623,10 +17605,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Then everyone sees it"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "What they see"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py

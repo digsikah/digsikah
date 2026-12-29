@@ -11,6 +11,9 @@ import re
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdgc import let_others_go
 
+# Shared folder (real path): the artist that the tags of one of its songs say, or None. "" is a compilation
+FOLDER_ARTISTS = {}
+
 # Not an artist: compilations ("V.A", "Various Artists"...) and numbered folders such as "2. TROPICAL BASS", which
 # otherwise top The Artists I Share Most
 NOT_ARTIST_PATTERN = re.compile(

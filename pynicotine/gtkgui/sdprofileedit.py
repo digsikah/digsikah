@@ -32,7 +32,7 @@ from pynicotine.utils import unescape
 VISIBILITY = ("everyone", "following", "nobody")
 VISIBILITY_ICONS = {"everyone": "sd-eye-symbolic", "following": "sd-users-symbolic", "nobody": "sd-eye-off-symbolic"}
 VISIBILITY_KEYS = ("profile_city_visible", "profile_rules_visible", "profile_wishes_visible",
-                   "profile_recommended_visible", "profile_collection_visible")
+                   "profile_recommended_visible")
 MAX_RULES = 10
 CITY_WIDTH = 200
 LONG_FIELD_HEIGHT = 72
@@ -325,9 +325,7 @@ def save_settings(own_profile, changes, has_undo=True):
 
 class VisibilityTag:
     """Who sees a part of your profile, at the right of its title: an icon and a grey word, with a short menu to change
-    it. The menu of your collection also says what they see of it."""
-
-    PARTS = ("profile_collection_size", "profile_collection_genres", "profile_collection_artists")
+    it."""
 
     def __init__(self, own_profile, key, menu_align=Gtk.Align.END):
 
@@ -349,14 +347,6 @@ class VisibilityTag:
         self.who_action = Gio.SimpleAction.new_stateful("who", GLib.VariantType("s"), GLib.Variant("s", "everyone"))
         self.who_action.connect("activate", self._on_who)
         group.add_action(self.who_action)
-        self.part_actions = {}
-
-        for part_key in self.PARTS if key == "profile_collection_visible" else ():
-            action = Gio.SimpleAction.new_stateful(part_key, None, GLib.Variant("b", False))
-            action.connect("activate", self._on_part)
-            group.add_action(action)
-            self.part_actions[part_key] = action
-
         self.widget.insert_action_group("visibility", group)
         self.update()
 
@@ -374,20 +364,8 @@ class VisibilityTag:
         for choice in VISIBILITY:
             menu.append(get_visibility_text(choice), f"visibility.who::{choice}")
 
-        tooltip = _("Who sees it")
-
-        if self.part_actions and value != "nobody":
-            section = Gio.Menu()
-
-            for part_key, title in zip(self.PARTS, (_("Size and formats"), _("Genres"), _("Artists"))):
-                self.part_actions[part_key].set_state(GLib.Variant("b", bool(options[part_key])))
-                section.append(title, f"visibility.{part_key}")
-
-            menu.append_section(_("What they see"), section)
-            tooltip = _("Folders with a lock never count.")
-
         self.widget.set_menu_model(menu)
-        self.widget.set_tooltip_text(tooltip)
+        self.widget.set_tooltip_text(_("Who sees it"))
         self.widget.update_property([Gtk.AccessibleProperty.LABEL], [f"{_('Who sees it')}: {text}"])
         popover = self.widget.get_popover()
         popover.set_has_arrow(False)
@@ -405,14 +383,10 @@ class VisibilityTag:
 
     def _on_saved(self):
         self.update()
-        self.own_profile.on_visibility_changed(self.key)
         return GLib.SOURCE_REMOVE
 
     def _on_who(self, _action, parameter):
         self._save(self.key, parameter.get_string())
-
-    def _on_part(self, action, _parameter):
-        self._save(action.get_name(), not action.get_state().get_boolean())
 
 
 class ProfileEditor:

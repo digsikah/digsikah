@@ -7378,10 +7378,6 @@ msgid "Where I live"
 msgstr "Où j'habite"
 
 #: pynicotine/gtkgui/sdprofileedit.py
-msgid "Folders with a lock never count."
-msgstr "Les dossiers verrouillés ne comptent jamais."
-
-#: pynicotine/gtkgui/sdprofileedit.py
 msgid "This is how the people you follow see it."
 msgstr "Voici comment le voient les utilisateurs que vous suivez."
 
@@ -21569,9 +21565,6 @@ msgstr "Ma collection"
 msgid "Their collection"
 msgstr "Sa collection"
 
-msgid "Size and formats"
-msgstr "Taille et formats"
-
 msgid "Other programs"
 msgstr "Autres programmes"
 
@@ -21650,14 +21643,8 @@ msgstr "Aime"
 msgid "Only you can see these statistics"
 msgstr "Ces statistiques ne sont visibles que par vous"
 
-msgid "If you want, your profile can show a summary of the music you share."
-msgstr "Si vous le souhaitez, votre profil peut afficher un résumé de la musique que vous partagez."
-
 msgid "Who downloads from you, from where and at what time is never shown."
 msgstr "Qui télécharge chez vous, d'où et à quelle heure n'est jamais affiché."
-
-msgid "Choose what others see"
-msgstr "Choisir ce que voient les autres"
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Ouvrir votre morceau ou télécharger celui que vous avez sélectionné. Comme un double-clic"
@@ -22575,10 +22562,6 @@ msgstr "Mettre dans « À propos »"
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Then everyone sees it"
 msgstr "Tout le monde le verra alors"
-
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "What they see"
-msgstr "Ce qu'ils voient"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

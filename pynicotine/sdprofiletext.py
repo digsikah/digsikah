@@ -10,8 +10,6 @@ import re
 
 from pynicotine.config import config
 from pynicotine.core import core
-from pynicotine.utils import human_size
-from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 
 VISIBILITY = ("everyone", "following", "nobody")
@@ -88,55 +86,13 @@ def get_city():
     return " ".join(str(config.sections["souldigger"]["profile_city"] or "").split())
 
 
-def get_collection_lines(collection=None):
-    """What you chose to say of your collection, a line each. Empty when nothing public is shared."""
-
-    from pynicotine.sdpubliccollection import get_public_collection  # pylint: disable=import-outside-toplevel
-    from pynicotine.sdstats import format_percent  # pylint: disable=import-outside-toplevel
-
-    options = config.sections["souldigger"]
-
-    if not any(options[f"profile_collection_{part}"] for part in ("size", "genres", "artists")):
-        return []
-
-    collection = collection or get_public_collection()
-
-    if collection is None:
-        return []
-
-    lines = []
-
-    if options["profile_collection_size"]:
-        texts = [ngettext("%(num)s file", "%(num)s files", collection.num_files) % {
-            "num": humanize(collection.num_files)}]
-
-        if collection.num_albums:
-            texts.append(ngettext("%(num)s album", "%(num)s albums", collection.num_albums) % {
-                "num": humanize(collection.num_albums)})
-
-        lines.append(", ".join((*texts, human_size(collection.num_bytes))))
-
-        if collection.formats:
-            name, num_songs = collection.formats[0]
-            lines.append(f"{format_percent(num_songs, collection.num_songs)} {name}")
-
-    if options["profile_collection_genres"] and collection.genres:
-        lines.append(_("Genres") + ": " + ", ".join(
-            f"{name} ({format_percent(num_songs, collection.num_songs)})" for name, num_songs in collection.genres))
-
-    if options["profile_collection_artists"] and collection.artists:
-        lines.append(_("Artists") + ": " + ", ".join(collection.artists))
-
-    return lines
-
-
 # "Rock (38 %)", "Rock (38%)" or "Rock (% 38)": the other user's program writes it in its own language
 GENRE_PATTERN = re.compile(r"(.+?) \((?:% ?)?<?(\d+)\s?%?\)(?:, |$)")
 MAX_GENRE_LINE = 500  # characters; Digsikah writes three genres
 
 
 def split_collection_lines(lines):
-    """(lines, [(genre, percent)], lines after them), to show the genres as bars. The line of the genres is known by its
+    """What Digsikah used to write of a collection, and older versions still send: (lines, [(genre, percent)], lines after them), to show the genres as bars. The line of the genres is known by its
     percentages, in whatever language it is."""
 
     for index, line in enumerate(lines):
@@ -231,7 +187,7 @@ def _get_folder_artist(folder_path):
     """The artist of a folder of yours: what its tags say, if they've been read, or the names of the folders beside
     the others you share. None if it isn't known."""
 
-    from pynicotine.sdpubliccollection import FOLDER_ARTISTS  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdtastes import FOLDER_ARTISTS  # pylint: disable=import-outside-toplevel
     from pynicotine.sdtastes import guess_folder_artists  # pylint: disable=import-outside-toplevel
 
     artist = FOLDER_ARTISTS.get(folder_path)
@@ -300,7 +256,7 @@ def _list_block(title, items):
 
 def build_profile_text(requesting_username=None, followed=None):
     """"About Me", then the blocks this person may see: where you live, the rules, the albums you
-    recommend, your collection, what you're looking for and the sections."""
+    recommend, what you're looking for and the sections."""
 
     options = config.sections["souldigger"]
     blocks = []
@@ -324,12 +280,6 @@ def build_profile_text(requesting_username=None, followed=None):
 
         if recommended:
             blocks.append(_list_block(_("Albums I recommend"), recommended))
-
-    if can_see(options["profile_collection_visible"], requesting_username, followed):
-        collection_lines = get_collection_lines()
-
-        if collection_lines:
-            blocks.append(_list_block(_("My collection"), collection_lines))
 
     if can_see(options["profile_wishes_visible"], requesting_username, followed):
         wishes = get_profile_wishes()

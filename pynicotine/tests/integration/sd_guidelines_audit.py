@@ -236,8 +236,10 @@ def get_button_problems(button):
 
     # What it says and its padding, without a narrowest width that would leave air around it
     natural_width = button.get_child().measure(Gtk.Orientation.HORIZONTAL, -1)[1] / get_ui_scale() + BUTTON_PADDING
-    # The buttons of a dialog and the parts of a selector are as wide as the widest one
-    is_even = is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented"}
+    # The buttons of a dialog and the parts of a selector are as wide as the widest one, and so are two that take turns
+    # in the same place ("Edit profile" and "Done")
+    is_even = (is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented"}
+               or isinstance(button.get_parent(), Gtk.Stack))
 
     if get_size(button)[0] > natural_width + STRETCH_TOLERANCE and not is_even:
         problems.append(("button-stretched", f"{text}: {get_size(button)[0]} px, its text needs {natural_width:.0f}"))
