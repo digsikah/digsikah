@@ -467,6 +467,7 @@ class PlayerTest(TestCase):
         sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
         window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
         self.addCleanup(window.destroy)
+        self.assertFalse(window._is_painted())
         window.widget.present()
         done = []
         GLib.timeout_add(300, done.append, True)
@@ -474,6 +475,7 @@ class PlayerTest(TestCase):
         while not done:
             GLib.MainContext.default().iteration(True)
 
+        self.assertTrue(window._is_painted())
         panel = window._get_panel()
         picture, scale = panel.picture, window.widget.get_scale_factor()
         under = window.body.get_height() - window.cover.get_height()

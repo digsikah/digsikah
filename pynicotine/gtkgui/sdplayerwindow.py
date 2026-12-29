@@ -1213,13 +1213,10 @@ class PlayerWindow(Window):
         self._raise()
         self._show_waveform()
 
-        if start is not None:
-            # A frame later, when it's in its place
-            self._flight_id = GLib.timeout_add(FRAME_TIME, self._fly_in, texture, start)
-
-        elif is_opening:
+        if is_opening:
             # Windows puts it in some other place first, with nothing painted
-            self._flight_id = GLib.timeout_add(NUM_LANDING_FRAMES * FRAME_TIME, self._show_in_place)
+            self._flight_id = GLib.timeout_add(
+                FRAME_TIME if start is not None else NUM_LANDING_FRAMES * FRAME_TIME, self._on_opened, texture, start)
 
     def close(self, *_args):
 
@@ -1277,18 +1274,51 @@ class PlayerWindow(Window):
 
         return GLib.SOURCE_REMOVE
 
-    def _get_texture(self, top, height):
-        """A part of the window, as it is now, on the colour that Mica more or less has here."""
+    def _get_shown_colour(self, place):
+        """That of the background on the screen, with Mica or without it, where there's never anything else: under the
+        cover, at the left of the texts."""
+
+        def call(user32, _handle, wintypes):
+
+            from ctypes import windll  # pylint: disable=import-outside-toplevel
+
+            user32.GetDC.restype = wintypes.HDC
+            user32.ReleaseDC.argtypes = (wintypes.HWND, wintypes.HDC)
+            windll.gdi32.GetPixel.argtypes = (wintypes.HDC, wintypes.INT, wintypes.INT)
+            windll.gdi32.GetPixel.restype = wintypes.DWORD
+            screen = user32.GetDC(None)
+
+            try:
+                margin = MARGIN / 2 * get_ui_scale() * self.widget.get_scale_factor()
+                value = windll.gdi32.GetPixel(
+                    screen, round(place.left + margin), round(place.top + place.size + margin))
+            finally:
+                user32.ReleaseDC(None, screen)
+
+            if value == 0xFFFFFFFF:  # CLR_INVALID
+                return None
+
+            colour = Gdk.RGBA()
+            colour.red, colour.green, colour.blue = (((value >> shift) & 0xFF) / 255 for shift in (0, 8, 16))
+            colour.alpha = 1
+            return colour
+
+        return self._call_windows(call)
+
+    def _get_texture(self, top, height, colour=None):
+        """A part of the window, as it is now. colour: of the background; if it isn't known, the one that Mica more or
+        less has here."""
 
         width, scale = self.body.get_width(), self.widget.get_scale_factor()
         snapshot = Gtk.Snapshot()
         snapshot.scale(scale, scale)
-        snapshot.append_color(self.background.get_color(), Graphene.Rect().init(0, 0, width, self.body.get_height()))
+        snapshot.append_color(
+            colour or self.background.get_color(), Graphene.Rect().init(0, 0, width, self.body.get_height()))
         Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, width, self.body.get_height())
         return self.widget.get_renderer().render_texture(
             snapshot.to_node(), Graphene.Rect().init(0, top * scale, width * scale, height * scale))
 
-    def _get_panel(self):
+    def _get_panel(self, colour=None):
         """What is under the cover."""
 
         height, scale = self.body.get_height(), self.widget.get_scale_factor()
@@ -1297,29 +1327,48 @@ class PlayerWindow(Window):
         if top <= 0 or height <= top:
             return None
 
-        return Panel(get_picture(self._get_texture(top, height - top)), 2 * COVER_RADIUS * scale,
+        return Panel(get_picture(self._get_texture(top, height - top, colour)), 2 * COVER_RADIUS * scale,
                      COVER_RADIUS * get_ui_scale() * scale)
 
     def _get_place(self):
         """That of the cover, or of the list instead of it."""
         return get_screen_place(self.stage, top_radius=COVER_RADIUS)
 
+    def _on_opened(self, texture, start):
+
+        if not self._is_painted() and self._is_cloaked:
+            return GLib.SOURCE_CONTINUE
+
+        self._flight_id = None
+
+        if start is not None and self._is_painted():
+            self._fly_in(texture, start)
+        else:
+            self._show_in_place()
+
+        return GLib.SOURCE_REMOVE
+
+    def _is_painted(self):
+        """Its picture isn't empty."""
+
+        snapshot = Gtk.Snapshot()
+        Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, self.body.get_width(), self.body.get_height())
+        return snapshot.to_node() is not None
+
     def _show_in_place(self):
         """Without travelling."""
 
-        self._flight_id = None
         self._grow_cover()
         self._reveal()
         self.on_cover_here(not self.is_list, False)
-        return GLib.SOURCE_REMOVE
 
     def _fly_in(self, texture, start):
 
-        self._flight_id = None
         end = self._get_place()
 
         if end is None or not is_same_screen(start, end):
-            return self._show_in_place()
+            self._show_in_place()
+            return
 
         if self.is_list:
             # The cover stays in the bar: it's the window that comes from there
@@ -1327,12 +1376,11 @@ class PlayerWindow(Window):
                 self._get_texture(0, self.stage.get_height()), start, end, FLY_IN_TIME,
                 on_start=lambda: self.on_cover_here(False, False), on_land=self._on_flown_in,
                 panel=self._get_panel(), fade=FADE_IN)
-            return GLib.SOURCE_REMOVE
+            return
 
         self.flight = CoverFlight(
             texture, start, end, FLY_IN_TIME,
             on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in, panel=self._get_panel())
-        return GLib.SOURCE_REMOVE
 
     def _on_flown_in(self):
         self._reveal()
@@ -1358,10 +1406,11 @@ class PlayerWindow(Window):
             return False
 
         # The whole window goes to the bar, or away where it is if the bar isn't in sight
+        colour = self._get_shown_colour(start)
         self.flight = CoverFlight(
-            self._get_texture(0, self.stage.get_height()), start, end if has_way else start,
+            self._get_texture(0, self.stage.get_height(), colour), start, end if has_way else start,
             FLY_OUT_TIME if has_way else FADE_TIME, on_start=self._hide_at_once, on_land=self._on_faded_out,
-            panel=self._get_panel(), fade=FADE_OUT)
+            panel=self._get_panel(colour), fade=FADE_OUT)
         return True
 
     def _hide_at_once(self):

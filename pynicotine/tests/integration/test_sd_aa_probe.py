@@ -124,7 +124,7 @@ def steps(window, folder, log_event):
 
         setattr(owner, name, run)
 
-    for owner, name in ((sdplayerwindow.PlayerWindow, "_fly_in"), (sdplayerwindow.PlayerWindow, "_on_flown_in"),
+    for owner, name in ((sdplayerwindow.PlayerWindow, "_on_opened"), (sdplayerwindow.PlayerWindow, "_on_flown_in"),
                         (sdplayerwindow.PlayerWindow, "_on_flown_out"), (sdplayerwindow.PlayerWindow, "present"),
                         (sdcoverflight.CoverFlight, "finish"), (sdcoverflight._compositor.__class__, "fly"),
                         (sdplayerwindow.PlayerWindow, "on_cover_here")):
@@ -151,6 +151,7 @@ def steps(window, folder, log_event):
     yield 1300
     player.window_view.show_list(True)
     yield 900
+    print("PROBE colour", player.window_view._get_shown_colour(player.window_view._get_place()).to_string(), flush=True)
     click("closelist")
     yield 1300
     player.on_cover_pointed()
