@@ -21319,8 +21319,8 @@ msgid "Your music as covers"
 msgstr "La teva música en caràtules"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostra la col·lecció», al teu perfil, ensenya els teus àlbums, els teus artistes i les cançons soltes. La cerca ho troba tot alhora, també les cançons de dins dels àlbums. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides."
+msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "«La teva col·lecció» ensenya els teus àlbums, els teus artistes i les cançons soltes. La cerca ho troba tot alhora, també les cançons de dins dels àlbums. És un espai per mirar i escoltar: els fitxers es gestionen a Carpetes compartides. Pots amagar-ne la pestanya a Configuració › Aspecte i obrir-la des del teu perfil, amb «Mostra la col·lecció»."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23517,3 +23517,19 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s cop"
 msgstr[1] "%(num)s cops"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your collection tab"
+msgstr "Pestanya La teva col·lecció"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If you hide it, you can still open it from your profile"
+msgstr "Si l'amagues, la continues trobant al teu perfil"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection has its own tab"
+msgstr "La teva col·lecció té pestanya pròpia"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
+msgstr "La teva música, a un clic. Si no hi vols la pestanya, amaga-la a Configuració › Aspecte."

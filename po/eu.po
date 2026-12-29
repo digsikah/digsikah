@@ -19710,8 +19710,8 @@ msgid "Your music as covers"
 msgstr "Zure musika azaletan"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Erakutsi bilduma», zure profilean, zure albumak, artistak eta abesti solteak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira."
+msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "«Zure bilduma» atalak zure albumak, artistak eta abesti solteak erakusten ditu. Bilaketak dena batera aurkitzen du, baita albumen barruko abestiak ere. Begiratzeko eta entzuteko lekua da: fitxategiak Partekatutako karpetetan kudeatzen dira. Haren fitxa Ezarpenak › Itxura atalean ezkuta dezakezu, eta zure profiletik ireki, «Erakutsi bilduma» botoiarekin."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -21908,3 +21908,19 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "behin"
 msgstr[1] "%(num)s aldiz"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your collection tab"
+msgstr "Zure bilduma fitxa"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If you hide it, you can still open it from your profile"
+msgstr "Ezkutatzen baduzu, zure profilean aurkituko duzu"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection has its own tab"
+msgstr "Zure bildumak bere fitxa du"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
+msgstr "Zure musika, klik batera. Fitxa nahi ez baduzu, ezkutatu Ezarpenak › Itxura atalean."

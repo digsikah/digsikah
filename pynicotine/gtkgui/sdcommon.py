@@ -7,6 +7,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
@@ -97,3 +98,8 @@ def limit_lines(label, num_lines=3):
     label.set_ellipsize(Pango.EllipsizeMode.END)
     label.set_lines(num_lines)
     return label if label.get_has_tooltip() else full_text_when_cut(label)
+
+
+def is_collection_shown():
+    """If Your collection is one of the sections, or only a page of your profile."""
+    return bool(config.sections["souldigger"]["collection_tab"])

@@ -447,7 +447,7 @@ class UsersView:
         chrome.settings_back_texts["own-profile"] = self.own_profile.get_back_text
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,
-                                      self._show_own_place_state)
+                                      self.show_own_place_state)
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         return True
 
@@ -465,10 +465,11 @@ class UsersView:
         if chrome is not None:
             chrome.hide_settings()
 
-    def _show_own_place_state(self, state):
+    def show_own_place_state(self, state):
 
         if self.show_own_widget():
             self.own_profile.show_place_state(state)
+            self.window.sd_chrome.update_back_button()
 
     def on_own_profile_escape(self, *_args):
 
@@ -484,6 +485,10 @@ class UsersView:
             return True
 
         chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None and chrome.is_in_collection() and self.own_profile.is_section_top():
+            # Esc never takes you to another section
+            return False
 
         if chrome is not None:
             # Esc goes back: from History to your profile first, then where you were before

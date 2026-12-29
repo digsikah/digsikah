@@ -90,6 +90,7 @@ from pynicotine.sdtitles import format_artist
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdcollectionpage import CollectionPage
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
@@ -937,6 +938,8 @@ def get_quality_text(row):
     return format_quality(row["virtual_path"].rpartition("\\")[2], attributes) if attributes is not None else ""
 
 
+COLLECTION_PAGES = {"collection", "album", "artist"}
+
 # Translated when they show, not when the module loads
 PAGE_TITLES = {
     "profile": lambda: _("Your profile"),
@@ -1283,6 +1286,11 @@ class OwnProfileView:
 
         is_profile = self.page_id in {"profile", "edit", "album", "artist"}
 
+        # Under its tab, Your collection doesn't say its name again, and the 12 px of the top are those of the tabs
+        is_section = self.is_section_page()
+        self.toolbar_clamp.set_visible(not is_section or self.page_id != "collection")
+        self.toolbar.set_margin_top(0 if is_section else GAP)
+
         self.selectors_box.set_visible(self.page_id in {"history", "stats"})
         self.filter_box.set_visible(self.page_id == "stats" and bool(self.stats_page.filters))
 
@@ -1318,12 +1326,18 @@ class OwnProfileView:
         """From the menu of your picture and the like: the page from its start, without what a previous visit left (the
         history of someone, only the denied requests)."""
 
+        self._keep_section()
         self._forget_person()
         self.history_filter = ""
         self.history_user = None
         self.history_only_refused = False
         self.collection_page.reset()
         self.show(page_id, direction=direction)
+
+    def _keep_section(self):
+
+        if (chrome := getattr(self.users_view.window, "sd_chrome", None)) is not None:
+            chrome.keep_collection()
 
     def _forget_person(self):
         """The history of someone always shows everything there is: your own direction and period come back after it."""
@@ -1342,6 +1356,9 @@ class OwnProfileView:
 
         if page_id is not None:
             self.collection_page.keep_place()
+
+            if page_id not in COLLECTION_PAGES:
+                self._keep_section()
 
             if self.page_id == "collection":
                 self.is_opened_with_keyboard = sdspace.is_keyboard()
@@ -1521,6 +1538,30 @@ class OwnProfileView:
         page_id, entry_page, trail = state[0], state[-5], state[-3]
         return entry_page == page_id and (page_id == "collection" or not trail)
 
+    # Your collection as a section #
+
+    def is_collection_page(self):
+        return self.page_id in COLLECTION_PAGES
+
+    def is_whole_collection(self):
+        return self.page_id == "collection"
+
+    def is_section_page(self):
+        """Under the tab of Your collection, and not one more page of your profile."""
+        return is_collection_shown() and self.is_collection_page()
+
+    def is_section_top(self):
+        """Where Esc has nothing to close: leaving from here is going to another section."""
+        return self.page_id == "collection" or self._is_at_entry()
+
+    def set_section(self):
+        """Opened from its tab: Back goes up to all of the collection, and not to your profile."""
+        self.collection_page.is_album_from_profile = False
+        self.entry_page = "collection"
+
+    def has_own_back(self):
+        return self.get_back_text() is not None
+
     def get_back_text(self):
         """What the back button says while go_back() stays inside, or None."""
 
@@ -1656,13 +1697,16 @@ class OwnProfileView:
         self.crumb_more_button.bind_property("visible", add_separator(), "visible")
         self.crumb_more_button.set_visible(False)
 
-        crumb = add_crumb(_("Your profile"), _("Back to your profile"), self._on_crumb)
-        add_css_class(crumb[0], "sd-own-profile-crumb-first")
-        self.crumbs.append((_("Your profile"), "sdpath.profile", crumb))
+        if not self.is_section_page():
+            self.crumbs.append((_("Your profile"), "sdpath.profile", add_crumb(
+                _("Your profile"), _("Back to your profile"), self._on_crumb)))
 
         if self.page_id in {"album", "artist"}:
             self.crumbs.append((_("Your collection"), "sdpath.collection", add_crumb(
                 _("Your collection"), _("Back to %s") % _("Your collection"), self._on_collection_crumb)))
+
+        if self.crumbs:
+            add_css_class(self.crumbs[0][2][0], "sd-own-profile-crumb-first")
 
         artist = self.collection_page.get_album_artist() if self.page_id == "album" else None
 
@@ -1736,6 +1780,10 @@ class OwnProfileView:
         self._is_outdated = False
         # "Edit profile" is your profile itself: nothing moves when it starts
         self.stack.set_visible_child_name("profile" if self.page_id == "edit" else self.page_id)
+
+        if (chrome := getattr(self.users_view.window, "sd_chrome", None)) is not None:
+            chrome.update_section_bars()
+
         self._fill_crumb()
         self._ban_signs = []
 

@@ -22153,8 +22153,8 @@ msgid "Your music as covers"
 msgstr "Votre musique en pochettes"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "« Voir la collection », dans votre profil, montre vos albums, vos artistes et vos morceaux isolés. La recherche trouve tout à la fois, y compris les morceaux des albums. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés."
+msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "« Votre collection » montre vos albums, vos artistes et vos morceaux isolés. La recherche trouve tout à la fois, y compris les morceaux des albums. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés. Vous pouvez masquer son onglet dans Paramètres › Apparence et l'ouvrir depuis votre profil, avec « Voir la collection »."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -24351,3 +24351,19 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s fois"
 msgstr[1] "%(num)s fois"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your collection tab"
+msgstr "Onglet Votre collection"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If you hide it, you can still open it from your profile"
+msgstr "Si vous le masquez, elle reste accessible depuis votre profil"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection has its own tab"
+msgstr "Votre collection a son propre onglet"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
+msgstr "Votre musique en un clic. Si vous ne voulez pas de l'onglet, masquez-le dans Paramètres › Apparence."

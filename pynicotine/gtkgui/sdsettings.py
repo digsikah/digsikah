@@ -22,6 +22,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcolordialog import ColorDialog
 from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
@@ -145,6 +146,7 @@ OPTION_ICONS = {
     'Mica background': "sd-fl-transparency-square-symbolic",
     'Animations': "sd-fl-slide-transition-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
+    'Your collection tab': "sd-fl-music-note-2-symbolic",
     'Shared folders': "sd-fl-folder-multiple-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
     'Minimum shared files to download': "sd-fl-document-multiple-symbolic",
@@ -197,7 +199,7 @@ OPTION_ICONS = {
     'Your groups have no queue limit': "sd-fl-people-team-symbolic",
     'Save the search history': "sd-history-symbolic",
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
-    'Start with “Only music” on': "sd-fl-music-note-2-symbolic",
+    'Start with “Only music” on': "sd-fl-sound-wave-circle-symbolic",
     'Put the same album together': "sd-fl-stack-symbolic",
     'Show country flags': "sd-fl-flag-symbolic",
     'Mark what you already have': "sd-fl-checkmark-circle-symbolic",
@@ -727,7 +729,7 @@ class SouldiggerSettings:
         slow_speeds = [(value, human_speed_limit(value)) for value in (10, 20, 50, 100, 250, 500)]
 
         start_pages = [("last", _("The one I left open"))] + [
-            group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups()]
+            group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups(with_hidden=True)]
 
         self.clear_plays_row = Row(
             "button", _("Clear what you've listened to"), "", button=_("Delete"), callback=self.on_clear_plays)
@@ -803,6 +805,8 @@ class SouldiggerSettings:
                   "own"), "souldigger", "beta_updates")
         ]
 
+        self.order_row = order_row = Row("order", _("Tab order"), "", "souldigger", "tab_order")
+
         appearance = [
             Row("choice", _("Theme"), _("Light, dark or the same as Windows"), get=_get_theme, set=_set_theme,
                 apply=self._apply_theme_and_button, default=lambda: config.defaults["ui"]["sd_theme"],
@@ -822,7 +826,10 @@ class SouldiggerSettings:
                 _("Turn them off if your computer is slow. If they're off in Windows, they stay off"),
                 "ui", "sd_animations", apply=_apply_animations),
             # Its line says the order there is now; the list to change it is under the ˅
-            Row("order", _("Tab order"), "", "souldigger", "tab_order"),
+            order_row,
+            Row("switch", _("Your collection tab"),
+                _("If you hide it, you can still open it from your profile"), "souldigger", "collection_tab",
+                apply=self._update_collection_tab),
             # It's about how the tabs look, not about downloads
             Row("switch", _("Number on the Transfers tab"),
                 _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
@@ -1925,7 +1932,8 @@ class SouldiggerSettings:
     def _get_order(self, row):
 
         chrome = getattr(self.application.window, "sd_chrome", None)
-        groups = {group[0]: group for group in chrome.GROUPS} if chrome is not None else {}
+        groups = {group[0]: group for group in chrome.GROUPS
+                  if group[0] != "collection" or is_collection_shown()} if chrome is not None else {}
         order = [group_id for group_id in row.get_value() if group_id in groups]
         order += [group_id for group_id in groups if group_id not in order]
         return order, groups
@@ -1982,7 +1990,7 @@ class SouldiggerSettings:
             list_row.add_controller(key_controller)
             list_row.set_focusable(True)
 
-        is_classic = order == list(row.get_default() or order)
+        is_classic = order == [group_id for group_id in row.get_default() or order if group_id in groups]
         row.order_restore.set_visible(not is_classic)
 
         if focus_index is not None:
@@ -2744,6 +2752,16 @@ class SouldiggerSettings:
 
         if chrome is not None:
             chrome.update_counts()
+
+    def _update_collection_tab(self):
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.update_tab_order()
+
+        if self.order_row is not None and self.order_row.widget is not None:
+            self._fill_order(self.order_row)
 
     def _apply_theme_and_button(self):
 

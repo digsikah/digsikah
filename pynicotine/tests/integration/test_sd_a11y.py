@@ -57,10 +57,10 @@ class AccessibilityTest(TestCase):
     def test_tooltips_of_the_top_tabs(self):
         """None that repeats the name in sight. In a narrow window, only icons, the tooltip and the name"""
 
-        self.assertEqual(self.results["search"]["wide_tabs"], [[None, False]] * 4)
+        self.assertEqual(self.results["search"]["wide_tabs"], [[None, False]] * 5)
 
         for tooltip, has_name in self.results["search"]["compact_tabs"]:
-            self.assertRegex(tooltip, r"^.+ \(Ctrl\+[1-4]\)$")
+            self.assertRegex(tooltip, r"^.+ \(Ctrl\+[1-5]\)$")
             self.assertTrue(has_name)
 
     def test_every_stop_of_tab_can_be_seen(self):

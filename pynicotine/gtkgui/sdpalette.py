@@ -9,6 +9,7 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdfind import get_words
 from pynicotine.sdfind import has_words
@@ -67,7 +68,8 @@ class CommandPalette:
 
         for index, (group_id, label, icon_name, _page_ids, _sub_labels) in enumerate(chrome.get_ordered_groups()):
             # Ctrl+1…6, in the order of the tabs, as Help says
-            commands.append((_("Go to %s") % label, icon_name, f"Ctrl+{index + 1}" if index < 9 else None, "",
+            commands.append((_("Go to %s") % label, icon_name, f"Ctrl+{index + 1}" if index < 9 else None,
+                             _("Albums") if group_id == "collection" else "",
                              lambda group_id=group_id: self._go_to_group(group_id)))
 
         login_status = core.users.login_status
@@ -101,8 +103,10 @@ class CommandPalette:
             # Your own pages, the same as the avatar's menu
             (_("Go to your profile"), "sd-person-symbolic", None, "",
              lambda: chrome.on_show_own_page(None, None, "profile")),
-            (_("Go to %s") % _("Your collection"), "sd-fl-album-symbolic", None, _("Albums"),
-             lambda: chrome.on_show_own_page(None, None, "collection")),
+            # Among the sections, unless its tab is hidden
+            *([] if is_collection_shown() else [
+                (_("Go to %s") % _("Your collection"), "sd-fl-music-note-2-symbolic", None, _("Albums"),
+                 lambda: chrome.on_show_own_page(None, None, "collection"))]),
             (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "history")),
             (_("Go to %s") % _("Statistics"), "sd-fl-data-histogram-symbolic", None,

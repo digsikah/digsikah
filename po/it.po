@@ -22123,8 +22123,8 @@ msgid "Your music as covers"
 msgstr "La tua musica in copertine"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
-msgstr "«Mostra la collezione», nel tuo profilo, mostra i tuoi album, i tuoi artisti e i brani singoli. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise."
+msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "«La tua collezione» mostra i tuoi album, i tuoi artisti e i brani singoli. La ricerca trova tutto insieme, anche i brani dentro gli album. È uno spazio per guardare e ascoltare: i file si gestiscono in Cartelle condivise. Puoi nascondere la sua scheda in Impostazioni › Aspetto e aprirla dal tuo profilo, con «Mostra la collezione»."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -24321,3 +24321,19 @@ msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s volta"
 msgstr[1] "%(num)s volte"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your collection tab"
+msgstr "Scheda La tua collezione"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If you hide it, you can still open it from your profile"
+msgstr "Se la nascondi, la trovi ancora nel tuo profilo"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection has its own tab"
+msgstr "La tua collezione ha una scheda propria"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
+msgstr "La tua musica, a un clic. Se non vuoi la scheda, nascondila in Impostazioni › Aspetto."

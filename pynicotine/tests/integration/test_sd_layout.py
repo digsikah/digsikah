@@ -37,6 +37,7 @@ class LayoutTest(TestCase):
         # each with its own data: most of the time they only wait
         cls.results = {}
         cls.covers = {}
+        cls.collection = {}
         probes = {}
 
         for scale in SCALES:
@@ -64,6 +65,7 @@ class LayoutTest(TestCase):
             with open(output_path, encoding="utf-8") as file_handle:
                 cls.results[scale] = json.load(file_handle)
                 cls.covers[scale] = cls.results[scale].pop("covers")
+                cls.collection[scale] = cls.covers[scale].pop("section")
 
     @classmethod
     def tearDownClass(cls):
@@ -158,6 +160,19 @@ class LayoutTest(TestCase):
 
                     for space in result["gaps"]:
                         self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")
+
+    def test_bars_dont_move_in_your_collection(self):
+        """The tabs, the small player and the status bar are where they are in any other section, before and after."""
+
+        for scale, places in self.collection.items():
+            for bar in ("tab_row", "player", "status_bar"):
+                with self.subTest(scale=scale, bar=bar):
+                    self.assertIsNotNone(places["before"][bar])
+                    self.assertEqual(places["collection"][bar], places["before"][bar])
+                    self.assertEqual(places["after"][bar], places["before"][bar])
+
+            self.assertEqual([places[name]["active"] for name in ("before", "collection", "after")],
+                             ["transfers", "collection", "transfers"])
 
     def test_player_under_the_pages_that_cover_the_sections(self):
         """As in the sections: GAP px over the player and GAP px under it, to the end of the window."""
