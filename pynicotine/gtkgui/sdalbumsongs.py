@@ -38,7 +38,7 @@ from pynicotine.sdlists import OWN_ORDER
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
-BLOCK_COVER_SIZE = 80
+BLOCK_COVER_SIZE = 96
 YEAR_WIDTH = 48
 DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
@@ -307,7 +307,7 @@ class AlbumHeader(Gtk.Box):
     def __init__(self, collection_page, play):
         """play(): called when it isn't the one in the player."""
 
-        super().__init__(spacing=12)
+        super().__init__()
         self.collection_page = collection_page
         self.play = play
         self.album = None
@@ -315,7 +315,7 @@ class AlbumHeader(Gtk.Box):
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-large-strong",)))
         self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.START)
         texts.append(self.title_label)
         texts.append(self.details_label)
         content = Gtk.Box(spacing=16)
@@ -328,12 +328,15 @@ class AlbumHeader(Gtk.Box):
         add_context_click(self.open_button, lambda pos_x, pos_y: collection_page.popup_item_menu(
             self.open_button, self.album, pos_x, pos_y))
 
-        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", valign=Gtk.Align.CENTER)
+        # Under its name: at the other end of the box, it was too far from what it plays
+        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", halign=Gtk.Align.START,
+                                      valign=Gtk.Align.END, margin_start=BLOCK_COVER_SIZE + 16)
         add_css_class(self.play_button, "sd-artist-command")
         self.play_button.connect("clicked", self.on_play_clicked)
         add_css_class(self, "sd-album-header")
-        self.append(self.open_button)
-        self.append(self.play_button)
+        overlay = Gtk.Overlay(child=self.open_button, hexpand=True)
+        overlay.add_overlay(self.play_button)
+        self.append(overlay)
 
     def show_album(self, album, details):
         """details: the parts of its second line."""

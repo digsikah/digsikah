@@ -1158,9 +1158,12 @@ def main():
             "titles": [(index, row[0].title) for index, row in enumerate(page.rows)
                        if isinstance(row[0], sdcollectionpage.Divider)],
             "num_songs": [len(page.track_paths), len(page.rows)],
-            "in_order": [page.rows[index][0].file_path for index in range(1, 5)] == list(header.album.file_paths),
+            "in_order": [song.file_path for song in page.found_songs[:4]] == list(header.album.file_paths),
+            # The first half at the left, and the rest beside it
+            "columns": [[header.album.file_paths.index(song.file_path) for song in row] for row in page.rows[1:3]],
+            "is_sorted_by_you": page.sort_box.get_visible(),
             "details": header.details_label.get_label(),
-            "are_tracks": [row.cells[0].is_track for row in rows if row.index in {1, 4, 6}]}
+            "are_tracks": [row.cells[0].is_track for row in rows if row.index in {1, 2, 4}]}
         played.clear()
         header.play_button.emit("clicked")
         yield 500
