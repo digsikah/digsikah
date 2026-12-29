@@ -20704,6 +20704,45 @@ msgstr "Últims artistes nous"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
+msgid "%(num)s of %(total)s countries"
+msgstr "%(num)s de %(total)s països"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Since the first day, whatever the period"
+msgstr "Des del primer dia, sigui quin sigui el període"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The countries of the world are the 193 of the United Nations, Vatican City and Palestine"
+msgstr "Els països del món són els 193 de les Nacions Unides, el Vaticà i Palestina"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The first one: %s"
+msgstr "El primer: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The latest one: %s"
+msgstr "L'últim: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s new this month"
+msgid_plural "%(num)s new this month"
+msgstr[0] "%(num)s de nou aquest mes"
+msgstr[1] "%(num)s de nous aquest mes"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "World complete!"
+msgstr "Món complet!"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "They have downloaded from you in all %s countries"
+msgstr "T'han baixat fitxers des dels %s països"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
 msgid "%s with no known country"
 msgstr "%s sense país conegut"
 

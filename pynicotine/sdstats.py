@@ -32,6 +32,24 @@ YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
 
+# What counts as a country of the world: the 193 members of the United Nations, Vatican City and Palestine. The others
+# Soulseek tells apart, such as Puerto Rico, are territories
+WORLD_COUNTRIES = frozenset((
+    # Europe
+    "AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MC MD ME NL MK NO PL PT RO RU SM RS SK SI "
+    "ES SE CH UA GB VA "
+    # America
+    "AG AR BS BB BZ BO BR CA CL CO CR CU DM DO EC SV GD GT GY HT HN JM MX NI PA PY PE KN LC VC SR TT US UY VE "
+    # Asia
+    "AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PH PS QA KR SA SG LK "
+    "SY TJ TH TL TR TM AE UZ VN YE "
+    # Oceania
+    "AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU "
+    # Africa
+    "DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE "
+    "NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW"
+).split())
+
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
 # What is known of a request that was refused
@@ -641,6 +659,18 @@ class Statistics:
 
         return list(dict.fromkeys(transfer.country for transfer in sorted(transfers, key=attrgetter("moment"))
                                   if transfer.country is not None))
+
+    def get_world_countries(self):
+        """The countries of the world in the whole history, the one that came first at the beginning, and the day each
+        one came: {country: day}. The whole history, because it can only grow."""
+
+        first_days = {}
+
+        for transfer in sorted(self.transfers, key=attrgetter("moment")):
+            if transfer.country in WORLD_COUNTRIES:
+                first_days.setdefault(transfer.country, transfer.day)
+
+        return first_days
 
     def get_farthest_song(self, transfers):
         """The song that went to most countries: (its last transfer, countries), or None."""
