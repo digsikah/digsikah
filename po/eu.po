@@ -7601,34 +7601,6 @@ msgstr "Deskargen karpeta"
 msgid "Show Digsikah"
 msgstr "Erakutsi Digsikah"
 
-#: pynicotine/gtkgui/sdrenameview.py:41
-msgid "Folder name pattern"
-msgstr "Karpeta-izenaren eredua"
-
-#: pynicotine/gtkgui/sdrenameview.py:42
-msgid "File name pattern"
-msgstr "Fitxategi-izenaren eredua"
-
-#: pynicotine/gtkgui/sdrenameview.py:65
-msgid "Add:"
-msgstr "Gehitu:"
-
-#: pynicotine/gtkgui/sdrenameview.py:110
-msgid "Preview"
-msgstr "Aurrebista"
-
-#: pynicotine/gtkgui/sdrenameview.py:116
-msgid "Before"
-msgstr "Lehen"
-
-#: pynicotine/gtkgui/sdrenameview.py:119
-msgid "After"
-msgstr "Gero"
-
-#: pynicotine/gtkgui/sdrenameview.py:128
-msgid "Only the names change, never the tags. Characters Windows doesn't accept are replaced."
-msgstr "Izenak bakarrik aldatzen dira, inoiz ez etiketak. Karaktere baliogabeak ordezten dira."
-
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:848
 msgid "All"
 msgstr "Dena"
@@ -8272,6 +8244,35 @@ msgstr "Egiaztatu fitxategiak amaitzean"
 #: pynicotine/gtkgui/sdsettings.py:712
 msgid "Tells you if a file is cut short or can't be opened. It never deletes anything on its own"
 msgstr "Fitxategi bat moztuta badago edo ezin bada ireki, abisatzen dizu. Ez du ezer ezabatzen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the folder"
+msgstr "Karpetaren izena"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Name of the file"
+msgstr "Fitxategiaren izena"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Custom format"
+msgstr "Pertsonalizatua"
+
+#: pynicotine/gtkgui/sdrenameview.py
+#, python-format
+msgid "For example, %s"
+msgstr "Adibidez, %s"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "Use \\ to put a folder inside another one."
+msgstr "\\ erabiliz, karpeta bat beste baten barruan sortzen duzu."
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "How the name is made"
+msgstr "Nola osatzen den"
+
+#: pynicotine/gtkgui/sdrenameview.py
+msgid "It will look like this"
+msgstr "Horrela geratuko da"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 msgid "Clean up the names of what you download"

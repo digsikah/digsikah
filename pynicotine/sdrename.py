@@ -23,6 +23,10 @@ from pynicotine.utils import truncate_string_byte
 DEFAULT_FOLDER_PATTERN = "{artist}\\{year} - {album}"
 DEFAULT_FILE_PATTERN = "{track} - {title}"
 
+# The ones offered in Settings; the first is the default. Any other can be typed there
+FOLDER_FORMATS = (DEFAULT_FOLDER_PATTERN, "{artist}\\{album}", "{artist} - {album}", "{artist} - {album} ({year})")
+FILE_FORMATS = (DEFAULT_FILE_PATTERN, "{track} - {artist} - {title}", "{artist} - {title}")
+
 TOKENS = ("artist", "album", "year", "track", "title", "format", "genre", "user")
 
 # Tokens without which a pattern makes no sense: without them, the original name is kept
@@ -30,6 +34,14 @@ FOLDER_NEEDS = ("artist", "album")
 FILE_NEEDS = ("title",)
 
 _TOKEN_RE = re.compile(r"\{([^{}]+)\}")
+
+# What a tag that a file doesn't have leaves behind: its brackets, and the separator beside it
+_MISSING = "\0"
+_MISSING_RES = (
+    (re.compile(r"[\[(][\s\0,·_-]*\0[\s\0,·_-]*[\])]"), _MISSING),           # Album (\0)
+    (re.compile(r"\s*[-·,_]?\s*\0(?=\s*(?:[\])\\/]|$))"), ""),              # Album - \0
+    (re.compile(r"\0\s*[-·,_]?\s*"), ""),                                  # \0 - Album
+)
 _JUNK_RES = (
     re.compile(r"[\[(](?:www\.|https?://)[^\])]*[\])]", re.IGNORECASE),   # (www.musicz.ru)
     re.compile(r"\b(?:www\.|https?://)\S+", re.IGNORECASE),                 # www.musicz.ru
@@ -60,6 +72,14 @@ def from_display(pattern):
     internal.update({token: token for token in TOKENS})
     return _TOKEN_RE.sub(
         lambda match: "{" + internal.get(match.group(1).strip().casefold(), match.group(1)) + "}", pattern)
+
+
+def to_words(pattern):
+    """A format as it's read in Settings, without braces: "Artist - Album"."""
+
+    names = token_names()
+    return _TOKEN_RE.sub(
+        lambda match: names[match.group(1)].capitalize() if match.group(1) in names else match.group(0), pattern)
 
 
 def clean_name(name, username=None):
@@ -115,7 +135,13 @@ def render(pattern, values, needs):
         return None
 
     # A slash inside a tag ("AC/DC") is part of the name, not a folder of its own
-    text = _TOKEN_RE.sub(lambda match: re.sub(r"[\\/]", "_", str(values.get(match.group(1), ""))), pattern)
+    text = _TOKEN_RE.sub(
+        lambda match: re.sub(r"[\\/]", "_", str(values.get(match.group(1)) or "").replace(_MISSING, "")) or _MISSING,
+        pattern)
+
+    for missing_re, replacement in _MISSING_RES:
+        text = missing_re.sub(replacement, text)
+
     parts = []
 
     for part in re.split(r"[\\/]", text):
@@ -145,11 +171,11 @@ def _safe_part(part):
     return part
 
 
-def get_file_name(file_path, values, username=None):
-    """The new name of a file (with its extension), or None to keep it."""
+def get_file_name(file_path, values, username=None, pattern=None):
+    """The new name of a file (with its extension), or None to keep it. With the saved pattern, if none is given."""
 
     extension = os.path.splitext(file_path)[1]
-    parts = render(config.sections["souldigger"]["rename_file_pattern"], values, FILE_NEEDS)
+    parts = render(pattern or config.sections["souldigger"]["rename_file_pattern"], values, FILE_NEEDS)
 
     if parts:
         return " - ".join(parts) + extension
@@ -163,10 +189,11 @@ def get_file_name(file_path, values, username=None):
     return None
 
 
-def get_folder_parts(folder_name, values, username=None):
-    """The new album folder, as path parts under the download folder, or None to keep it."""
+def get_folder_parts(folder_name, values, username=None, pattern=None):
+    """The new album folder, as path parts under the download folder, or None to keep it. With the saved pattern, if
+    none is given."""
 
-    parts = render(config.sections["souldigger"]["rename_folder_pattern"], values, FOLDER_NEEDS)
+    parts = render(pattern or config.sections["souldigger"]["rename_folder_pattern"], values, FOLDER_NEEDS)
 
     if parts:
         return parts

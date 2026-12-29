@@ -179,6 +179,8 @@ OPTION_ICONS = {
     'Check the files when they finish': "sd-fl-document-checkmark-symbolic",
     'Clean the tags of what you download': "sd-fl-tag-symbolic",
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
+    'Name of the folder': "sd-fl-folder-list-symbolic",
+    'Name of the file': "sd-fl-document-text-symbolic",
     'If it has no tags, clean up the original name': "sd-fl-tag-off-symbolic",
     'Look for missing album covers': "sd-fl-image-symbolic",
     'Add pictures to the artists of your collection': "sd-fl-library-symbolic",
@@ -922,8 +924,6 @@ class SouldiggerSettings:
                 "unlock_message"),
         ]
 
-        from pynicotine.gtkgui.sdrenameview import RenamePatterns  # pylint: disable=import-outside-toplevel
-        rename_patterns = RenamePatterns()
         from pynicotine.gtkgui.widgets.sdtimeline import ScheduleTimeline  # pylint: disable=import-outside-toplevel
         self.schedule_timeline = ScheduleTimeline(
             lambda: (config.sections["souldigger"]["slowdown_schedule_from"],
@@ -996,16 +996,16 @@ class SouldiggerSettings:
             *((Row("switch", _("Clean the tags of what you download"),
                    _("Removes ads, web addresses and who encoded it. The sound doesn't change"),
                    "souldigger", "tags_clean"),) if sdembed.is_available() else ()),
-            # Names from the tags, with a preview
+            # Names from the tags. The text of each card is an example of its format
             Row("switch", _("Clean up the names of what you download"),
                 _("Tidy names from the tags, without the junk others add. When it's off, the originals are "
                   "kept"), "souldigger", "rename_enabled"),
-            Row("custom", "", callback=lambda: rename_patterns.widget, sensitive=_renaming),
-            Row("custom", "", callback=lambda: rename_patterns.preview.widget, place="below", sensitive=_renaming),
+            Row("name_format", _("Name of the folder"), "", "souldigger", "rename_folder_pattern",
+                sensitive=_renaming),
+            Row("name_format", _("Name of the file"), "", "souldigger", "rename_file_pattern", sensitive=_renaming),
             Row("switch", _("If it has no tags, clean up the original name"),
                 _("Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"),
-                "souldigger", "rename_clean_untagged", sensitive=_renaming,
-                apply=rename_patterns.preview.update),
+                "souldigger", "rename_clean_untagged", sensitive=_renaming),
             # Asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Look for missing album covers"),
                 _("On MusicBrainz, by artist and album. Saved in the folder of the album"),
@@ -1776,7 +1776,7 @@ class SouldiggerSettings:
             self._set_folder_label(row)
             texts.append(card_width(row.widget))
 
-        if row.subtitle or row.kind in {"addon", "order", "button"}:
+        if row.subtitle or row.kind in {"addon", "order", "button", "name_format"}:
             text = self._get_subtitle(row)
             subtitle = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=70)
             add_css_class(subtitle, "sd-t2")
@@ -1908,6 +1908,12 @@ class SouldiggerSettings:
                                lambda dropdown, _param: row.change_value(values[dropdown.get_selected()],
                                                                          call_later=_call_when_closed))
             return row.widget
+
+        if row.kind == "name_format":
+            from pynicotine.gtkgui.sdrenameview import NameFormat  # pylint: disable=import-outside-toplevel
+            row.name_format = NameFormat(self.application, row.key, row.title, row.subtitle_label, row.change_value)
+            row.widget = row.name_format.dropdown
+            return row.name_format.widget
 
         if row.kind == "number":
             row.widget = as_number_field(Gtk.SpinButton.new_with_range(row.minimum, row.maximum, 1))
@@ -2392,6 +2398,9 @@ class SouldiggerSettings:
         if row.kind == "switch":
             row.widget.set_active(bool(value))
 
+        elif row.kind == "name_format":
+            row.name_format.update()
+
         elif row.kind == "label":
             row.widget.set_label(str(value))
 
@@ -2727,7 +2736,8 @@ class SouldiggerSettings:
 
         default = row.get_default()
 
-        if default is None or row.kind not in {"switch", "choice", "number", "text", "folder", "order", "time"}:
+        if default is None or row.kind not in {
+                "switch", "choice", "number", "text", "folder", "order", "time", "name_format"}:
             return
 
         if row.timer_id is not None:

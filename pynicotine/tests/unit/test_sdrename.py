@@ -48,3 +48,40 @@ class RenameNamesTest(TestCase):
         for part in sdrename.get_folder_parts("x", values) or []:
             self.assertNotIn(part, {".", ".."})
             self.assertFalse(part.endswith((".", " ")))
+
+    def test_missing_tag_leaves_nothing_behind(self):
+        values = {"artist": "Air", "album": "Moon Safari", "title": "Remember", "format": "FLAC"}
+
+        for pattern, name in (
+            ("{artist} - {album} ({year})", "Air - Moon Safari"),
+            ("{artist} - {year} - {album}", "Air - Moon Safari"),
+            ("{artist} - {album} ({year}, {format})", "Air - Moon Safari (FLAC)"),
+            ("{artist} - {album} ({format}, {year})", "Air - Moon Safari (FLAC)"),
+            ("{artist} - {album} ({year}) [{format}]", "Air - Moon Safari [FLAC]"),
+            ("{artist} - {album} [{genre} {year}]", "Air - Moon Safari"),
+            ("{year} - {album} - {genre}", "Moon Safari")
+        ):
+            with self.subTest(pattern=pattern):
+                self.assertEqual(sdrename.get_folder_parts("x", values, pattern=pattern), [name])
+
+        self.assertEqual(sdrename.get_folder_parts("x", values, pattern="{genre}\\{artist}\\{album} ({year})"),
+                         ["Air", "Moon Safari"])
+        self.assertEqual(
+            sdrename.get_file_name("a.mp3", {"title": "Remember", "track": "03"},
+                                   pattern="{track} - {artist} - {title}"),
+            "03 - Remember.mp3")
+
+    def test_brackets_and_dashes_of_a_tag_stay(self):
+        values = {"artist": "Sigur Rós", "album": "( )", "year": "2002", "title": "Untitled - 1", "track": "01"}
+        self.assertEqual(sdrename.get_folder_parts("x", values), ["Sigur Rós", "2002 - ( )"])
+        self.assertEqual(sdrename.get_file_name("a.mp3", values), "01 - Untitled - 1.mp3")
+
+    def test_every_format_offered_in_settings(self):
+        values = {"artist": "Air", "album": "Moon Safari", "year": "1998", "track": "03", "title": "Remember"}
+        self.assertEqual(
+            [sdrename.get_folder_parts("x", values, pattern=pattern) for pattern in sdrename.FOLDER_FORMATS],
+            [["Air", "1998 - Moon Safari"], ["Air", "Moon Safari"], ["Air - Moon Safari"],
+             ["Air - Moon Safari (1998)"]])
+        self.assertEqual(
+            [sdrename.get_file_name("a.mp3", values, pattern=pattern) for pattern in sdrename.FILE_FORMATS],
+            ["03 - Remember.mp3", "03 - Air - Remember.mp3", "Air - Remember.mp3"])

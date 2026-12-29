@@ -47,6 +47,8 @@ def get_option_keywords():
         _("Check the files when they finish"): _("FLAC, fake, damaged, corrupt, quality"),
         _("Clean the tags of what you download"): _("metadata, junk, spam, comment, ID3"),
         _("Clean up the names of what you download"): _("rename, tags, metadata, tidy"),
+        _("Name of the folder"): _("rename, tags, metadata, tidy"),
+        _("Name of the file"): _("rename, tags, metadata, tidy"),
         _("Look for missing album covers"): _("artwork, picture, image, MusicBrainz"),
         _("Add pictures to the artists of your collection"): _("photo, image, cover, automatic, MusicBrainz"),
         _("New music by your artists"): _("release, album, bell, MusicBrainz"),
