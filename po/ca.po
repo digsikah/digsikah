@@ -23092,3 +23092,12 @@ msgstr "falten %s"
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Open it"
 msgstr "Obre'l"
+
+#: pynicotine/gtkgui/sdrecordlist.py
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing"
+msgstr "Baixa el que falta"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Download what's missing to…"
+msgstr "Baixa el que falta a…"

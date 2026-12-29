@@ -16,6 +16,7 @@ from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import get_file_icon_name
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrecordlist import create_lock_mark
+from pynicotine.gtkgui.sdrecordlist import get_owned_text
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -201,6 +202,8 @@ class RecordSongs:
             text = _("Download the other %s") % humanize(len(self._missing))
 
         self.download_button.get_child().get_last_child().set_label(text)
+        self.download_button.set_tooltip_text(
+            _("Download what's missing") if self._missing and not has_some else None)
 
         for button, is_shown in ((self.download_button, not item["locked"] and can_download),
                                  (self.request_button, item["locked"] and can_download)):
@@ -277,8 +280,7 @@ class RecordSongs:
             status = _("You have it")
 
         elif has_some:
-            status = ngettext("You have %(num)s of %(total)s song", "You have %(num)s of %(total)s songs",
-                              len(songs)) % {"num": humanize(num_owned), "total": humanize(len(songs))}
+            status = get_owned_text(num_owned, len(songs))
             facts = []
             details[-1] = ""
             missing_size = _("%s missing") % human_size(sum(file_data.size for file_data in self._missing))
