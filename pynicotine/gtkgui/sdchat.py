@@ -54,7 +54,7 @@ from pynicotine.sddates import format_clock
 from pynicotine.sddates import format_when
 from pynicotine.sddates import format_date_ago
 from pynicotine.sddates import format_day_heading
-from pynicotine.sddates import format_day_month
+from pynicotine.sddates import format_long_day_month
 from pynicotine.sddates import format_month_year
 from pynicotine.sddates import get_days_ago
 from pynicotine.sdfind import fold
@@ -99,7 +99,7 @@ def _last_visit(moment):
     day = time.localtime(moment)
 
     if day.tm_year == time.localtime().tm_year:
-        return _("You were there on %s") % format_day_month(day.tm_mday, day.tm_mon - 1)
+        return _("You were there on %s") % format_long_day_month(day.tm_mday, day.tm_mon - 1)
 
     return _("You were there in %s") % format_month_year(day.tm_mon - 1, day.tm_year)
 
