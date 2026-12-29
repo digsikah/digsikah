@@ -1602,8 +1602,8 @@ class Transfers:
                 button.set_sensitive(bool(statuses - running - finished))
 
     def _create_history_button(self):
-        """"History", always in sight at the right end of the bar, as "Wishes" in Search: what isn't in the list any more
-        is there. It isn't an action on the list, so a line sets it apart from them, and it stays when the list is
+        """"History", always in sight at the right end of the bar, as "Wishes" in Search: what isn't in the list any
+        more is there. It isn't an action on the list, so a line sets it apart from them, and it stays when the list is
         empty."""
 
         self.sd_history_separator = Gtk.Separator(

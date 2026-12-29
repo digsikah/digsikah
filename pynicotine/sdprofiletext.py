@@ -92,8 +92,9 @@ MAX_GENRE_LINE = 500  # characters; Digsikah writes three genres
 
 
 def split_collection_lines(lines):
-    """What Digsikah used to write of a collection, and older versions still send: (lines, [(genre, percent)], lines after them), to show the genres as bars. The line of the genres is known by its
-    percentages, in whatever language it is."""
+    """What Digsikah used to write of a collection, and older versions still send: (lines, [(genre, percent)], lines
+    after them), to show the genres as bars. The line of the genres is known by its percentages, in whatever language it
+    is."""
 
     for index, line in enumerate(lines):
         _title, separator, text = line.partition(": ")

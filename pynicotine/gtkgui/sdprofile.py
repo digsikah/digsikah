@@ -2330,8 +2330,8 @@ class OwnProfileView:
         self.show_history_from_stats(only_refused=True)
 
     def show_history_from_stats(self, only_refused=False):
-        """What Statistics is about, file by file: the same side, period and user. Back returns to it as it was. (History
-        can't be filtered by the rest: an artist, a country…)"""
+        """What Statistics is about, file by file: the same side, period and user. Back returns to it as it was.
+        (History can't be filtered by the rest: an artist, a country…)"""
 
         filters = dict(self.stats_page.filters)
         self.history_user = filters.get("username")

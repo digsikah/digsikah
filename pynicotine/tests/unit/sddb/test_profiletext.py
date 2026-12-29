@@ -126,8 +126,6 @@ class ProfileTextTest(TestCase):
     def test_city_wishes_and_recommended_go_in_the_text(self):
         """Each block with who sees it, and read back by another Digsikah."""
 
-        from pynicotine.sdprofiletext import split_profile_text
-
         options = config.sections["souldigger"]
         shared_path = os.path.join(self.temp_path, "Música")
         album_path = os.path.join(shared_path, "Cluster", "Zuckerzeit")
@@ -156,8 +154,6 @@ class ProfileTextTest(TestCase):
 
     def test_more_about_me_is_only_the_last_block(self):
         """A profile of one paragraph, or a link alone, is never taken for More about me."""
-
-        from pynicotine.sdprofiletext import split_profile_text
 
         self.assertEqual(split_profile_text("Hi: I'm Pau"), ("Hi: I'm Pau", {}))
         self.assertEqual(split_profile_text("Hi!\n\nhttps://example.com"), ("Hi!\n\nhttps://example.com", {}))
@@ -197,7 +193,6 @@ class ProfileTextTest(TestCase):
     def test_last_seen_of_people_you_follow(self):
         """Kept when they leave, or when we do; nothing for people you don't follow."""
 
-        from types import SimpleNamespace
         from pynicotine.slskmessages import UserStatus
 
         souldigger = core.souldigger
@@ -260,7 +255,6 @@ class ProfileTextTest(TestCase):
         self.assertIn("Artista - CD1", [title for _path, title in get_recommended()])
 
         # What others read, with the strange names, is read back the same
-        from pynicotine.sdprofiletext import split_profile_text
 
         _rest, blocks = split_profile_text(build_profile_text("stranger"))
         self.assertEqual(blocks["recommended"][:2], titles)
@@ -285,8 +279,6 @@ class ProfileTextTest(TestCase):
 
     def test_strange_profile_texts_round_trip(self):
         """What you write is what others read, with quotes, backslashes, emoji and long texts."""
-
-        from pynicotine.sdprofiletext import split_profile_text
 
         about = "«cometes» \"dobles\" 'simples' \\ barra \\n literal\ttab 🎵 مرحبا " + "Paraula " * 2000
         config.sections["userinfo"]["descr"] = repr(about.strip())

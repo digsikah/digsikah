@@ -840,7 +840,8 @@ class CollectionPage:
             label.append(Gtk.Label(label=text))
             self.kind_counts[kind] = new_label(css_classes=("sd-t2",), ellipsize=False)
             label.append(self.kind_counts[kind])
-            button = Gtk.ToggleButton(child=label, group=self.kind_buttons.get(ALL), active=kind == self.kind, visible=kind != ALL)
+            button = Gtk.ToggleButton(
+                child=label, group=self.kind_buttons.get(ALL), active=kind == self.kind, visible=kind != ALL)
             set_name(button, text)
             self.kind_buttons[kind] = button
 

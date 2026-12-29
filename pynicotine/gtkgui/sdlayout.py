@@ -7,9 +7,9 @@ Every section's boxes keep EDGE px from the left and right of the window. Betwee
 from the line under the tab bar to the first row and from the last box, or the small player, to the line of the status
 bar: the space above and below a section is always identical. The main notebook takes EDGE - PAGE_MARGIN at the sides:
 the pages keep their own 12 px there and at the bottom, and the window already leaves GAP px under the tab bar.
-Settings, Help and your profile have no tab bar or status bar, and the same GAP px: from the title bar to the title, from
-the title to what comes under it, and to the end of the window. The letters of a title (28) are 9 px inside their line,
-so 12 looks like the 20 of the sides. test_sd_layout measures it."""
+Settings, Help and your profile have no tab bar or status bar, and the same GAP px: from the title bar to the title,
+from the title to what comes under it, and to the end of the window. The letters of a title (28) are 9 px inside their
+line, so 12 looks like the 20 of the sides. test_sd_layout measures it."""
 
 import weakref
 

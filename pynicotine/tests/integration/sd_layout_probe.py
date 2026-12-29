@@ -284,6 +284,7 @@ def main():
         num_without_player = len(pages)
         pages += [(f"{page[0]}-player", *page[1:]) for page in pages if page[0] in with_player]
         # And the pages that cover the sections, which have neither tabs nor status bar
+
         def show_own(page_id):
             return lambda: self.sd_users.show_own_profile(page_id)
 

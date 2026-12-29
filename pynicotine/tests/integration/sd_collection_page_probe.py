@@ -355,7 +355,7 @@ def main():
 
         # The path of an album has whose it is, and leads there from any of their albums, with nothing left behind
         trail = page.trail[:]
-        artist_albums = artist_page.albums[:2]
+        artist_albums = artist_page.albums[1:3]  # not the first one: you come from it, so it would be going back
 
         for album in artist_albums:
             page.show_album(album)
