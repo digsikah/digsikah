@@ -98,6 +98,9 @@ class CollectionPageTest(TestCase):
             self.assertGreater(width, 100)
             self.assertLessEqual(abs(width - height), 1)
 
+        # The names, that open the artist, the buttons and, under a line, what it is
+        self.assertEqual(results["album_card"][:4], ["Button", "Box", "Separator", "Label"])
+
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]

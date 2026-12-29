@@ -81,6 +81,7 @@ from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
@@ -182,7 +183,7 @@ MAX_PICTURES = 300
 NUM_READY_COVERS = 40  # read while you are still on your profile: about the first screen
 READING_NOTE_MS = 300
 ALBUM_COVER_SIZE = 256
-ALBUM_ARTIST_SIZE = 32
+ALBUM_ARTIST_SIZE = 40
 STACKED_COVER_SIZE = 196
 MORE_COLUMNS = 5
 PLACE_WIDTH_CHARS = 24
@@ -4178,39 +4179,73 @@ class AlbumPage:
             return card
 
         content.append(texts)
-        # The album is already the title of the page: what stands out here is whose it is
-        artist = get_artist_text(album)
-        artist_label = limit_lines(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
+        texts.append(self._build_names())
+        buttons = self._build_play_button()
+        # As in the profile of someone else
+        icon_and_label = self.own_profile._icon_and_label  # pylint: disable=protected-access
+        show_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")),
+                                 tooltip_text=_("Show in Shared folders"))
+        set_name(show_button, _("Show in Shared folders"))
+        show_button.connect("clicked", lambda *_args: self.own_profile.show_shares(album.folder_path))
+        buttons.append(show_button)
+        texts.append(buttons)
+        self._add_details(texts)
+        return card
 
-        page = self.collection_page
-        artist_name = page.get_album_artist()
+    def _build_names(self):
+        """Whose it is and, under it, the album, beside the photo of the artist: a button that opens the artist."""
+
+        # The album is already the title of the page: what stands out here is whose it is
+        album = self.album
+        artist = get_artist_text(album)
+        artist_name = self.collection_page.get_album_artist()
+        artist_label = limit_lines(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
+        names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        has_title = fold(album.title)[0] != fold(artist)[0]
 
         if artist_name:
-            circle = ArtistCircle(ALBUM_ARTIST_SIZE)
-            circle.show_artist(artist_name, page.pictures)
-            artist_content = Gtk.Box(spacing=8)
-            artist_content.append(circle)
-            artist_content.append(artist_label)
-            artist_content.append(
+            artist_line = Gtk.Box(spacing=8)
+            artist_line.append(artist_label)
+            artist_line.append(
                 Gtk.Image(icon_name="sd-chevron-right-symbolic", css_classes=["sd-album-artist-arrow"]))
-            artist_button = Gtk.Button(child=artist_content, halign=Gtk.Align.START, tooltip_text=_("Go to artist"))
-            add_css_class(artist_button, "flat")
-            add_css_class(artist_button, "sd-album-artist")
-            artist_button.connect("clicked", lambda *_args: self.collection_page.show_artist(album.artist))
-            texts.append(artist_button)
+            names.append(artist_line)
         else:
-            texts.append(artist_label)
+            names.append(artist_label)
 
             if album.is_compilation:
                 artist_label.set_tooltip_text(_("Various artists"))
                 set_name(artist_label, _("Various artists"))
 
-        if fold(album.title)[0] != fold(artist)[0]:
-            title_label = limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))
-            title_label.set_margin_top(4)
-            texts.append(title_label)
+        if has_title:
+            names.append(tie_label_words(limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))))
 
-        lines = [" · ".join(part for part in (str(album.year or ""), album.genre) if part)]
+        if not artist_name:
+            return names
+
+        circle = ArtistCircle(ALBUM_ARTIST_SIZE)
+        circle.show_artist(artist_name, self.collection_page.pictures)
+
+        if has_title:
+            # Beside the first two lines, and centred on their letters, that are 1 px under the middle of their lines
+            circle.set_valign(Gtk.Align.START)
+            circle.set_margin_top(5)
+        else:
+            circle.set_valign(Gtk.Align.CENTER)
+
+        content = Gtk.Box(spacing=12)
+        content.append(circle)
+        content.append(names)
+        button = Gtk.Button(child=content, halign=Gtk.Align.START, tooltip_text=_("Go to artist"))
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-album-artist")
+        button.connect("clicked", lambda *_args: self.collection_page.show_artist(album.artist))
+        return button
+
+    def _add_details(self, texts):
+        """Under a line, after what can be done with the album: when and what music, and the files."""
+
+        album = self.album
+        details = [(" · ".join(part for part in (str(album.year or ""), album.genre) if part), ("sd-small",))]
 
         if self.songs:
             qualities = {format_quality(os.path.basename(song.file_path), song.attributes) for song in self.songs}
@@ -4221,23 +4256,18 @@ class AlbumPage:
 
             size = sum(song.size for song in self.songs)
             # Nothing, when the disk isn't there
-            lines.append(" · ".join((", ".join(sorted(qualities)), *((human_size(size),) if size else ()))))
+            details.append((" · ".join((", ".join(sorted(qualities)), *((human_size(size),) if size else ()))),
+                            ("sd-t2", "sd-small")))
 
-        for index, line in enumerate(line for line in lines if line):
-            label = new_label(line, css_classes=("sd-t2", "sd-small"), wrap=True)
+        details = [(text, css_classes) for text, css_classes in details if text]
+
+        if details:
+            texts.append(Gtk.Separator(margin_top=MARGIN))
+
+        for index, (text, css_classes) in enumerate(details):
+            label = new_label(text, css_classes=css_classes, wrap=True)
             label.set_margin_top(4 if index else 12)
             texts.append(label)
-
-        buttons = self._build_play_button()
-        # As in the profile of someone else
-        icon_and_label = self.own_profile._icon_and_label  # pylint: disable=protected-access
-        show_button = Gtk.Button(child=icon_and_label("sd-folder-symbolic", _("Folders")),
-                                 tooltip_text=_("Show in Shared folders"))
-        set_name(show_button, _("Show in Shared folders"))
-        show_button.connect("clicked", lambda *_args: self.own_profile.show_shares(album.folder_path))
-        buttons.append(show_button)
-        texts.append(buttons)
-        return card
 
     def focus_play(self, num_tries=FOCUS_TRIES):
         """An album that was opened with the keyboard: Enter plays it, once its card is there. If you do something else
