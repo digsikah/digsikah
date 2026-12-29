@@ -1338,7 +1338,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "ORDER BY finished_at DESC, id DESC", (direction, since))
 
     def get_download_dates(self) -> dict[str, int]:
-        """When each file was downloaded here, the last time: {path: time}. It stays when its tags are changed, while the
+        """When each file was downloaded here, last: {path: time}. It stays when its tags are changed, while the
         dates of the file may not."""
 
         return {row["local_path"]: row["finished_at"] for row in self._query(

@@ -22,7 +22,8 @@ DISC_FOLDER_PATTERN = re.compile(
     re.IGNORECASE)
 
 # "01 - ", "3. ", "07 " and, with the number of the disc, "1-07 "
-_TRACK_NUMBER = re.compile(r"\s*(?:\d{1,2}[-.](?=\d{2}(?!\d)))?(?P<number>\d{1,3})(?P<separator>\s*[-._)]+\s*|\s+)(?=\S)")
+_TRACK_NUMBER = re.compile(
+    r"\s*(?:\d{1,2}[-.](?=\d{2}(?!\d)))?(?P<number>\d{1,3})(?P<separator>\s*[-._)]+\s*|\s+)(?=\S)")
 _YEAR_IN_BRACKETS = re.compile(r"\s*[(\[]\d{4}[)\]]")
 _NOT_WORD = re.compile(r"[\W_]+")
 

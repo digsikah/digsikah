@@ -312,7 +312,8 @@ class CollectionItemsTest(TestCase):
 
         # Sunday, 20 December 2026: the week began on Monday 14
         today = date(2026, 12, 20)
-        days = {"Today": today, "Monday": date(2026, 12, 14), "Sunday": date(2026, 12, 13), "First day": date(2026, 12, 1),
+        days = {"Today": today, "Monday": date(2026, 12, 14), "Sunday": date(2026, 12, 13),
+                "First day": date(2026, 12, 1),
                 "November": date(2026, 11, 30), "Unknown": None}
         albums = [item._replace(added_at=time.mktime(days[item.title].timetuple()) if days[item.title] else 0)
                   for item in create_albums(*(("A", title, 2000, "") for title in days))]
@@ -349,8 +350,8 @@ class CollectionItemsTest(TestCase):
                          ("D", None, None)))}
         _albums, songs = create_items([], list(file_tags), file_tags, {})
 
-        def get_piles(grouping, items=songs):
-            return create_piles(items, grouping, lambda name, _items: str(name))
+        def get_piles(grouping, items=None):
+            return create_piles(songs if items is None else items, grouping, lambda name, _items: str(name))
 
         self.assertEqual([(pile.title, len(pile.songs)) for pile in get_piles(GENRES)], [("Dub", 3), ("None", 2)])
         self.assertEqual([(pile.title, len(pile.file_paths)) for pile in get_piles(YEARS)],

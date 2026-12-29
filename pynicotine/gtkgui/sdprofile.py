@@ -2348,8 +2348,8 @@ class OwnProfileView:
     # Your music #
 
     def _create_summary_box(self, title, numbers, control):
-        """The boxes on the right, with the same header: the title, how much there is and, at the right, the button of the
-        whole page or, in "Edit profile", who sees it."""
+        """The boxes on the right, with the same header: the title, how much there is and, at the right, the button of
+        the whole page or, in "Edit profile", who sees it."""
 
         box = self.create_dash_box(title, () if control is None else (control,))
         header = box.get_first_child()

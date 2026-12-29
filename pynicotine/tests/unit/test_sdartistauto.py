@@ -52,6 +52,8 @@ class PictureFillerTest(TestCase):
 
         for target, value in (
             ("pynicotine.sdartistpicture.config", self.config), ("pynicotine.gtkgui.sdartistauto.config", self.config),
+            # Without covers there are no places to find, whatever other tests have left in the core
+            ("pynicotine.gtkgui.sdartistauto.core", Mock(covers=None)),
             ("pynicotine.gtkgui.sdartistauto.events", self.events),
             ("pynicotine.gtkgui.sdartistauto.read_picture", lambda _image: pixbuf),
             ("pynicotine.gtkgui.sdartistauto.save_copy", save_copy),
