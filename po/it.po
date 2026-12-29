@@ -21048,10 +21048,6 @@ msgstr "Togli %s"
 msgid "Cards to show"
 msgstr "Schede da mostrare"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Put it back as it was at first"
-msgstr "Rimetti com'era all'inizio"
-
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
 msgstr "In evidenza"
@@ -21097,14 +21093,6 @@ msgstr "Il giorno record"
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
 msgstr "Opzioni della scheda"
-
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move before"
-msgstr "Sposta prima"
-
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move after"
-msgstr "Sposta dopo"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -21578,9 +21566,6 @@ msgstr "Gli piace"
 
 msgid "Only you can see these statistics"
 msgstr "Queste statistiche le vedi solo tu"
-
-msgid "Who downloads from you, from where and at what time is never shown."
-msgstr "Chi scarica da te, da dove e a che ora non viene mai mostrato."
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Apri il tuo brano o scarica quello selezionato. Come un doppio clic"
@@ -24390,3 +24375,19 @@ msgstr "Sposta all'inizio"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Sposta alla fine"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Sposta a sinistra"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Sposta a destra"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Only you can see them"
+msgstr "Le vedi solo tu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you, from where or at what time."
+msgstr "Nessun altro può vedere chi scarica da te, da dove o a che ora."

@@ -20244,10 +20244,6 @@ msgstr "Treu %s"
 msgid "Cards to show"
 msgstr "Targetes que es veuen"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Put it back as it was at first"
-msgstr "Torna-ho a deixar com al principi"
-
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
 msgstr "Destacats"
@@ -20293,14 +20289,6 @@ msgstr "El dia rècord"
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
 msgstr "Opcions de la targeta"
-
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move before"
-msgstr "Mou abans"
-
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move after"
-msgstr "Mou després"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -20774,9 +20762,6 @@ msgstr "Li agrada"
 
 msgid "Only you can see these statistics"
 msgstr "Aquestes estadístiques només les veus tu"
-
-msgid "Who downloads from you, from where and at what time is never shown."
-msgstr "Qui et baixa, d'on és i a quines hores no es mostra mai."
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Obre la teva cançó o baixa la que has seleccionat. Fa el mateix que el doble clic"
@@ -23586,3 +23571,19 @@ msgstr "Mou al principi"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Mou al final"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Mou a l'esquerra"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Mou a la dreta"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Only you can see them"
+msgstr "Només les veus tu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you, from where or at what time."
+msgstr "Ningú més no pot veure qui et baixa, d'on és ni a quines hores."

@@ -129,8 +129,20 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["title_air"], [12, 12])
 
     def test_private_statistics_only_say_so(self):
-        """The flyout of "Only you" has nothing to choose: nothing of Statistics or of your collection is sent."""
-        self.assertFalse(self.results["privacy_has_button"])
+        """What "Only you can see them" opens has nothing to choose: nothing of Statistics or of your collection is
+        sent."""
+
+        texts, has_no_buttons = self.results["privacy"]
+        self.assertEqual(texts[0], "Only you can see these statistics")
+        self.assertEqual(len(texts), 2)
+        self.assertTrue(has_no_buttons)
+
+    def test_menu_of_a_card_moves_it(self):
+
+        before, after, moved = self.results["move"]
+        self.assertIn(before, (["Move left", False], ["Move up", False], ["Move Up", False]))
+        self.assertIn(after, (["Move right", True], ["Move down", True], ["Move Down", True]))
+        self.assertEqual(moved, [["decades", "genres"], True])
 
     def test_nothing_of_your_collection_reaches_the_others(self):
         """Neither in the card of Digsikah nor in the text of the other programs."""

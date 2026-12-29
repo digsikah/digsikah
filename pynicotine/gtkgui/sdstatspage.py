@@ -1217,7 +1217,9 @@ class WorldProgress(Gtk.Box):
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
-    GROUPS = ("music", "activity", "users", "facts", "tastes")
+    GROUPS = ("music", "activity", "users", "tastes", "facts")
+    # What a country likes, in the place of the fun facts, goes right under the map where it's chosen
+    COUNTRY_GROUPS = ("music", "activity", "users", "facts", "tastes")
     CARDS = {
         "albums": CardShape("music", span=2),
         "artists": CardShape("music"),
@@ -1225,11 +1227,11 @@ class StatisticsPage:
         "activity": CardShape("activity", span=4, has_header=False),
         "map": CardShape("users", span=3, height=344),
         "users": CardShape("users", height=344),
-        "facts": CardShape("facts", span=4, has_header=False),
         "genres": CardShape("tastes"),
         "decades": CardShape("tastes"),
         "formats": CardShape("tastes"),
-        "new_artists": CardShape("tastes")
+        "new_artists": CardShape("tastes"),
+        "facts": CardShape("facts", span=4, has_header=False)
     }
     # What others take says what they like most. You download each thing once: what came last and, below, only what
     # repeats
@@ -1674,7 +1676,7 @@ class StatisticsPage:
         popover = Gtk.Popover(has_arrow=False)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(box, "sd-stats-customize")
-        box.append(new_label(_("Cards to show"), css_classes=("sd-profile-card-title",)))
+        box.append(new_label(_("Cards to show"), css_classes=("sd-box-title",)))
         checks = {}
 
         for card_id in self.board.order:
@@ -1683,7 +1685,7 @@ class StatisticsPage:
             check.connect("toggled", self._on_card_toggled, card_id, lambda: update_reset())
             box.append(check)
 
-        reset_button = Gtk.Button(label=_("Put it back as it was at first"), halign=Gtk.Align.START, margin_top=8)
+        reset_button = Gtk.Button(label=_("Reset"), halign=Gtk.Align.END, margin_top=8)
         reset_button.connect("clicked", lambda *_args: (popover.popdown(), self.board.reset()))
         box.append(reset_button)
 
@@ -1769,6 +1771,7 @@ class StatisticsPage:
         self.board.set_visible(not is_empty)
         self.empty_box.set_visible(is_empty)
         self._update_withheld()
+        self._place_facts()
         self.few_label.set_visible(self._has_few and not is_empty)
         self._update_all_hidden()
 
@@ -1790,6 +1793,28 @@ class StatisticsPage:
 
         self._update_down_height()
         self._fill_activity()
+
+    def _place_facts(self):
+        """The fun facts close the page, and what a country likes is seen without leaving the map."""
+
+        if not self._is_up:
+            return
+
+        groups = self.GROUPS if self.stories.country is None else self.COUNTRY_GROUPS
+        old_groups = list(self.board.groups)
+
+        if old_groups == list(groups):
+            return
+
+        below_map = self.board.get_group_top(old_groups[old_groups.index("users") + 1])
+        old_top = self.board.get_group_top("tastes")
+        self.board.set_group_order(groups)
+        new_top = self.board.get_group_top("tastes")
+        adjustment = self.scrolled.get_vadjustment()
+
+        if None not in {below_map, old_top, new_top} and adjustment.get_value() > below_map:
+            # What you are looking at, further down than the map, stays under your eyes
+            adjustment.set_value(adjustment.get_value() + new_top - old_top)
 
     def _fill_empty(self):
 

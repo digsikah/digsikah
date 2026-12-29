@@ -1355,6 +1355,10 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
     elif position == Gtk.PositionType.TOP:
         popover.set_offset(0, -_scale_px(gap, get_ui_scale()))
 
+    if popover.get_mapped():
+        # It already has its place, without the gap: one that is made each time it opens has no other chance
+        popover.present()
+
 
 def _attach_submenu(popover, row):
     """A submenu goes beside its row, as in WinUI (CascadingMenuHelper): over the margin of its menu, up to the edge of

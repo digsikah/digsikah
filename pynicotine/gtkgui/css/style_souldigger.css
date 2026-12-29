@@ -635,8 +635,6 @@ popover.menu modelbutton.sd-mi-ind {
 popover.menu modelbutton.sd-mi-dot { background-position: 36px center; }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
-popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-album { background-image: -gtk-icontheme("sd-fl-album-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
@@ -698,6 +696,8 @@ popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-att
 popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-play-next-symbolic"); }
 popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
 popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
+popover.menu modelbutton.sd-mi-fl-options { background-image: -gtk-icontheme("sd-fl-options-symbolic"); }
+popover.menu modelbutton.sd-mi-eye { background-image: -gtk-icontheme("sd-eye-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
@@ -4180,6 +4180,10 @@ box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 4px; padding: 0 4px
     background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; }
 box.sd-stats-customize { padding: 12px; }
+box.sd-stats-customize > label.sd-box-title { margin-bottom: 4px; }
+box.sd-stats-customize > checkbutton { margin-left: -4px; }  /* its box lined up with the title */
+/* "Move" and its two arrows, in the menu of a card: a row as tall as the others, with its text in their column */
+popover.menu box.sd-board-move { min-height: 32px; padding: 0 4px 0 40px; }
 
 /* "Your collection": the covers of what you share, and an album */
 listview.sd-collection-list { background: none; padding: 0; }

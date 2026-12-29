@@ -361,6 +361,15 @@ def main():
                 results["likes"].append(
                     ["Likes" in texts, len({"portishead", "techno"} & {text.lower() for text in texts})])
 
+        def walk(widget):
+
+            yield widget
+            child = widget.get_first_child()
+
+            while child is not None:
+                yield from walk(child)
+                child = child.get_next_sibling()
+
         def get_texts(widget):
 
             texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
@@ -508,8 +517,20 @@ def main():
 
             core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
             own.show("stats")
-            flyout = own.privacy_button.get_popover().get_child()
-            results["privacy_has_button"] = isinstance(flyout.get_last_child(), Gtk.Button)
+            flyout = own.on_privacy()
+            results["privacy"] = [get_texts(flyout), not any(isinstance(widget, Gtk.Button) for widget in walk(flyout))]
+            flyout.popdown()
+
+            # The menu of a card: each arrow says where the card goes, and moving it doesn't close the menu
+            board = own.stats_page.board
+            board.cards["genres"].menu_button.popup()
+            row = [widget for widget in walk(board._menu_popover)          # pylint: disable=protected-access
+                   if isinstance(widget, Gtk.Button)]
+            results["move"] = [[button.get_tooltip_text(), button.get_sensitive()] for button in row]
+            row[1].emit("clicked")
+            results["move"].append([board.get_group_cards("tastes")[:2], row[0].get_sensitive()])
+            board.reset()
+            board.cards["genres"].menu_button.popdown()
             own.show("edit")
             only_you = _("Only you")
             texts = get_texts(own.edit_music_box)
