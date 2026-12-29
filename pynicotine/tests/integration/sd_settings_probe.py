@@ -138,7 +138,8 @@ def main():
         ask.widget.set_active(True)
 
         return {"switches_with_chevron": switch_keys, "states": states, "asks": bool(asks),
-                "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts, "player": player}
+                "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts,
+                "player": player}
 
     def check_values(application):
         """What restoring a section, a port or a text that's still being typed leave saved and applied."""

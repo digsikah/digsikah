@@ -21659,8 +21659,8 @@ msgid "Between songs"
 msgstr "Abesti batetik bestera"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When the player goes from one song to the next by itself"
-msgstr "Erreproduzitzailea bere kabuz hurrengora pasatzean"
+msgid "In an album, a list or a folder, when it goes on to the next one by itself"
+msgstr "Album, zerrenda edo karpeta batean, hurrengora bere kabuz pasatzean"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "A short pause"

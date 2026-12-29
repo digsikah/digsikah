@@ -24102,8 +24102,8 @@ msgid "Between songs"
 msgstr "Entre deux morceaux"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When the player goes from one song to the next by itself"
-msgstr "Quand le lecteur passe tout seul au suivant"
+msgid "In an album, a list or a folder, when it goes on to the next one by itself"
+msgstr "Dans un album, une liste ou un dossier, quand il passe seul au suivant"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "A short pause"
