@@ -53,7 +53,8 @@ def main():
     with open(os.path.join(home, "Digsikah", "config", "config"), "w") as f:
         f.write("[server]\nlogin = 'jumptest'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 900\nheight = 600\nlanguage = 'en'\ntrayicon = True\n")
     # Explorer opens the second one with its own environment, as on a real computer
-    env = {**os.environ, "APPDATA": home}
+    env = {k: v for k, v in os.environ.items() if k not in ("HOME", "MSYSTEM")}
+    env.update(APPDATA=home, TEMP=r"C:\Users\RUNNER~1\AppData\Local\Temp\2", TMP=r"C:\Users\RUNNER~1\AppData\Local\Temp\2")
     child = os.path.join(REPO, "exp", "child.py")
     with open(child, "w") as f:
         f.write(CHILD)
@@ -85,7 +86,7 @@ out.close()
     def menu(click):
         r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps], capture_output=True, text=True, timeout=150, env={**os.environ, "DO_CLICK": click})
         print(r.stdout[-6000:], r.stderr[-1500:], flush=True)
-    print("no Digsikah open, --quit gives", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60).returncode, flush=True)
+    print("no Digsikah open, --quit gives", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60, env=env).returncode, flush=True)
     p = subprocess.Popen([sys.executable, child], env=env, cwd=REPO)
     time.sleep(14)
     print("env here", {k: v for k, v in os.environ.items() if k in ("USERNAME", "SESSIONNAME", "TEMP", "MSYSTEM", "DBUS_SESSION_BUS_ADDRESS")})
@@ -101,7 +102,7 @@ out.close()
     except subprocess.TimeoutExpired:
         print("RESULT still open after the click", flush=True)
         t = time.time()
-        print("--quit directly:", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60).returncode, "s", round(time.time() - t, 1), flush=True)
+        print("--quit directly:", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60, env=env).returncode, "s", round(time.time() - t, 1), flush=True)
         try: print("ended with", p.wait(timeout=20), flush=True)
         except subprocess.TimeoutExpired: print("still open", flush=True); p.kill()
 main()

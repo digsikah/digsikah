@@ -6,10 +6,12 @@ does (it asks first if somebody is downloading from you). Nothing opens if there
 
 import os
 import sys
+import threading
 
 import pynicotine
 
 ARGUMENT = "--quit"
+LONGEST_WAIT = 15  # seconds
 
 
 def _let_it_come_to_the_front():
@@ -38,6 +40,11 @@ def quit_running():
     application_id = pynicotine.__application_id__
     _let_it_come_to_the_front()
 
+    # Finding the open one can wait forever if Windows' session is odd: never stay behind, unseen
+    give_up = threading.Timer(LONGEST_WAIT, os._exit, args=(1,))
+    give_up.daemon = True
+    give_up.start()
+
     try:
         connection = Gio.bus_get_sync(Gio.BusType.SESSION)
         connection.call_sync(
@@ -48,5 +55,8 @@ def quit_running():
     except GLib.Error:
         # None open
         return False
+
+    finally:
+        give_up.cancel()
 
     return True
