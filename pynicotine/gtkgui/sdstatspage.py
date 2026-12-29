@@ -1176,25 +1176,26 @@ class WorldProgress(Gtk.Box):
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
-    GROUPS = ("music", "users", "facts", "tastes", "activity")
+    GROUPS = ("music", "activity", "users", "facts", "tastes")
     CARDS = {
         "albums": CardShape("music", span=2),
         "artists": CardShape("music"),
         "songs": CardShape("music"),
+        "activity": CardShape("activity", span=4, has_header=False),
         "map": CardShape("users", span=3, height=344),
         "users": CardShape("users", height=344),
         "facts": CardShape("facts", span=4, has_header=False),
         "genres": CardShape("tastes"),
         "decades": CardShape("tastes"),
         "formats": CardShape("tastes"),
-        "new_artists": CardShape("tastes"),
-        "activity": CardShape("activity", span=4, has_header=False)
+        "new_artists": CardShape("tastes")
     }
     # What others take says what they like most. You download each thing once: what came last and, below, only what
     # repeats
-    DOWN_GROUPS = ("latest", "own_tastes", "facts", "activity")
+    DOWN_GROUPS = ("latest", "activity", "own_tastes", "facts")
     DOWN_CARDS = {
         "albums": CardShape("latest", span=4),
+        "activity": CardShape("activity", span=4, has_header=False),
         "artists": CardShape("own_tastes"),
         "genres": CardShape("own_tastes"),
         "formats": CardShape("own_tastes"),
@@ -1202,8 +1203,7 @@ class StatisticsPage:
         "decades": CardShape("own_tastes"),
         "new_artists": CardShape("own_tastes"),
         "map": CardShape("own_tastes"),
-        "facts": CardShape("facts", span=4, has_header=False),
-        "activity": CardShape("activity", span=4, has_header=False)
+        "facts": CardShape("facts", span=4, has_header=False)
     }
     # Shown from Customize: they say little of songs from here and there
     DOWN_HIDDEN = ("decades", "map", "new_artists")

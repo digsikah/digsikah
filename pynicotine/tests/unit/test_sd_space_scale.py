@@ -30,6 +30,7 @@ CONTROLS = {
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
     "button.sd-users-me",
     "window.sd-content-dialog button.sd-dialog-close",  # Its 32 px centred on a title of 20
+    "button.sd-board-group-button",  # Its 32 px centred on the letters of a title of 20
     # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box",
     "popover.menu modelbutton.sd-mi-dot > box"
