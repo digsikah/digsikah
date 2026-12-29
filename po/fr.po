@@ -19709,10 +19709,17 @@ msgstr[1] "%(num)s fichiers au total ne peuvent pas être téléchargés sans au
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s verrouillé à l'intérieur"
-msgstr[1] "%(num)s verrouillés à l'intérieur"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "%(num)s album verrouillé"
+msgstr[1] "%(num)s albums verrouillés"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "%(num)s dossier verrouillé"
+msgstr[1] "%(num)s dossiers verrouillés"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."

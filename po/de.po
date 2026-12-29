@@ -20210,10 +20210,17 @@ msgstr[1] "%(num)s Dateien können insgesamt nicht ohne Erlaubnis heruntergelade
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s with a lock inside"
-msgid_plural "%(num)s with a lock inside"
-msgstr[0] "%(num)s darin verschlossen"
-msgstr[1] "%(num)s darin verschlossen"
+msgid "%(num)s locked album"
+msgid_plural "%(num)s locked albums"
+msgstr[0] "%(num)s Album mit Schloss"
+msgstr[1] "%(num)s Alben mit Schloss"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s locked folder"
+msgid_plural "%(num)s locked folders"
+msgstr[0] "%(num)s Ordner mit Schloss"
+msgstr[1] "%(num)s Ordner mit Schloss"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."

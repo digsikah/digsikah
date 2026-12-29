@@ -401,7 +401,20 @@ def main():
         results["several-locked-inside"] = [
             shares.details_title.get_text(), "2 folders" in labels,
             "Everyone can download it, except what has a lock inside." in labels,
-            "1 with a lock inside" in labels]
+            "1 locked folder" in labels]
+
+        # What's locked inside is said by what it is, and a bit of everything in files, without counting one twice
+        get_album = shares.folder_albums.get_album
+        shares.folder_albums.get_album = lambda path, _songs, _on_change: path.endswith("Album") or None
+        locked_files = [os.path.join("x", *names) for names in (
+            ("Album", "1.mp3"), ("Album", "2.mp3"), ("Albums", "1.mp3"), ("one.pdf",))]
+        album, albums, inside_file, loose_file = (
+            {"path": os.path.join("x", *names), "is_folder": is_folder} for names, is_folder in (
+                (("Album",), True), (("Albums",), True), (("Album", "1.mp3"), False), (("one.pdf",), False)))
+        results["locked-texts"] = [
+            shares._get_locked_text(rows, locked_files)  # pylint: disable=protected-access
+            for rows in ([], [album], [albums], [album, albums], [loose_file], [album, inside_file, loose_file])]
+        shares.folder_albums.get_album = get_album
         shares.file_selection.unselect_all()
         database.remove_path_rule(locked_inside_path)
 
