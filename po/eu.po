@@ -21099,7 +21099,7 @@ msgstr "Lehendik partekatzen dituzu"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%s” is already in your shared folders."
-msgstr "«%s» lehendik zure karpeta partekatuetan dago."
+msgstr "«%s» lehendik zure partekatutako karpetetan dago."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -21109,7 +21109,7 @@ msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan dago, eta hura b
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "These are already in your shared folders: %s."
-msgstr "Hauek lehendik zure karpeta partekatuetan daude: %s."
+msgstr "Hauek lehendik zure partekatutako karpetetan daude: %s."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "The other folder has been added."
@@ -21678,3 +21678,85 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "Herrialde nagusiak"
+
+msgid "New list"
+msgstr "Zerrenda berria"
+
+msgid "New list…"
+msgstr "Zerrenda berria…"
+
+msgid "No list with “%s”"
+msgstr "Ez dago «%s» duen zerrendarik"
+
+msgid "You don't have any lists"
+msgstr "Ez duzu zerrendarik"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Bildu bata bestearen atzetik entzun nahi dituzun abestiak, dauden lekuan daudela. Ez da fitxategirik mugitzen."
+
+msgid "Show the lists"
+msgstr "Erakutsi zerrendak"
+
+msgid "This list is empty"
+msgstr "Zerrenda hau hutsik dago"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Egin klik eskuineko botoiarekin zure bildumako abesti edo album batean eta aukeratu «Gehitu zerrenda batera»."
+
+msgid "Add to a list"
+msgstr "Gehitu zerrenda batera"
+
+msgid "Save as M3U…"
+msgstr "Gorde M3U gisa…"
+
+msgid "Delete the list"
+msgstr "Ezabatu zerrenda"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "Ezin izan da zerrenda gorde. Ba al dago lekurik diskoan?"
+
+msgid "You already have a list called “%s”"
+msgstr "Baduzu «%s» izeneko zerrenda bat"
+
+msgid "Already in “%s”"
+msgstr "Badago «%s» zerrendan"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "«%(list)s» zerrendara gehituta: %(song)s"
+
+msgid "Rename the list"
+msgstr "Aldatu zerrendaren izena"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "«%s» ezabatuta. Abestiek zure bilduman jarraitzen dute"
+
+msgid "Removed from the list: %s"
+msgstr "Zerrendatik kenduta: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "Ezin izan da fitxategia hor gorde"
+
+msgid "Saved: %s"
+msgstr "Gordeta: %s"
+
+msgid "Your lists of songs"
+msgstr "Zure abesti-zerrendak"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "zerrenda %(num)s"
+msgstr[1] "%(num)s zerrenda"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "abesti %(num)s ez dago orain zure partekatutako karpetetan."
+msgstr[1] "%(num)s abesti ez daude orain zure partekatutako karpetetan."
+
+msgid "Remove them from the list"
+msgstr "Kendu zerrendatik"
+
+msgid "Remove it from the list"
+msgstr "Kendu zerrendatik"

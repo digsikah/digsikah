@@ -284,6 +284,10 @@ def get_topics():
               _("“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search "
                 "finds all of them at once, and also the songs inside the albums. It's a place to look and listen: "
                 "the files are managed in Shared folders.")),
+             (_("Your lists of songs"),
+              _("In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their "
+                "own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared "
+                "because of them.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days.")),

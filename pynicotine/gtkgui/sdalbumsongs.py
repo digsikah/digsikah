@@ -16,6 +16,8 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
+from pynicotine.gtkgui.sdsonglists import SONG
+from pynicotine.gtkgui.sdsonglists import RowDrag
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdspace
@@ -24,6 +26,7 @@ from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import get_song_artists
 
 SONG_HEIGHT = 32
@@ -244,6 +247,7 @@ class AlbumSongs(Gtk.ListBox):
         menu = Gio.Menu()
         own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.collection_page.append_next_items(menu, song.file_path)
+        self.collection_page.lists.append_add_menu(menu, SONG, song.file_path)
 
         if song.artist and not self.collection_page.is_artist_shown(song.artist):
             own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")
@@ -320,7 +324,7 @@ class SongLine(Gtk.Box):
 
 
 class PileSongs(Gtk.ListBox):
-    """The songs of a genre or of a decade, in its page. It's asked the same as AlbumSongs."""
+    """The songs of a genre, of a decade or of one of your lists, in its page. It's asked the same as AlbumSongs."""
 
     __gtype_name__ = "DigsikahPileSongs"
 
@@ -337,7 +341,8 @@ class PileSongs(Gtk.ListBox):
 
         set_name(self, _("Songs"))
         self.num_songs = len(pile.songs) if is_showing_all else min(MAX_SONGS, len(pile.songs))
-        durations = {song.file_path: song.duration for song in songs}
+        durations = {**collection_page.get_durations(), **{song.file_path: song.duration for song in songs}}
+        self.row_drag = RowDrag(collection_page.lists, pile, self) if isinstance(pile, ListItem) else None
 
         for item in pile.songs[:self.num_songs]:
             self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
@@ -357,12 +362,17 @@ class PileSongs(Gtk.ListBox):
         row.sd_file_path = item.file_path
         set_name(row, row.sd_name)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, item, pos_x, pos_y))
+
+        if self.row_drag is not None:
+            self.row_drag.add_to(row)
+
         self.song_rows[item.file_path] = row
         return row
 
     def _popup_song_menu(self, row, item, pos_x, pos_y):
         self.select_row(row)
-        return self.collection_page.popup_item_menu(row, item, pos_x, pos_y)
+        return self.collection_page.popup_item_menu(
+            row, item, pos_x, pos_y, song_list=self.pile if self.row_drag is not None else None)
 
     def on_song_activated(self, _song_list, row):
         """From this song to the end of the pile, with a double click or Enter."""

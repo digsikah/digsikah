@@ -23287,3 +23287,85 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "On més et baixen"
+
+msgid "New list"
+msgstr "Llista nova"
+
+msgid "New list…"
+msgstr "Llista nova…"
+
+msgid "No list with “%s”"
+msgstr "Cap llista amb «%s»"
+
+msgid "You don't have any lists"
+msgstr "No tens cap llista"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Ajunta les cançons que vols escoltar una darrere l'altra, siguin on siguin. No es mou cap fitxer."
+
+msgid "Show the lists"
+msgstr "Mostra les llistes"
+
+msgid "This list is empty"
+msgstr "Aquesta llista és buida"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Fes clic dret en una cançó o un àlbum de la teva col·lecció i tria «Afegeix a una llista»."
+
+msgid "Add to a list"
+msgstr "Afegeix a una llista"
+
+msgid "Save as M3U…"
+msgstr "Desa com a M3U…"
+
+msgid "Delete the list"
+msgstr "Elimina la llista"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "No s'ha pogut desar la llista. Hi ha lloc al disc?"
+
+msgid "You already have a list called “%s”"
+msgstr "Ja tens una llista que es diu «%s»"
+
+msgid "Already in “%s”"
+msgstr "Ja és a «%s»"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "Afegit a «%(list)s»: %(song)s"
+
+msgid "Rename the list"
+msgstr "Canvia el nom de la llista"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "«%s» eliminada. Les cançons continuen a la teva col·lecció"
+
+msgid "Removed from the list: %s"
+msgstr "Tret de la llista: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "No s'ha pogut desar el fitxer aquí"
+
+msgid "Saved: %s"
+msgstr "Desat: %s"
+
+msgid "Your lists of songs"
+msgstr "Les teves llistes de cançons"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "%(num)s llista"
+msgstr[1] "%(num)s llistes"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "%(num)s cançó no és ara a les teves carpetes compartides."
+msgstr[1] "%(num)s cançons no són ara a les teves carpetes compartides."
+
+msgid "Remove them from the list"
+msgstr "Treu-les de la llista"
+
+msgid "Remove it from the list"
+msgstr "Treu-la de la llista"

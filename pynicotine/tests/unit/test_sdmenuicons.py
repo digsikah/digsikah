@@ -99,7 +99,9 @@ class MenuIconsTest(TestCase):
             # Check the FLACs, for the first time or again
             "sd-fl-checkmark-circle-symbolic",
             # Stop what is going on: a download, and checking the FLACs
-            "sd-dismiss-symbolic"
+            "sd-dismiss-symbolic",
+            # A new group, and a new list of songs
+            "sd-add-symbolic"
         }
         counts = {}
 

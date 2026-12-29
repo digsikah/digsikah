@@ -23607,3 +23607,85 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "Donde más te descargan"
+
+msgid "New list"
+msgstr "Lista nueva"
+
+msgid "New list…"
+msgstr "Lista nueva…"
+
+msgid "No list with “%s”"
+msgstr "Ninguna lista con «%s»"
+
+msgid "You don't have any lists"
+msgstr "No tienes ninguna lista"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Junta las canciones que quieres escuchar una tras otra, estén donde estén. No se mueve ningún archivo."
+
+msgid "Show the lists"
+msgstr "Mostrar las listas"
+
+msgid "This list is empty"
+msgstr "Esta lista está vacía"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Haz clic derecho en una canción o un álbum de tu colección y elige «Añadir a una lista»."
+
+msgid "Add to a list"
+msgstr "Añadir a una lista"
+
+msgid "Save as M3U…"
+msgstr "Guardar como M3U…"
+
+msgid "Delete the list"
+msgstr "Eliminar la lista"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "No se ha podido guardar la lista. ¿Hay espacio en el disco?"
+
+msgid "You already have a list called “%s”"
+msgstr "Ya tienes una lista que se llama «%s»"
+
+msgid "Already in “%s”"
+msgstr "Ya está en «%s»"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "Añadido a «%(list)s»: %(song)s"
+
+msgid "Rename the list"
+msgstr "Cambiar el nombre de la lista"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "«%s» eliminada. Sus canciones siguen en tu colección"
+
+msgid "Removed from the list: %s"
+msgstr "Quitado de la lista: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "No se ha podido guardar el archivo ahí"
+
+msgid "Saved: %s"
+msgstr "Guardado: %s"
+
+msgid "Your lists of songs"
+msgstr "Tus listas de canciones"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "En tu colección, haz clic derecho en una canción o un álbum y elige «Añadir a una lista». Tus listas tienen allí su propia pestaña y se pueden guardar como archivos M3U para otros reproductores. No se mueve, copia ni comparte ningún archivo por ellas."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "%(num)s lista"
+msgstr[1] "%(num)s listas"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "%(num)s canción no está ahora en tus carpetas compartidas."
+msgstr[1] "%(num)s canciones no están ahora en tus carpetas compartidas."
+
+msgid "Remove them from the list"
+msgstr "Quitarlas de la lista"
+
+msgid "Remove it from the list"
+msgstr "Quitarla de la lista"

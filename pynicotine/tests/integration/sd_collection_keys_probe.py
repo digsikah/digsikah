@@ -165,8 +165,9 @@ def main():
             popover = next(child for child in cell.observe_children() if isinstance(child, Gtk.Popover))
             menu = popover.get_menu_model()
             popover.popdown()
-            return [menu.get_item_attribute_value(index, "action").get_string().split(".")[1]
-                    for index in range(menu.get_n_items())]
+            actions = [menu.get_item_attribute_value(index, "action") for index in range(menu.get_n_items())]
+            # Without an action, a submenu: to add it to one of your lists
+            return [action.get_string().split(".")[1] if action is not None else "lists" for action in actions]
 
         found_song = songs[0]._replace(album_title="Album 001")
         page.kind_buttons["songs"].set_active(True)

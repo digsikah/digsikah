@@ -135,6 +135,26 @@ class PileItem(NamedTuple):
         return (firsts + others)[:MAX_COVER_SONGS]
 
 
+class ListItem(PileItem):
+    """One of your lists, in the order you gave it. name: its id. It can be empty."""
+
+    __slots__ = ()
+    is_compilation = False
+
+    @property
+    def key(self):
+        # With other songs, it has another cover
+        return "list", self.name, tuple(song.file_path for song in self.cover_songs)
+
+    @property
+    def file_path(self):
+        return self.file_paths[0] if self.file_paths else ""
+
+    @property
+    def search_text(self):
+        return fold(self.title)[0]
+
+
 class ArtistItem(NamedTuple):
     """An artist of the collection, with what their page counts."""
 

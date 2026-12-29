@@ -1748,6 +1748,11 @@ class OwnProfileView:
 
         self._update_toolbar()
 
+    def update_title(self):
+        """What the page is about has another name."""
+        self._fill_crumb()
+        self._update_toolbar()
+
     def keep_ban_sign(self, widget):
         """A name or a ⊘ that has to follow whether they are banned while the page shows."""
         self._ban_signs.append(widget)

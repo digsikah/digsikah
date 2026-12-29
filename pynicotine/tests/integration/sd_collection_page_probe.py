@@ -1049,6 +1049,39 @@ def main():
         yield 300
         results["scanned"].append(page.num_shown)
 
+        # Your lists of songs: none yet, and one with an album, that opens and changes in its place
+        lists = page.lists.lists
+        page.show_kind("lists")
+        yield 300
+        results["lists"] = in_lists = {}
+        in_lists["none"] = [label.get_label() for label in find_labels(page.state_box.get_first_child())]
+        list_id = lists.create("Party", page.lists._find_songs(  # pylint: disable=protected-access
+            [album.file_path for album in page.items["albums"][:3]]))
+        page.on_lists_changed()
+        yield 300
+        in_lists["counts"] = [page.kind_counts["lists"].get_label(), page.count_label.get_label(),
+                              page.sort_box.get_visible(), page.new_list_button.get_visible()]
+        page.open_item(page.items["lists"][0])
+        yield 500
+        song_list = page.album_page.song_list
+        paths = list(song_list.song_rows)
+        num_songs = len(paths)
+        song_list.row_drag._on_drop(None, 0, 0, 0, song_list.song_rows[paths[1]])  # pylint: disable=protected-access
+        yield 300
+        in_lists["dragged"] = list(page.album_page.song_list.song_rows) == [paths[1], paths[0], *paths[2:]]
+        page.album_page.widget.activate_action("sdcollection.remove-from-list", GLib.Variant(
+            "(xs)", (list_id, paths[0])))
+        yield 300
+        in_lists["removed"] = [num_songs - len(page.album_page.song_list.song_rows),
+                               page.album_page.song_list.get_row_at_index(0).sd_file_path == paths[1]]
+        page.album_page.widget.activate_action("sdcollection.add-to-list", GLib.Variant("(xss)", (
+            list_id, "album", paths[0])))
+        yield 500
+        in_lists["added"] = len(page.album_page.song_list.song_rows) == num_songs
+        page.album_page.widget.activate_action("sdcollection.remove-list", GLib.Variant("x", list_id))
+        yield 500
+        in_lists["deleted"] = [profile.page_id, page.kind, len(lists.get_items())]
+
     def init(self, *args, **kwargs):
 
         original_init(self, *args, **kwargs)

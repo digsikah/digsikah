@@ -19083,3 +19083,85 @@ msgstr ""
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr ""
+
+msgid "New list"
+msgstr ""
+
+msgid "New list…"
+msgstr ""
+
+msgid "No list with “%s”"
+msgstr ""
+
+msgid "You don't have any lists"
+msgstr ""
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr ""
+
+msgid "Show the lists"
+msgstr ""
+
+msgid "This list is empty"
+msgstr ""
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr ""
+
+msgid "Add to a list"
+msgstr ""
+
+msgid "Save as M3U…"
+msgstr ""
+
+msgid "Delete the list"
+msgstr ""
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr ""
+
+msgid "You already have a list called “%s”"
+msgstr ""
+
+msgid "Already in “%s”"
+msgstr ""
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr ""
+
+msgid "Rename the list"
+msgstr ""
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr ""
+
+msgid "Removed from the list: %s"
+msgstr ""
+
+msgid "The file couldn't be saved there"
+msgstr ""
+
+msgid "Saved: %s"
+msgstr ""
+
+msgid "Your lists of songs"
+msgstr ""
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr ""
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Remove them from the list"
+msgstr ""
+
+msgid "Remove it from the list"
+msgstr ""

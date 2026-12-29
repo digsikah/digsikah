@@ -178,6 +178,14 @@ class CollectionPageTest(TestCase):
             "discs": [["Disc 1", "2 songs · 3 min"], ["Disc 2", "1 song · 3 min"]],
             "appearance": ["Mix", "Back to Artist 0", True]})
 
+        self.assertEqual(results["lists"], {
+            "none": ["You don't have any lists",
+                     "Put together the songs you want to hear one after the other, wherever they "
+                     "are. No\xa0file is\xa0moved.",
+                     "New list"],
+            "counts": ["1", "1 list", False, True], "dragged": True, "removed": [1, True], "added": True,
+            "deleted": ["collection", "lists", 0]})
+
         self.assertEqual(results["here"], {
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
             "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False],

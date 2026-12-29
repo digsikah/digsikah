@@ -99,6 +99,15 @@ def main():
                 collection_page.kind_buttons["artists"].set_active(True)
                 return
 
+            if page_id == "list":
+                collection_page = window.sd_users.own_profile.collection_page
+                lists = collection_page.lists.lists
+                collection_page.go_to_kind("lists")
+                list_id = lists.create("Dub at home", collection_page.items["songs"])
+                collection_page.on_lists_changed()
+                collection_page.show_album(lists.get_item(list_id))
+                return
+
             if page_id == "collection":
                 show_collection()
 
@@ -350,6 +359,7 @@ def main():
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
             ("album", lambda: show_own_profile("album")),
+            ("list", lambda: show_own_profile("list")),
             ("artist", lambda: show_own_profile("artist")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
