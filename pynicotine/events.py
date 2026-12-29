@@ -203,6 +203,7 @@ EVENT_NAMES = {
     "sent-request-changed",
     "souldigger-activity-added",
     "souldigger-activity-seen",
+    "souldigger-watched-artist-lost",
     "souldigger-download-finished",
     "souldigger-addon-changed",
     "souldigger-file-checked",

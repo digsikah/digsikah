@@ -28,6 +28,7 @@ KIND_DEFAULTS = {
     "upload": False,  # Someone starts downloading from you (it's in Uploads anyway)
     "done": True,         # Albums and songs finished
     "big": False,         # Someone downloads a lot from you at once
+    "music": True,        # New music by an artist you chose
     "send": True,         # Someone wants to send you a folder
     "watch": True,        # Someone you watch connects
     "version": True,      # New versions

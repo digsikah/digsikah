@@ -158,6 +158,11 @@ def get_topics():
                "username or your files. The answer also says where they are from, and Digsikah keeps it on this "
                "computer, for their page and Statistics. If you turn it on, those that already had a picture are "
                "also asked about, once.")),
+            (_("New music by your artists"),
+             _("Only for the artists whose bell you turn on. Once a day, we ask MusicBrainz what they have released. "
+               "The first time, we send their name and the titles of a few albums or songs you have by them, to know "
+               "who it is. It sees your IP address and which artists you ask about, but not your username or your "
+               "files.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
                "becoming privileged gets your username in its address."))
@@ -313,7 +318,11 @@ def get_topics():
              (_("If nobody has it, or only locked"),
               _("Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when "
                 "someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The "
-                "people online change throughout the day."))
+                "people online change throughout the day.")),
+             (_("To know when an artist releases something"),
+              _("Click their name in “Your collection” and turn on the bell. When there's a new album or EP on "
+                "MusicBrainz, you'll see it in Activity: click it to search for it. Nothing downloads on its "
+                "own, and it can take some days, because people add them by hand."))
          ])]),
         ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "

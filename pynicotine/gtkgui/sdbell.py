@@ -32,6 +32,8 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.sddates import as_line_start
 from pynicotine.sddates import format_day_heading
 from pynicotine.sddates import format_time_ago
+from pynicotine.sdmissing import get_search_text
+from pynicotine.search import SearchMode
 from pynicotine.utils import humanize
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import encode_path
@@ -87,6 +89,7 @@ class ActivityBell:
         "wish": "sd-fl-star-emphasis-symbolic",
         "wish_done": "sd-fl-star-emphasis-symbolic",
         "done": "sd-fl-album-symbolic",
+        "music": "sd-music-note-symbolic",
         "check": "sd-fl-document-error-symbolic",
         "pm": "sd-fl-mail-symbolic",
         "version": "sd-fl-arrow-circle-up-symbolic",
@@ -585,6 +588,14 @@ class ActivityBell:
                 text,
                 _("%s · open Downloads") % when,
                 lambda path=folder_path: self.show_download_folder(path)
+            )
+
+        if kind == "music":
+            artist, title = data.get("artist", ""), data.get("title", "")
+            return (
+                _("New music by %(artist)s: %(title)s") % {"artist": bold(artist), "title": quoted(title)},
+                _("%s · search for it") % when,
+                lambda: core.search.do_search(get_search_text(f"{artist} {title}"), SearchMode.GLOBAL)
             )
 
         if kind == "check":
