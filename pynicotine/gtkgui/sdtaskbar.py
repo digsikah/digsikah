@@ -336,8 +336,8 @@ class TaskbarPlayer:
             self._icons_look = look
 
         buttons = (self._ThumbButton * len(BUTTONS))(*(
-            self._ThumbButton(0x2 | 0x4 | 0x8, button_id, 0, self._get_icon(icon_name, look, bool(flags & THBF_DISABLED)),
-                              text[:259], flags)
+            self._ThumbButton(0x2 | 0x4 | 0x8, button_id, 0,
+                              self._get_icon(icon_name, look, bool(flags & THBF_DISABLED)), text[:259], flags)
             for button_id, icon_name, text, flags in self.get_buttons()))
 
         self._com.call(
