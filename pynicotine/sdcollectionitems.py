@@ -24,6 +24,16 @@ from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
 from pynicotine.sdtitles import format_artist
 
+# Where shops and programs put what fits nowhere else: two artists in them may have nothing in common
+_VAGUE_GENRES = {
+    "world", "world music", "worldmusic", "world ethnic", "ethnic", "international", "folk world country",
+    "musica del mon", "musiques del mon", "musica del mundo", "musicas del mundo", "musique du monde",
+    "musiques du monde", "weltmusik", "musica dal mondo", "etnica",
+    "other", "others", "misc", "miscellaneous", "various", "general", "unknown", "unknown genre", "genre", "music",
+    "none", "undefined", "unclassifiable", "altres", "otros", "otro", "autre", "autres", "andere", "sonstige", "altro"
+}
+_GENRE_WORD = re.compile(r"\w+")
+
 YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
 THIS_WEEK, THIS_MONTH, EARLIER = ("week", "month", "earlier")  # the sections by date
 NAME = "name"
@@ -541,12 +551,13 @@ def find_artist_transfers(artist, file_paths, transfers):
 
 
 def find_same_genre(artist, artists):
-    """[ArtistItem] of the others whose genre is the one of this artist, those with more music first."""
+    """[ArtistItem] of the others whose genre is the one of this artist, those with more music first. None for a genre
+    that says nothing of how they sound."""
 
     sort_name = fold(artist)[0]
     genre = next((item.genre for item in artists if item.sort_name == sort_name), "")
 
-    if not genre:
+    if not genre or " ".join(_GENRE_WORD.findall(fold(genre)[0])) in _VAGUE_GENRES:
         return []
 
     return sorted((item for item in artists if item.genre == genre and item.sort_name != sort_name),

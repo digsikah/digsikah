@@ -306,6 +306,16 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(get("E"), [])
         self.assertEqual(get("Nobody"), [])
 
+    def test_no_same_genre_in_the_ones_that_say_nothing(self):
+
+        for genre, is_shown in (("World", False), ("Folk, World, & Country", False), ("Músiques del món", False),
+                                ("Other", False), ("Misc.", False), ("Afro World Beat", True), ("Pop", True)):
+            albums = create_albums(("A", "One", 2000, genre), ("B", "Two", 2001, genre))
+            artists = create_artist_items(albums, [], {})
+
+            with self.subTest(genre=genre):
+                self.assertEqual([item.name for item in find_same_genre("A", artists)], ["B"] if is_shown else [])
+
     def test_artist_items_count_as_their_pages(self):
 
         tags = {"/m/1/1.flac": "A feat. B", "/m/1/2.flac": "A", "/m/2/1.flac": "Mak & Sak", "/m/3/1.flac": "C",
