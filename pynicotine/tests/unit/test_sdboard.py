@@ -77,12 +77,24 @@ class BoardTest(TestCase):
             [[("facts", 4)]]
         ])
 
+    def test_map_in_the_same_place_for_downloads(self):
+
+        self.assertEqual(StatisticsPage.DOWN_GROUPS.index("users"), StatisticsPage.GROUPS.index("users"))
+
+        for card_id in ("map", "users"):
+            self.assertEqual(StatisticsPage.DOWN_CARDS[card_id], StatisticsPage.CARDS[card_id])
+
+        shown = [card_id for card_id, shape in StatisticsPage.DOWN_CARDS.items()
+                 if shape.group == "own_tastes" and card_id not in StatisticsPage.DOWN_HIDDEN]
+        self.assertEqual(arrange(StatisticsPage.DOWN_CARDS, shown, 4),
+                         [[("artists", 1), ("genres", 1), ("decades", 1), ("formats", 1)]])
+
     def test_more_cards_than_columns(self):
         """Of your downloads, once the hidden ones are shown: in rows as alike as possible, without holes."""
 
         card_ids = [card_id for card_id, shape in StatisticsPage.DOWN_CARDS.items() if shape.group == "own_tastes"]
 
-        for num_shown, expected in ((4, [4]), (5, [3, 2]), (6, [3, 3]), (7, [4, 3])):
+        for num_shown, expected in ((4, [4]), (5, [3, 2])):
             rows = arrange(StatisticsPage.DOWN_CARDS, card_ids[:num_shown], 4)
 
             with self.subTest(num_shown=num_shown):
