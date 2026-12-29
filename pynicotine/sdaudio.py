@@ -377,9 +377,11 @@ class EqualizerSwitch:
             if self._file_path is not None:
                 self._change_to(player)
 
-    def set_next(self, file_path):
-        if self.is_equalized:
-            self._equalized_player.set_next(file_path)
+    def set_next(self, file_path, fade=0):
+        """fade: seconds in which it takes the place of the one that sounds. Without them, it comes right after."""
+
+        if self.is_equalized and self._wanted_player is self._equalized_player:
+            self._equalized_player.set_next(file_path, fade)
 
     def take_moved(self):
         """The song it has gone on with by itself, if it has."""
@@ -465,19 +467,10 @@ class EqualizerSwitch:
 
         return (self._current.get_position() or 0) > position - self.SEEK_ERROR
 
-    def open_over(self, file_path, fade):
-        """The song comes in while the one that sounds leaves, in these seconds."""
-        return self.open(file_path, fade)
-
-    def open(self, file_path, fade=0):
-        """fade: seconds in which it takes the place of the one that sounds, if it can."""
+    def open(self, file_path):
 
         self._landing = None
         self._file_path = file_path
-
-        if fade and self.is_equalized and self._wanted_player is self._equalized_player:
-            return self._equalized_player.open(file_path, fade)
-
         self._current.close()
         self._current = self._wanted_player
         return self._current.open(file_path)

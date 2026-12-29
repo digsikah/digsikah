@@ -224,7 +224,8 @@ class PlayerTest(TestCase):
         from pynicotine.sdsleep import SleepTimer, SONG
 
         player = MiniPlayer.__new__(MiniPlayer)
-        player.sleep, player._seek_value, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player.sleep, player._seek_id, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player._tag_duration = 200
         player._get_file_after_end = lambda: "b"
         player.play_file, player._open_file = Mock(), Mock()
         backend = Mock(**{"take_moved.return_value": None, "get_duration.return_value": 200})
@@ -236,10 +237,20 @@ class PlayerTest(TestCase):
             return player._go_on(backend, state)
 
         self.assertFalse(go_on("pause", 199))
-        self.assertFalse(go_on("seamless", 100))
         backend.set_next.assert_not_called()
+
+        # A bar that was moved before doesn't change anything
+        player._seek_value = 180
+        self.assertFalse(go_on("seamless", 100))
+        backend.set_next.assert_called_once_with(None, 0)
         self.assertFalse(go_on("seamless", 190))
-        backend.set_next.assert_called_once_with("b")
+        backend.set_next.assert_called_once_with("b", 0)
+
+        # While it's being moved, it isn't known where the song will be
+        player._seek_id = 1
+        self.assertFalse(go_on("seamless", 190))
+        backend.set_next.assert_not_called()
+        player._seek_id = None
 
         # In another song already
         backend.take_moved.return_value = "b"
@@ -247,17 +258,22 @@ class PlayerTest(TestCase):
         player._open_file.assert_called_once_with("b", ("a", "b"), True, step=1, is_sounding=True)
         backend.take_moved.return_value = None
 
-        self.assertFalse(go_on("fade", 190))
         self.assertFalse(go_on("fade", 197, sdaudio.PAUSED))
-        player.play_file.assert_not_called()
-        self.assertTrue(go_on("fade", 196))
-        player.play_file.assert_called_once_with("b", ("a", "b"), True, step=1, fade=FADE_TIME)
+        backend.set_next.assert_not_called()
+        self.assertFalse(go_on("fade", 190))
+        backend.set_next.assert_called_once_with("b", FADE_TIME)
+
+        # Too short for that
+        player._tag_duration = 15
+        self.assertFalse(go_on("fade", 12))
+        backend.set_next.assert_called_once_with(None, 0)
+        player._tag_duration = 200
 
         # It stops when the song ends
         player.sleep.set(SONG)
         self.assertFalse(go_on("fade", 196))
         self.assertFalse(go_on("seamless", 196))
-        backend.set_next.assert_called_once_with(None)
+        backend.set_next.assert_called_once_with(None, 0)
 
     def test_sleep_timer_pauses_the_song(self):
         """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
