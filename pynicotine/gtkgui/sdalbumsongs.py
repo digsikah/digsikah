@@ -285,13 +285,16 @@ class SongLine(Gtk.Box):
 
     __gtype_name__ = "DigsikahSongLine"
 
-    def __init__(self, on_play, is_narrow=False):
+    def __init__(self, is_narrow=False):
         """is_narrow: the year after the artist, without a column of its own."""
 
         super().__init__(spacing=12)
         self.is_narrow = is_narrow
-        self.cover = SongCover(SONG_COVER_SIZE, on_play)
-        self.append(self.cover)
+        self.cover = Cover(SONG_COVER_SIZE)
+        self.cover.set_icon_name("sd-music-note-symbolic")
+        self.cover_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.cover_box.append(self.cover)
+        self.append(self.cover_box)
 
         self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.title_label = new_label(css_classes=("sd-body",))
@@ -359,10 +362,10 @@ class PileSongs(Gtk.ListBox):
     def _build_row(self, item, duration, is_narrow):
 
         artist = self.collection_page.get_item_text(item)
-        line = SongLine(lambda: self.play(item.file_path), is_narrow)
+        line = SongLine(is_narrow)
         line.show_song(item, artist, duration, self.collection_page.covers)
         row = Gtk.ListBoxRow(child=line)
-        row.sd_cover = line.cover
+        row.sd_cover = None  # as the songs of an album: a ▶ would leave nothing of the cover to choose it with
         row.sd_bars = line.bars
         row.sd_failed_mark = line.failed_mark
         row.sd_name = ", ".join(filter(None, (item.title, artist)))
@@ -377,11 +380,7 @@ class PileSongs(Gtk.ListBox):
         return self.collection_page.popup_item_menu(row, item, pos_x, pos_y)
 
     def on_song_activated(self, _song_list, row):
-        """With a double click or Enter."""
-        self.play(row.sd_file_path)
-
-    def play(self, file_path):
-        """From this song to the end of the pile."""
-        self.collection_page.play_album(list(self.pile.file_paths), file_path)
+        """From this song to the end of the pile, with a double click or Enter."""
+        self.collection_page.play_album(list(self.pile.file_paths), row.sd_file_path)
 
     update_playing = AlbumSongs.update_playing
