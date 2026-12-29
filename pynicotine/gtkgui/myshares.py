@@ -753,6 +753,65 @@ class MyShares:
         else:
             self._open_pane_view(pane_view)
 
+    def sd_go_to_start(self):
+        """The first folder, with nothing else open. Returns what opens again what was on screen, or None if it was
+        already there, and its name, for the back button."""
+
+        if not self.folder_paths:
+            return None
+
+        folder_path, first_path = self.current_folder, self.folder_paths[0][1]
+        is_locked_only, is_locked_from_folder = self.locked_only, self.is_locked_from_folder
+        query, health_view, pane_view = self.search_query, self.health_view, self.pane_view
+        back_history = self.back_history[:]
+
+        if folder_path == first_path and not (
+                is_locked_only or query or health_view or pane_view or self.is_pane_alone or self.is_showing_downloaders
+                or self.preview_as is not None):
+            self.back_history.clear()
+            return None
+
+        self._leave_preview()
+        self.is_showing_downloaders = False
+        self._leave_pane_view()
+        self._open_without_history(first_path)
+        self.back_history.clear()
+        self.folder_list.scroll_to(0, Gtk.ListScrollFlags.NONE, None)
+
+        def restore():
+
+            if folder_path is not None and os.path.isdir(folder_path):
+                self._open_without_history(folder_path)
+
+            if is_locked_only:
+                self.set_locked_only(True)
+                self.is_locked_from_folder = is_locked_from_folder
+
+            elif health_view is not None:
+                self.set_health_view(health_view)
+
+            if query:
+                self.search_entry.set_text(query)
+
+            if pane_view is not None:
+                self._open_pane_view(pane_view)
+
+            self.back_history[:] = back_history
+
+        if query:
+            return restore, f"“{query}”"
+
+        return restore, _("With a lock") if is_locked_only else os.path.basename(folder_path or "")
+
+    def _open_without_history(self, folder_path):
+
+        self._going_back = True
+
+        try:
+            self.open_folder(folder_path)
+        finally:
+            self._going_back = False
+
     def show_requests(self, request_page=None):
         """From the notifications: the request itself when there's only one."""
 

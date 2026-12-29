@@ -51,8 +51,21 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "collection", "", 0], ["own-profile", "collection", "", 0],
         ["own-profile", "collection", "", 0], ["own-profile", "album", "", 0], ["own-profile", "collection", "", 0],
         ["own-profile", "album", "", 0], ["main", "search", "searches", 0], ["own-profile", "album", "", 0],
-        ["own-profile", "collection", "", 0], "collection", ["own-profile", "collection", "", 0],
-        ["settings", "privacy", 1], ["own-profile", "collection", "", 0]],
+        ["own-profile", "collection", "", 1], "collection", ["own-profile", "collection", "", 1],
+        ["settings", "privacy", 2], ["own-profile", "collection", "", 1]],
+    # The tab where you already are: the first screen of the section, and back to what was open
+    "start-transfers": [
+        ["main", "search", "searches", 0], ["main", "uploads", 0], ["main", "downloads", 1],
+        ["main", "downloads", 1], ["main", "uploads", 0]],
+    "start-social": [
+        ["main", "downloads", 0], ["main", "userbrowse", "following", "someone", 1],
+        ["main", "private", "someone", 1], "social", ["main", "private", "someone", 1],
+        ["main", "userbrowse", "following", "someone", 0], ["main", "private", "someone", 1],
+        ["main", "userbrowse", "following", "someone", 0]],
+    "start-collection": [
+        ["main", "downloads", 0], ["own-profile", "collection", "", 0], ["own-profile", "album", "", 0],
+        ["own-profile", "collection", "", 1], ["own-profile", "album", "", 0], "one",
+        ["own-profile", "album", "", 0], ["own-profile", "collection", "", 1], ["main", "search", "searches", 0]],
     "collection-fade": [
         ["main", "downloads", 0], [False, False], ["own-profile", "collection", "", 0],
         [False, False], ["settings", "privacy", 1], [False, False], ["own-profile", "collection", "", 0],
