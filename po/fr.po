@@ -22551,6 +22551,10 @@ msgid "Albums inside"
 msgstr "Albums à l'intérieur"
 
 #: pynicotine/gtkgui/myshares.py
+msgid "by artist and year"
+msgstr "par artiste et année"
+
+#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "And %s more album"
 msgid_plural "And %s more albums"

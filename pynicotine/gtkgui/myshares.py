@@ -4413,6 +4413,9 @@ class MyShares:
         if albums:
             heading.append(_label(_("Albums inside"), css_classes=("sd-body-strong",), ellipsize=False))
             fact = humanize(len(albums))
+
+            if len({item.artist for item in albums}) > 1:
+                fact += " · " + _("by artist and year")
         else:
             heading.append(_label(
                 ngettext("%s song", "%s songs", len(song_paths)) % humanize(len(song_paths)),

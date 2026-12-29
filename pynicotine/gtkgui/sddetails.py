@@ -221,7 +221,7 @@ def create_album_row(item, text, loader):
     cover.set_valign(Gtk.Align.CENTER)
     cover.show_album(("album", item.file_paths[0]), item, loader)
     lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
-    lines.append(_create_label(item.title, "sd-body-strong"))
+    lines.append(_create_label(item.title, "sd-body", "sd-t00"))
     lines.append(_create_label(text, "sd-t2", "sd-small"))
     box.append(cover)
     box.append(lines)

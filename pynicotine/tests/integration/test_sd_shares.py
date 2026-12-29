@@ -118,6 +118,9 @@ class SharesTest(TestCase):
             ["Album", True, folder_name, ["[2017] Tribe"]], ["Folder", False, folder_name, []], False])
         self.assertEqual(mixed[:2], ["Folder", "[2017] Tribe"])
         self.assertEqual(self.results["album-play"], ["Open", "Play", True])
+        self.assertEqual(self.results["albums-order"], [
+            ["Albums inside", "2 · by artist and year", "Tribe", "Chase & Status · 2017"],
+            ["Albums inside", "2", "Tribe", "2017 · 3 songs"]])
 
     def test_search(self):
         """A search finds what has all the words in its name or the folders above it, and at least one in its name."""
