@@ -2649,10 +2649,8 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
 }
-/* On the pages that cover the sections: 12 px from the page, as between boxes, and 20 to the end of the window, as above
-   their title. Your profile leaves 20 of its own */
-.sd-player.sd-player-under-page { margin-top: 12px; margin-bottom: 20px; }
-.sd-player.sd-player-under-margin { margin-top: -8px; margin-bottom: 20px; }
+/* On the pages that cover the sections, 12 px from the page too. Your profile already leaves them */
+.sd-player.sd-player-under-page { margin-top: 12px; }
 /* An accent ring, not a filled circle: the three icons keep the same color, as in Windows' Media Player, and it doesn't
    compete with the page's accent button */
 .sd-player button.sd-player-play {

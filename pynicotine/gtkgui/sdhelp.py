@@ -561,6 +561,7 @@ class HelpDialog:
     def __init__(self, application):
 
         from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import GAP  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.accelerator import Accelerator  # pylint: disable=import-outside-toplevel
 
         self.application = application
@@ -574,7 +575,7 @@ class HelpDialog:
         # The same sidebar as Settings, 20 px from the window edges and from the page, so the title of a topic starts
         # where the title of a section of Settings does
         nav = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                      width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
+                      width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=GAP, margin_bottom=GAP)
         # The same search field as Settings on top of the menu, so a word ("CGNAT", "fake FLAC") is found without
         # knowing its topic, and both menus start at the same height
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search help"))
@@ -666,6 +667,7 @@ class HelpDialog:
     def _build(self):
 
         from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import GAP  # pylint: disable=import-outside-toplevel
 
         while (row := self.sidebar.get_row_at_index(0)) is not None:
             self.sidebar.remove(row)
@@ -694,21 +696,23 @@ class HelpDialog:
             row.topic_id = topic_id
             self.sidebar.append(row)
 
-            # Like the pages of Settings: 24 px after the sidebar, EDGE on the other sides
-            page = sdkeyboard.ReadingArea(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE,
-                                          margin_bottom=EDGE, margin_start=24, margin_end=EDGE)
+            # Like the pages of Settings: 24 px after the sidebar, EDGE at the right, GAP above and below
+            page = sdkeyboard.ReadingArea(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=GAP,
+                                          margin_bottom=GAP, margin_start=24, margin_end=EDGE)
             add_css_class(page, "sd-help-page")  # Text to read: Body, 14 px
-            # As in Settings: 16 px under the title, or its sentence close to it
-            page.append(_label(title, "sd-wizard-title", margin_bottom=0 if intro else 8))
+            # As in Settings: 12 px under the title, or its sentence close to it
+            page.append(_label(title, "sd-wizard-title", margin_bottom=0 if intro else 4))
 
             if intro:
                 page.append(_label(intro))
 
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top
-                page.append(self._support_box(
+                tour_box = self._support_box(
                     _("New to Digsikah?"), _("A short tour shows you where everything is, in two minutes."),
-                    _("Take the guided tour"), self.on_tour))
+                    _("Take the guided tour"), self.on_tour)
+                tour_box.set_margin_top(0)  # right under the title
+                page.append(tour_box)
 
             for heading, items in sections:
                 if heading:

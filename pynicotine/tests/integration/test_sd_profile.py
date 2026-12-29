@@ -125,9 +125,8 @@ class ProfileTest(TestCase):
         self.assertEqual(editing["rules"], [["Two"], 1])
         self.assertEqual(editing["done"], [["Two", "Three"], "profile"])
 
-    def test_title_is_closer_to_its_page_than_to_the_bar(self):
-        """As in Settings: EDGE over the title and 16 px under it."""
-        self.assertEqual(self.results["title_air"], [20, 16])
+    def test_title_has_the_air_of_the_first_row_of_a_section(self):
+        self.assertEqual(self.results["title_air"], [12, 12])
 
     def test_private_statistics_link_to_what_others_see(self):
         """And back to Statistics from there; opened from the profile, back to the profile."""

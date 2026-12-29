@@ -473,12 +473,11 @@ class MiniPlayer:
 
     def place(self, overlay_box, has_page_margin=False):
         """At the end of the box of a page that covers the sections, or with None, over the status bar.
-        has_page_margin: the page leaves 20 px under it. The gap is always the 12 px between boxes, and under the player
-        there is as much space as above the page: 12 px in the sections, 20 px in the pages that cover them."""
+        has_page_margin: the page already leaves 12 px under it. The gap is always the 12 px between boxes, and the
+        same under the player as above the page."""
 
-        for css_class, is_set in (("sd-player-under-page", overlay_box is not None and not has_page_margin),
-                                  ("sd-player-under-margin", overlay_box is not None and has_page_margin)):
-            (add_css_class if is_set else remove_css_class)(self.player_bar, css_class)
+        is_under_page = overlay_box is not None and not has_page_margin
+        (add_css_class if is_under_page else remove_css_class)(self.player_bar, "sd-player-under-page")
 
         parent = self.player_bar.get_parent()
         new_parent = overlay_box or self._status_bar.get_parent()

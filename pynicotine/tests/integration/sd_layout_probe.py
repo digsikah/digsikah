@@ -25,6 +25,7 @@ def main():
     # ★ Wishes, at the end of Search's first row, is a control of the row, not a box of the page
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.SearchEntry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
+    title_classes = {"sd-settings-title", "sd-wizard-title", "sd-person-title", "sd-person-crumb"}
     results = {}
 
     def bounds(widget, root):
@@ -283,9 +284,29 @@ def main():
         num_without_player = len(pages)
         pages += [(f"{page[0]}-player", *page[1:]) for page in pages if page[0] in with_player]
         # And the pages that cover the sections, which have neither tabs nor status bar
+        def show_own(page_id):
+            return lambda: self.sd_users.show_own_profile(page_id)
+
         covers = [("settings-player", self.application.on_preferences),
-                  ("own-profile-player", self.sd_users.show_own_profile)]
+                  ("help-player", self.application.show_help),
+                  ("own-profile-player", self.sd_users.show_own_profile),
+                  *((f"own-{page_id}-player", show_own(page_id))
+                    for page_id in ("edit", "history", "stats", "collection"))]
         state = {"index": 0, "cover": 0}
+
+        def measure_title():
+            # The title of the page (28 px), and what is first under it
+            page = self.sd_chrome.content_stack.get_visible_child()
+            titles = [rect for widget in walk(page) if isinstance(widget, Gtk.Label)
+                      and title_classes & {*widget.get_css_classes(), *widget.get_parent().get_css_classes()}
+                      and (rect := bounds(widget, self.widget))]
+            title = min(titles, key=lambda rect: rect[1])
+            under = [rect for widget in walk(page)
+                     if (box_classes | {"sd-settings-card", "sd-wizard-note"}) & set(widget.get_css_classes())
+                     or isinstance(widget, (*row_types, Gtk.Label))
+                     if (rect := bounds(widget, self.widget))
+                     and rect[1] >= title[3] - 1 and rect[0] < title[2] and rect[2] > title[0]]
+            return title, min(under, key=lambda rect: rect[1]) if under else None
 
         def measure_player():
             player_bar = self.sd_player.player_bar
@@ -297,7 +318,8 @@ def main():
             index = state["cover"]
 
             if index > 0:
-                results.setdefault("covers", {})[covers[index - 1][0]] = measure_player()
+                result = results.setdefault("covers", {})[covers[index - 1][0]] = measure_player()
+                result["title"], result["under_title"] = measure_title()
 
             if index >= len(covers):
                 with open(output_path, "w", encoding="utf-8") as file_handle:

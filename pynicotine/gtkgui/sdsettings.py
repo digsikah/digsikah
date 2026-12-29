@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets import sdtheme
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
@@ -636,7 +637,7 @@ class SouldiggerSettings:
         # Sidebar: search field and the 12 sections, 20 px from the window edge as the cards of every section. No
         # divider: the menu and the page are kept apart by space, as in Windows 11 Settings and PowerToys
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                          width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
+                          width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=GAP, margin_bottom=GAP)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
 
         # The text of the field starts where the names of the sections do (the CSS margin of the magnifier isn't applied
@@ -1352,14 +1353,14 @@ class SouldiggerSettings:
 
     def _create_page(self, section_id, title, rows):
 
-        # 4 px between cards, as in Windows 11 Settings. The same space as the sidebar and every section at the right
-        # and at the bottom: EDGE
+        # 4 px between cards, as in Windows 11 Settings. The same space as the sidebar and every section: EDGE at the
+        # right, GAP above and below, and GAP under the title
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
-                      margin_top=EDGE, margin_bottom=EDGE)
+                      margin_top=GAP, margin_bottom=GAP)
 
         # The sentence under the title goes close to it and further from the cards: it explains the title
         has_intro = section_id in self._get_page_intros()
-        header = Gtk.Box(spacing=12, margin_bottom=0 if has_intro else 12)
+        header = Gtk.Box(spacing=12, margin_bottom=0 if has_intro else 8)
         title_label = Gtk.Label(label=title, xalign=0, hexpand=True)
         add_css_class(title_label, "sd-settings-title")
         header.append(title_label)

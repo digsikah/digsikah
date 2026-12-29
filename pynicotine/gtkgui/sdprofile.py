@@ -40,6 +40,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdhistorylist import HistoryList
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.columnview import format_quality
@@ -1017,9 +1018,9 @@ class OwnProfileView:
         self.edit_music_box = None
         self.history_only_refused = False  # "Denied files" opens History with only those
 
-        # The same EDGE from the window as the boxes of every section
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=EDGE, margin_end=EDGE,
-                              margin_bottom=EDGE, hexpand=True, vexpand=True)
+        # The same space from the window as the boxes of every section
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, margin_start=EDGE, margin_end=EDGE,
+                              margin_bottom=GAP, hexpand=True, vexpand=True)
         add_css_class(self.widget, "sd-own-profile")
         self.widget.connect("map", self.on_map)
 
@@ -1076,9 +1077,8 @@ class OwnProfileView:
 
     def _build_toolbar(self):
 
-        # The title as far from the title bar as in Settings and Help (EDGE), and 16 px from what comes under it (the 12
-        # px between rows and 4 more): closer to its page than to the bar
-        toolbar = Gtk.Box(spacing=8, margin_top=EDGE, margin_bottom=4)
+        # The title as far from the title bar as in Settings and Help, and as the first row of every section
+        toolbar = Gtk.Box(spacing=8, margin_top=GAP)
 
         # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
         # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile

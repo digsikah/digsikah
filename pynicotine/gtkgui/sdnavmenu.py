@@ -8,6 +8,7 @@ page, and opens from it; the page takes the whole width."""
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -39,7 +40,7 @@ class NavMenu:
         add_css_class(self.button, "flat")
         add_css_class(self.button, "sd-nav-menu-button")
 
-        self.row = Gtk.Box(visible=False, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE)
+        self.row = Gtk.Box(visible=False, margin_start=EDGE, margin_end=EDGE, margin_top=GAP)
         self.row.append(self.button)
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)

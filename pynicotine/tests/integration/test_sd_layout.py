@@ -160,8 +160,7 @@ class LayoutTest(TestCase):
                         self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")
 
     def test_player_under_the_pages_that_cover_the_sections(self):
-        """Settings, Help and your profile start EDGE px under the title bar: the player ends EDGE px before the end of
-        the window, and not stuck to it."""
+        """As in the sections: GAP px over the player and GAP px under it, to the end of the window."""
 
         for scale, covers in self.covers.items():
             for name, result in covers.items():
@@ -169,10 +168,28 @@ class LayoutTest(TestCase):
                     left, top, right, bottom = result["player"]
                     width, height = result["window"]
                     edge = round(EDGE * scale)
-                    # Your profile leaves EDGE px of its own under it, the others nothing
-                    own_space = edge if name.startswith("own-profile") else 0
-                    self.assertAlmostEqual(height - bottom, edge, delta=0.5, msg="under the player")
-                    self.assertAlmostEqual(top - result["page"][3] + own_space, round(GAP * scale), delta=0.5,
+                    gap = round(GAP * scale)
+                    # Your profile leaves GAP px of its own under it, the others nothing
+                    own_space = gap if name.startswith("own-") else 0
+                    self.assertAlmostEqual(height - bottom, gap, delta=0.5, msg="under the player")
+                    self.assertAlmostEqual(top - result["page"][3] + own_space, gap, delta=0.5,
                                            msg="above the player")
                     self.assertAlmostEqual(left, edge, delta=0.5, msg="left")
                     self.assertAlmostEqual(width - right, edge, delta=0.5, msg="right")
+
+    def test_pages_with_a_title_have_the_air_of_the_sections(self):
+        """GAP px from the title bar to the title and from the title to its page, on every page that covers the
+        sections, as from the tabs to the first row and from it to the box."""
+
+        for scale, covers in self.covers.items():
+            gap = round(GAP * scale)
+
+            for name, result in covers.items():
+                with self.subTest(scale=scale, page=name):
+                    # A row a pixel taller than its title leaves half of it on each side
+                    self.assertAlmostEqual(result["title"][1] - result["page"][1], gap, delta=1, msg="over the title")
+
+                    # The sentence that explains a title, as in Settings, goes close to it
+                    under = round(4 * scale) if name == "settings-player" else gap
+                    self.assertAlmostEqual(result["under_title"][1] - result["title"][3], under, delta=1,
+                                           msg="under the title")
