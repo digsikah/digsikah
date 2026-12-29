@@ -149,6 +149,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["dividers"], ["9 artists"])
         self.assertEqual(artists["places"], ["A", "Only songs"])
         self.assertEqual(artists["playing"], ["Artist 03"])
+        self.assertEqual(artists["ring"], [True, False, True, False, True, False])
         self.assertEqual(artists["texts"], ["Artist 03", "1 album · 1 song"])
         self.assertIn([False, True, True], artists["shapes"])
         self.assertTrue(all(is_round for _is_small, is_round, _is_large in artists["shapes"]))

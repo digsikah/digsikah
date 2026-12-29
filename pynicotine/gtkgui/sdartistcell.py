@@ -13,6 +13,7 @@ from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdplayingring import PlayingRing
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdfind import fold
@@ -20,6 +21,8 @@ from pynicotine.utils import humanize
 
 RING_ROOM = 8            # beside a circle, what the ring of who is playing takes
 SMALL_SIZE = 32
+LARGE_RING = (3, 2)      # its width and its gap to the circle, as in the style sheet
+SMALL_RING = (2, 1)
 SHORT_WIDTH = 132        # with narrower columns, one number under the name
 LARGE_INITIAL_SIZE = 96  # from here on, the initial is larger too
 
@@ -99,10 +102,9 @@ class ArtistCell(Gtk.Button):
         self.item = None
         self.is_small = is_small
         self.cell.cover = ArtistCircle(self._get_circle_size(size))
-        # The ring goes around the box: a circle cuts what is out of it
-        self.cover_box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, margin_top=0 if is_small else 4)
-        add_css_class(self.cover_box, "sd-artist-ring")
-        self.cover_box.append(self.cell.cover)
+        # The ring goes around a box: a circle cuts what is out of it
+        self.cover_box = PlayingRing(self.cell.cover, *(SMALL_RING if is_small else LARGE_RING),
+                                     halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, margin_top=0 if is_small else 4)
         self.cell.append(self.cover_box)
 
         xalign = 0 if is_small else 0.5
@@ -160,4 +162,6 @@ class ArtistCell(Gtk.Button):
 
     def update_playing(self):
         if self.item is not None:
-            set_css_class(self, "sd-playing", self.page.get_playing_artist() == self.item.sort_name)
+            is_open = self.page.get_playing_artist() == self.item.sort_name
+            set_css_class(self, "sd-playing", is_open)
+            self.cover_box.set_playing(self.page.get_playing()[1], is_open)

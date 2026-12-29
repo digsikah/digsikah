@@ -788,6 +788,29 @@ def main():
         cells = [cell for row in page._get_rows() for cell in row.cells  # pylint: disable=protected-access
                  if cell.item is not None and cell.get_child_visible()]
         artists["playing"] = [cell.item.name for cell in cells if cell.has_css_class("sd-playing")]
+
+        # A light crosses its ring; paused halfway it goes out, and off the screen or without animations nothing moves
+        ring = next(cell for cell in cells if cell.has_css_class("sd-playing")).cover_box
+        artists["ring"] = [ring.is_crossing()]
+        page.get_playing = lambda: ("/a/together.flac", False)
+        page._update_playing()  # pylint: disable=protected-access
+        yield 600
+        artists["ring"].append(ring.is_moving())
+        page.get_playing = lambda: ("/a/together.flac", True)
+        page._update_playing()  # pylint: disable=protected-access
+        artists["ring"].append(ring.is_crossing())
+        settings = Gtk.Settings.get_default()
+        settings.set_property("gtk-enable-animations", False)
+        artists["ring"].append(ring.is_moving())
+        settings.set_property("gtk-enable-animations", True)
+        artists["ring"].append(ring.is_moving())
+        profile.show("profile")
+        yield 600
+        artists["ring"].append(ring.is_moving())
+        profile.show("collection")
+        yield 300
+        cells = [cell for row in page._get_rows() for cell in row.cells  # pylint: disable=protected-access
+                 if cell.item is not None and cell.get_child_visible()]
         artists["shapes"] = sorted({
             (cell.is_small, cell.cell.cover.get_width() == cell.cell.cover.get_height(),
              cell.cell.cover.get_width() > 40)
