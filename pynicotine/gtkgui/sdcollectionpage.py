@@ -65,6 +65,7 @@ from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.sdstatsdata import format_duration
 from pynicotine.gtkgui.sdstatsdata import format_times
 from pynicotine.gtkgui.widgets import sdhere
+from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -1073,6 +1074,7 @@ class CollectionPage:
         add_css_class(self.view, "sd-collection-list")
         set_name(self.view, _("Your collection"))
         self.scrolled = Gtk.ScrolledWindow(child=self.view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        add_unselect_on_empty_click(self.scrolled, self, is_grid=True)
         self.scrolled.get_vadjustment().connect("value-changed", self._queue_place_update)
         self.motion = GridMotion(self.scrolled)
         self.jump_motion = JumpMotion(self.scrolled)
@@ -3139,6 +3141,9 @@ class CollectionPage:
             if isinstance(cell, SongCell):
                 cell.update_chosen()
 
+    def unselect_all(self):
+        self.choose_song(None)
+
     def play_song(self, file_path, can_pause=True):
         """A loose song of the list, and from there to its end."""
 
@@ -3877,6 +3882,7 @@ class AlbumPage:
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.edge_scroll = EdgeScroll(self.scrolled)
         self.widget = self.scrolled
+        add_unselect_on_empty_click(self.scrolled, self)
         self.is_listening = False
         self.sharp_covers = None
         self.width = self.own_profile.CONTENT_WIDTH
@@ -4368,6 +4374,13 @@ class AlbumPage:
     def _on_song_selected(self, _song_list, row):
         if row is not None:
             self.selected_path = row.sd_file_path
+
+    def unselect_all(self):
+
+        self.selected_path = None
+
+        if self.song_list is not None:
+            self.song_list.unselect_all()
 
     def on_play_clicked(self, *_args):
         """The whole album, or a pause in the song of it that is in the player."""

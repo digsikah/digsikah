@@ -186,14 +186,14 @@ def main():
         yield 300
 
         # In the page of an artist, the arrows go from song to song
-        tiles = list(page.artist_page.song_rows.values())
-        tiles[0].grab_focus()
+        loose_list = page.artist_page.loose_list
+        rows = list(loose_list.song_rows.values())
+        rows[0].grab_focus()
         results["arrows"] = []
 
-        for keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
-            tile = window.widget.get_focus()
-            tile._on_arrow_pressed(None, keyval, 0, Gdk.ModifierType(0))  # pylint: disable=protected-access
-            results["arrows"].append(tiles.index(window.widget.get_focus()) > 0)
+        for step in (1, -1):
+            loose_list.emit("move-cursor", Gtk.MovementStep.DISPLAY_LINES, step, False, False)
+            results["arrows"].append(rows.index(loose_list.get_selected_row()) > 0)
 
         # Space only chooses the song of an album
         page.show_album(albums[0])
@@ -212,6 +212,52 @@ def main():
 
         yield 200
         results["space"] = [song_list.get_selected_row() is row, len(played)]
+
+        # A click where there's nothing unselects the song, also in the page of an artist and among the loose ones
+        def click_empty(scrolled, pos_x, pos_y):
+            for controller in scrolled.observe_controllers():
+                if (isinstance(controller, Gtk.GestureClick)
+                        and controller.get_propagation_phase() == Gtk.PropagationPhase.CAPTURE):
+                    controller.emit("pressed", 1, pos_x, pos_y)
+
+        def click_on(scrolled, widget):
+            _is_inside, bounds = widget.compute_bounds(scrolled)
+            click_empty(scrolled, bounds.get_center().x, bounds.get_center().y)
+
+        results["empty_click"] = empty_click = {}
+        scrolled = page.album_page.scrolled
+        click_on(scrolled, row)
+        empty_click["album"] = [song_list.get_selected_row() is row]
+        click_empty(scrolled, 4, scrolled.get_height() - 10)
+        empty_click["album"].append(song_list.get_selected_row() is None and page.album_page.selected_path is None)
+
+        page.show_artist("Someone")
+        yield 700
+        artist_page = page.artist_page
+        row = artist_page.loose_list.get_row_at_index(0)
+        artist_page.loose_list.select_row(row)
+        _is_inside, bounds = row.compute_bounds(artist_page.widget)
+        adjustment = artist_page.widget.get_vadjustment()
+        adjustment.set_value(adjustment.get_value() + bounds.get_y() - 100)  # in sight
+        yield 500
+        click_on(artist_page.widget, row)
+        empty_click["artist"] = [artist_page.chosen_path == row.sd_file_path]
+        click_empty(artist_page.widget, 4, 200)
+        empty_click["artist"].append(artist_page.loose_list.get_selected_row() is None
+                                     and artist_page.chosen_path is None)
+
+        profile.show("collection")
+        yield 500
+        page.search_entry.set_text("song")
+        page.search_entry.emit("activate")
+        yield 700
+        cell = next(cell for cell in page._get_cells()  # pylint: disable=protected-access
+                    if cell.get_mapped() and getattr(cell, "item", None) in songs)
+        cell.choose()
+        click_on(page.scrolled, cell)
+        empty_click["loose"] = [page.chosen_path == cell.item.file_path]
+        click_empty(page.scrolled, page.scrolled.get_width() / 2, page.scrolled.get_height() - 4)
+        empty_click["loose"].append(page.chosen_path is None)
 
     def init(self, *args, **kwargs):
 

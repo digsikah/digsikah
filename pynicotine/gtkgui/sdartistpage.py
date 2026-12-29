@@ -19,7 +19,7 @@ from gi.repository import Pango
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
-from pynicotine.gtkgui.sdalbumsongs import SongTile
+from pynicotine.gtkgui.sdalbumsongs import ArtistSongs
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
@@ -29,12 +29,10 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
-from pynicotine.gtkgui.sdmorealbums import create_two_lines
-from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdsonglists import SONG
-from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdhere
+from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
@@ -45,7 +43,6 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
 from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
-from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -69,9 +66,6 @@ GAP = 12
 MAX_COLUMNS = 4
 MIN_COLUMNS = 2
 MIN_COVER_SIZE = 140
-SONG_COVER_SIZE = 48
-SONG_PADDING = 8        # around it, for when the pointer is over it
-MIN_SONG_WIDTH = 240    # with less, one under the other
 PICTURE_SIZE = LEFT_WIDTH - 2  # from edge to edge of the card
 NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
@@ -99,54 +93,6 @@ class ArtistPoster(PictureFrame):
         return size, size, -1, -1
 
 
-class ArtistSongTile(SongTile):
-
-    __gtype_name__ = "DigsikahArtistSongTile"
-
-    def __init__(self, content, page, file_path):
-        super().__init__(content)
-        self.page = page
-        self.sd_file_path = file_path
-        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        keys.connect("key-pressed", self._on_arrow_pressed)
-        self.add_controller(keys)
-
-    def _on_arrow_pressed(self, _controller, keyval, _keycode, state):
-        """To the song beside it, over or under it: GTK leaves the songs, or stays."""
-
-        steps = {Gdk.KEY_Left: (-1, 0), Gdk.KEY_Right: (1, 0), Gdk.KEY_Up: (0, -1), Gdk.KEY_Down: (0, 1)}
-
-        if keyval not in steps or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK
-                                           | Gdk.ModifierType.SHIFT_MASK):
-            return False
-
-        step_x, step_y = steps[keyval]
-        nearest = None
-        _success, own_bounds = self.compute_bounds(self)
-
-        for tile in self.page.song_rows.values():
-            success, bounds = tile.compute_bounds(self)
-            pos_x, pos_y = bounds.get_x() - own_bounds.get_x(), bounds.get_y() - own_bounds.get_y()
-
-            # In the same row or column, and in that direction
-            if not success or abs(pos_x * step_y + pos_y * step_x) > 1 or pos_x * step_x + pos_y * step_y < 1:
-                continue
-
-            if nearest is None or abs(pos_x + pos_y) < nearest[0]:
-                nearest = (abs(pos_x + pos_y), tile)
-
-        if nearest is not None:
-            nearest[1].grab_focus()
-
-        return nearest is not None or bool(step_x)
-
-    def choose(self):
-        self.page.choose_song(self.sd_file_path)
-
-    def play(self):
-        self.page.play_songs(self.sd_file_path, can_pause=True)
-
-
 class ArtistPage:
 
     def __init__(self, collection_page):
@@ -165,6 +111,7 @@ class ArtistPage:
         self.chosen_path = None      # the loose song that a click chose
         self.related_cells = []
         self.song_list = None        # of the only album
+        self.loose_list = None
         self.picture_button = self.play_icon = self.play_label = None
         self.watch_button = None
         self.name_box = None         # under the picture, when it isn't over it
@@ -183,6 +130,7 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        add_unselect_on_empty_click(self.widget, self)
         self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.on_picture_changed)
         self.create_actions(self.widget)
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
@@ -282,7 +230,7 @@ class ArtistPage:
         self.appearance_cells = []
         self.related_cells = []
         self.song_rows = {}
-        self.song_list = None
+        self.song_list = self.loose_list = None
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP, valign=Gtk.Align.START)
         left.append(self._build_card())
@@ -800,6 +748,9 @@ class ArtistPage:
             self.duration = sum(song.duration or 0 for song in found)
             self._update_facts()
 
+            if self.loose_list is not None:
+                self.loose_list.show_durations(self._get_durations())
+
             if len(albums) == 1:
                 own_paths = set(albums[0].file_paths)
                 self._album_order = [song.file_path for song in found if song.file_path in own_paths]
@@ -899,7 +850,7 @@ class ArtistPage:
         last_label.set_label("")
 
     def _build_songs(self):
-        """Smaller than the albums, which come first, and with their names in sight."""
+        """In a list: smaller than the albums, which come first, and with their whole names."""
 
         songs = self._get_shown_songs()
         num_songs = len(self._get_loose_songs())
@@ -911,70 +862,42 @@ class ArtistPage:
             controls.append(show_button)
 
         box = self.own_profile.create_dash_box(_("Loose songs"), controls)
-        # A song alone has all the width: its name isn't cut beside an empty column
-        num_columns = 2 if len(songs) > 1 and self._get_music_width() >= 2 * MIN_SONG_WIDTH else 1
-        margin = MARGIN - SONG_PADDING
-        grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=4, margin_start=margin,
-                        margin_end=margin, margin_top=GAP, margin_bottom=GAP)
-
-        for index in range(max(num_columns, len(songs))):
-            row, column = divmod(index, num_columns)
-            grid.attach(self._build_song(songs[index]) if index < len(songs) else Gtk.Box(hexpand=True),
-                        column, row, 1, 1)
-
-        box.append(grid)
+        self.loose_list = ArtistSongs(self, songs, self._get_durations())
+        self.loose_list.choose_song(self.chosen_path)
+        self.loose_list.connect("row-selected", self._on_song_selected)
+        self.song_rows = self.loose_list.song_rows
+        box.append(self.loose_list)
         return box
 
     def on_show_all(self, *_args):
         self.is_showing_all = True
         self._fill()
 
-    def _build_song(self, song):
-        """Its cover, its name and its year."""
+    def _get_durations(self):
+        return {file_path: song.duration for file_path, song in self._read_songs.items()}
 
-        item = song.item
-        content = Gtk.Box(spacing=GAP)
-        cover = Cover(SONG_COVER_SIZE)
-        cover.set_icon_name("sd-music-note-symbolic")
-        cover.set_valign(Gtk.Align.CENTER)
-        cover.show_album(item.key, item, self.collection_page.get_song_covers())
-        content.append(cover)
+    def _on_song_selected(self, _song_list, row):
 
-        # Who else made it
-        artist = song.artist if item.sort_name != fold(self.artist)[0] else ""
-        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
-        add_css_class(bars, "sd-playing-bars")
-        content.append(create_two_lines(
-            item.title, " · ".join(part for part in (artist, str(item.year or "")) if part), after_title=bars))
-        failed_mark = FailedMark()
-        content.append(failed_mark)
+        if row is not None:
+            # Not when the list goes away, to come back with all of them
+            self.chosen_path = row.sd_file_path
 
-        tile = ArtistSongTile(content, self, song.file_path)
-        tile.sd_bars = bars
-        tile.sd_failed_mark = failed_mark
-        tile.sd_name = item.title
-        set_name(tile, item.title)
-        tile.set_chosen(song.file_path == self.chosen_path)
-        add_context_click(tile, lambda pos_x, pos_y: self._popup_song_menu(tile, song, pos_x, pos_y))
-        self.song_rows[song.file_path] = tile
-        return tile
+    def unselect_all(self):
 
-    def choose_song(self, file_path):
+        self.chosen_path = None
 
-        self.chosen_path = file_path
+        for song_list in (self.song_list, self.loose_list):
+            if song_list is not None:
+                song_list.unselect_all()
 
-        for song_path, tile in self.song_rows.items():
-            tile.set_chosen(song_path == file_path)
+    def popup_song_menu(self, row, song, pos_x, pos_y):
 
-    def _popup_song_menu(self, tile, song, pos_x, pos_y):
-
-        tile.choose()
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.collection_page.append_next_items(menu, song.file_path)
         self.collection_page.lists.append_add_menu(menu, SONG, song.file_path)
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(tile, menu, pos_x, pos_y)
+        popup_menu_at(row, menu, pos_x, pos_y)
         return True
 
     # Playing #

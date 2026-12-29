@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import get_song_artists
+from pynicotine.sdcollectionitems import split_guests
 
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
@@ -269,7 +270,7 @@ class AlbumSongs(Gtk.ListBox):
 
 
 class SongLine(Gtk.Box):
-    """A loose song of a genre or a decade: its cover, what it is and whose, its year and how long it is."""
+    """A loose song in a list: its cover, what it is and whose, its year and how long it is."""
 
     __gtype_name__ = "DigsikahSongLine"
 
@@ -311,16 +312,29 @@ class SongLine(Gtk.Box):
         self.labels = (self.title_label, self.artist_label, self.year_label)
 
     def show_song(self, item, artist, duration, loader):
+        """With is_narrow, artist is all that the second line says."""
 
         self.cover.show_album(item.key, item, loader)
         self.title_label.set_label(item.title)
-        year = str(item.year or "")
-        self.artist_label.set_label(" · ".join(filter(None, (artist, year if self.is_narrow else ""))))
-        self.year_label.set_label(year)
+        self.artist_label.set_label(artist)
+        self.artist_label.set_visible(bool(artist))  # without it, the title alone in the middle
+        self.year_label.set_label(str(item.year or ""))
         self.show_duration(duration)
 
     def show_duration(self, duration):
         self.duration_label.set_label(format_time(duration) if duration else "")
+
+
+def create_song_row(line, item, artist):
+    """With what update_playing_row() needs."""
+
+    row = Gtk.ListBoxRow(child=line)
+    row.sd_bars = line.bars
+    row.sd_failed_mark = line.failed_mark
+    row.sd_name = ", ".join(filter(None, (item.title, artist)))
+    row.sd_file_path = item.file_path
+    set_name(row, row.sd_name)
+    return row
 
 
 class PileSongs(Gtk.ListBox):
@@ -354,13 +368,10 @@ class PileSongs(Gtk.ListBox):
 
         artist = self.collection_page.get_item_text(item)
         line = SongLine(is_narrow)
-        line.show_song(item, artist, duration, self.collection_page.get_song_covers())
-        row = Gtk.ListBoxRow(child=line)
-        row.sd_bars = line.bars
-        row.sd_failed_mark = line.failed_mark
-        row.sd_name = ", ".join(filter(None, (item.title, artist)))
-        row.sd_file_path = item.file_path
-        set_name(row, row.sd_name)
+        year = str(item.year or "") if is_narrow else ""
+        line.show_song(item, " · ".join(filter(None, (artist, year))), duration,
+                       self.collection_page.get_song_covers())
+        row = create_song_row(line, item, artist)
         add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, item, pos_x, pos_y))
 
         if self.row_drag is not None:
@@ -379,3 +390,55 @@ class PileSongs(Gtk.ListBox):
         self.collection_page.play_album(list(self.pile.file_paths), row.sd_file_path)
 
     update_playing = AlbumSongs.update_playing
+
+
+class ArtistSongs(Gtk.ListBox):
+    """The loose songs of an artist, in their page, as those of a genre: their year, and who else made them."""
+
+    __gtype_name__ = "DigsikahArtistSongs"
+
+    def __init__(self, page, songs, durations):
+        """songs: [ArtistSong]. durations: {path: seconds}, of those that are known."""
+
+        super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        self.page = page
+        self.song_rows = {}
+
+        for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
+            add_css_class(self, css_class)
+
+        set_name(self, _("Loose songs"))
+
+        for song in songs:
+            self.append(self._build_row(song, durations.get(song.file_path)))
+
+        self.connect("row-activated", self.on_song_activated)
+        only_choose_with_space(self)
+
+    def _build_row(self, song, duration):
+
+        # Whose page it is, it's already known
+        guests = split_guests(song.artist, self.page.artist)
+        others = song.artist or "" if guests is None else guests
+        line = SongLine(is_narrow=True)
+        line.show_song(song.item, " · ".join(filter(None, (str(song.item.year or ""), others))), duration,
+                       self.page.collection_page.get_song_covers())
+        row = create_song_row(line, song.item, others)
+        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
+        self.song_rows[song.file_path] = row
+        return row
+
+    def _popup_song_menu(self, row, song, pos_x, pos_y):
+        self.select_row(row)
+        return self.page.popup_song_menu(row, song, pos_x, pos_y)
+
+    def choose_song(self, file_path):
+        self.select_row(self.song_rows.get(file_path))
+
+    def show_durations(self, durations):
+        for file_path, row in self.song_rows.items():
+            row.get_child().show_duration(durations.get(file_path))
+
+    def on_song_activated(self, _song_list, row):
+        """From this song to the last one, with a double click or Enter."""
+        self.page.play_songs(row.sd_file_path, can_pause=True)

@@ -52,4 +52,6 @@ class CollectionKeysTest(TestCase):
                 "found_song": ["play", "lists", "artist", "album", "show"],
                 "album": ["play-album", "lists", "artist", "show", "embed-cover"],
                 "album_of_artist": ["play-album", "lists", "show", "embed-cover"]},
-            "arrows": [True, False], "space": [True, 0]})
+            "arrows": [True, False], "space": [True, 0],
+            # On a song it stays, and where there's nothing it goes
+            "empty_click": {"album": [True, True], "artist": [True, True], "loose": [True, True]}})
