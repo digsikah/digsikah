@@ -357,6 +357,21 @@ def main():
                 (lambda: (own.show_denied(), users.show_own_profile("history")), None),
                 (lambda: results["statistics-denied-history"].append(
                     [own.history_user, own.history_only_refused]), None)]),
+            # The files behind the numbers: the same side, period and user, and back to Statistics as it was
+            ("statistics-history", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: users.show_own_profile("stats"), None),
+                # The page drops its filters when there are no transfers, as here: they go in once it's filled
+                (lambda: (own.set_period("7"), own.show("stats", direction="down"),
+                          own.stats_page.filters.update(username="someone")), None),
+                (lambda: own.history_button.emit("clicked"), None),
+                (lambda: results["statistics-history"].append(
+                    [own.direction, own.period, own.history_user, own.history_only_refused,
+                     own.history_button.get_visible()]), None),
+                (back, None),
+                (lambda: results["statistics-history"].append(
+                    [own.direction, own.period, own.history_button.get_visible()]), None),
+                (lambda: own.set_period("30"), None)]),
             ("someones-history-path", [
                 (lambda: by_tab(window.private_page), None),
                 (lambda: own.show_person_history("someone", "up"), None),

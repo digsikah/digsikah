@@ -144,6 +144,11 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["own-profile", "history", "someone", 1],
         ["someone", True], ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
         ["own-profile", "history", "", 1], [None, False], ["own-profile", "history", "", 1]],
+    "statistics-history": [
+        ["main", "search", "searches", 0], ["own-profile", "stats", "", 1], ["own-profile", "stats", "", 1],
+        ["own-profile", "history", "someone", 1], ["down", "7", "someone", False, False],
+        ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
+        ["down", "7", True], ["own-profile", "stats", "", 1], ["own-profile", "stats", "", 1]],
     "someones-history-path": [
         ["main", "private", "someone", 0], ["own-profile", "history", "someone", 1],
         ["own-profile", "profile", "", 1], "profile", ["own-profile", "profile", "", 1],
