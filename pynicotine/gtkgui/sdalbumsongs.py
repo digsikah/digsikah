@@ -170,13 +170,26 @@ class AlbumSongs(Gtk.ListBox):
 
         for index, songs in enumerate(discs):
             if len(discs) > 1:
-                disc_label = new_label(_("Disc %s") % (songs[0].disc or index + 1), css_classes=("sd-list-strong",))
-                add_css_class(disc_label, "sd-album-disc")
-                self.append(Gtk.ListBoxRow(child=disc_label, selectable=False, activatable=False,
-                                           focusable=False, can_target=False))
+                self.append(Gtk.ListBoxRow(child=self._build_disc(songs[0].disc or index + 1, songs), selectable=False,
+                                           activatable=False, focusable=False, can_target=False))
 
             for song in songs:
                 self.append(self._build_song(song, *artists[song.file_path], has_artists))
+
+    @staticmethod
+    def _build_disc(number, songs):
+        """Its title, as that of any group of a list, and how much of it there is, as the box says of the album."""
+
+        from pynicotine.gtkgui.sdcollectionpage import count_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcollectionpage import format_duration  # pylint: disable=import-outside-toplevel
+
+        duration = sum(song.duration or 0 for song in songs)
+        details = [count_text(len(songs), "songs")] + ([format_duration(duration)] if duration else [])
+        header = Gtk.Box(spacing=12)
+        add_css_class(header, "sd-album-disc")
+        header.append(new_label(_("Disc %s") % number, css_classes=("sd-body-strong",), ellipsize=False))
+        header.append(new_label(" · ".join(details), css_classes=("sd-t2", "sd-small")))
+        return header
 
     def _build_song(self, song, artist, guests, has_artists):
 
