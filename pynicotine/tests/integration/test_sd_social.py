@@ -86,7 +86,8 @@ WIDE = {
                    {"laia": "nplus-flag-fr", "pol": "nplus-flag-es", "nowhere": "nplus-flag-xx"},
                    ["laia", "pol", "nowhere"]],
     # A country without anybody left stays in the list until GTK has finished with what you chose instead
-    "room-choice": [True, True],
+    # The filter is only an icon with everyone in sight, and tinted with someone chosen
+    "room-choice": [True, True, True, True],
     # Banned: grey with the ⊘ on the picture and the words under the name, and ⊘ in the room; and back
     "ban": [True] * 8,
     "no-ban": [False] * 8,
