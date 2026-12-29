@@ -243,7 +243,8 @@ def main():
                 texts.append([button.has_css_class("suggested-action"), button.get_sensitive()])
 
             owned_files = core.ownedfiles
-            core.ownedfiles = SimpleNamespace(check=lambda *_args, **_kwargs: OWNED)
+            core.ownedfiles = SimpleNamespace(
+                check=lambda *_args, **_kwargs: OWNED, describe_owned=lambda *_args: "you have it")
             page.set_active_folder("Music\\Someone\\Record")
             page.sd_update_download_button()
             texts.append([button.has_css_class("suggested-action"), button.get_sensitive()])

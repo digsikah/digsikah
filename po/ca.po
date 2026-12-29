@@ -9903,6 +9903,11 @@ msgstr "Mostra %(num)s resultats nous"
 msgid "you have it"
 msgstr "ja el tens"
 
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr "ja el tens, en %s"
+
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
 msgstr "Ja el tens"
@@ -21214,6 +21219,10 @@ msgstr "Gestiona els fitxers a Carpetes compartides"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show in Shared folders"
 msgstr "Mostra a Carpetes compartides"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
+msgstr "Obre la teva còpia"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No year"
