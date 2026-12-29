@@ -23057,11 +23057,7 @@ msgstr "Obre'l"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Barreja-ho tot"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Barreja"
+msgstr "Tot en aleatori"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -23145,8 +23141,8 @@ msgid "Play next"
 msgstr "Reprodueix a continuació"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
-msgstr "Reprodueix al final"
+msgid "Add to queue"
+msgstr "Afegeix a la cua"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23155,8 +23151,8 @@ msgstr "Sonarà a continuació: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
-msgstr "Sonarà al final: %s"
+msgid "Added to queue: %s"
+msgstr "Afegit a la cua: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format

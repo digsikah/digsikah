@@ -38,7 +38,9 @@ MENU_ICONS = {
     "_Open File": "sd-open-external-symbolic",
     "_Open Files": "sd-open-external-symbolic",
     "Play": "sd-resume-symbolic",  # ▷, as in the player
-    "Shuffle them": "sd-shuffle-symbolic",
+    "Play next": "sd-play-next-symbolic",  # ▷ before the list; the + comes after it
+    "Add to queue": "sd-queue-add-symbolic",
+    "Shuffle": "sd-shuffle-symbolic",
     "View spectrogram": "sd-fl-sound-wave-circle-symbolic",
     "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
     "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",

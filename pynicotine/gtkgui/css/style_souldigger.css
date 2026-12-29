@@ -688,6 +688,8 @@ popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retr
 popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }
 popover.menu modelbutton.sd-mi-checkmark { background-image: -gtk-icontheme("sd-checkmark-symbolic"); }
 popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-attach-symbolic"); }
+popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-play-next-symbolic"); }
+popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
 popover.menu modelbutton.sd-mi-shuffle { background-image: -gtk-icontheme("sd-shuffle-symbolic"); }
 popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 

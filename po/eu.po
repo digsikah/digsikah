@@ -21449,11 +21449,7 @@ msgstr "Ireki"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Nahastu dena"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Nahastu"
+msgstr "Dena ausaz"
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -21537,8 +21533,8 @@ msgid "Play next"
 msgstr "Erreproduzitu ondoren"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
-msgstr "Erreproduzitu amaieran"
+msgid "Add to queue"
+msgstr "Gehitu ilarara"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -21547,8 +21543,8 @@ msgstr "Ondoren: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
-msgstr "Amaieran: %s"
+msgid "Added to queue: %s"
+msgstr "Ilarara gehituta: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
