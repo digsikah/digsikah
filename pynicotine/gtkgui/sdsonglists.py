@@ -15,13 +15,10 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdstories import shorten
-from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import MAX_NAME_LENGTH
 from pynicotine.sdlists import SongLists
@@ -30,8 +27,6 @@ from pynicotine.sdlists import write_m3u
 
 NEW_LIST = 0                   # in the menu, in place of the id of one
 SONG, ALBUM = "song", "album"  # what is added
-EDGE_HEIGHT = 48               # from the edge of the page, where a dragged song makes it scroll
-EDGE_SPEED = 900
 UP, DOWN, START, END = "up", "down", "start", "end"
 
 
@@ -409,138 +404,17 @@ class ListActions:
         show_note(_("Saved: %s") % shorten(os.path.basename(file_path), MAX_NOTE_LETTERS))
 
 
-class EdgeScroll:
-    """While something is dragged near the top or the bottom of a list, it goes on in that direction: the nearer, the
-    faster. GTK does it in its list views, but there it doesn't stop when you drop: this one takes its place."""
+class RowKeys:
+    """The rows of an open list change places with Alt+↑ and Alt+↓, besides dragging them. Delete takes one out."""
 
-    def __init__(self, scrolled):
-
-        self.scrolled = scrolled
-        self._speed = 0        # pixels per second
-        self._tick_id = 0
-        self._last_time = 0
-        motion = Gtk.DropControllerMotion(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        motion.connect("enter", self._on_enter)
-        motion.connect("motion", self._on_motion)
-        motion.connect("leave", lambda *_args: self._stop())
-        scrolled.add_controller(motion)
-
-        for controller in list(scrolled.get_child().observe_controllers()):
-            if isinstance(controller, Gtk.DropControllerMotion):
-                controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
-
-    def _on_enter(self, controller, pos_x, pos_y):
-
-        # Dropping doesn't count as leaving: without this, the list would go on by itself
-        drag = controller.get_drop().get_drag()
-
-        if drag is not None:
-            drag.connect("dnd-finished", lambda *_args: self._stop())
-            drag.connect("cancel", lambda *_args: self._stop())
-
-        self._on_motion(controller, pos_x, pos_y)
-
-    def _on_motion(self, _controller, _pos_x, pos_y):
-
-        distance = EDGE_HEIGHT * get_ui_scale()
-        from_bottom = self.scrolled.get_height() - pos_y
-        self._speed = EDGE_SPEED * (max(0, 1 - from_bottom / distance) - max(0, 1 - pos_y / distance))
-
-        if not self._speed:
-            self._stop()
-
-        elif not self._tick_id:
-            self._last_time = 0
-            self._tick_id = self.scrolled.add_tick_callback(self._on_tick)
-
-    def _on_tick(self, _widget, clock):
-
-        frame_time = clock.get_frame_time()
-
-        if self._last_time:
-            adjustment = self.scrolled.get_vadjustment()
-            adjustment.set_value(
-                adjustment.get_value() + self._speed * get_ui_scale() * (frame_time - self._last_time) / 1_000_000)
-
-        self._last_time = frame_time
-        return GLib.SOURCE_CONTINUE
-
-    def _stop(self):
-
-        if self._tick_id:
-            self.scrolled.remove_tick_callback(self._tick_id)
-            self._tick_id = 0
-
-
-class RowDrag:
-    """The rows of an open list change places when you drag them, or with Alt+↑ and Alt+↓. Delete takes one out."""
-
-    def __init__(self, actions, item, song_list):
+    def __init__(self, actions, item):
         self.actions = actions
         self.item = item
-        self.song_list = song_list
 
     def add_to(self, row):
-
-        source = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
-        source.connect("prepare", lambda *_args: Gdk.ContentProvider.new_for_value(row.get_index()))
-        source.connect("drag-begin", self._on_drag_begin, row)
-        source.connect("drag-end", self._on_drag_end, row)
-        row.add_controller(source)
-
-        target = Gtk.DropTarget.new(int, Gdk.DragAction.MOVE)
-        target.set_preload(True)
-        target.connect("motion", self._on_motion, row)
-        target.connect("leave", lambda _target: self._show_place(None, 0))
-        target.connect("drop", self._on_drop, row)
-        row.add_controller(target)
-
         keys = Gtk.EventControllerKey()
         keys.connect("key-pressed", self._on_key_pressed, row)
         row.add_controller(keys)
-
-    @staticmethod
-    def _on_drag_begin(source, _drag, row):
-        """Its cover goes with the pointer: the whole row would hide where it goes."""
-
-        cover = row.get_child().cover_box
-        source.set_icon(Gtk.WidgetPaintable(widget=cover).get_current_image(), 0, 0)
-        add_css_class(row, "sd-dragged")
-
-    def _on_drag_end(self, _source, _drag, _is_moved, row):
-        self._show_place(None, 0)
-        remove_css_class(row, "sd-dragged")
-
-    def _show_place(self, row, index):
-        """A line where it will go: over this row if it comes from below, and under it if it comes from above."""
-
-        for other_row in self.song_list.song_rows.values():
-            for css_class in ("sd-drop-over", "sd-drop-under"):
-                remove_css_class(other_row, css_class)
-
-        if row is not None and row.get_index() != index:
-            add_css_class(row, "sd-drop-over" if row.get_index() < index else "sd-drop-under")
-
-    def _on_motion(self, target, _pos_x, _pos_y, row):
-
-        index = target.get_value()
-
-        if index is not None:
-            self._show_place(row, index)
-
-        return Gdk.DragAction.MOVE
-
-    def _on_drop(self, _target, index, _pos_x, _pos_y, row):
-
-        self._show_place(None, 0)
-        dragged_row = self.song_list.get_row_at_index(int(index))
-
-        if dragged_row is None:
-            return False
-
-        # The list is made again: not while GTK is still in the middle of the drag
-        idle_add(self.actions.move, self.item.name, dragged_row.sd_file_path, row.sd_file_path)
-        return True
 
     def _on_key_pressed(self, _controller, keyval, _keycode, state, row):
 
