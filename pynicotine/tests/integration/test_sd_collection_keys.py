@@ -50,4 +50,4 @@ class CollectionKeysTest(TestCase):
                 "found_song": ["play", "artist", "album", "show"],
                 "album": ["play-album", "artist", "show", "embed-cover"],
                 "album_of_artist": ["play-album", "show", "embed-cover"]},
-            "space": [True, 0]})
+            "arrows": [True, False], "space": [True, 0]})

@@ -112,7 +112,7 @@ class SongTile(Gtk.Box):
 
     def set_chosen(self, is_chosen):
         set_css_class(self, "sd-current", is_chosen)
-        self.update_state([Gtk.AccessibleState.SELECTED], [is_chosen])
+        self.update_state([Gtk.AccessibleState.SELECTED], [int(is_chosen)])
 
     def _on_released(self, _click, num_press, pos_x, pos_y):
 

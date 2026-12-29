@@ -135,6 +135,16 @@ def main():
         menus["album_of_artist"] = get_menu(page.artist_page.album_cells[0], albums[0])
         yield 300
 
+        # In the page of an artist, the arrows go from song to song
+        tiles = list(page.artist_page.song_rows.values())
+        tiles[0].grab_focus()
+        results["arrows"] = []
+
+        for keyval in (Gdk.KEY_Down, Gdk.KEY_Up):
+            tile = window.widget.get_focus()
+            tile._on_arrow_pressed(None, keyval, 0, Gdk.ModifierType(0))  # pylint: disable=protected-access
+            results["arrows"].append(tiles.index(window.widget.get_focus()) > 0)
+
         # Space only chooses the song of an album
         page.show_album(albums[0])
         yield 700
