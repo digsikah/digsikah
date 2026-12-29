@@ -538,6 +538,20 @@ def main():
         results["margins"]["dialog"] = get_margin_opacity(popover)
         popover.popdown()
         yield
+
+        # Nothing written, nothing to do: the main button waits. And the text over the field isn't wider than it
+        button = dialog.widget.get_default_widget()
+        is_ready = []
+
+        for text in ("", "  ", "someone"):
+            dialog.entry_combobox.set_text(text)
+            is_ready.append(button.get_sensitive())
+
+        dialog.message_label.set_label("word " * 40)
+        yield
+        results["entry_dialog"] = {
+            "is_ready": is_ready,
+            "is_text_wider": dialog.message_label.get_width() > dialog.entry_container.get_width()}
         dialog.close()
         yield
 

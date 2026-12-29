@@ -542,7 +542,8 @@ class Buddies:
             action_button_label=_("_Add"),
             callback=self.on_add_note_response,
             callback_data=username,
-            default=note
+            default=note,
+            can_be_empty=True
         ).present()
 
     def server_disconnect(self, *_args):
