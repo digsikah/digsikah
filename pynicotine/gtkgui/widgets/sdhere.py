@@ -11,7 +11,9 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 
 BEAT_MS = 500         # as long as their animations in the style sheet
 SMALL_WIDTH = 64
-LIGHT_MS = 2000
+LIGHT_MS = 1000       # with the time it takes to light up
+FADE_MS = 1000        # as long as the transition in the style sheet
+SPARE_MS = 100        # the transition starts with the next frame, and has to end by itself
 FILL_MS = 250         # the lists of Users are filled 150 ms after something changes
 STILL_MS = 1000       # with the animations of Windows off
 
@@ -63,35 +65,47 @@ def _find(widget, css_class):
 
 
 def light_up(widget):
-    """A row: the light of what is found in Settings and in Help. Without animations, it goes off at once."""
-    _show(widget, *(("sd-found", LIGHT_MS) if animations_enabled() else ("sd-here-light", STILL_MS)))
+    """A row, or what is found in Settings and in Help: a light that comes, stays and fades out. Without animations, it
+    goes off at once."""
+
+    if not animations_enabled():
+        _show(widget, "sd-here-light", STILL_MS)
+        return
+
+    # Asked for again: it stays for longer, or comes back from where it was
+    stop(widget)
+    _show(widget, "sd-found", LIGHT_MS, on_end=_fade_out)
+
+
+def _fade_out(widget):
+    _show(widget, "sd-found-out", FADE_MS + SPARE_MS)
 
 
 def stop(widget):
     """The widget is going to show something else."""
 
-    timer_id = getattr(widget, "sd_here_timer_id", 0)
+    if getattr(widget, "sd_here_timer_id", 0):
+        GLib.source_remove(widget.sd_here_timer_id)
+        widget.sd_here_timer_id = 0
+        remove_css_class(widget, widget.sd_here_class)
 
-    if timer_id:
-        GLib.source_remove(timer_id)
-        _end(widget)
 
-
-def _show(widget, css_class, duration):
+def _show(widget, css_class, duration, on_end=None):
 
     if getattr(widget, "sd_here_timer_id", 0):
         # Click after click, it's still the same answer
         return
 
-    def on_end():
-        _end(widget)
+    def on_timeout():
+
+        widget.sd_here_timer_id = 0
+        remove_css_class(widget, css_class)
+
+        if on_end is not None:
+            on_end(widget)
+
         return GLib.SOURCE_REMOVE
 
     widget.sd_here_class = css_class
     add_css_class(widget, css_class)
-    widget.sd_here_timer_id = GLib.timeout_add(duration, on_end)
-
-
-def _end(widget):
-    widget.sd_here_timer_id = 0
-    remove_css_class(widget, widget.sd_here_class)
+    widget.sd_here_timer_id = GLib.timeout_add(duration, on_timeout)

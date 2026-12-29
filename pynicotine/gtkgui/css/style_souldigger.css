@@ -2324,21 +2324,18 @@ spinbutton.sd-settings-control { min-width: 120px; }
 label.sd-settings-row-title.sd-lead-in { color: var(--sd-t2); }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
-/* What you opened from the search of Settings or Help lights up for a moment, so you see where it is */
-.sd-found { animation: sd-found 2s linear; }
-@keyframes sd-found {
-    0%, 60% { background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
-    100% { background-color: color-mix(in srgb, var(--sd-accent) 0%, transparent); }
-}
+/* What you opened from the search of Settings or Help lights up for a moment, so you see where it is
+   (widgets/sdhere.py). It comes and goes with transitions, not with an animation: they start from the color that there is, so
+   nothing jumps if you ask again halfway, nor under the pointer. Every class three times: over the hover and the selection */
+.sd-found.sd-found.sd-found, .sd-here-light.sd-here-light.sd-here-light {
+    background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
+.sd-found.sd-found.sd-found { transition: background-color 167ms linear, box-shadow 167ms linear; }
+.sd-found-out.sd-found-out.sd-found-out {
+    transition: background-color 1000ms cubic-bezier(0.33, 0, 0.67, 1), box-shadow 1000ms cubic-bezier(0.33, 0, 0.67, 1); }
 /* The texts of Help have no card: the light goes 8 px around them */
-.sd-help-item.sd-found { border-radius: 4px; animation: sd-found-text 2s linear; }
-@keyframes sd-found-text {
-    0%, 60% {
-        background-color: color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
-        box-shadow: 0 0 0 8px color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
-    }
-    100% { background-color: var(--sd-win); box-shadow: 0 0 0 8px var(--sd-win); }
-}
+.sd-help-item.sd-found, .sd-help-item.sd-found-out, .sd-help-item.sd-here-light { border-radius: 4px; }
+.sd-help-item { box-shadow: 0 0 0 8px transparent; }
+.sd-help-item.sd-found, .sd-help-item.sd-here-light { box-shadow: 0 0 0 8px color-mix(in srgb, var(--sd-accent) 25%, transparent); }
 label.sd-switch-state { color: var(--sd-t2); font-size: var(--sd-fs-body); }
 label.sd-switch-state:disabled { color: var(--sd-td); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
@@ -4262,8 +4259,6 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
 @keyframes sd-here-beat-small { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
 .sd-here-ring, button.sd-dash-album.sd-playing .sd-cover-box.sd-here-ring { outline: 6px solid var(--sd-accent);
     outline-offset: 0; }
-.sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-tile.sd-here-light {
-    background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
 /* No room over the first song nor under the last one: each is in the middle of its two lines. The last one ends as the box */
 list.sd-album-songs { padding: 0; }
 list.sd-album-songs > row:last-child { border-radius: 0 0 4px 4px; }
@@ -4292,6 +4287,10 @@ list.sd-album-songs > row.sd-playing:not(:selected) label, list.sd-album-songs >
 /* Over the light, the accent color would be hard to read */
 list.sd-album-songs > row.sd-playing.sd-found label, list.sd-album-songs > row.sd-playing.sd-here-light label,
 button.sd-song-tile.sd-playing.sd-found label, button.sd-song-tile.sd-playing.sd-here-light label { color: var(--sd-t0); }
+/* The letters change with the light, not at once when it's over */
+list.sd-album-songs > row.sd-found label, button.sd-song-tile.sd-found label { transition: color 167ms linear; }
+list.sd-album-songs > row.sd-found-out label, button.sd-song-tile.sd-found-out label {
+    transition: color 1000ms cubic-bezier(0.33, 0, 0.67, 1); }
 /* With a cover and two lines, as the rows of people */
 list.sd-album-songs.sd-artist-songs > row { min-height: 52px; }
 /* The heart of a favorite song. The empty one, only when you're about to click it */

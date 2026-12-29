@@ -141,11 +141,20 @@ def main():
             for entry, *_words in help_page.find_page.index.entries[::12]:
                 search(help_page, query)
                 open_result(entry)
-                yield 130
                 topic_id, *item = opened[-1]
 
-                if item:
-                    results["help"].append((entry.title, *get_place(help_page.pages[topic_id], item[0])))
+                if not item:
+                    yield 130
+                    continue
+
+                for _attempt in range(MAX_ATTEMPTS):
+                    yield 130
+                    place = get_place(help_page.pages[topic_id], item[0])
+
+                    if all(place):
+                        break
+
+                results["help"].append((entry.title, *place))
 
         generator = steps()
 
