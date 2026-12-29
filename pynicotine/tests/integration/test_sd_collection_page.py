@@ -286,4 +286,4 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["counts"], [False, False])
 
         # What came or went is in the list without leaving it
-        self.assertEqual(results["scanned"], [True, 300, 299])
+        self.assertEqual(results["scanned"], [True, 300, 299, True, 0, 298])

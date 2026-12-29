@@ -53,6 +53,18 @@ EXPECTED = {
         ["own-profile", "album", "", 0], ["main", "search", "searches", 0], ["own-profile", "album", "", 0],
         ["own-profile", "collection", "", 0], "collection", ["own-profile", "collection", "", 0],
         ["settings", "privacy", 1], ["own-profile", "collection", "", 0]],
+    "collection-fade": [
+        ["main", "downloads", 0], [False, False], ["own-profile", "collection", "", 0],
+        [False, False], ["settings", "privacy", 1], [False, False], ["own-profile", "collection", "", 0],
+        ["own-profile", "album", "", 0], [False, False], ["main", "search", "searches", 0],
+        [True, False], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
+        [False, False], ["own-profile", "collection", "", 2], [False, False], ["own-profile", "profile", "", 3]],
+    "your-profile-from-collection": [
+        ["main", "downloads", 0], ["own-profile", "collection", "", 0], ["own-profile", "album", "", 0],
+        ["own-profile", "profile", "", 1], ["own-profile", "album", "", 0], ["own-profile", "profile", "", 1],
+        ["own-profile", "album", "", 0], ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1],
+        ["own-profile", "album", "", 0], "one", ["own-profile", "album", "", 0],
+        ["own-profile", "collection", "", 0]],
     "collection-from-your-profile": [
         ["main", "downloads", 0], ["own-profile", "profile", "", 1], ["own-profile", "collection", "", 1],
         "collection", ["own-profile", "collection", "", 1], ["own-profile", "profile", "", 1],

@@ -9,6 +9,7 @@ import os
 import re
 
 from collections import Counter
+from functools import lru_cache
 from operator import attrgetter
 from typing import NamedTuple
 
@@ -106,6 +107,7 @@ def get_total_distance(transfers, own_country):
     return sum(get_distance(own_country, country) or 0 for country in visits.values())
 
 
+@lru_cache(maxsize=4096)  # asked for each transfer, each time that your profile opens
 def get_clear_genre(genre):
     """The first genre of a tag, or None if it doesn't say how the music sounds ("Other", "(17)")."""
 

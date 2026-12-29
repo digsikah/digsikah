@@ -446,8 +446,9 @@ class SouldiggerChrome:
 
     # Settings in the main window (B-Config) #
 
-    def show_settings(self, settings_widget, name="settings"):
-        """Settings and Help take the place of the content, with a back button in the title bar."""
+    def show_settings(self, settings_widget, name="settings", is_collection=False):
+        """Settings and Help take the place of the content, with a back button in the title bar.
+        is_collection: it's a page of Your collection, which keeps the bars of the window."""
 
         if self.content_stack is None:
             main_content = self._get_content()
@@ -481,6 +482,7 @@ class SouldiggerChrome:
                 self._push_place(self._main_place(self.window.notebook.get_current_page()))
 
         self._take_focus_out_of_popover()
+        self._set_page_transition(is_collection)
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
 
@@ -580,8 +582,17 @@ class SouldiggerChrome:
                 self._left_overlay = True
                 idle_add(self._end_overlay_jump)
 
+        self._set_page_transition()
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
+
+    def _set_page_transition(self, is_collection=False):
+        """To and from Your collection there's no fade, as between the other sections. The two bars change place: with a
+        fade they went out and came back, and the page that was leaving jumped up to where they had been."""
+
+        has_fade = not is_collection and not self.is_in_collection()
+        self.content_stack.set_transition_type(
+            Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
 
     def keep_collection(self):
         """Before leaving Your collection for another section, or for your profile."""
@@ -838,6 +849,7 @@ class SouldiggerChrome:
 
         if self._is_settings_visible():
             self.keep_collection()
+            self._set_page_transition()
             self.content_stack.set_visible_child_name("main")
 
         self.window.change_main_page(page)
@@ -875,7 +887,8 @@ class SouldiggerChrome:
                 place = self.forward_stack.pop()
 
                 if self._show_place(place):
-                    if self._is_same_overlay(place, current) and not self._is_from_outside(place):
+                    if (self._is_same_overlay(place, current) and not self._is_from_outside(place)
+                            and not self._is_out_of_collection(current)):
                         # Its own back goes there: remembered here too, it would come twice
                         return True
 
@@ -897,6 +910,13 @@ class SouldiggerChrome:
         """A page of yours that the player opened over another one of yours: back from it isn't its own."""
         users_view = getattr(self.window, "sd_users", None)
         return place[1] == "own-profile" and users_view is not None and users_view.own_profile.is_entry(place[2])
+
+    def _is_out_of_collection(self, place):
+        """From that place of Your collection to your profile, which is out of the section: its own back doesn't return
+        there."""
+        users_view = getattr(self.window, "sd_users", None)
+        return (users_view is not None and place[1] == "own-profile" and place[2] is not None
+                and users_view.own_profile.is_section_page(place[2][0]) and not self.is_in_collection())
 
     def _remember_forward(self, place):
 
