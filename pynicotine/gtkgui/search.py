@@ -15,6 +15,7 @@ from html import escape as escape_markup
 
 from collections import deque
 from dataclasses import dataclass
+from functools import partial
 from itertools import islice
 from time import monotonic
 
@@ -46,6 +47,8 @@ from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
+from pynicotine.gtkgui.widgets.popupmenu import popup_actions
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
@@ -59,6 +62,7 @@ from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdnote import show_access_note
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdnote import show_partial_folder_note
 from pynicotine.gtkgui.widgets.sdrelease import release_page
 from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
@@ -1394,7 +1398,33 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
             page.update_connection()
 
-    def clear_search_history(self):
+    def set_quick_filters(self, quick_filters):
+
+        config.sections["searches"]["sd_quick_filters"][:] = quick_filters
+        config.write_configuration()
+
+        for page in self.pages.values():
+            page.update_quick_filter_chips()
+            page.sync_filter_chips()
+
+    def clear_search_history(self, on_undone=None):
+        """With Undo. on_undone: what else to put back then."""
+
+        history = config.sections["searches"]["history"]
+
+        def undo():
+            # What you've searched for since then stays on top
+            terms = config.sections["searches"]["history"]
+            config.sections["searches"]["history"] = terms + [term for term in history if term not in terms]
+            config.write_configuration()
+            self.search_combobox.clear()
+            self.populate_search_history()
+
+            if on_undone is not None:
+                on_undone()
+
+        if history:
+            show_note(_("Recent searches deleted"), undo=undo)
 
         self.search_combobox.freeze()
         self.search_combobox.set_text("")
@@ -2683,9 +2713,7 @@ class Search:  # pylint: disable=too-many-public-methods
             add_css_class(chip, "sd-chip")
             chip.connect("toggled", self.on_quick_filter_toggled, values)
 
-            remove_gesture = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-            remove_gesture.connect("pressed", self.on_remove_quick_filter, values)
-            chip.add_controller(remove_gesture)
+            add_context_click(chip, partial(self.on_quick_filter_menu, chip, values))
 
             self.sd_chips_box.append(chip)
             self.sd_quick_chips.append((chip, values))
@@ -2703,16 +2731,21 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.set_filters(filters)
 
-    def on_remove_quick_filter(self, _gesture, _num_pressed, _pos_x, _pos_y, values):
+    def on_quick_filter_menu(self, chip, values, pos_x, pos_y):
+        return popup_actions(
+            chip, [[(_("Remove"), lambda: self.on_remove_quick_filter(values), None, None)]], pos_x, pos_y)
+
+    def on_remove_quick_filter(self, values):
 
         quick_filters = config.sections["searches"]["sd_quick_filters"]
 
-        if values in quick_filters:
-            quick_filters.remove(values)
-            config.write_configuration()
+        if values not in quick_filters:
+            return
 
-        for page in self.searches.pages.values():
-            page.update_quick_filter_chips()
+        before = quick_filters[:]
+        # The menu is still closing over it
+        idle_add(self.searches.set_quick_filters, [other for other in before if other != values])
+        show_note(_("Filter removed"), undo=lambda: self.searches.set_quick_filters(before))
 
     def on_save_quick_filter(self, *_args):
 

@@ -521,9 +521,15 @@ class UsersView:
 
         from pynicotine.gtkgui.sdbrowsehome import forget_browsed  # pylint: disable=import-outside-toplevel
 
+        recent = config.sections["userbrowse"]["sd_recent"]
         forget_browsed()
         self.window.userbrowse.update_sd_recent_names()
-        show_note(_("Recent names forgotten"))
+
+        def undo():
+            config.sections["userbrowse"]["sd_recent"] = recent
+            self.window.userbrowse.update_sd_recent_names()
+
+        show_note(_("Recent names forgotten"), undo=undo if recent else None)
 
     def on_compact_changed(self, is_compact):
         """In a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and the list keeps

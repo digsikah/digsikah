@@ -45,6 +45,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdtimepicker import TimePicker
@@ -2727,7 +2728,7 @@ class SouldiggerSettings:
         self.application.window.search.populate_search_history()
 
     def on_clear_history(self):
-        self.application.window.search.clear_search_history()
+        self.application.window.search.clear_search_history(on_undone=self._keep_row_text(self.clear_history_row))
         self._set_row_text(self.clear_history_row, _("Done: the search history is empty"))
 
     def on_regroup_searches(self):
@@ -2743,12 +2744,19 @@ class SouldiggerSettings:
 
     def on_clear_quick_filters(self):
 
-        config.sections["searches"]["sd_quick_filters"].clear()
-        config.write_configuration()
+        searches = self.application.window.search
+        before = config.sections["searches"]["sd_quick_filters"][:]
+        put_back_text = self._keep_row_text(self.quick_filters_row)
+        searches.set_quick_filters([])
         self._set_row_text(self.quick_filters_row, _("Done: there are no saved filters left"))
 
-        for page in self.application.window.search.pages.values():
-            page.update_quick_filter_chips()
+        def undo():
+            searches.set_quick_filters(before)
+            put_back_text()
+
+        if before:
+            show_note(ngettext("%s filter removed", "%s filters removed", len(before)) % humanize(len(before)),
+                      undo=undo)
 
     def on_show_my_profile(self):
         self.close()
@@ -2845,6 +2853,13 @@ class SouldiggerSettings:
 
     def on_log_out(self):
         core.disconnect()
+
+    def _keep_row_text(self, row):
+        """What puts back the text it has now."""
+
+        subtitle_label = getattr(row, "subtitle_label", None)
+        text = subtitle_label.get_label() if subtitle_label is not None else ""
+        return lambda: self._set_row_text(row, text)
 
     @staticmethod
     def _set_row_text(row, text):

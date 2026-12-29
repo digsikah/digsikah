@@ -45,6 +45,7 @@ from pynicotine.gtkgui.sdrequestcard import RequestedItems
 from pynicotine.gtkgui.sdrequestcard import get_facts
 from pynicotine.gtkgui.sdrequestcard import get_full_title
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+from pynicotine.gtkgui.sdgroups import remove_access
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
@@ -1189,7 +1190,7 @@ class MyShares:
 
         # No permanent "How do locks work?" line: a teaching tip explains it the first time a lock can be chosen, and
         # the same words stay as the tooltip of the lock
-        help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
+        help_text = _("On request: everyone can see it and ask you for access. Hidden: only people with access "
                       "can see it.")
         self.locks_help_text = help_text
 
@@ -1294,7 +1295,8 @@ class MyShares:
         self.access_count_label.add_css_class("sd-subtab-count")
         access_content.append(self.access_count_label)
         self.access_button = Gtk.MenuButton(child=access_content)
-        self.access_popover = Gtk.Popover(position=Gtk.PositionType.TOP)
+        self.access_popover_box = None
+        self.access_popover = Gtk.Popover(child=Gtk.Box(), position=Gtk.PositionType.TOP)
         self.access_popover.connect("show", self.on_access_popover_show)
         self.access_button.set_popover(self.access_popover)
 
@@ -3336,12 +3338,31 @@ class MyShares:
 
         database = get_database()
 
-        if database is not None:
-            database.set_public_note(path, note)
+        self.note_popover.popdown()
+
+        if database is not None and not self._save_public_note(database, path, note):
             show_note(_("Saved"))
 
-        self.note_popover.popdown()
         self.refresh_files()
+
+    def _save_public_note(self, database, path, note):
+        """With Undo if it takes the place of another one: what it said isn't anywhere else."""
+
+        old_note = database.get_public_note(path)
+        note = (note or "").strip() or None
+
+        if note == old_note:
+            return False
+
+        database.set_public_note(path, note)
+
+        def undo():
+            database.set_public_note(path, old_note)
+            self.refresh_files()
+            self.refresh_details()
+
+        show_note(_("Saved") if note else _("Note removed"), undo=undo if old_note else None)
+        return True
 
     def on_file_activated(self, _column_view, position):
         """Double click or Enter: goes into a folder, and opens a file, as in Downloads."""
@@ -3617,7 +3638,15 @@ class MyShares:
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
                       margin_top=12, margin_bottom=12, width_request=360)
-        self.access_popover.set_child(box)
+
+        # The box around it stays: the note with Undo hangs from it
+        holder = self.access_popover.get_child()
+
+        if self.access_popover_box is not None:
+            holder.remove(self.access_popover_box)
+
+        self.access_popover_box = box
+        holder.append(box)
         self._fill_access_box(box, self._get_selected_paths())
 
     def _fill_access_box(self, box, selected_paths):
@@ -3779,14 +3808,7 @@ class MyShares:
         self._after_access_changed()
 
     def on_access_panel_remove(self, _button, grant_ids):
-
-        database = get_database()
-
-        if database is not None:
-            for grant_id in grant_ids:
-                database.revoke_grant(grant_id)
-
-        self._after_access_changed()
+        remove_access(grant_ids, self._after_access_changed, flyout=self.access_popover)
 
     def _after_access_changed(self):
 
@@ -4972,9 +4994,8 @@ class MyShares:
         database = get_database()
         note = entry.get_text().strip() or None
 
-        if database is not None and note != database.get_public_note(path):
-            database.set_public_note(path, note)
-            show_note(_("Saved"))
+        if database is not None:
+            self._save_public_note(database, path, note)
 
         def refresh():
             self.refresh_files()
@@ -5633,24 +5654,11 @@ class MyShares:
 
     def on_remove_access(self, _button, grant_ids):
 
-        database = get_database()
+        def refresh():
+            self.refresh_access()
+            self.refresh_files()
 
-        if database is not None:
-            for grant_id in grant_ids:
-                database.revoke_grant(grant_id)
-
-        self.refresh_access()
-        self.refresh_files()
-
-    def on_remove_from_group(self, _button, group_id, username):
-
-        database = get_database()
-
-        if database is not None:
-            database.remove_group_member(group_id, username)
-
-        self.refresh_access()
-        self.refresh_files()
+        remove_access(grant_ids, refresh)
 
     # Access requests #
 
@@ -5833,6 +5841,7 @@ class MyShares:
             box.append(card)
             switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
             sdkeyboard.set_name(switch, item["name"] or _real_name(item["path"]))
+            switch.connect("notify::active", lambda *_args: self._update_give_button())
             self.request_item_switches[item["path"]] = switch
             box.append(switch)
 
@@ -5945,7 +5954,14 @@ class MyShares:
         return ngettext("%(num)s file", "%(num)s files", num) % {"num": humanize(num)}
 
     def _update_give_button(self):
+
         self.give_button.set_label(GIVE_ACCESS_LABELS[self.grant_duration])
+
+        # With everything switched off there's nothing to give, and Deny is right beside it
+        switches = self.request_item_switches.values()
+        has_items = not switches or any(switch.get_active() for switch in switches)
+        self.give_button.set_sensitive(has_items)
+        self.duration_button.set_sensitive(has_items)
 
     def on_duration_chosen(self, action, state):
 
@@ -5965,13 +5981,17 @@ class MyShares:
             item["path"] for item in items
             if item["path"] not in self.request_item_switches or self.request_item_switches[item["path"]].get_active()
         ]
+
+        if not granted_paths:
+            return
+
         username = self._get_request_username(request_id)
         core.accessrequests.answer(request_id, granted_paths, duration=duration,
                                    reply=self._get_reply())
 
         if username:
             # The next request takes its place, and it could look like the same one
-            show_note((_("%s has access now") if granted_paths else _("Request from %s denied")) % username)
+            show_note(_("%s has access now") % username)
 
     def on_deny(self, _button, request_id):
 

@@ -802,9 +802,27 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 (group_id, username, _now(), int(notified)))
             return cursor.rowcount > 0
 
-    def remove_group_member(self, group_id: int, username: str) -> None:
+    def remove_group_member(self, group_id: int, username: str) -> list[dict]:
+        """Returns what is deleted, for put_back_group_member()."""
+
         with self.transaction() as connection:
+            deleted = [dict(row) for row in connection.execute(
+                "SELECT * FROM group_members WHERE group_id = ? AND username = ?", (group_id, username))]
             connection.execute("DELETE FROM group_members WHERE group_id = ? AND username = ?", (group_id, username))
+
+        return deleted
+
+    def put_back_group_member(self, deleted: list[dict]) -> None:
+        """Undoes remove_group_member(), if the group is still there."""
+
+        with self.transaction() as connection:
+            self._insert_rows(connection, "group_members", self._of_groups_there(connection, deleted))
+
+    @staticmethod
+    def _of_groups_there(connection, rows):
+
+        group_ids = {row["id"] for row in connection.execute("SELECT id FROM groups")}
+        return [row for row in rows if row["group_id"] is None or row["group_id"] in group_ids]
 
     def get_group_members(self, group_id: int) -> list[str]:
         return [row["username"] for row in self._query(
@@ -959,15 +977,25 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 (self.normalize_path(path), group_id, username, _now(), expires_at, int(single_use), request_id))
             return cursor.lastrowid
 
-    def revoke_grant(self, grant_id: int) -> None:
+    def revoke_grant(self, grant_id: int) -> list[dict]:
         """Remove access: the row is deleted, and any other one that gave the same to the same person or group (see
-        get_grants)."""
+        get_grants). Returns what is deleted, for put_back_grants()."""
 
         with self.transaction() as connection:
-            connection.execute(
-                """DELETE FROM grants WHERE EXISTS (
-                       SELECT 1 FROM grants gr WHERE gr.id = ? AND gr.path = grants.path
-                          AND gr.group_id IS grants.group_id AND gr.username IS grants.username)""", (grant_id,))
+            deleted = [dict(row) for row in connection.execute(
+                """SELECT grants.* FROM grants JOIN grants gr ON gr.id = ? AND gr.path = grants.path
+                       AND gr.group_id IS grants.group_id AND gr.username IS grants.username""", (grant_id,))]
+            connection.executemany("DELETE FROM grants WHERE id = ?", [(row["id"],) for row in deleted])
+
+        return deleted
+
+    def put_back_grants(self, deleted: list[dict]) -> None:
+        """Undoes revoke_grant(), until the same day as before. With a new id: another one may have the old one now."""
+
+        with self.transaction() as connection:
+            self._insert_rows(connection, "grants", [
+                {key: value for key, value in row.items() if key != "id"}
+                for row in self._of_groups_there(connection, deleted)])
 
     def get_grants(self, path: str | None = None) -> list[sqlite3.Row]:
         """Who has access now. With a path, only the grants that cover it. If the same was given twice to the same

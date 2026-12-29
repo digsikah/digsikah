@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.sdidle import on_every_frame
 from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdkeyboard import clear_on_escape
 from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -2055,18 +2056,35 @@ class ChatSidebar:
     def on_leave_room_action(_action, parameter):
         core.chatrooms.remove_room(parameter.get_string())
 
-    @staticmethod
-    def on_close_chat_action(_action, parameter):
+    def on_close_chat_action(self, _action, parameter):
         """Archive a conversation. It isn't deleted: it's under "Archived", and comes back by itself when that person
         writes to you."""
 
         username = parameter.get_string()
-        pinned_chats = config.sections["souldigger"]["pinned_chats"]
+        lists = [config.sections["privatechat"]["users"], config.sections["souldigger"]["pinned_chats"],
+                 config.sections["souldigger"]["chat_requests"]]
+        places = [names.index(username) if username in names else None for names in lists]
+        message_entry = self.window.privatechat.message_entry
+        unsent_message = (message_entry.get_text() if message_entry.entity == username
+                          else message_entry.unsent_messages.get(username))
 
-        if username in pinned_chats:
-            pinned_chats.remove(username)
+        if places[1] is not None:
+            lists[1].remove(username)
 
         core.privatechat.remove_user(username)
+
+        def undo():
+            for names, place in zip(lists, places):
+                if place is not None and username not in names:
+                    names.insert(place, username)
+
+            if unsent_message:
+                message_entry.unsent_messages.setdefault(username, unsent_message)
+
+            core.privatechat.show_user(username, switch_page=False)
+            self.refresh()
+
+        show_note(_("Conversation archived"), undo=undo)
 
     def on_no_reply_action(self, _action, parameter):
         """Until they write again."""

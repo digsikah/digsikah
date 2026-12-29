@@ -24497,3 +24497,47 @@ msgstr "Latin und Weltmusik"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Klassik und Soundtracks"
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%(user)s is no longer in “%(group)s”"
+msgstr "%(user)s ist nicht mehr in „%(group)s“"
+
+#: pynicotine/gtkgui/sdgroups.py
+msgid "Access removed"
+msgstr "Zugriff entzogen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Note removed"
+msgstr "Notiz entfernt"
+
+#: pynicotine/gtkgui/search.py
+msgid "Filter removed"
+msgstr "Filter entfernt"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "%s filter removed"
+msgid_plural "%s filters removed"
+msgstr[0] "%s Filter entfernt"
+msgstr[1] "%s Filter entfernt"
+
+#: pynicotine/gtkgui/search.py
+msgid "Recent searches deleted"
+msgstr "Letzte Suchen gelöscht"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversation archived"
+msgstr "Unterhaltung archiviert"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "On request: everyone can see it and ask you for access. Hidden: only people with access can see it."
+msgstr "Auf Anfrage: alle sehen es und fragen dich um Zugriff. Versteckt: nur wer Zugriff hat, sieht es."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
+msgstr "Anfragen, gefundene Wünsche, fertige Alben und Nachrichten aus deiner Abwesenheit bleiben hier 30 Tage."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Connect to find users with tastes like yours."
+msgstr "Verbinde dich, um Nutzer mit ähnlichem Geschmack zu finden."

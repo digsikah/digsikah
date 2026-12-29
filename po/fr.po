@@ -9927,7 +9927,7 @@ msgstr "Je ne l'ai pas"
 
 #: pynicotine/gtkgui/search.py:1481
 msgid "Right-click to remove"
-msgstr "Clic droit pour la retirer"
+msgstr "Clic droit pour le retirer"
 
 #: pynicotine/gtkgui/search.py:1547
 msgid ""
@@ -24004,3 +24004,47 @@ msgstr "Latino et du monde"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Classique et B.O."
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%(user)s is no longer in “%(group)s”"
+msgstr "%(user)s n'est plus dans « %(group)s »"
+
+#: pynicotine/gtkgui/sdgroups.py
+msgid "Access removed"
+msgstr "Accès retiré"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Note removed"
+msgstr "Note retirée"
+
+#: pynicotine/gtkgui/search.py
+msgid "Filter removed"
+msgstr "Filtre retiré"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "%s filter removed"
+msgid_plural "%s filters removed"
+msgstr[0] "%s filtre retiré"
+msgstr[1] "%s filtres retirés"
+
+#: pynicotine/gtkgui/search.py
+msgid "Recent searches deleted"
+msgstr "Recherches récentes effacées"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversation archived"
+msgstr "Conversation archivée"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "On request: everyone can see it and ask you for access. Hidden: only people with access can see it."
+msgstr "Sur demande : tout le monde le voit et vous demande l'accès. Masqué : seuls ceux qui ont accès le voient."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
+msgstr "Les demandes, les souhaits trouvés, les albums terminés et les messages reçus en votre absence restent ici 30 jours."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Connect to find users with tastes like yours."
+msgstr "Connectez-vous pour trouver des utilisateurs aux goûts proches des vôtres."
