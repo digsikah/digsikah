@@ -411,7 +411,7 @@ class ListActions:
 
 class EdgeScroll:
     """While something is dragged near the top or the bottom of a list, it goes on in that direction: the nearer, the
-    faster. GTK does it in its own lists, and not here."""
+    faster. GTK does it in its list views, but there it doesn't stop when you drop: this one takes its place."""
 
     def __init__(self, scrolled):
 
@@ -420,10 +420,25 @@ class EdgeScroll:
         self._tick_id = 0
         self._last_time = 0
         motion = Gtk.DropControllerMotion(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-        motion.connect("enter", self._on_motion)
+        motion.connect("enter", self._on_enter)
         motion.connect("motion", self._on_motion)
         motion.connect("leave", lambda *_args: self._stop())
         scrolled.add_controller(motion)
+
+        for controller in list(scrolled.get_child().observe_controllers()):
+            if isinstance(controller, Gtk.DropControllerMotion):
+                controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
+
+    def _on_enter(self, controller, pos_x, pos_y):
+
+        # Dropping doesn't count as leaving: without this, the list would go on by itself
+        drag = controller.get_drop().get_drag()
+
+        if drag is not None:
+            drag.connect("dnd-finished", lambda *_args: self._stop())
+            drag.connect("cancel", lambda *_args: self._stop())
+
+        self._on_motion(controller, pos_x, pos_y)
 
     def _on_motion(self, _controller, _pos_x, pos_y):
 

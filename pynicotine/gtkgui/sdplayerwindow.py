@@ -35,12 +35,16 @@ from pynicotine.gtkgui.sdplayer import describe_failure
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdplayer import read_song_info
+from pynicotine.gtkgui.sdsonglists import EdgeScroll
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
+from pynicotine.gtkgui.sdstatsdata import format_duration
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
+from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdcoverflight import can_fly
@@ -50,7 +54,9 @@ from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
 from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -77,6 +83,7 @@ COVER_RADIUS = 8             # that of the window, over it
 SEEK_STEP = 5                 # seconds, with the arrows
 VOLUME_STEP = 4              # with the wheel over its button
 MAX_KNOWN_SONGS = 1000
+MAX_TIMED_SONGS = 500        # with more, how long they last isn't said: all the files have to be read
 STAYS_ON_TOP = sys.platform == "win32"  # GTK has nothing for it
 
 
@@ -90,8 +97,8 @@ class SongReader:
         self._callbacks = {}
         self._thread = None
 
-    def get(self, file_path, callback):
-        """callback(SongInfo), at once if it's known."""
+    def get(self, file_path, callback, is_first=False):
+        """callback(SongInfo), at once if it's known. is_first: before the ones that are waiting."""
 
         if file_path in self._infos:
             callback(self._infos[file_path])
@@ -99,10 +106,15 @@ class SongReader:
 
         self._callbacks.setdefault(file_path, []).append(callback)
 
-        if len(self._callbacks[file_path]) > 1:
-            return
+        if is_first:
+            # It may be waiting already, for the total: it's read once
+            self._waiting.appendleft(file_path)
 
-        self._waiting.append(file_path)
+        elif len(self._callbacks[file_path]) == 1:
+            self._waiting.append(file_path)
+
+        else:
+            return
 
         if self._thread is None:
             self._start()
@@ -115,6 +127,10 @@ class SongReader:
 
         while self._waiting:
             file_path = self._waiting.popleft()
+
+            if file_path in self._infos or file_path not in self._callbacks:
+                continue
+
             call_from_thread(self._on_read, file_path, read_song_info(file_path))
 
         call_from_thread(self._on_finished)
@@ -139,16 +155,15 @@ class SongReader:
 
 
 class NextRow(Gtk.Box):
-    """A song of an album as on its page (number, title, length), or a loose one with its cover and its artist."""
+    """A song with its cover and its artist, and its length: under the pointer, the button that takes it out."""
 
     __gtype_name__ = "DigsikahPlayerNextRow"
 
-    def __init__(self):
+    def __init__(self, list_item, on_remove):
 
         super().__init__(spacing=12)
+        self.list_item = list_item
         self.file_path = None
-        self.number_label = new_label(css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
-        self.number_label.set_size_request(20, -1)
         self.cover = Cover(ROW_COVER_SIZE)
         self.cover.set_icon_name("sd-music-note-symbolic")
         self.cover.set_valign(Gtk.Align.CENTER)
@@ -162,29 +177,105 @@ class NextRow(Gtk.Box):
 
         self.failed_mark = FailedMark()
 
-        for widget in (self.number_label, self.cover, texts, self.failed_mark, self.duration_label):
+        # With the keyboard, Delete: Tab doesn't stop in each one
+        remove_button = Gtk.Button(
+            child=Gtk.Image(icon_name="sd-dismiss-symbolic", pixel_size=12), tooltip_text=_("Remove from list"),
+            halign=Gtk.Align.END, valign=Gtk.Align.CENTER, focusable=False)
+        set_name(remove_button, _("Remove from list"))
+        add_css_class(remove_button, "sd-next-remove")
+        remove_button.connect("clicked", lambda *_args: on_remove(self.file_path))
+        end = Gtk.Overlay(child=self.duration_label)
+        end.add_overlay(remove_button)
+        end.set_measure_overlay(remove_button, True)
+
+        for widget in (self.cover, texts, self.failed_mark, end):
             self.append(widget)
 
-    def show_song(self, file_path, info, is_loose, covers):
+    @property
+    def row(self):
+        """The one of GTK, which is painted: this is what it has inside."""
+        return self.get_parent()
+
+    def show_song(self, file_path, info, covers):
 
         self.file_path = file_path
-        self.number_label.set_visible(not is_loose)
-        self.cover.set_visible(is_loose)
-        self.artist_label.set_visible(is_loose)
         self.show_info(info)
-
-        if is_loose:
-            self.cover.show_album(file_path, get_loose_song(file_path, info), covers)
-        else:
-            self.cover.clear()
+        self.cover.show_album(file_path, get_loose_song(file_path, info), covers)
 
     def show_info(self, info):
 
         title = info.title if info is not None else os.path.splitext(os.path.basename(self.file_path))[0]
+        artist = info.artist if info is not None else ""
         self.title_label.set_text(title)
-        self.artist_label.set_text(info.artist if info is not None else "")
-        self.number_label.set_text(str(info.number or "") if info is not None else "")
+        self.artist_label.set_text(artist)
+        self.artist_label.set_visible(bool(artist) or info is None)
         self.duration_label.set_text(format_time(info.duration) if info is not None and info.duration else "")
+
+
+class NextDrag:
+    """The songs that come next change places when you drag them, as those of a list of yours (sdsonglists.RowDrag)."""
+
+    def __init__(self, on_move):
+        """on_move(position of the one dragged, position where it goes)"""
+
+        self.on_move = on_move
+        self._marked_row = None
+
+    def add_to(self, song_row):
+
+        source = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
+        source.connect("prepare", lambda *_args: Gdk.ContentProvider.new_for_value(song_row.list_item.get_position()))
+        source.connect("drag-begin", self._on_drag_begin, song_row)
+        source.connect("drag-end", self._on_drag_end, song_row)
+        song_row.add_controller(source)
+
+        target = Gtk.DropTarget.new(int, Gdk.DragAction.MOVE)
+        target.set_preload(True)
+        target.connect("motion", self._on_motion, song_row)
+        target.connect("leave", lambda _target: self._show_place(None, 0))
+        target.connect("drop", self._on_drop, song_row)
+        song_row.add_controller(target)
+
+    @staticmethod
+    def _on_drag_begin(source, _drag, song_row):
+        source.set_icon(Gtk.WidgetPaintable(widget=song_row.cover).get_current_image(), 0, 0)
+        add_css_class(song_row.row, "sd-dragged")
+
+    def _on_drag_end(self, _source, _drag, _is_moved, song_row):
+
+        self._show_place(None, 0)
+
+        if song_row.row is not None:
+            remove_css_class(song_row.row, "sd-dragged")
+
+    def _show_place(self, song_row, index):
+        """A line where it will go: over this row if it comes from below, and under it if it comes from above."""
+
+        if self._marked_row is not None:
+            for css_class in ("sd-drop-over", "sd-drop-under"):
+                remove_css_class(self._marked_row, css_class)
+
+        self._marked_row = song_row.row if song_row is not None else None
+
+        if self._marked_row is not None and song_row.list_item.get_position() != index:
+            add_css_class(self._marked_row,
+                          "sd-drop-over" if song_row.list_item.get_position() < index else "sd-drop-under")
+
+    def _on_motion(self, target, _pos_x, _pos_y, song_row):
+
+        index = target.get_value()
+
+        if index is not None:
+            self._show_place(song_row, index)
+
+        return Gdk.DragAction.MOVE
+
+    def _on_drop(self, _target, index, _pos_x, _pos_y, song_row):
+
+        self._show_place(None, 0)
+        # Not while GTK is still in the middle of the drag
+        idle_add(self.on_move, int(index), song_row.list_item.get_position())
+        return True
 
 
 def get_loose_song(file_path, info):
@@ -276,7 +367,8 @@ class PlayerWindow(Window):
         self._flight_id = None
         self.reader = SongReader()
         self.covers = None        # for the large one, with the pixels this screen needs
-        self.is_loose = False     # the list: loose songs, or the ones of an album or a folder
+        self._note_id = None      # of the note under the list, while it's in sight
+        self._undo = None
         self._shown_path = None
         self._bindings = []
         self._owner_handle = None  # of the hidden window that keeps this one out of the taskbar
@@ -444,13 +536,15 @@ class PlayerWindow(Window):
     def _create_next_box(self):
 
         # Until the buttons of the window, that are over it
-        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
-        header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        header = Gtk.Box(height_request=48, margin_start=MARGIN, margin_end=120)
+        header.append(texts)
+        texts.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
         self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        header.append(self.count_label)
+        texts.append(self.count_label)
 
         factory = Gtk.SignalListItemFactory()
-        factory.connect("setup", lambda _factory, item: item.set_child(NextRow()))
+        factory.connect("setup", self._on_setup_row)
         factory.connect("bind", self._on_bind_row)
         factory.connect("unbind", self._on_unbind_row)
         self.next_files = Gtk.StringList()
@@ -461,7 +555,14 @@ class PlayerWindow(Window):
         add_css_class(self.next_view, "sd-player-next")
         set_name(self.next_view, _("Up next"))
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=self.next_view, vexpand=True)
+        add_css_class(scrolled, "sd-player-next-box")
         add_unselect_on_empty_click(scrolled, selection)
+        self.drag = NextDrag(self._on_song_dragged)
+        EdgeScroll(scrolled)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_list_key_pressed)
+        self.next_view.add_controller(keys)
+        self._create_song_actions()
 
         last_state = StateView("sd-music-note-symbolic")
         last_state.show_empty(_("This is the last song"))
@@ -472,7 +573,36 @@ class PlayerWindow(Window):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(Gtk.WindowHandle(child=header))
         box.append(self.next_stack)
+        box.append(self._create_note())
         return box
+
+    def _create_note(self):
+        """Under the list, that makes room for it: the one of the program is in the main window, which may be
+        minimized, and over the list it would cover the next songs."""
+
+        self.note_label = full_text_when_cut(new_label(css_classes=("sd-small",), hexpand=True))
+        button = Gtk.Button(label=_("Undo"), valign=Gtk.Align.CENTER)
+        add_css_class(button, "sd-row-neutral")
+        button.connect("clicked", self.on_undo)
+        self.note = Gtk.Box(spacing=8, visible=False)
+        add_css_class(self.note, "sd-player-note")
+        self.note.append(self.note_label)
+        self.note.append(button)
+        return self.note
+
+    def _create_song_actions(self):
+
+        group = Gio.SimpleActionGroup()
+
+        for name, callback in (
+            ("play", self._play_next_file), ("next", lambda file_path: self.player.move_next(file_path, 0)),
+            ("remove", self.remove_song), ("album", self._show_album)
+        ):
+            action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType("s"))
+            action.connect("activate", lambda _action, path, callback=callback: callback(path.get_string()))
+            group.add_action(action)
+
+        self.next_view.insert_action_group("sdnext", group)
 
     def _create_position(self):
 
@@ -728,34 +858,56 @@ class PlayerWindow(Window):
 
         player = self.player
         files = player.get_next_files()
-        own_profile = player.window.sd_users.own_profile
-        is_loose = bool(player.queue) and (
-            player.is_mixed or not player.goes_on or own_profile.collection_page.is_loose_song(player.queue[0]))
-        self.count_label.set_text(
-            _("Similar music") if player.is_similar_next() else count_text(len(files), SONGS) if files else "")
+        self._update_count(files)
         self.next_stack.set_visible_child_name("songs" if files else "last")
         old_files = tuple(item.get_string() for item in self.next_files)
 
-        if is_loose == self.is_loose and files == old_files:
+        if files == old_files:
             return
 
-        num_gone = len(old_files) - len(files)
+        # Only what changes: the rest of the list stays where it is, also the row you chose
+        shortest = min(len(files), len(old_files))
+        start = next((i for i in range(shortest) if files[i] != old_files[i]), shortest)
+        num_last = next((i for i in range(shortest - start) if files[-1 - i] != old_files[-1 - i]), shortest - start)
+        self.next_files.splice(start, len(old_files) - start - num_last, list(files[start:len(files) - num_last]))
 
-        if is_loose == self.is_loose and files and num_gone > 0 and old_files[num_gone:] == files:
-            # Only the ones that have been heard go
-            self.next_files.splice(0, num_gone, [])
+    def _update_count(self, files):
+        """How many, and how long they last when all of them have been read. Only while the list is in sight."""
+
+        text = _("Similar music") if self.player.is_similar_next() else count_text(len(files), SONGS) if files else ""
+        self.count_label.set_text(text)
+        self._counted_files = files
+
+        if not self.is_list or not 0 < len(files) <= MAX_TIMED_SONGS:
             return
 
-        self.is_loose = is_loose
-        (add_css_class if is_loose else remove_css_class)(self.next_view, "sd-player-loose")
-        self.next_files.splice(0, len(old_files), list(files))
+        durations = []
+
+        def on_read(info):
+
+            if files is not self._counted_files:
+                return
+
+            durations.append(info.duration)
+
+            if len(durations) == len(files) and all(durations):
+                self.count_label.set_text(f"{text} · {format_duration(sum(durations))}")
+
+        for file_path in files:
+            self.reader.get(file_path, on_read)
+
+    def _on_setup_row(self, _factory, list_item):
+
+        row = NextRow(list_item, self.remove_song)
+        list_item.set_child(row)
+        self.drag.add_to(row)
+        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, pos_x, pos_y))
 
     def _on_bind_row(self, _factory, list_item):
 
         row = list_item.get_child()
         file_path = list_item.get_item().get_string()
-        is_loose = self.is_loose
-        row.show_song(file_path, None, is_loose, self.player.covers)
+        row.show_song(file_path, None, self.player.covers)
         row.failed_mark.update(self.player, file_path)
 
         def on_read(info):
@@ -763,7 +915,7 @@ class PlayerWindow(Window):
                 row.show_info(info)
                 list_item.set_accessible_label(", ".join(filter(None, (info.title, info.artist))))
 
-        self.reader.get(file_path, on_read)
+        self.reader.get(file_path, on_read, is_first=True)
 
     @staticmethod
     def _on_unbind_row(_factory, list_item):
@@ -773,11 +925,152 @@ class PlayerWindow(Window):
 
     def on_song_activated(self, _view, position):
 
-        player = self.player
         file_path = self.next_files.get_string(position)
 
         if file_path:
-            player.play_file(file_path, player.queue, player.goes_on)
+            self._play_next_file(file_path)
+
+    def _play_next_file(self, file_path):
+        self.player.play_file(file_path, self.player.queue, self.player.goes_on)
+
+    def _popup_song_menu(self, row, pos_x, pos_y):
+
+        file_path, position = row.file_path, row.list_item.get_position()
+
+        if file_path is None:
+            return False
+
+        self.next_view.get_model().set_selected(position)
+        append_item = self.player.window.sd_users.own_profile.append_menu_item
+        menu = Gio.Menu()
+        append_item(menu, _("Play"), file_path, "sdnext.play")
+
+        if position > 0:
+            append_item(menu, _("Play next"), file_path, "sdnext.next")
+
+        if self.player.is_in_collection(file_path):
+            append_item(menu, _("Go to album"), file_path, "sdnext.album")
+
+        append_item(menu, _("Remove from list"), file_path, "sdnext.remove")
+        popup_menu_at(row, menu, pos_x, pos_y)
+        return True
+
+    def _show_album(self, file_path):
+        self.player.window.present()
+        self.player.window.sd_users.show_in_collection(file_path)
+
+    def _on_song_dragged(self, old_position, position):
+
+        file_path = self.next_files.get_string(old_position)
+
+        if file_path and self.player.move_next(file_path, position):
+            self._select_song(file_path)
+
+    def _select_song(self, file_path, has_focus=False):
+
+        files = self.player.get_next_files()
+
+        if file_path in files:
+            flags = Gtk.ListScrollFlags.SELECT | (Gtk.ListScrollFlags.FOCUS if has_focus else 0)
+            self.next_view.scroll_to(files.index(file_path), flags, None)
+
+    def _on_list_key_pressed(self, _controller, keyval, _keycode, state):
+        """Delete takes a song out, and Alt+↑ and Alt+↓ move it, as in a list of yours."""
+
+        position = self.next_view.get_model().get_selected()
+
+        if position == Gtk.INVALID_LIST_POSITION:
+            return False
+
+        file_path = self.next_files.get_string(position)
+        modifiers = state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK)
+        step = {Gdk.KEY_Up: -1, Gdk.KEY_KP_Up: -1, Gdk.KEY_Down: 1, Gdk.KEY_KP_Down: 1}.get(keyval)
+
+        if step is not None and modifiers == Gdk.ModifierType.ALT_MASK:
+            if self.player.move_next(file_path, position + step):
+                self._select_song(file_path, has_focus=True)
+
+            return True
+
+        if keyval in {Gdk.KEY_Delete, Gdk.KEY_KP_Delete} and not modifiers:
+            self.remove_song(file_path)
+            files = self.player.get_next_files()
+
+            if files:
+                self._select_song(files[min(position, len(files) - 1)], has_focus=True)
+            else:
+                self.play_button.grab_focus()
+
+            return True
+
+        return False
+
+    def remove_song(self, file_path):
+
+        undo = self.player.take_out(file_path)
+
+        if undo is None:
+            return
+
+        self._hide_note()
+        self._undo = undo
+        self.reader.get(file_path, self._show_removed, is_first=True)
+
+    def _show_removed(self, info):
+
+        if self._undo is None:
+            return
+
+        if self._note_id is not None:
+            GLib.source_remove(self._note_id)
+
+        # Translators: a song that you take out of the ones that come next
+        self.note_label.set_text(_("Removed: %s") % info.title)
+        self._show_note(True)
+        self._note_id = GLib.timeout_add(ACTION_TIME, self._on_note_seen)
+
+    def _on_note_seen(self):
+        self._note_id = None
+        self._hide_note()
+        return GLib.SOURCE_REMOVE
+
+    def _hide_note(self):
+
+        if self._note_id is not None:
+            GLib.source_remove(self._note_id)
+            self._note_id = None
+
+        self._undo = None
+        self._show_note(False)
+
+    def _show_note(self, is_visible):
+        """The list, shorter or longer, doesn't move: by itself, it would keep in place a row in the middle."""
+
+        if self.note.get_visible() == is_visible:
+            return
+
+        adjustment = self.next_view.get_vadjustment()
+        value = adjustment.get_value()
+
+        def on_changed(*_args):
+            if adjustment.get_value() != value:
+                adjustment.set_value(value)
+
+        def stop():
+            adjustment.disconnect(handler_id)
+            return GLib.SOURCE_REMOVE
+
+        handler_id = adjustment.connect("value-changed", on_changed)
+        GLib.timeout_add(3 * FRAME_TIME, stop)
+        self.note.set_visible(is_visible)
+
+    def on_undo(self, *_args):
+
+        undo = self._undo
+        self._hide_note()
+
+        if undo is not None:
+            undo()
 
     @property
     def is_list(self):
@@ -790,6 +1083,10 @@ class PlayerWindow(Window):
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
         self._place_sleep_button(is_list)
         self._update_view_button()
+        self._hide_note()
+
+        if is_list:
+            self._update_count(self.player.get_next_files())
 
         if self.is_visible():
             self._stop_flight()
@@ -976,6 +1273,7 @@ class PlayerWindow(Window):
     def destroy(self):
 
         self._stop_flight()
+        self._hide_note()
         self.waveforms.stop()
         self.waveform.destroy()
 

@@ -2788,10 +2788,22 @@ popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
 .sd-gain-fill { color: var(--sd-accent); }
 .sd-gain-fill:disabled { opacity: 0.4; }
 listview.sd-player-next { background: transparent; }
-listview.sd-player-next > row { min-height: 32px; padding: 0 16px; border-radius: 0; }
-listview.sd-player-next > row + row { min-height: 31px; border-top: 1px solid var(--sd-l1); }
-listview.sd-player-next.sd-player-loose > row { min-height: 48px; }
-listview.sd-player-next.sd-player-loose > row + row { min-height: 47px; }
+listview.sd-player-next > row { min-height: 48px; padding: 0 16px; border-radius: 0; }
+listview.sd-player-next > row + row { min-height: 47px; border-top: 1px solid var(--sd-l1); }
+listview.sd-player-next > row > box:drop(active) { border: none; box-shadow: none; }  /* the line says it */
+listview.sd-player-next > row.sd-dragged { opacity: 0.5; }
+listview.sd-player-next > row.sd-drop-over { box-shadow: inset 0 2px var(--sd-accent); }
+listview.sd-player-next > row.sd-drop-under { box-shadow: inset 0 -2px var(--sd-accent); }
+/* Where the list goes under its title and over the song */
+.sd-player-next-box { border-top: 1px solid var(--sd-l1); border-bottom: 1px solid var(--sd-l1); }
+/* The × takes the place of the length. Its lines end where the digits do */
+button.sd-next-remove { min-width: 24px; min-height: 24px; margin-right: -6px; padding: 0; border: none; border-radius: 4px; background: none; box-shadow: none; color: var(--sd-t2); opacity: 0; }
+button.sd-next-remove:hover { background-color: var(--sd-hover); color: var(--sd-t0); }
+button.sd-next-remove:active { background-color: var(--sd-press); }
+listview.sd-player-next > row:hover button.sd-next-remove { opacity: 1; }
+listview.sd-player-next > row:hover overlay > label { opacity: 0; }
+.sd-player-note { margin: 8px 16px; padding: 4px 4px 4px 12px; border: 1px solid var(--sd-l2); border-radius: 4px; background-color: var(--sd-tile); }
+.sd-player-note button { min-height: 24px; padding: 0 12px; }
 listview.sd-player-next > row:selected { background-position: 4px center; }
 listview.sd-player-next > row:focus-visible { outline-offset: -2px; }
 /* The keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top and bottom and

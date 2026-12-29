@@ -23717,6 +23717,10 @@ msgstr "Cambiar el nombre de la lista"
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr "«%s» eliminada. Sus canciones siguen en tu colección"
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr "Quitada: %s"
+
 msgid "Removed from the list: %s"
 msgstr "Quitado de la lista: %s"
 

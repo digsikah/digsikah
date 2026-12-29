@@ -24201,6 +24201,10 @@ msgstr "Rinomina la lista"
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr "“%s” eliminata. I suoi brani restano nella tua collezione"
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr "Tolto: %s"
+
 msgid "Removed from the list: %s"
 msgstr "Tolto dalla lista: %s"
 
