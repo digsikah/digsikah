@@ -63,7 +63,18 @@ import os, sys, traceback
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, root)
 out = open(os.path.join(root, "exp", "quit.log"), "a"); print("started", sys.argv, file=out, flush=True)
 try:
+    import time, faulthandler
+    faulthandler.dump_traceback_later(8, file=out)
+    t = time.time()
+    print("env", {k: v for k, v in os.environ.items() if k in ("USERNAME", "SESSIONNAME", "TEMP", "MSYSTEM", "DBUS_SESSION_BUS_ADDRESS")}, sys.executable, file=out, flush=True)
     from pynicotine import sdquit
+    from gi.repository import Gio, GLib
+    print("gi", time.time() - t, file=out, flush=True)
+    try:
+        c = Gio.bus_get_sync(Gio.BusType.SESSION)
+        print("bus", c.get_unique_name(), time.time() - t, file=out, flush=True)
+        print(c.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ListNames", None, None, 0, 5000, None), file=out, flush=True)
+    except GLib.Error as e: print("bus error", e, file=out, flush=True)
     print("quit_running", sdquit.quit_running(), file=out, flush=True)
 except BaseException: traceback.print_exc(file=out)
 out.close()
@@ -77,10 +88,11 @@ out.close()
     print("no Digsikah open, --quit gives", subprocess.run([sys.executable, "nicotine", "--quit"], timeout=60).returncode, flush=True)
     p = subprocess.Popen([sys.executable, child], env=env, cwd=REPO)
     time.sleep(14)
+    print("env here", {k: v for k, v in os.environ.items() if k in ("USERNAME", "SESSIONNAME", "TEMP", "MSYSTEM", "DBUS_SESSION_BUS_ADDRESS")})
     print("running", p.poll() is None, flush=True)
     menu("0"); time.sleep(1)
     menu("1")
-    time.sleep(4)
+    time.sleep(16)
     log = os.path.join(REPO, "exp", "quit.log")
     print("LOG", open(log).read() if os.path.exists(log) else "never started", flush=True)
     t = time.time()
