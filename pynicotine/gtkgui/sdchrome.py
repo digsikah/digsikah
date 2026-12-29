@@ -146,7 +146,7 @@ class SouldiggerChrome:
 
         # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
         from pynicotine.gtkgui.widgets.sdnote import Note
-        self.note = Note(self.status_bar)
+        self.note = Note(self.status_bar, window.sd_player.player_bar)
 
         # Ctrl+Shift+P: type what you want to do. Created the first time
         from pynicotine.gtkgui.widgets.accelerator import Accelerator

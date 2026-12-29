@@ -44,7 +44,9 @@ from pynicotine.gtkgui.sdgenrepanel import Genre
 from pynicotine.gtkgui.sdgenrepanel import GenrePanel
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdplayer import FailedMark
+from pynicotine.gtkgui.sdplayer import read_song_info
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -52,6 +54,7 @@ from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.sdstatspage import show_from_start
+from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -3083,6 +3086,39 @@ class CollectionPage:
 
         sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths, step=step)
 
+    # Next or last #
+
+    def append_next_items(self, menu, file_path, is_album=False):
+        """Only after a song: without one, it would be the same as Play."""
+
+        player = self.get_player()
+
+        if player is None or not player.can_add(None if is_album else file_path):
+            return
+
+        kind = "-album" if is_album else ""
+        self.own_profile.append_menu_item(menu, _("Play next"), file_path, f"sdcollection.next{kind}")
+        self.own_profile.append_menu_item(menu, _("Play last"), file_path, f"sdcollection.last{kind}")
+
+    def add_song(self, file_path, is_next):
+        self._add_files([file_path], read_song_info(file_path).title, is_next)
+
+    def add_album(self, file_path, is_next):
+
+        album = self.find_album((False, file_path))
+
+        if album is not None:
+            read_album_songs(album, lambda songs: self._add_files(
+                [song.file_path for song in songs], album.title, is_next))
+
+    def _add_files(self, file_paths, title, is_next):
+
+        undo = self.get_player().add_files(file_paths, is_next)
+
+        if undo is not None:
+            text = _("Playing next: %s") if is_next else _("Playing last: %s")
+            show_note(text % shorten(title, MAX_NOTE_LETTERS), undo=undo)
+
     def popup_item_menu(self, widget, item, pos_x, pos_y):
 
         if item is None:
@@ -3104,6 +3140,7 @@ class CollectionPage:
 
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
+        self.append_next_items(menu, item.file_path, is_album=not item.is_song)
 
         if item.sort_name and not item.is_compilation and not self.is_artist_shown(item.artist):
             self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
@@ -3128,6 +3165,10 @@ class CollectionPage:
             ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
             ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s"),
             ("embed-cover", self.on_embed_cover, "s"),
+            ("next", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=True), "s"),
+            ("last", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=False), "s"),
+            ("next-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=True), "s"),
+            ("last-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=False), "s"),
             ("play-pile", self.on_play_pile, "s"), ("shuffle-pile", self.on_shuffle_pile, "s"),
             ("play-artist", lambda _action, artist: self.artist_page.play_artist(artist.get_string()), "s"),
             ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s"),

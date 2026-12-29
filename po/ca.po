@@ -23169,3 +23169,21 @@ msgstr "Llatina i del món"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Clàssica i bandes sonores"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play next"
+msgstr "Reprodueix a continuació"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play last"
+msgstr "Reprodueix al final"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing next: %s"
+msgstr "Sonarà a continuació: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing last: %s"
+msgstr "Sonarà al final: %s"

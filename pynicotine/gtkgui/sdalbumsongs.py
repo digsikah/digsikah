@@ -279,6 +279,7 @@ class AlbumSongs(Gtk.ListBox):
         own_profile = self.collection_page.own_profile
         menu = Gio.Menu()
         own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
+        self.collection_page.append_next_items(menu, song.file_path)
 
         if song.artist and not self.collection_page.is_artist_shown(song.artist):
             own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")

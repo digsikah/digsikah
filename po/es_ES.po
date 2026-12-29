@@ -23488,3 +23488,21 @@ msgstr "Latina y del mundo"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Clásica y bandas sonoras"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play next"
+msgstr "Reproducir a continuación"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play last"
+msgstr "Reproducir al final"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing next: %s"
+msgstr "Sonará a continuación: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing last: %s"
+msgstr "Sonará al final: %s"

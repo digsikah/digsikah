@@ -372,3 +372,92 @@ class PlayerTest(TestCase):
         self.backend.open("another")
         player._update()  # pylint: disable=protected-access
         self.assertNotIn(songs[MAX_SKIPPED], player.failed_paths)
+
+    def _end_song(self, player):
+
+        from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+
+        self.backend.state = sdaudio.ENDED
+        player._update()  # pylint: disable=protected-access
+
+    def test_songs_you_put_next_and_last(self):
+
+        songs = self._create_songs(5)
+        others = self._create_songs(3)
+        player = self._play(songs, broken=())
+
+        # The last one you put next is the first to come. One of the album is moved
+        player.add_files([others[0]], is_next=True)
+        player.add_files([songs[3]], is_next=True)
+        player.add_files([others[1]], is_next=False)
+        self.assertEqual(player.get_next_files(), (songs[3], others[0], songs[1], songs[2], songs[4], others[1]))
+        self.assertTrue(player.is_mixed)
+
+        # The one that plays can't come after itself
+        self.assertFalse(player.can_add(songs[0]))
+        self.assertIsNone(player.add_files([songs[0]], is_next=True))
+
+        self._end_song(player)
+        self.assertEqual(player.file_path, songs[3])
+        player.on_previous()
+        self.assertEqual(player.file_path, songs[0])
+        player.on_next()
+
+        # Another song of the same album: what you put next still comes next
+        player.play_file(songs[2], songs)
+        self.assertEqual(player.get_next_files(), (others[0], songs[4], others[1]))
+
+        # Another list takes its place
+        player.play_file(others[2], others)
+        self.assertEqual((player.queue, player.added, player.is_mixed), (tuple(others), (), False))
+
+    def test_songs_you_put_next_when_shuffled(self):
+
+        songs = self._create_songs(20)
+        others = self._create_songs(2)
+        player = self._play(songs, broken=())
+        player.add_files(others, is_next=True)
+
+        for is_shuffled in (True, False, True):
+            player.set_shuffled(is_shuffled)
+            self.assertEqual(player.get_next_files()[:2], tuple(others))
+            self.assertEqual(len(set(player.get_next_files())), 21)
+
+        player.on_next()
+        player.set_shuffled(False)
+        self.assertEqual(player.get_next_files()[0], others[1])
+
+    def test_a_song_put_next_plays_though_the_rest_would_not(self):
+        """A song of a folder, with the option of stopping at its end."""
+
+        songs = self._create_songs(3)
+        others = self._create_songs(2)
+        player = self._play(songs, broken=())
+        player.play_file(songs[0])
+        player.add_files([others[0]], is_next=True)
+        player.add_files([others[1]], is_next=False)
+
+        for file_path in others:
+            self._end_song(player)
+            self.assertEqual(player.file_path, file_path)
+
+        self._end_song(player)
+        self.assertEqual(player.file_path, others[1])
+
+        # Nothing comes after a song that ended
+        self.assertFalse(player.can_add(songs[0]))
+
+    def test_undo_of_songs_put_next(self):
+
+        songs = self._create_songs(4)
+        others = self._create_songs(2)
+        player = self._play(songs, broken=())
+        player.add_files([songs[2]], is_next=True)()
+        self.assertEqual((player.queue, player.added, player.is_mixed), (tuple(songs), (), False))
+
+        # Too late for the one that has started already
+        undo = player.add_files(others, is_next=True)
+        player.on_next()
+        undo()
+        self.assertEqual(player.file_path, others[0])
+        self.assertEqual(player.get_next_files(), tuple(songs[1:]))

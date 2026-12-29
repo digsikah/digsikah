@@ -900,6 +900,7 @@ class ArtistPage:
         tile.choose()
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
+        self.collection_page.append_next_items(menu, song.file_path)
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
         popup_menu_at(tile, menu, pos_x, pos_y)
         return True

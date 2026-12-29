@@ -63,7 +63,8 @@ class MenuIconsTest(TestCase):
 
         self.assertIn("Shuffle them", texts)
 
-        for text in texts:
+        # No icon says "next" or "last" by itself
+        for text in set(texts) - {"Play next", "Play last"}:
             self.assertIn(text, MENU_ICONS)
 
     def test_one_icon_one_meaning(self):
