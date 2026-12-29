@@ -59,6 +59,28 @@ def format_files(num_files):
     return ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
 
 
+def format_songs(num_songs):
+    return ngettext("%(num)s song", "%(num)s songs", num_songs) % {"num": humanize(num_songs)}
+
+
+def format_times(num_times):
+    return ngettext("%(num)s time", "%(num)s times", num_times) % {"num": humanize(num_times)}
+
+
+def format_duration(seconds):
+    """"47 min", "5 h 8 min", "2 h"."""
+
+    hours, minutes = divmod(max(1, round(seconds / 60)), 60)
+
+    if not hours:
+        return _("%s min") % minutes
+
+    if not minutes:
+        return _("%s h") % hours
+
+    return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
+
+
 def format_users(num_users):
     return ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
 
@@ -138,6 +160,8 @@ class StatisticsSource:
         self._last_id = 0
         self._read_from = None     # the database, and how many edits it had when the history was read
         self._statistics = {}
+        self._plays_state = None
+        self.has_plays = False
         self._names = None  # the ones of your collection, when they were counted
         self._thread = None
         self._has_checked = False  # that no file changed since its tags were kept: once each time the program starts
@@ -150,17 +174,20 @@ class StatisticsSource:
         database = get_database()
 
         if database is None:
-            self._rows = {"up": [], "down": []}
-            self._read_from = None
+            self._rows = {"up": [], "down": [], "played": []}
+            self._read_from = self._plays_state = None
             self._statistics = {}
             self.first_day = None
+            self.has_plays = False
             return
 
         self._statistics = {
             direction: statistics for direction, statistics in self._statistics.items()
             if all(get_user_country(username) == country for username, country in statistics.countries.items())}
 
-        if not self._load_rows(database):
+        has_new_plays = self._load_plays(database)
+
+        if not self._load_rows(database) and not has_new_plays:
             # Years of history take a while, and it's the same as the last time
             return
 
@@ -175,9 +202,28 @@ class StatisticsSource:
                 self.tags[local_path] = tags
                 self._modified_at[local_path] = modified_at
 
-        first_time = database.get_first_transfer_time()
+        first_time = min(filter(None, (database.get_first_transfer_time(), *(
+            row["finished_at"] for row in self._rows["played"][-1:]))), default=None)
         self.first_day = date.fromtimestamp(first_time) if first_time else None
         self._read_tags(database)
+
+    def _load_plays(self, database):
+        """What you've listened to, as if they were transfers: each time is a file, and its size is how long it was
+        listened to. Returns whether there is anything new."""
+
+        state = (database, database.get_plays_state())
+
+        if state == self._plays_state:
+            return False
+
+        self._plays_state = state
+        self._statistics.pop("played", None)
+        self._rows["played"] = [
+            {"direction": "played", "result": "done", "username": "", "virtual_path": row["path"],
+             "local_path": row["path"], "size": row["seconds"], "quality": None, "finished_at": row["played_at"]}
+            for row in database.get_plays()]
+        self.has_plays = bool(self._rows["played"])
+        return True
 
     def _load_rows(self, database):
         """Only what was added since the last time, unless something else changed. Returns whether there is anything
@@ -193,7 +239,8 @@ class StatisticsSource:
 
             oldest_time = added[-1]["finished_at"] or 0
 
-            if all((rows[0]["finished_at"] or 0) <= oldest_time for rows in self._rows.values() if rows):
+            if all((rows[0]["finished_at"] or 0) <= oldest_time for direction, rows in self._rows.items()
+                   if rows and direction != "played"):
                 for direction in {row["direction"] for row in added}:
                     self._rows[direction] = [row for row in added if row["direction"] == direction] + \
                         self._rows[direction]
@@ -204,7 +251,7 @@ class StatisticsSource:
 
         self._statistics = {}
         self._read_from = read_from
-        self._rows = {"up": [], "down": []}
+        self._rows = {"up": [], "down": [], "played": self._rows.get("played", [])}
         self._last_id = 0
 
         for row in database.get_history_after(0):
@@ -259,7 +306,7 @@ class StatisticsSource:
     def _get_song_paths(self):
         """The songs of the history, the newest first."""
 
-        rows = sorted(self._rows.get("up", []) + self._rows.get("down", []), key=lambda row: -(row["finished_at"] or 0))
+        rows = sorted((row for rows in self._rows.values() for row in rows), key=lambda row: -(row["finished_at"] or 0))
         return list(dict.fromkeys(
             row["local_path"] for row in rows
             if row["result"] == "done" and row["local_path"] and is_audio_file(row["local_path"])))

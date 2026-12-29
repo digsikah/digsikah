@@ -325,7 +325,8 @@ class _GStreamerPlayer:
 
 class EqualizerSwitch:
     """The usual player and, while the equalizer is on, the one that goes through it: with it off, everything sounds
-    exactly as without one. Changing from one to the other goes on from the same point of the song. A file that the
+    exactly as without one. Songs that follow without a silence, or over the end of the one before, go through it too,
+    with all its bands at 0. Changing from one to the other goes on from the same point of the song. A file that the
     equalizer can't play goes through the usual one."""
 
     SEEK_TIME = 0.3    # seconds given to Windows to get to a point, before it's asked again
@@ -336,8 +337,10 @@ class EqualizerSwitch:
 
         self._player = player
         self._equalized_player = equalized_player
-        self._current = player
+        self._current = self._wanted_player = player
         self._is_on = False
+        self._is_seamless = False
+        self._gains = ()
         self._file_path = None
         self._volume = 0.7
         self._landing = None  # (state, position) to reach, while the usual player loads the song again
@@ -350,15 +353,43 @@ class EqualizerSwitch:
 
     def set_equalizer(self, is_on, gains):
 
-        self._equalized_player.set_gains(gains)
+        self._is_on, self._gains = is_on, gains
+        self._update_player()
 
-        if is_on == self._is_on:
-            return
+    def set_seamless(self, is_seamless):
+        """Whether the songs can follow one another without a silence."""
 
-        self._is_on = is_on
+        self._is_seamless = is_seamless
+        self._update_player()
 
-        if self._file_path is not None:
-            self._change_to(self._equalized_player if is_on else self._player)
+    def _get_wanted_player(self):
+        return self._equalized_player if self._is_on or self._is_seamless else self._player
+
+    def _update_player(self):
+
+        self._equalized_player.set_gains(self._gains if self._is_on else [0] * len(sdequalizer.BANDS))
+        player = self._get_wanted_player()
+
+        # A song that the equalizer couldn't play stays in the usual player until something changes
+        if player is not self._wanted_player:
+            self._wanted_player = player
+
+            if self._file_path is not None:
+                self._change_to(player)
+
+    def set_next(self, file_path):
+        if self.is_equalized:
+            self._equalized_player.set_next(file_path)
+
+    def take_moved(self):
+        """The song it has gone on with by itself, if it has."""
+
+        moved_to = self._equalized_player.take_moved() if self.is_equalized else None
+
+        if moved_to is not None:
+            self._file_path = moved_to
+
+        return moved_to
 
     def _change_to(self, player):
 
@@ -434,12 +465,21 @@ class EqualizerSwitch:
 
         return (self._current.get_position() or 0) > position - self.SEEK_ERROR
 
-    def open(self, file_path):
+    def open_over(self, file_path, fade):
+        """The song comes in while the one that sounds leaves, in these seconds."""
+        return self.open(file_path, fade)
+
+    def open(self, file_path, fade=0):
+        """fade: seconds in which it takes the place of the one that sounds, if it can."""
 
         self._landing = None
-        self._current.close()
         self._file_path = file_path
-        self._current = self._equalized_player if self._is_on else self._player
+
+        if fade and self.is_equalized and self._wanted_player is self._equalized_player:
+            return self._equalized_player.open(file_path, fade)
+
+        self._current.close()
+        self._current = self._wanted_player
         return self._current.open(file_path)
 
     def play(self):

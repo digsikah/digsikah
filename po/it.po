@@ -21009,6 +21009,10 @@ msgid "Show everything"
 msgstr "Mostra tutto"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr "Ma prima hai ascoltato musica."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "Ma prima ci sono movimenti."
 
@@ -21540,8 +21544,8 @@ msgid "No songs in this period."
 msgstr "Nessun brano in questo periodo."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
-msgstr "Quando ne avrai scaricati alcuni in più, qui compariranno i tuoi artisti, i tuoi generi e altre curiosità."
+msgid "You haven't downloaded enough yet to tell your tastes."
+msgstr "Hai ancora scaricato troppo poco per conoscere i tuoi gusti."
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -24033,6 +24037,90 @@ msgstr "Attiva la campanella nella pagina di un artista e riceverai un avviso qu
 msgid "release, album, bell, MusicBrainz"
 msgstr "uscita, album, campanella, avviso, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Continua con musica simile"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "Alla fine di un album o di una lista, seguono tuoi brani dello stesso genere"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, radio, genere, album, lista, riproduzione automatica"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Sleep timer"
+msgstr "Timer per dormire"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 15 minutes"
+msgstr "Tra 15 minuti"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 30 minutes"
+msgstr "Tra 30 minuti"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 45 minutes"
+msgstr "Tra 45 minuti"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In an hour"
+msgstr "Tra un'ora"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "When the song ends"
+msgstr "Alla fine del brano"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "The music stops when the song ends"
+msgstr "La musica si ferma alla fine del brano"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+#, python-format
+msgid "The music stops in %s minute"
+msgid_plural "The music stops in %s minutes"
+msgstr[0] "La musica si ferma tra %s minuto"
+msgstr[1] "La musica si ferma tra %s minuti"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Between songs"
+msgstr "Tra un brano e l'altro"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When the player goes from one song to the next by itself"
+msgstr "Quando il lettore passa da solo al successivo"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "A short pause"
+msgstr "Una breve pausa"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "No gaps"
+msgstr "Senza pause"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Crossfade"
+msgstr "Dissolvenza incrociata"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "gapless, crossfade, silence, album, mix, DJ"
+msgstr "gapless, crossfade, silenzio, album, mix, DJ"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Musica simile"
+
+msgid "Waveform of the song"
+msgstr "Forma d'onda del brano"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "La barra nella finestra del lettore mostra quanto è forte ogni parte"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "suono, volume, SoundCloud, posizione, barra, waveform"
+
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Since the first day"
 msgstr "Dal primo giorno"
@@ -24075,3 +24163,154 @@ msgstr "Dove scaricano di più"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "USA"
 msgstr "USA"
+
+msgid "New list"
+msgstr "Nuova lista"
+
+msgid "New list…"
+msgstr "Nuova lista…"
+
+msgid "No list with “%s”"
+msgstr "Nessuna lista con “%s”"
+
+msgid "You don't have any lists"
+msgstr "Non hai nessuna lista"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Metti insieme i brani che vuoi ascoltare uno dopo l'altro, ovunque siano. Nessun file viene spostato."
+
+msgid "Show the lists"
+msgstr "Mostra le liste"
+
+msgid "This list is empty"
+msgstr "Questa lista è vuota"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Fai clic destro su un brano o un album della tua collezione e scegli “Aggiungi a una lista”."
+
+msgid "Add to a list"
+msgstr "Aggiungi a una lista"
+
+msgid "Save as M3U…"
+msgstr "Salva come M3U…"
+
+msgid "Delete the list"
+msgstr "Elimina la lista"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "Impossibile salvare la lista. C'è spazio sul disco?"
+
+msgid "You already have a list called “%s”"
+msgstr "Hai già una lista chiamata “%s”"
+
+msgid "Already in “%s”"
+msgstr "Già in “%s”"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "Aggiunto a “%(list)s”: %(song)s"
+
+msgid "Rename the list"
+msgstr "Rinomina la lista"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "“%s” eliminata. I suoi brani restano nella tua collezione"
+
+msgid "Removed from the list: %s"
+msgstr "Tolto dalla lista: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "Impossibile salvare il file lì"
+
+msgid "Saved: %s"
+msgstr "Salvato: %s"
+
+msgid "Your lists of songs"
+msgstr "Le tue liste di brani"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Nella tua collezione, fai clic destro su un brano o un album e scegli “Aggiungi a una lista”. Le tue liste hanno lì una scheda propria e si possono salvare come file M3U per altri lettori. Nessun file viene spostato, copiato o condiviso per questo."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "%(num)s lista"
+msgstr[1] "%(num)s liste"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "%(num)s brano non è ora nelle tue cartelle condivise."
+msgstr[1] "%(num)s brani non sono ora nelle tue cartelle condivise."
+
+msgid "Remove them from the list"
+msgstr "Toglili dalla lista"
+
+msgid "Remove it from the list"
+msgstr "Toglilo dalla lista"
+
+msgid "Remember what you listen to"
+msgstr "Annota cosa ascolti"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Solo su questo computer: nessun altro lo vede"
+
+msgid "Clear what you've listened to"
+msgstr "Elimina ciò che hai ascoltato"
+
+msgid "Done: there's nothing written down"
+msgstr "Fatto: non c'è più nulla di annotato"
+
+msgid "What you've listened to, deleted"
+msgstr "Ciò che hai ascoltato è stato cancellato"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "cronologia, riproduzioni, conteggio, più ascoltati, Last.fm, privacy"
+
+msgid "What you listen to"
+msgstr "Quello che ascolti"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "Il lettore annota quali brani hai ascoltato e quando. Nessun altro lo vede. Puoi disattivarlo o eliminarlo in Impostazioni › Generale."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr "Più ascoltato"
+
+msgid "Listened to"
+msgstr "Ascoltato"
+
+msgid "Lately"
+msgstr "Ultimamente"
+
+msgid "Long ago"
+msgstr "Tempo fa"
+
+msgid "Not listened to yet"
+msgstr "Mai ascoltati"
+
+msgid "Albums you listen to most"
+msgstr "Album che ascolti di più"
+
+msgid "Artists you listen to most"
+msgstr "Artisti che ascolti di più"
+
+msgid "Songs you listen to most"
+msgstr "Brani che ascolti di più"
+
+msgid "When you listen most"
+msgstr "Quando ascolti di più"
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr "Hai ancora ascoltato troppo poco per conoscere i tuoi gusti."
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr "Non hai ascoltato nulla negli ultimi 7 giorni"
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr "Non hai ascoltato nulla negli ultimi 30 giorni"
+
+msgid "You haven't listened to anything in the last year"
+msgstr "Non hai ascoltato nulla nell'ultimo anno"
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] "%(num)s volta"
+msgstr[1] "%(num)s volte"

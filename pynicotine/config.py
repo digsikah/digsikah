@@ -372,6 +372,8 @@ class Config:
                 "stats_board_hidden": [],
                 "stats_downloads_order": [],  # those of downloads, that are placed in another way
                 "stats_downloads_hidden": ["decades", "map", "new_artists"],
+                "stats_played_order": [],  # and those of what you listen to
+                "stats_played_hidden": [],
                 # Artists already added to Likes automatically (normalized); only read when migrating
                 "likes_seeded": [],
                 "likes_auto": [],  # Likes that came automatically from your shares (they follow them)
@@ -396,7 +398,7 @@ class Config:
                 "tags_clean": False,
                 "covers_enabled": False,
                 "covers_embed": False,
-                "collection_grouping": "years",  # "Your collection": "years", "genres" or "recent"
+                "collection_grouping": "years",  # "Your collection": "years", "genres", "recent" or "played"
                 "artist_pictures": False,  # On its own, a picture for each artist that comes
                 "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
                 "collection_genre_list": "families",  # All its genres: by "families" or by "name"
@@ -404,10 +406,14 @@ class Config:
                 "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
+                "player_transition": "pause",  # Between songs: "pause", "seamless" (no silence) or "fade"
                 "player_shuffle": False,
+                "player_similar": False,  # When an album or a list is over: go on with songs of yours of the same genre
                 "player_equalizer": False,
                 "player_equalizer_preset": "bass",  # One of sdequalizer.PRESETS, or "custom"
                 "player_equalizer_gains": [],  # The custom ones: decibels of bass, mids, vocals and treble
+                "player_waveform": True,  # In its window, the shape of the song in place of the bar of the position
+                "save_plays": True,  # What you listen to in the player, only on this computer
                 "player_on_top": False,  # Its window, over the ones of other programs
                 "player_window_position": [],  # Where you left it: x and y, in pixels of the screen
                 "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left

@@ -165,6 +165,135 @@ class PlayerTest(TestCase):
             self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
             self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
 
+    def test_similar_music_after_what_you_chose(self):
+        """In the last song, others like it come next, and they go away if it's turned off."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.config import config
+        from pynicotine.gtkgui import sdplayer
+
+        player = sdplayer.MiniPlayer.__new__(sdplayer.MiniPlayer)
+        player.window, player._last_state, player.is_failed = Mock(), None, False
+        page = player.window.sd_users.own_profile.collection_page
+        page.load_items.return_value = True
+        page.get_all_songs.return_value = ((), ())
+        player._update_next_files = Mock()
+        player.queue = player.given_queue = ("a", "b")
+        player.added, player.is_mixed, player.goes_on, player.file_path = (), False, True, "a"
+        options = {"player_shuffle": False, "player_end": "stop", "player_similar": True}
+
+        with (patch.dict(config.sections["souldigger"], options),
+              patch.object(sdplayer, "pick_similar", lambda *_args: ("x", "y"))):
+            # There's still one of yours
+            player._add_similar()
+            self.assertEqual(player.get_next_files(), ("b",))
+            self.assertFalse(player.is_similar_next())
+
+            player.file_path = "b"
+            self.assertEqual(player._get_file_after_end(), "x")
+            self.assertEqual(player.get_next_files(), ("x", "y"))
+            self.assertTrue(player.is_similar_next())
+
+            # What you put at the end comes before them, in the order you put it
+            player.add_files(("c",), is_next=False)
+            player.add_files(("y", "d"), is_next=False)
+            self.assertEqual(player.get_next_files(), ("c", "y", "d", "x"))
+            self.assertFalse(player.is_similar_next())
+
+            # Shuffled, they still come after yours
+            config.sections["souldigger"]["player_shuffle"] = True
+            player._update_order()
+            self.assertEqual(player.order[-1], "x")
+            config.sections["souldigger"]["player_shuffle"] = False
+
+            config.sections["souldigger"]["player_similar"] = False
+            player.update_similar()
+            self.assertEqual(player.get_next_files(), ("c", "y", "d"))
+
+            # A song that you play alone stops
+            config.sections["souldigger"]["player_similar"] = True
+            player.queue, player.goes_on, player.similar = ("b",), False, ()
+            player.update_similar()
+            self.assertEqual(player.get_next_files(), ())
+
+    def test_the_next_song_does_not_wait_for_the_end(self):
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine import sdaudio
+        from pynicotine.gtkgui.sdplayer import FADE_TIME, MiniPlayer
+        from pynicotine.sdsleep import SleepTimer, SONG
+
+        player = MiniPlayer.__new__(MiniPlayer)
+        player.sleep, player._seek_value, player.queue, player.goes_on = SleepTimer(), None, ("a", "b"), True
+        player._get_file_after_end = lambda: "b"
+        player.play_file, player._open_file = Mock(), Mock()
+        backend = Mock(**{"take_moved.return_value": None, "get_duration.return_value": 200})
+
+        def go_on(transition, position, state=sdaudio.PLAYING):
+            player.get_transition = lambda: transition
+            backend.get_position.return_value = position
+            backend.set_next.reset_mock()
+            return player._go_on(backend, state)
+
+        self.assertFalse(go_on("pause", 199))
+        self.assertFalse(go_on("seamless", 100))
+        backend.set_next.assert_not_called()
+        self.assertFalse(go_on("seamless", 190))
+        backend.set_next.assert_called_once_with("b")
+
+        # In another song already
+        backend.take_moved.return_value = "b"
+        self.assertTrue(go_on("seamless", 0))
+        player._open_file.assert_called_once_with("b", ("a", "b"), True, step=1, is_sounding=True)
+        backend.take_moved.return_value = None
+
+        self.assertFalse(go_on("fade", 190))
+        self.assertFalse(go_on("fade", 197, sdaudio.PAUSED))
+        player.play_file.assert_not_called()
+        self.assertTrue(go_on("fade", 196))
+        player.play_file.assert_called_once_with("b", ("a", "b"), True, step=1, fade=FADE_TIME)
+
+        # It stops when the song ends
+        player.sleep.set(SONG)
+        self.assertFalse(go_on("fade", 196))
+        self.assertFalse(go_on("seamless", 196))
+        backend.set_next.assert_called_once_with(None)
+
+    def test_sleep_timer_pauses_the_song(self):
+        """When the time is over it's paused, and only then the volume comes back. Or nothing comes after the song."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine import sdaudio
+        from pynicotine.gtkgui.sdplayer import MiniPlayer
+        from pynicotine.sdsleep import OFF, SleepTimer, SONG
+
+        now = [0]
+        player, backend = MiniPlayer.__new__(MiniPlayer), Mock()
+        player.sleep, player._is_silenced, player.muted = SleepTimer(lambda: now[0]), False, False
+        player.volume_scale = Mock(**{"get_value.return_value": 80})
+        player._tell_file = Mock()
+
+        player.sleep.set("15")
+        self.assertFalse(player._update_sleep(backend, sdaudio.PLAYING))
+        backend.set_volume.assert_not_called()
+
+        now[0] = 15 * 60 - 5
+        self.assertFalse(player._update_sleep(backend, sdaudio.PLAYING))
+        backend.set_volume.assert_called_once_with(0.4)
+
+        now[0] = 15 * 60
+        self.assertTrue(player._update_sleep(backend, sdaudio.PLAYING))
+        self.assertEqual([call[0] for call in backend.method_calls], ["set_volume", "pause"])
+        self.assertFalse(player.sleep.is_on)
+
+        self.assertFalse(player._update_sleep(backend, sdaudio.PAUSED))
+        backend.set_volume.assert_called_with(0.8)
+
+        self.assertFalse(player._sleep_after_song())
+        player.sleep.set(SONG)
+        self.assertTrue(player._sleep_after_song())
+        self.assertEqual(player.sleep.choice, OFF)
+
     def test_the_button_does_what_it_says(self):
         """While a song is being opened, which takes a while from a slow disk, it says "Pause"."""
 
@@ -287,6 +416,8 @@ class PlayerTest(TestCase):
                               failed_paths=set())
                 player._get_state.return_value = sdaudio.FAILED
                 player._skip_failed.return_value = False
+                # pylint: disable=protected-access
+                player._update_sleep.return_value = player._go_on.return_value = False
                 sdplayer.MiniPlayer._update(player)  # pylint: disable=protected-access
                 player.details_label.set_text.assert_called_once_with(text)
 
@@ -495,6 +626,22 @@ class PlayerTest(TestCase):
         undo()
         self.assertEqual(player.file_path, others[0])
         self.assertEqual(player.get_next_files(), tuple(songs[1:]))
+
+    def test_what_you_listen_to_is_written_down(self):
+
+        songs = self._create_songs(2)
+        player = self._play(songs, broken=())
+        player.listening = Mock()
+        self.backend.position = 1
+        player._update()  # pylint: disable=protected-access
+        player.listening.update.assert_called_once_with(1, None)
+
+        player.on_next()
+        path, _artist, title, _album = player.listening.start.call_args.args
+        self.assertEqual((path, title), (songs[1], "01"))
+
+        player.close()
+        player.listening.stop.assert_called_once_with()
 
     def test_a_double_click_on_the_song_that_plays_pauses_it(self):
 

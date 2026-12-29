@@ -200,7 +200,7 @@ def main():
 
             wait(1000)
             selector_bar = own.direction_box
-            selector_bar.get_last_child().set_active(True)
+            next(button for button in selector_bar if button.sd_value == "down").set_active(True)
             selector.append([own.direction, selector_bar.is_sliding()])
             wait(2000)
             selector.append([own.direction, selector_bar.is_sliding()])

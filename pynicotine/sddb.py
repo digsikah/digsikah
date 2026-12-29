@@ -391,6 +391,40 @@ SCHEMA_MIGRATIONS = (
         checked_at INTEGER NOT NULL DEFAULT 0
     );
     """,
+
+    # Version 19: your lists of songs. The artist and the title find a song again when its file is in another folder.
+    # No id is used twice: a list that was deleted can come back
+    """
+    CREATE TABLE song_lists (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        name       TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    );
+    CREATE TABLE song_list_items (
+        id       INTEGER PRIMARY KEY,
+        list_id  INTEGER NOT NULL REFERENCES song_lists (id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        path     TEXT NOT NULL,
+        artist   TEXT NOT NULL,
+        title    TEXT NOT NULL
+    );
+    CREATE INDEX song_list_items_order ON song_list_items (list_id, position);
+    """,
+
+    # Version 20: what you've listened to, a row each time. seconds: how long. The names tell a song that is in another
+    # folder now, or that you no longer have
+    """
+    CREATE TABLE plays (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        path      TEXT NOT NULL,
+        artist    TEXT NOT NULL,
+        title     TEXT NOT NULL,
+        album     TEXT NOT NULL,
+        played_at INTEGER NOT NULL,
+        seconds   INTEGER NOT NULL
+    );
+    CREATE INDEX plays_played_at ON plays (played_at);
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -952,6 +986,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """A folder or file was moved or renamed: its rules, accesses and requests go with it, and so do those of
         everything inside it. Returns how many rows changed."""
 
+        shown_path = os.path.normpath(new_path)
         old_path = self.normalize_path(old_path)
         new_path = self.normalize_path(new_path)
         separator = "\\" if self.case_insensitive_paths else os.sep
@@ -961,7 +996,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
                                ("original_sizes", "path"), ("cleaned_tags", "path"),
                                ("collection_songs", "path"),
-                               ("grants", "id"), ("access_request_items", "rowid")):
+                               ("song_list_items", "id"), ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
                         continue
@@ -970,13 +1005,21 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                     inner_path = row["path"][len(old_path):].lstrip(separator)
                     moved_path = new_path.rstrip(separator) + separator + inner_path if inner_path else new_path
 
-                    if table not in {"grants", "access_request_items"}:
+                    if table not in {"song_list_items", "grants", "access_request_items"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
 
                     connection.execute(f"UPDATE OR IGNORE {table} SET path = ? WHERE {key} = ?",
                                        (moved_path, row["key"]))
+                    num_changed += 1
+
+            for row in connection.execute("SELECT DISTINCT path FROM plays").fetchall():
+                # These are kept as they are on the disk
+                if self.is_inside(self.normalize_path(row["path"]), old_path):
+                    inner_path = os.path.normpath(row["path"])[len(old_path):].lstrip("\\/")
+                    connection.execute("UPDATE plays SET path = ? WHERE path = ?", (
+                        os.path.join(shown_path, inner_path) if inner_path else shown_path, row["path"]))
                     num_changed += 1
 
         return num_changed
@@ -1510,6 +1553,84 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute("UPDATE watched_artists SET artist_id = ?, known_ids = ?, checked_at = ? "
                                "WHERE artist = ?", (artist_id, known_ids, checked_at, artist))
+
+    # Lists of songs #
+
+    def get_song_lists(self) -> list[tuple]:
+        """[(id, name, [(path, artist, title), ...])]. The paths are normalized."""
+
+        songs: dict = {}
+
+        for row in self._query("SELECT * FROM song_list_items ORDER BY list_id, position"):
+            songs.setdefault(row["list_id"], []).append((row["path"], row["artist"], row["title"]))
+
+        return [(row["id"], row["name"], songs.get(row["id"], []))
+                for row in self._query("SELECT id, name FROM song_lists ORDER BY id")]
+
+    def save_song_list(self, list_id: int | None, name: str, songs: list[tuple]) -> int:
+        """As it is now, with all its songs in their order: [(path, artist, title)]. Without an id, a new one. With the
+        id of one that was deleted, it's back. Returns its id."""
+
+        with self.transaction() as connection:
+            if list_id is None:
+                list_id = connection.execute("INSERT INTO song_lists (name, created_at) VALUES (?, ?)",
+                                             (name, int(time.time()))).lastrowid
+            else:
+                connection.execute(
+                    "INSERT INTO song_lists (id, name, created_at) VALUES (?, ?, ?) "
+                    "ON CONFLICT (id) DO UPDATE SET name = excluded.name", (list_id, name, int(time.time())))
+
+            connection.execute("DELETE FROM song_list_items WHERE list_id = ?", (list_id,))
+            connection.executemany(
+                "INSERT INTO song_list_items (list_id, position, path, artist, title) VALUES (?, ?, ?, ?, ?)",
+                [(list_id, position, self.normalize_path(path), artist, title)
+                 for position, (path, artist, title) in enumerate(songs)])
+
+        return list_id
+
+    def remove_song_list(self, list_id: int) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("DELETE FROM song_list_items WHERE list_id = ?", (list_id,))
+            connection.execute("DELETE FROM song_lists WHERE id = ?", (list_id,))
+
+    # What you've listened to #
+
+    def add_play(self, path: str, artist: str, title: str, album: str, played_at: int, seconds: int) -> int:
+
+        with self.transaction() as connection:
+            return connection.execute(
+                "INSERT INTO plays (path, artist, title, album, played_at, seconds) VALUES (?, ?, ?, ?, ?, ?)",
+                (path, artist, title, album, played_at, seconds)).lastrowid
+
+    def set_play_seconds(self, play_id: int, seconds: int) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("UPDATE plays SET seconds = ? WHERE id = ?", (seconds, play_id))
+
+    def get_plays(self) -> list[sqlite3.Row]:
+        """The last one first. The paths are as they are on the disk, not normalized: they are shown."""
+        return self._query("SELECT * FROM plays ORDER BY played_at DESC, id DESC")
+
+    def get_plays_state(self) -> tuple:
+        """Another one when there is something new in get_plays(). Its first number: how many there are."""
+        return tuple(self._query_one("SELECT COUNT(*), MAX(id), TOTAL(seconds) FROM plays"))
+
+    def clear_plays(self) -> list[tuple]:
+        """Returns what there was, for restore_plays()."""
+
+        with self.transaction() as connection:
+            rows = [tuple(row) for row in connection.execute("SELECT * FROM plays").fetchall()]
+            connection.execute("DELETE FROM plays")
+
+        return rows
+
+    def restore_plays(self, rows: list[tuple]) -> None:
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "INSERT OR IGNORE INTO plays (id, path, artist, title, album, played_at, seconds) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
 
     def get_download_path(self, username: str, virtual_path: str) -> str | None:
         """Where a download was saved the last time it finished, with the name and the folder it was given."""

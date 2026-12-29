@@ -18596,6 +18596,10 @@ msgid "Show everything"
 msgstr "Erakutsi dena"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr "Baina lehenago entzun duzu musika."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "Baina lehenagoko jarduera badago."
 
@@ -19127,8 +19131,8 @@ msgid "No songs in this period."
 msgstr "Ez dago abestirik aldi honetan."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
-msgstr "Beste batzuk deskargatutakoan, hemen agertuko dira zure artistak, zure generoak eta beste bitxikeria batzuk."
+msgid "You haven't downloaded enough yet to tell your tastes."
+msgstr "Oraindik gutxi deskargatu duzu zure gustuak jakiteko."
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21088,7 +21092,7 @@ msgstr "Lehendik partekatzen dituzu"
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "“%s” is already in your shared folders."
-msgstr "«%s» lehendik zure karpeta partekatuetan dago."
+msgstr "«%s» lehendik zure partekatutako karpetetan dago."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -21098,7 +21102,7 @@ msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan dago, eta hura b
 #: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "These are already in your shared folders: %s."
-msgstr "Hauek lehendik zure karpeta partekatuetan daude: %s."
+msgstr "Hauek lehendik zure partekatutako karpetetan daude: %s."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "The other folder has been added."
@@ -21620,6 +21624,90 @@ msgstr "Aktibatu kanpaia artista baten orrian, eta abisua jasoko duzu zerbait at
 msgid "release, album, bell, MusicBrainz"
 msgstr "argitalpena, albuma, kanpaia, abisua, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Jarraitu antzeko musikarekin"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "Album edo zerrenda bat amaitzean, genero bereko zure abestiak datoz"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, irratia, generoa, albuma, zerrenda, jarraitu"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Sleep timer"
+msgstr "Lo egiteko tenporizadorea"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 15 minutes"
+msgstr "15 minutu barru"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 30 minutes"
+msgstr "30 minutu barru"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 45 minutes"
+msgstr "45 minutu barru"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In an hour"
+msgstr "Ordubete barru"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "When the song ends"
+msgstr "Abestia amaitzean"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "The music stops when the song ends"
+msgstr "Musika abestia amaitzean geldituko da"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+#, python-format
+msgid "The music stops in %s minute"
+msgid_plural "The music stops in %s minutes"
+msgstr[0] "Musika minutu %s barru geldituko da"
+msgstr[1] "Musika %s minutu barru geldituko da"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Between songs"
+msgstr "Abesti batetik bestera"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When the player goes from one song to the next by itself"
+msgstr "Erreproduzitzailea bere kabuz hurrengora pasatzean"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "A short pause"
+msgstr "Etenaldi laburra"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "No gaps"
+msgstr "Etenik gabe"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Crossfade"
+msgstr "Gurutzatutako iraungipena"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "gapless, crossfade, silence, album, mix, DJ"
+msgstr "gapless, crossfade, isiltasuna, albuma, nahasketa, DJ"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Antzeko musika"
+
+msgid "Waveform of the song"
+msgstr "Abestiaren uhin-forma"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "Erreproduzigailuaren leihoko barrak zati bakoitza zein ozen dagoen erakusten du"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "soinua, bolumena, SoundCloud, posizioa, barra, waveform"
+
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Since the first day"
 msgstr "Lehen egunetik"
@@ -21662,3 +21750,154 @@ msgstr "Herrialde nagusiak"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "USA"
 msgstr "AEB"
+
+msgid "New list"
+msgstr "Zerrenda berria"
+
+msgid "New list…"
+msgstr "Zerrenda berria…"
+
+msgid "No list with “%s”"
+msgstr "Ez dago «%s» duen zerrendarik"
+
+msgid "You don't have any lists"
+msgstr "Ez duzu zerrendarik"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Bildu bata bestearen atzetik entzun nahi dituzun abestiak, dauden lekuan daudela. Ez da fitxategirik mugitzen."
+
+msgid "Show the lists"
+msgstr "Erakutsi zerrendak"
+
+msgid "This list is empty"
+msgstr "Zerrenda hau hutsik dago"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Egin klik eskuineko botoiarekin zure bildumako abesti edo album batean eta aukeratu «Gehitu zerrenda batera»."
+
+msgid "Add to a list"
+msgstr "Gehitu zerrenda batera"
+
+msgid "Save as M3U…"
+msgstr "Gorde M3U gisa…"
+
+msgid "Delete the list"
+msgstr "Ezabatu zerrenda"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "Ezin izan da zerrenda gorde. Ba al dago lekurik diskoan?"
+
+msgid "You already have a list called “%s”"
+msgstr "Baduzu «%s» izeneko zerrenda bat"
+
+msgid "Already in “%s”"
+msgstr "Badago «%s» zerrendan"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "«%(list)s» zerrendara gehituta: %(song)s"
+
+msgid "Rename the list"
+msgstr "Aldatu zerrendaren izena"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "«%s» ezabatuta. Abestiek zure bilduman jarraitzen dute"
+
+msgid "Removed from the list: %s"
+msgstr "Zerrendatik kenduta: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "Ezin izan da fitxategia hor gorde"
+
+msgid "Saved: %s"
+msgstr "Gordeta: %s"
+
+msgid "Your lists of songs"
+msgstr "Zure abesti-zerrendak"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "Zure bilduman, egin klik eskuineko botoiarekin abesti edo album batean eta aukeratu «Gehitu zerrenda batera». Zerrendek beren fitxa dute hor, eta M3U fitxategi gisa gorde daitezke beste erreproduzigailuetarako. Haiengatik ez da fitxategirik mugitzen, kopiatzen edo partekatzen."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "zerrenda %(num)s"
+msgstr[1] "%(num)s zerrenda"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "abesti %(num)s ez dago orain zure partekatutako karpetetan."
+msgstr[1] "%(num)s abesti ez daude orain zure partekatutako karpetetan."
+
+msgid "Remove them from the list"
+msgstr "Kendu zerrendatik"
+
+msgid "Remove it from the list"
+msgstr "Kendu zerrendatik"
+
+msgid "Remember what you listen to"
+msgstr "Apuntatu entzuten duzuna"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Ordenagailu honetan bakarrik: beste inork ez du ikusten"
+
+msgid "Clear what you've listened to"
+msgstr "Ezabatu entzun duzuna"
+
+msgid "Done: there's nothing written down"
+msgstr "Eginda: ez dago ezer apuntatuta"
+
+msgid "What you've listened to, deleted"
+msgstr "Entzun duzuna, ezabatuta"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historia, erreprodukzioak, zenbat aldiz, entzunenak, Last.fm, pribatutasuna"
+
+msgid "What you listen to"
+msgstr "Entzuten duzuna"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Orokorra atalean desaktiba edo ezaba dezakezu."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr "Entzunena"
+
+msgid "Listened to"
+msgstr "Entzunda"
+
+msgid "Lately"
+msgstr "Azkenaldian"
+
+msgid "Long ago"
+msgstr "Aspaldian"
+
+msgid "Not listened to yet"
+msgstr "Entzun gabe"
+
+msgid "Albums you listen to most"
+msgstr "Gehien entzuten dituzun albumak"
+
+msgid "Artists you listen to most"
+msgstr "Gehien entzuten dituzun artistak"
+
+msgid "Songs you listen to most"
+msgstr "Gehien entzuten dituzun abestiak"
+
+msgid "When you listen most"
+msgstr "Noiz entzuten duzun gehien"
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr "Oraindik gutxi entzun duzu zure gustuak jakiteko."
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr "Ez duzu ezer entzun azken 7 egunetan"
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr "Ez duzu ezer entzun azken 30 egunetan"
+
+msgid "You haven't listened to anything in the last year"
+msgstr "Ez duzu ezer entzun azken urtean"
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] "behin"
+msgstr[1] "%(num)s aldiz"

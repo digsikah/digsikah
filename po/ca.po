@@ -20205,6 +20205,10 @@ msgid "Show everything"
 msgstr "Mostra-ho tot"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr "Però abans sí que has escoltat música."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "Però abans sí que hi ha moviments."
 
@@ -20736,8 +20740,8 @@ msgid "No songs in this period."
 msgstr "Cap cançó en aquest període."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
-msgstr "Quan n'hagis baixat uns quants més, aquí hi sortiran els teus artistes, els teus gèneres i altres curiositats."
+msgid "You haven't downloaded enough yet to tell your tastes."
+msgstr "Encara has baixat massa poc per saber els teus gustos."
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -23229,6 +23233,90 @@ msgstr "Activa la campana a la pàgina d'un artista i rebràs un avís quan treg
 msgid "release, album, bell, MusicBrainz"
 msgstr "llançament, àlbum, campana, avís, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Continua amb música semblant"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "En acabar-se un àlbum o una llista, sonen cançons teves del mateix gènere"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, ràdio, gènere, àlbum, llista, que continuï sol"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Sleep timer"
+msgstr "Temporitzador per dormir"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 15 minutes"
+msgstr "D'aquí a 15 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 30 minutes"
+msgstr "D'aquí a 30 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In 45 minutes"
+msgstr "D'aquí a 45 minuts"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "In an hour"
+msgstr "D'aquí a una hora"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "When the song ends"
+msgstr "Quan s'acabi la cançó"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "The music stops when the song ends"
+msgstr "La música s'atura quan s'acabi la cançó"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+#, python-format
+msgid "The music stops in %s minute"
+msgid_plural "The music stops in %s minutes"
+msgstr[0] "La música s'atura d'aquí a %s minut"
+msgstr[1] "La música s'atura d'aquí a %s minuts"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Between songs"
+msgstr "Entre cançó i cançó"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When the player goes from one song to the next by itself"
+msgstr "Quan el reproductor passa tot sol a la següent"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "A short pause"
+msgstr "Una pausa curta"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "No gaps"
+msgstr "Sense talls"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Crossfade"
+msgstr "Fosa encadenada"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "gapless, crossfade, silence, album, mix, DJ"
+msgstr "gapless, crossfade, silenci, àlbum, barreja, DJ"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Música semblant"
+
+msgid "Waveform of the song"
+msgstr "Forma d'ona de la cançó"
+
+msgid "The bar in the player's window shows how loud each part of the song is"
+msgstr "La barra de la finestra del reproductor ensenya com de fort sona cada part"
+
+msgid "sound, loudness, SoundCloud, position, bar"
+msgstr "so, volum, SoundCloud, posició, barra, waveform"
+
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Since the first day"
 msgstr "Des del primer dia"
@@ -23271,3 +23359,154 @@ msgstr "On més et baixen"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "USA"
 msgstr "EUA"
+
+msgid "New list"
+msgstr "Llista nova"
+
+msgid "New list…"
+msgstr "Llista nova…"
+
+msgid "No list with “%s”"
+msgstr "Cap llista amb «%s»"
+
+msgid "You don't have any lists"
+msgstr "No tens cap llista"
+
+msgid "Put together the songs you want to hear one after the other, wherever they are. No file is moved."
+msgstr "Ajunta les cançons que vols escoltar una darrere l'altra, siguin on siguin. No es mou cap fitxer."
+
+msgid "Show the lists"
+msgstr "Mostra les llistes"
+
+msgid "This list is empty"
+msgstr "Aquesta llista és buida"
+
+msgid "Right-click a song or an album of your collection and choose “Add to a list”."
+msgstr "Fes clic dret en una cançó o un àlbum de la teva col·lecció i tria «Afegeix a una llista»."
+
+msgid "Add to a list"
+msgstr "Afegeix a una llista"
+
+msgid "Save as M3U…"
+msgstr "Desa com a M3U…"
+
+msgid "Delete the list"
+msgstr "Elimina la llista"
+
+msgid "The list couldn't be saved. Is there room on your disk?"
+msgstr "No s'ha pogut desar la llista. Hi ha lloc al disc?"
+
+msgid "You already have a list called “%s”"
+msgstr "Ja tens una llista que es diu «%s»"
+
+msgid "Already in “%s”"
+msgstr "Ja és a «%s»"
+
+msgid "Added to “%(list)s”: %(song)s"
+msgstr "Afegit a «%(list)s»: %(song)s"
+
+msgid "Rename the list"
+msgstr "Canvia el nom de la llista"
+
+msgid "“%s” deleted. Its songs are still in your collection"
+msgstr "«%s» eliminada. Les cançons continuen a la teva col·lecció"
+
+msgid "Removed from the list: %s"
+msgstr "Tret de la llista: %s"
+
+msgid "The file couldn't be saved there"
+msgstr "No s'ha pogut desar el fitxer aquí"
+
+msgid "Saved: %s"
+msgstr "Desat: %s"
+
+msgid "Your lists of songs"
+msgstr "Les teves llistes de cançons"
+
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
+
+msgid "%(num)s list"
+msgid_plural "%(num)s lists"
+msgstr[0] "%(num)s llista"
+msgstr[1] "%(num)s llistes"
+
+msgid "%(num)s song isn't in your shared folders now."
+msgid_plural "%(num)s songs aren't in your shared folders now."
+msgstr[0] "%(num)s cançó no és ara a les teves carpetes compartides."
+msgstr[1] "%(num)s cançons no són ara a les teves carpetes compartides."
+
+msgid "Remove them from the list"
+msgstr "Treu-les de la llista"
+
+msgid "Remove it from the list"
+msgstr "Treu-la de la llista"
+
+msgid "Remember what you listen to"
+msgstr "Apunta què escoltes"
+
+msgid "Only on this computer: nobody else sees it"
+msgstr "Només en aquest ordinador: ningú més ho veu"
+
+msgid "Clear what you've listened to"
+msgstr "Esborra el que has escoltat"
+
+msgid "Done: there's nothing written down"
+msgstr "Fet: no hi ha res apuntat"
+
+msgid "What you've listened to, deleted"
+msgstr "El que has escoltat, esborrat"
+
+msgid "history, plays, play count, most played, Last.fm, privacy"
+msgstr "historial, reproduccions, cops, més escoltades, Last.fm, privacitat"
+
+msgid "What you listen to"
+msgstr "El que escoltes"
+
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
+msgstr "El reproductor apunta quines cançons has escoltat i quan. Ningú més ho veu. Ho pots apagar o esborrar a Configuració › General."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr "Més escoltat"
+
+msgid "Listened to"
+msgstr "Escoltat"
+
+msgid "Lately"
+msgstr "Últimament"
+
+msgid "Long ago"
+msgstr "Fa temps"
+
+msgid "Not listened to yet"
+msgstr "Sense escoltar"
+
+msgid "Albums you listen to most"
+msgstr "Àlbums que més escoltes"
+
+msgid "Artists you listen to most"
+msgstr "Artistes que més escoltes"
+
+msgid "Songs you listen to most"
+msgstr "Cançons que més escoltes"
+
+msgid "When you listen most"
+msgstr "Quan més escoltes"
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr "Encara has escoltat massa poc per saber els teus gustos."
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr "No has escoltat res en els últims 7 dies"
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr "No has escoltat res en els últims 30 dies"
+
+msgid "You haven't listened to anything in the last year"
+msgstr "No has escoltat res en l'últim any"
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] "%(num)s cop"
+msgstr[1] "%(num)s cops"

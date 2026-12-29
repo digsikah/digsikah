@@ -1,19 +1,23 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The equalizer of the player: how much louder or softer the low, the middle and the high sounds are.
+"""The equalizer of the player: how much louder or softer the low, the middle and the high sounds are. And one song
+after another without a silence, or over the end of the one before, which the usual player can't do either.
 
 On Windows, a song that goes through it is decoded by Media Foundation (IMFSourceReader) and sounds through XAudio2,
 whose effect of four bands does the work. Both come with Windows. The usual player (sdaudio.py) can't be given an effect
-without a component of our own installed, so this one only plays while the equalizer is on."""
+without a component of our own installed, so this one only plays while the equalizer, or one of those, is on."""
 
+import math
 import sys
 import threading
+import time
 
 from collections import deque
 
 from pynicotine.logfacility import log
 from pynicotine.sdcom import ComCaller
+from pynicotine.utils import encode_path
 
 # Where each band is, in Hz: bass, mids, vocals, treble
 BANDS = (90, 500, 2500, 9000)
@@ -52,7 +56,7 @@ def get_headroom(gains):
     return get_level(-max(0, *gains))
 
 
-class _Windows(ComCaller):
+class Windows(ComCaller):
     """What there is in the DLLs, and how it's called. It raises OSError where it's missing."""
 
     # pylint: disable=invalid-name
@@ -127,87 +131,117 @@ class _Windows(ComCaller):
         self.Gains = ctypes.c_float * (3 * len(BANDS))
 
 
-class _Song(threading.Thread):
-    """A file that sounds through the equalizer. It has a thread to itself, that decodes a little ahead of the sound;
-    the others only leave here what they want, and read where it is."""
+def get_mp3_silence(file_path):
+    """How many samples of silence the MP3 format puts before and after the song, as Windows decodes it. Most programs
+    that make an MP3 write it down, in a first frame that has no sound; without that, it isn't known: (0, 0)."""
 
-    AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
-    WAIT = 0.03
-    MAX_TIME_ERROR = 1   # seconds
+    with open(encode_path(file_path), "rb") as file:
+        header = file.read(10)
+        start = 0
+
+        while header[:3] == b"ID3" and len(header) == 10:
+            # Seven bits in each byte of the size, and maybe a copy of the header at the end
+            size = sum((byte & 0x7f) << shift for byte, shift in zip(header[6:], (21, 14, 7, 0)))
+            start += 10 + size + (10 if header[5] & 0x10 else 0)
+            file.seek(start)
+            header = file.read(10)
+
+        file.seek(start)
+        frame = file.read(200)
+
+    if len(frame) < 200 or frame[0] != 0xff or frame[1] & 0xe6 != 0xe2:
+        return 0, 0  # it doesn't start with a frame of MP3
+
+    is_mpeg_1, is_mono = frame[1] & 0x18 == 0x18, frame[3] & 0xc0 == 0xc0
+    place = 4 + ((17 if is_mono else 32) if is_mpeg_1 else (9 if is_mono else 17))
+
+    if frame[place:place + 4] not in {b"Xing", b"Info"}:
+        return 0, 0
+
+    flags = frame[place + 7]
+    place += 8 + sum(size for flag, size in ((1, 4), (2, 4), (4, 100), (8, 4)) if flags & flag)
+
+    if frame[place:place + 4] not in {b"LAME", b"Lavf", b"Lavc"}:
+        return 0, 0
+
+    values = int.from_bytes(frame[place + 21:place + 24], "big")
+    before, after = values >> 12, values & 0xfff
+
+    # Windows decodes that first frame too, and leaves out the first 528 samples that any decoder is late by
+    return (1152 if is_mpeg_1 else 576) + before + 1, max(0, after - 529)
+
+
+class SongFile:
+    """A file that Windows decodes, piece by piece, into samples of 32 bits."""
+
     UNITS = 10_000_000   # of 100 ns, in a second
     FIRST_AUDIO, WHOLE_FILE, ALL_STREAMS = 0xFFFFFFFD, 0xFFFFFFFF, 0xFFFFFFFE
-    MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
 
-    # Methods of the voices of XAudio2
-    SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
+    def __init__(self, windows, file_path):
 
-    def __init__(self, windows, file_path, gains, volume):
-
-        super().__init__(name="DigsikahEqualizer", daemon=True)
         self.windows = windows
         self.file_path = file_path
-        self.gains = gains
-        self.volume = volume
-        self.is_wanted = False     # to sound: otherwise it's paused
-        self.seek_to = None
-        self.state = "loading"     # as the ones of sdaudio
-        self.position = 0
         self.duration = None
-        self._must_end = False
-        self._wake = threading.Event()
-        self._reader = self._engine = self._effect = None
-        self._master = self._submix = self._voice = None
+        self._reader = None
         self._format = None
-        self._buffers = deque()    # they must stay in memory until they have sounded
-        self._start_time = None    # of the first sample that this voice was given
-        self._asked_time = None    # where it was asked to go
-        self._num_given = 0        # samples, since then
         self._is_started = False   # something of the file has been read
-        self._is_read = False
-        self._is_sounding = False
-        self._applied = None
+        self._is_read = False      # all of it
+        self._silence = 0, 0       # samples before and after the song, that aren't part of it
+        self._num_skipped = 0      # bytes, of the ones before
+        self._last_data = b""      # it may be of the ones after
 
-    def set(self, **values):
+    @property
+    def is_read(self):
+        return self._is_read
 
-        for name, value in values.items():
-            setattr(self, name, value)
+    @property
+    def sound_format(self):
+        return self._format.channels, self._format.rate
 
-        self._wake.set()
+    def open(self):
 
-    def end(self):
-        self._must_end = True
-        self._wake.set()
+        self._open_file()
 
-    def run(self):
+        if self.file_path.lower().endswith(".mp3"):
+            self._silence = get_mp3_silence(self.file_path)
 
-        windows = self.windows
-        windows.ole32.CoInitializeEx(None, 0)
-        has_started = False
+    def read_data(self):
+        """The next piece of the song, without the silence of its format."""
 
-        try:
-            windows.check(windows.mfplat.MFStartup(0x20070, 1))
-            has_started = True
-            self._open_file()
-            self._open_sound()
+        seconds, data = self._read_data()
+        before, after = (num_samples * self._format.block for num_samples in self._silence)
 
-            while not self._must_end:
-                self._step()
-                self._wake.wait(self.WAIT)
-                self._wake.clear()
+        if self._num_skipped < before:
+            num_bytes = min(before - self._num_skipped, len(data))
+            self._num_skipped += num_bytes
+            data = data[num_bytes:]
 
-        except Exception as error:  # pylint: disable=broad-except
-            log.add_debug("Player: the equalizer can't play %s: %s", (self.file_path, error))
-            self.state = "failed"
+        if after:
+            data = self._last_data + data
+            self._last_data = data[-after:]
+            data = data[:-after]
 
-        finally:
-            self._close()
+        return seconds, data
 
-            if has_started:
-                windows.mfplat.MFShutdown()
+    def _skip_silence(self, is_at_start):
+        """After going to another point."""
 
-            windows.ole32.CoUninitialize()
+        self._num_skipped = 0 if is_at_start else self._silence[0] * self._format.block
+        self._last_data = b""
 
-    # Opening #
+    def close(self):
+        self.windows.release(self._reader)
+        self._reader = None
+
+    def take(self, other):
+        """It becomes another file, that is already open."""
+
+        # pylint: disable=protected-access
+        self.file_path, self.duration, self._reader, self._format = (
+            other.file_path, other.duration, other._reader, other._format)
+        self._is_started, self._is_read = other._is_started, other._is_read
+        self._silence, self._num_skipped, self._last_data = other._silence, other._num_skipped, other._last_data
+        other._reader = None
 
     def _open_file(self):
 
@@ -252,6 +286,167 @@ class _Song(threading.Thread):
         except OSError:
             pass  # the tags usually say it
 
+    def _read_sample(self):
+        """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
+        windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
+                     ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
+        self._is_started = True
+
+        if flags.value & 1:
+            windows.release(sample)
+            raise OSError("the file can't be read any further")
+
+        if flags.value & 2:
+            self._is_read = True
+
+        return timestamp.value / self.UNITS, sample
+
+    def _read_data(self):
+        """The time of the next piece, and its bytes, if there are any."""
+
+        windows, ctypes = self.windows, self.windows.ctypes
+        seconds, sample = self._read_sample()
+
+        if not sample:
+            return seconds, b""
+
+        media_buffer = ctypes.c_void_p()
+
+        try:
+            windows.call(sample, 41, ctypes.byref(media_buffer))
+            data, num_bytes = ctypes.c_void_p(), ctypes.c_uint32()
+            windows.call(media_buffer, 3, ctypes.byref(data), None, ctypes.byref(num_bytes))
+
+            try:
+                return seconds, ctypes.string_at(data, num_bytes.value)
+            finally:
+                windows.call(media_buffer, 4)
+        finally:
+            windows.release(media_buffer)
+            windows.release(sample)
+
+
+class _Song(SongFile, threading.Thread):
+    """A file that sounds through the equalizer. It has a thread to itself, that decodes a little ahead of the sound;
+    the others only leave here what they want, and read where it is."""
+
+    AHEAD = 1.5          # seconds decoded before they sound: enough for the window to be busy meanwhile
+    WAIT = 0.03
+    MAX_TIME_ERROR = 1   # seconds
+    MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
+
+    # Methods of the voices of XAudio2
+    TURN_EFFECT_ON, TURN_EFFECT_OFF = 3, 4
+    SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
+
+    def __init__(self, windows, file_path, gains, volume, fade=0):
+        """fade: seconds that it takes to be heard whole."""
+
+        threading.Thread.__init__(self, name="DigsikahEqualizer", daemon=True)
+        SongFile.__init__(self, windows, file_path)
+        self.gains = gains
+        self.volume = volume
+        self.is_wanted = False     # to sound: otherwise it's paused
+        self.seek_to = None
+        self.state = "loading"     # as the ones of sdaudio
+        self.position = 0
+        self.next_path = None      # the song to go on with, without a silence
+        self.moved_to = None       # it's already in that one
+        self._next_file = None
+        self._refused_path = None  # one that can't come right after, because it isn't like this one or can't be read
+        self._next_start = None    # its first sample, among all the ones that this voice was given
+        self._first_sample = 0     # the same, of this song
+        self._fade_seconds = fade
+        self._fade_start = None
+        self._is_leaving = False
+        self._must_end = False
+        self._wake = threading.Event()
+        self._engine = self._effect = None
+        self._master = self._submix = self._voice = None
+        self._buffers = deque()    # they must stay in memory until they have sounded
+        self._start_time = None    # of the first sample that this voice was given
+        self._asked_time = None    # where it was asked to go
+        self._num_given = 0        # samples, since then
+        self._is_sounding = False
+        self._applied = None
+
+    def set(self, **values):
+
+        for name, value in values.items():
+            setattr(self, name, value)
+
+        self._wake.set()
+
+    def end(self):
+        self._must_end = True
+        self._wake.set()
+
+    def leave(self, seconds):
+        """It goes down little by little, and ends."""
+
+        # The seconds go last: its thread looks at them first
+        self._fade_seconds = 0
+        self._fade_start, self._is_leaving = time.monotonic(), True
+        self._fade_seconds = seconds
+        self._wake.set()
+
+    def _get_fade(self):
+        """How loud it is while it comes in or leaves, from 0 to 1. Two songs at once sound as loud as one."""
+
+        if not self._fade_seconds:
+            return 1
+
+        if self._fade_start is None:
+            if not self.is_wanted:
+                return 0
+
+            self._fade_start = time.monotonic()
+
+        done = min(1, (time.monotonic() - self._fade_start) / self._fade_seconds)
+
+        if self._is_leaving:
+            self._must_end = self._must_end or done == 1
+            return math.cos(done * math.pi / 2)
+
+        if done == 1:
+            self._fade_seconds = 0
+
+        return math.sin(done * math.pi / 2)
+
+    def run(self):
+
+        windows = self.windows
+        windows.ole32.CoInitializeEx(None, 0)
+        has_started = False
+
+        try:
+            windows.check(windows.mfplat.MFStartup(0x20070, 1))
+            has_started = True
+            self.open()
+            self._open_sound()
+
+            while not self._must_end:
+                self._step()
+                self._wake.wait(self.WAIT)
+                self._wake.clear()
+
+        except Exception as error:  # pylint: disable=broad-except
+            log.add_debug("Player: the equalizer can't play %s: %s", (self.file_path, error))
+            self.state = "failed"
+
+        finally:
+            self._close()
+
+            if has_started:
+                windows.mfplat.MFShutdown()
+
+            windows.ole32.CoUninitialize()
+
+    # Opening #
+
     def _open_sound(self):
 
         windows, ctypes = self.windows, self.windows.ctypes
@@ -284,6 +479,7 @@ class _Song(threading.Thread):
         self._voice = voice
         self._is_sounding = self._is_read = False
         self._start_time = None
+        self._first_sample = 0
 
     def _close_voice(self):
 
@@ -301,6 +497,8 @@ class _Song(threading.Thread):
             for voice in (self._submix, self._master):
                 if voice:
                     self.windows.call(voice, self.DESTROY, result=self.windows.ctypes.c_long)
+
+            self._close_next()
 
             for pointer in (self._effect, self._engine, self._reader):
                 self.windows.release(pointer)
@@ -324,8 +522,17 @@ class _Song(threading.Thread):
         while len(self._buffers) > num_queued:
             self._buffers.popleft()
 
+        if self._next_start is not None and num_played >= self._next_start:
+            self._move_to_next()
+
         while not self._is_read and not self._must_end and self._get_time_ahead(num_played) < self.AHEAD:
             self._read()
+
+        self._prepare_next()
+
+        while (self._is_read and self._next_file is not None and not self._next_file.is_read and not self._must_end
+               and self._get_time_ahead(num_played) < self.AHEAD):
+            self._read_next()
 
         if self.is_wanted != self._is_sounding:
             self._is_sounding = self.is_wanted
@@ -333,26 +540,30 @@ class _Song(threading.Thread):
                               self.windows.ctypes.c_uint32(0), self.windows.ctypes.c_uint32(0))
 
         if self.seek_to is None:
-            self.position = (self._start_time or 0) + num_played / self._format.rate
+            self.position = (self._start_time or 0) + max(0, num_played - self._first_sample) / self._format.rate
 
-        if self._is_read and not self._get_voice_state()[0]:
+        if self._is_read and self._next_start is None and not self._get_voice_state()[0]:
             self.state = "ended"
         else:
             self.state = "playing" if self.is_wanted else "paused"
 
     def _apply(self):
 
-        values = self.gains, self.volume
+        values = self.gains, self.volume * self._get_fade()
 
         if values == self._applied:
             return
 
         windows, ctypes = self.windows, self.windows.ctypes
+
+        # With everything at 0 it doesn't touch the sound
+        windows.call(self._submix, self.TURN_EFFECT_ON if any(self.gains) else self.TURN_EFFECT_OFF,
+                     ctypes.c_uint32(0), ctypes.c_uint32(0))
         parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, self.gains)
                                      for value in (frequency, get_level(gain), BANDWIDTH)))
         windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
                      ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
-        windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(self.volume * get_headroom(self.gains)),
+        windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(values[1] * get_headroom(self.gains)),
                      ctypes.c_uint32(0))
         self._applied = values
 
@@ -373,6 +584,7 @@ class _Song(threading.Thread):
         self.position = seconds = self.seek_to
         self.seek_to = None
         self._close_voice()
+        self._close_next()
 
         if not self._is_started:
             # Until something is read, Windows says yes and stays at the start
@@ -381,51 +593,80 @@ class _Song(threading.Thread):
         value = windows.PropVariant(vt=20, value=int(max(0, seconds) * self.UNITS))
         windows.call(self._reader, 8, ctypes.byref(windows.NO_GUID), ctypes.byref(value))
         self._open_voice()
+        self._skip_silence(is_at_start=seconds <= 0)
         self._asked_time = seconds
 
-    def _read_sample(self):
-        """Its time, and the sample itself, if there's any: whoever asks for it releases it."""
+    # The next one, without a silence #
 
-        windows, ctypes = self.windows, self.windows.ctypes
-        flags, timestamp, sample = ctypes.c_uint32(), ctypes.c_longlong(), ctypes.c_void_p()
-        windows.call(self._reader, 9, ctypes.c_uint32(self.FIRST_AUDIO), ctypes.c_uint32(0), None,
-                     ctypes.byref(flags), ctypes.byref(timestamp), ctypes.byref(sample))
-        self._is_started = True
+    def _close_next(self):
 
-        if flags.value & 1:
-            windows.release(sample)
-            raise OSError("the file can't be read any further")
+        if self._next_file is not None:
+            self._next_file.close()
 
-        if flags.value & 2:
-            self._is_read = True
+        self._next_file = self._next_start = None
 
-        return timestamp.value / self.UNITS, sample
+    def _prepare_next(self):
+        """It's opened before it's needed: its disk may be slow. Its sound goes after this one's, in the same voice, so
+        both must have the same rate and channels, as the songs of an album."""
+
+        next_path = self.next_path
+
+        if self._next_file is not None:
+            if self._next_file.file_path == next_path:
+                return
+
+            if self._next_start is not None:
+                # Its start was waiting to sound already: this one is put again without it
+                self.seek_to = self.position
+
+            self._close_next()
+
+        if next_path is None or next_path == self._refused_path or self.seek_to is not None:
+            return
+
+        next_file = SongFile(self.windows, next_path)
+
+        try:
+            next_file.open()
+        except OSError as error:
+            log.add_debug("Player: %s can't come without a silence: %s", (next_path, error))
+        else:
+            if next_file.sound_format == self.sound_format:
+                self._next_file = next_file
+                return
+
+        next_file.close()
+        self._refused_path = next_path
+
+    def _read_next(self):
+
+        _seconds, data = self._next_file.read_data()
+
+        if self._next_start is None:
+            self._next_start = self._num_given
+
+        if data:
+            self._num_given += len(data) // self._format.block
+            self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
+
+    def _move_to_next(self):
+
+        next_file, self._next_file = self._next_file, None
+        self.close()
+        self.take(next_file)
+        self._first_sample, self._next_start = self._next_start, None
+        self._start_time, self._asked_time = 0, None
+        self._refused_path = None
+        # In this order, so that nobody leaves it this same song as the next one
+        self.moved_to = self.file_path
+        self.next_path = None
 
     def _read(self):
         """Decodes one more piece of the file and leaves it in the queue of the voice."""
 
-        windows, ctypes = self.windows, self.windows.ctypes
-        seconds, sample = self._read_sample()
+        seconds, data = self.read_data()
 
-        if not sample:
-            return
-
-        media_buffer = ctypes.c_void_p()
-
-        try:
-            windows.call(sample, 41, ctypes.byref(media_buffer))
-            data, num_bytes = ctypes.c_void_p(), ctypes.c_uint32()
-            windows.call(media_buffer, 3, ctypes.byref(data), None, ctypes.byref(num_bytes))
-
-            try:
-                piece = ctypes.create_string_buffer(ctypes.string_at(data, num_bytes.value), num_bytes.value)
-            finally:
-                windows.call(media_buffer, 4)
-        finally:
-            windows.release(media_buffer)
-            windows.release(sample)
-
-        if not num_bytes.value:
+        if not data:
             return
 
         if self._start_time is None:
@@ -434,8 +675,8 @@ class _Song(threading.Thread):
             self._start_time = self._asked_time if is_wrong else seconds
             self._num_given = 0
 
-        self._num_given += num_bytes.value // self._format.block
-        self._submit(piece)
+        self._num_given += len(data) // self._format.block
+        self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
 
     def _submit(self, piece):
 
@@ -450,8 +691,9 @@ class EqualizedPlayer:
 
     def __init__(self):
 
-        self._windows = _Windows()
+        self._windows = Windows()
         self._song = None
+        self._leaving_song = None  # it goes down while the next one comes in
         self._volume = 0.7
         self._gains = (0,) * len(BANDS)
 
@@ -462,18 +704,44 @@ class EqualizedPlayer:
         if self._song is not None:
             self._song.set(gains=self._gains)
 
-    def open(self, file_path):
+    def open(self, file_path, fade=0):
+        """fade: seconds in which it takes the place of the one that sounds."""
 
-        self.close()
-        self._song = _Song(self._windows, file_path, self._gains, self._get_level())
+        if fade and self._song is not None and self.get_state() == "playing":
+            self._end_leaving()
+            self._leaving_song, self._song = self._song, None
+            self._leaving_song.leave(fade)
+        else:
+            fade = 0
+            self.close()
+
+        self._song = _Song(self._windows, file_path, self._gains, self._get_level(), fade)
         self._song.start()
         return True
+
+    def set_next(self, file_path):
+        """The song to go on with when this one ends, without a silence, or None."""
+
+        if self._song is not None and self._song.next_path != file_path and self._song.moved_to is None:
+            self._song.set(next_path=file_path)
+
+    def take_moved(self):
+        """The song that it has gone on with, only once."""
+
+        if self._song is None:
+            return None
+
+        moved_to, self._song.moved_to = self._song.moved_to, None
+        return moved_to
 
     def play(self):
         if self._song is not None:
             self._song.set(is_wanted=True)
 
     def pause(self):
+
+        self._end_leaving()
+
         if self._song is not None:
             self._song.set(is_wanted=False)
 
@@ -513,10 +781,19 @@ class EqualizedPlayer:
 
         self._volume = volume
 
-        if self._song is not None:
-            self._song.set(volume=self._get_level())
+        for song in (self._song, self._leaving_song):
+            if song is not None:
+                song.set(volume=self._get_level())
+
+    def _end_leaving(self):
+
+        if self._leaving_song is not None:
+            self._leaving_song.end()
+            self._leaving_song = None
 
     def close(self):
+
+        self._end_leaving()
 
         if self._song is not None:
             self._song.end()

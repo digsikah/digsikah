@@ -49,7 +49,7 @@ def main():
         # With the keyboard: the long steps, on to what was found, and back to the album that you opened
         sdspace._state["is_keyboard"] = True  # pylint: disable=protected-access
         page.kind_buttons["albums"].set_active(True)
-        page.grouping_buttons["years"].set_active(True)
+        page.choose_grouping("years")
         yield 500
 
         def get_focused():
@@ -147,7 +147,7 @@ def main():
         summary["items"] = ([album._replace(genre=("Jazz", "Dub", "Rock")[index % 3])
                              for index, album in enumerate(albums)], songs)
         page.refresh()
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         yield 900
         played = []
         play_album, page.play_album = page.play_album, lambda file_paths, **_kwargs: played.append(set(file_paths))
@@ -165,12 +165,13 @@ def main():
             popover = next(child for child in cell.observe_children() if isinstance(child, Gtk.Popover))
             menu = popover.get_menu_model()
             popover.popdown()
-            return [menu.get_item_attribute_value(index, "action").get_string().split(".")[1]
-                    for index in range(menu.get_n_items())]
+            actions = [menu.get_item_attribute_value(index, "action") for index in range(menu.get_n_items())]
+            # Without an action, a submenu: to add it to one of your lists
+            return [action.get_string().split(".")[1] if action is not None else "lists" for action in actions]
 
         found_song = songs[0]._replace(album_title="Album 001")
         page.kind_buttons["songs"].set_active(True)
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         yield 500
         cell = next(page._get_rows()).cells[0]  # pylint: disable=protected-access
 

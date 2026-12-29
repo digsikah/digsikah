@@ -692,6 +692,10 @@ popover.menu modelbutton.sd-mi-checkmark { background-image: -gtk-icontheme("sd-
 popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-attach-symbolic"); }
 popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-play-next-symbolic"); }
 popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
+popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
+popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
 popover.menu modelbutton.sd-mi-shuffle { background-image: -gtk-icontheme("sd-shuffle-symbolic"); }
 popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 
@@ -941,6 +945,7 @@ check.view:checked, check.view:indeterminate {
 /* WinUI's mark, a thin line that leaves air around it: GTK's own is thick and nearly fills the box */
 checkbutton check:checked, check.view:checked, popover.menu modelbutton check:checked { -gtk-icon-source: -gtk-icontheme("sd-tick-symbolic"); }
 checkbutton check:indeterminate, check.view:indeterminate { -gtk-icon-source: -gtk-icontheme("sd-tick-mixed-symbolic"); }
+checkbutton radio:checked { -gtk-icon-source: -gtk-icontheme("sd-radio-dot-symbolic"); }
 checkbutton check:checked:hover, checkbutton check:indeterminate:hover, checkbutton radio:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 checkbutton check:checked:active, checkbutton check:indeterminate:active, checkbutton radio:checked:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, checkbutton radio:checked:disabled { background-color: var(--sd-accent-off); border-color: transparent; color: var(--sd-onA-off); }
@@ -1134,6 +1139,25 @@ scale > trough > slider {
 }
 scale:hover > trough > slider  { border-width: 3px; min-width: 10px; min-height: 10px; margin: -6px; }
 scale:active > trough > slider { border-width: 5px; min-width: 6px; min-height: 6px; margin: -6px; }
+
+/* The position with the shape of the song (widgets/sdwaveform.py): the track goes, and the thumb is a line as tall as it */
+.sd-waveform-box { margin-left: 4px; color: var(--sd-t0); }
+.sd-waveform { min-height: 34px; color: var(--sd-accent); }
+scale.sd-over-waveform { padding: 0; }
+scale.sd-over-waveform > trough { min-height: 34px; border-radius: 0; background: none; }
+scale.sd-over-waveform > trough > highlight { background: none; }
+scale.sd-over-waveform > trough > slider,
+scale.sd-over-waveform:hover > trough > slider,
+scale.sd-over-waveform:active > trough > slider {
+    min-width: 2px;
+    min-height: 34px;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background-color: var(--sd-t00);
+    box-shadow: none;
+}
+scale.sd-over-waveform:focus-visible > trough > slider { outline-offset: 1px; }
 
 /* Color picker: the bar of 12 px of WinUI's, with the thumb of the sliders; its colors come from widgets/sdcolorpicker.py */
 .sd-color-spectrum { border-radius: 4px; }
@@ -2227,6 +2251,11 @@ menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0
 list.sd-order-list { padding: 4px; border-radius: 4px; background-color: var(--sd-ctl); border: 1px solid var(--sd-ctl-stroke); }
 list.sd-order-list > row { border-radius: 4px; padding: 0 16px 0 8px; min-height: 36px; }
 list.sd-order-list > row:hover { background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent); }
+box.sd-list-missing { padding: 12px 16px; border-bottom: 1px solid var(--sd-l1); }
+menubutton.sd-list-more > button { min-width: 32px; padding: 0; }
+.sd-album-songs > row.sd-dragged { opacity: 0.5; }
+.sd-album-songs > row.sd-drop-over { box-shadow: inset 0 2px var(--sd-accent); }
+.sd-album-songs > row.sd-drop-under { box-shadow: inset 0 -2px var(--sd-accent); }
 list.sd-order-list > row.sd-order-drop { box-shadow: inset 0 2px var(--sd-accent); }
 .sd-order-handle { color: var(--sd-t3); -gtk-icon-size: 16px; }
 list.sd-order-list > row:hover .sd-order-handle { color: var(--sd-t2); }
@@ -2732,15 +2761,21 @@ button.sd-player-cover.sd-away:active image.sd-player-cover-veil { color: var(--
 .sd-player-window .sd-player-large-cover { border-radius: 8px 8px 0 0; transform-origin: bottom left; transition: opacity 167ms ease-out, transform 250ms cubic-bezier(0, 0, 0, 1); }
 .sd-player-window .sd-player-large-cover.sd-arriving { opacity: 0; transform: scale(0.8); transition: none; }
 /* Its window buttons. Over any cover, on a dark plate of their own, so the cover isn't darkened */
-.sd-player-window-buttons { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
-window.sd-player-window:hover .sd-player-window-buttons, .sd-player-window-buttons:focus-within { opacity: 1; }
-.sd-player-window-buttons.sd-over-cover > button:not(:checked) { background-color: rgba(32, 32, 32, 0.8); color: #ffffff; }
-.sd-player-window-buttons.sd-over-cover > button:not(:checked):hover { background-color: rgba(64, 64, 64, 0.9); }
-.sd-player-window-buttons.sd-over-cover > button:not(:checked):active { background-color: rgba(80, 80, 80, 0.9); }
+.sd-player-window-buttons > * { opacity: 0; transition: opacity 167ms cubic-bezier(0, 0, 0, 1); }
+window.sd-player-window:hover .sd-player-window-buttons > *, .sd-player-window-buttons:focus-within > * { opacity: 1; }
+/* The sleep timer stays in sight while it's on */
+.sd-player-window-buttons > menubutton.sd-on { opacity: 1; }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked), .sd-player-window-buttons.sd-over-cover > menubutton > button { background-color: rgba(32, 32, 32, 0.8); color: #ffffff; }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked):hover, .sd-player-window-buttons.sd-over-cover > menubutton > button:hover { background-color: rgba(64, 64, 64, 0.9); }
+.sd-player-window-buttons.sd-over-cover > button:not(:checked):active, .sd-player-window-buttons.sd-over-cover > menubutton > button:active { background-color: rgba(80, 80, 80, 0.9); }
 .sd-player-window-buttons > button.sd-player-close:not(:checked):hover { background-color: #c42b1c; color: #ffffff; }
 /* On, in the accent's tint: filled, they would outdo Play */
 menubutton.sd-icon-button.sd-on > button, button.sd-icon-button.sd-player-toggle:checked { color: var(--sd-accent); background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent); }
 menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-toggle:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 26%, transparent); }
+/* The sleep timer over a cover: on the dark plate, whatever the cover and the mode, a light accent */
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button,
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { color: oklch(from var(--sd-accent) 0.78 c h); background-color: rgba(32, 32, 32, 0.8); }
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { background-color: rgba(64, 64, 64, 0.9); }
 popover.sd-equalizer > contents { padding: 16px; }
 popover.sd-player-volume > contents { padding: 8px 16px 8px 8px; }
 popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }
@@ -4201,6 +4236,7 @@ list.sd-album-songs > row.activatable + row.activatable { min-height: 31px; bord
 /* Beside a cover they don't fill the box: the lines, as wide as the texts */
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable { min-height: 32px; border-top: none; }
 list.sd-album-songs.sd-beside-cover > row.activatable + row.activatable > box { border-top: 1px solid var(--sd-l1); }
+list.sd-album-songs > row:selected label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 list.sd-album-songs > row:selected { background-position: 4px center; }
 list.sd-album-songs > row:focus-visible { outline-offset: -2px; }
 /* Selected, its text isn't in the accent, which over the selection can hardly be read (3:1): the bars say it */

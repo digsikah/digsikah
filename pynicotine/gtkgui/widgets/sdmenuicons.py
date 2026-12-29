@@ -41,6 +41,11 @@ MENU_ICONS = {
     "Play next": "sd-play-next-symbolic",  # ▷ before the list; the + comes after it
     "Add to queue": "sd-queue-add-symbolic",
     "Shuffle": "sd-shuffle-symbolic",
+    "Add to a list": "sd-fl-text-bullet-list-symbolic",
+    "New list…": "sd-add-symbolic",
+    "Save as M3U…": "sd-fl-save-symbolic",
+    "Delete the list": "sd-remove-symbolic",
+    "Move": "sd-fl-arrow-sort-symbolic",
     "View spectrogram": "sd-fl-sound-wave-circle-symbolic",
     "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
     "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",

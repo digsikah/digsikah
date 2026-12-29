@@ -1074,7 +1074,8 @@ def popup_menu_at(widget, model, pos_x=None, pos_y=None):
     while parent.get_layout_manager() is None and parent.get_parent() is not None:
         parent = parent.get_parent()
 
-    popover = Gtk.PopoverMenu(menu_model=model, has_arrow=False, halign=Gtk.Align.START)
+    popover = Gtk.PopoverMenu(menu_model=model, flags=Gtk.PopoverMenuFlags.NESTED, has_arrow=False,
+                              halign=Gtk.Align.START)
     popover.set_parent(parent)
 
     if pos_x is not None:

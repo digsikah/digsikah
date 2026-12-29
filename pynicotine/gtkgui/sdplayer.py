@@ -27,14 +27,20 @@ from pynicotine import sdequalizer
 from pynicotine import sdmediakeys
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
+from pynicotine.sdautoplay import pick_similar
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdfind import fold
+from pynicotine.sdlistening import Listening
+from pynicotine.sdsleep import OFF
+from pynicotine.sdsleep import SleepTimer
+from pynicotine.sdsleep import SONG
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -57,6 +63,8 @@ COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
 MAX_NOTE_LETTERS = 40  # of a title, in the note that says it was skipped
 WARNING_ICON = "dialog-warning-symbolic"
+NEXT_TIME = 15       # seconds before the end: the next song is given to the player, that opens it for when it's needed
+FADE_TIME = 5        # seconds of two songs at once
 RESTART_AFTER = 3    # seconds: later than this, Previous starts the same song again, as every player does
 
 
@@ -317,6 +325,7 @@ class CoverButton(Gtk.Button):
 class MiniPlayer:
 
     order = ()  # the songs as they are shuffled
+    similar = ()  # those of the queue that the player has put, after the ones you chose
     added = ()  # the ones you put next that haven't come yet
     media_keys = None
 
@@ -338,6 +347,9 @@ class MiniPlayer:
         self._cover_data = None   # of the song, as PNG, for the controls of Windows
         self._are_keys_tried = False
         self.window_view = None   # the player in its window, made the first time
+        self.listening = Listening(get_database)
+        self.sleep = SleepTimer()
+        self._is_silenced = False  # by the sleep timer, that gives the volume back once the song has stopped
         self.file_callbacks = []  # called when another song starts, or none, and when it's paused or goes on
         self._timer_id = None
         self._save_id = None
@@ -546,14 +558,16 @@ class MiniPlayer:
 
     # Playing #
 
-    def play_file(self, file_path, queue=(), goes_on=True, step=0):
+    def play_file(self, file_path, queue=(), goes_on=True, step=0, fade=0):
         """queue: the songs it's one of, for Previous and Next. goes_on: with the next one when it ends. step: 1 or -1
-        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped."""
+        when it's just the next song in that direction and not one you chose: if it can't be played, it's skipped.
+        fade: seconds in which it takes the place of the one that sounds."""
 
         self._num_skipped = 0
-        self._open_file(file_path, queue, goes_on, step)
+        self._open_file(file_path, queue, goes_on, step, fade)
 
-    def _open_file(self, file_path, queue, goes_on, step):
+    def _open_file(self, file_path, queue, goes_on, step, fade=0, is_sounding=False):
+        """is_sounding: the one before has gone on with this one by itself."""
 
         backend = sdaudio.get_backend()
 
@@ -570,6 +584,7 @@ class MiniPlayer:
         self._take_queue(tuple(queue), step)
         self.goes_on = bool(queue) and goes_on
         self._update_order()
+        self._add_similar()
         next_files = self.get_next_files()
         self.added = tuple(song_path for song_path in self.added if song_path in next_files)
         self.next_button.set_sensitive(self._get_file(1) is not None)
@@ -579,6 +594,7 @@ class MiniPlayer:
         self.info = read_song_info(file_path)
         title, details = self.info.title, self.info.get_details(file_path)
         self._tag_duration = self.info.duration
+        self.listening.start(file_path, self.info.artist, self.info.title, self.info.album)
         self._show_cover()
         self.title_label.set_text(title)
         self._update_title_button()
@@ -593,12 +609,12 @@ class MiniPlayer:
         self._give_equalizer(backend)
 
         # Windows takes seconds to say that a file isn't there
-        self._is_missing = not os.path.isfile(encode_path(file_path))
+        self._is_missing = not is_sounding and not os.path.isfile(encode_path(file_path))
 
         if self._is_missing:
             backend.close()
 
-        elif backend.open(file_path):
+        elif not is_sounding and (backend.open_over(file_path, fade) if fade else backend.open(file_path)):
             backend.set_volume(self._get_volume())
             backend.play()
 
@@ -760,7 +776,7 @@ class MiniPlayer:
             return
 
         self.queue = self.given_queue = queue
-        self.added = ()
+        self.added = self.similar = ()
         self.is_mixed = False
 
     def _put_next(self, file_paths):
@@ -784,10 +800,8 @@ class MiniPlayer:
             return None
 
         before = self.queue, self.order, self.added, self.is_mixed
-
-        if self.file_path not in self.queue:
-            songs = tuple(get_folder_songs(self.file_path))
-            self.queue = songs if self.file_path in songs else (self.file_path,)
+        self.similar = tuple(song_path for song_path in self.similar if song_path not in file_paths)
+        self._keep_folder()
 
         self.is_mixed = self.is_mixed or not set(file_paths) <= set(self.queue)
         others = tuple(song_path for song_path in self.added if song_path not in file_paths)
@@ -797,9 +811,12 @@ class MiniPlayer:
             self._put_next(self.added)
 
         elif self._goes_to_next():
+            # The last of yours: the ones that the player goes on with come after
             self.added = others
-            self.queue = put_after(self.queue, None, file_paths)
-            self.order = put_after(self.order, None, file_paths)
+            last_path = ([self.file_path] + [song_path for song_path in self.get_next_files()
+                                             if song_path not in self.similar and song_path not in file_paths])[-1]
+            self.queue = put_after(self.queue, last_path if self.similar else None, file_paths)
+            self.order = put_after(self.order, last_path if self.similar else None, file_paths)
 
         else:
             # It would stop at the end of this song: the last one is the last you put
@@ -828,6 +845,108 @@ class MiniPlayer:
 
         return undo
 
+    def _keep_folder(self):
+        """The songs of the folder become the list, to put others in it."""
+
+        if self.file_path not in self.queue:
+            songs = tuple(get_folder_songs(self.file_path))
+            self.queue = songs if self.file_path in songs else (self.file_path,)
+
+    # Similar music #
+
+    def _add_similar(self):
+        """In the last song, others of your collection like it come next. Not after one that you play alone."""
+
+        if (not config.sections["souldigger"].get("player_similar") or not self._goes_to_next()
+                or self._get_file(1) is not None):
+            return
+
+        page = self.window.sd_users.own_profile.collection_page
+
+        if not page.load_items():
+            # The tags are being read: at the end of the song, again
+            return
+
+        loose_songs, album_songs = page.get_all_songs()
+        songs = (*loose_songs, *album_songs)
+        file_paths = pick_similar(songs, self.file_path, self.queue or get_folder_songs(self.file_path))
+
+        if not file_paths:
+            return
+
+        self._keep_folder()
+        self.queue += file_paths
+        self.order = self.order and self.order + file_paths
+        self.similar += file_paths
+        self.is_mixed = True
+
+    def update_similar(self):
+        """It has been turned on or off, also for the song in the player."""
+
+        if self.file_path is None:
+            return
+
+        if config.sections["souldigger"].get("player_similar"):
+            self._add_similar()
+        else:
+            gone = set(self.similar) & set(self.get_next_files())
+            self.queue, self.order, self.similar = (
+                tuple(song_path for song_path in songs if song_path not in gone)
+                for songs in (self.queue, self.order, self.similar))
+
+        self._update_next_files()
+
+    def is_similar_next(self):
+        """Whether what you chose is over, and only what the player has put is left."""
+
+        next_files = self.get_next_files()
+        return bool(next_files) and set(next_files) <= set(self.similar)
+
+    # Sleep timer #
+
+    def set_sleep(self, choice):
+
+        self.sleep.set(choice)
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            # It may have been going down already
+            backend.set_volume(self._get_volume())
+
+        self._tell_file()
+
+    def _sleep_after_song(self):
+
+        if self.sleep.choice != SONG:
+            return False
+
+        self.sleep.set(OFF)
+        self._tell_file()
+        return True
+
+    def _update_sleep(self, backend, state):
+        """Whether it's time, and the song has been paused: tomorrow it goes on from here."""
+
+        if self._is_silenced:
+            self._is_silenced = False
+            backend.set_volume(self._get_volume())
+
+        if self.sleep.is_over():
+            self.sleep.set(OFF)
+            is_playing = state in {sdaudio.PLAYING, sdaudio.LOADING}
+
+            if is_playing:
+                backend.pause()
+
+            self._is_silenced = True
+            self._tell_file()
+            return is_playing
+
+        if self.sleep.get_loudness() < 1:
+            backend.set_volume(self._get_volume())
+
+        return False
+
     def _update_next_files(self):
         self.next_button.set_sensitive(self._get_file(1) is not None)
         self._tell_file()
@@ -851,9 +970,17 @@ class MiniPlayer:
         if self.file_path in self.order and len(self.order) == len(songs) and set(self.order) == set(songs):
             return
 
-        others = [song_path for song_path in songs if song_path != self.file_path]
+        if self.file_path in self.similar:
+            # What you chose is over, and doesn't come back
+            index = songs.index(self.file_path) + 1
+            others = list(songs[index:])
+            random.shuffle(others)
+            self.order = put_after((*songs[:index], *others), self.file_path, self.added)
+            return
+
+        others = [song_path for song_path in songs if song_path != self.file_path and song_path not in self.similar]
         random.shuffle(others)
-        self.order = put_after((self.file_path, *others), self.file_path, self.added)
+        self.order = put_after((self.file_path, *others, *self.similar), self.file_path, self.added)
 
     def set_shuffled(self, is_shuffled):
 
@@ -911,10 +1038,62 @@ class MiniPlayer:
 
         is_on, _preset, gains = self.get_equalizer()
         backend.set_equalizer(is_on, gains)
+        backend.set_seamless(self.get_transition() != "pause")
 
         # The usual player is loading the song again: as soon as it can, it goes on from where it was
         if backend.is_landing():
             GLib.timeout_add(30, backend.is_landing)
+
+    # From one song to the next #
+
+    @staticmethod
+    def get_transition():
+        """"pause", "seamless" or "fade"."""
+        return config.sections["souldigger"].get("player_transition") if sdaudio.has_equalizer() else "pause"
+
+    def update_transition(self):
+
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            self._give_equalizer(backend)
+
+            if self.get_transition() != "seamless":
+                backend.set_next(None)
+
+    def _go_on(self, backend, state):
+        """Whether another song sounds already, because it doesn't wait for this one to end."""
+
+        transition = self.get_transition()
+
+        if transition not in {"seamless", "fade"}:
+            return False
+
+        moved_to = backend.take_moved()
+
+        if moved_to is not None:
+            self._num_skipped = 0
+            self._open_file(moved_to, self.queue, self.goes_on, step=1, is_sounding=True)
+            return True
+
+        if state != sdaudio.PLAYING or self._seek_value is not None:
+            return False
+
+        position, duration = backend.get_position(), backend.get_duration()
+
+        if not position or not duration or duration - position > NEXT_TIME:
+            return False
+
+        next_path = None if self.sleep.choice == SONG else self._get_file_after_end()
+
+        if transition == "seamless":
+            backend.set_next(next_path)
+
+        elif next_path and duration - position <= FADE_TIME and duration > 4 * FADE_TIME:
+            self.play_file(next_path, self.queue, self.goes_on, step=1, fade=FADE_TIME)
+            return True
+
+        return False
 
     def is_equalizer_failing(self):
         """It's on, but this song can't go through it."""
@@ -928,6 +1107,8 @@ class MiniPlayer:
         return self.goes_on or self.is_shuffled() or config.sections["souldigger"].get("player_end") == "next"
 
     def _get_file_after_end(self):
+
+        self._add_similar()
         return self._get_file(1) if self._goes_to_next() or self.added else None
 
     def _skip_failed(self):
@@ -995,8 +1176,10 @@ class MiniPlayer:
             backend.close()
 
         self._cancel_seek()
+        self.listening.stop()
         self.file_path = self.info = None
-        self.queue = self.given_queue = self.added = self.order = ()
+        self.queue = self.given_queue = self.added = self.order = self.similar = ()
+        self.sleep.set(OFF)
         self.goes_on = self.is_playing = self.is_mixed = False
         self._set_bar_visible(False)
 
@@ -1042,8 +1225,11 @@ class MiniPlayer:
 
         state = self._get_state(backend)
 
+        if self._go_on(backend, state):
+            return True
+
         if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
-            next_path = self._get_file_after_end()
+            next_path = None if self._sleep_after_song() else self._get_file_after_end()
 
             if next_path:
                 self.play_file(next_path, self.queue, self.goes_on, step=1)
@@ -1063,6 +1249,10 @@ class MiniPlayer:
                 self._tell_file()
 
         self._last_state = state
+
+        if self._update_sleep(backend, state):
+            state = self._last_state = sdaudio.PAUSED
+
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
 
         if is_playing != self.is_playing:
@@ -1091,6 +1281,9 @@ class MiniPlayer:
         position = backend.get_position()
         duration = self._get_known_duration(backend, position)
         self._log_times(backend, state, position, duration)
+
+        if state == sdaudio.PLAYING:
+            self.listening.update(position, duration)
 
         if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
             # The bar was just moved: keep the chosen point until the player gets there
@@ -1348,7 +1541,7 @@ class MiniPlayer:
         self._queue_save()
 
     def _get_volume(self):
-        return 0.0 if self.muted else self.volume_scale.get_value() / 100
+        return 0.0 if self.muted else self.volume_scale.get_value() / 100 * self.sleep.get_loudness()
 
     def _update_mute_button(self):
 

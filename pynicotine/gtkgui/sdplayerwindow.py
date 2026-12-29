@@ -17,11 +17,13 @@ import threading
 from collections import deque
 
 from gi.repository import Gdk
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
+from pynicotine import sdwaveform
 from pynicotine.config import config
 from pynicotine.gtkgui.sdcollectionpage import SONGS
 from pynicotine.gtkgui.sdcollectionpage import count_text
@@ -49,16 +51,20 @@ from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.sdwaveform import WaveformScale
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.window import Window
 from pynicotine.logfacility import log
+from pynicotine.sdsleep import OFF
+from pynicotine.sdsleep import SONG
 from pynicotine.slskmessages import FileAttributes
 
 COVER_SIZE = 320             # as wide as the window
 MARGIN = 16
 ROW_COVER_SIZE = 32
+WAVEFORM_MARGIN = 6           # under it: its line is almost as tall as the button of Play
 FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
@@ -261,6 +267,8 @@ class PlayerWindow(Window):
         self.player = player
         self.on_visible = on_visible
         self.on_cover_here = on_cover_here
+        self.waveforms = sdwaveform.WaveformReader(call_from_thread)
+        self._waveform_path = None
         self.flight = None        # the cover on its way from the bar, or back
         self._flight_id = None
         self.reader = SongReader()
@@ -296,12 +304,14 @@ class PlayerWindow(Window):
         widget.connect("notify::visible", self._on_visible)
 
         player.file_callbacks.append(self.update)
+        self.update_waveform()
         self.update()
 
     # What it's made of #
 
     def _create_window_buttons(self):
-        """Over the cover, that stays clean until the pointer is on the window or the keyboard on them."""
+        """Over the cover, that stays clean until the pointer is on the window or the keyboard on them. The sleep timer,
+        that stays in sight while it's on, has the other corner for itself; over the list, the title is there."""
 
         self.pin_button = Gtk.ToggleButton(
             icon_name="sd-fl-pin-symbolic", tooltip_text=_("Always on top"), visible=STAYS_ON_TOP,
@@ -313,16 +323,76 @@ class PlayerWindow(Window):
         add_css_class(close_button, "sd-player-close")
         close_button.connect("clicked", self.close)
 
+        self.sleep_action = Gio.SimpleAction.new_stateful("sleep", GLib.VariantType.new("s"), GLib.Variant("s", OFF))
+        self.sleep_action.connect("change-state", lambda _action, choice: self.player.set_sleep(choice.get_string()))
+        actions = Gio.SimpleActionGroup()
+        actions.add_action(self.sleep_action)
+        menu = Gio.Menu()
+
+        for choice, label in ((OFF, _("Off")), ("15", _("In 15 minutes")), ("30", _("In 30 minutes")),
+                              ("45", _("In 45 minutes")), ("60", _("In an hour")), (SONG, _("When the song ends"))):
+            item = Gio.MenuItem.new(label, None)
+            item.set_action_and_target_value("sdplayer.sleep", GLib.Variant("s", choice))
+            menu.append_item(item)
+
+        self.sleep_button = Gtk.MenuButton(icon_name="sd-fl-weather-moon-symbolic", menu_model=menu,
+                                           focus_on_click=False, has_tooltip=True)
+        self.sleep_button.insert_action_group("sdplayer", actions)
+        self.sleep_button.connect("query-tooltip", self._on_sleep_tooltip)
+        self.sleep_button.get_popover().connect("closed", self._on_sleep_menu_closed)
+        set_name(self.sleep_button, _("Sleep timer"))
+
         box = self.window_buttons = Gtk.Box(
             spacing=4, halign=Gtk.Align.END, valign=Gtk.Align.START, margin_top=8, margin_end=8)
         add_css_class(box, "sd-player-window-buttons")
         add_css_class(box, "sd-over-cover")
 
-        for button in (self.pin_button, close_button):
-            add_css_class(button, "sd-icon-button")
-            box.append(button)
+        self.sleep_box = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.START, margin_top=8, margin_start=8)
+        add_css_class(self.sleep_box, "sd-player-window-buttons")
+        add_css_class(self.sleep_box, "sd-over-cover")
 
-        return box
+        for button in (self.sleep_button, self.pin_button, close_button):
+            add_css_class(button, "sd-icon-button")
+            (self.sleep_box if button == self.sleep_button else box).append(button)
+
+    def _on_sleep_tooltip(self, _button, _x, _y, _is_keyboard, tooltip):
+        tooltip.set_text(self._get_sleep_text())
+        return True
+
+    def _on_sleep_menu_closed(self, *_args):
+        """With the pointer, the keyboard doesn't stay on it: the buttons would stay over the cover."""
+
+        def leave():
+            if not self.widget.get_focus_visible():
+                self.play_button.grab_focus()
+
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(leave)
+
+    def _place_sleep_button(self, is_list):
+
+        box = self.window_buttons if is_list else self.sleep_box
+
+        if self.sleep_button.get_parent() != box:
+            self.sleep_button.get_parent().remove(self.sleep_button)
+            box.prepend(self.sleep_button)
+
+    def _get_sleep_text(self):
+
+        sleep = self.player.sleep
+        minutes = sleep.get_minutes_left()
+
+        if minutes is not None:
+            return ngettext("The music stops in %s minute", "The music stops in %s minutes", minutes) % minutes
+
+        return _("The music stops when the song ends") if sleep.is_on else _("Sleep timer")
+
+    def _update_sleep(self):
+
+        sleep = self.player.sleep
+        self.sleep_action.set_state(GLib.Variant("s", sleep.choice))
+        (add_css_class if sleep.is_on else remove_css_class)(self.sleep_button, "sd-on")
 
     def _create_stage(self):
 
@@ -336,7 +406,9 @@ class PlayerWindow(Window):
         self.stage.add_named(self._create_next_box(), "list")
 
         overlay = Gtk.Overlay(child=self.stage)
-        overlay.add_overlay(self._create_window_buttons())
+        self._create_window_buttons()
+        overlay.add_overlay(self.sleep_box)
+        overlay.add_overlay(self.window_buttons)
         return overlay
 
     def _create_texts(self):
@@ -361,9 +433,10 @@ class PlayerWindow(Window):
 
     def _create_next_box(self):
 
-        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN)
+        # Until the buttons of the window, that are over it
+        header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
         header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
-        self.count_label = new_label(css_classes=("sd-t2", "sd-small"))
+        self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         header.append(self.count_label)
 
         factory = Gtk.SignalListItemFactory()
@@ -400,7 +473,7 @@ class PlayerWindow(Window):
         ignore_wheel(self.position_scale)
         self._follow(player.position_scale, self.position_scale, "sensitive")
 
-        self.position_scale.set_hexpand(True)
+        self.waveform = WaveformScale(self.position_scale)
         position_label = Gtk.Label(xalign=0)
         duration_label = Gtk.Label(xalign=1)
 
@@ -413,9 +486,9 @@ class PlayerWindow(Window):
         duration_button.connect("clicked", player.on_duration_clicked)
         self._follow_name(player.duration_button, duration_button)
 
-        box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
+        box = self.position_box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
         box.append(position_label)
-        box.append(self.position_scale)
+        box.append(self.waveform.widget)
         box.append(duration_button)
         return box
 
@@ -566,7 +639,46 @@ class PlayerWindow(Window):
             self._show_cover()
 
         self._update_next()
+        self._update_sleep()
         self.equalizer_popover.update()
+
+        if self.is_visible():
+            self._show_waveform()
+
+    def update_waveform(self):
+        """The option changed in Settings."""
+
+        is_enabled = config.sections["souldigger"]["player_waveform"] and sdwaveform.is_available()
+        self.waveform.set_enabled(is_enabled)
+        self.position_box.set_margin_bottom(WAVEFORM_MARGIN if is_enabled else 0)
+        self._waveform_path = None
+
+        if not is_enabled:
+            self.waveforms.stop()
+            self.waveform.show(())
+
+        elif self.is_visible():
+            self._show_waveform()
+
+    def _show_waveform(self):
+        """The one of the song that comes next is read too, so that it's there from its first second. While nobody
+        sees this window, none is."""
+
+        player = self.player
+        file_path = self._shown_path
+
+        if file_path is None or not config.sections["souldigger"]["player_waveform"]:
+            return
+
+        if file_path != self._waveform_path:
+            self._waveform_path = file_path
+            self.waveform.show(self.waveforms.get(file_path) or ())
+
+        self.waveforms.read((file_path, *player.get_next_files()[:1]), self._on_waveform_read)
+
+    def _on_waveform_read(self, file_path, levels):
+        if file_path == self._waveform_path:
+            self.waveform.show(levels)
 
     def _show_cover(self):
         """The one before stays until this one is read: in an album they are the same."""
@@ -599,7 +711,8 @@ class PlayerWindow(Window):
         own_profile = player.window.sd_users.own_profile
         is_loose = bool(player.queue) and (
             player.is_mixed or not player.goes_on or own_profile.collection_page.is_loose_song(player.queue[0]))
-        self.count_label.set_text(count_text(len(files), SONGS) if files else "")
+        self.count_label.set_text(
+            _("Similar music") if player.is_similar_next() else count_text(len(files), SONGS) if files else "")
         self.next_stack.set_visible_child_name("songs" if files else "last")
         old_files = tuple(item.get_string() for item in self.next_files)
 
@@ -655,6 +768,7 @@ class PlayerWindow(Window):
         self.stage.set_transition_duration(FADE_TIME if animations_enabled() else 0)
         self.stage.set_visible_child_name("list" if is_list else "cover")
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
+        self._place_sleep_button(is_list)
         self._update_view_button()
 
         if self.is_visible():
@@ -726,6 +840,7 @@ class PlayerWindow(Window):
 
         super().present()
         self._raise()
+        self._show_waveform()
 
         if start is not None:
             # A frame later, when it's in its place
@@ -743,6 +858,7 @@ class PlayerWindow(Window):
 
         self._remember_position()
         self._stop_flight()
+        self.waveforms.stop()
 
         if not self._fly_out():
             self.hide()
@@ -840,6 +956,8 @@ class PlayerWindow(Window):
     def destroy(self):
 
         self._stop_flight()
+        self.waveforms.stop()
+        self.waveform.destroy()
 
         if self.update in self.player.file_callbacks:
             self.player.file_callbacks.remove(self.update)

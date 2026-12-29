@@ -1113,7 +1113,8 @@ class OwnProfileView:
         self.stats_menu_button.set_create_popup_func(self._fill_stats_menu)
 
         self.direction_box = self._segmented(
-            (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
+            (("up", _("Uploads")), ("down", _("Downloads")), ("played", _("Listened to"))), self.direction,
+            self.on_direction_toggled)
 
         # What the page is about, in a row of its own as in the other sections, and the period beside it, quieter
         self.period_dropdown = create_dropdown(
@@ -1160,9 +1161,11 @@ class OwnProfileView:
             section.append(_("Customize"), "sdstats.customize")
             menu.append_section(None, section)
 
-        section = Gio.Menu()
-        section.append(_("Export as CSV…"), "sdstats.export")
-        menu.append_section(None, section)
+        if self.direction != "played":
+            section = Gio.Menu()
+            section.append(_("Export as CSV…"), "sdstats.export")
+            menu.append_section(None, section)
+
         menu_button.set_menu_model(menu)
 
     def fit_filters(self):
@@ -1297,7 +1300,8 @@ class OwnProfileView:
             self.toolbar_clamp.queue_resize()
 
         self.privacy_button.set_visible(self.page_id == "stats")
-        self.history_button.set_visible(self.page_id == "stats")
+        # What you listen to isn't a transfer
+        self.history_button.set_visible(self.page_id == "stats" and self.direction != "played")
 
         if self.page_id != "collection":
             self.collection_page.manage_link.set_visible(False)
@@ -1378,6 +1382,10 @@ class OwnProfileView:
 
         self.stats_page.filters = dict(filters or {})
         self.source.load()
+
+        if self.direction == "played" and (self.page_id != "stats" or not self.source.has_plays):
+            self.direction = "up"
+
         self._update_selectors()
         window = self.users_view.window.widget
         focus_widget = window.get_focus()
@@ -1470,6 +1478,9 @@ class OwnProfileView:
         self._setting_toggle = True
 
         for button in _children(self.direction_box):
+            if button.sd_value == "played":
+                button.set_visible(self.page_id == "stats" and self.source.has_plays)
+
             if button.sd_value == self.direction and not button.get_active():
                 button.set_active(True)
 
@@ -1752,6 +1763,11 @@ class OwnProfileView:
             else:
                 self.stats_page.refresh()
 
+        self._update_toolbar()
+
+    def update_title(self):
+        """What the page is about has another name."""
+        self._fill_crumb()
         self._update_toolbar()
 
     def keep_ban_sign(self, widget):
@@ -2235,10 +2251,19 @@ class OwnProfileView:
         add_css_class(button, "sd-dash-cell")
         return button
 
-    def fill_empty_activity(self, box, is_up, period, has_transfers, show_all_time):
+    def fill_empty_activity(self, box, direction, period, has_transfers, show_all_time):
         """No upload (or download) in the period, or not one yet: what will be here, and how to go on."""
 
-        if has_transfers:
+        is_up = direction == "up"
+        title = ""
+
+        if has_transfers and direction == "played":
+            title = {
+                "7": _("You haven't listened to anything in the last 7 days"),
+                "30": _("You haven't listened to anything in the last 30 days")
+            }.get(period.period_id, _("You haven't listened to anything in the last year"))
+
+        elif has_transfers:
             title = {
                 "7": _("Nobody has downloaded anything from you in the last 7 days") if is_up
                 else _("You haven't downloaded anything in the last 7 days"),
@@ -2246,10 +2271,13 @@ class OwnProfileView:
                 else _("You haven't downloaded anything in the last 30 days")
             }.get(period.period_id, _("Nobody has downloaded anything from you in the last year") if is_up
                   else _("You haven't downloaded anything in the last year"))
+
+        if has_transfers:
             button = Gtk.Button(label=_("Show everything"))
             button.connect("clicked", lambda *_args: show_all_time())
-            self.fill_empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button,
-                                is_large=True)
+            text = (_("But you did listen to music before that.") if direction == "played"
+                    else _("But there is activity from before."))
+            self.fill_empty_box(box, "sd-history-symbolic", title, text, button, is_large=True)
             return
 
         if is_up:

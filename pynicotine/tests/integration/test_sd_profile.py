@@ -151,7 +151,7 @@ class ProfileTest(TestCase):
         self.assertEqual(steps["dividers"], ["1990–1999", "1980–1989", "1970–1979"])
         self.assertFalse(steps["gaps"])
         self.assertEqual(steps["back"], ["album", "Back to Your collection", "collection", True, "profile"])
-        self.assertEqual(steps["found"], ["2", "0", "1", "1"])
+        self.assertEqual(steps["found"], ["2", "0", "1", "1", "0"])
         self.assertEqual(steps["from_profile"], ["album", "Back to your profile", "Title 7", "Title 7", "profile"])
         self.assertFalse(steps["not_an_album"])
         self.assertFalse(steps["empty"])
