@@ -261,8 +261,8 @@ class ActivityBell:
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
                             margin_top=12, margin_bottom=8)
             empty.append(new_label(_("Nothing new"), css_classes=("sd-body-strong",)))
-            empty_text = new_label(_("Here you'll see requests, found wishes, finished albums and messages "
-                                     "from while you were away, for 30 days."), css_classes=("sd-t2",), wrap=True)
+            empty_text = new_label(_("Requests, found wishes, finished albums and messages from while you were "
+                                     "away stay here for 30 days."), css_classes=("sd-t2",), wrap=True)
             empty_text.set_max_width_chars(30)
             empty.append(empty_text)
             self.list_box.append(empty)

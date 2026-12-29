@@ -64,7 +64,7 @@ class DownloadFolderButton:
             ("#" + _("Choose another folder…"), self.on_choose_folder),
             ("#" + _("Use the usual folder"), self.on_default_folder),
             ("", None),
-            ("#" + _("Open in File _Manager"), self.on_open_folder)
+            ("#" + _("Open in File Manager"), self.on_open_folder)
         )
         self.menu.update_model()
         self.menu.set_menu_button(self.widget)

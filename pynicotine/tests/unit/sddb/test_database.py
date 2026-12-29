@@ -256,10 +256,31 @@ class AccessTest(DatabaseTestCase):
         self.assertEqual([(grant["username"], grant["expires_at"], grant["single_use"]) for grant in grants],
                          [("anna", None, 0), ("berta", None, 0)])
 
-        self.db.revoke_grant(grants[0]["id"])
+        deleted = self.db.revoke_grant(grants[0]["id"])
         self.assertEqual(self.db.check_access("anna", file_path), Access.LOCKED)
         usernames = {grant["username"] for grant in self.db.get_grants(file_path)}
         self.assertEqual(usernames & {"anna", "berta"}, {"berta"})
+
+        self.db.put_back_grants(deleted)
+        self.assertEqual(self.db.check_access("anna", file_path), Access.ALLOWED)
+
+    def test_removed_member_comes_back(self):
+        """But not to a group deleted since then."""
+
+        group_id = self.db.get_or_create_group("Friends")
+        self.db.add_group_member(group_id, "anna", notified=True)
+        deleted = self.db.remove_group_member(group_id, "anna")
+        self.assertEqual(self.db.get_group_members(group_id), [])
+
+        self.db.put_back_group_member(deleted)
+        self.assertEqual(self.db.get_group_members(group_id), ["anna"])
+
+        grant_id = self.db.grant(self.path("Rareses", "b.flac"), group_id=group_id)
+        deleted_grants = self.db.revoke_grant(grant_id)
+        self.db.delete_group(group_id)
+        self.db.put_back_group_member(deleted)
+        self.db.put_back_grants(deleted_grants)
+        self.assertEqual(self.db.get_group_members(group_id), [])
 
     def test_snapshot_says_the_same(self):
         """What Shared folders shows of many paths at once is what the database says of each one."""

@@ -24498,3 +24498,55 @@ msgstr "Cover der Alben, die du nicht hast"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
 msgstr "Nur wenn die Fotos der Künstler eingeschaltet sind (Einstellungen › Downloads). Wenn du einen Künstler öffnest, senden wir nur seinen Namen an MusicBrainz, und die Cover kommen vom Internet Archive, das sieht, zu welchen Alben sie gehören. Beide sehen deine IP-Adresse, aber weder deinen Benutzernamen noch deine Dateien."
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%(user)s is no longer in “%(group)s”"
+msgstr "%(user)s ist nicht mehr in „%(group)s“"
+
+#: pynicotine/gtkgui/sdgroups.py
+msgid "Access removed"
+msgstr "Zugriff entzogen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Note removed"
+msgstr "Notiz entfernt"
+
+#: pynicotine/gtkgui/search.py
+msgid "Filter removed"
+msgstr "Filter entfernt"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "%s filter removed"
+msgid_plural "%s filters removed"
+msgstr[0] "%s Filter entfernt"
+msgstr[1] "%s Filter entfernt"
+
+#: pynicotine/gtkgui/search.py
+msgid "Recent searches deleted"
+msgstr "Letzte Suchen gelöscht"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversation archived"
+msgstr "Unterhaltung archiviert"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "On request: everyone can see it and ask you for access. Hidden: only people with access can see it."
+msgstr "Auf Anfrage: alle sehen es und fragen dich um Zugriff. Versteckt: nur wer Zugriff hat, sieht es."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
+msgstr "Anfragen, gefundene Wünsche, fertige Alben und Nachrichten aus deiner Abwesenheit bleiben hier 30 Tage."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Connect to find users with tastes like yours."
+msgstr "Verbinde dich, um Nutzer mit ähnlichem Geschmack zu finden."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Turn on something to give access"
+msgstr "Schalte etwas ein, um Zugriff zu geben"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Gesperrte anzeigen"

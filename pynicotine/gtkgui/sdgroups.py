@@ -22,6 +22,27 @@ from pynicotine.utils import humanize
 from pynicotine.gtkgui.sdcommon import get_database
 
 
+def remove_access(grant_ids, on_changed, flyout=None):
+    """Takes these away and says so, with Undo: until when it lasted isn't written anywhere else."""
+
+    database = get_database()
+
+    if database is None:
+        return
+
+    deleted = [row for grant_id in grant_ids for row in database.revoke_grant(grant_id)]
+    on_changed()
+
+    if not deleted:
+        return
+
+    def undo():
+        database.put_back_grants(deleted)
+        on_changed()
+
+    show_note(_("Access removed"), undo=undo, flyout=flyout)
+
+
 def _label(text="", css_classes=(), wrap=False, hexpand=False):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap, hexpand=hexpand)
@@ -277,14 +298,19 @@ class GroupsList:
 
         database = get_database()
 
-        if database is not None:
-            database.remove_group_member(group_id, username)
+        if database is None:
+            return
+
+        name = next((group["name"] for group in database.get_groups() if group["id"] == group_id), "")
+        deleted = database.remove_group_member(group_id, username)
+        self._changed()
+
+        def undo():
+            database.put_back_group_member(deleted)
             self._changed()
+
+        show_note(_("%(user)s is no longer in “%(group)s”") % {"user": username, "group": name}, undo=undo)
 
     def on_revoke(self, grant_id):
 
-        database = get_database()
-
-        if database is not None:
-            database.revoke_grant(grant_id)
-            self._changed()
+        remove_access([grant_id], self._changed)

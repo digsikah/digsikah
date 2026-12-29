@@ -162,7 +162,7 @@ class FileProperties(Dialog):
             self.on_browse_folder)
         self.avatar = PersonAvatar("", size="small")
         self.user_row = PlaceRow(
-            self.avatar.widget, "sd-person-symbolic", _("View profile"), self.on_user_profile)
+            self.avatar.widget, "sd-person-symbolic", _("Profile"), self.on_user_profile)
 
         for row in (self.computer_row, self.folder_row, self.user_row):
             self.places.append(row)

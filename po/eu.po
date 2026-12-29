@@ -21562,3 +21562,55 @@ msgstr "Ez dituzun albumen azalak"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Only if the pictures of artists are on (Settings › Downloads). When you open an artist, we send only their name to MusicBrainz, and the covers come from the Internet Archive, which sees which albums they are of. Both see your IP address, but not your username or your files."
 msgstr "Artisten argazkiak aktibatuta badaude bakarrik (Ezarpenak › Deskargak). Artista bat irekitzen duzunean, haren izena baino ez dugu bidaltzen MusicBrainz-era, eta azalak Internet Archive-tik datoz, eta hark zein albumenak diren ikusten du. Biek zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere."
+
+#: pynicotine/gtkgui/sdgroups.py
+#, python-format
+msgid "%(user)s is no longer in “%(group)s”"
+msgstr "%(user)s ez dago jada «%(group)s» taldean"
+
+#: pynicotine/gtkgui/sdgroups.py
+msgid "Access removed"
+msgstr "Sarbidea kenduta"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Note removed"
+msgstr "Oharra kenduta"
+
+#: pynicotine/gtkgui/search.py
+msgid "Filter removed"
+msgstr "Iragazkia kenduta"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "%s filter removed"
+msgid_plural "%s filters removed"
+msgstr[0] "Iragazki %s kenduta"
+msgstr[1] "%s iragazki kenduta"
+
+#: pynicotine/gtkgui/search.py
+msgid "Recent searches deleted"
+msgstr "Azken bilaketak ezabatuta"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversation archived"
+msgstr "Elkarrizketa artxibatuta"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "On request: everyone can see it and ask you for access. Hidden: only people with access can see it."
+msgstr "Eskaera bidez: denek ikusten dute eta sarbidea eska diezazukete. Ezkutuan: sarbidea dutenek bakarrik ikusten dute."
+
+#: pynicotine/gtkgui/sdbell.py
+msgid "Requests, found wishes, finished albums and messages from while you were away stay here for 30 days."
+msgstr "Eskaerak, aurkitutako nahiak, amaitutako albumak eta kanpoan zinen bitarteko mezuak 30 egunez geratzen dira hemen."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Connect to find users with tastes like yours."
+msgstr "Konektatu zurea bezalako gustuak dituzten erabiltzaileak aurkitzeko."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Turn on something to give access"
+msgstr "Aktibatu zerbait sarbidea emateko"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Erakutsi debekatuak"

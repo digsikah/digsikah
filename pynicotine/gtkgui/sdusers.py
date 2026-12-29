@@ -28,6 +28,8 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdmotion import when_still
+from pynicotine.gtkgui.widgets.sdnote import ACTION_TIME
+from pynicotine.gtkgui.widgets.sdnote import Note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -199,6 +201,14 @@ def set_alert_and_tell(username, notify):
         text = _("No more alerts when %s comes online")
 
     show_note(text % username)
+
+
+def show_banned_note(application, username):
+    """With the way to all of them: the list is in a menu of Users, where nobody looks for it."""
+
+    if Note.current is not None:
+        Note.current.show(_("You banned %s") % username, show_time=ACTION_TIME, button_label=_("Show banned"),
+                          callback=lambda: application.window.sd_users.show_ban(username))
 
 
 def remove_ban_and_tell(username):
@@ -509,6 +519,13 @@ class UsersView:
         self.hide_own_profile()
         self.show_view("banned")
 
+    def show_ban(self, username):
+        """Banned users with this one chosen, from anywhere. The view first: ← goes back to where you were."""
+
+        self.on_show_banned()
+        self.window.change_main_page(self.window.userbrowse_page)
+        self.banned_page.select_user(username)
+
     def leave_subpage(self):
         """← in Banned users and in Users like you, to the ones you follow. They aren't a place to go back to then: the
         ← of the title bar would open them again."""
@@ -522,9 +539,15 @@ class UsersView:
 
         from pynicotine.gtkgui.sdbrowsehome import forget_browsed  # pylint: disable=import-outside-toplevel
 
+        recent = config.sections["userbrowse"]["sd_recent"]
         forget_browsed()
         self.window.userbrowse.update_sd_recent_names()
-        show_note(_("Recent names forgotten"))
+
+        def undo():
+            config.sections["userbrowse"]["sd_recent"] = recent
+            self.window.userbrowse.update_sd_recent_names()
+
+        show_note(_("Recent names forgotten"), undo=undo if recent else None)
 
     def on_compact_changed(self, is_compact):
         """In a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and the list keeps

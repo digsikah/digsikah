@@ -2238,7 +2238,7 @@ class DiscoverPage(PeopleRecords):
 
         elif core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
-                            _("When you're connected, you'll see people with tastes like yours here."),
+                            _("Connect to find users with tastes like yours."),
                             "sd-globe-symbolic")
 
         elif not config.sections["interests"]["likes"]:
