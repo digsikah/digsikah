@@ -1466,15 +1466,17 @@ class ChatRoom:
         add_css_class(self.add_room_member_button, "sd-icon-button")
         set_name(self.add_room_member_button, _("Add Room Member"))
 
-        # Text only, as the button beside it
+        # Text only: it says how many messages you haven't read
         self.room_wall_button.remove_css_class("flat")
         self.room_wall_button.set_has_frame(True)
         self.room_wall_label.get_prev_sibling().set_visible(False)
         self.update_room_wall_label()
 
         self.sd_say_hello_button = Gtk.Button(
-            label=_("Say hello"), valign=Gtk.Align.CENTER, visible=True,
+            icon_name="sd-hand-wave-symbolic", valign=Gtk.Align.CENTER, visible=True,
             tooltip_text=_("Write a greeting to the room, to send whenever you want"))
+        add_css_class(self.sd_say_hello_button, "sd-icon-button")
+        set_name(self.sd_say_hello_button, _("Say hello"))
         self.sd_say_hello_button.connect("clicked", self.on_sd_say_hello)
 
     def on_sd_say_hello(self, *_args):
