@@ -134,7 +134,7 @@ def _create_link(com, title, program, arguments, icon_path):
 
     ctypes = com.ctypes
     link = com.create(CLSID_SHELL_LINK, IID_SHELL_LINK)
-    # Windows shows the entry with "/" in the path, but choosing it does nothing
+    # Some builds of Python give the paths with "/", and Windows' shell wants its own
     com.call(link, LINK_SET_PATH, program.replace("/", "\\"), argtypes=(ctypes.c_wchar_p,))
     com.call(link, LINK_SET_ARGUMENTS, arguments, argtypes=(ctypes.c_wchar_p,))
     com.call(link, LINK_SET_ICON, icon_path.replace("/", "\\"), 0, argtypes=(ctypes.c_wchar_p, ctypes.c_int))
