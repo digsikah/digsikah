@@ -3756,10 +3756,10 @@ button.sd-person-album { padding: 4px 8px; margin: -4px -8px; min-height: 0; fon
 button.sd-icon-button.sd-header-back { margin-left: -8px; }
 /* Their folders go from edge to edge of the card, without boxes of their own */
 .sd-chat-person-folders .sd-card { border: none; border-radius: 0; box-shadow: none; background: none; }
-/* Under the 48 px of the header and not down to the edge, as the line of allocate_column_line (sdpersoncard.py) */
+/* From the line of the header down to the edge, as the line of allocate_column_line (sdpersoncard.py) */
 .sd-chat-person-folders .sd-myshares-paned > separator {
     min-width: 1px;
-    background: linear-gradient(var(--sd-l1), var(--sd-l1)) 0 60px / 1px calc(100% - 72px) no-repeat,
+    background: linear-gradient(var(--sd-l2), var(--sd-l2)) 0 49px / 1px calc(100% - 49px) no-repeat,
                 linear-gradient(var(--sd-l1), var(--sd-l1)) 0 48px / 1px 1px no-repeat;  /* the one of both headers */
 }
 /* As high as the header beside it, for the line of both to be one, and its button where those of the card end */
