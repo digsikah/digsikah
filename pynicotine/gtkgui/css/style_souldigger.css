@@ -1715,8 +1715,8 @@ button.sd-row-neutral:hover { background-color: var(--sd-hover); }
 button.sd-row-button image { -gtk-icon-size: 12px; }
 button.sd-row-button.sd-row-more image { -gtk-icon-size: 16px; }
 
-/* "✓ you have it" / "↑ better quality" next to a result's name: a small icon in the accent and a grey text, without a
-   border */
+/* "✓ you have it" / "better quality" next to a result's name: a small icon in the accent and, on folders, a grey text,
+   without a border */
 label.sd-cell-tag {
     font-size: var(--sd-fs-list);
     color: var(--sd-t2);
@@ -1724,7 +1724,6 @@ label.sd-cell-tag {
 }
 columnview > listview > row > cell.sd-group-row:first-child label.sd-cell-tag { font-weight: normal; }
 image.sd-cell-tag-icon { -gtk-icon-size: 12px; color: var(--sd-accent); margin-left: 4px; }
-label.sd-cell-tag.sd-cell-tag-accent { color: var(--sd-accent); }
 
 /* Temporary notice with Undo, about 6 s, with a bar that empties */
 .sd-undo-bar { background-color: var(--sd-card); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sd-card-stroke); min-height: 40px; }

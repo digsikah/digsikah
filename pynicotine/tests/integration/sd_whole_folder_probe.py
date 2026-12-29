@@ -85,6 +85,11 @@ def main():
                     "file": page._get_state_tag(view, row.children[0])[0]  # pylint: disable=protected-access
                 }
 
+            def get_icon_only(username):
+                row = get_row(username)
+                return [page._get_state_tag(view, item)[2]  # pylint: disable=protected-access
+                        for item in (row, row.children[0])]
+
             def get_num_downloads(username):
                 return sum(transfer.username == username for transfer in core.downloads.transfers.values())
 
@@ -112,6 +117,7 @@ def main():
             send_list("anna", 5)
             results["whole"] = get_num_downloads("anna")
             results["whole_marks"] = describe("anna")
+            results["icon_only"] = get_icon_only("anna")
 
             events.emit("folder-contents-failed", "bern", "Music\\bern - Record", False)
             results["failed"] = get_num_downloads("bern")

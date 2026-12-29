@@ -278,24 +278,19 @@ class _Cell:
                 self.end_image.set_from_icon_name(end_icon_name or None)
 
             if self.tag_label is not None:
-                # Bordered pill after the text, e.g. "you have it" in search results
-                tag_text, tag_class, *tag_icon = column_data["tag_callback"](view, row)
-                tag_icon_name = tag_icon[0] if tag_icon and tag_text else None
-                self.tag_label.set_visible(bool(tag_text))
+                # A mark after the text, e.g. "✓ you have it" in search results: (words, icon, whether the icon is
+                # enough). Without the words, they go to its tooltip and to screen readers
+                tag_text, tag_icon_name, is_icon_only = column_data["tag_callback"](view, row)
+                tag_tooltip = tag_text[:1].upper() + tag_text[1:] if is_icon_only else None
 
-                if self.tag_image is not None:
-                    self.tag_image.set_visible(bool(tag_icon_name))
-                    self.tag_image.set_from_icon_name(tag_icon_name)
+                self.tag_label.set_visible(bool(tag_text) and not is_icon_only)
+                self.tag_image.set_visible(bool(tag_text))
+                self.tag_image.set_from_icon_name(tag_icon_name)
+                self.tag_image.set_tooltip_text(tag_tooltip)
+                self.tag_image.update_property([Gtk.AccessibleProperty.LABEL], [tag_tooltip or ""])
 
                 if tag_text and self.tag_label.get_label() != tag_text:
                     self.tag_label.set_label(tag_text)
-
-                for other_class in column_data.get("tag_classes", ()):
-                    if other_class != tag_class:
-                        self.tag_label.remove_css_class(other_class)
-
-                if tag_class:
-                    self.tag_label.add_css_class(tag_class)
 
         elif column_type == "progress":
             fraction = max(min((value or 0) / 100, 1), 0)

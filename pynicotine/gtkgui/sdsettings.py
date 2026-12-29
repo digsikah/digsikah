@@ -1062,7 +1062,7 @@ class SouldiggerSettings:
                 _("Hides what isn't audio, like pictures and videos. A click on the chip shows it "
                   "again"), "searches", "sd_music_only"),
             Row("switch", _("Mark what you already have"),
-                _("Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is "
+                _("Puts “you have it” on what you have, and “better quality” if the other user's copy is "
                   "better"), "searches", "sd_mark_owned"),
             Row("switch", _("Put the same album together"),
                 _("The same album from several users shows up in one row. It downloads the best "
