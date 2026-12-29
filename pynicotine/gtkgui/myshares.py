@@ -100,8 +100,8 @@ from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 
-# The note of a folder or a file isn't sent to anyone until two copies of Digsikah can talk to each other: until then it's
-# not offered or shown. What was written stays in the database
+# The note of a folder or a file isn't sent to anyone until two copies of Digsikah can talk to each other: until then
+# it's not offered or shown. What was written stays in the database
 PUBLIC_NOTES_SHOWN = False
 # The details pane hides by itself when the list beside it would be narrower than this
 FILES_MIN_WIDTH = 480
