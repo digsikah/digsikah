@@ -2785,6 +2785,10 @@ menubutton.sd-icon-button.sd-on > button:hover, button.sd-icon-button.sd-player-
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button,
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { color: oklch(from var(--sd-accent) 0.78 c h); background-color: rgba(32, 32, 32, 0.8); }
 .sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-on > button:hover { background-color: rgba(64, 64, 64, 0.9); }
+/* With the time that's left. The text needs a plate a bit darker, and out of the cover, more contrast */
+.sd-player-window-buttons > menubutton.sd-icon-button.sd-timed > button { padding: 0 8px; }
+.sd-player-window-buttons.sd-over-cover > menubutton.sd-icon-button.sd-timed > button:not(:hover) { background-color: rgba(32, 32, 32, 0.86); }
+.sd-player-window-buttons:not(.sd-over-cover) > menubutton.sd-icon-button.sd-timed > button { color: color-mix(in oklab, var(--sd-accent) 65%, var(--sd-t0)); }
 popover.sd-equalizer > contents { padding: 16px; }
 popover.sd-player-volume > contents { padding: 8px 16px 8px 8px; }
 popover.sd-equalizer .sd-player-title { font-size: var(--sd-fs-body); }

@@ -354,8 +354,12 @@ class PlayerWindow(Window):
             item.set_action_and_target_value("sdplayer.sleep", GLib.Variant("s", choice))
             menu.append_item(item)
 
-        self.sleep_button = Gtk.MenuButton(icon_name="sd-fl-weather-moon-symbolic", menu_model=menu,
-                                           focus_on_click=False, has_tooltip=True)
+        self.sleep_label = new_label(css_classes=("sd-small", "numeric"), ellipsize=False)
+        self.sleep_label.set_visible(False)
+        content = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        content.append(Gtk.Image(icon_name="sd-fl-weather-moon-symbolic"))
+        content.append(self.sleep_label)
+        self.sleep_button = Gtk.MenuButton(child=content, menu_model=menu, focus_on_click=False, has_tooltip=True)
         self.sleep_button.insert_action_group("sdplayer", actions)
         self.sleep_button.connect("query-tooltip", self._on_sleep_tooltip)
         self.sleep_button.get_popover().connect("closed", self._on_sleep_menu_closed)
@@ -382,6 +386,8 @@ class PlayerWindow(Window):
         """With the pointer, the keyboard doesn't stay on it: the buttons would stay over the cover."""
 
         def leave():
+            self._place_sleep_button()
+
             if not self.widget.get_focus_visible():
                 self.play_button.grab_focus()
 
@@ -389,9 +395,17 @@ class PlayerWindow(Window):
 
         GLib.idle_add(leave)
 
-    def _place_sleep_button(self, is_list):
+    def _place_sleep_button(self):
+        """Over the list, with the time left it's next to the title, instead of how many songs there are: with the
+        window buttons, that are only seen with the pointer, it would be alone in the middle."""
 
-        box = self.window_buttons if is_list else self.sleep_box
+        if self.sleep_button.get_popover().get_visible():
+            # Once it's closed: the menu would go with the button
+            return
+
+        is_on = self.player.sleep.is_on
+        self.count_label.set_visible(not is_on)
+        box = self.sleep_box if not self.is_list else self.sleep_title_box if is_on else self.window_buttons
 
         if self.sleep_button.get_parent() != box:
             self.sleep_button.get_parent().remove(self.sleep_button)
@@ -412,6 +426,22 @@ class PlayerWindow(Window):
         sleep = self.player.sleep
         self.sleep_action.set_state(GLib.Variant("s", sleep.choice))
         (add_css_class if sleep.is_on else remove_css_class)(self.sleep_button, "sd-on")
+        self.update_sleep_time()
+        self._place_sleep_button()
+
+    def update_sleep_time(self):
+        """How long the music goes on, next to the moon."""
+
+        minutes = self.player.get_minutes_to_sleep()
+        text = _("%s min") % minutes if minutes is not None else ""
+
+        if text == self.sleep_label.get_text():
+            return
+
+        self.sleep_label.set_text(text)
+        self.sleep_label.set_visible(bool(text))
+        (add_css_class if text else remove_css_class)(self.sleep_button, "sd-timed")
+        set_name(self.sleep_button, ", ".join(part for part in (_("Sleep timer"), text) if part))
 
     def _create_stage(self):
 
@@ -456,6 +486,9 @@ class PlayerWindow(Window):
         header = Gtk.Box(spacing=12, height_request=48, margin_start=MARGIN, margin_end=120)
         header.append(new_label(_("Up next"), css_classes=("sd-player-title",), ellipsize=False))
         self.count_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        self.sleep_title_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(self.sleep_title_box, "sd-player-window-buttons")
+        header.append(self.sleep_title_box)
         header.append(self.count_label)
 
         factory = Gtk.SignalListItemFactory()
@@ -797,7 +830,7 @@ class PlayerWindow(Window):
         self.stage.set_transition_duration(FADE_TIME if animations_enabled() else 0)
         self.stage.set_visible_child_name("list" if is_list else "cover")
         (remove_css_class if is_list else add_css_class)(self.window_buttons, "sd-over-cover")
-        self._place_sleep_button(is_list)
+        self._place_sleep_button()
         self._update_view_button()
 
         if self.is_visible():
