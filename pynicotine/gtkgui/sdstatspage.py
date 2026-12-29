@@ -899,7 +899,7 @@ class FactStrip(Gtk.Box):
 
     MIN_TILE_WIDTH = 200
     ROW_HEIGHT = 80        # of stories
-    FACT_ROW_HEIGHT = 92
+    FACT_ROW_HEIGHT = 88
     FACT_PADDING = 76      # in a fact, what isn't text: both sides, the icon and its space
     CHEVRON_WIDTH = 24
 
@@ -965,7 +965,7 @@ class FactStrip(Gtk.Box):
         is_large = not self._has_note and self._title_width <= text_width
 
         for title in self._titles:
-            set_css_class(title, "sd-subtitle", is_large)
+            set_css_class(title, "sd-large-strong", is_large)
             set_css_class(title, "sd-box-title", not is_large)
 
     @staticmethod
@@ -978,7 +978,7 @@ class FactStrip(Gtk.Box):
         content.append(icon)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
         texts.append(full_text_when_cut(new_label(fact.caption, css_classes=("sd-t2", "sd-small"))))
-        title = full_text_when_cut(new_label(fact.title, css_classes=("sd-subtitle",)))
+        title = full_text_when_cut(new_label(fact.title, css_classes=("sd-large-strong",)))
         title.sd_has_chevron = fact.on_click is not None
         title.sd_is_note = fact.is_note
         texts.append(title)

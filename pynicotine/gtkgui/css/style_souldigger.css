@@ -4117,7 +4117,7 @@ button.sd-stats-fact:active { background-color: var(--sd-press); }
 button.sd-stats-fact:focus-visible { outline-offset: -2px; }
 /* As clear as those of the numbers of your profile: on dark, --sd-l1 isn't seen on a card */
 @media (prefers-color-scheme: dark) { .sd-stats-fact, .sd-stats-beside { --sd-part-line: rgba(255, 255, 255, .084); } }
-.sd-stats-fact label.sd-subtitle { min-height: 28px; }
+.sd-stats-fact label.sd-large-strong { min-height: 24px; }
 image.sd-stats-chevron { -gtk-icon-size: 12px; color: var(--sd-t2); }
 image.sd-stats-large-flag { -gtk-icon-size: 40px; }
 label.sd-stats-story { font-size: var(--sd-fs-body); }

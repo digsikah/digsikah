@@ -328,10 +328,10 @@ class FunFactsTest(TestCase):
                 strip.set_facts([strip.create_tile(fact) for fact in facts])
                 titles = [tile.sd_title for tile in strip.grid.tiles]
 
-                self.assertEqual({label.has_css_class("sd-subtitle") for label in titles}, {is_large})
+                self.assertEqual({label.has_css_class("sd-large-strong") for label in titles}, {is_large})
                 self.assertEqual({label.has_css_class("sd-box-title") for label in titles}, {not is_large})
                 self.assertEqual(strip.get_card_height(width * get_ui_scale()),
-                                 round((80 if is_note else 92) * get_ui_scale()))
+                                 round((80 if is_note else 88) * get_ui_scale()))
 
     def test_no_hand_over_the_buttons_of_a_header(self):
         """The hand says the card can be dragged: not over its "…", nor over what the card adds, greyed out or not."""
