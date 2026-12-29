@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.sdownpicture import refresh_own_pictures
 from pynicotine.gtkgui.widgets.sdownpicture import round_picture
 from pynicotine.gtkgui.widgets.sdownpicture import show_own_picture
 from pynicotine.gtkgui.widgets.sdpagestack import PageStack
+from pynicotine.gtkgui.widgets.sdpageturn import PageTurn
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -439,7 +440,8 @@ class SouldiggerChrome:
         self.overlay_places = {}  # name of show_settings(): (label, get its state, show it again with a state)
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
-        self.page_turn = None
+        self._create_page_turn()
+        self._going_forward = False
         self.content_stack = None
         self.overlay_box = None
         self.settings_escape_handlers = {}  # and its own Esc, for when the focus is out of the page
@@ -449,9 +451,8 @@ class SouldiggerChrome:
 
     # Settings in the main window (B-Config) #
 
-    def show_settings(self, settings_widget, name="settings", is_collection=False):
-        """Settings and Help take the place of the content, with a back button in the title bar.
-        is_collection: it's a page of Your collection, which keeps the bars of the window."""
+    def show_settings(self, settings_widget, name="settings"):
+        """Settings and Help take the place of the content, with a back button in the title bar."""
 
         if self.content_stack is None:
             main_content = self._get_content()
@@ -459,8 +460,7 @@ class SouldiggerChrome:
 
             # Not homogeneous, so the section underneath doesn't set the minimum width of Settings or Help, nor they the
             # section's
-            self.content_stack = PageStack(transition_type=Gtk.StackTransitionType.CROSSFADE,
-                                           transition_duration=83, hhomogeneous=False)
+            self.content_stack = PageStack(hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
             self.content_stack.set_vexpand(True)
             self.content_stack.connect("notify::visible-child", self.update_section_bars)
@@ -489,7 +489,6 @@ class SouldiggerChrome:
                 self._push_place(self._main_place(self.window.notebook.get_current_page()))
 
         self._take_focus_out_of_popover()
-        self._set_page_transition(is_collection)
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
 
@@ -577,8 +576,11 @@ class SouldiggerChrome:
         if self.content_stack is None:
             return
 
-        self.turn_page()
         previous_name = self.content_stack.get_visible_child_name()
+
+        if previous_name != "main":
+            self.turn_page()
+
         self.keep_collection()
 
         if previous_name != "main":
@@ -590,18 +592,8 @@ class SouldiggerChrome:
                 self._left_overlay = True
                 idle_add(self._end_overlay_jump)
 
-        self._set_page_transition()
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
-
-    def _set_page_transition(self, is_collection=False):
-        """To and from Your collection there's no fade, as between the other sections. The two bars change place: with a
-        fade they went out and came back, and the page that was leaving jumped up to where they had been."""
-
-        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
-        has_fade = MODE == "none" and not is_collection and not self.is_in_collection()
-        self.content_stack.set_transition_type(
-            Gtk.StackTransitionType.CROSSFADE if has_fade else Gtk.StackTransitionType.NONE)
 
     def keep_collection(self):
         """Before leaving Your collection for another section, or for your profile."""
@@ -617,6 +609,124 @@ class SouldiggerChrome:
         """Settings, Help and your profile say how to find their section, topic or page again. label: its name, or a
         function that gives it for a state."""
         self.overlay_places[name] = (label, get_state, show_state)
+
+    # The movement between two pages #
+
+    def _create_page_turn(self):
+
+        content = self.window.widget.get_child()
+        self.window.widget.set_child(None)
+        self.page_turn = PageTurn()
+        self.page_turn.set_content(content)
+        self.window.widget.set_child(self.page_turn)
+
+    def turn_page(self):
+        """Before going to another section, or to or from Settings, Help or a page of yours."""
+
+        old_place = self._get_turn_place()
+        # Forward (Alt+Right) also runs inside a "back"
+        is_back = self._going_back and not self._going_forward
+        self.page_turn.hold(
+            lambda: self._get_turn_region(old_place), lambda: self._get_turn_direction(old_place, is_back),
+            self._get_turned_page)
+
+    def turn_part(self, stack, is_forward, is_vertical=False, under=None):
+        """Before a stack of pages shows another one. The way of its menu: down for a list of sections, to the right for
+        a selector. under: a selector over the pages, which stays."""
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+        if not stack.get_mapped():
+            return
+
+        if self._going_back and not is_vertical:
+            is_forward = self._going_forward
+
+        _is_valid, old_bounds = stack.compute_bounds(self.page_turn)
+
+        def get_region():
+
+            _is_valid, bounds = stack.compute_bounds(self.page_turn)
+            left, right = bounds.get_x(), bounds.get_x() + bounds.get_width()
+            # A title that only one of the two pages has goes with it
+            top, bottom = min(bounds.get_y(), old_bounds.get_y()), bounds.get_y() + bounds.get_height()
+
+            # Over the margins of the window, or its boxes would be cut there on their way
+            edge = round(sdlayout.EDGE * get_ui_scale())
+
+            if left <= edge:
+                left = 0
+
+            if right >= self.page_turn.get_width() - edge:
+                right = self.page_turn.get_width()
+
+            if under is not None and under.get_mapped():
+                _is_valid, under_bounds = under.compute_bounds(self.page_turn)
+                top = under_bounds.get_y() + under_bounds.get_height()
+
+            return left, top, right - left, bottom - top
+
+        side = 1 if is_forward else -1
+        self.page_turn.hold(
+            get_region, lambda: (0, side) if is_vertical else (side, 0), stack.get_visible_child)
+
+    def _get_turned_page(self):
+        return (self.content_stack.get_visible_child() if self._is_settings_visible()
+                else self.window.notebook.get_current_page())
+
+    def _get_turn_place(self):
+        """(section, page, its place from left to right, the edges of the bars that are on screen)."""
+
+        is_in_collection = self.is_in_collection()
+        page_id = COLLECTION if is_in_collection else self.current_page_id
+        group_id = COLLECTION if is_in_collection else self.group_of_page.get(page_id)
+        edges = []
+
+        for bar in (self.tab_row, self.status_bar, self.window.sd_player.player_bar):
+            is_valid, bounds = bar.compute_bounds(self.page_turn) if bar.get_mapped() else (False, None)
+            edges.append((round(bounds.get_y()), round(bounds.get_y() + bounds.get_height())) if is_valid else None)
+
+        if self._is_settings_visible() and not is_in_collection:
+            # Settings, Help and your profile are further in than any section
+            return None, self.content_stack.get_visible_child_name(), (len(self.GROUPS), 0), edges
+
+        group_ids = [group[0] for group in self.get_ordered_groups(with_hidden=True)]
+        page_ids = [other_id for other_id, other_group_id in self.group_of_page.items() if other_group_id == group_id]
+        return group_id, page_id, (
+            group_ids.index(group_id) if group_id in group_ids else 0,
+            page_ids.index(page_id) if page_id in page_ids else 0), edges
+
+    def _get_turn_region(self, old_place):
+        """Everything but the bars that were already there and haven't moved."""
+
+        old_group_id, old_page_id, _old_order, old_edges = old_place
+        group_id, page_id, _order, edges = self._get_turn_place()
+        left, top, bottom = 0, 0, self.page_turn.get_height()
+
+        if edges[0] is not None and edges[0] == old_edges[0]:
+            top = edges[0][1]
+
+            if group_id is not None and group_id == old_group_id and page_id != old_page_id:
+                # Two pages of a section: their selector stays, with its piece on the way
+                for bar in (self.window.tabs[page_id].toolbar, self.chat_sidebar.view_selector):
+                    if bar.get_mapped():
+                        _is_valid, bounds = bar.compute_bounds(self.page_turn)
+                        top = max(top, round(bounds.get_y() + bounds.get_height()))
+
+                if {page_id, old_page_id} == {"private", "chatrooms"}:
+                    # The one of Conversations | Rooms is over the list
+                    card = self.chat_sidebar.rooms_card if page_id == "chatrooms" else self.chat_sidebar.users_card
+                    _is_valid, bounds = card.widget.compute_bounds(self.page_turn)
+                    left = round(bounds.get_x() + bounds.get_width())
+
+        for bar_edges, old_bar_edges in zip(edges[1:], old_edges[1:]):
+            if bar_edges is not None and bar_edges == old_bar_edges:
+                bottom = min(bottom, bar_edges[0])
+
+        return left, top, self.page_turn.get_width() - left, bottom - top
+
+    def _get_turn_direction(self, old_place, is_back):
+        return (-1 if is_back or self._get_turn_place()[2] < old_place[2] else 1), 0
 
     # Back #
 
@@ -859,8 +969,6 @@ class SouldiggerChrome:
         if not page.get_visible():
             return False
 
-        self.turn_page()
-
         tab = self.window.tabs.get(page.id)
 
         if (secondary_page is not None and isinstance(tab, IconNotebook)
@@ -869,8 +977,8 @@ class SouldiggerChrome:
             return False
 
         if self._is_settings_visible():
+            self.turn_page()
             self.keep_collection()
-            self._set_page_transition()
             self.content_stack.set_visible_child_name("main")
 
         self.window.change_main_page(page)
@@ -901,7 +1009,7 @@ class SouldiggerChrome:
             return False
 
         current = self._current_place()
-        self._going_back = True
+        self._going_back = self._going_forward = True
 
         try:
             while self.forward_stack:
@@ -920,7 +1028,7 @@ class SouldiggerChrome:
             return False
 
         finally:
-            self._going_back = False
+            self._going_back = self._going_forward = False
             self.update_back_button()
 
     @staticmethod
@@ -2036,102 +2144,10 @@ class SouldiggerChrome:
     # Light and dark change at once, as in Windows 11 and its apps (no fade) #
 
     def _get_content(self):
-        return next(iter(self.page_turn), None) if self.page_turn is not None else self.window.widget.get_child()
+        return self.page_turn.get_first_child()
 
     def _set_content(self, widget):
-
-        if self.page_turn is not None:
-            self.page_turn.set_content(widget)
-        else:
-            self.window.widget.set_child(widget)
-
-    def turn_page(self):
-        """PROTOTYPE. Before any change of page."""
-
-        if self.page_turn is None:
-            from pynicotine.gtkgui.widgets.sdpageturn import PageTurn  # pylint: disable=import-outside-toplevel
-            content = self._get_content()
-            self._set_content(None)
-            self.page_turn = PageTurn()
-            self.window.widget.set_child(self.page_turn)
-            self.page_turn.set_content(content)
-            return
-
-        old = self._get_turn_place()
-        is_back = self._going_back
-        self.page_turn.hold(lambda: self._get_turn_region(old), lambda: self._get_turn_direction(old, is_back),
-                            self._get_turned_page)
-
-    def turn_part(self, widget, is_forward, is_vertical=False):
-        """PROTOTYPE. Only what's inside this widget changes."""
-
-        if self.page_turn is None or not widget.get_mapped():
-            return
-
-        def get_region():
-            _is_valid, bounds = widget.compute_bounds(self.page_turn)
-            return bounds.get_x(), bounds.get_y(), bounds.get_width(), bounds.get_height()
-
-        side = 1 if is_forward and not self._going_back else -1
-        self.page_turn.hold(get_region, lambda: (0, side) if is_vertical else (side, 0),
-                            widget.get_visible_child)
-
-    def _get_turned_page(self):
-        if self._is_settings_visible():
-            return self.content_stack.get_visible_child()
-        return self.window.notebook.get_current_page()
-
-    def _get_turn_place(self):
-
-        page_id = self.current_page_id
-        overlay = (self.content_stack.get_visible_child_name()
-                   if self.content_stack is not None and self._is_settings_visible() else None)
-        bars = []
-
-        for bar in (self.tab_row, self.status_bar, self.window.sd_player.player_bar):
-            is_valid, bounds = bar.compute_bounds(self.page_turn) if bar is not None and bar.get_mapped() else (0, None)
-            bars.append((round(bounds.get_y()), round(bounds.get_y() + bounds.get_height())) if is_valid else None)
-
-        group_ids = [group[0] for group in self.get_ordered_groups()]
-        group_id = COLLECTION if self.is_in_collection() else self.group_of_page.get(page_id)
-        order = (group_ids.index(group_id) if group_id in group_ids else 0,
-                 list(self.group_of_page).index(page_id) if page_id in self.group_of_page else 0)
-
-        if overlay and group_id != COLLECTION:
-            order = (99, 0)
-
-        return page_id, overlay, bars, order, group_id
-
-    def _get_turn_region(self, old):
-
-        new = self._get_turn_place()
-        top, bottom = 0, self.page_turn.get_height()
-
-        if old[2][0] and old[2][0] == new[2][0]:
-            top = new[2][0][1]
-
-            if old[4] == new[4] and old[0] != new[0] and not new[1]:
-                # Between two pages of a section, their selector stays: its piece is sliding
-                toolbar = self.window.tabs[new[0]].toolbar
-
-                if toolbar.get_mapped():
-                    _is_valid, bounds = toolbar.compute_bounds(self.page_turn)
-                    top = bounds.get_y() + bounds.get_height()
-
-        for bar, other in zip(old[2][1:], new[2][1:]):
-            if bar and bar == other:
-                bottom = min(bottom, bar[0])
-
-        return 0, top, self.page_turn.get_width(), bottom - top
-
-    def _get_turn_direction(self, old, is_back):
-
-        from pynicotine.gtkgui.widgets.sdpageturn import MODE  # pylint: disable=import-outside-toplevel
-
-        if MODE == "rise":
-            return 0, 1
-
-        return -1 if is_back or self._get_turn_place()[3] < old[3] else 1, 0
+        self.page_turn.set_content(widget)
 
     def update_theme_button(self, *_args):
 
