@@ -1040,7 +1040,7 @@ class CollectionPage:
         self.kind_buttons = {}
         self.kind_counts = {}
 
-        for kind, text in ((ALL, _("All")), (ALBUMS, _("Albums")), (ARTISTS, _("Artists")), (SONGS, _("Loose songs")),
+        for kind, text in ((ALL, _("All")), (ALBUMS, _("Albums")), (ARTISTS, _("Artists")), (SONGS, _("Other songs")),
                            (LISTS, _("Lists"))):
             label = Gtk.Box(spacing=8)
             label.append(Gtk.Label(label=text))
@@ -1827,7 +1827,7 @@ class CollectionPage:
 
         found[ALL] = [item for kind in KINDS for item in found[kind]]
         # Those of the albums are found too
-        self.songs_label.set_label(_("Songs") if self.query else _("Loose songs"))
+        self.songs_label.set_label(_("Songs") if self.query else _("Other songs"))
         self.kind_buttons[ALL].set_visible(bool(self.query))
         has_music = self.has_music()
         unseen = self._find_unseen(self.items[ARTISTS])
@@ -2179,13 +2179,13 @@ class CollectionPage:
         count = count_text(len(items), ARTISTS)
 
         if self.rows:
-            self.rows.append([Divider(_("Only with loose songs"), count)])
+            self.rows.append([Divider(_("Without any album"), count)])
 
         if not self.query:
-            self.places.append(Place(_("Only songs"), len(self.rows), 0, count))
+            self.places.append(Place(_("Without any album"), len(self.rows), 0, count))
 
             if self.grouping == GENRES:
-                self._add_genre(_("Only songs"), None, items, self.places[-1])
+                self._add_genre(_("Without any album"), None, items, self.places[-1])
 
         self.first_small_row = len(self.rows)
         self.rows += [items[index:index + self.num_small_columns]
@@ -2452,7 +2452,8 @@ class CollectionPage:
 
         if not self.query:
             # There aren't any, whatever you search for
-            title = {ALBUMS: _("No albums"), ARTISTS: _("No artists"), SONGS: _("No loose songs")}[self.kind]
+            title = {ALBUMS: _("No albums"), ARTISTS: _("No artists"),
+                     SONGS: _("No songs outside the albums")}[self.kind]
             icon_name = "sd-fl-library-symbolic"
 
         text = button = None
@@ -2464,7 +2465,7 @@ class CollectionPage:
             # Without a search there is no tab with everything
             other = ALL if self.query else next(kind for kind in KINDS if found[kind])
             button = Gtk.Button(label={ALL: _("Show everything"), ALBUMS: _("Show the albums"),
-                                       ARTISTS: _("Show the artists"), SONGS: _("Show the loose songs"),
+                                       ARTISTS: _("Show the artists"), SONGS: _("Show the other songs"),
                                        LISTS: _("Show the lists")}[other])
             button.connect("clicked", lambda *_args: self.kind_buttons[other].set_active(True))
 

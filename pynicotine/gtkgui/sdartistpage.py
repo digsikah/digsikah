@@ -1075,8 +1075,8 @@ class ArtistPage:
             show_button.connect("clicked", self.on_show_all)
             controls.append(show_button)
 
-        box = self.own_profile.create_dash_box(_("Loose songs"), controls)
-        self.loose_list = ArtistSongs(self, songs, self._get_durations(), _("Loose songs"))
+        box = self.own_profile.create_dash_box(_("Other songs"), controls)
+        self.loose_list = ArtistSongs(self, songs, self._get_durations(), _("Other songs"))
         self.loose_list.choose_song(self.chosen_path)
         self.loose_list.connect("row-selected", self._on_song_selected)
         self.song_rows = self.loose_list.song_rows

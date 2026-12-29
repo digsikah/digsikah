@@ -174,7 +174,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artists["grouping_after"], artists["grouping"][0])
         self.assertEqual(artists["num_shown"], 39)
         self.assertEqual(artists["dividers"], ["9 artists"])
-        self.assertEqual(artists["places"], ["A", "Only songs"])
+        self.assertEqual(artists["places"], ["A", "Without any album"])
         self.assertEqual(artists["playing"], ["Artist 03"])
         self.assertEqual(artists["ring"], [True, False, True, False, True, False])
         self.assertEqual(artists["texts"], ["Artist 03", "1 album · 1 song"])
@@ -281,7 +281,8 @@ class CollectionPageTest(TestCase):
         self.assertAlmostEqual(width, cover_size, delta=1)
         self.assertEqual(results["crumbs"], [[True, True], [True, False]])
 
-        self.assertEqual(results["no_songs"][:2], ["No loose songs", "But there are: 300 albums · 1 artist"])
+        self.assertEqual(results["no_songs"][:2], [
+            "No songs outside the albums", "But there are: 300 albums · 1 artist"])
 
         self.assertEqual(results["counts"], [False, False])
 

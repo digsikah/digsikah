@@ -21564,10 +21564,10 @@ msgstr "Vous seul(e)"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%(num)s loose song"
-msgid_plural "%(num)s loose songs"
-msgstr[0] "%(num)s morceau isolé"
-msgstr[1] "%(num)s morceaux isolés"
+msgid "%(num)s other song"
+msgid_plural "%(num)s other songs"
+msgstr[0] "%(num)s autre morceau"
+msgstr[1] "%(num)s autres morceaux"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
@@ -22042,10 +22042,6 @@ msgid "Recent"
 msgstr "Récents"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Loose songs"
-msgstr "Morceaux isolés"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large covers"
 msgstr "Grandes pochettes"
 
@@ -22144,8 +22140,8 @@ msgid "Your music as covers"
 msgstr "Votre musique en pochettes"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "« Votre collection » montre vos albums, vos artistes et vos morceaux isolés. La recherche trouve tout à la fois, y compris les morceaux des albums. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés. Vous pouvez masquer son onglet dans Paramètres › Apparence et l'ouvrir depuis votre profil, avec « Voir la collection »."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "« Votre collection » montre vos albums, vos artistes et vos autres morceaux. La recherche trouve tout à la fois, y compris les morceaux des albums. C'est un endroit pour regarder et écouter : les fichiers se gèrent dans Dossiers partagés. Vous pouvez masquer son onglet dans Paramètres › Apparence et l'ouvrir depuis votre profil, avec « Voir la collection »."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23228,12 +23224,8 @@ msgid "Small pictures"
 msgstr "Petites photos"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only with loose songs"
-msgstr "Seulement des morceaux isolés"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only songs"
-msgstr "Morceaux seuls"
+msgid "Without any album"
+msgstr "Sans aucun album"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -23991,8 +23983,8 @@ msgid "No artists"
 msgstr "Aucun artiste"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose songs"
-msgstr "Aucun morceau isolé"
+msgid "No songs outside the albums"
+msgstr "Aucun morceau hors des albums"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
@@ -24003,8 +23995,8 @@ msgid "Show the artists"
 msgstr "Afficher les artistes"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Afficher les morceaux isolés"
+msgid "Show the other songs"
+msgstr "Afficher les autres morceaux"
 
 #: pynicotine/sdnewmusic.py
 #, python-format

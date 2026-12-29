@@ -22057,10 +22057,10 @@ msgstr "Nur du"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%(num)s loose song"
-msgid_plural "%(num)s loose songs"
-msgstr[0] "%(num)s einzelner Song"
-msgstr[1] "%(num)s einzelne Songs"
+msgid "%(num)s other song"
+msgid_plural "%(num)s other songs"
+msgstr[0] "%(num)s weiterer Song"
+msgstr[1] "%(num)s weitere Songs"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Latest downloads"
@@ -22535,10 +22535,6 @@ msgid "Recent"
 msgstr "Neueste"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Loose songs"
-msgstr "Einzelne Songs"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Large covers"
 msgstr "Große Cover"
 
@@ -22637,8 +22633,8 @@ msgid "Your music as covers"
 msgstr "Deine Musik als Cover"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
-msgstr "„Deine Sammlung“ zeigt deine Alben, deine Künstler und deine einzelnen Songs. Die Suche findet alles auf einmal, auch die Songs in den Alben. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“. Du kannst den Tab unter Einstellungen › Aussehen ausblenden und sie über dein Profil mit „Sammlung anzeigen“ öffnen."
+msgid "“Your collection” shows your albums, your artists and your other songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
+msgstr "„Deine Sammlung“ zeigt deine Alben, deine Künstler und deine weiteren Songs. Die Suche findet alles auf einmal, auch die Songs in den Alben. Ein Ort zum Anschauen und Anhören: Verwaltet werden die Dateien unter „Freigegebene Ordner“. Du kannst den Tab unter Einstellungen › Aussehen ausblenden und sie über dein Profil mit „Sammlung anzeigen“ öffnen."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You haven't talked to anyone yet"
@@ -23721,12 +23717,8 @@ msgid "Small pictures"
 msgstr "Kleine Fotos"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only with loose songs"
-msgstr "Nur mit einzelnen Songs"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Only songs"
-msgstr "Nur Songs"
+msgid "Without any album"
+msgstr "Ohne Album"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
@@ -24484,8 +24476,8 @@ msgid "No artists"
 msgstr "Keine Künstler"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose songs"
-msgstr "Keine einzelnen Songs"
+msgid "No songs outside the albums"
+msgstr "Keine Songs außerhalb der Alben"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the albums"
@@ -24496,8 +24488,8 @@ msgid "Show the artists"
 msgstr "Künstler anzeigen"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Einzelne Songs anzeigen"
+msgid "Show the other songs"
+msgstr "Weitere Songs anzeigen"
 
 #: pynicotine/sdnewmusic.py
 #, python-format
