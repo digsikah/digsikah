@@ -439,20 +439,6 @@ class CollectionItemsTest(TestCase):
         self.assertEqual(sort(albums, "1990"), ["Chateau"])
         self.assertEqual(sort(albums, "hot 1990"), ["Chateau"])
 
-    def test_kind_with_best_found_first(self):
-
-        def get_kinds(text):
-            return list(sort_found({"albums": find_items(albums, text), "songs": find_items(songs, text)}, text))
-
-        albums = create_albums(("Pendulum", "Immersion", 2010, ""), ("Skalariak", "Klub Ska", 1999, ""))
-        songs = create_albums(("Pendulum", "Watercolour", 2010, ""), ("Other", "The Pendulum", 2001, ""),
-                              ("Other", "Ska Dub", 2012, ""), ("Other", "Immerse", 2003, ""))
-
-        self.assertEqual(get_kinds("pendulum"), ["songs", "albums"])
-        self.assertEqual(get_kinds("ska"), ["albums", "songs"])
-        self.assertEqual(get_kinds("immer"), ["albums", "songs"])
-        self.assertEqual(get_kinds("watercolour"), ["songs", "albums"])
-
     def test_piles_of_loose_songs(self):
 
         file_tags = {f"/m/{number}.flac": FileTags(genre, artist, None, None, year)

@@ -120,7 +120,6 @@ from pynicotine.utils import humanize
 ALBUMS, ARTISTS, SONGS = KINDS = ("albums", "artists", "songs")
 ALL = "all"                                 # only while you search: a few of each
 MAX_FOUND_ROWS = {ALBUMS: 1, ARTISTS: 1, SONGS: 8}
-MAX_FIRST_SONG_ROWS = 3                     # with other things under them, that have to be in sight
 MIN_FOUND_SONG_ROWS = 2                     # of an artist: the same cover over and over, and the album is there too
 FOUND_ALBUM_MARGIN = 4                      # under the title of the albums found: as far as the songs from theirs
 COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
@@ -1475,7 +1474,7 @@ class CollectionPage:
         elif self.kind == ALL:
             self._set_kind(ALBUMS)
 
-        found[ALL] = [item for items in list(found.values()) for item in items]
+        found[ALL] = [item for kind in KINDS for item in found[kind]]
         # Those of the albums are found too
         self.songs_label.set_label(_("Songs") if self.query else _("Loose songs"))
         self.kind_buttons[ALL].set_visible(bool(self.query))
@@ -1579,24 +1578,20 @@ class CollectionPage:
         self.genre_panel.close()
         titles = {ALBUMS: _("Albums"), ARTISTS: _("Artists"), SONGS: _("Songs")}
 
-        kinds = [kind for kind, items in found.items() if kind != ALL and items]
-
-        for kind in kinds:
+        for kind in KINDS:
             items = found[kind]
+
+            if not items:
+                continue
+
             num_columns = self.num_small_columns if kind == SONGS else self.num_columns
             num_rows = MAX_FOUND_ROWS[kind]
 
             if kind == SONGS:
                 num_titles = sum(has_title(item, self.query) for item in items)
                 num_rows = min(num_rows, max(MIN_FOUND_SONG_ROWS, math.ceil(num_titles / num_columns)))
-
-                num_others = len(kinds) - kinds.index(kind) - 1
-
-                if num_others:
-                    num_rows = min(num_rows, MAX_FIRST_SONG_ROWS)
-
                 # In a tall window, all those that fit
-                num_rows = max(num_rows, self._get_num_fitting_songs(num_others))
+                num_rows = max(num_rows, self._get_num_fitting_songs())
 
             num_items = num_columns * num_rows
 
@@ -1614,11 +1609,10 @@ class CollectionPage:
 
         self._show_rows()
 
-    def _get_num_fitting_songs(self, num_others):
-        """How many rows of songs there is room for, after the rows so far and with num_others kinds under them."""
+    def _get_num_fitting_songs(self):
+        """How many rows of songs there is room for, under their title and the rows so far."""
 
-        used_height = TITLE_HEIGHT + LIST_MARGIN - 4 + num_others * (
-            TITLE_HEIGHT + FOUND_ALBUM_MARGIN + self.cover_size + TEXTS_HEIGHT + GAP) + sum(
+        used_height = TITLE_HEIGHT + LIST_MARGIN - 4 + sum(
             self.get_row_height(index) + self.get_row_margin(index) for index in range(len(self.rows)))
         return int((self.scrolled.get_height() / get_ui_scale() - used_height) // SONG_HEIGHT)
 

@@ -162,7 +162,7 @@ class CollectionPageTest(TestCase):
 
         # [the tab, the header, "Sort by", the sizes, how many, the rows]: of the songs by their artist, only two
         found = ["all", False, False, False, 11, [
-            ["Artists", "1", ""], ["artists", 1], ["Albums", "1", ""], ["albums", 1],
+            ["Albums", "1", ""], ["albums", 1], ["Artists", "1", ""], ["artists", 1],
             ["Songs", "9", "songs"], ["songs", 3], ["songs", 3]]]
         self.assertEqual(results["piles"], {
             "has_menu": True,

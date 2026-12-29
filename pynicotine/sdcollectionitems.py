@@ -52,10 +52,10 @@ _JOINER_AT_END = re.compile(rf"(?:{_JOINER.pattern})$")
 _TITLE_CREDITS = re.compile(r"[(\[]|\s[-–]\s|\s(?:feat|ft|featuring|with|amb|con)\b")
 _WORD = re.compile(r"\w+")
 _SIGNS_AT_START = re.compile(r"^[\W_]+")
+_IN_BRACKETS = re.compile(r"\s*[(\[][^()\[\]]*[)\]]")
 MAX_COVER_SONGS = 24  # looked at, for the four covers of a pile
 MIN_GENRE_ITEMS = 3  # with fewer, a genre goes to "Other genres": rows of one cover are mostly gaps
-NO_NAME_RANK = 7                    # of what a search only finds by its genre or its year
-RANK_STEPS = (0, 0, 0, 1, 1, 2, 3, 4)  # which ranks are alike, to say which kind goes first: they'd jump at each letter
+NO_NAME_RANK = 7  # of what a search only finds by its genre or its year
 
 
 class CollectionItem(NamedTuple):
@@ -677,9 +677,6 @@ def create_album_songs(albums, song_artists, song_titles):
     return songs
 
 
-_IN_BRACKETS = re.compile(r"\s*[(\[][^()\[\]]*[)\]]")
-
-
 def _create_ranker(text):
     """A function that says how well the title of an item is what you typed: 0 if it's just that, and more the less it
     looks like it."""
@@ -715,25 +712,17 @@ def _create_ranker(text):
 def sort_found(found, text):
     """What find_items() found, {kind: items}, with the best first: a title that is what you typed, one that has it as
     whole words, at its start or further on ("Ska Dub", "Klub Ska"), one where it only starts a word ("Skank"), and one
-    that has all the words, or has them in brackets. What only matches by its genre or its year is left out when a name has it: nothing on it
-    would say why it's there.
-
-    The kinds come in the order they had, but the one that looks most like what you typed goes first: "Pendulum", the
-    artist, before the albums by them, and a song before what only has its words here and there."""
+    that has all the words, or has them in brackets. What only matches by its genre or its year is left out when a name
+    has it: nothing on it would say why it's there."""
 
     get_rank = _create_ranker(text)
     ranked = {kind: [(get_rank(item), item) for item in items] for kind, items in found.items()}
     has_names = any(rank < NO_NAME_RANK for items in ranked.values() for rank, _item in items)
-    ranked = {kind: sorted(
+
+    return {kind: [item for _rank, item in sorted(
         (pair for pair in items if pair[0] < NO_NAME_RANK or not has_names),
         key=lambda pair: (pair[0], -pair[1].num_albums if isinstance(pair[1], ArtistItem) else bool(
-            getattr(pair[1], "album_title", "")))) for kind, items in ranked.items()}
-
-    def get_step(kind):
-        return RANK_STEPS[ranked[kind][0][0]] if ranked[kind] else len(RANK_STEPS)
-
-    first_kind = min(ranked, key=get_step)
-    return {kind: [item for _rank, item in ranked[kind]] for kind in sorted(ranked, key=lambda kind: kind != first_kind)}
+            getattr(pair[1], "album_title", ""))))] for kind, items in ranked.items()}
 
 
 def has_title(item, text):
