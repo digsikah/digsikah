@@ -172,6 +172,11 @@ def steps(window, folder, log_event):
     yield 900
     click("closecoverbehind")
     yield 1300
+    other.destroy()
+    yield 700
+    sdplayerwindow.can_fly = lambda: False
+    click("openplain")
+    yield 1300
 
 
 def drive(folder):

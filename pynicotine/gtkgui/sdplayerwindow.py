@@ -1194,23 +1194,20 @@ class PlayerWindow(Window):
             self._stop_flight()
             self.play_button.grab_focus()  # Space pauses
 
+            self._hide_until_landing()
             start = self.player.get_cover_place()
             texture = self.player.get_cover_texture()
 
             if start is None or not can_fly() or (texture is None and not self.is_list):
                 start = None
-                self._grow_cover()
 
-            else:
-                self._hide_until_landing()
+            elif not self.is_list:
+                if self.cover.key == self._shown_path and self.cover.picture is not None:
+                    texture = self.cover.picture.texture  # as sharp as it will be there
 
-                if not self.is_list:
-                    if self.cover.key == self._shown_path and self.cover.picture is not None:
-                        texture = self.cover.picture.texture  # as sharp as it will be there
-
-                    elif self.cover.picture is None:
-                        # The large one is still being read: it isn't a grey tile when the other arrives
-                        self.cover.show_texture(self._shown_path, texture)
+                elif self.cover.picture is None:
+                    # The large one is still being read: it isn't a grey tile when the other arrives
+                    self.cover.show_texture(self._shown_path, texture)
 
         super().present()
         self._raise()
@@ -1221,7 +1218,8 @@ class PlayerWindow(Window):
             self._flight_id = GLib.timeout_add(FRAME_TIME, self._fly_in, texture, start)
 
         elif is_opening:
-            self.on_cover_here(not self.is_list, False)
+            # Windows puts it in some other place first, with nothing painted
+            self._flight_id = GLib.timeout_add(NUM_LANDING_FRAMES * FRAME_TIME, self._show_in_place)
 
     def close(self, *_args):
 
@@ -1262,7 +1260,7 @@ class PlayerWindow(Window):
         self._call_windows(call)
 
     def _hide_until_landing(self):
-        """The cover travels with a picture of the rest: the window itself would be there before it."""
+        """The window itself would be there before the cover, that travels with a picture of the rest."""
 
         self.widget.realize()  # its window of Windows
         self._set_cloaked(True)
@@ -1306,16 +1304,22 @@ class PlayerWindow(Window):
         """That of the cover, or of the list instead of it."""
         return get_screen_place(self.stage, top_radius=COVER_RADIUS)
 
+    def _show_in_place(self):
+        """Without travelling."""
+
+        self._flight_id = None
+        self._grow_cover()
+        self._reveal()
+        self.on_cover_here(not self.is_list, False)
+        return GLib.SOURCE_REMOVE
+
     def _fly_in(self, texture, start):
 
         self._flight_id = None
         end = self._get_place()
 
         if end is None or not is_same_screen(start, end):
-            self._reveal()
-            self._grow_cover()
-            self.on_cover_here(not self.is_list, False)
-            return GLib.SOURCE_REMOVE
+            return self._show_in_place()
 
         if self.is_list:
             # The cover stays in the bar: it's the window that comes from there
