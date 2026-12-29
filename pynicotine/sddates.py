@@ -161,6 +161,36 @@ def format_weekday_day_month(weekday, day, month):
         "weekday": get_weekday_name(weekday), "day": _get_day_number(day), "month": get_month_name(month)}
 
 
+def format_long_weekday_day_month(weekday, day, month):
+    """"Thursday, December 24" ("Dijous, 24 de desembre"), with the month from 0."""
+    return _("%(weekday)s, %(date)s") % {
+        "weekday": get_weekday_name(weekday), "date": format_long_day_month(day, month)}
+
+
+def format_weekly_moment(weekday, hour, is_short=False):
+    """When something happens every week: "Tuesdays in the afternoon", or shorter, "Tuesday in the afternoon"."""
+
+    if hour < 6:
+        # Not "at night": many call that the night of the day before
+        text = _("%s after midnight")
+    elif hour < 12:
+        text = _("%s in the morning")
+    elif hour < 14:
+        text = _("%s at midday")
+    elif hour < 18:
+        text = _("%s in the afternoon")
+    elif hour < 20:
+        text = _("%s in the evening")
+    else:
+        text = _("%s at night")
+
+    if is_short:
+        return text % get_weekday_name(weekday)
+
+    return text % (_("Mondays"), _("Tuesdays"), _("Wednesdays"), _("Thursdays"), _("Fridays"), _("Saturdays"),
+                   _("Sundays"))[weekday]
+
+
 def format_month_year(month, year):
     """"Dec 2026", with the month from 0."""
     return _("%(month)s %(year)s") % {"month": get_month_name(month), "year": year}

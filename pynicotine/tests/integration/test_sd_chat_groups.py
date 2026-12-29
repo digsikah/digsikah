@@ -68,7 +68,7 @@ class ChatGroupsTest(TestCase):
                 patch.object(self.sdchat, "get_days_ago", side_effect=lambda when: round((now - when) / DAY)), \
                 patch.object(self.sdchat.time, "localtime",
                              side_effect=lambda when=None, original=time.localtime: original(when or now)):
-            self.assertEqual(self.sdchat._last_visit(moment(2026, 12, 17)), "You were there on Dec 17")
+            self.assertEqual(self.sdchat._last_visit(moment(2026, 12, 17)), "You were there on December 17")
             self.assertEqual(self.sdchat._last_visit(moment(2025, 11, 17)), "You were there in Nov 2025")
             self.assertEqual(self.sdchat._conversation_time(moment(2026, 12, 27)), "12:00")
 

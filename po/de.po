@@ -20106,6 +20106,10 @@ msgstr[1] "Du folgst %(num)s Benutzern"
 msgid "Unknown country"
 msgstr "Unbekanntes Land"
 
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Because they don't share"
+msgstr "Weil sie nichts teilen"
+
 #: pynicotine/gtkgui/sdprofile.py
 msgid "%(num)s to a user who doesn't share"
 msgid_plural "%(num)s to users who don't share"
@@ -21564,6 +21568,69 @@ msgstr "Wer es sieht"
 msgid "%(weekday)s, %(month)s %(day)s"
 msgstr "%(weekday)s, %(day)s. %(month)s"
 
+#: pynicotine/sddates.py
+#, python-format
+msgid "%(weekday)s, %(date)s"
+msgstr "%(weekday)s, %(date)s"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s after midnight"
+msgstr "%s nach Mitternacht"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the morning"
+msgstr "%svormittags"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at midday"
+msgstr "%smittags"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the afternoon"
+msgstr "%snachmittags"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s in the evening"
+msgstr "%sabends"
+
+#: pynicotine/sddates.py
+#, python-format
+msgid "%s at night"
+msgstr "%sabends"
+
+#: pynicotine/sddates.py
+msgid "Mondays"
+msgstr "Montag"
+
+#: pynicotine/sddates.py
+msgid "Tuesdays"
+msgstr "Dienstag"
+
+#: pynicotine/sddates.py
+msgid "Wednesdays"
+msgstr "Mittwoch"
+
+#: pynicotine/sddates.py
+msgid "Thursdays"
+msgstr "Donnerstag"
+
+#: pynicotine/sddates.py
+msgid "Fridays"
+msgstr "Freitag"
+
+#: pynicotine/sddates.py
+msgid "Saturdays"
+msgstr "Samstag"
+
+#: pynicotine/sddates.py
+msgid "Sundays"
+msgstr "Sonntag"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
 msgid "Previous"
 msgstr "Zurück"
@@ -21630,6 +21697,11 @@ msgstr "%s unbekannt"
 #: pynicotine/gtkgui/sdstatspage.py
 msgid "Best day"
 msgstr "Rekordtag"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(amount)s, from %(start)s:00 to %(end)s:00"
+msgstr "%(amount)s, von %(start)s bis %(end)s Uhr"
 
 #: pynicotine/gtkgui/widgets/sdboard.py
 msgid "Card options"
