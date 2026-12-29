@@ -419,6 +419,11 @@ def get_collection_summary(on_read=None):
 
     if _COLLECTION["key"] == key or (not file_paths and _COLLECTION["summary"] is not None):
         # While your folders are scanned again, what there was
+        if (on_read is not None and _COLLECTION["thread"] is not None and "items" not in (_COLLECTION["summary"] or {})
+                and on_read not in _COLLECTION["callbacks"]):
+            # Only a part of it so far, as the tags are still being read: the rest comes later
+            _COLLECTION["callbacks"].append(on_read)
+
         return _COLLECTION["summary"]
 
     if on_read is not None and on_read not in _COLLECTION["callbacks"]:
