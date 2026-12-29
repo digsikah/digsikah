@@ -4149,7 +4149,7 @@ button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-acce
 button.sd-song-play { min-width: 24px; min-height: 24px; margin: 4px; padding: 0; border: none; border-radius: 12px;
     color: var(--sd-onA); background: var(--sd-accent); box-shadow: none; opacity: 0; -gtk-icon-size: 12px; }
 button.sd-song-play:hover { background: color-mix(in srgb, var(--sd-accent) 90%, var(--sd-t00)); }
-button.sd-song-tile:hover button.sd-song-play, list.sd-album-songs > row:hover button.sd-song-play { opacity: 1; }
+button.sd-song-tile:hover button.sd-song-play { opacity: 1; }
 button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light):not(.sd-current) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }
