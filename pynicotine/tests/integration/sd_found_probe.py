@@ -115,7 +115,8 @@ def main():
             # What's new opens for real, over the results
             presented = []
             original_present = sdnews.WhatsNewDialog.present
-            sdnews.WhatsNewDialog.present = lambda dialog: (presented.append(1), original_present(dialog))
+            setattr(sdnews.WhatsNewDialog, "present",
+                    lambda dialog: (presented.append(1), original_present(dialog)))
             settings.on_open_found("general", rows["What's new"])
             yield 300
             results["back"]["news"] = [len(presented), *is_at_results()]
