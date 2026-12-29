@@ -34,3 +34,26 @@ class AddIconTest(TestCase):
 
         for width, _data in steps:
             self.assertTrue(10 <= width <= 18, width)
+
+    def test_the_rest_of_the_page_does_not_wait_for_it(self):
+
+        from gi.repository import Gtk
+        from pynicotine.gtkgui.widgets.sdaddicon import AddIcon
+        from pynicotine.gtkgui.widgets.sdmotion import Motion
+        from pynicotine.gtkgui.widgets.sdmotion import when_still
+
+        done = []
+        icon = AddIcon(has_bubble=True)
+        icon._motion.start(is_ready=True)  # pylint: disable=protected-access
+        self.assertTrue(icon.is_moving())
+        when_still(lambda: done.append("with the icon"))
+        self.assertEqual(done, ["with the icon"])
+
+        # The piece of a selector, instead, is waited for
+        motion = Motion(Gtk.Box(), 0.25, lambda _progress: None, lambda: None)
+        motion.start()
+        when_still(lambda: done.append("with a selector"))
+        self.assertEqual(done, ["with the icon"])
+
+        motion.stop()
+        icon._motion.stop()  # pylint: disable=protected-access
