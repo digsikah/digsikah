@@ -24,6 +24,7 @@ TEXT_BOTTOM = 6
 TEXT_SIZE = 12
 LINE_HEIGHT = 16
 NOTE_SIZE = 40
+DISABLED_ALPHA = 0.36
 COVER_CENTER = 0.25  # of what doesn't fit, how much is cut at the top: faces and titles tend to be there
 
 PREVIOUS, TOGGLE, NEXT, HEART = BUTTONS = range(0x5D01, 0x5D05)
@@ -335,7 +336,8 @@ class TaskbarPlayer:
             self._icons_look = look
 
         buttons = (self._ThumbButton * len(BUTTONS))(*(
-            self._ThumbButton(0x2 | 0x4 | 0x8, button_id, 0, self._get_icon(icon_name, look), text[:259], flags)
+            self._ThumbButton(0x2 | 0x4 | 0x8, button_id, 0, self._get_icon(icon_name, look, bool(flags & THBF_DISABLED)),
+                              text[:259], flags)
             for button_id, icon_name, text, flags in self.get_buttons()))
 
         self._com.call(
@@ -359,15 +361,20 @@ class TaskbarPlayer:
         size = self._user32.GetSystemMetricsForDpi(SM_CXSMICON, dpi) or 16
         return is_light, accent, size
 
-    def _get_icon(self, icon_name, look):
+    def _get_icon(self, icon_name, look, is_disabled):
+        """Windows leaves the icon of a disabled button as it is: it's drawn fainter."""
 
-        if icon_name in self._icons:
-            return self._icons[icon_name]
+        key = icon_name, is_disabled
+
+        if key in self._icons:
+            return self._icons[key]
 
         ctypes = self._ctypes
         is_light, accent, size = look
         color = accent if icon_name == "sd-heart-filled-symbolic" else "#000000" if is_light else "#ffffff"
-        bitmap = self._create_bitmap(size, size, *draw_icon(self.window, icon_name, size, get_color(color)))
+        color = get_color(color)
+        color.alpha = DISABLED_ALPHA if is_disabled else 1
+        bitmap = self._create_bitmap(size, size, *draw_icon(self.window, icon_name, size, color))
         mask = self._gdi32.CreateBitmap(size, size, 1, 1, bytes((size + 15) // 16 * 2 * size))
 
         try:
@@ -380,7 +387,7 @@ class TaskbarPlayer:
         if not icon:
             raise OSError("no icon")
 
-        self._icons[icon_name] = icon
+        self._icons[key] = icon
         return icon
 
     def _create_bitmap(self, width, height, data, stride):
