@@ -21714,8 +21714,8 @@ msgid "The artist they download most"
 msgstr "Gehien deskargatzen dizuten artista"
 
 #: pynicotine/gtkgui/sdglimpse.py
-msgid "They also download a lot"
-msgstr "Asko deskargatzen dizkizute hauek ere"
+msgid "Other artists they download"
+msgstr "Deskargatzen dizkizuten beste artistak"
 
 #: pynicotine/gtkgui/sdglimpse.py
 #, python-format

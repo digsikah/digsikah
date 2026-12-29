@@ -19111,7 +19111,7 @@ msgid "The artist they download most"
 msgstr ""
 
 #: pynicotine/gtkgui/sdglimpse.py
-msgid "They also download a lot"
+msgid "Other artists they download"
 msgstr ""
 
 #: pynicotine/gtkgui/sdglimpse.py

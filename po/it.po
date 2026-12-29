@@ -24127,8 +24127,8 @@ msgid "The artist they download most"
 msgstr "L'artista più scaricato"
 
 #: pynicotine/gtkgui/sdglimpse.py
-msgid "They also download a lot"
-msgstr "Molto scaricati anche"
+msgid "Other artists they download"
+msgstr "Altri artisti scaricati"
 
 #: pynicotine/gtkgui/sdglimpse.py
 #, python-format

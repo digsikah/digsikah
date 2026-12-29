@@ -259,7 +259,7 @@ class Glimpse(Gtk.Box):
         box.append(self._create_first_artist(statistics, transfers, counts[0], covers))
 
         others = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        others.append(new_label(_("They also download a lot"), css_classes=("sd-t2", "sd-small", "sd-glimpse-title")))
+        others.append(new_label(_("Other artists they download"), css_classes=("sd-t2", "sd-small", "sd-glimpse-title")))
         grid = Gtk.Grid(column_homogeneous=True, row_spacing=4, valign=Gtk.Align.END, vexpand=True)
 
         for index, count in enumerate(counts[1:]):
