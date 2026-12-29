@@ -403,6 +403,7 @@ class Config:
                 "collection_grouping": "years",  # "Your collection": "years", "genres" or "recent"
                 "artist_pictures": False,  # On its own, a picture for each artist that comes
                 "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
+                "collection_genre_list": "families",  # All its genres: by "families" or by "name"
                 "collection_covers": "large",  # Its covers: "large" or "small"
                 "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)

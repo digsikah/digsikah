@@ -166,17 +166,6 @@ def format_month_year(month, year):
     return _("%(month)s %(year)s") % {"month": get_month_name(month), "year": year}
 
 
-def format_long_month_year(month, year):
-    """"December 2026" ("Desembre de 2026"), with the month from 0."""
-
-    months = (
-        _("January %(year)s"), _("February %(year)s"), _("March %(year)s"), _("April %(year)s"), _("May %(year)s"),
-        _("June %(year)s"), _("July %(year)s"), _("August %(year)s"), _("September %(year)s"), _("October %(year)s"),
-        _("November %(year)s"), _("December %(year)s")
-    )
-    return months[month] % {"year": year}
-
-
 def format_days_ago(day, today):
     """"today", "yesterday", "3 days ago", "Dec 12", or "Dec 2025" in another year. The days are counted as
     date.toordinal() does."""

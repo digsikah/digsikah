@@ -17,6 +17,8 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
+from pynicotine.gtkgui.sdalbumsongs import SongCover
+from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
@@ -27,9 +29,7 @@ from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import FailedMark
-from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatsdata import get_country_name
-from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistplaces import get_places
+from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_artist_transfers
 from pynicotine.sdcollectionitems import find_same_genre
@@ -61,14 +62,15 @@ GAP = 12
 MAX_COLUMNS = 4
 MIN_COLUMNS = 2
 MIN_COVER_SIZE = 140
-SONG_HEIGHT = 52
-SONG_COVER_SIZE = 32
+SONG_COVER_SIZE = 48
+SONG_PADDING = 8        # around it, for when the pointer is over it
+MIN_SONG_WIDTH = 240    # with less, one under the other
 PICTURE_SIZE = LEFT_WIDTH - 2  # from edge to edge of the card
 NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
 RELATED_COLUMNS = 5
 RELATED_SIZE = 104
-MAX_SONGS = 50  # the rest, with a click
+MAX_SONGS = 8  # the rest, with a click
 
 
 class ArtistPoster(PictureFrame):
@@ -88,6 +90,22 @@ class ArtistPoster(PictureFrame):
         return size, size, -1, -1
 
 
+class ArtistSongTile(SongTile):
+
+    __gtype_name__ = "DigsikahArtistSongTile"
+
+    def __init__(self, content, page, file_path):
+        super().__init__(content)
+        self.page = page
+        self.sd_file_path = file_path
+
+    def choose(self):
+        self.page.choose_song(self.sd_file_path)
+
+    def play(self):
+        self.page.play_songs(self.sd_file_path, can_pause=True)
+
+
 class ArtistPage:
 
     def __init__(self, collection_page):
@@ -97,10 +115,13 @@ class ArtistPage:
         self.artist = None
         self.albums = []
         self.songs = []              # [ArtistSong]
+        self.appearances = []        # [(album, paths of their songs)], those that aren't theirs
         self.is_showing_all = False
         self.is_showing_related = False
         self.album_cells = []
+        self.appearance_cells = []
         self.song_rows = {}
+        self.chosen_path = None      # the loose song that a click chose
         self.related_cells = []
         self.song_list = None        # of the only album
         self.picture_button = self.play_icon = self.play_label = None
@@ -141,6 +162,11 @@ class ArtistPage:
             cell.cell.cover.set_size(cell.width)
             self._show_album(cell, cell.item)
 
+        for cell, appearance in zip(self.appearance_cells, self.appearances):
+            cell.width = self._get_cover_size()
+            cell.cell.cover.set_size(cell.width)
+            self._show_appearance(cell, *appearance)
+
         return GLib.SOURCE_REMOVE
 
     def refresh(self):
@@ -156,6 +182,7 @@ class ArtistPage:
 
         if page.artist != self.artist:
             self.artist = page.artist
+            self.chosen_path = None
             self.duration = 0
             self._read_songs.clear()
             self.widget.get_vadjustment().set_value(0)
@@ -167,6 +194,7 @@ class ArtistPage:
             self._shown = shown
             self.albums, self.songs = find_artist_music(
                 self.artist, page.items["albums"], page.items["songs"], page.song_artists)
+            self.appearances = find_artist_appearances(self.artist, page.items["albums"], page.song_artists)
             self._fill()
             self._read_albums()
         else:
@@ -183,13 +211,19 @@ class ArtistPage:
         return PagePosition(self.widget.get_vadjustment().get_value(), self.is_showing_all, self.is_showing_related)
 
     def find_cover(self, album):
-        return next((cell.cell.cover for cell in self.album_cells if cell.item is album), None)
+        cells = (*self.album_cells, *self.appearance_cells)
+        return next((cell.cell.cover for cell in cells if cell.item is album), None)
 
     def _get_own_albums(self, _artist):
         return [(album.title, album.file_paths) for album in self.albums]
 
+    def _get_loose_songs(self):
+        """The others are inside of the albums where they appear."""
+        return [song for song in self.songs if song.item.is_song]
+
     def _get_shown_songs(self):
-        return self.songs if self.is_showing_all else self.songs[:MAX_SONGS]
+        songs = self._get_loose_songs()
+        return songs if self.is_showing_all else songs[:MAX_SONGS]
 
     # What it shows #
 
@@ -197,6 +231,7 @@ class ArtistPage:
 
         release_children(self.box)
         self.album_cells = []
+        self.appearance_cells = []
         self.related_cells = []
         self.song_rows = {}
         self.song_list = None
@@ -211,8 +246,11 @@ class ArtistPage:
         elif self.albums:
             right.append(self._build_albums())
 
-        if self.songs:
+        if self._get_loose_songs():
             right.append(self._build_songs())
+
+        if self.appearances:
+            right.append(self._build_appearances())
 
         if (related_box := self._build_related()) is not None:
             right.append(related_box)
@@ -233,10 +271,12 @@ class ArtistPage:
         self._update_playing()
 
     def _get_summary(self):
-        """The genre and the years: those of the albums; without any, those of the songs."""
+        """The genre, which is that of the albums if there is any, and the years of all that is theirs. An album of
+        others says neither."""
 
-        items = self.albums or [song.item for song in self.songs]
-        years = [item.year for item in items if item.year]
+        songs = [song.item for song in self._get_loose_songs()]
+        items = self.albums or songs or [song.item for song in self.songs]
+        years = [item.year for item in (*self.albums, *songs) or items if item.year]
         genres = Counter(item.genre for item in items if item.genre).most_common(1)
         details = [genres[0][0]] if genres else []
 
@@ -559,28 +599,43 @@ class ArtistPage:
 
     def _build_albums(self):
 
+        box = self.own_profile.create_dash_box(_("Albums"))
+        box.append(self._build_covers(self.albums, self.album_cells, self._show_album))
+        return box
+
+    def _build_appearances(self):
+        """The compilations, and the albums of others: each one opens at their song."""
+
+        box = self.own_profile.create_dash_box(_("Appears on"))
+        appearances = dict(enumerate(self.appearances))
+        box.append(self._build_covers(
+            [album for album, _file_paths in self.appearances], self.appearance_cells,
+            lambda cell, _album: self._show_appearance(cell, *appearances[len(self.appearance_cells)])))
+        return box
+
+    def _build_covers(self, albums, cells, show_album):
+        """In the columns of the page. cells: where they are kept."""
+
         from pynicotine.gtkgui.sdcollectionpage import CollectionCell  # pylint: disable=import-outside-toplevel
 
-        box = self.own_profile.create_dash_box(_("Albums"))
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=MARGIN, margin_start=MARGIN,
                         margin_end=MARGIN, margin_top=MARGIN, margin_bottom=MARGIN)
         num_columns = self._get_num_columns()
 
-        for index in range(max(num_columns, len(self.albums))):
+        for index in range(max(num_columns, len(albums))):
             row, column = divmod(index, num_columns)
 
-            if index >= len(self.albums):
+            if index >= len(albums):
                 grid.attach(Gtk.Box(hexpand=True), column, row, 1, 1)
                 continue
 
             size = self._get_cover_size()
             cell = CollectionCell(size, self.collection_page, width=size)
-            self._show_album(cell, self.albums[index])
-            self.album_cells.append(cell)
+            show_album(cell, albums[index])
+            cells.append(cell)
             grid.attach(cell, column, row, 1, 1)
 
-        box.append(grid)
-        return box
+        return grid
 
     def _build_only_album(self):
         """One cover alone would leave the page empty: its songs beside it."""
@@ -707,119 +762,98 @@ class ArtistPage:
         cell.show_item(album, str(album.year or ""))
 
         if album.sort_name == fold(self.artist)[0]:
-            num_songs = ngettext("%(num)s song", "%(num)s songs", len(album.file_paths)) % {
-                "num": humanize(len(album.file_paths))}
-            _title_label, label, last_label = cell.cell.labels
-            label.set_label(" · ".join(part for part in (str(album.year or ""), num_songs) if part))
-            label.set_tooltip_text(None)
-            last_label.set_label("")
+            self._show_num_songs(cell, album, len(album.file_paths))
+
+    def _show_appearance(self, cell, album, file_paths):
+        """How many songs of theirs are there, not how many there are."""
+
+        cell.show_item(album, str(album.year or ""))
+        cell.song_path = file_paths[0]
+        self._show_num_songs(cell, album, len(file_paths))
+
+    @staticmethod
+    def _show_num_songs(cell, album, num_songs):
+
+        text = ngettext("%(num)s song", "%(num)s songs", num_songs) % {"num": humanize(num_songs)}
+        _title_label, label, last_label = cell.cell.labels
+        label.set_label(" · ".join(part for part in (str(album.year or ""), text) if part))
+        label.set_tooltip_text(None)
+        last_label.set_label("")
 
     def _build_songs(self):
+        """Smaller than the albums, which come first, and with their names in sight."""
 
-        box = self.own_profile.create_dash_box(_("Other songs") if self.albums else _("Songs"))
-        song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
+        songs = self._get_shown_songs()
+        num_songs = len(self._get_loose_songs())
+        controls = []
 
-        for css_class in ("sd-rows", "sd-album-songs", "sd-artist-songs"):
-            add_css_class(song_list, css_class)
-
-        set_name(song_list, _("Songs"))
-        song_list.connect("row-activated", lambda _song_list, row: self.play_songs(row.sd_file_path, can_pause=True))
-        box.append(song_list)
-
-        if not self.is_showing_all and len(self.songs) > MAX_SONGS:
-            show_button = Gtk.Button(
-                label=_("Show all %s") % humanize(len(self.songs)), halign=Gtk.Align.START, margin_start=MARGIN,
-                margin_top=8, margin_bottom=MARGIN)
+        if len(songs) < num_songs:
+            show_button = Gtk.Button(label=_("Show all %s") % humanize(num_songs), valign=Gtk.Align.CENTER)
             show_button.connect("clicked", self.on_show_all)
-            box.append(show_button)
+            controls.append(show_button)
 
-        self._read_and_fill(song_list)
+        box = self.own_profile.create_dash_box(_("Loose songs"), controls)
+        num_columns = 2 if self._get_music_width() >= 2 * MIN_SONG_WIDTH else 1
+        margin = MARGIN - SONG_PADDING
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=4, margin_start=margin,
+                        margin_end=margin, margin_top=GAP, margin_bottom=GAP)
+
+        for index in range(max(num_columns, len(songs))):
+            row, column = divmod(index, num_columns)
+            grid.attach(self._build_song(songs[index]) if index < len(songs) else Gtk.Box(hexpand=True),
+                        column, row, 1, 1)
+
+        box.append(grid)
         return box
 
     def on_show_all(self, *_args):
         self.is_showing_all = True
         self._fill()
 
-    def _read_and_fill(self, song_list):
-        """The titles and how long they are come from the files, in a thread: the disk may be slow."""
-
-        from pynicotine.gtkgui.sdcollectionpage import read_song  # pylint: disable=import-outside-toplevel
-
-        songs = self._get_shown_songs()
-        file_paths = [song.file_path for song in songs if song.file_path not in self._read_songs]
-        artist = self.artist
-
-        if not file_paths:
-            self._fill_songs(song_list, songs)
-            return
-
-        # Their room, so that nothing moves when they come
-        song_list.set_size_request(-1, len(songs) * SONG_HEIGHT)
-
-        def on_read(found):
-
-            if artist != self.artist:
-                return
-
-            self._read_songs.update(found)
-
-            if song_list.get_root() is not None or song_list.get_parent() is not None:
-                song_list.set_size_request(-1, -1)
-                self._fill_songs(song_list, songs)
-                self._update_playing()
-
-        threading.Thread(
-            target=lambda: call_from_thread(on_read, {file_path: read_song(file_path) for file_path in file_paths}),
-            name="DigsikahArtistSongs", daemon=True).start()
-
-    def _fill_songs(self, song_list, songs):
-
-        duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
-
-        for song in songs:
-            song_list.append(self._build_song(song, self._read_songs[song.file_path], duration_sizes))
-
-    def _build_song(self, song, read_song, duration_sizes):
+    def _build_song(self, song):
+        """Its cover, its name and its year."""
 
         item = song.item
-        title = item.title if item.is_song else read_song.title
         content = Gtk.Box(spacing=GAP)
-        cover = Cover(SONG_COVER_SIZE)
-        cover.set_valign(Gtk.Align.CENTER)
-        cover.set_icon_name("sd-music-note-symbolic" if item.is_song else "sd-fl-album-symbolic")
+        cover = SongCover(SONG_COVER_SIZE, lambda: self.play_songs(song.file_path, can_pause=True))
         cover.show_album(item.key, item, self.collection_page.covers)
         content.append(cover)
 
-        # Where it is; of a loose one, who else made it
-        place = item.title if not item.is_song else song.artist if item.sort_name != fold(self.artist)[0] else ""
-        content.append(create_two_lines(title, " · ".join(part for part in (place, str(item.year or "")) if part)))
+        # Who else made it
+        artist = song.artist if item.sort_name != fold(self.artist)[0] else ""
+        content.append(create_two_lines(
+            item.title, " · ".join(part for part in (artist, str(item.year or "")) if part)))
         bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         content.append(bars)
         failed_mark = FailedMark()
         content.append(failed_mark)
-        duration_label = new_label(format_time(read_song.duration) if read_song.duration else "",
-                                   css_classes=("sd-t2", "sd-small"), xalign=1, ellipsize=False)
-        duration_sizes.add_widget(duration_label)
-        content.append(duration_label)
 
-        row = Gtk.ListBoxRow(child=content)
-        row.sd_bars = bars
-        row.sd_failed_mark = failed_mark
-        row.sd_name = title
-        row.sd_file_path = song.file_path
-        set_name(row, title)
-        add_context_click(row, lambda pos_x, pos_y: self._popup_song_menu(row, song, pos_x, pos_y))
-        self.song_rows[song.file_path] = row
-        return row
+        tile = ArtistSongTile(content, self, song.file_path)
+        tile.sd_cover = cover
+        tile.sd_bars = bars
+        tile.sd_failed_mark = failed_mark
+        tile.sd_name = item.title
+        set_name(tile, item.title)
+        tile.set_chosen(song.file_path == self.chosen_path)
+        add_context_click(tile, lambda pos_x, pos_y: self._popup_song_menu(tile, song, pos_x, pos_y))
+        self.song_rows[song.file_path] = tile
+        return tile
 
-    def _popup_song_menu(self, row, song, pos_x, pos_y):
+    def choose_song(self, file_path):
 
-        row.get_parent().select_row(row)
+        self.chosen_path = file_path
+
+        for song_path, tile in self.song_rows.items():
+            tile.set_chosen(song_path == file_path)
+
+    def _popup_song_menu(self, tile, song, pos_x, pos_y):
+
+        tile.choose()
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
-        popup_menu_at(row, menu, pos_x, pos_y)
+        popup_menu_at(tile, menu, pos_x, pos_y)
         return True
 
     # Playing #
@@ -827,7 +861,7 @@ class ArtistPage:
     def play_songs(self, file_path, can_pause=False):
         """From this song to the end of its list: the one of the only album, or the other songs."""
 
-        file_paths = [song.file_path for song in self.songs]
+        file_paths = [song.file_path for song in self._get_loose_songs()]
 
         if file_path not in file_paths and self.song_list is not None:
             file_paths = [song.file_path for song in self.song_list.songs]
@@ -907,7 +941,7 @@ class ArtistPage:
         if self.song_list is not None:
             self.song_list.update_playing()
 
-        for cell in (*self.album_cells, *self.related_cells):
+        for cell in (*self.album_cells, *self.appearance_cells, *self.related_cells):
             cell.update_playing()
 
         is_playing = is_playing and self._is_own_song(playing_path)

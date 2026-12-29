@@ -35,7 +35,7 @@ def create_two_lines(title, details):
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
 
-    for text, css_classes in ((title, ()), (details, ("sd-t2", "sd-small"))):
+    for text, css_classes in ((title, ("sd-body",)), (details, ("sd-t2", "sd-small"))):
         if not text:
             # An album without a year: its name alone, centered
             continue

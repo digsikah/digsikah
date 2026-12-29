@@ -3,18 +3,28 @@
 
 """The albums and loose songs of "Your collection", and how they are put together."""
 
+import time
+
+from datetime import date
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import Mock
+from unittest.mock import patch
 
 from pynicotine.sdcollectionitems import CollectionItem
 from pynicotine.sdcollectionitems import NAME
 from pynicotine.sdcollectionitems import GENRES
+from pynicotine.sdcollectionitems import EARLIER
 from pynicotine.sdcollectionitems import RECENT
+from pynicotine.sdcollectionitems import THIS_MONTH
+from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
+from pynicotine.sdcollectionitems import create_piles
+from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import find_artist_transfers
@@ -300,6 +310,20 @@ class CollectionItemsTest(TestCase):
         albums = create_albums(("A", "First", 2000, ""), ("A", "Last", 1990, ""))
         self.assertEqual(get_titles(arrange_items(albums, RECENT)), [(None, ["Last", "First"])])
 
+        # Sunday, 20 December 2026: the week began on Monday 14
+        today = date(2026, 12, 20)
+        days = {"Today": today, "Monday": date(2026, 12, 14), "Sunday": date(2026, 12, 13), "First day": date(2026, 12, 1),
+                "November": date(2026, 11, 30), "Unknown": None}
+        albums = [item._replace(added_at=time.mktime(days[item.title].timetuple()) if days[item.title] else 0)
+                  for item in create_albums(*(("A", title, 2000, "") for title in days))]
+
+        with patch("pynicotine.sdcollectionitems.date", Mock(today=lambda: today)):
+            self.assertEqual(get_titles(arrange_items(albums, RECENT)), [
+                (THIS_WEEK, ["Today", "Monday"]), (THIS_MONTH, ["Sunday", "First day"]),
+                (EARLIER, ["November", "Unknown"])])
+            self.assertEqual(get_titles(arrange_items(albums, RECENT, is_flat=True)), [(None, list(days))])
+            self.assertEqual(get_titles(arrange_items(albums[:2], RECENT)), [(None, ["Today", "Monday"])])
+
     def test_find(self):
 
         albums = create_albums(("Björk", "Homogenic", 1997, "Electronic"), ("Burial", "Untrue", 2007, "Dubstep"))
@@ -316,3 +340,43 @@ class CollectionItemsTest(TestCase):
 
         for text in ("d'agostino", "D’AGOSTINO", "l’amour"):
             self.assertEqual(len(find_items(albums, text)), 1, text)
+
+    def test_piles_of_loose_songs(self):
+
+        file_tags = {f"/m/{number}.flac": FileTags(genre, artist, None, None, year)
+                     for number, (artist, genre, year) in enumerate((
+                         ("A", "Dub", 1991), ("A", "Dub", 1995), ("B", "Dub", 2001), ("C", "Jazz", 1999),
+                         ("D", None, None)))}
+        _albums, songs = create_items([], list(file_tags), file_tags, {})
+
+        def get_piles(grouping, items=songs):
+            return create_piles(items, grouping, lambda name, _items: str(name))
+
+        self.assertEqual([(pile.title, len(pile.songs)) for pile in get_piles(GENRES)], [("Dub", 3), ("None", 2)])
+        self.assertEqual([(pile.title, len(pile.file_paths)) for pile in get_piles(YEARS)],
+                         [("2000", 1), ("1990", 3), ("None", 1)])
+
+        # Its cover: one of each artist before another one by the same
+        dub = get_piles(GENRES)[0]
+        self.assertEqual([song.artist for song in dub.cover_songs], ["A", "B", "A"])
+        self.assertIn(dub.file_path, dub.file_paths)
+
+        # By date they are a list, and so are those that would all be in one pile
+        self.assertEqual(get_piles(RECENT), [])
+        self.assertEqual(get_piles(GENRES, songs[:3]), [])
+        self.assertEqual(get_piles(GENRES, []), [])
+
+    def test_where_an_artist_appears(self):
+
+        tags = {"/m/1/1.flac": "A", "/m/2/1.flac": "A", "/m/2/2.flac": "B", "/m/2/3.flac": "C feat. A",
+                "/m/3/1.flac": "D", "/m/3/2.flac": "D & A", "/m/3/3.flac": "D", "/m/x.flac": "A"}
+        file_tags = {path: FileTags("Dub", artist, path.split("/")[2] if path.count("/") > 2 else None, None, 2000)
+                     for path, artist in tags.items()}
+        groups = [(f"/m/{number}", [path for path in tags if path.startswith(f"/m/{number}/")])
+                  for number in range(1, 4)]
+        albums, _songs = create_items(groups, ["/m/x.flac"], file_tags, {})
+
+        # A compilation and an album of someone else, never their own one
+        self.assertEqual([(album.title, paths) for album, paths in find_artist_appearances("A", albums, tags)],
+                         [("2", ["/m/2/1.flac", "/m/2/3.flac"]), ("3", ["/m/3/2.flac"])])
+        self.assertEqual(find_artist_appearances("D", albums, tags), [])

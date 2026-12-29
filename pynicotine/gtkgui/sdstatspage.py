@@ -646,7 +646,7 @@ class AlbumCell(Gtk.Box):
         self.cover = Cover(size)
         self.cover.set_margin_bottom(6)
         self.append(self.cover)
-        self.labels = [new_label(), new_label(css_classes=("sd-t2", "sd-small")),
+        self.labels = [new_label(css_classes=("sd-body",)), new_label(css_classes=("sd-t2", "sd-small")),
                        new_label(css_classes=("sd-t2", "sd-small"))]
 
         for label in self.labels:

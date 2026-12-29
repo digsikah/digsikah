@@ -10,6 +10,7 @@ from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -153,6 +154,9 @@ class ArtistCell(Gtk.Button):
 
         set_name(self, ", ".join(filter(None, (item.name, counts))))
         self.update_playing()
+
+    def point_out(self):
+        sdhere.beat(self.cover_box)
 
     def update_playing(self):
         if self.item is not None:
