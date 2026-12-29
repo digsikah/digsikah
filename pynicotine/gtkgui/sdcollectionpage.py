@@ -1483,8 +1483,8 @@ class CollectionPage:
         show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(self.rows))
 
     def _add_genre(self, title, name, items, target, is_others=False):
-        """name: None for the ones that aren't a genre. is_others: the genres that are too small to have a place of their
-        own are inside of it, and are found by what you type. target: the Place or the PileItem that it goes to."""
+        """name: None for the ones that aren't a genre. is_others: the genres that are too small to have a place of
+        their own are inside of it, and are found by what you type. target: the Place or the PileItem that it goes to."""
 
         self.genres.append(Genre(
             title, len(items), count_text(len(items), self.kind), items, target, is_genre=name is not None))
