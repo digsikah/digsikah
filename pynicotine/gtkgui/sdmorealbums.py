@@ -23,7 +23,6 @@ from pynicotine.sdmissing import get_search_text
 from pynicotine.sdmissing import get_title_key
 from pynicotine.sdmissing import pick_missing
 from pynicotine.search import SearchMode
-from pynicotine.utils import humanize
 
 START_WAIT_MS = 800       # you're looking at the page, not passing by
 LOOKS_AFTER = (5, 20)     # seconds: the first answers, and then almost all of them
@@ -37,6 +36,10 @@ def create_two_lines(title, details):
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
 
     for text, css_classes in ((title, ()), (details, ("sd-t2", "sd-small"))):
+        if not text:
+            # An album without a year: its name alone, centered
+            continue
+
         label = full_text_when_cut(new_label(text, css_classes=css_classes, hexpand=True))
         label.set_max_width_chars(1)
         texts.append(label)
@@ -245,9 +248,8 @@ class MoreAlbums:
             icon = Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER)
             add_css_class(icon, "sd-t2")
             row.append(icon)
-            num_people = ngettext("%(num)s user has it", "%(num)s users have it", album.num_people) % {
-                "num": humanize(album.num_people)}
-            row.append(create_two_lines(album.title, " · ".join(part for part in (album.year, num_people) if part)))
+            # Not how many have it: they're only the ones who answered in a few seconds, and it reads as a total
+            row.append(create_two_lines(album.title, album.year))
             button = Gtk.Button(child=row)
             add_css_class(button, "sd-album-song")
             add_css_class(button, "sd-artist-missing")
