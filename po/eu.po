@@ -21621,17 +21621,17 @@ msgstr "Igo duzu"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "They've downloaded"
-msgstr "Deskargatu dizute"
+msgstr "Deskargatuta"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Has downloaded from you"
 msgid_plural "Have downloaded from you"
-msgstr[0] "Zugandik deskargatu du"
-msgstr[1] "Zugandik deskargatu dute"
+msgstr[0] "Deskargatu du"
+msgstr[1] "Deskargatu dute"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've reached"
-msgstr "Hona iritsi zara"
+msgstr "Iritsi zara"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "The artist they download most"
@@ -21649,3 +21649,7 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "Herrialde nagusiak"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "USA"
+msgstr "AEB"

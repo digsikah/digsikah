@@ -23550,13 +23550,13 @@ msgstr "Has subido"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "They've downloaded"
-msgstr "Te han descargado"
+msgstr "Descargados"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Has downloaded from you"
 msgid_plural "Have downloaded from you"
-msgstr[0] "Ha descargado de ti"
-msgstr[1] "Han descargado de ti"
+msgstr[0] "Ha descargado"
+msgstr[1] "Han descargado"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've reached"
@@ -23578,3 +23578,7 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "Donde más te descargan"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "USA"
+msgstr "EE. UU."

@@ -19022,21 +19022,21 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've uploaded"
-msgstr ""
+msgstr "Uploaded"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "They've downloaded"
-msgstr ""
+msgstr "Downloaded"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Has downloaded from you"
 msgid_plural "Have downloaded from you"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Downloaded by"
+msgstr[1] "Downloaded by"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "You've reached"
-msgstr ""
+msgstr "Reached"
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "The artist they download most"
@@ -19053,4 +19053,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
+msgstr "Top countries"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "USA"
 msgstr ""

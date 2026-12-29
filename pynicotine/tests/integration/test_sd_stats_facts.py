@@ -239,22 +239,26 @@ class FunFactsTest(TestCase):
         self.assertEqual(get_buttons(Glimpse(statistics, transfers, Mock())), [])
 
     def test_glimpse_countries_are_never_cut(self):
-        """Fewer countries rather than half a name, and a flag never without its name."""
+        """Always the three of them: with their name, with a shorter one or, if there's no room, the flags alone."""
 
         from pynicotine.gtkgui.sdglimpse import CountryList  # pylint: disable=import-outside-toplevel
 
-        countries = CountryList([("JP", 4), ("NL", 3), ("US", 2), ("CO", 1)])
+        with patch("pynicotine.gtkgui.sdglimpse.get_country_name", lambda country: f"The country of {country}"):
+            countries = CountryList([("US", 4), ("NL", 3), ("ES", 2), ("CO", 1)])
+
         height = countries.measure(self.gtk.Orientation.VERTICAL, -1)[1]
-        ends = [end for _start, end in countries._get_ends()]
-        self.assertEqual(len(ends), 3)
+        widths = [line.measure(self.gtk.Orientation.HORIZONTAL, -1)[1] for line in countries.lines]
+        self.assertEqual(widths, sorted(set(widths), reverse=True))
+        self.assertEqual([len(list(line)) for line in countries.lines], [3, 3, 3])
 
-        for width, num in ((ends[2], 3), (ends[2] - 1, 2), (ends[1], 2), (ends[1] - 1, 1), (ends[0], 1)):
+        for width, shown in ((widths[0], 0), (widths[0] - 1, 1), (widths[1], 1), (widths[1] - 1, 2), (widths[2], 2)):
             countries.allocate(width, height, -1, None)
-            shown = [piece for piece in countries.pieces if piece.get_child_visible()]
-            self.assertEqual(len(shown), num)
+            self.assertEqual([line.get_child_visible() for line in countries.lines],
+                             [index == shown for index in range(3)])
 
-            for piece in shown:
-                self.assertGreaterEqual(piece.get_width(), piece.measure(self.gtk.Orientation.HORIZONTAL, -1)[1])
+        for line in countries.lines:
+            for piece in line:
+                self.assertTrue(piece.get_tooltip_text())
 
         self.assertEqual(CountryList([]).measure(self.gtk.Orientation.HORIZONTAL, -1)[1], 0)
 
