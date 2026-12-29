@@ -9170,7 +9170,7 @@ msgstr "Klassische Reihenfolge wiederherstellen"
 
 #: pynicotine/gtkgui/sdsettings.py:1531
 msgid "Drag to move, or press Alt+↑ or Alt+↓"
-msgstr "Zum Verschieben ziehen oder Alt+↑ oder Alt+↓ drücken"
+msgstr "Ziehen oder Alt+↑ bzw. Alt+↓ drücken"
 
 #: pynicotine/gtkgui/sdsettings.py:1771
 msgid "Custom color…"
