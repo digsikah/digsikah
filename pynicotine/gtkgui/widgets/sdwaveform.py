@@ -20,7 +20,6 @@ from pynicotine.sdwaveform import fit_levels
 
 BAR_WIDTH = 2
 BAR_GAP = 1
-LINE_WIDTH = 2       # of the thumb, as in the CSS
 LINE_REACH = 3       # over and under the tallest bar
 GROW_TIME = 0.25     # seconds
 REST_OPACITY = 0.5   # of the part still to go
@@ -40,22 +39,15 @@ class WaveformShape(Gtk.Widget):
 
     __gtype_name__ = "DigsikahWaveformShape"
 
-    def __init__(self, adjustment):
+    def __init__(self):
 
         super().__init__(can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
         add_css_class(self, "sd-waveform")
         self.levels = ()
         self._growth = 1
-        self._adjustment = adjustment
+        self._line = (0, 0)  # where the thumb is, and its width
+        self._nodes = (None, None, None)  # what they were made for, and the bars as heard and as still to go
         self._motion = Motion(self, GROW_TIME, self._on_step, self._on_end)
-        self._handlers = [adjustment.connect(name, self._on_moved) for name in ("value-changed", "changed")]
-
-    def disconnect_adjustment(self):
-
-        for handler in self._handlers:
-            self._adjustment.disconnect(handler)
-
-        self._handlers.clear()
 
     def show(self, levels):
 
@@ -76,44 +68,62 @@ class WaveformShape(Gtk.Widget):
         self._growth = 1
         self.queue_draw()
 
-    def _on_moved(self, *_args):
-        if self.levels:
-            self.queue_draw()
+    def set_line(self, left, width):
+        """Where the thumb is, between what has been heard and what is still to go."""
 
-    def get_fraction(self):
+        if (left, width) != self._line:
+            self._line = (left, width)
 
-        lower, upper = self._adjustment.get_lower(), self._adjustment.get_upper()
-        return max(0, min((self._adjustment.get_value() - lower) / (upper - lower), 1)) if upper > lower else 0
+            if self.levels:
+                self.queue_draw()
+
+    def _get_nodes(self, heard, rest):
+        """All the bars in each of the two colors. They're made once: moving the line only changes how much is seen of
+        each."""
+
+        scale = get_ui_scale()
+        width, height = self.get_width(), self.get_height()
+        made_for = (self.levels, self._growth, scale, width, height, heard.to_string(), rest.to_string())
+
+        if self._nodes[0] == made_for:
+            return self._nodes[1:]
+
+        bar_width, step, start, num_bars = get_bars(width, scale)
+        room = height - 2 * LINE_REACH * scale
+        snapshots = (Gtk.Snapshot(), Gtk.Snapshot())
+
+        for index, level in enumerate(fit_levels(self.levels, num_bars)):
+            # The same pixels over and under the middle
+            half = max(bar_width / 2, round(room * level * self._growth / 2))
+            bounds = Graphene.Rect().init(start + index * step, height / 2 - half, bar_width, 2 * half)
+            shape = Gsk.RoundedRect()
+            shape.init_from_rect(bounds, bar_width / 2)
+
+            for snapshot, color in zip(snapshots, (heard, rest)):
+                snapshot.push_rounded_clip(shape)
+                snapshot.append_color(color, bounds)
+                snapshot.pop()
+
+        self._nodes = (made_for, *(snapshot.to_node() for snapshot in snapshots))
+        return self._nodes[1:]
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
         if not self.levels:
             return
 
-        scale = get_ui_scale()
         width, height = self.get_width(), self.get_height()
-        bar_width, step, start, num_bars = get_bars(width, scale)
-        room = height - 2 * LINE_REACH * scale
-        line = self.get_fraction() * (width - LINE_WIDTH * scale) + LINE_WIDTH * scale / 2
-        heard = self.get_color()
+        line, line_width = self._line
+        gap = max(1, round(BAR_GAP * get_ui_scale()))
         rest = self.get_parent().get_color()
         rest.alpha *= REST_OPACITY
+        ends = ((0, line - gap), (line + line_width + gap, width))  # the line keeps the gap there is between the bars
 
-        for index, level in enumerate(fit_levels(self.levels, num_bars)):
-            # The same pixels over and under the middle
-            half = max(bar_width / 2, round(room * level * self._growth / 2))
-            left = start + index * step
-
-            if abs(left + bar_width / 2 - line) < (bar_width + LINE_WIDTH * scale) / 2 + step - bar_width:
-                # Its place is the line's, with the gap there is between the others
-                continue
-
-            bounds = Graphene.Rect().init(left, height / 2 - half, bar_width, 2 * half)
-            shape = Gsk.RoundedRect()
-            shape.init_from_rect(bounds, bar_width / 2)
-            snapshot.push_rounded_clip(shape)
-            snapshot.append_color(heard if left + bar_width / 2 <= line else rest, bounds)
-            snapshot.pop()
+        for node, (left, right) in zip(self._get_nodes(self.get_color(), rest), ends):
+            if node is not None and right > left:
+                snapshot.push_clip(Graphene.Rect().init(left, 0, right - left, height))
+                snapshot.append_node(node)
+                snapshot.pop()
 
 
 class WaveformScale:
@@ -121,7 +131,7 @@ class WaveformScale:
     def __init__(self, scale):
 
         self.scale = scale
-        self.shape = WaveformShape(scale.get_adjustment())
+        self.shape = WaveformShape()
         self.widget = Gtk.Overlay(child=self.shape, hexpand=True, valign=Gtk.Align.CENTER)
         add_css_class(self.widget, "sd-waveform-box")
         scale.set_valign(Gtk.Align.CENTER)
@@ -137,6 +147,3 @@ class WaveformScale:
 
         (add_css_class if levels else remove_css_class)(self.scale, "sd-over-waveform")
         self.shape.show(levels)
-
-    def destroy(self):
-        self.shape.disconnect_adjustment()

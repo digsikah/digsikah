@@ -31,6 +31,8 @@ from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
+from pynicotine.gtkgui.widgets.sdglide import GlidingThumb
+from pynicotine.gtkgui.widgets.sdglide import SongClock
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
@@ -59,6 +61,7 @@ POSITION_MIN_WIDTH = 100
 MIN_WIDTH = 620  # what is left of the smallest window: with less, the player would make it wider
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
+SEEK_NEAR = 0.1      # seconds from it, to say that it did
 COVER_WIDTH = 32
 COVER_RADIUS = 4
 MAX_SKIPPED = 5      # songs in a row that can't be played: with more, it's a disk that is missing
@@ -439,6 +442,8 @@ class MiniPlayer:
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
         self.position_scale.connect("change-value", self.on_seek)
         ignore_wheel(self.position_scale)
+        self.song_clock = SongClock()
+        self.position_thumb = GlidingThumb(self.position_scale, self.song_clock)
 
         # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
         self.muted = False
@@ -1199,6 +1204,7 @@ class MiniPlayer:
             backend.close()
 
         self._cancel_seek()
+        self.song_clock.set(0, 0, is_running=False)
         self.listening.stop()
         self.file_path = self.info = None
         self.queue = self.given_queue = self.added = self.order = self.similar = ()
@@ -1231,12 +1237,13 @@ class MiniPlayer:
             GLib.source_remove(self._save_id)
             self._save_id = None
 
-    def _set_position(self, position, duration):
+    def _set_position(self, position, duration, is_running=False):
 
         self._updating = True
         self.position_scale.set_range(0, max(duration, 1))
         self.position_scale.set_value(min(position, duration))
         self._updating = False
+        self.song_clock.set(min(position, duration), max(duration, 1), is_running)
 
     def _update(self):
 
@@ -1308,7 +1315,9 @@ class MiniPlayer:
         if state == sdaudio.PLAYING:
             self.listening.update(position, duration)
 
-        if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
+        is_held = self._is_seek_held(position)
+
+        if is_held:
             # The bar was just moved: keep the chosen point until the player gets there
             position = self._seek_value
 
@@ -1318,7 +1327,8 @@ class MiniPlayer:
         if duration:
             self._duration, self._position = duration, position
             self._show_duration()
-            self._set_position(position or 0, duration)
+            self._set_position(position or 0, duration,
+                               is_running=state == sdaudio.PLAYING and bool(position) and not is_held)
 
         # The tags can be wrong by a little: never past the end
         self.position_label.set_text(format_time(min(position, duration) if position and duration else position))
@@ -1501,6 +1511,7 @@ class MiniPlayer:
 
         value = max(0, min(value, duration))
         self._seek_value = value
+        self.song_clock.set(value, duration, is_running=False)
         self.position_label.set_text(format_time(value))
 
         # While dragging, GTK sends many values: seek once the bar rests a moment
@@ -1528,6 +1539,23 @@ class MiniPlayer:
             backend.play()
 
         return False
+
+    def _is_seek_held(self, position):
+
+        if self._seek_value is None:
+            return False
+
+        if self._seek_id is not None:
+            return True
+
+        time_left = self._seek_hold_until - time.monotonic()
+
+        if time_left <= 0:
+            return False
+
+        # As soon as the player is where it has to be, the bar goes on with it
+        elapsed = SEEK_HOLD - time_left
+        return position is None or not -SEEK_NEAR <= position - self._seek_value <= elapsed + SEEK_NEAR
 
     def _cancel_seek(self):
 

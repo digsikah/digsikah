@@ -659,6 +659,40 @@ class PlayerTest(TestCase):
         player.close()
         player.listening.stop.assert_called_once_with()
 
+    def test_the_bar_goes_on_as_soon_as_the_song_is_where_it_was_moved(self):
+
+        # pylint: disable=protected-access
+        songs = self._create_songs(1)
+        player = self._play(songs, broken=())
+        player._tag_duration = 200
+        player._times_logged = True
+        self.backend.position = 20
+        player._update()
+        self.assertTrue(player.song_clock.is_running)
+
+        # Dragging it: it's where the mouse is, whatever plays
+        player.on_seek(None, None, 90)
+        player._update()
+        self.assertFalse(player.song_clock.is_running)
+        self.assertAlmostEqual(player.song_clock.get_fraction(), 90 / 200)
+
+        # The player hasn't got there yet
+        from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+        GLib.source_remove(player._seek_id)
+        player._apply_seek()
+        self.backend.position = 20.5
+        player._update()
+        self.assertFalse(player.song_clock.is_running)
+        self.assertAlmostEqual(player.song_clock.get_fraction(), 90 / 200)
+
+        self.backend.position = 90.01
+        player._update()
+        self.assertTrue(player.song_clock.is_running)
+        self.assertAlmostEqual(player.song_clock.get_fraction(), 90 / 200, places=3)
+
+        player.close()
+        self.assertFalse(player.song_clock.is_running)
+
     def test_a_double_click_on_the_song_that_plays_pauses_it(self):
 
         from pynicotine.gtkgui import sdopen  # pylint: disable=import-outside-toplevel
