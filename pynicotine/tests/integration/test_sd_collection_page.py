@@ -68,6 +68,11 @@ class CollectionPageTest(TestCase):
         self.assertEqual(results["new_row"], [False, True])
         self.assertEqual(results["hidden_field"], [False, False])
 
+        # Between the title of the page (28) and the names (14), in the same 48 px and its line
+        self.assertEqual(results["box_title"]["sizes"], [[20, 600], [12, 400]])
+        self.assertEqual(results["box_title"]["height"], 49)
+        self.assertLessEqual(abs(results["box_title"]["lines"][0] - results["box_title"]["lines"][1]), 1)
+
         self.assertEqual(results["num_out_of_sight"], 0)
         self.assertEqual(results["marked"], [results["places"], results["places"][::-1]])
         self.assertEqual([title for title, _top in results["clicked"]], results["places"])

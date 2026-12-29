@@ -312,9 +312,10 @@ label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
      List          12  400   .sd-list                     list rows, text of the main window and of dialogs
      List Strong   12  600   .sd-list-strong              titles inside cards
      Body          14  400   .sd-body                     Settings, long texts to read
-     Body Strong   14  600   .sd-body-strong              titles of boxes and dialogs, group titles above cards,
-                                                          empty screens
-     Subtitle      20  600   .sd-subtitle                 section titles, the person's name
+     Body Strong   14  600   .sd-body-strong              titles of the other boxes and of dialogs, group
+                                                          titles above cards, empty screens
+     Subtitle      20  600   .sd-subtitle                 section titles, the person's name, the boxes of your
+                                                          profile, of an artist and of an album
      Title         28  600   .sd-title                    page title (Settings, Help, assistant) */
 .sd-caption, .sd-small { font-size: var(--sd-fs-small); }
 .sd-list     { font-size: var(--sd-fs-list); }
@@ -3471,6 +3472,7 @@ grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 /* The same 48 px and line under it as the chat and the rooms */
 box.sd-dash-header { min-height: 49px; border-radius: 4px 4px 0 0; background-color: var(--sd-head); padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 box.sd-dash-header.sd-plain-header { background-color: transparent; }  /* One toned header per box */
+label.sd-dash-note { margin-top: 5px; }  /* Its letters stand on the line of those of the title, that are larger */
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
 button.sd-dash-link.sd-dash-link-start { margin-left: -4px; }  /* Under a text: its letters start where those do */
 button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }

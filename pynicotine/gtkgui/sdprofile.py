@@ -2144,8 +2144,9 @@ class OwnProfileView:
 
     @staticmethod
     def create_dash_box(title, controls=(), note=""):
-        """A card with its 48 px header, as those of Statistics: the title, what is said of it in gray ("34 min") and,
-        at the right, its controls."""
+        """A card with its 48 px header: the title, what is said of it in gray ("34 min") and, at the right, its
+        controls. The title is the step between the one of the page (28) and the text (14). In Statistics, where the
+        cards are in groups, the group has that step instead."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-card")
@@ -2153,7 +2154,7 @@ class OwnProfileView:
 
         header = Gtk.Box(spacing=12)
         add_css_class(header, "sd-dash-header")
-        header.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
+        header.append(new_label(title, css_classes=("sd-subtitle",), hexpand=True))
 
         if note:
             OwnProfileView.add_header_note(header, note)
@@ -2172,7 +2173,7 @@ class OwnProfileView:
         title_label = header.get_first_child()
         title_label.set_hexpand(False)
         title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-        note_label = full_text_when_cut(new_label(note, css_classes=("sd-t2", "sd-small"), hexpand=True))
+        note_label = full_text_when_cut(new_label(note, css_classes=("sd-t2", "sd-small", "sd-dash-note"), hexpand=True))
         header.insert_child_after(note_label, title_label)
         return note_label
 
@@ -2361,12 +2362,11 @@ class OwnProfileView:
 
         box = self.create_dash_box(title, () if control is None else (control,))
         header = box.get_first_child()
-        title_label = header.get_first_child()
-        title_label.set_hexpand(not numbers)
-        title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-        numbers_label = full_text_when_cut(new_label(numbers, css_classes=("sd-t2", "sd-small"), hexpand=True))
-        numbers_label.set_visible(bool(numbers))
-        header.insert_child_after(numbers_label, title_label)
+        header.get_first_child().set_ellipsize(Pango.EllipsizeMode.NONE)
+
+        if numbers:
+            self.add_header_note(header, numbers)
+
         return box
 
     def _build_recommended_box(self, recommended, summary):
