@@ -20746,6 +20746,10 @@ msgid "Search for a picture…"
 msgstr "Bilatu argazki bat…"
 
 #: pynicotine/gtkgui/sdartistpage.py
+msgid "Search on Google…"
+msgstr "Bilatu Googlen…"
+
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "Choose a file…"
 msgstr "Aukeratu fitxategi bat…"
 
@@ -20778,8 +20782,8 @@ msgid "Pictures of artists"
 msgstr "Artisten argazkiak"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer for the fun facts in Statistics."
-msgstr "Bat bilatzen duzunean bakarrik, edo artista guztientzat aktibatzen baduzu (Ezarpenak › Deskargak). Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere. Erantzunak nongoa den ere esaten du, eta Digsikah-k ordenagailu honetan gordetzen du Estatistiketako bitxikerietarako."
+msgid "Only when you search for one, or for all of them if you turn it on (Settings › Downloads). We send their name and the titles of a few albums or songs you have by them to MusicBrainz, to know who it is, and the pictures come from Wikimedia and TheAudioDB. They see your IP address, but not your username or your files. The answer also says where they are from, and Digsikah keeps it on this computer, for their page and Statistics. If you turn it on, those that already had a picture are also asked about, once."
+msgstr "Bat bilatzen duzunean bakarrik, edo artista guztientzat aktibatzen baduzu (Ezarpenak › Deskargak). Haren izena eta harenak dituzun album edo abesti batzuen izenburuak MusicBrainz-era bidaltzen ditugu, nor den jakiteko, eta argazkiak Wikimedia-tik eta TheAudioDB-tik datoz. Zure IP helbidea ikusten dute, baina ez zure erabiltzaile-izena, ezta zure fitxategiak ere. Erantzunak nongoa den ere esaten du, eta Digsikah-k ordenagailu honetan gordetzen du haren orrirako eta Estatistiketarako. Aktibatzen baduzu, lehendik argazkia zutenez ere galdetzen da, behin bakarrik."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Another one…"
@@ -20790,8 +20794,8 @@ msgid "Google Images"
 msgstr "Google Irudiak"
 
 #: pynicotine/gtkgui/sdartistphotos.py
-msgid "Look for one in the browser: copy the picture you like and paste it here."
-msgstr "Bilatu bat nabigatzailean: kopiatu gustatzen zaizun argazkia eta itsatsi hemen."
+msgid "Look for one in the browser and copy it: it comes here by itself."
+msgstr "Bilatu bat nabigatzailean eta kopiatu: bere kabuz etorriko da hona."
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "If a page doesn't let you copy it, a screenshot of that part works too (Win + Shift + S)."
@@ -20801,6 +20805,11 @@ msgstr "Kopiatzen uzten ez badizu, pantaila-argazkiak ere balio du (Win + Maius 
 #, python-format
 msgid "Another picture of %s"
 msgstr "%s artistaren beste argazki bat"
+
+#: pynicotine/gtkgui/sdartistphotos.py
+#, python-format
+msgid "A picture of %s"
+msgstr "%s artistaren argazki bat"
 
 #: pynicotine/gtkgui/sdartistphotos.py
 msgid "Paste the picture"

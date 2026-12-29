@@ -165,6 +165,7 @@ MENU_ICONS = {
 
     # The picture of an artist
     "Search for a picture…": "sd-search-symbolic",
+    "Search on Google…": "sd-open-external-symbolic",
     "Choose a file…": "sd-fl-image-symbolic",
     "Edit the picture…": "sd-edit-symbolic",
     "Remove the picture": "sd-remove-symbolic",

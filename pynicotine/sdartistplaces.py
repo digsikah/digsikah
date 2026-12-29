@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Where the artists of your collection are from, for the fun facts of Statistics. It's never searched for: it comes in
-the answer of MusicBrainz when their photo is searched for, so nobody is told the name of another one. For a
-band that began in a city, Wikidata is asked how that city is called in each language, without saying who it's for."""
+"""Where the artists of your collection are from, for their page and for the fun facts of Statistics. It comes in the
+answer of MusicBrainz when their photo is searched for. If you let Digsikah add pictures on its own, those that already
+had one are asked about too, once. For a band that began in a city, Wikidata is asked how that city is called in each
+language, without saying who it's for."""
 
 import re
 
@@ -105,6 +106,11 @@ def _get_database():
         return None
 
     return core.souldigger.db
+
+
+def is_available():
+    """There's where to save it."""
+    return _get_database() is not None
 
 
 def save(artist, details, load, is_wanted):
