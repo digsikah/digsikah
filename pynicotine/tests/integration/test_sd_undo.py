@@ -77,7 +77,9 @@ class UndoTest(TestCase):
     def test_nothing_to_give(self):
         """An answer with everything switched off was a refusal behind a button that says Give access."""
 
-        self.assertEqual(self.results["give"], [[2, True], [1, True, True], [0, False, False], [1, True, True]])
+        self.assertEqual(self.results["give"], [
+            [2, True], [1, True, True, None], [0, False, False, "Turn on something to give access"],
+            [1, True, True, None]])
 
     def test_quick_filters(self):
         """A right click opens a menu, as everywhere, instead of removing the filter."""

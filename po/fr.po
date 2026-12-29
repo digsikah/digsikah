@@ -24048,3 +24048,7 @@ msgstr "Les demandes, les souhaits trouvés, les albums terminés et les message
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
 msgstr "Connectez-vous pour trouver des utilisateurs aux goûts proches des vôtres."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Turn on something to give access"
+msgstr "Activez un élément pour donner l'accès"

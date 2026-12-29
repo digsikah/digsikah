@@ -108,7 +108,8 @@ def main():
         for num_on, is_on in ((1, False), (0, False), (1, True)):
             switches[0 if num_on else 1].set_active(is_on)
             results["give"].append([sum(switch.get_active() for switch in switches),
-                                    shares.give_button.get_sensitive(), shares.duration_button.get_sensitive()])
+                                    shares.give_button.get_sensitive(), shares.duration_button.get_sensitive(),
+                                    shares.give_button.get_tooltip_text()])
 
         # Search: saved filters and recent searches
         window.change_main_page(window.search_page)

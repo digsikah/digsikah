@@ -5962,6 +5962,7 @@ class MyShares:
         has_items = not switches or any(switch.get_active() for switch in switches)
         self.give_button.set_sensitive(has_items)
         self.duration_button.set_sensitive(has_items)
+        self.give_button.set_tooltip_text(None if has_items else _("Turn on something to give access"))
 
     def on_duration_chosen(self, action, state):
 

@@ -23213,3 +23213,7 @@ msgstr "Les peticions, els desitjos trobats, els àlbums acabats i els missatges
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Connect to find users with tastes like yours."
 msgstr "Connecta't per trobar usuaris amb gustos com els teus."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Turn on something to give access"
+msgstr "Activa alguna cosa per donar-li accés"
