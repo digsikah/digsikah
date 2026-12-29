@@ -24,6 +24,14 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (16, [
+            ("sd-fl-album-symbolic", _("All the albums of an artist, with their songs"),
+             _("On an artist's page, choose “With their songs”: one album under the other, ready to play.")),
+            ("sd-queue-symbolic", _("Change what comes next"),
+             _("In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back.")),
+            ("sd-fl-document-copy-symbolic", _("From Search to your copy"),
+             _("Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."))
+        ]),
         (15, [
             ("sd-fl-music-note-2-symbolic", _("Your collection has its own tab"),
              _("Your music, one click away. If you don't want the tab, hide it in Settings › Appearance.")),

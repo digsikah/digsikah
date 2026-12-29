@@ -24499,3 +24499,27 @@ msgstr "double-clic, programme par défaut, musique, fichier"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "autoplay, folder, stop, queue"
 msgstr "lecture automatique, dossier, arrêter, file"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "All the albums of an artist, with their songs"
+msgstr "Tous les albums d’un artiste, avec les morceaux"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "On an artist's page, choose “With their songs”: one album under the other, ready to play."
+msgstr "Sur la page d’un artiste, choisissez « Avec les morceaux » : un album sous l’autre, prêts à écouter."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Change what comes next"
+msgstr "Changez ce qui vient ensuite"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
+msgstr "Dans la fenêtre du lecteur, ouvrez « À suivre » pour faire glisser des morceaux ou en retirer."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From Search to your copy"
+msgstr "De la recherche à votre copie"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
+msgstr "Clic droit sur un morceau avec ✓, puis « Ouvrir votre copie » : il apparaît dans Dossiers partagés."

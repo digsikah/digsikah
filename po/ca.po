@@ -23665,3 +23665,27 @@ msgstr "doble clic, programa per defecte, música, fitxer"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "autoplay, folder, stop, queue"
 msgstr "reproducció automàtica, carpeta, atura, cua"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "All the albums of an artist, with their songs"
+msgstr "Tots els àlbums d'un artista, amb les cançons"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "On an artist's page, choose “With their songs”: one album under the other, ready to play."
+msgstr "A la pàgina d'un artista, tria «Amb les cançons»: un àlbum sota l'altre, a punt per escoltar."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Change what comes next"
+msgstr "Canvia què ve després"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
+msgstr "A la finestra del reproductor, obre «A continuació» per arrossegar cançons o treure'n."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From Search to your copy"
+msgstr "De la Cerca a la teva còpia"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
+msgstr "Fes clic dret a una cançó amb ✓ i tria «Obre la teva còpia»: la veuràs a Carpetes compartides."

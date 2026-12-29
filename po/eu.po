@@ -22056,3 +22056,27 @@ msgstr "klik bikoitza, programa lehenetsia, musika, fitxategia"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "autoplay, folder, stop, queue"
 msgstr "erreprodukzio automatikoa, karpeta, gelditu, ilara"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "All the albums of an artist, with their songs"
+msgstr "Artista baten album guztiak, abestiekin"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "On an artist's page, choose “With their songs”: one album under the other, ready to play."
+msgstr "Artista baten orrian, aukeratu «Abestiekin»: album bat bestearen azpian, entzuteko prest."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Change what comes next"
+msgstr "Aldatu ondoren datorrena"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
+msgstr "Erreproduzigailuaren leihoan, ireki «Ondoren» abestiak arrastatzeko edo kentzeko."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From Search to your copy"
+msgstr "Bilaketatik zure kopiara"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
+msgstr "Eskuineko klik ✓ duen abestian, «Ireki zure kopia»: Partekatutako karpetetan ikusiko duzu."
