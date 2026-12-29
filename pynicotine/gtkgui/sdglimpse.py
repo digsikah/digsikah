@@ -4,7 +4,6 @@
 """A glimpse of Statistics on your profile: how much you have given since the first day, how far it got and the artists
 people take most. Each piece opens its own place in Statistics."""
 
-from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
@@ -18,7 +17,6 @@ from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstories import format_countries
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
-from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdstats import count_by
 from pynicotine.utils import human_size
@@ -96,8 +94,8 @@ class ArtistPhoto(Cover):
 
 
 class CountryList(Gtk.Widget):
-    """Flags with the name of their country, in a line, the most users first: as many as fit, because a name that is cut
-    or a flag alone says nothing."""
+    """The countries with the most users, in order: flags with their name or, where the names don't fit, the shorter
+    names and then the flags alone. Always all of them, and never a name that is cut."""
 
     __gtype_name__ = "SdGlimpseCountries"
 
@@ -107,60 +105,57 @@ class CountryList(Gtk.Widget):
         """countries: [(country, how many users)]."""
 
         super().__init__(hexpand=True)
-        self.pieces = []
+        self.lines = []
+        countries = [(country, get_country_name(country), num_users)
+                     for country, num_users in countries[:MAX_COUNTRIES]]
 
-        for country, num_users in countries[:MAX_COUNTRIES]:
-            name = get_country_name(country)
-            piece = Gtk.Box(spacing=4, tooltip_text=_("%(country)s: %(users)s") % {
-                "country": name, "users": format_users(num_users)})
-            add_css_class(piece, "sd-glimpse-country")
-            piece.append(Gtk.Image(icon_name=get_flag_icon_name(country)))
-            piece.append(new_label(name, css_classes=("sd-small",), ellipsize=False))
-            piece.set_parent(self)
-            self.pieces.append(piece)
+        for get_name in (lambda _country, name: name, self._get_short_name, None) if countries else ():
+            line = Gtk.Box(spacing=self.GAP)
 
-    def _get_ends(self):
-        """[(where it starts, where it ends)] of each piece."""
+            for country, name, num_users in countries:
+                piece = Gtk.Box(spacing=4, tooltip_text=_("%(country)s: %(users)s") % {
+                    "country": name, "users": format_users(num_users)})
+                add_css_class(piece, "sd-glimpse-country")
+                piece.append(Gtk.Image(icon_name=get_flag_icon_name(country)))
 
-        ends = []
-        start = 0
+                if get_name is not None:
+                    piece.append(new_label(get_name(country, name), css_classes=("sd-small",), ellipsize=False))
 
-        for piece in self.pieces:
-            end = start + piece.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-            ends.append((start, end))
-            start = end + round(self.GAP * get_ui_scale())
+                line.append(piece)
 
-        return ends
+            line.set_parent(self)
+            self.lines.append(line)
+
+    @staticmethod
+    def _get_short_name(country, name):
+        return _("USA") if country == "US" else name
 
     def do_measure(self, orientation, _for_size):
 
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            ends = self._get_ends()
-            return (ends[0][1], ends[-1][1], -1, -1) if ends else (0, 0, -1, -1)
+        sizes = [line.measure(orientation, -1)[1] for line in self.lines] or [0]
 
-        height = max((piece.measure(orientation, -1)[1] for piece in self.pieces), default=0)
-        return height, height, -1, -1
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return min(sizes), sizes[0], -1, -1
+
+        return max(sizes), max(sizes), -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
 
-        is_rtl = self.get_direction() == Gtk.TextDirection.RTL
+        shown = next((line for line in self.lines if line.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= width),
+                     self.lines[-1] if self.lines else None)
 
-        for piece, (start, end) in zip(self.pieces, self._get_ends()):
-            piece.set_child_visible(end <= width)
+        for line in self.lines:
+            line.set_child_visible(line is shown)
 
-            if end <= width:
-                allocation = Gdk.Rectangle()
-                allocation.x = width - end if is_rtl else start
-                allocation.width = end - start
-                allocation.height = height
-                piece.size_allocate(allocation, -1)
+        if shown is not None:
+            shown.allocate(width, height, -1, None)
 
     def do_dispose(self):
 
-        for piece in self.pieces:
-            piece.unparent()
+        for line in self.lines:
+            line.unparent()
 
-        self.pieces = []
+        self.lines = []
 
 
 class Glimpse(Gtk.Box):

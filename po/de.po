@@ -24604,3 +24604,7 @@ msgstr "%(country)s: %(users)s"
 #: pynicotine/gtkgui/sdglimpse.py
 msgid "Where they download most"
 msgstr "Wo am meisten geladen wird"
+
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "USA"
+msgstr "USA"
