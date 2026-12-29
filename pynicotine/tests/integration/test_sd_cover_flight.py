@@ -132,3 +132,37 @@ class CoverButtonTest(TestCase):
             self.assertEqual(button.veil.get_icon_name(), icon_name)
             self.assertEqual(button.has_css_class("sd-away"), is_open)
             self.assertEqual(button.has_css_class("sd-at-once"), is_open)
+
+
+@skipUnless(Gtk.init_check(), "No display")
+class CoverClickTest(TestCase):
+    """A click puts the main window over the player's before it arrives: what counts is what the button said."""
+
+    @staticmethod
+    def click(has_pointer, says_close, is_in_sight):
+
+        from pynicotine.gtkgui.sdplayer import MiniPlayer  # pylint: disable=import-outside-toplevel
+
+        player = Mock()
+        player.cover_pointer.contains_pointer.return_value = has_pointer
+        player.cover_button.is_open = says_close
+        player._is_window_in_sight.return_value = is_in_sight
+        MiniPlayer.on_cover_clicked(player)
+        return player
+
+    def test_it_closes_though_the_click_has_covered_it(self):
+
+        player = self.click(has_pointer=True, says_close=True, is_in_sight=False)
+        player.window_view.close.assert_called_once()
+        player.window_view.present.assert_not_called()
+
+    def test_covered_it_comes_to_the_front_and_then_it_can_be_closed(self):
+
+        player = self.click(has_pointer=True, says_close=False, is_in_sight=False)
+        player.window_view.present.assert_called_once()
+        player.cover_button.set_open.assert_called_once_with(True)
+
+    def test_with_the_keyboard_it_looks_at_the_window(self):
+
+        self.click(has_pointer=False, says_close=False, is_in_sight=True).window_view.close.assert_called_once()
+        self.click(has_pointer=False, says_close=True, is_in_sight=False).window_view.present.assert_called_once()

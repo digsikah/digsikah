@@ -960,6 +960,14 @@ class PlayerWindow(Window):
 
         self._call_windows(call)
 
+    def stay_over(self):
+        """As _raise, but the main window is still the active one."""
+
+        def call(user32, handle, _wintypes):
+            user32.SetWindowPos(handle, None, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)  # and SWP_NOACTIVATE
+
+        self._call_windows(call)
+
     def _remember_position(self):
 
         def call(user32, handle, wintypes):
