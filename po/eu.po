@@ -19129,6 +19129,15 @@ msgstr[0] "Herrialde berri %(num)s hilabete honetan"
 msgstr[1] "%(num)s herrialde berri hilabete honetan"
 
 #: pynicotine/gtkgui/sdstatspage.py
+msgid "World complete!"
+msgstr "Mundua osatuta!"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "They have downloaded from you in all %s countries"
+msgstr "%s herrialdeetatik deskargatu dizkizute fitxategiak"
+
+#: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "%s with no known country"
 msgstr "%s herrialde ezagunik gabe"

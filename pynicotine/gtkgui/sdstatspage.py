@@ -1164,8 +1164,18 @@ class WorldProgress(Gtk.Box):
             GLib.markup_escape_text(_("%(num)s of %(total)s countries")) % {
                 "num": f"<span weight='600'>{humanize(len(names))}</span>", "total": humanize(len(WORLD_COUNTRIES))})
         self.meter.set_fraction(len(names) / len(WORLD_COUNTRIES))
+        is_complete = len(names) == len(WORLD_COUNTRIES)
+        self.meter.set_visible(not is_complete)
+        self.count_label.set_tooltip_text(None)
 
-        if len(names) == 1:
+        if is_complete:
+            # Nothing left to fill: a prize instead of the bar
+            self.count_label.set_markup("<span weight='600'>%s</span> %s" % (
+                GLib.markup_escape_text(_("World complete!")),
+                GLib.markup_escape_text(_("They have downloaded from you in all %s countries") % humanize(len(names)))))
+            self.count_label.set_tooltip_text(_("The latest one: %s") % names[-1])
+            text = ""
+        elif len(names) == 1:
             text = _("The first one: %s") % names[0]
         elif names and len(new_names) in {0, len(names)}:
             # None this month, or all of them in the first month: that number would say nothing
@@ -1174,7 +1184,7 @@ class WorldProgress(Gtk.Box):
             text = ngettext("%(num)s new this month", "%(num)s new this month", len(new_names)) % {
                 "num": humanize(len(new_names))} if names else ""
 
-        has_number = 0 < len(new_names) < len(names)
+        has_number = 0 < len(new_names) < len(names) and not is_complete
         self.news_label.set_label(text)
         self.news_label.set_visible(bool(text))
         self.news_label.set_tooltip_text(

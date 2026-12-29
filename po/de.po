@@ -22065,6 +22065,15 @@ msgstr[0] "%(num)s neues in diesem Monat"
 msgstr[1] "%(num)s neue in diesem Monat"
 
 #: pynicotine/gtkgui/sdstatspage.py
+msgid "World complete!"
+msgstr "Welt komplett!"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "They have downloaded from you in all %s countries"
+msgstr "Aus allen %s Ländern wurde bei dir heruntergeladen"
+
+#: pynicotine/gtkgui/sdstatspage.py
 #, python-format
 msgid "%s with no known country"
 msgstr "%s ohne bekanntes Land"

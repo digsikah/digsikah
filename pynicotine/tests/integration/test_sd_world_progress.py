@@ -57,3 +57,22 @@ class WorldProgressTest(TestCase):
         self.assertTrue(self.progress.news_label.get_visible())
         self.assertEqual(self.progress.news_label.get_tooltip_text(), "Poland, France")
         self.assertAlmostEqual(self.progress.meter._glide.goal, 3 / 195)
+
+    def test_all_countries(self):
+        """The bar makes way for a message, and comes back if it was only of other statistics."""
+
+        from pynicotine.sdstats import WORLD_COUNTRIES  # pylint: disable=import-outside-toplevel
+
+        codes = sorted(WORLD_COUNTRIES - {"ES"}) + ["ES"]
+
+        with patch("pynicotine.gtkgui.sdstatspage.get_country_name", {"ES": "Spain"}.get):
+            self.assertEqual(self.get_texts(dict.fromkeys(codes, OLD_DAY)), (
+                "World complete! They have downloaded from you in all 195 countries", ""))
+
+        self.assertFalse(self.progress.meter.get_visible())
+        self.assertFalse(self.progress.news_label.get_visible())
+        self.assertEqual(self.progress.count_label.get_tooltip_text(), "The latest one: Spain")
+
+        self.assertEqual(self.get_texts({"ES": OLD_DAY})[0], "1 of 195 countries")
+        self.assertTrue(self.progress.meter.get_visible())
+        self.assertIsNone(self.progress.count_label.get_tooltip_text())
