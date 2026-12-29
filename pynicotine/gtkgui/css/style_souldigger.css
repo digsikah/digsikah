@@ -1144,7 +1144,7 @@ scale.sd-over-waveform:active > trough > slider {
     min-height: 34px;
     margin: 0;
     border: none;
-    border-radius: 1px;
+    border-radius: 0;
     background-color: var(--sd-t00);
     box-shadow: none;
 }

@@ -60,6 +60,7 @@ from pynicotine.slskmessages import FileAttributes
 COVER_SIZE = 320             # as wide as the window
 MARGIN = 16
 ROW_COVER_SIZE = 32
+WAVEFORM_MARGIN = 6           # under it: its line is almost as tall as the button of Play
 FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
@@ -413,7 +414,7 @@ class PlayerWindow(Window):
         duration_button.connect("clicked", player.on_duration_clicked)
         self._follow_name(player.duration_button, duration_button)
 
-        box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
+        box = self.position_box = Gtk.Box(spacing=8, margin_top=8, margin_start=MARGIN, margin_end=MARGIN)
         box.append(position_label)
         box.append(self.waveform.widget)
         box.append(duration_button)
@@ -576,6 +577,7 @@ class PlayerWindow(Window):
 
         is_enabled = config.sections["souldigger"]["player_waveform"] and sdwaveform.is_available()
         self.waveform.set_enabled(is_enabled)
+        self.position_box.set_margin_bottom(WAVEFORM_MARGIN if is_enabled else 0)
         self._waveform_path = None
 
         if not is_enabled:

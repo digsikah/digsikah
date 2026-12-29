@@ -23,7 +23,7 @@ BAR_GAP = 1
 LINE_WIDTH = 2       # of the thumb, as in the CSS
 LINE_REACH = 3       # over and under the tallest bar
 GROW_TIME = 0.25     # seconds
-REST_OPACITY = 0.4   # of the part still to go
+REST_OPACITY = 0.5   # of the part still to go
 
 
 def get_bars(width, scale):
@@ -103,6 +103,11 @@ class WaveformShape(Gtk.Widget):
             # The same pixels over and under the middle
             half = max(bar_width / 2, round(room * level * self._growth / 2))
             left = start + index * step
+
+            if abs(left + bar_width / 2 - line) < (bar_width + LINE_WIDTH * scale) / 2 + step - bar_width:
+                # Its place is the line's, with the gap there is between the others
+                continue
+
             bounds = Graphene.Rect().init(left, height / 2 - half, bar_width, 2 * half)
             shape = Gsk.RoundedRect()
             shape.init_from_rect(bounds, bar_width / 2)

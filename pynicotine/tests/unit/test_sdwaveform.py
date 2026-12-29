@@ -170,17 +170,3 @@ class WindowsDecoderTest(TestCase):
 
         with self.assertRaises(OSError):
             decoder.read_levels(os.path.join(folder_path, "none.flac"), lambda: True)
-
-    def test_time(self):  # TEMPORARY
-
-        import random, tempfile, time, wave  # noqa: E401
-        with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "a.wav")
-            with wave.open(path, "wb") as file:
-                file.setparams((2, 2, 44100, 0, "NONE", ""))
-                file.writeframes(random.randbytes(44100 * 4) * 300)
-            decoder = sdwaveform.create_decoder()
-            for each in (path, os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer", "table.flac")):
-                start, cpu = time.monotonic(), time.process_time()
-                levels = decoder.read_levels(each, lambda: True)
-                print("TIME", os.path.basename(each), len(levels), time.monotonic() - start, time.process_time() - cpu)
