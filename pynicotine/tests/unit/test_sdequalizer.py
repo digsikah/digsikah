@@ -477,6 +477,40 @@ class WindowsSongTest(TestCase):
 
                 windows.release(song._reader)
 
+    def test_it_does_not_stay_at_a_point_of_the_table(self):
+        """The points can be ten seconds apart: the ones asked for here aren't near any of them."""
+
+        # pylint: disable=protected-access
+        windows = sdequalizer.Windows()
+        windows.ole32.CoInitializeEx(None, 0)
+        windows.check(windows.mfplat.MFStartup(0x20070, 1))
+        self.addCleanup(windows.mfplat.MFShutdown)
+        folder_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sdequalizer")
+        places = []
+
+        for name in ("far_points.flac", "table.flac", "seconds.flac"):
+            song = SilentSong(windows, os.path.join(folder_path, name))
+            song._open_file()
+            said = []
+            read_data = song.read_data
+
+            def keep_time(read_data=read_data, said=said):
+                seconds, data = read_data()
+                said.append(seconds)
+                return seconds, data
+
+            song.read_data = keep_time
+
+            for seconds in (18.5, 48.5, 7.5, 33.5, 58.5):
+                said.clear()
+                shown, heard = song.get_place(seconds)
+                places.append((name, seconds, said[0], shown, heard))
+
+            windows.release(song._reader)
+
+        wrong = [place for place in places if place[4] != int(place[1])]
+        self.assertEqual(wrong, [], f"(file, asked, what Windows says, shown, heard): {places}")
+
     def test_songs_come_without_the_silence_of_their_format(self):
         """A tone of two seconds: nothing before it nor after it."""
 
