@@ -29,6 +29,7 @@ class TransfersBarTest(TestCase):
         page.window = Mock(current_page_id="")
         page.transfer_page = Mock(id="downloads")
         page.sd_toolbar_actions = Gtk.Box()
+        page.sd_history_separator = Gtk.Separator()
         page.sd_search_overlay = Gtk.Overlay()
         page.paths = {}
         page.sd_clear_button = None
@@ -48,6 +49,28 @@ class TransfersBarTest(TestCase):
     def test_empty_list_has_no_bar(self):
         self.assertEqual(self.update(search_field=False), (False, False))
         self.assertEqual(self.update(search_field=True), (False, False))
+
+    def test_line_before_history_only_beside_the_actions(self):
+
+        self.update(search_field=False)
+        self.assertFalse(self.page.sd_history_separator.get_visible())
+
+        self.page.paths = {"user/folder": (None, [])}
+        self.update(search_field=False)
+        self.assertTrue(self.page.sd_history_separator.get_visible())
+
+    def test_history_keeps_only_its_icon_in_a_narrow_window(self):
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+        page = self.page
+        page.sd_history_label, page.sd_history_button = Gtk.Label(), Gtk.Button()
+
+        for is_compact in (True, False):
+            page._update_history_text(is_compact)  # pylint: disable=protected-access
+            self.assertEqual(page.sd_history_label.get_visible(), not is_compact)
+            # Its name in the tooltip only while it isn't in sight
+            self.assertEqual(bool(page.sd_history_button.get_tooltip_text()), is_compact)
 
     def test_search_field_only_if_turned_on(self):
 

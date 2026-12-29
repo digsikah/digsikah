@@ -164,6 +164,17 @@ def main():
                 (lambda: by_tab(window.private_page), None),
                 (lambda: chrome.on_show_own_page(None, None, "history"), None),
                 (back, None), (back, None)]),
+            # From Transfers it goes back there, on the side you were; its path still leads to your profile
+            ("transfers-history", [
+                (lambda: by_tab(window.uploads_page), None),
+                (lambda: window.uploads.sd_history_button.emit("clicked"), None),
+                (lambda: results["transfers-history"].append(own.direction), None),
+                (back, None),
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: window.downloads.sd_history_button.emit("clicked"), None),
+                (lambda: results["transfers-history"].append(own.direction), None),
+                (own._on_crumb, None),  # pylint: disable=protected-access
+                (back, None)]),
             ("someones-profile-history-between-you", [
                 (lambda: by_tab(window.userbrowse_page), None),
                 (lambda: users.show_user("someone"), None),

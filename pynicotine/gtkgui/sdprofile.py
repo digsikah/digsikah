@@ -1296,7 +1296,7 @@ class OwnProfileView:
 
     # Showing #
 
-    def open_page(self, page_id):
+    def open_page(self, page_id, direction=None):
         """From the menu of your picture and the like: the page from its start, without what a previous visit left (the
         history of someone, only the denied requests)."""
 
@@ -1305,7 +1305,7 @@ class OwnProfileView:
         self.history_user = None
         self.history_only_refused = False
         self.collection_page.reset()
-        self.show(page_id)
+        self.show(page_id, direction=direction)
 
     def _forget_person(self):
         """The history of someone always shows everything there is: your own direction and period come back after it."""
@@ -1464,7 +1464,7 @@ class OwnProfileView:
     # From the player #
 
     def set_entry(self):
-        """The page that is shown now was opened from the player: Back goes to where you were."""
+        """The page that is shown now was opened from the player or from Transfers: Back goes to where you were."""
         self.collection_page.trail.clear()
         self.entry_page = self.page_id
 
@@ -1534,6 +1534,7 @@ class OwnProfileView:
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
         self.stats_return_filters = None
+        self.entry_page = None
 
         if self.opened_from_person:
             self._forget_person()

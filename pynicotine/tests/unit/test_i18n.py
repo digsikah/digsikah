@@ -473,7 +473,7 @@ class I18nTest(TestCase):
     # Texts that name a section, or a program, on purpose: "In Shared folders", "open Access requests"
     ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders",
                            "Show in File Explorer", "Show in Shared folders", "%s · open Shared folders",
-                           "Manage the files in Shared folders", "Open History", "Move to About me", "Google Images",
+                           "Manage the files in Shared folders", "Move to About me", "Google Images",
                            "FLAC Detective", "Fakin' The Funk?", "Next tab: searches, people in Social, conversations",
                            "Already installed in Python on this computer"}
 

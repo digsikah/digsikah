@@ -661,8 +661,10 @@ def tooltip_above(widget):
     def take_text(*_args):
         text = widget.get_tooltip_text()
 
+        # Also when it's taken away: a button whose name is in sight again would still say it twice
+        state["text"] = text
+
         if text:
-            state["text"] = text
             label.set_label(text)
             widget.set_has_tooltip(False)
 

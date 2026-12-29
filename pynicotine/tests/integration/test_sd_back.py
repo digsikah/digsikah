@@ -39,6 +39,10 @@ EXPECTED = {
         # History › your profile first, then the chat
         ["main", "private", "someone", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
         ["main", "private", "someone", 0]],
+    "transfers-history": [
+        ["main", "uploads", 0], ["own-profile", "history", "", 1], "up", ["own-profile", "history", "", 1],
+        ["main", "uploads", 0], ["main", "downloads", 0], ["own-profile", "history", "", 1], "down",
+        ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1], ["main", "downloads", 0]],
     "someones-profile-history-between-you": [
         ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "following", "someone", 0],
         ["own-profile", "history", "someone", 1], ["main", "userbrowse", "following", "someone", 0]],

@@ -8563,8 +8563,8 @@ msgid "About me, my rules and who sees them"
 msgstr "Sobre mi, les meves normes i qui les veu"
 
 #: pynicotine/gtkgui/sdsettings.py:865
-msgid "In your profile, where you also see your history and statistics"
-msgstr "Al teu perfil, on també hi ha l'historial i les estadístiques"
+msgid "In your profile, where you also see your statistics"
+msgstr "Al teu perfil, on també hi ha les estadístiques"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
@@ -19153,10 +19153,6 @@ msgid "No messages yet"
 msgstr "Encara no hi ha missatges"
 
 #: pynicotine/gtkgui/sdchrome.py
-msgid "Open History"
-msgstr "Obre l'Historial"
-
-#: pynicotine/gtkgui/sdchrome.py
 msgid "No uploads in the list"
 msgstr "No hi ha cap pujada a la llista"
 
@@ -22278,8 +22274,8 @@ msgid "Your profile, at the top right"
 msgstr "El teu perfil, a dalt a la dreta"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your profile, history and statistics open from your picture."
-msgstr "El perfil, l'historial i les estadístiques s'obren des de la teva foto."
+msgid "Your profile opens from your picture, and History from Transfers."
+msgstr "El teu perfil s'obre des de la teva foto, i l'Historial, des de Transferències."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Drag a folder to Shared folders to share it, or search results to Transfers."

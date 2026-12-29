@@ -8589,8 +8589,8 @@ msgid "About me, my rules and who sees them"
 msgstr "Sobre mí, mis normas y quién las ve"
 
 #: pynicotine/gtkgui/sdsettings.py:865
-msgid "In your profile, where you also see your history and statistics"
-msgstr "En tu perfil, donde también están tu historial y tus estadísticas"
+msgid "In your profile, where you also see your statistics"
+msgstr "En tu perfil, donde también están tus estadísticas"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
@@ -19478,10 +19478,6 @@ msgid "No messages yet"
 msgstr "Todavía no hay mensajes"
 
 #: pynicotine/gtkgui/sdchrome.py
-msgid "Open History"
-msgstr "Abrir el Historial"
-
-#: pynicotine/gtkgui/sdchrome.py
 msgid "No uploads in the list"
 msgstr "No hay ninguna subida en la lista"
 
@@ -22597,8 +22593,8 @@ msgid "Your profile, at the top right"
 msgstr "Tu perfil, arriba a la derecha"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your profile, history and statistics open from your picture."
-msgstr "El perfil, el historial y las estadísticas se abren desde tu foto."
+msgid "Your profile opens from your picture, and History from Transfers."
+msgstr "Tu perfil se abre desde tu foto, y el Historial, desde Transferencias."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Drag a folder to Shared folders to share it, or search results to Transfers."
