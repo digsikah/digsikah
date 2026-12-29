@@ -1158,22 +1158,29 @@ class OwnProfileView:
         menu = Gio.Menu()
         is_stats = self.page_id == "stats"
 
-        for section_items in (
-            ((_("Customize"), "customize", is_stats), (_("Export as CSV…"), "export", self.direction != "played")),
-            ((_("Only you can see them"), "privacy", is_stats),)
+        section = Gio.Menu()
+
+        for label, action_name, is_shown in (
+            (_("Customize"), "customize", is_stats), (_("Export as CSV…"), "export", self.direction != "played")
         ):
+            if is_shown:
+                item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
+                item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
+                section.append_item(item)
+
+        menu.append_section(None, section)
+
+        if is_stats:
             section = Gio.Menu()
-
-            for label, action_name, is_shown in section_items:
-                if is_shown:
-                    item = Gio.MenuItem.new(label, f"sdstats.{action_name}")
-                    item.set_icon(Gio.ThemedIcon.new(get_menu_icon(label)))
-                    section.append_item(item)
-
-            if section.get_n_items():
-                menu.append_section(None, section)
+            item = Gio.MenuItem.new(None, None)
+            item.set_attribute_value("custom", GLib.Variant("s", "privacy"))
+            section.append_item(item)
+            menu.append_section(None, section)
 
         menu_button.set_menu_model(menu)
+
+        if is_stats:
+            menu_button.get_popover().add_child(self._create_privacy_line(), "privacy")
 
     def fit_filters(self):
         """The filters after the controls, or in a row of their own if they don't fit."""
@@ -1225,28 +1232,15 @@ class OwnProfileView:
             button.set_tooltip_text(names[step] or text)
             set_name(button, ": ".join(filter(None, (text, names[step]))))
 
-    def on_privacy(self, *_args):
-        """Who sees Statistics, and what is never shown, from its "…"."""
+    @staticmethod
+    def _create_privacy_line():
+        """Who sees Statistics, at the end of its "…". It only informs: there's nothing to press."""
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        title = Gtk.Box(spacing=12)
-        title.append(Gtk.Image(icon_name=get_menu_icon(_("Only you can see them"))))
-        title.append(new_label(_("Only you can see these statistics"), css_classes=("sd-box-title",),
-                               ellipsize=False))
-        content.append(title)
-        label = new_label(_("Nobody else can see who downloads from you, from where or at what time."),
-                          css_classes=("sd-t2", "sd-small"), wrap=True)
-        label.set_width_chars(44)
-        label.set_max_width_chars(44)
-        label.set_margin_start(28)  # under the title
-        content.append(label)
-
-        popover = Gtk.Popover(child=content, has_arrow=False)
-        add_css_class(popover, "sd-dash-flyout")
-        popover.set_parent(self.stats_menu_button)
-        popover.connect("closed", lambda widget: idle_add(widget.unparent))
-        popover.popup()
-        return popover
+        line = Gtk.Box(spacing=12, tooltip_text=_("Nobody else can see who downloads from you or when"))
+        add_css_class(line, "sd-menu-note")
+        line.append(Gtk.Image(icon_name="sd-eye-symbolic"))
+        line.append(new_label(_("Only you can see them"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        return line
 
     def on_customize(self, *_args):
         self.stats_page.popup_customize(self.stats_menu_button)
@@ -3116,7 +3110,7 @@ class OwnProfileView:
             ("search", self.on_stats_search, "s"),
             ("browse", self.on_stats_browse, "s"), ("profile", self.on_stats_profile, "s"),
             ("discover", self.on_stats_discover, "s"), ("export", self.on_stats_export, None),
-            ("customize", self.on_customize, None), ("privacy", self.on_privacy, None)
+            ("customize", self.on_customize, None)
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type)
                                       if parameter_type else None)

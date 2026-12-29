@@ -129,13 +129,8 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["title_air"], [12, 12])
 
     def test_private_statistics_only_say_so(self):
-        """What "Only you can see them" opens has nothing to choose: nothing of Statistics or of your collection is
-        sent."""
-
-        texts, has_no_buttons = self.results["privacy"]
-        self.assertEqual(texts[0], "Only you can see these statistics")
-        self.assertEqual(len(texts), 2)
-        self.assertTrue(has_no_buttons)
+        """A line in the menu, with nothing to press: nothing of Statistics or of your collection is sent."""
+        self.assertEqual(self.results["privacy"], [["Only you can see them"], True, False])
 
     def test_menu_of_a_card_moves_it(self):
 

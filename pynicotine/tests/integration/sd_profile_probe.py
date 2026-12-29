@@ -517,9 +517,12 @@ def main():
 
             core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
             own.show("stats")
-            flyout = own.on_privacy()
-            results["privacy"] = [get_texts(flyout), not any(isinstance(widget, Gtk.Button) for widget in walk(flyout))]
-            flyout.popdown()
+            own.stats_menu_button.popup()
+            line = next(widget for widget in walk(own.stats_menu_button.get_popover())
+                        if widget.has_css_class("sd-menu-note"))
+            results["privacy"] = [get_texts(line), bool(line.get_tooltip_text()), any(
+                widget.get_focusable() for widget in walk(line))]
+            own.stats_menu_button.popdown()
 
             # The menu of a card: each arrow says where the card goes, and moving it doesn't close the menu
             board = own.stats_page.board

@@ -20618,13 +20618,13 @@ msgstr "Mover a la izquierda"
 msgid "Move right"
 msgstr "Mover a la derecha"
 
-#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+#: pynicotine/gtkgui/sdprofile.py
 msgid "Only you can see them"
 msgstr "Solo las ves tú"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Nobody else can see who downloads from you, from where or at what time."
-msgstr "Nadie más puede ver quién descarga de ti, de dónde es ni a qué horas."
+msgid "Nobody else can see who downloads from you or when"
+msgstr "Nadie más puede ver quién descarga de ti ni cuándo"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -21095,9 +21095,6 @@ msgstr "Los últimos que has añadido"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
 msgstr "Le gusta"
-
-msgid "Only you can see these statistics"
-msgstr "Estas estadísticas solo las ves tú"
 
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Abrir tu canción o descargar la que has seleccionado. Hace lo mismo que el doble clic"

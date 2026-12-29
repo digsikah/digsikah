@@ -16351,13 +16351,13 @@ msgstr "Move left"
 msgid "Move right"
 msgstr "Move right"
 
-#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/widgets/sdmenuicons.py
+#: pynicotine/gtkgui/sdprofile.py
 msgid "Only you can see them"
 msgstr "Only you can see them"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Nobody else can see who downloads from you, from where or at what time."
-msgstr "Nobody else can see who downloads from you, from where or at what time."
+msgid "Nobody else can see who downloads from you or when"
+msgstr "Nobody else can see who downloads from you or when"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -16827,9 +16827,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "They like"
-msgstr ""
-
-msgid "Only you can see these statistics"
 msgstr ""
 
 msgid "Forget recent names"

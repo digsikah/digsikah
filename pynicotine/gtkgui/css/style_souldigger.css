@@ -697,7 +697,6 @@ popover.menu modelbutton.sd-mi-play-next { background-image: -gtk-icontheme("sd-
 popover.menu modelbutton.sd-mi-queue-add { background-image: -gtk-icontheme("sd-queue-add-symbolic"); }
 popover.menu modelbutton > arrow { color: var(--sd-t2); opacity: 1; }
 popover.menu modelbutton.sd-mi-fl-options { background-image: -gtk-icontheme("sd-fl-options-symbolic"); }
-popover.menu modelbutton.sd-mi-eye { background-image: -gtk-icontheme("sd-eye-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-save { background-image: -gtk-icontheme("sd-fl-save-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-text-bullet-list { background-image: -gtk-icontheme("sd-fl-text-bullet-list-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-arrow-sort { background-image: -gtk-icontheme("sd-fl-arrow-sort-symbolic"); }
@@ -4183,6 +4182,8 @@ box.sd-stats-customize { padding: 12px; }
 box.sd-stats-customize > label.sd-box-title { margin-bottom: 4px; }
 box.sd-stats-customize > checkbutton { margin-left: -4px; }  /* its box lined up with the title */
 /* "Move" and its two arrows, in the menu of a card: a row as tall as the others, with its text in their column */
+popover.menu box.sd-menu-note { min-height: 32px; padding: 0 12px; }
+popover.menu box.sd-menu-note > image { color: var(--sd-t2); }
 popover.menu box.sd-board-move { min-height: 32px; padding: 0 4px 0 40px; }
 
 /* "Your collection": the covers of what you share, and an album */

@@ -67,7 +67,6 @@ MENU_ICONS = {
     # A card of Statistics, and the page
     "Customize": "sd-fl-options-symbolic",
     "Export as CSV…": "sd-fl-save-symbolic",
-    "Only you can see them": "sd-eye-symbolic",
     "Hide this card": "sd-eye-off-symbolic",
 
     # An album of someone, as its buttons
