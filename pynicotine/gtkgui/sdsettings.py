@@ -1130,7 +1130,7 @@ class SouldiggerSettings:
             group(_("What others see")),
             # What others read about you, and who sees your rules and sections, is edited there
             Row("button", _("About me, my rules and who sees them"),
-                _("In your profile, where you also see your history and statistics"),
+                _("In your profile, where you also see your statistics"),
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
                 "picture_visible"),

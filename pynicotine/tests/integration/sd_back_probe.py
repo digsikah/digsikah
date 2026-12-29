@@ -164,6 +164,17 @@ def main():
                 (lambda: by_tab(window.private_page), None),
                 (lambda: chrome.on_show_own_page(None, None, "history"), None),
                 (back, None), (back, None)]),
+            # From Transfers it goes back there, on the side you were; its path still leads to your profile
+            ("transfers-history", [
+                (lambda: by_tab(window.uploads_page), None),
+                (lambda: window.uploads.sd_history_button.emit("clicked"), None),
+                (lambda: results["transfers-history"].append(own.direction), None),
+                (back, None),
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: window.downloads.sd_history_button.emit("clicked"), None),
+                (lambda: results["transfers-history"].append(own.direction), None),
+                (own._on_crumb, None),  # pylint: disable=protected-access
+                (back, None)]),
             ("someones-profile-history-between-you", [
                 (lambda: by_tab(window.userbrowse_page), None),
                 (lambda: users.show_user("someone"), None),
@@ -346,6 +357,21 @@ def main():
                 (lambda: (own.show_denied(), users.show_own_profile("history")), None),
                 (lambda: results["statistics-denied-history"].append(
                     [own.history_user, own.history_only_refused]), None)]),
+            # The files behind the numbers: the same side, period and user, and back to Statistics as it was
+            ("statistics-history", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: users.show_own_profile("stats"), None),
+                # The page drops its filters when there are no transfers, as here: they go in once it's filled
+                (lambda: (own.set_period("7"), own.show("stats", direction="down"),
+                          own.stats_page.filters.update(username="someone")), None),
+                (lambda: own.history_button.emit("clicked"), None),
+                (lambda: results["statistics-history"].append(
+                    [own.direction, own.period, own.history_user, own.history_only_refused,
+                     own.history_button.get_visible()]), None),
+                (back, None),
+                (lambda: results["statistics-history"].append(
+                    [own.direction, own.period, own.history_button.get_visible()]), None),
+                (lambda: own.set_period("30"), None)]),
             ("someones-history-path", [
                 (lambda: by_tab(window.private_page), None),
                 (lambda: own.show_person_history("someone", "up"), None),

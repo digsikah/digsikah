@@ -1551,8 +1551,7 @@ class SouldiggerChrome:
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
         self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Your profile"))
 
-        # Your account on top (it opens your profile), then your status and Disconnect. History and Statistics are
-        # inside your profile
+        # Your account on top (it opens your profile), then your status and Disconnect
         self.me_header_initial.set_text(get_initial(username))
         self.me_header_name.set_text(username or _("Your profile"))
         self._update_me_pictures()
@@ -1982,7 +1981,6 @@ class SouldiggerChrome:
     empty_text_labels = {}
     empty_title_labels = {}
     empty_buttons = {}
-    uploads_history_button = None
 
     def _arrange_empty_states(self):
         """Nicotine+'s empty pages (128 px grey icon and a big title) become ours: the large size of
@@ -2062,16 +2060,7 @@ class SouldiggerChrome:
                     Gtk.ScrolledWindow(child=outer_box, hexpand=True, vexpand=True,
                                        hscrollbar_policy=Gtk.PolicyType.NEVER), previous)
 
-            if page_id == "uploads":
-                # With uploads in the history, the list is empty because you cleared it: a button to go to
-                # History, where they still are. In Downloads there's none for the folder: the icon at the top right,
-                # always in sight, opens that same one
-                self.uploads_history_button = button = Gtk.Button(
-                    label=_("Open History"), halign=Gtk.Align.CENTER, margin_top=8, visible=False)
-                add_css_class(button, "sd-empty-button")
-                button.connect("clicked", self._on_open_upload_history)
-                text_box.append(button)
-
+            # No button for History nor for the downloads folder: both are always in sight at the top right
             buttons = self._get_empty_state_buttons(page_id)
 
             if buttons is not None:
@@ -2164,9 +2153,6 @@ class SouldiggerChrome:
 
             num_uploaded = self._count_finished("up")
 
-            if self.uploads_history_button is not None:
-                self.uploads_history_button.set_visible(bool(num_uploaded))
-
             if num_uploaded:
                 # "Nobody has downloaded anything from you yet" wouldn't be true after clearing the list
                 if title_label is not None:
@@ -2190,13 +2176,6 @@ class SouldiggerChrome:
 
         except Exception:  # pylint: disable=broad-except
             return 0
-
-    def _on_open_upload_history(self, *_args):
-
-        users_view = getattr(self.window, "sd_users", None)
-
-        if users_view is not None:
-            users_view.show_own_profile("history")
 
     def _find_empty_state_image(self, widget):
 

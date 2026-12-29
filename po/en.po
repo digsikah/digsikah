@@ -4539,10 +4539,8 @@ msgstr "Improve t_ranslations"
 
 #: pynicotine/gtkgui/sdchat.py:136 pynicotine/gtkgui/sdchrome.py:476
 #: pynicotine/gtkgui/sdprofile.py:543
-#, fuzzy
-#| msgid "Chat History"
 msgid "History"
-msgstr "Chat history"
+msgstr "History"
 
 #: pynicotine/gtkgui/sdchat.py:199 pynicotine/gtkgui/sdchrome.py:50
 #: pynicotine/gtkgui/sdusers.py:732
@@ -8172,7 +8170,7 @@ msgid "About me, my rules and who sees them"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:699
-msgid "In your profile, where you also see your history and statistics"
+msgid "In your profile, where you also see your statistics"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:701
@@ -15440,10 +15438,6 @@ msgid "No messages yet"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py
-msgid "Open History"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchrome.py
 msgid "No uploads in the list"
 msgstr ""
 
@@ -18195,8 +18189,8 @@ msgid "Your profile, at the top right"
 msgstr "Your profile, at the top right"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your profile, history and statistics open from your picture."
-msgstr "Your profile, history and statistics open from your picture."
+msgid "Your profile opens from your picture, and History from Transfers."
+msgstr "Your profile opens from your picture, and History from Transfers."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Drag a folder to Shared folders to share it, or search results to Transfers."

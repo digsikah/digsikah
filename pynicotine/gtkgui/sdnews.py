@@ -73,7 +73,7 @@ def get_news():
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
             ("sd-person-symbolic", _("Your profile, at the top right"),
-             _("Your profile, history and statistics open from your picture."))
+             _("Your profile opens from your picture, and History from Transfers."))
         ]),
         (1, [
             ("sd-speaker-symbolic", _("Sounds"),

@@ -344,6 +344,7 @@ class Transfers:
         self.sd_selection_buttons = []
         self.sd_search_overlay = None
         self.sd_show_bar = self.sd_toolbar_actions = None
+        self.sd_history_separator = self.sd_history_label = self.sd_history_button = None
         self.sd_bar_timer_id = None
         self.sd_show = "all"
         self.sd_show_chips = {}
@@ -1050,6 +1051,7 @@ class Transfers:
 
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
+        self._create_history_button()
         # The icons that act on a selection are greyed out until something is selected
         self.sd_contextual = sdlayout.ContextualCommands(self.sd_selection_buttons)
         self.tree_view.selection.connect("selection-changed", self._on_sd_selection_changed)
@@ -1588,13 +1590,52 @@ class Transfers:
             else:
                 button.set_sensitive(bool(statuses - running - finished))
 
+    def _create_history_button(self):
+        """"History", always in sight at the right end of the bar, as "Wishes" in Search: what isn't in the list any more
+        is there. It isn't an action on the list, so a line sets it apart from them, and it stays when the list is
+        empty."""
+
+        self.sd_history_separator = Gtk.Separator(
+            orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, margin_start=2, visible=False)
+        add_css_class(self.sd_history_separator, "sd-bar-sep")
+
+        self.sd_history_label = Gtk.Label(label=_("History"))
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="sd-history-symbolic"))
+        content.append(self.sd_history_label)
+        self.sd_history_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
+        add_css_class(self.sd_history_button, "sd-toolbar-button")
+        sdkeyboard.set_name(self.sd_history_button, _("History"))
+        self.sd_history_button.connect("clicked", self._on_sd_show_history)
+        sdlayout.tooltip_above(self.sd_history_button)
+
+        # In a box of its own: the window takes the edge off the buttons that are straight in a bar
+        box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+        box.append(self.sd_history_separator)
+        box.append(self.sd_history_button)
+        self.toolbar_end_content.append(box)  # pylint: disable=no-member
+        sdlayout.connect_compact(self._update_history_text)
+        self._update_history_text(sdlayout.is_compact())
+
+    def _update_history_text(self, is_compact):
+        """In a narrow window only the icon, with its name in the tooltip, as the tabs at the top."""
+
+        self.sd_history_label.set_visible(not is_compact)
+        self.sd_history_button.set_tooltip_text(_("History") if is_compact else None)
+
+    def _on_sd_show_history(self, *_args):
+        self.window.sd_users.show_transfer_history("down" if self.type == "download" else "up")
+
     def update_toolbar_visibility(self):
-        """An empty list has no buttons and no search field, only its card."""
+        """An empty list has no actions and no search field, only its card and the way to History."""
 
         has_albums = bool(self.paths)
 
         if self.sd_toolbar_actions is not None:
             self.sd_toolbar_actions.set_visible(has_albums)
+
+        if self.sd_history_separator is not None:
+            self.sd_history_separator.set_visible(has_albums)
 
         if self.sd_search_overlay is not None:
             # Off by default; useful with hundreds of downloads, so it can be turned on in Settings › Transfers

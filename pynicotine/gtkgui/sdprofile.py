@@ -1104,6 +1104,7 @@ class OwnProfileView:
         add_css_class(self.selectors_box, "sd-own-profile-selectors")
         self.selectors_box.append(self.direction_box)
         self.selectors_box.append(self.period_dropdown)
+        self.selectors_box.append(self._create_history_button())
         self.selectors_box.append(self.stats_menu_button)
 
         # What Statistics is filtered by, where the page is chosen and always in sight
@@ -1115,6 +1116,19 @@ class OwnProfileView:
         self.toolbar_rows.append(toolbar)
         self.toolbar_rows.append(self.selectors_box)
         return self.toolbar_rows
+
+    def _create_history_button(self):
+        """"History" on Statistics, the same button as in Transfers: the files behind the numbers. Beside what the page
+        is about, because it opens with the same side and period."""
+
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="sd-history-symbolic"))
+        content.append(Gtk.Label(label=_("History")))
+        self.history_button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
+        add_css_class(self.history_button, "sd-toolbar-button")
+        set_name(self.history_button, _("History"))
+        self.history_button.connect("clicked", lambda *_args: self.show_history_from_stats())
+        return self.history_button
 
     def _fill_stats_menu(self, menu_button):
 
@@ -1133,8 +1147,9 @@ class OwnProfileView:
     def fit_filters(self):
         """The filters after the controls, or in a row of their own if they don't fit."""
 
-        controls = [self.direction_box, self.period_dropdown, self.stats_menu_button, self.filter_box]
-        width = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in controls) + 8 * 4
+        controls = [self.direction_box, self.period_dropdown, self.history_button, self.stats_menu_button,
+                    self.filter_box]
+        width = sum(widget.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for widget in controls) + 8 * 5
         parent = self.toolbar_rows if self.toolbar_width and width > self.toolbar_width else self.selectors_box
 
         if self.filter_box.get_parent() is not parent:
@@ -1261,6 +1276,7 @@ class OwnProfileView:
             self.toolbar_clamp.queue_resize()
 
         self.privacy_button.set_visible(self.page_id == "stats")
+        self.history_button.set_visible(self.page_id == "stats")
 
         if self.page_id != "collection":
             self.collection_page.manage_link.set_visible(False)
@@ -1279,7 +1295,7 @@ class OwnProfileView:
 
     # Showing #
 
-    def open_page(self, page_id):
+    def open_page(self, page_id, direction=None):
         """From the menu of your picture and the like: the page from its start, without what a previous visit left (the
         history of someone, only the denied requests)."""
 
@@ -1288,7 +1304,7 @@ class OwnProfileView:
         self.history_user = None
         self.history_only_refused = False
         self.collection_page.reset()
-        self.show(page_id)
+        self.show(page_id, direction=direction)
 
     def _forget_person(self):
         """The history of someone always shows everything there is: your own direction and period come back after it."""
@@ -1447,7 +1463,7 @@ class OwnProfileView:
     # From the player #
 
     def set_entry(self):
-        """The page that is shown now was opened from the player: Back goes to where you were."""
+        """The page that is shown now was opened from the player or from Transfers: Back goes to where you were."""
         self.collection_page.trail.clear()
         self.entry_page = self.page_id
 
@@ -1517,6 +1533,7 @@ class OwnProfileView:
     def _on_crumb(self, *_args):
         """"Your profile" in the path always goes there."""
         self.stats_return_filters = None
+        self.entry_page = None
 
         if self.opened_from_person:
             self._forget_person()
@@ -2307,12 +2324,17 @@ class OwnProfileView:
 
     def show_denied(self):
         """From Statistics: the same requests its number counts, also when the page is filtered by a user."""
+        self.show_history_from_stats(only_refused=True)
+
+    def show_history_from_stats(self, only_refused=False):
+        """What Statistics is about, file by file: the same side, period and user. Back returns to it as it was. (History
+        can't be filtered by the rest: an artist, a country…)"""
 
         filters = dict(self.stats_page.filters)
         self.history_user = filters.get("username")
         self.history_filter = self.history_user or ""
-        self.history_only_refused = True
-        self.show("history", direction="up")
+        self.history_only_refused = only_refused
+        self.show("history", direction="up" if only_refused else None)
         self.stats_return_filters = filters
 
     # Your music #

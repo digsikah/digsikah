@@ -39,6 +39,10 @@ EXPECTED = {
         # History › your profile first, then the chat
         ["main", "private", "someone", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
         ["main", "private", "someone", 0]],
+    "transfers-history": [
+        ["main", "uploads", 0], ["own-profile", "history", "", 1], "up", ["own-profile", "history", "", 1],
+        ["main", "uploads", 0], ["main", "downloads", 0], ["own-profile", "history", "", 1], "down",
+        ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1], ["main", "downloads", 0]],
     "someones-profile-history-between-you": [
         ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "following", "someone", 0],
         ["own-profile", "history", "someone", 1], ["main", "userbrowse", "following", "someone", 0]],
@@ -140,6 +144,11 @@ EXPECTED = {
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["own-profile", "history", "someone", 1],
         ["someone", True], ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
         ["own-profile", "history", "", 1], [None, False], ["own-profile", "history", "", 1]],
+    "statistics-history": [
+        ["main", "search", "searches", 0], ["own-profile", "stats", "", 1], ["own-profile", "stats", "", 1],
+        ["own-profile", "history", "someone", 1], ["down", "7", "someone", False, False],
+        ["own-profile", "history", "someone", 1], ["own-profile", "stats", "", 1],
+        ["down", "7", True], ["own-profile", "stats", "", 1], ["own-profile", "stats", "", 1]],
     "someones-history-path": [
         ["main", "private", "someone", 0], ["own-profile", "history", "someone", 1],
         ["own-profile", "profile", "", 1], "profile", ["own-profile", "profile", "", 1],
