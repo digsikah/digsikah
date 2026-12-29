@@ -887,7 +887,8 @@ class SouldiggerChrome:
                 place = self.forward_stack.pop()
 
                 if self._show_place(place):
-                    if self._is_same_overlay(place, current) and not self._is_from_outside(place):
+                    if (self._is_same_overlay(place, current) and not self._is_from_outside(place)
+                            and not self._is_out_of_collection(current)):
                         # Its own back goes there: remembered here too, it would come twice
                         return True
 
@@ -909,6 +910,13 @@ class SouldiggerChrome:
         """A page of yours that the player opened over another one of yours: back from it isn't its own."""
         users_view = getattr(self.window, "sd_users", None)
         return place[1] == "own-profile" and users_view is not None and users_view.own_profile.is_entry(place[2])
+
+    def _is_out_of_collection(self, place):
+        """From that place of Your collection to your profile, which is out of the section: its own back doesn't return
+        there."""
+        users_view = getattr(self.window, "sd_users", None)
+        return (users_view is not None and place[1] == "own-profile" and place[2] is not None
+                and users_view.own_profile.is_section_page(place[2][0]) and not self.is_in_collection())
 
     def _remember_forward(self, place):
 

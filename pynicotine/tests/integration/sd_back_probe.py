@@ -209,6 +209,17 @@ def main():
                 (lambda: own.collection_page.show_album(albums[0]), None),
                 (lambda: (chrome.select_group_num(3), note_fade()), None),
                 (lambda: (settings_section("privacy"), note_fade()), None)]),
+            # Your profile from there, by the picture: ← returns to the album, and forward undoes it
+            ("your-profile-from-collection", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: chrome.on_show_own_page(None, None, "profile"), None),
+                (back, None), (chrome.go_forward, None), (back, None),
+                (lambda: chrome.on_show_own_page(None, None, "stats"), None),
+                (back, None), (back, None),
+                (lambda: results["your-profile-from-collection"].append(own.collection_page.album.title), None),
+                (back, None)]),
             # From your profile, ← still returns to it
             ("collection-from-your-profile", [
                 (lambda: by_tab(window.downloads_page), None),

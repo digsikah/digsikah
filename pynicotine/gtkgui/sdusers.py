@@ -391,6 +391,15 @@ class UsersView:
         """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
 
         page_id = page_id or "profile"
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if (switch_page and chrome is not None and chrome.is_in_collection()
+                and not self.own_profile.is_section_page(page_id)):
+            # Out of a section, though both are pages of the same widget: Back returns to it
+            chrome.jump_inside(lambda: self.own_profile.open_page(page_id))
+            chrome.update_back_button()
+            return
+
         is_here = self.own_profile.page_id == page_id and self.own_profile.widget.get_mapped()
 
         if switch_page and self.show_own_widget(page_id):
