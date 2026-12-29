@@ -31,6 +31,7 @@ from pynicotine.gtkgui.sdpicturedialog import PictureFrame
 from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.widgets import sdhere
+from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
@@ -128,6 +129,7 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        add_unselect_on_empty_click(self.widget, self)
         self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.on_picture_changed)
         self.create_actions(self.widget)
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
@@ -878,6 +880,14 @@ class ArtistPage:
         if row is not None:
             # Not when the list goes away, to come back with all of them
             self.chosen_path = row.sd_file_path
+
+    def unselect_all(self):
+
+        self.chosen_path = None
+
+        for song_list in (self.song_list, self.loose_list):
+            if song_list is not None:
+                song_list.unselect_all()
 
     def popup_song_menu(self, row, song, pos_x, pos_y):
 

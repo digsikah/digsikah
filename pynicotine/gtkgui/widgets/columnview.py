@@ -356,10 +356,16 @@ class _Cell:
             cell_widget.remove_css_class(css_class)
 
 
-def add_unselect_on_empty_click(scrolled_window, selection, can_unselect=None):
+def add_unselect_on_empty_click(scrolled_window, selection, can_unselect=None, is_grid=False):
     """Click on the empty part of a list (below the rows, or beside them) to clear the selection,
     as in Windows lists. Ctrl or Shift + click keeps it, to add more rows. can_unselect() may say not to, in a list with
-    ticks."""
+    ticks. selection: anything with unselect_all(). is_grid: what you select are the buttons of each row, and the space
+    around them is empty."""
+
+    taken = {"header", "scrollbar", "button", "check", "entry", "link"}
+
+    if not is_grid:
+        taken.add("row")
 
     def on_pressed(gesture, _num_press, pos_x, pos_y):
 
@@ -374,7 +380,7 @@ def add_unselect_on_empty_click(scrolled_window, selection, can_unselect=None):
         widget = scrolled_window.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
 
         while widget is not None and widget is not scrolled_window:
-            if widget.get_css_name() in {"row", "header", "scrollbar", "button", "check"}:
+            if widget.get_css_name() in taken:
                 return
 
             widget = widget.get_parent()

@@ -37,6 +37,7 @@ from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import LooseSong
+from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
@@ -373,6 +374,7 @@ class PlayerWindow(Window):
         add_css_class(self.next_view, "sd-player-next")
         set_name(self.next_view, _("Up next"))
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, child=self.next_view, vexpand=True)
+        add_unselect_on_empty_click(scrolled, selection)
 
         last_state = StateView("sd-music-note-symbolic")
         last_state.show_empty(_("This is the last song"))
