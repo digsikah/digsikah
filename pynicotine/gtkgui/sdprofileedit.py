@@ -133,7 +133,8 @@ class InlineField:
         self.entry = None
 
         if self.text:
-            row = Gtk.Box(spacing=8)
+            # In the middle as a whole: a line alone is lower than the button, and its icons would stay at the top
+            row = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
             content = self.build_content(self.text)
             content.set_hexpand(True)
             row.append(content)
