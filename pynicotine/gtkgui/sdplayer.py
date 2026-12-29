@@ -5,8 +5,9 @@
 
 A thin bar above the status bar to listen to what you already have (finished downloads and your shares). It goes through
 the album, the loose songs of your collection or the folder, in order or shuffled, and its cover opens the same player
-in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › General › Player)."""
+in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › Player)."""
 
+import math
 import os
 import random
 import re
@@ -330,6 +331,7 @@ class MiniPlayer:
 
     order = ()  # the songs as they are shuffled
     similar = ()  # those of the queue that the player has put, after the ones you chose
+    taken_out = ()  # those you took out of the queue: similar music doesn't bring them back
     added = ()  # the ones you put next that haven't come yet
     media_keys = None
 
@@ -339,7 +341,6 @@ class MiniPlayer:
         self.file_path = None
         self.queue = ()           # the songs that Previous and Next go through: an album, or a list of loose songs
         self.given_queue = ()     # as it was before you put songs next or last
-        self.is_mixed = False     # some of them are from elsewhere
         self.goes_on = False      # it's an album: it plays whole, whatever the option about the end of a song says
         self.is_playing = False
         self.info = None          # SongInfo of the one in the player
@@ -674,9 +675,11 @@ class MiniPlayer:
 
         self.covers.get(file_path, song, on_read)
 
-    def is_in_collection(self):
+    def is_in_collection(self, file_path=None):
+        """Without a file, the song in the player."""
+
         file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
-        return bool(file_paths) and self.file_path in file_paths
+        return bool(file_paths) and (file_path or self.file_path) in file_paths
 
     def _update_title_button(self):
         """It goes to the song in your collection, if it's there; if not, it's only a text."""
@@ -796,12 +799,16 @@ class MiniPlayer:
             return
 
         if queue and queue == self.given_queue and not step:
+            if self.file_path not in self.queue:
+                # You had taken it out, and now you want it: the list is whole again
+                self.queue = queue
+                self.similar = self.taken_out = ()
+
             self._put_next(self.added)
             return
 
         self.queue = self.given_queue = queue
-        self.added = self.similar = ()
-        self.is_mixed = False
+        self.added = self.similar = self.taken_out = ()
 
     def _put_next(self, file_paths):
         self.queue = put_after(self.queue, self.file_path, file_paths)
@@ -823,11 +830,10 @@ class MiniPlayer:
         if not self.can_add() or not file_paths:
             return None
 
-        before = self.queue, self.order, self.added, self.is_mixed
+        before = self.queue, self.order, self.added
         self.similar = tuple(song_path for song_path in self.similar if song_path not in file_paths)
         self._keep_folder()
 
-        self.is_mixed = self.is_mixed or not set(file_paths) <= set(self.queue)
         others = tuple(song_path for song_path in self.added if song_path not in file_paths)
 
         if is_next:
@@ -856,7 +862,7 @@ class MiniPlayer:
                 return
 
             if self.queue is after and self.file_path in (before[0] or get_folder_songs(self.file_path)):
-                self.queue, self.order, self.added, self.is_mixed = before
+                self.queue, self.order, self.added = before
             else:
                 # Another song has started since: only the ones that haven't come go
                 gone = set(file_paths) & set(self.get_next_files())
@@ -868,6 +874,102 @@ class MiniPlayer:
             self._update_next_files()
 
         return undo
+
+    def _get_order(self):
+        """(name of the attribute, songs) that Next goes through."""
+
+        name = "order" if self.is_shuffled() and self.file_path in self.order else "queue"
+        return name, getattr(self, name)
+
+    def take_out(self, file_path):
+        """Out of what comes next. Returns what undoes it, or None if it wasn't there."""
+
+        if file_path not in self.get_next_files():
+            return None
+
+        self._keep_folder()
+        playing_path = self.file_path
+        before = self.queue, self.order, self.added, self.similar
+        self.queue, self.order, self.added, self.similar = after = tuple(
+            tuple(song_path for song_path in songs if song_path != file_path) for songs in before)
+        self.taken_out += (file_path,)
+        self._update_next_files()
+
+        def put_back(songs, old_songs):
+            """After the one it went after or, if that has been heard already, after the one that plays."""
+
+            if not songs:
+                return songs
+
+            index = songs.index(self.file_path)
+
+            for song_path in reversed(old_songs[:old_songs.index(file_path)]):
+                if song_path in songs:
+                    index = max(index, songs.index(song_path))
+                    break
+
+            return put_after(songs, songs[index], (file_path,))
+
+        def undo():
+
+            if self.file_path not in before[0] or file_path in self.queue or self.file_path not in self.queue:
+                # Another music has started since
+                return
+
+            self.taken_out = tuple(song_path for song_path in self.taken_out if song_path != file_path)
+
+            now = self.queue, self.order, self.added, self.similar
+
+            if self.file_path == playing_path and all(new is old for new, old in zip(now, after)):
+                self.queue, self.order, self.added, self.similar = before
+            else:
+                self.queue = put_back(self.queue, before[0])
+                self.order = put_back(self.order, before[1]) if self.order and before[1] else ()
+
+                if file_path in before[3]:
+                    self.similar += (file_path,)
+
+            self._update_order()
+            self._update_next_files()
+
+        return undo
+
+    def move_next(self, file_path, index):
+        """To another place among the songs that come next: 0 is the first. Returns whether it has moved."""
+
+        next_files = list(self.get_next_files())
+
+        if file_path not in next_files:
+            return False
+
+        index = max(0, min(index, len(next_files) - 1))
+
+        if next_files.index(file_path) == index:
+            return False
+
+        self._keep_folder()
+        next_files.remove(file_path)
+        next_files.insert(index, file_path)
+        name, songs = self._get_order()
+        setattr(self, name, songs[:songs.index(self.file_path) + 1] + tuple(next_files))
+
+        # The ones you have put next are those at the front. This one is among them if that's where it is now
+        added = []
+
+        for song_path in next_files:
+            if song_path != file_path and song_path not in self.added:
+                break
+
+            added.append(song_path)
+
+        self.added = tuple(added)
+
+        if any(song_path not in self.similar for song_path in next_files[index + 1:]):
+            # Among the ones you chose, it's one of them
+            self.similar = tuple(song_path for song_path in self.similar if song_path != file_path)
+
+        self._update_next_files()
+        return True
 
     def _keep_folder(self):
         """The songs of the folder become the list, to put others in it."""
@@ -893,7 +995,8 @@ class MiniPlayer:
 
         loose_songs, album_songs = page.get_all_songs()
         songs = (*loose_songs, *album_songs)
-        file_paths = pick_similar(songs, self.file_path, self.queue or get_folder_songs(self.file_path))
+        file_paths = pick_similar(
+            songs, self.file_path, (*(self.queue or get_folder_songs(self.file_path)), *self.taken_out))
 
         if not file_paths:
             return
@@ -902,7 +1005,6 @@ class MiniPlayer:
         self.queue += file_paths
         self.order = self.order and self.order + file_paths
         self.similar += file_paths
-        self.is_mixed = True
 
     def update_similar(self):
         """It has been turned on or off, also for the song in the player."""
@@ -938,6 +1040,17 @@ class MiniPlayer:
             backend.set_volume(self._get_volume())
 
         self._tell_file()
+
+    def get_minutes_to_sleep(self):
+        """At least one. None if it's off, or when the song ends and its length isn't known."""
+
+        if self.sleep.choice != SONG:
+            return self.sleep.get_minutes_left()
+
+        if not self._duration:
+            return None
+
+        return max(1, math.ceil((self._duration - (self._position or 0)) / 60))
 
     def _sleep_after_song(self):
 
@@ -1207,9 +1320,9 @@ class MiniPlayer:
         self.song_clock.set(0, 0, is_running=False)
         self.listening.stop()
         self.file_path = self.info = None
-        self.queue = self.given_queue = self.added = self.order = self.similar = ()
+        self.queue = self.given_queue = self.added = self.order = self.similar = self.taken_out = ()
         self.sleep.set(OFF)
-        self.goes_on = self.is_playing = self.is_mixed = False
+        self.goes_on = self.is_playing = False
         self._set_bar_visible(False)
 
         if self.window_view is not None:
@@ -1282,6 +1395,9 @@ class MiniPlayer:
 
         if self._update_sleep(backend, state):
             state = self._last_state = sdaudio.PAUSED
+
+        if self.sleep.is_on and self.window_view is not None:
+            self.window_view.update_sleep_time()
 
         is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
 

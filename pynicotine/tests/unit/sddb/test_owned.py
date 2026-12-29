@@ -69,6 +69,22 @@ class OwnedFilesTest(TestCase):
         self.assertIsNone(self.owned.find_folder_file([("Miss Modular.flac", 29_000_000, None)]))
         self.assertIsNone(self.owned.find_folder_file([]))
 
+    def test_your_copy_of_a_song(self):
+
+        titles = self.owned.get_titles()
+        titles["brakhage"].append((30_000_000, 290, get_quality_rank("Brakhage.flac"), "/music/Dots/01.flac"))
+        attributes = FileAttributes(bitrate=192, length=291)
+
+        # The best one, and in words when its format is another
+        self.assertEqual(self.owned.find_copy("Brakhage.mp3", 1, attributes), "/music/Dots/01.flac")
+        self.assertEqual(self.owned.describe_owned("Brakhage.mp3", 1, attributes), "you have it, in FLAC")
+        self.assertEqual(self.owned.describe_owned("Brakhage.FLAC", 1, attributes), "you have it")
+
+        # Downloaded and not shared, or another recording: nothing to open
+        self.assertIsNone(self.owned.find_copy("Miss Modular.flac", 29_000_000))
+        self.assertEqual(self.owned.describe_owned("Miss Modular.flac", 29_000_000), "you have it")
+        self.assertIsNone(self.owned.find_copy("Brakhage.mp3", 1, FileAttributes(length=400)))
+
     def test_missing_files_of_a_folder(self):
 
         def create(path, size=1, length=None):

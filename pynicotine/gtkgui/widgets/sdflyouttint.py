@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The colour of menus and flyouts while the window has Mica.
+"""The colour of menus, flyouts and dialogs while the window has Mica.
 
 Windows gives them acrylic, which keeps the hue of what's behind. GTK can't blur what's behind a popover, so their
 plain grey takes the hue Mica takes: that of the desktop wallpaper, on average. The colour stays opaque and never has
-less contrast with the text than the grey. The wallpaper is only read here, reduced to one colour in memory."""
+less contrast with the text than the grey. Dialogs are plain in Windows too (SolidBackgroundFillColorBase), but over a
+window with a hue their grey looked like that of another program, so they take it as well. The wallpaper is only read
+here, reduced to one colour in memory."""
 
 import os
 import sys
@@ -13,6 +15,8 @@ import threading
 
 DARK_BASE = 44            # --sd-fly of style_souldigger.css
 LIGHT_BASE = 249
+DARK_DIALOG, DARK_DIALOG_FOOTER = (43, 43, 43), (32, 32, 32)  # --sd-card and --sd-win
+LIGHT_DIALOG, LIGHT_DIALOG_FOOTER = (241, 244, 247), (225, 230, 235)
 DARK_STRENGTH = 0.2       # Mica covers the wallpaper with 80 % of its own grey in dark mode, and 50 % in light mode
 LIGHT_STRENGTH = 0.5
 DARK_MAX_SHIFT = 16       # Of each channel, so a very bright wallpaper doesn't turn the menus into a colour
@@ -33,13 +37,13 @@ def _get_luminance(colour):
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def get_flyout_colour(average, is_dark):
-    """The grey of the flyouts with the hue of a colour (red, green, blue)."""
+def get_flyout_colour(average, is_dark, base=None):
+    """The grey of the flyouts, or another base colour, with the hue of a colour (red, green, blue)."""
 
-    base = DARK_BASE if is_dark else LIGHT_BASE
+    base = base or (DARK_BASE if is_dark else LIGHT_BASE,) * 3
     strength = DARK_STRENGTH if is_dark else LIGHT_STRENGTH
     max_shift = DARK_MAX_SHIFT if is_dark else LIGHT_MAX_SHIFT
-    base_luminance = _get_luminance((base,) * 3)
+    base_luminance = _get_luminance(base)
     grey = 0.299 * average[0] + 0.587 * average[1] + 0.114 * average[2]
     shifts = [strength * (channel - grey) for channel in average]
     largest = max(abs(shift) for shift in shifts)
@@ -52,13 +56,14 @@ def get_flyout_colour(average, is_dark):
     for tenths in range(10, 0, -1):
         for step in range(max_shift):
             move = -step if is_dark else step
-            colour = tuple(max(0, min(255, round(base + shift * tenths / 10 + move))) for shift in shifts)
+            colour = tuple(max(0, min(255, round(channel + shift * tenths / 10 + move)))
+                           for channel, shift in zip(base, shifts))
             luminance = _get_luminance(colour)
 
             if (luminance <= base_luminance) if is_dark else (luminance >= base_luminance):
                 return colour
 
-    return (base,) * 3
+    return base
 
 
 def _get_wallpaper():
@@ -138,7 +143,19 @@ def show(average):
         rules.append("window.sd-mica, window.sd-tray-window { --sd-fly: %s; --popover-bg-color: %s; }"
                      % (colour, colour))
 
-    _set_css("%s\n@media (prefers-color-scheme: dark) { %s }" % tuple(rules))
+        # The body and the band of the buttons. The variables of libadwaita were worked out at :root
+        body, footer = ("rgb(%d, %d, %d)" % get_flyout_colour(average, is_dark, base) for base in (
+            (DARK_DIALOG, DARK_DIALOG_FOOTER) if is_dark else (LIGHT_DIALOG, LIGHT_DIALOG_FOOTER)))
+        rules.append("window.dialog, window.messagedialog { --sd-fly: %s; --popover-bg-color: %s; --sd-card: %s; "
+                     "--sd-side: %s; --sd-win: %s; --view-bg-color: %s; --card-bg-color: %s; --dialog-bg-color: %s; "
+                     "--window-bg-color: %s;%s }"
+                     % (colour, colour, body, body, footer, body, body, body, footer,
+                        # A field being written in, as in the flyouts, and the lines, whose grey looked brown
+                        " --sd-input-active: color-mix(in srgb, %s 72%%, black); "
+                        "--sd-l2: color-mix(in srgb, %s 93%%, white);"
+                        % (body, body) if is_dark else ""))
+
+    _set_css("%s\n%s\n@media (prefers-color-scheme: dark) { %s\n%s }" % tuple(rules))
 
 
 def update(is_wanted):

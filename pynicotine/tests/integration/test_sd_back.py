@@ -53,6 +53,18 @@ EXPECTED = {
         ["own-profile", "album", "", 0], ["main", "search", "searches", 0], ["own-profile", "album", "", 0],
         ["own-profile", "collection", "", 0], "collection", ["own-profile", "collection", "", 0],
         ["settings", "privacy", 1], ["own-profile", "collection", "", 0]],
+    "collection-fade": [
+        ["main", "downloads", 0], [False, False], ["own-profile", "collection", "", 0],
+        [False, False], ["settings", "privacy", 1], [False, False], ["own-profile", "collection", "", 0],
+        ["own-profile", "album", "", 0], [False, False], ["main", "search", "searches", 0],
+        [True, False], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
+        [False, False], ["own-profile", "collection", "", 2], [False, False], ["own-profile", "profile", "", 3]],
+    "your-profile-from-collection": [
+        ["main", "downloads", 0], ["own-profile", "collection", "", 0], ["own-profile", "album", "", 0],
+        ["own-profile", "profile", "", 1], ["own-profile", "album", "", 0], ["own-profile", "profile", "", 1],
+        ["own-profile", "album", "", 0], ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1],
+        ["own-profile", "album", "", 0], "one", ["own-profile", "album", "", 0],
+        ["own-profile", "collection", "", 0]],
     "collection-from-your-profile": [
         ["main", "downloads", 0], ["own-profile", "profile", "", 1], ["own-profile", "collection", "", 1],
         "collection", ["own-profile", "collection", "", 1], ["own-profile", "profile", "", 1],
@@ -73,6 +85,10 @@ EXPECTED = {
     # Esc closes what is on top and stays in the section; back still goes where you were
     "esc-downloads-uploads": [
         ["main", "uploads", 0], ["main", "downloads", 1], ["main", "downloads", 1], ["main", "uploads", 0]],
+    "selector-slides": [
+        ["main", "downloads", 0], True, ["main", "uploads", 1], True, ["main", "downloads", 0],
+        ["settings", "privacy", 1], False, ["main", "uploads", 2], ["main", "private", "someone", 0],
+        True, ["main", "chatrooms", 1], False, ["main", "downloads", 2]],
     "esc-someones-folders": [
         ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "someone", 1],
         ["main", "userbrowse", "folders", "someone", 1], ["main", "userbrowse", "folders", "someone", 1],

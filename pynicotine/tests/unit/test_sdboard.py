@@ -57,14 +57,24 @@ class BoardTest(TestCase):
         for groups in (StatisticsPage.GROUPS, StatisticsPage.DOWN_GROUPS):
             self.assertEqual(groups[1], "activity")
 
+    def test_fun_facts_last(self):
+        """They close the page. What a country likes, in the same card, goes under the map."""
+
+        for groups in (StatisticsPage.GROUPS, StatisticsPage.DOWN_GROUPS):
+            self.assertEqual(groups[-1], "facts")
+
+        groups = StatisticsPage.COUNTRY_GROUPS
+        self.assertEqual(groups[groups.index("users") + 1], "facts")
+        self.assertEqual(set(groups), set(StatisticsPage.GROUPS))
+
     def test_four_columns(self):
 
         self.assertEqual([arrange(SHAPES, card_ids, 4) for card_ids in self._get_groups().values()], [
             [[("albums", 2), ("artists", 1), ("songs", 1)]],
             [[("activity", 4)]],
             [[("map", 3), ("users", 1)]],
-            [[("facts", 4)]],
-            [[("genres", 1), ("decades", 1), ("formats", 1), ("new_artists", 1)]]
+            [[("genres", 1), ("decades", 1), ("formats", 1), ("new_artists", 1)]],
+            [[("facts", 4)]]
         ])
 
     def test_more_cards_than_columns(self):

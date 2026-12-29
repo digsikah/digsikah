@@ -29,10 +29,10 @@ WINDOWS_ACCENT = "windows"  # The Windows accent: follows the system's accent co
 # Sizes in px: (small, list, body, subtitle, title). Small and Large: the list is 11 and 14 px; the rest moves in
 # proportion.
 FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
-    # Small (Caption) · list · body · subtitle · title · tab (the tabs at the top)
-    "petita": (11, 11, 13, 18, 26, 12),
-    "normal": (12, 12, 14, 20, 28, 13),
-    "gran": (14, 14, 16, 22, 30, 15),
+    # Small (Caption) · list · body · large · subtitle · title · tab (the tabs at the top)
+    "petita": (11, 11, 13, 16, 18, 26, 12),
+    "normal": (12, 12, 14, 18, 20, 28, 13),
+    "gran": (14, 14, 16, 20, 22, 30, 15),
 }
 DEFAULT_FONT_SIZE = "normal"
 
@@ -158,7 +158,7 @@ def get_css(accent=DEFAULT_ACCENT, font_size=DEFAULT_FONT_SIZE):
     sizes = FONT_SIZES.get(font_size, FONT_SIZES[DEFAULT_FONT_SIZE])
     font_vars = "".join(
         f"--sd-fs-{name}: {size}px; "
-        for name, size in zip(("small", "list", "body", "subtitle", "title", "tab"), sizes))
+        for name, size in zip(("small", "list", "body", "large", "subtitle", "title", "tab"), sizes))
 
     def tint(color, alpha):
         red, green, blue = _to_rgb(color)

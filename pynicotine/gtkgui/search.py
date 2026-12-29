@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
@@ -1991,6 +1992,8 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + "download_folders", self.on_download_folders),
                 ("#" + "download_files_to", self.on_download_files_to)
             )
+            # Only for a song you have
+            self.popup_menu.add_items(("=" + _("Open your copy"), self._on_sd_open_copy))
             self.popup_menu.add_expand_item(self.tree_view)
             # The same order as in Transfers
             self.popup_menu.add_items(
@@ -4694,7 +4697,7 @@ class Search:  # pylint: disable=too-many-public-methods
             owned_state = Search._get_row_owned_state(tree_view, row)
 
         if owned_state == OWNED:
-            return _("you have it"), "sd-checkmark-symbolic", is_file
+            return Search._describe_owned(tree_view, row), "sd-checkmark-symbolic", is_file
 
         if Search.is_asked_for(tree_view, row):
             is_locked = (not tree_view.get_row_value(row, "public_data") if is_file
@@ -4709,6 +4712,13 @@ class Search:  # pylint: disable=too-many-public-methods
             return _("better quality"), "sd-fl-arrow-circle-up-symbolic", is_file
 
         return "", None, False
+
+    @staticmethod
+    def _describe_owned(tree_view, row):
+
+        file_data = tree_view.get_row_value(row, "file_data")
+        return core.ownedfiles.describe_owned(
+            file_data.path.rpartition("\\")[2], tree_view.get_row_value(row, "size_data"), file_data.attributes)
 
     @staticmethod
     def _get_row_owned_state(tree_view, row):
@@ -5207,11 +5217,35 @@ class Search:  # pylint: disable=too-many-public-methods
             if unlocked_action is not None:
                 unlocked_action.set_enabled(self._sd_get_locked_wish() is not None)
 
+            self.popup_menu.actions[_("Open your copy")].set_enabled(self._sd_get_copy_path() is not None)
             menu.update_expand_item(self.tree_view)
             # Enter downloads what the row is: the file, or the album
             is_album = self.tree_view.get_selected_groups_action() is not None
             menu.set_accel_label("download_files", None if is_album else "Return")
             menu.set_accel_label("download_folders", "Return" if is_album else None)
+
+    def _sd_get_copy_path(self):
+        """Where you have the selected song, if it's only one and it has the mark "you have it"."""
+
+        selected_rows = list(self.tree_view.get_selected_rows())
+
+        if len(selected_rows) != 1 or not self.tree_view.get_row_value(selected_rows[0], "filename"):
+            return None
+
+        file_data = self.tree_view.get_row_value(selected_rows[0], "file_data")
+        size = self.tree_view.get_row_value(selected_rows[0], "size_data")
+
+        if self.get_owned_state(file_data, size) != OWNED:
+            return None
+
+        return core.ownedfiles.find_copy(file_data.path.rpartition("\\")[2], size, file_data.attributes)
+
+    def _on_sd_open_copy(self, *_args):
+
+        path = self._sd_get_copy_path()
+
+        if path is not None:
+            sdopen.show_in_shares(self.window, path)
 
     def _sd_get_locked_wish(self):
         """The wish of "Tell me when it's unlocked", as (kind, artist, title, minimum quality): the song of a locked

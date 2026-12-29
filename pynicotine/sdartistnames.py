@@ -37,6 +37,11 @@ def _get_key(name):
     return " ".join(words[1:] if len(words) > 1 and words[0] == "the" else words)
 
 
+def is_same_artist(name, other_name):
+    """Written in any of these ways. A folder can't be called "AC/DC"."""
+    return bool(key := _get_key(name)) and key == _get_key(other_name)
+
+
 def _get_keys(name):
     """(those of the name as it is, the one without its nickname or None)"""
 

@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import math
+
+from types import SimpleNamespace
 from unittest import TestCase
 
 import gi
@@ -9,12 +12,19 @@ gi.require_version("Gtk", "4.0")
 
 # pylint: disable=wrong-import-position
 from gi.repository import Gdk                             # noqa: E402
+from gi.repository import Graphene                        # noqa: E402
+from gi.repository import Gsk                             # noqa: E402
 
 from pynicotine.gtkgui.widgets.sdworldmap import CLOSEST_WIDTH  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import WorldMap  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_nearest_small  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_trip  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_view  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_zoom  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import has_box  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import limit_view  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import mix      # noqa: E402
@@ -105,3 +115,94 @@ class WorldMapViewTest(TestCase):
 
         self.assertTrue(has_box((100, 100, 200, 87.5), (110, 110, 20, 20)))
         self.assertFalse(has_box((100, 100, 200, 87.5), (290, 110, 20, 20)))
+
+
+class WorldMapNameTest(TestCase):
+    """Every country has a name under the pointer, also those with no files."""
+
+    WIDTH = 700
+    HEIGHT = 300
+
+    def _get_at(self, view, values, pos_x, pos_y):
+        """What the map says at a point of the world, with this part of it in sight."""
+
+        world_map = SimpleNamespace(_view=view, values=values, get_width=lambda: self.WIDTH,
+                                    get_height=lambda: self.HEIGHT)
+        world_map._get_transform = lambda: WorldMap._get_transform(world_map)
+        scale, left, top = world_map._get_transform()
+        world_map.get_land_at = lambda *point: WorldMap.get_land_at(world_map, *point)
+        point = (left + pos_x * scale, top + pos_y * scale)
+        return WorldMap.get_land_at(world_map, *point), WorldMap.get_country_at(world_map, *point)
+
+    @staticmethod
+    def _get_inside(country):
+        """The point of a grid over the country, inside it, nearest to its centre."""
+
+        left, top, width, height = country.box
+        points = sorted(((left + width * (column + 0.5) / 12, top + height * (row + 0.5) / 12)
+                         for column in range(12) for row in range(12)),
+                        key=lambda point: math.hypot(point[0] - left - width / 2, point[1] - top - height / 2))
+        return next(point for point in points if country.path.in_fill(
+            Graphene.Point().init(*point), Gsk.FillRule.WINDING))
+
+    def test_every_country_from_close(self):
+
+        for values in ({}, {"ES": 1, "FR": 1, "IL": 1, "IT": 1, "HR": 1, "RS": 1, "ZA": 1}):
+            for country in get_countries():
+                if country.code:
+                    with self.subTest(country=country.code, num_painted=len(values)):
+                        land, chosen = self._get_at(get_view(country.box), values, *self._get_inside(country))
+                        self.assertEqual(land, country.code)
+                        self.assertEqual(chosen, country.code if country.code in values else None)
+
+    def test_nothing_in_the_ocean(self):
+        self.assertEqual(self._get_at(WORLD, {"ES": 1}, 270, 150), (None, None))
+
+
+class WorldMapListTest(TestCase):
+
+    def test_the_name_is_not_said_twice(self):
+        """From the list of countries, that says it, only the outline. From the one of users, the name too."""
+
+        said = []
+        world_map = SimpleNamespace(highlighted=None, _pointer=(5, 5), queue_draw=lambda: None,
+                                    _show_bubble=said.append, _hide_bubble=lambda: said.append(None))
+
+        WorldMap.set_highlighted(world_map, "ES", "Spain")
+        self.assertEqual((world_map.highlighted, said.pop()), ("ES", "Spain"))
+
+        WorldMap.set_highlighted(world_map, "NO")
+        self.assertEqual((world_map.highlighted, said.pop()), ("NO", None))
+
+
+class WorldMapMoveTest(TestCase):
+
+    CLOSE = (455.0, 110.0, 20.0, 8.75)
+
+    def test_zoom_never_leaps(self):
+
+        for way in (get_zoom(self.CLOSE, WORLD), get_trip(self.CLOSE, WORLD)[0]):
+            views = [way(step / 40) for step in range(41)]
+
+            for expected, value in zip((*self.CLOSE, *WORLD), (*views[0], *views[-1])):
+                self.assertAlmostEqual(expected, value, places=3)
+
+            self.assertLess(max(after[2] / before[2] for before, after in zip(views, views[1:])), 1.2)
+
+    def test_zoom_keeps_the_point_in_its_place(self):
+
+        goal = (100.0, 43.75, 400.0, 175.0)
+
+        for step in range(11):
+            left, _top, width, _height = get_zoom(WORLD, goal)(step / 10)
+            self.assertAlmostEqual((200 - left) / width, 0.25, places=6)  # 200 is at a quarter of both
+
+    def test_far_trip_goes_up_to_see_the_way(self):
+
+        way, length = get_trip((330.0, 60.0, 60.0, 26.25), (700.0, 260.0, 60.0, 26.25))
+        widths = [way(step / 20)[2] for step in range(21)]
+
+        self.assertGreater(length, 0)
+        self.assertGreater(max(widths), 200)
+        self.assertLessEqual(max(widths), WORLD[2])
+        self.assertEqual(way(1), (700.0, 260.0, 60.0, 26.25))

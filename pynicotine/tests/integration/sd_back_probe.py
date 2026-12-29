@@ -93,6 +93,10 @@ def main():
         def back():
             chrome.go_back()
 
+        def note_fade():
+            results["collection-fade"].append(
+                [chrome.content_stack.get_transition_running(), own.stack.get_transition_running()])
+
         def say_back():
             results["back-text"].append(chrome._get_back_text())  # pylint: disable=protected-access
 
@@ -197,6 +201,28 @@ def main():
                 (lambda: chrome.group_buttons["collection"].emit("clicked"), None),
                 (lambda: results["collection-tab"].append(chrome.active_group_id), None),
                 (lambda: settings_section("privacy"), None), (back, None)]),
+            # A fade here showed the bars of the window going out and coming back
+            ("collection-fade", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5), note_fade()), None),
+                (lambda: (settings_section("privacy"), note_fade()), None), (lambda: (back(), note_fade()), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: (chrome.select_group_num(3), note_fade()), None),
+                (lambda: (settings_section("privacy"), note_fade()), None),
+                (lambda: chrome.on_show_own_page(None, None, "profile"), None),
+                (lambda: (own.show("collection"), note_fade()), None),
+                (lambda: (chrome.on_show_own_page(None, None, "profile"), note_fade()), None)]),
+            # Your profile from there, by the picture: ← returns to the album, and forward undoes it
+            ("your-profile-from-collection", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5)), None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (lambda: chrome.on_show_own_page(None, None, "profile"), None),
+                (back, None), (chrome.go_forward, None), (back, None),
+                (lambda: chrome.on_show_own_page(None, None, "stats"), None),
+                (back, None), (back, None),
+                (lambda: results["your-profile-from-collection"].append(own.collection_page.album.title), None),
+                (back, None)]),
             # From your profile, ← still returns to it
             ("collection-from-your-profile", [
                 (lambda: by_tab(window.downloads_page), None),
@@ -225,6 +251,17 @@ def main():
                 (lambda: window.change_main_page(window.downloads_page), None),
                 (chrome.on_escape_close, None),
                 (back, None)]),
+            # From page to page of a section, the piece of their selector slides, whatever takes you there; from
+            # Settings or another section it's already in its place
+            ("selector-slides", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: note_slide(chrome.status_link_buttons[-1].emit, "clicked"), None),
+                (lambda: note_slide(back), None),
+                (lambda: application.on_preferences(page_id="privacy"), None),
+                (lambda: note_slide(window.change_main_page, window.uploads_page), None),
+                (lambda: by_tab(window.private_page), None),
+                (lambda: note_slide(window.change_main_page, window.chatrooms_page), None),
+                (lambda: note_slide(window.change_main_page, window.downloads_page), None)]),
             ("esc-someones-folders", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
@@ -529,6 +566,16 @@ def main():
                 (lambda open_page=open_page: (chrome.command_palette.popover.popdown(), open_page()), None),
                 (back, None),
                 (lambda name=name: note_focus(name), None)]))
+
+        def note_slide(go, *args):
+
+            go(*args)
+            bars = [buttons[page_id][0].get_parent() for page_id, buttons in chrome.sub_buttons.items()]
+
+            for views in chrome.chat_sidebar.chat_views.values():
+                bars += [views.widget, views.strip]  # the strip, in a small window
+
+            results["selector-slides"].append(any(bar.is_sliding() for bar in bars))
 
         queue = []
 

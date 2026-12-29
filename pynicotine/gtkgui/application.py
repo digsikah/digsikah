@@ -86,6 +86,8 @@ class Application:
         self.is_rescan_asked = False
         self.sd_tray_menu = None
         self.sd_quit_from_tray = False
+        self.sd_quit_dialog = None
+        self.sd_has_taskbar_menu = False
         self.sd_tour = None
         self.sd_help = None
         self.tray_icon = None
@@ -482,10 +484,13 @@ class Application:
 
     def on_confirm_quit(self):
 
+        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+        from pynicotine.gtkgui.widgets.window import Window
+
         has_active_uploads = core.uploads.has_active_uploads()
 
-        if self.sd_quit_from_tray:
-            # "Quit" again in the tray, with the question still open
+        if self.sd_quit_dialog is not None and self.sd_quit_dialog in Window.active_dialogs:
+            # "Quit" again in the tray or the taskbar, with the question still open
             self.activate()
             return
 
@@ -496,9 +501,9 @@ class Application:
 
             # Somebody would lose their download: the question needs the window under it
             self.sd_quit_from_tray = True
-            self.activate()
 
-        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+        # Also from the taskbar with the window minimized or behind others: the question would be there, unseen
+        self.activate()
 
         if has_active_uploads:
             message = _("You are still uploading files. Do you really want to exit?")
@@ -517,7 +522,7 @@ class Application:
         if self.can_stay_in_tray():
             buttons.append(("run_background", _("_Stay in the tray")))
 
-        dialog = OptionDialog(
+        dialog = self.sd_quit_dialog = OptionDialog(
             application=self,
             title=_("Quit Digsikah"),
             message=message,
@@ -1190,6 +1195,9 @@ class Application:
         if config.sections["server"]["auto_connect_startup"]:
             core.connect()
 
+        # The menu of the taskbar button, once there's nothing else to do
+        GLib.timeout_add(1500, self._add_taskbar_menu, priority=GLib.PRIORITY_LOW)
+
         # Check command line option and config option
         start_hidden = self.start_hidden or config.sections["ui"]["startup_hidden"]
         is_tray_icon_enabled = self.tray_icon.available and config.sections["ui"]["trayicon"]
@@ -1206,6 +1214,21 @@ class Application:
         # What's new, once, after an update
         from pynicotine.gtkgui import sdnews
         GLib.timeout_add(800, lambda: sdnews.show_if_updated(self) and False)
+
+    def _add_taskbar_menu(self):
+
+        if (self._instance.get_flags() & Gio.ApplicationFlags.NON_UNIQUE
+                or self._instance.get_dbus_connection() is None):
+            # Another copy opened with its own settings, or no way to pass it the order: it would do nothing
+            return False
+
+        from pynicotine import sdjumplist
+        from pynicotine.gtkgui.widgets.theme import add_colors_listener
+
+        sdjumplist.add_quit()
+        add_colors_listener(sdjumplist.add_quit)
+        self.sd_has_taskbar_menu = True
+        return False
 
     def _show_newer_data(self):
         """An older Digsikah over the data of a newer one. Nothing opens, nothing is shared and nothing is written."""
@@ -1268,6 +1291,10 @@ class Application:
     def on_shutdown(self, *_args):
 
         sdturns.uninstall()
+
+        if self.sd_has_taskbar_menu:
+            from pynicotine import sdjumplist
+            sdjumplist.remove_quit()
 
         if self.fast_configure is not None:
             self.fast_configure.destroy()

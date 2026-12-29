@@ -250,12 +250,13 @@ class RecordSongs:
         return getattr(file_data.attributes, "length", None) or 0
 
     @staticmethod
-    def _create_owned_mark():
+    def _create_owned_mark(text=None):
         """After the title of a song you have, as in Search."""
 
-        mark = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("You have it"))
+        text = text or _("You have it")
+        mark = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.CENTER, tooltip_text=text)
         add_css_class(mark, "sd-cell-end-icon")
-        mark.update_property([Gtk.AccessibleProperty.LABEL], [_("You have it")])
+        mark.update_property([Gtk.AccessibleProperty.LABEL], [text])
         return mark
 
     def _show_facts(self, songs, num_owned, has_some):
@@ -331,7 +332,9 @@ class RecordSongs:
         if is_marked:
             # The ones you don't have stand out
             add_css_class(title, "sd-t2")
-            name_box.append(self._create_owned_mark())
+            text = core.ownedfiles and core.ownedfiles.describe_owned(
+                file_data.path.rpartition("\\")[2], file_data.size, file_data.attributes)
+            name_box.append(self._create_owned_mark(text and text[:1].upper() + text[1:]))
 
         list_row = SongRow(self, file_data, child=row, activatable=False)
 

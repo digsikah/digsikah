@@ -14,6 +14,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdsonglists import SONG
@@ -34,6 +35,7 @@ from pynicotine.sdcollectionitems import split_guests
 SONG_HEIGHT = 32
 ARTIST_COLUMN_WIDTH = 200
 SONG_COVER_SIZE = 32
+BLOCK_COVER_SIZE = 80
 YEAR_WIDTH = 48
 DURATION_WIDTH = 24  # of most songs; those of a list grow together
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
@@ -150,14 +152,16 @@ class AlbumSongs(Gtk.ListBox):
 
     __gtype_name__ = "DigsikahAlbumSongs"
 
-    def __init__(self, collection_page, album, songs, is_narrow=False):
-        """songs: [AlbumSong], or none while they are read. is_narrow: no column for the artists."""
+    def __init__(self, collection_page, album, songs, is_narrow=False, play=None):
+        """songs: [AlbumSong], or none while they are read. is_narrow: no column for the artists.
+        play(path): from this song on, if it isn't only to the end of the album."""
 
         super().__init__(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         self.collection_page = collection_page
         self.album = album
         self.songs = songs
         self.is_narrow = is_narrow
+        self.play = play
         self.song_rows = {}
         self.duration_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # the artists line up before them
         add_css_class(self, "sd-rows")
@@ -220,7 +224,7 @@ class AlbumSongs(Gtk.ListBox):
             title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         title.append(bars)
         failed_mark = FailedMark()
@@ -243,6 +247,7 @@ class AlbumSongs(Gtk.ListBox):
         self.duration_sizes.add_widget(duration_label)
         content.append(duration_label)
 
+        stand_on_line(content)
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
         row.sd_failed_mark = failed_mark
@@ -272,6 +277,11 @@ class AlbumSongs(Gtk.ListBox):
 
     def on_song_activated(self, _song_list, row):
         """From this song to the end of the album. With a double click or Enter, as every list of your files."""
+
+        if self.play is not None:
+            self.play(row.sd_file_path)
+            return
+
         self.collection_page.play_album([song.file_path for song in self.songs], row.sd_file_path)
 
     def update_playing(self):
@@ -280,6 +290,109 @@ class AlbumSongs(Gtk.ListBox):
 
         for file_path, row in self.song_rows.items():
             update_playing_row(row, file_path, playing_path, is_playing, self.collection_page.get_player())
+
+
+class AlbumHeader(Gtk.Box):
+    """What is over the songs of an album, among others: its cover and what it is, that open it, and a ▶ of its own."""
+
+    __gtype_name__ = "DigsikahAlbumHeader"
+
+    def __init__(self, collection_page, play):
+        """play(): called when it isn't the one in the player."""
+
+        super().__init__(spacing=12)
+        self.collection_page = collection_page
+        self.play = play
+        self.album = None
+        self.cover = Cover(BLOCK_COVER_SIZE)
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-large-strong",)))
+        self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
+        texts.append(self.title_label)
+        texts.append(self.details_label)
+        content = Gtk.Box(spacing=16)
+        content.append(self.cover)
+        content.append(texts)
+        self.open_button = Gtk.Button(child=content, halign=Gtk.Align.START, hexpand=True)
+        add_css_class(self.open_button, "flat")
+        add_css_class(self.open_button, "sd-dash-album")
+        self.open_button.connect("clicked", lambda *_args: collection_page.open_item(self.album))
+        add_context_click(self.open_button, lambda pos_x, pos_y: collection_page.popup_item_menu(
+            self.open_button, self.album, pos_x, pos_y))
+
+        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(self.play_button, "sd-artist-command")
+        self.play_button.connect("clicked", self.on_play_clicked)
+        add_css_class(self, "sd-album-header")
+        self.append(self.open_button)
+        self.append(self.play_button)
+
+    def show_album(self, album, details):
+        """details: the parts of its second line."""
+
+        self.album = album
+        self.cover.show_album(album.key, album, self.collection_page.covers)
+        self.title_label.set_label(album.title)
+        self.details_label.set_label(" · ".join(part for part in details if part))
+        set_name(self.open_button, album.title)
+        self.update_playing()
+
+    def on_play_clicked(self, *_args):
+
+        if self.collection_page.get_playing()[0] in self.album.file_paths:
+            self.collection_page.get_player().toggle()
+        else:
+            self.play()
+
+    def update_playing(self):
+
+        file_path, is_playing = self.collection_page.get_playing()
+        is_playing = is_playing and file_path in self.album.file_paths
+        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
+        text = (_("Pause “%s”") if is_playing else _("Play “%s”")) % self.album.title
+        self.play_button.set_tooltip_text(text)
+        set_name(self.play_button, text)
+
+
+class AlbumBlock(Gtk.Box):
+    """An album with all its songs under it, as wide as the box, in the page of its artist."""
+
+    __gtype_name__ = "DigsikahAlbumBlock"
+
+    def __init__(self, page, album):
+        """page: the ArtistPage. Its songs come with show_songs(); until then, there is their room."""
+
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.page = page
+        self.album = album
+        self.song_list = None
+        self.header = AlbumHeader(page.collection_page, lambda: page.play_from_album(album))
+        self.cover = self.header.cover
+        self.append(self.header)
+        self.show_songs([])
+
+    def show_songs(self, songs):
+
+        from pynicotine.gtkgui.sdcollectionpage import count_text  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcollectionpage import format_duration  # pylint: disable=import-outside-toplevel
+
+        if self.song_list is not None:
+            self.remove(self.song_list)
+
+        duration = sum(song.duration or 0 for song in songs)
+        self.header.show_album(self.album, (
+            str(self.album.year or ""), count_text(len(self.album.file_paths), "songs"),
+            format_duration(duration) if duration else ""))
+        self.song_list = AlbumSongs(
+            self.page.collection_page, self.album, songs, is_narrow=True, play=self.page.play_all)
+        self.song_list.connect("row-selected", self.page.on_album_song_selected)
+        self.append(self.song_list)
+        self.song_list.update_playing()
+
+    def update_playing(self):
+        self.header.update_playing()
+        self.song_list.update_playing()
 
 
 class SongLine(Gtk.Box):
@@ -304,11 +417,12 @@ class SongLine(Gtk.Box):
         self.title_label = new_label(css_classes=("sd-body",))
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
 
-        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         title_line = Gtk.Box(spacing=8)
         title_line.append(full_text_when_cut(self.title_label))
         title_line.append(self.bars)
+        stand_on_line(title_line)
         self.texts.append(title_line)
         self.texts.append(full_text_when_cut(self.artist_label))
         self.append(self.texts)

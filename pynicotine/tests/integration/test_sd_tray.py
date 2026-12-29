@@ -67,6 +67,10 @@ class TrayTest(TestCase):
             "wait": [asked, "wait", False], "stay": [asked, False]
         })
 
+    def test_quitting_twice_asks_once(self):
+        self.assertEqual(self.results["questions"], 1)
+        self.assertEqual(self.results["questions_after"], [0, True])
+
     def test_own_menu(self):
         """The one Digsikah draws on Windows says the same, and closes before doing what you chose."""
 

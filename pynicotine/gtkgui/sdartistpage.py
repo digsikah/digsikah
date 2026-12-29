@@ -9,6 +9,7 @@ import threading
 
 from collections import Counter
 from datetime import date
+from math import ceil
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -16,8 +17,10 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdalbumsongs import AlbumBlock
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import ArtistSongs
 from pynicotine.gtkgui.sdalbumsongs import update_hearts
@@ -41,9 +44,12 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdidle import after_layout
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
 from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdrelease import release_children
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -77,7 +83,7 @@ MAX_TITLE_LINES = 2      # two volumes with the same name are told apart by its 
 MAX_ONLY_TITLE_LINES = 3  # of the only album: there is room under it
 MAX_SONGS = 8  # the rest, with a click
 MAX_FAVORITES = 5
-KEEP_BELOW_MS = 100  # until the page has its new height
+MAX_FIRST_BLOCKS = 3  # albums with their songs: at least what fits in the window
 
 
 class ArtistPoster(PictureFrame):
@@ -109,7 +115,12 @@ class ArtistPage:
         self.appearances = []        # [(album, paths of their songs)], those that aren't theirs
         self.is_showing_all = False
         self.is_showing_related = False
+        self.is_showing_songs = config.sections["souldigger"]["collection_artist_view"] == "songs"
+        self.is_asked_for_songs = False
+        self.is_newest_first = config.sections["souldigger"]["collection_artist_newest"]
         self.album_cells = []
+        self.albums_box = self.order_button = self.order_arrow = None
+        self.album_blocks = []       # with their songs
         self.appearance_cells = []
         self.song_rows = {}
         self.chosen_path = None      # the loose song that a click chose
@@ -129,6 +140,7 @@ class ArtistPage:
         self.is_stacked = False
         self.width = self.own_profile.CONTENT_WIDTH
         self._read_songs = {}        # path: AlbumSong
+        self._songs_by_album = {}    # album key: [AlbumSong]
         self._album_order = []       # the paths of the only album
         self._shown = None
         self._is_starting = False    # reading the order of the songs, to play them
@@ -137,6 +149,7 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.widget.get_vadjustment().connect("value-changed", self._on_scrolled)
         add_unselect_on_empty_click(self.widget, self)
         self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.on_picture_changed)
         self.create_actions(self.widget)
@@ -185,19 +198,31 @@ class ArtistPage:
 
         if page.artist != self.artist:
             self.artist = page.artist
+            self.is_showing_songs = config.sections["souldigger"]["collection_artist_view"] == "songs"
             self.chosen_path = None
             self.is_showing_favorites = False
             self.duration = 0
             self._read_songs.clear()
+            self._songs_by_album.clear()
             self.widget.get_vadjustment().set_value(0)
 
-        shown = (self.artist, id(page.items["albums"]), self.is_stacked, self.is_showing_all, self.is_showing_related)
+        value = position.value
 
-        if shown != self._shown:
+        if self.is_asked_for_songs:
+            # From one of the albums: this time, however you see the others
+            self.is_asked_for_songs = False
+            self.is_showing_songs = True
+            value = 0
+
+        elif position.is_showing_songs is not None:
+            self.is_showing_songs = position.is_showing_songs
+
+        if self._get_shown() != self._shown:
             # Back from an album, it's as you left it
-            self._shown = shown
+            self._remember_shown()
             self.albums, self.songs = find_artist_music(
                 self.artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)
+            self._sort_albums()
             self.appearances = find_artist_appearances(self.artist, page.items["albums"], page.song_artists)
             self._fill()
             self._read_albums()
@@ -208,18 +233,35 @@ class ArtistPage:
             self._update_playing()
 
         self.more_albums.show_artist(self.artist)
-        scroll_to_value(self.widget, position.value)
+        scroll_to_value(self.widget, value)
+
+    def _get_shown(self):
+        return (self.artist, id(self.collection_page.items["albums"]), self.is_stacked, self.is_showing_songs,
+                self.is_showing_all, self.is_showing_related)
+
+    def _remember_shown(self):
+        self._shown = self._get_shown()
 
     def get_position(self):
         """With all the songs and the artists that you asked for."""
 
         from pynicotine.gtkgui.sdcollectionpage import PagePosition  # pylint: disable=import-outside-toplevel
 
-        return PagePosition(self.widget.get_vadjustment().get_value(), self.is_showing_all, self.is_showing_related)
+        return PagePosition(self.widget.get_vadjustment().get_value(), self.is_showing_all, self.is_showing_related,
+                            self.is_showing_songs)
 
     def find_cover(self, album):
         cells = (*self.album_cells, *self.appearance_cells)
-        return next((cell.cell.cover for cell in cells if cell.item is album), None)
+        covers = [(cell.item, cell.cell.cover) for cell in cells]
+        covers += [(block.album, block.cover) for block in self.album_blocks]
+        return next((cover for item, cover in covers if item is album), None)
+
+    def _sort_albums(self):
+        """They come with the oldest one first. Those without a year are always the last ones."""
+
+        if self.is_newest_first:
+            self.albums = [album for album in reversed(self.albums) if album.year] + [
+                album for album in self.albums if not album.year]
 
     def _get_own_albums(self, _artist):
         return [(album.title, album.file_paths) for album in self.albums]
@@ -237,7 +279,9 @@ class ArtistPage:
     def _fill(self):
 
         release_children(self.box)
+        self.box.set_margin_bottom(0)
         self.album_cells = []
+        self.album_blocks = []
         self.appearance_cells = []
         self.related_cells = []
         self.song_rows = {}
@@ -648,9 +692,155 @@ class ArtistPage:
 
     def _build_albums(self):
 
-        box = self.own_profile.create_dash_box(_("Albums"))
-        box.append(self._build_covers(self.albums, self.album_cells, self._show_album))
-        return box
+        controls = Gtk.Box(spacing=8)
+        controls.append(self._build_order_button())
+        controls.append(self._build_view_box())
+        self.albums_box = self.own_profile.create_dash_box(_("Albums"), (controls,))
+        self._fill_albums()
+        return self.albums_box
+
+    def _fill_albums(self):
+        """Under their header, that stays: its buttons change this."""
+
+        while (content := self.albums_box.get_first_child().get_next_sibling()) is not None:
+            self.albums_box.remove(content)
+            release_children(content)
+
+        self.album_cells = []
+        self.album_blocks = []
+
+        if not self.is_showing_songs:
+            self.albums_box.append(self._build_covers(self.albums, self.album_cells, self._show_album))
+            return
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+
+        for album in self.albums:
+            if self.album_blocks:
+                line = Gtk.Box()
+                add_css_class(line, "sd-artist-line")
+                content.append(line)
+
+            block = AlbumBlock(self, album)
+            self.album_blocks.append(block)
+            content.append(block)
+
+        self.albums_box.append(content)
+        self._fill_blocks()
+
+    def _fill_blocks(self):
+        """The first ones now, and the others one by one: of some artists you have hundreds of songs."""
+
+        blocks = self.album_blocks
+
+        if not self._songs_by_album:
+            # Still being read
+            return
+
+        for block in blocks[:MAX_FIRST_BLOCKS]:
+            block.show_songs(self._get_read_songs(block.album))
+
+        waiting_blocks = iter(blocks[MAX_FIRST_BLOCKS:])
+
+        def fill_next():
+
+            block = next(waiting_blocks, None)
+
+            if block is None or self.album_blocks is not blocks:
+                return GLib.SOURCE_REMOVE
+
+            block.show_songs(self._get_read_songs(block.album))
+            return GLib.SOURCE_CONTINUE
+
+        idle_add(fill_next)
+
+    def _build_order_button(self):
+        """What they are sorted by and which way, as the columns of a table: the arrow up is from less to more."""
+
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Label(label=_("Year")))
+        self.order_arrow = Gtk.Image(pixel_size=12)
+        add_css_class(self.order_arrow, "sd-field-arrow")
+        content.append(self.order_arrow)
+        self.order_button = Gtk.Button(child=content)
+        self.order_button.connect("clicked", self.on_order_clicked)
+        self._update_order_button()
+        return self.order_button
+
+    def _update_order_button(self):
+
+        text = _("Newest first") if self.is_newest_first else _("Oldest first")
+        self.order_arrow.set_from_icon_name(
+            "sd-arrow-down-symbolic" if self.is_newest_first else "sd-arrow-up-symbolic")
+        self.order_button.set_tooltip_text(text)
+        set_name(self.order_button, f"{_('Year')}, {text}")
+
+    def _build_view_box(self):
+
+        view_box = SelectorBar()
+        add_css_class(view_box, "sd-segmented")
+        add_css_class(view_box, "sd-collection-sizes")
+        group_button = None
+
+        for is_showing_songs, icon_name, text in ((False, "sd-fl-grid-symbolic", _("Covers")),
+                                                  (True, "sd-fl-text-bullet-list-symbolic", _("With their songs"))):
+            button = Gtk.ToggleButton(icon_name=icon_name, tooltip_text=text, group=group_button,
+                                      active=is_showing_songs == self.is_showing_songs)
+            group_button = group_button or button
+            set_name(button, text)
+            view_box.append(button)
+            button.connect("notify::active", self.on_view_toggled, is_showing_songs)
+
+        return view_box
+
+    def on_order_clicked(self, *_args):
+
+        self.is_newest_first = config.sections["souldigger"]["collection_artist_newest"] = not self.is_newest_first
+        config.write_configuration()
+        page = self.collection_page
+        self.albums = find_artist_music(
+            self.artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)[0]
+        self._sort_albums()
+        self._update_order_button()
+        self._fill_albums()
+        self._update_playing()
+
+    def on_view_toggled(self, button, _pspec, is_showing_songs):
+
+        if button.get_active() and is_showing_songs != self.is_showing_songs:
+            self.is_showing_songs = is_showing_songs
+            config.sections["souldigger"]["collection_artist_view"] = "songs" if is_showing_songs else "covers"
+            config.write_configuration()
+            self._remember_shown()
+            self._fill_albums()
+            self._update_playing()
+
+    def _get_read_songs(self, album):
+        return self._songs_by_album.get(album.key, [])
+
+    def on_album_song_selected(self, song_list, row):
+        if row is not None:
+            self._unselect_others(song_list)
+            self.chosen_path = None
+
+    def _unselect_others(self, song_list):
+        """Only one in all the page."""
+
+        for other_list in (*(block.song_list for block in self.album_blocks), self.song_list, self.loose_list,
+                           self.favorites_list):
+            if other_list is not None and other_list is not song_list:
+                other_list.unselect_all()
+
+    def play_all(self, file_path, can_pause=False):
+        """From this song on, down the page: also the albums under its own."""
+
+        file_paths = [song.file_path for album in self.albums for song in self._get_read_songs(album)]
+        self.collection_page.play_album(file_paths, file_path, can_pause)
+
+    def play_from_album(self, album):
+
+        if songs := self._get_read_songs(album):
+            self.play_all(songs[0].file_path)
 
     def _build_appearances(self):
         """The compilations, and the albums of others: each one opens at their song."""
@@ -754,13 +944,17 @@ class ArtistPage:
         artist, albums, songs = self.artist, self.albums, self.songs
         self._album_order = []
 
-        def on_read(found):
+        def on_read(found, songs_by_album):
 
             if self.artist != artist or self.albums is not albums:
                 return
 
             self._read_songs.update((song.file_path, song) for song in found)
             self.duration = sum(song.duration or 0 for song in found)
+            self._songs_by_album = songs_by_album
+
+            self._fill_blocks()
+
             self._update_facts()
 
             if self.loose_list is not None:
@@ -777,15 +971,17 @@ class ArtistPage:
         def read():
 
             found = []
+            songs_by_album = {}
 
             for album in albums:
                 if self.artist != artist:
                     # Already in the next one
                     return
 
-                found += get_album_songs(album)
+                songs_by_album[album.key] = album_songs = get_album_songs(album)
+                found += album_songs
 
-            call_from_thread(on_read, found + [read_song(song.file_path) for song in songs])
+            call_from_thread(on_read, found + [read_song(song.file_path) for song in songs], songs_by_album)
 
         threading.Thread(target=read, name="DigsikahArtistAlbums", daemon=True).start()
 
@@ -941,10 +1137,7 @@ class ArtistPage:
         """One song chosen in the page, not one in each list."""
 
         if row is not None:
-            for song_list in (self.song_list, self.loose_list):
-                if song_list is not None:
-                    song_list.unselect_all()
-
+            self._unselect_others(self.favorites_list)
             self.chosen_path = None
 
     def _update_hearts(self):
@@ -955,35 +1148,58 @@ class ArtistPage:
         if self.song_list is not None:
             update_hearts(self.song_list.song_rows, lists)
 
+        for block in self.album_blocks:
+            update_hearts(block.song_list.song_rows, lists)
+
     def on_favorites_changed(self):
-        """What you are pointing at stays under the pointer, if the page is long enough."""
+        """What you are pointing at stays under the pointer. When the block goes away, only if you had scrolled."""
 
         if self.favorites_box is None:
             return
 
         is_below = self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
+        height = self._get_favorites_height()
         self._fill_favorites()
         self._update_hearts()
         self._update_playing()
 
         if is_below:
-            self._keep_below()
+            self._move_down(self._get_favorites_height() - height)
 
-    def _keep_below(self):
+    def _get_favorites_height(self):
+
+        if not self.favorites_box.get_visible():
+            return 0
+
+        column = self.favorites_box.get_parent()
+        return self.favorites_box.measure(Gtk.Orientation.VERTICAL, column.get_width())[1] + column.get_spacing()
+
+    def _get_missing_height(self, value):
+        """For the page to be able to scroll that far, without what _move_down() has already given it. In real pixels:
+        the setter of the margin would scale them."""
+
+        if not value:
+            return 0
+
+        height = self.box.measure(Gtk.Orientation.VERTICAL, self.box.get_width())[1] - self.box.get_margin_bottom()
+        return max(0, ceil(value + self.widget.get_vadjustment().get_page_size() - height))
+
+    def _move_down(self, distance):
+        """Scrolls as much as what is above has grown. A short page has nowhere to go: it's given the space it needs,
+        that goes away as you scroll up."""
 
         adjustment = self.widget.get_vadjustment()
-        value, upper = adjustment.get_value(), adjustment.get_upper()
+        value = max(0, adjustment.get_value() + distance)
+        self.box.props.margin_bottom = self._get_missing_height(value)
+        # Not from the adjustment's own signals: GTK is then giving everything its place, and doesn't do it again
+        after_layout(self.widget, adjustment.set_value, value)
 
-        def on_changed(*_args):
-            adjustment.set_value(value + adjustment.get_upper() - upper)
+    def _on_scrolled(self, adjustment):
 
-        def stop():
-            # As tall as before, there was nothing to do: later, it would move the page by itself
-            adjustment.disconnect(handler_id)
-            return GLib.SOURCE_REMOVE
+        margin = self.box.get_margin_bottom()
 
-        handler_id = adjustment.connect("changed", on_changed)
-        GLib.timeout_add(KEEP_BELOW_MS, stop)
+        if margin:
+            self.box.props.margin_bottom = min(margin, self._get_missing_height(adjustment.get_value()))
 
     def on_show_all(self, *_args):
         self.is_showing_all = True
@@ -998,14 +1214,14 @@ class ArtistPage:
             # Not when the list goes away, to come back with all of them
             self.chosen_path = row.sd_file_path
 
-            if self.favorites_list is not None:
-                self.favorites_list.unselect_all()
+            self._unselect_others(self.loose_list)
 
     def unselect_all(self):
 
         self.chosen_path = None
 
-        for song_list in (self.song_list, self.loose_list, self.favorites_list):
+        for song_list in (self.song_list, self.loose_list, self.favorites_list,
+                          *(block.song_list for block in self.album_blocks)):
             if song_list is not None:
                 song_list.unselect_all()
 
@@ -1023,6 +1239,11 @@ class ArtistPage:
 
     def play_songs(self, file_path, can_pause=False, song_list=None):
         """From this song to the end of its list: your favorites, the one of the only album, or the other songs."""
+
+        if self.album_blocks and song_list is None and any(
+                file_path in block.album.file_paths for block in self.album_blocks):
+            self.play_all(file_path, can_pause)
+            return
 
         is_favorite = song_list is not None and song_list is self.favorites_list
         songs = self._get_favorites() if is_favorite else self._get_loose_songs()
@@ -1117,6 +1338,9 @@ class ArtistPage:
 
         if self.song_list is not None:
             self.song_list.update_playing()
+
+        for block in self.album_blocks:
+            block.update_playing()
 
         for cell in (*self.album_cells, *self.appearance_cells, *self.related_cells):
             cell.update_playing()

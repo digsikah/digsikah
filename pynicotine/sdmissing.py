@@ -40,6 +40,14 @@ _OTHER_RECORD = re.compile(r"\b(?:remix\w*|rmx|live|directo|acoustic|unplugged|i
                            r"demos?|sessions?|mixtape)\b")
 # At the end of a name and not in brackets, what doesn't make it another record: "Clash EP", "Between The Lines 320kbps"
 _COPY_WORDS = re.compile(r"\s(?:ep|lp|cds?|flac|mp3|web|vinyl|320|v0|\d{3} ?kbps)$")
+# After a dash, with spaces, at the end: "Revelation - - CD - FLAC", "Aylian - WEB". Without a dash it can be the title
+# ("Black Vinyl", "Dark Web"), but not the name of a format
+_COPY_TAIL = re.compile(
+    r"\s+[-–—][\s\-–—]*(?:\d{0,2}\s?cd[rs]?|cdda|sacd|dvd|\d{0,2}\s?lp|vinyl|web(?:[\s-]?(?:dl|rip))?|"
+    r"flac|mp3|m4a|aac|alac|wav|lossless|v0|(?:128|192|256|320)(?:\s?kbps)?|"
+    r"(?:16|24)(?:\s?bits?|[\s-]\d{2,3}(?:[.,]\d)?(?:\s?khz)?))"
+    r"(?:[\s,/+&]+(?:web|cd|vinyl|flac|mp3|lossless|v0|320))*\s*$|"
+    r"[\s\-–—]+(?:flac|mp3|\d{3}\s?kbps)\s*$", re.IGNORECASE)
 # "The Wall (Disc 1)", "The Wall CD1": a part of the album, with its number in the same name
 _DISC_AT_END = re.compile(
     r"[\s\-–,]*[(\[]?\s*\b(?:cd|disc|disk)\s*\d{1,2}(?:\s*of\s*\d{1,2})?\s*[)\]]?\s*$", re.IGNORECASE)
@@ -95,14 +103,24 @@ def _read_folder_name(name):
     return " - ".join(part for part in parts if part)
 
 
+def _strip_copy(title):
+    """"Revelation" from "Revelation - - CD - FLAC": how it was copied, once and again while something is left."""
+
+    while _NOT_WORD.sub("", shorter := _COPY_TAIL.sub("", title)) and shorter != title:
+        title = shorter
+
+    return title
+
+
 def _clean_title(title):
     """How it's written on screen: "The Dark Side of the Moon", without "(2011 Remaster) [FLAC 24-96]"."""
 
     def replace(match):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
-    title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", title)) or title
-    return " ".join(_BRACKETS.sub(replace, title).split()).strip(" -") or title
+    title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", _strip_copy(title))) or title
+    # Again: "Aylian - WEB [FLAC]"
+    return _strip_copy(" ".join(_BRACKETS.sub(replace, title).split())).strip(" -–—") or title
 
 
 def get_title_key(title):
@@ -112,7 +130,7 @@ def get_title_key(title):
     def replace(match):
         return match.group() if _OTHER_RECORD.search(match.group(1).casefold()) else " "
 
-    title = get_plain_title(title)
+    title = _strip_copy(get_plain_title(title))
     title = _DISC_AT_END.sub("", _OPEN_BRACKET.sub("", title)) or title
     key = get_name_key(_BRACKETS.sub(replace, title)) or get_name_key(title)
 
@@ -259,7 +277,8 @@ def read_kept_albums(artist):
 
     try:
         with open(path, encoding="utf-8") as file_handle:
-            albums = [MissingAlbum(str(title), str(year), int(num_people))
+            # Clean too the ones that an older version kept
+            albums = [MissingAlbum(_clean_title(str(title)), str(year), int(num_people))
                       for title, year, num_people in json.load(file_handle)]
 
         return albums, 0 <= time.time() - os.path.getmtime(path) < KEPT_TIME

@@ -45,6 +45,11 @@ EASE_AWAY = bezier(0.3, 0, 1, 1)          # speeds up
 EASE_GROW = bezier(0, 0, 0, 1)            # Windows' "fast out, slow in"
 EASE_SHRINK = bezier(0.1, 0.9, 0.2, 1.0)  # c_frame2 of WinUI's NavigationView
 
+# An icon that turns into another one is a drawing to look at, not an answer to wait for: longer than the 0.25 s of the
+# controls, and at an even pace. With their curve, almost all of it goes by in the first 0.1 s
+ICON_DURATION = 0.45
+ICON_EASE = bezier(0.4, 0.1, 0.3, 1)
+
 
 class _Line(Gtk.Widget):
 

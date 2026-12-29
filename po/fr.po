@@ -4492,8 +4492,12 @@ msgid "_Create"
 msgstr "_Créer"
 
 #: pynicotine/gtkgui/sdchat.py:913
-msgid "Who do you want to write to? Type their Soulseek username:"
-msgstr "À qui voulez-vous écrire ? Saisissez son nom d'utilisateur Soulseek :"
+msgid ""
+"Who do you want to write to?\n"
+"Type their Soulseek username."
+msgstr ""
+"À qui voulez-vous écrire ?\n"
+"Saisissez son nom d'utilisateur Soulseek."
 
 #: pynicotine/gtkgui/sdchat.py:914
 msgid "_Write"
@@ -9069,11 +9073,8 @@ msgid "Restore this section"
 msgstr "Restaurer cette section"
 
 #: pynicotine/gtkgui/sdsettings.py:1170
-msgid ""
-"How Digsikah starts and closes, its language, the small player and updates"
-msgstr ""
-"Comment Digsikah s'ouvre et se ferme, la langue, le mini-lecteur et les "
-"mises à jour"
+msgid "How Digsikah starts and closes, its language and updates"
+msgstr "Comment Digsikah s'ouvre et se ferme, sa langue et les mises à jour"
 
 #: pynicotine/gtkgui/sdsettings.py:1171
 msgid "Theme, accent color, text size and the order of the tabs"
@@ -9981,6 +9982,11 @@ msgstr "Afficher %(num)s nouveaux résultats"
 #: pynicotine/gtkgui/search.py:2561 pynicotine/gtkgui/userbrowse.py:2332
 msgid "you have it"
 msgstr "vous l'avez déjà"
+
+#: pynicotine/sdowned.py
+#, python-format
+msgid "you have it, in %s"
+msgstr "vous l'avez déjà, en %s"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You have it"
@@ -18973,8 +18979,8 @@ msgid "How do you want to open this song?"
 msgstr "Comment voulez-vous ouvrir ce morceau ?"
 
 #: souldigger D-635-639
-msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › General › Player."
-msgstr "Dans le petit lecteur de Digsikah ou dans le programme que Windows utilise pour la musique. Vous pourrez le changer plus tard dans Paramètres › Général › Lecteur."
+msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › Player."
+msgstr "Dans le petit lecteur de Digsikah ou dans le programme que Windows utilise pour la musique. Vous pourrez le changer plus tard dans Paramètres › Lecteur."
 
 #: souldigger D-635-639
 msgid "Remember my choice"
@@ -19184,6 +19190,18 @@ msgstr "Désactivez-les si votre ordinateur est lent. Désactivées dans Windows
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "motion, movement, effects, slow, performance"
 msgstr "mouvement, effets, lent, performances"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Bounce at the end"
+msgstr "Rebond en fin de page"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
+msgstr "Pages et listes cèdent un peu si vous continuez à défiler et qu'il n'y a plus rien"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "overscroll, elastic, spring, wheel, scroll"
+msgstr "rebond, élastique, ressort, molette, défilement, fin"
 
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
@@ -21078,10 +21096,6 @@ msgstr "Retirer %s"
 msgid "Cards to show"
 msgstr "Cartes affichées"
 
-#: pynicotine/gtkgui/sdstatspage.py
-msgid "Put it back as it was at first"
-msgstr "Tout remettre comme au début"
-
 #: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
 msgid "Highlights"
 msgstr "Temps forts"
@@ -21128,13 +21142,21 @@ msgstr "Le jour record"
 msgid "Card options"
 msgstr "Options de la carte"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move before"
-msgstr "Déplacer avant"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move left"
+msgstr "Déplacer vers la gauche"
 
-#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
-msgid "Move after"
-msgstr "Déplacer après"
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Move right"
+msgstr "Déplacer vers la droite"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Only you can see them"
+msgstr "Vous seul(e) les voyez"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody else can see who downloads from you or when"
+msgstr "Personne d'autre ne peut voir qui télécharge chez vous ni quand"
 
 #: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
 msgid "Hide this card"
@@ -21606,12 +21628,6 @@ msgstr "Les derniers que vous avez ajoutés"
 msgid "They like"
 msgstr "Aime"
 
-msgid "Only you can see these statistics"
-msgstr "Ces statistiques ne sont visibles que par vous"
-
-msgid "Who downloads from you, from where and at what time is never shown."
-msgstr "Qui télécharge chez vous, d'où et à quelle heure n'est jamais affiché."
-
 msgid "Open your song, or download the one you've selected. The same as a double click"
 msgstr "Ouvrir votre morceau ou télécharger celui que vous avez sélectionné. Comme un double-clic"
 
@@ -22049,6 +22065,10 @@ msgstr "Gérer les fichiers dans Dossiers partagés"
 msgid "Show in Shared folders"
 msgstr "Afficher dans Dossiers partagés"
 
+#: pynicotine/gtkgui/search.py
+msgid "Open your copy"
+msgstr "Ouvrir votre copie"
+
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "No year"
 msgstr "Sans année"
@@ -22286,9 +22306,8 @@ msgid "You can start with users who have tastes like yours."
 msgstr "Vous pouvez commencer par des utilisateurs aux goûts proches des vôtres."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "Others you have by %s"
-msgstr "Autres que vous avez de %s"
+msgid "Other albums"
+msgstr "Autres albums"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your tastes, and “Users like you”"
@@ -23001,8 +23020,8 @@ msgid "This song can't be changed"
 msgstr "Ce morceau ne peut pas être modifié"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › General."
-msgstr "Cliquez sur sa pochette pour le voir en grand, avec un égaliseur. À activer dans Paramètres › Général."
+msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › Player."
+msgstr "Cliquez sur sa pochette pour le voir en grand, avec un égaliseur. À activer dans Paramètres › Lecteur."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, “Search for the cover” finds it and can put it inside the songs."
@@ -24105,8 +24124,8 @@ msgid "Between songs"
 msgstr "Entre deux morceaux"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When the player goes from one song to the next by itself"
-msgstr "Quand le lecteur passe tout seul au suivant"
+msgid "In an album, a list or a folder, when it goes on to the next one by itself"
+msgstr "Dans un album, une liste ou un dossier, quand il passe seul au suivant"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "A short pause"
@@ -24231,6 +24250,10 @@ msgstr "Renommer la liste"
 msgid "“%s” deleted. Its songs are still in your collection"
 msgstr "« %s » supprimée. Ses morceaux restent dans votre collection"
 
+#. Translators: a song that you take out of the ones that come next
+msgid "Removed: %s"
+msgstr "Retiré : %s"
+
 msgid "Removed from the list: %s"
 msgstr "Retiré de la liste : %s"
 
@@ -24283,8 +24306,8 @@ msgstr "historique, écoutes, nombre d'écoutes, plus écoutés, Last.fm, confid
 msgid "What you listen to"
 msgstr "Ce que vous écoutez"
 
-msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
-msgstr "Le lecteur note quels morceaux vous avez écoutés, et quand. Personne d'autre ne le voit. Vous pouvez le désactiver ou l'effacer dans Paramètres › Général."
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › Player."
+msgstr "Le lecteur note quels morceaux vous avez écoutés, et quand. Personne d'autre ne le voit. Vous pouvez le désactiver ou l'effacer dans Paramètres › Lecteur."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Most listened to"
@@ -24398,8 +24421,8 @@ msgid "In its window, with a moon that stops the music when you go to sleep."
 msgstr "Dans sa fenêtre, avec une lune qui arrête la musique quand vous allez dormir."
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
-msgstr "Choisissez une courte pause, sans blanc ou un fondu enchaîné dans Paramètres › Général."
+msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
+msgstr "Choisissez une courte pause, sans blanc ou un fondu enchaîné dans Paramètres › Lecteur."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"
@@ -24420,3 +24443,83 @@ msgstr "Déplacer au début"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Déplacer à la fin"
+
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "Mettre « %s » en pause"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Newest first"
+msgstr "Les plus récents d’abord"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Oldest first"
+msgstr "Les plus anciens d’abord"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "With their songs"
+msgstr "Avec les morceaux"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show all albums"
+msgstr "Afficher tous les albums"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Open and listen"
+msgstr "Ouvrir et écouter"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "From one song to the next"
+msgstr "D'un morceau à l'autre"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Player window"
+msgstr "Fenêtre du lecteur"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where your music plays, what comes next and what's written down"
+msgstr "Où passe votre musique, ce qui vient ensuite et ce qui est noté"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "“Listened to”, in Statistics, starts again from zero"
+msgstr "« Écouté », dans Statistiques, repart de zéro"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The searches that show up under the search field"
+msgstr "Les recherches qui s'affichent sous le champ de recherche"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "music, listen, audio, play, bar, headphones"
+msgstr "musique, écouter, audio, lire, barre, casque"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "double click, default program, music, file"
+msgstr "double-clic, programme par défaut, musique, fichier"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, folder, stop, queue"
+msgstr "lecture automatique, dossier, arrêter, file"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "All the albums of an artist, with their songs"
+msgstr "Tous les albums d’un artiste, avec les morceaux"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "On an artist's page, choose “With their songs”: one album under the other, ready to play."
+msgstr "Sur la page d’un artiste, choisissez « Avec les morceaux » : un album sous l’autre, prêts à écouter."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Change what comes next"
+msgstr "Changez ce qui vient ensuite"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "In the player window, open “Up next” to drag songs or take them out. “Undo” puts them back."
+msgstr "Dans la fenêtre du lecteur, ouvrez « À suivre » pour faire glisser des morceaux ou en retirer."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "From Search to your copy"
+msgstr "De la recherche à votre copie"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
+msgstr "Clic droit sur un morceau avec ✓, puis « Ouvrir votre copie » : il apparaît dans Dossiers partagés."

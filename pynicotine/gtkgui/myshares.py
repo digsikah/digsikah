@@ -31,12 +31,15 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdrequestcard import MAX_QUALITY_SONGS
 from pynicotine.gtkgui.sdcollectionpage import format_duration
 from pynicotine.gtkgui.sdcollectionpage import get_artist_text
+from pynicotine.gtkgui.sdartistcell import ArtistCircle
+from pynicotine.gtkgui.sddetails import COVER_SIZE
 from pynicotine.gtkgui.sddetails import DetailsCover
 from pynicotine.gtkgui.sddetails import FolderAlbums
 from pynicotine.gtkgui.sddetails import FolderContents
 from pynicotine.gtkgui.sddetails import SharedSongs
 from pynicotine.gtkgui.sddetails import create_album_row
 from pynicotine.gtkgui.sddetails import create_song_row
+from pynicotine.gtkgui.sddetails import get_pictured_artist
 from pynicotine.gtkgui.sddetails import read_full_title
 from pynicotine.gtkgui.sddetails import read_song
 from pynicotine.gtkgui.sdrequestcard import BackgroundReader
@@ -4141,8 +4144,13 @@ class MyShares:
         heading.append(_label(title, css_classes=("sd-body-strong",), ellipsize=False))
         number = _label(humanize(len(rows)), css_classes=("sd-badge" if are_waiting else "sd-t2",),
                         xalign=0.5 if are_waiting else 0, ellipsize=False)
-        number.set_valign(Gtk.Align.CENTER)
         heading.append(number)
+
+        if are_waiting:
+            number.set_valign(Gtk.Align.CENTER)
+        else:
+            sdlayout.stand_on_line(heading)
+
         section.append(heading)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -4457,10 +4465,24 @@ class MyShares:
         section.set_spacing(16)
         top = Gtk.Box(spacing=16)
         section.append(top)
-        self.details_cover = DetailsCover(
-            song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed)
-        top.append(self.details_cover)
-        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        artist = (get_pictured_artist(paths[0], song_paths)
+                  if album is None and len(paths) == 1 and folder_paths else None)
+
+        if artist is not None:
+            # Its albums are listed below, with their covers
+            self.details_cover = None
+            circle = ArtistCircle(COVER_SIZE)
+            circle.set_valign(Gtk.Align.START)
+            circle.show_artist(artist, self.requested_items.covers)
+            top.append(circle)
+        else:
+            self.details_cover = DetailsCover(
+                song_paths, icon_name, self.requested_items.covers, is_of_songs=not folder_paths, seed=self.cover_seed)
+            top.append(self.details_cover)
+
+        # Beside the top of a circle, the name would be far from it
+        lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True,
+                        valign=Gtk.Align.FILL if artist is None else Gtk.Align.CENTER)
         top.append(lines)
 
         def add_line(text, *css_classes, max_lines=2):
@@ -4984,7 +5006,9 @@ class MyShares:
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):
             row = Gtk.Box(spacing=12)
-            row.append(self._round_icon(icon_name, valign=Gtk.Align.START))
+            icon = self._round_icon(icon_name, valign=Gtk.Align.START)
+            icon.set_margin_top(2)  # level with the title and the first line under it
+            row.append(icon)
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text_box.append(_label(title))
             text_box.append(pane_text(_label(text, css_classes=("sd-t2",), wrap=True)))
@@ -5161,6 +5185,7 @@ class MyShares:
         if when:
             # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
             top.append(_label(as_line_start(when), css_classes=("dim-label",)))
+            sdlayout.stand_on_line(top)
 
         text_box.append(top)
         text_box.append(description)

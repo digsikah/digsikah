@@ -2,11 +2,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import itertools
+import os
+import re
 
 from unittest import TestCase
 
-from pynicotine.gtkgui.widgets.sdflyouttint import DARK_BASE, DARK_MAX_SHIFT, LIGHT_BASE
+from pynicotine.gtkgui.widgets import sdflyouttint
+from pynicotine.gtkgui.widgets.sdflyouttint import DARK_BASE, DARK_DIALOG, DARK_DIALOG_FOOTER, DARK_MAX_SHIFT
+from pynicotine.gtkgui.widgets.sdflyouttint import LIGHT_BASE, LIGHT_DIALOG, LIGHT_DIALOG_FOOTER
 from pynicotine.gtkgui.widgets.sdflyouttint import get_flyout_colour
+
+CSS_PATH = os.path.join(os.path.dirname(sdflyouttint.__file__), "..", "css", "style_souldigger.css")
+DARK_TEXTS = ((236,) * 3, (171,) * 3, (149,) * 3)
+LIGHT_TEXTS = ((27,) * 3, (85,) * 3, (102,) * 3)
 
 
 def get_luminance(colour):
@@ -27,20 +35,37 @@ class FlyoutTintTest(TestCase):
     def test_text_reads_as_well_as_on_the_grey(self):
 
         for is_dark, base, texts in (
-            (True, DARK_BASE, ((236,) * 3, (171,) * 3, (149,) * 3)),
-            (False, LIGHT_BASE, ((27,) * 3, (85,) * 3, (102,) * 3))
+            (True, (DARK_BASE,) * 3, DARK_TEXTS),
+            (True, DARK_DIALOG, DARK_TEXTS),
+            (True, DARK_DIALOG_FOOTER, DARK_TEXTS),
+            (False, (LIGHT_BASE,) * 3, LIGHT_TEXTS),
+            (False, LIGHT_DIALOG, LIGHT_TEXTS),
+            (False, LIGHT_DIALOG_FOOTER, LIGHT_TEXTS)
         ):
             for wallpaper in itertools.product(range(0, 256, 51), repeat=3):
-                colour = get_flyout_colour(wallpaper, is_dark)
+                colour = get_flyout_colour(wallpaper, is_dark, base)
 
                 for text in texts:
-                    self.assertGreaterEqual(get_contrast(text, colour), get_contrast(text, (base,) * 3) - 0.001,
+                    self.assertGreaterEqual(get_contrast(text, colour), get_contrast(text, base) - 0.001,
                                             (wallpaper, colour, text))
 
     def test_a_grey_wallpaper_leaves_the_grey(self):
         for value in (0, 90, 255):
             self.assertEqual(get_flyout_colour((value,) * 3, True), (DARK_BASE,) * 3)
             self.assertEqual(get_flyout_colour((value,) * 3, False), (LIGHT_BASE,) * 3)
+
+    def test_dialogs_start_from_their_own_colours(self):
+        """The numbers here are those of style_souldigger.css, which can't be read from the tint."""
+
+        with open(CSS_PATH, encoding="utf-8") as file_handle:
+            css = file_handle.read()
+
+        for name, light, dark in (
+            ("card", LIGHT_DIALOG, DARK_DIALOG),
+            ("win", LIGHT_DIALOG_FOOTER, DARK_DIALOG_FOOTER)
+        ):
+            colours = re.findall(rf"^ +--sd-{name}: (#[0-9a-f]{{6}});", css, re.MULTILINE)[:2]
+            self.assertEqual(colours, ["#%02x%02x%02x" % light, "#%02x%02x%02x" % dark])
 
     def test_hue_of_the_wallpaper(self):
 

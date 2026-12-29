@@ -201,7 +201,7 @@ class Glimpse(Gtk.Box):
         box = Gtk.Box(spacing=4)
         before, number, after = text.partition(number)
 
-        for part, css_classes in ((before, ("sd-t2", "sd-small")), (number, ("sd-subtitle",)),
+        for part, css_classes in ((before, ("sd-t2", "sd-small")), (number, ("sd-large-strong",)),
                                   (after, ("sd-t2", "sd-small"))):
             if part.strip():
                 label = new_label(part.strip(), css_classes=css_classes, ellipsize=False)
@@ -279,7 +279,7 @@ class Glimpse(Gtk.Box):
         words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.START)
         words.append(new_label(_("The artist they download most"), css_classes=("sd-t2", "sd-small"), wrap=True))
         is_long = max(map(len, count.key.split())) > MAX_WORD_LETTERS
-        name = new_label(count.key, css_classes=("sd-body-strong" if is_long else "sd-subtitle",))
+        name = new_label(count.key, css_classes=("sd-body-strong" if is_long else "sd-large-strong",))
         words.append(limit_lines(name, 2))
         words.append(new_label(format_users(len(count.usernames)), css_classes=("sd-t2", "sd-small")))
 

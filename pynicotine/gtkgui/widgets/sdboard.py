@@ -281,9 +281,12 @@ class Board(Gtk.Widget):
         self._from_places = {}     # where it leaves from
         self._appeared_at = {}
         self._moved_at = 0
+        self._frame_time = None    # the same for all that moves in a frame
         self._tick_id = None
         self._drag = None          # {"card_id", "x", "y", "start_x", "start_y", "width", "height", "order", "over"}
         self._pressed_id = None
+        self._menu_popover = None  # the last menu opened
+        self._menu_place = None    # (card id, its right edge and top when it began to move, offset of the menu)
 
         for group_id in group_ids:
             self.groups[group_id] = title = GroupTitle()
@@ -305,11 +308,9 @@ class Board(Gtk.Widget):
 
         self._actions = Gio.SimpleActionGroup()
 
-        for name, callback in (("before", self._on_move_before), ("after", self._on_move_after),
-                               ("hide", self._on_hide)):
-            action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType("s"))
-            action.connect("activate", callback)
-            self._actions.add_action(action)
+        action = Gio.SimpleAction(name="hide", parameter_type=GLib.VariantType("s"))
+        action.connect("activate", self._on_hide)
+        self._actions.add_action(action)
 
         self.insert_action_group("sdboard", self._actions)
 
@@ -360,6 +361,25 @@ class Board(Gtk.Widget):
         self._places = {}
         self._from_places = {}
         self.set_state(order, hidden)
+
+    def set_group_order(self, group_ids):
+        """The same groups in another order, at once. The order of the cards in each one stays."""
+
+        if list(group_ids) == list(self.groups):
+            return
+
+        self.cancel_drag()
+        self.groups = {group_id: self.groups[group_id] for group_id in group_ids}
+        self.order = self._sort_by_group(self.order)
+        self._from_places = {}
+        self.queue_resize()
+
+    def get_group_top(self, group_id):
+        """Where the title of a group goes, or None if it isn't shown."""
+
+        rects, _height = self._get_rects(max(self.get_width(), round(MIN_WIDTH * get_ui_scale())))
+        rect = rects.get(("group", group_id))
+        return rect[1] if rect is not None else None
 
     def _sort_by_group(self, card_ids):
 
@@ -473,25 +493,15 @@ class Board(Gtk.Widget):
     def _fill_menu(self, menu_button, card_id):
 
         menu = Gio.Menu()
-        section = Gio.Menu()
-        rows = () if not self.cards[card_id].can_move else (
-            (_("Move before"), "before", self._get_neighbour(card_id, -1) is not None),
-            (_("Move after"), "after", self._get_neighbour(card_id, 1) is not None)
-        )
+        can_move = self.cards[card_id].can_move
 
-        for label, action, is_enabled in rows:
-            item = Gio.MenuItem.new(label, None)
-            # An item with an action that doesn't exist is greyed out
-            item.set_action_and_target_value(f"sdboard.{action}" if is_enabled else "sdboard.none",
-                                             GLib.Variant("s", card_id))
-            icon_name = get_menu_icon(label)
-
-            if icon_name:
-                item.set_icon(Gio.ThemedIcon.new(icon_name))
-
+        if can_move:
+            section = Gio.Menu()
+            item = Gio.MenuItem.new(None, None)
+            item.set_attribute_value("custom", GLib.Variant("s", "move"))
             section.append_item(item)
+            menu.append_section(None, section)
 
-        menu.append_section(None, section)
         section = Gio.Menu()
         item = Gio.MenuItem.new(_("Hide this card"), None)
         item.set_action_and_target_value("sdboard.hide", GLib.Variant("s", card_id))
@@ -499,24 +509,97 @@ class Board(Gtk.Widget):
         section.append_item(item)
         menu.append_section(None, section)
         menu_button.set_menu_model(menu)
+        self._menu_popover = menu_button.get_popover()
+        self._menu_place = None
 
-    def _on_move_before(self, _action, parameter):
-        self._move_step(parameter.get_string(), -1)
+        if can_move:
+            self._menu_popover.add_child(self._create_move_row(card_id), "move")
 
-    def _on_move_after(self, _action, parameter):
-        self._move_step(parameter.get_string(), 1)
+    def _create_move_row(self, card_id):
+        """"Move", with an arrow for each side. The menu stays open: a card can go more than one place."""
 
-    def _move_step(self, card_id, step):
+        row = Gtk.Box(spacing=4)
+        row.add_css_class("sd-board-move")
+        row.append(Gtk.Label(label=_("Move"), xalign=0, hexpand=True))
+        buttons = {}
+
+        for step in (-1, 1):
+            buttons[step] = button = Gtk.Button()
+            button.add_css_class("flat")
+            button.add_css_class("sd-icon-button")
+            button.connect("clicked", self._on_move_clicked, card_id, step, buttons)
+            row.append(button)
+
+        self._update_move_buttons(card_id, buttons)
+        return row
+
+    def _hold_menu(self):
+        """The menu stays where it was while its card goes away: the arrow is still under the pointer, to press it
+        again."""
+
+        if self._menu_place is None:
+            return
+
+        card_id, start_right, start_top, (offset_x, offset_y) = self._menu_place
+        rects, _height = self._get_rects(self.get_width())
+
+        if card_id not in rects:
+            return
+
+        pos_x, pos_y = self._get_place(card_id, rects[card_id])
+        self._menu_popover.set_offset(
+            round(offset_x + start_right - pos_x - rects[card_id][2]), round(offset_y + start_top - pos_y))
+
+    def _update_move_buttons(self, card_id, buttons):
+
+        for step, button in buttons.items():
+            icon_name, text = {
+                "left": ("sd-arrow-left-symbolic", _("Move left")),
+                "right": ("sd-arrow-right-symbolic", _("Move right")),
+                "up": ("sd-arrow-up-symbolic", _("Move Up")), "down": ("sd-arrow-down-symbolic", _("Move Down"))
+            }[self._get_direction(card_id, step)]
+            button.set_icon_name(icon_name)
+            button.set_tooltip_text(text)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [text])
+            button.set_sensitive(self._get_neighbour(card_id, step) is not None)
+
+    def _get_direction(self, card_id, step):
+        """Where the card goes on the screen: the next one can be beside it, or in another row."""
+
+        rects, _height = self._get_rects(max(self.get_width(), round(MIN_WIDTH * get_ui_scale())))
+        other_id = self._get_neighbour(card_id, step)
+        tops = [rects[other][1] for other in self.get_group_cards(self.cards[card_id].shape.group)]
+
+        if other_id is not None:
+            is_beside = rects[other_id][1] == rects[card_id][1]
+        else:
+            is_beside = len(set(tops)) < len(tops)
+
+        if is_beside:
+            return "left" if step < 0 else "right"
+
+        return "up" if step < 0 else "down"
+
+    def _on_move_clicked(self, button, card_id, step, buttons):
 
         other_id = self._get_neighbour(card_id, step)
 
         if other_id is None:
             return
 
+        if self._menu_place is None:
+            left, top = self._places[card_id]
+            card_width = self._get_rects(self.get_width())[0][card_id][2]
+            self._menu_place = (card_id, left + card_width, top, self._menu_popover.get_offset())
+
         self._move(card_id, other_id)
         self.on_changed()
-        # The keyboard stays on the card, which is seen again if it left the page
-        self.cards[card_id].menu_button.grab_focus()
+        had_focus = button.has_focus()
+        self._update_move_buttons(card_id, buttons)
+
+        if had_focus and not button.get_sensitive():
+            # At the end: the keyboard goes to the other arrow, not out of the menu
+            buttons[-step].grab_focus()
 
     def _on_hide(self, _action, parameter):
 
@@ -591,12 +674,10 @@ class Board(Gtk.Widget):
     def do_size_allocate(self, width, _height, _baseline):
 
         rects, _total_height = self._get_rects(width)
-        progress = self._get_progress()
 
-        for card_id, (goal_x, goal_y, card_width, card_height) in rects.items():
-            from_x, from_y = self._from_places.get(card_id, (goal_x, goal_y))
-            pos_x = from_x + (goal_x - from_x) * progress
-            pos_y = from_y + (goal_y - from_y) * progress
+        for card_id, rect in rects.items():
+            goal_x, goal_y, card_width, card_height = rect
+            pos_x, pos_y = self._get_place(card_id, rect)
 
             if card_id not in self.cards:
                 self._places[card_id] = (pos_x, pos_y)
@@ -617,6 +698,14 @@ class Board(Gtk.Widget):
             if card.size != (card_width, card_height):
                 # Not now: a card that hides a column can't do it in the middle of getting its place
                 after_layout(card, card.set_size, card_width, card_height)
+
+    def _get_place(self, card_id, rect):
+        """Where it is now, on its way to its place."""
+
+        goal_x, goal_y, _width, _height = rect
+        from_x, from_y = self._from_places.get(card_id, (goal_x, goal_y))
+        progress = self._get_progress()
+        return from_x + (goal_x - from_x) * progress, from_y + (goal_y - from_y) * progress
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
@@ -640,7 +729,7 @@ class Board(Gtk.Widget):
         if not animations_enabled():
             return 1.0
 
-        return EASE(max(0.0, min(1.0, (monotonic() - self._moved_at) / SLIDE_TIME)))
+        return EASE(max(0.0, min(1.0, ((self._frame_time or monotonic()) - self._moved_at) / SLIDE_TIME)))
 
     def _start_ticking(self):
 
@@ -649,7 +738,7 @@ class Board(Gtk.Widget):
 
     def _on_tick(self, *_args):
 
-        now = monotonic()
+        now = self._frame_time = monotonic()
 
         for card_id, appeared_at in list(self._appeared_at.items()):
             progress = min(1.0, (now - appeared_at) / FADE_TIME) if animations_enabled() else 1.0
@@ -663,8 +752,11 @@ class Board(Gtk.Widget):
 
         self.queue_allocate()
 
+        self._hold_menu()
+
         if self._drag is None and not self._appeared_at and now - self._moved_at > SLIDE_TIME + 0.05:
             self._from_places = {}
+            self._frame_time = None
             self._tick_id = None
             return GLib.SOURCE_REMOVE
 
@@ -839,7 +931,7 @@ def _place(widget, left, top, width, height):
 
 def _scroll_page(page, controller, delta_y):
 
-    notice_wheel(page, delta_y)
+    notice_wheel(page, delta_y, controller.get_unit())
     adjustment = page.get_vadjustment()
     # The same step as GTK's
     step = 1 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else adjustment.get_page_size() ** (2 / 3)

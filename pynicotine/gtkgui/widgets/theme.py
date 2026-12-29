@@ -9,6 +9,8 @@ import re
 import shutil
 import sys
 
+from functools import lru_cache
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -1355,6 +1357,10 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
     elif position == Gtk.PositionType.TOP:
         popover.set_offset(0, -_scale_px(gap, get_ui_scale()))
 
+    if popover.get_mapped():
+        # It already has its place, without the gap: one that is made each time it opens has no other chance
+        popover.present()
+
 
 def _attach_submenu(popover, row):
     """A submenu goes beside its row, as in WinUI (CascadingMenuHelper): over the margin of its menu, up to the edge of
@@ -1589,19 +1595,37 @@ def install_popover_rules():
     GObject.add_emission_hook(Gtk.SearchEntry, "stop-search", _on_stop_search)
 
 
+GRAB_CURSOR_SIZES = (32, 48, 64)  # Pictures in icons/cursors, drawn by data/scripts/draw_hands.py
+
+
+def _get_windows_cursor_size():
+
+    from ctypes import windll
+    return windll.user32.GetSystemMetrics(13)  # SM_CXCURSOR
+
+
+@lru_cache(maxsize=None)
 def get_grab_cursor(is_grabbing=False):
     """The open hand over what can be dragged, and the closed one while it is."""
 
     name = "grabbing" if is_grabbing else "grab"
 
-    if sys.platform == "win32":
-        # GTK on Windows doesn't know these two and shows no cursor at all, but it carries their picture
-        try:
-            texture = Gdk.Texture.new_from_resource(f"/org/gtk/libgdk/cursor/{name}")
-            return Gdk.Cursor.new_from_texture(texture, texture.get_width() // 2, texture.get_height() // 2,
-                                               Gdk.Cursor.new_from_name("move"))
+    if sys.platform != "win32":
+        return Gdk.Cursor.new_from_name(name)
 
-        except (GLib.Error, TypeError):
-            return Gdk.Cursor.new_from_name("move")
+    # Windows has no such hands. The ones GTK carries are black and a third wider than the hand Windows shows over
+    # a link, so these are our own, as large as that one. Windows doesn't scale them: there is one for each size.
+    fallback = Gdk.Cursor.new_from_name("move")
 
-    return Gdk.Cursor.new_from_name(name)
+    try:
+        cursor_size = _get_windows_cursor_size()
+        size = min(GRAB_CURSOR_SIZES, key=lambda candidate: abs(candidate - cursor_size))
+        texture = Gdk.Texture.new_from_filename(
+            os.path.join(GTK_GUI_FOLDER_PATH, "icons", "cursors", f"{name}-{size}.png"))
+
+    except (GLib.Error, OSError) as error:
+        log.add_debug("Cannot load the picture of a cursor: %s", error)
+        return fallback
+
+    # The same point of the palm in both hands, so that it doesn't jump when it closes
+    return Gdk.Cursor.new_from_texture(texture, size * 11 // 32, size * 13 // 32, fallback)

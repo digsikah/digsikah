@@ -19,7 +19,7 @@ CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 # Size (px at the Normal size and 100 %) and weight of the ramp. 13: the tabs at the top (--sd-fs-tab)
-RAMP = {(12, 400), (12, 600), (13, 400), (13, 600), (14, 400), (14, 600), (20, 600), (28, 600)}
+RAMP = {(12, 400), (12, 600), (13, 400), (13, 600), (14, 400), (14, 600), (18, 600), (20, 600), (28, 600)}
 # Letters inside a shape of fixed size: they follow the shape, not the text (as GLYPHS in test_sd_type_ramp)
 GLYPH_CLASSES = {"sd-person-avatar", "sd-profile-picture-empty", "sd-me-initial", "sd-me-header-initial",
                  "sd-avatar"}

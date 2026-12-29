@@ -256,7 +256,7 @@ def main():
         cell.choose()
         click_on(page.scrolled, cell)
         empty_click["loose"] = [page.chosen_path == cell.item.file_path]
-        click_empty(page.scrolled, page.scrolled.get_width() / 2, page.scrolled.get_height() - 4)
+        click_empty(page.scrolled, page.scrolled.get_width() / 2, 2)  # over the first one
         empty_click["loose"].append(page.chosen_path is None)
 
     def init(self, *args, **kwargs):

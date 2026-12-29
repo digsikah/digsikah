@@ -21,11 +21,15 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import GObject  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdwaveform  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdsettings  # pylint: disable=import-outside-toplevel
 
     results = {}
+    # Their options are only there on Windows
+    sdaudio.is_available = sdaudio.has_equalizer = sdwaveform.is_available = lambda: True
 
     def children(widget):
         child = widget.get_first_child()
@@ -121,12 +125,21 @@ def main():
             settings.on_open_found("chat", field)
 
         sdsettings.show_found = original
+        player_rows = [row for section_id, row in settings.all_rows if section_id == "player"]
+        player = []
+
+        for is_active in (True, False):
+            player_rows[0].widget.set_active(is_active)
+            player.append([row.title for row in player_rows
+                           if row.revealer is None or row.revealer.get_reveal_child()])
+
         ask.widget.set_active(False)
         asks = config.sections["ui"]["exitdialog"]
         ask.widget.set_active(True)
 
         return {"switches_with_chevron": switch_keys, "states": states, "asks": bool(asks),
-                "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts}
+                "found": [lit[0] is field.parent_card, lit[1] is field.found_widget], "counts": counts,
+                "player": player}
 
     def check_values(application):
         """What restoring a section, a port or a text that's still being typed leave saved and applied."""
