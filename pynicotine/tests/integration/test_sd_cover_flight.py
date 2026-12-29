@@ -137,6 +137,47 @@ class CoverFlightTest(TestCase):
                 with self.subTest(start=start.left, is_busy=is_busy):
                     self.check_flight(start, end, is_busy)
 
+    @skipUnless(sys.platform == "win32", "Only on Windows")
+    def test_the_rest_of_the_window_comes_with_it(self):
+        """As one piece: under it on the way, and in its place when it lands. Then it fades."""
+
+        green = b"\x00\xff\x00"
+        texture = Gdk.MemoryTexture.new(
+            400, 220, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(b"\x00\xff\x00\xff" * 400 * 220), 400 * 4)
+        panel = sdcoverflight.Panel(sdcoverflight.get_picture(texture), 20, 10)
+
+        def get_pixel(left, top):
+            width, _height, pixels = read_screen()
+            offset = (top * width + left) * 4
+            return pixels[offset:offset + 3]
+
+        landed, places = [], []
+
+        with patch.object(sdcoverflight, "call_from_thread", lambda callback: callback()):
+            flight = CoverFlight(create_texture(400, 400), BAR, WINDOW, 600, Mock(), lambda: landed.append(True), panel)
+
+            while not landed and flight.error is None:
+                width, height, pixels = read_screen()
+                lines = [line for line in range(0, height, 2)
+                         if pixels.count(green, line * width * 4, (line + 1) * width * 4) > 10]
+                cover = find_cover()
+
+                if lines and cover:
+                    places.append((cover, lines[0], lines[-1]))
+
+            self.assertIsNone(flight.error)
+            time.sleep(0.1)
+            under, corner = get_pixel(840, 700), get_pixel(641, 728)
+            flight.finish()
+            flight.thread.join(5)
+
+        time.sleep(0.1)
+        print("\nWith its window:", places)
+        self.assertEqual(under, green)
+        self.assertNotEqual(corner, green)
+        self.assertNotEqual(get_pixel(840, 700), green)
+        self.assertGreater(len(places), 2)
+
     def check_flight(self, start, end, is_busy):
 
         calls = []
@@ -217,7 +258,7 @@ class HiddenWindowTest(TestCase):
         from pynicotine.gtkgui.sdplayerwindow import PlayerWindow  # pylint: disable=import-outside-toplevel
 
         self.owner = PlayerWindow
-        self.window = Mock(flight=None, rows=(Gtk.Box(), Gtk.Box()), _flight_id=None, _reveal_id=None)
+        self.window = Mock(flight=None, _flight_id=None, _reveal_id=None)
         self.window._reveal = lambda: PlayerWindow._reveal(self.window)
         self.window._set_cloaked = self.set_cloaked
         self.set_cloaked(False)
@@ -227,14 +268,10 @@ class HiddenWindowTest(TestCase):
         self.window._is_cloaked = is_cloaked
 
     def check(self, is_seen):
-
         self.assertEqual(self.window._is_cloaked, not is_seen)
-        self.assertEqual([row.has_css_class("sd-arriving") for row in self.window.rows], [not is_seen] * 2)
 
     def test_it_is_seen_when_the_cover_arrives(self):
 
-        self.check(False)
-        self.owner._on_flying_in(self.window)
         self.check(False)
         self.owner._on_flown_in(self.window)
         self.check(True)

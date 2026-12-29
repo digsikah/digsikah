@@ -20,6 +20,7 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
+from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine import sdaudio
@@ -49,11 +50,12 @@ from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdcoverflight import can_fly
 from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight
+from pynicotine.gtkgui.widgets.sdcoverflight import get_picture
 from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
 from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
 from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
+from pynicotine.gtkgui.widgets.sdcoverflight import Panel
 from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
-from pynicotine.gtkgui.widgets.sdcoverflight import START_TIME
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -79,7 +81,6 @@ FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
 FRAME_TIME = 16
-REVEAL_TIME = 240            # the cover is almost there, and hides all but the texts of the window
 LONGEST_HIDE_TIME = 1000     # whatever happens, the window you've opened is seen
 NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
 COVER_RADIUS = 8             # that of the window, over it
@@ -394,12 +395,13 @@ class PlayerWindow(Window):
         for line in self.waveform_lines:
             add_css_class(line, "sd-waveform-line")
 
-        self.rows = (self._create_texts(), self.waveform_lines[0], self._create_position(), self.waveform_lines[1],
-                     self._create_controls())
-
-        for row in self.rows:
-            add_css_class(row, "sd-player-row")
+        for row in (self._create_texts(), self.waveform_lines[0], self._create_position(), self.waveform_lines[1],
+                    self._create_controls()):
             body.append(row)
+
+        self.background = Gtk.Box()  # nothing is seen of it: it has the colour of the window
+        add_css_class(self.background, "sd-player-background")
+        body.append(self.background)
 
         widget.set_child(FixedColumn(body))  # as wide as the cover, whatever the title
 
@@ -1187,7 +1189,6 @@ class PlayerWindow(Window):
                 start, texture = self.player.get_cover_place(), self.player.get_cover_texture()
 
                 if start is not None and texture is not None and can_fly():
-                    self.cover.set_opacity(0)
                     self._hide_until_landing()
 
                     if self.cover.key == self._shown_path and self.cover.picture is not None:
@@ -1250,14 +1251,10 @@ class PlayerWindow(Window):
         self._call_windows(call)
 
     def _hide_until_landing(self):
-        """The cover travels alone, as when it goes back: the window would be there before it, with a hole."""
+        """The cover travels with a picture of the rest: the window itself would be there before it."""
 
         self.widget.realize()  # its window of Windows
         self._set_cloaked(True)
-
-        for row in self.rows:
-            add_css_class(row, "sd-arriving")
-
         self._reveal_id = GLib.timeout_add(LONGEST_HIDE_TIME, self._reveal)
 
     def _reveal(self):
@@ -1269,18 +1266,26 @@ class PlayerWindow(Window):
         if self._is_cloaked:
             self._set_cloaked(False)
 
-        for row in self.rows:
-            remove_css_class(row, "sd-arriving")
-
         return GLib.SOURCE_REMOVE
 
-    def _on_flying_in(self):
+    def _get_panel(self):
+        """What is under the cover, as it is now, on the colour that Mica more or less has here."""
 
-        self.on_cover_here(True, True)
+        body = self.stage.get_parent()
+        width, height = body.get_width(), body.get_height()
+        top = self.cover.get_height() - 2 * COVER_RADIUS  # the corners of the cover are round when it leaves
+        scale = self.widget.get_scale_factor()
 
-        if self._reveal_id is not None:
-            GLib.source_remove(self._reveal_id)
-            self._reveal_id = GLib.timeout_add(round(START_TIME * 1000) + REVEAL_TIME, self._reveal)
+        if top <= 0 or height <= top:
+            return None
+
+        snapshot = Gtk.Snapshot()
+        snapshot.scale(scale, scale)
+        snapshot.append_color(self.background.get_color(), Graphene.Rect().init(0, 0, width, height))
+        Gtk.WidgetPaintable(widget=body).snapshot(snapshot, width, height)
+        texture = self.widget.get_renderer().render_texture(
+            snapshot.to_node(), Graphene.Rect().init(0, top * scale, width * scale, (height - top) * scale))
+        return Panel(get_picture(texture), 2 * COVER_RADIUS * scale, COVER_RADIUS * get_ui_scale() * scale)
 
     def _fly_in(self, texture, start):
 
@@ -1288,7 +1293,6 @@ class PlayerWindow(Window):
         end = get_screen_place(self.cover, top_radius=COVER_RADIUS)
 
         if end is None or not is_same_screen(start, end):
-            self.cover.set_opacity(1)
             self._reveal()
             self._grow_cover()
             self.on_cover_here(True, False)
@@ -1296,12 +1300,11 @@ class PlayerWindow(Window):
 
         self.flight = CoverFlight(
             texture, start, end, FLY_IN_TIME,
-            on_start=self._on_flying_in, on_land=self._on_flown_in)
+            on_start=lambda: self.on_cover_here(True, True), on_land=self._on_flown_in, panel=self._get_panel())
         return GLib.SOURCE_REMOVE
 
     def _on_flown_in(self):
         self._reveal()
-        self.cover.set_opacity(1)
         self._finish_flight(self.cover)
 
     def _fly_out(self):
@@ -1361,8 +1364,6 @@ class PlayerWindow(Window):
         if self.flight is not None:
             self.flight.cancel()
             self.flight = None
-
-        self.cover.set_opacity(1)
 
         if not is_closing:
             self._reveal()
