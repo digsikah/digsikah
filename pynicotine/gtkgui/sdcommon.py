@@ -11,6 +11,9 @@ from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import remove_css_class
+
+BAN_MOMENT = 400  # ms: the 250 of the change, and some room for a slow screen
 
 
 def get_database():
@@ -20,6 +23,27 @@ def get_database():
         return None
 
     return core.souldigger.db
+
+
+def is_banned(username):
+    """Whether you banned them from your files, from writing to you or from both."""
+    return core.network_filter.is_user_banned(username) or core.network_filter.is_user_ignored(username)
+
+
+def show_ban_moment(widget):
+    """You have just banned someone, or removed the ban: what changes in widget does it softly, so it's noticed. Call it
+    before the change."""
+
+    def finish():
+        remove_css_class(widget, "sd-ban-moment")
+        widget.sd_ban_timer = None
+        return GLib.SOURCE_REMOVE
+
+    if getattr(widget, "sd_ban_timer", None) is not None:
+        GLib.source_remove(widget.sd_ban_timer)
+
+    add_css_class(widget, "sd-ban-moment")
+    widget.sd_ban_timer = GLib.timeout_add(BAN_MOMENT, finish)
 
 
 def call_from_thread(callback, *args):

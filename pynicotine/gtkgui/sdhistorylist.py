@@ -10,6 +10,8 @@ from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.gtkgui.sdcommon import is_banned
+from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -69,6 +71,7 @@ class HistoryList(Gtk.Box):
         self.setup_name = setup_name
         self._is_searching = False
         self._open_groups = set()
+        self._labels = []  # of the cells there are, which the rows share as they scroll
         self._figure_width = self._measure("999,9 MB")
 
         self.store = Gio.ListStore(item_type=HistoryItem)
@@ -181,7 +184,9 @@ class HistoryList(Gtk.Box):
         label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         label.sd_username = None
         label.sd_tree_row = None
+        label.sd_ban_mark = None
         list_item.sd_label = label
+        self._labels.append(label)
 
         if key == "file":
             full_text_when_cut(label)
@@ -191,6 +196,15 @@ class HistoryList(Gtk.Box):
             box.append(label)
             box.append(list_item.sd_num_files)
             list_item.set_child(Gtk.TreeExpander(child=box))
+        elif key == "user":
+            # After the name, so that all the names start at the same place
+            label.sd_ban_mark = Gtk.Image(
+                icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
+            add_css_class(label.sd_ban_mark, "sd-banned-mark")
+            box = Gtk.Box(spacing=8)
+            box.append(label)
+            box.append(label.sd_ban_mark)
+            list_item.set_child(box)
         else:
             list_item.set_child(label)
 
@@ -205,12 +219,10 @@ class HistoryList(Gtk.Box):
             set_size_request_unscaled(label, self._figure_width, -1)
 
         # The same menu on any cell of the row, as in every list with names
-        cell = list_item.get_child()
+        cell = label.sd_cell_child = list_item.get_child()
         add_context_click(cell, lambda pos_x, pos_y: self._popup_menu(cell, label, pos_x, pos_y))
 
     def _bind_cell(self, _factory, list_item, key):
-
-        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
 
         label = list_item.sd_label
         tree_row = list_item.get_item()
@@ -233,7 +245,6 @@ class HistoryList(Gtk.Box):
 
         elif key == "user":
             label.set_label("" if item.is_child else row["username"])
-            update_banned_name(label, row["username"])
 
         elif key == "file":
             self._bind_file(list_item, tree_row, item)
@@ -248,6 +259,43 @@ class HistoryList(Gtk.Box):
 
             for name, css_class in self.COLOUR_CLASSES.items():
                 set_css_class(label, css_class, name == colour)
+
+        self._show_ban(label)
+
+    @staticmethod
+    def _show_ban(label):
+        """All the row of someone you banned steps back to grey, with a ⊘ after the name."""
+
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
+
+        username = label.sd_username
+        cell = label.sd_cell_child.get_parent()
+
+        if cell is not None:
+            set_css_class(cell, "sd-banned-row", is_banned(username))
+
+        if label.sd_ban_mark is None:
+            return
+
+        update_banned_name(label, username)
+
+        if label.get_label():
+            update_banned_mark(label.sd_ban_mark, username)
+        else:
+            label.sd_ban_mark.set_visible(False)
+
+    def update_ban(self, username):
+        """In place, so the list keeps its scroll position."""
+
+        show_ban_moment(self.view)
+
+        for label in self._labels:
+            if label.sd_username == username:
+                if label.sd_ban_mark is not None:
+                    show_ban_moment(label.sd_ban_mark)
+
+                self._show_ban(label)
 
     def _bind_file(self, list_item, tree_row, item):
 

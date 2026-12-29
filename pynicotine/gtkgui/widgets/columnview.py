@@ -343,6 +343,9 @@ class _Cell:
         if view.group_row_class:
             self._set_row_class(view.group_row_class, is_group)
 
+        if view.banned_row_callback is not None:
+            self._set_row_class("sd-banned-row", view.banned_row_callback(view, row))
+
     def _set_row_class(self, css_class, active):
         """Mark the cells of a whole row (e.g. an album row). Changing the row widget
         itself from a cell makes GTK crash, so the cells carry the style."""
@@ -518,6 +521,7 @@ class ColumnTreeView:
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
         self.group_row_class = None
+        self.banned_row_callback = None  # Whether a row is of someone you banned: all of it steps back to grey
         self.flatten_single_child_groups = False  # A group of one row is shown as that row
         self.default_sort_key_callback = None
         self._search_entry = search_entry  # type-to-search is not supported yet

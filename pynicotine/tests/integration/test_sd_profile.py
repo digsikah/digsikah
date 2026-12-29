@@ -162,6 +162,9 @@ class ProfileTest(TestCase):
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
+    def test_a_ban_greys_the_whole_row_in_history(self):
+        self.assertEqual(self.results["ban_cells"], [[0, False], [5, True], [0, False]])
+
     def test_numbers_of_history_follow_its_search(self):
         """Users and denied files, with everyone and with only one."""
         self.assertEqual([numbers.split(" · ")[2:] for numbers in self.results["history_numbers"]],
