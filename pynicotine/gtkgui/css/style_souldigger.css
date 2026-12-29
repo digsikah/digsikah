@@ -4235,7 +4235,7 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
     background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
 /* No room over the first song nor under the last one: each is in the middle of its two lines. The last one ends as the box */
 list.sd-album-songs { padding: 0; }
-list.sd-album-songs > row:last-child { border-radius: 0 0 3px 3px; }
+list.sd-album-songs > row:last-child { border-radius: 0 0 4px 4px; }
 /* The title of a disc: far from the songs over it, and close to its own */
 box.sd-album-disc { margin: 24px 0 4px 0; }
 list.sd-album-songs > row:first-child > box.sd-album-disc { margin-top: 16px; }
