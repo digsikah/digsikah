@@ -36,8 +36,8 @@ def create_texture(width, height):
         width, height, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(line * height), width * 4)
 
 
-def find_cover():
-    """Left, top and size of the cover on the screen, or None. It's looked for in its rows and columns of pure red."""
+def read_screen():
+    """Its top left part: how wide it is, how high, and its pixels."""
 
     import ctypes  # pylint: disable=import-outside-toplevel
     from ctypes import wintypes  # pylint: disable=import-outside-toplevel
@@ -65,7 +65,13 @@ def find_cover():
     gdi32.DeleteObject(bitmap)
     gdi32.DeleteDC(context)
     user32.ReleaseDC(None, screen)
+    return width, height, pixels
 
+
+def find_cover():
+    """Left, top and size of the cover on the screen, or None. It's looked for by its left half, of pure red."""
+
+    width, height, pixels = read_screen()
     lines = [line for line in range(height)
              if pixels.count(b"\x00\x00\xff", line * width * 4, (line + 1) * width * 4) > 10]
 
@@ -93,7 +99,7 @@ class CoverFlightTest(TestCase):
 
         pieces, (end_time, end_value) = sdcoverflight.get_curve(lambda progress: 40 + 360 * ease(progress), 0.3)
         self.assertEqual(pieces[0][:2], (0, 40))
-        self.assertEqual((end_time, end_value), (0.3, 400))
+        self.assertEqual((end_time, end_value), (sdcoverflight.START_TIME + 0.3, 400))
 
         for (piece_time, value, speed), (next_time, next_value) in zip(
                 pieces, [piece[:2] for piece in pieces[1:]] + [(end_time, end_value)]):
@@ -149,6 +155,7 @@ class CoverFlightTest(TestCase):
             sys.setswitchinterval(0.005)
             time.sleep(0.1)
             landed = find_cover()
+            width, _height, pixels = read_screen()
             flight.finish()
             flight.thread.join(5)
 
@@ -162,6 +169,11 @@ class CoverFlightTest(TestCase):
             self.assertAlmostEqual(found, expected, delta=2)
 
         self.assertGreater(len({place for _time, place in way}), 5)
+
+        # The corners that are round, at the top, let what is behind be seen
+        for line, is_red in ((end.top, False), (end.top + end.size // 2, True)):
+            offset = (line * width + end.left) * 4
+            self.assertEqual(pixels[offset:offset + 3] == b"\x00\x00\xff", is_red)
 
     @skipUnless(sys.platform == "win32", "Only on Windows")
     def test_it_can_be_left_half_way(self):

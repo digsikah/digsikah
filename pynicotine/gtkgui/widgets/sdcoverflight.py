@@ -16,6 +16,7 @@ from pynicotine.logfacility import log
 
 LONGEST_WAIT = 3    # seconds, for the cover of the other window to be painted under this one
 FRAME_TIME = 0.02
+START_TIME = 0.05   # still, over the cover it leaves from, that goes meanwhile
 IDLE_TIME = 30      # seconds until the graphics card is left
 NUM_PIECES = 24     # straight ones, that make the curve
 
@@ -123,7 +124,7 @@ class CoverFlight:
                     self._call(self.on_start)
 
                     # Nothing to do on the way: Windows moves it, whatever is going on here
-                    if not self._can_go.wait(self.duration + FRAME_TIME):
+                    if not self._can_go.wait(START_TIME + self.duration + FRAME_TIME):
                         self._call(self.on_land)
                         self._can_go.wait(LONGEST_WAIT)
 
@@ -197,13 +198,13 @@ class FlyingWindow:
 
 def get_curve(value_at, duration):
     """An animation of Windows, in pieces: when each one starts, its value there, and how much it changes a second.
-    The last one only has when it ends and with what value."""
+    The last one only has when it ends and with what value. At first it waits in its place."""
 
-    times = [duration * number / NUM_PIECES for number in range(NUM_PIECES + 1)]
+    times = [START_TIME + duration * number / NUM_PIECES for number in range(NUM_PIECES + 1)]
     values = [value_at(number / NUM_PIECES) for number in range(NUM_PIECES + 1)]
     pieces = [(times[number], values[number], (values[number + 1] - values[number]) / (duration / NUM_PIECES))
               for number in range(NUM_PIECES)]
-    return pieces, (duration, values[-1])
+    return [(0, values[0], 0), *pieces], (times[-1], values[-1])
 
 
 class Compositor:
