@@ -3,10 +3,11 @@
 
 """The spacing shared by every section, in one place.
 
-Every section's boxes keep EDGE px from the left and right of the window and from the status bar. Between boxes and
-rows, GAP px, and the same between the line under the tab bar and the first row, so the row is centred between that
-line and the box. The main notebook takes EDGE - PAGE_MARGIN at the sides and at the bottom: the pages keep their own
-12 px there, and the window already leaves GAP px under the tab bar. test_sd_layout measures it in every section."""
+Every section's boxes keep EDGE px from the left and right of the window. Between boxes and rows, GAP px, and the same
+from the line under the tab bar to the first row and from the last box, or the small player, to the line of the status
+bar: the space above and below a section is always identical. The main notebook takes EDGE - PAGE_MARGIN at the sides:
+the pages keep their own 12 px there and at the bottom, and the window already leaves GAP px under the tab bar.
+Settings, Help and your profile have no tab bar or status bar: EDGE px above and below. test_sd_layout measures it."""
 
 import weakref
 

@@ -278,7 +278,35 @@ def main():
                  ("myshares-locked", self.myshares_ui.page, lambda: self.myshares.set_locked_only(True)),
                  ("banned", self.userbrowse_page,
                   self.sd_users.on_show_banned)]
-        state = {"index": 0}
+        # The same sections with the small player, which is then the last box
+        with_player = {"transfers", "chat", "users", "search", "myshares"}
+        num_without_player = len(pages)
+        pages += [(f"{page[0]}-player", *page[1:]) for page in pages if page[0] in with_player]
+        # And the pages that cover the sections, which have neither tabs nor status bar
+        covers = [("settings-player", self.application.on_preferences),
+                  ("own-profile-player", self.sd_users.show_own_profile)]
+        state = {"index": 0, "cover": 0}
+
+        def measure_player():
+            player_bar = self.sd_player.player_bar
+            stack = self.sd_chrome.content_stack
+            return {"player": bounds(player_bar, self.widget), "page": bounds(stack, self.widget) if stack else None,
+                    "window": [self.widget.get_width(), self.widget.get_height()]}
+
+        def cover_step():
+            index = state["cover"]
+
+            if index > 0:
+                results.setdefault("covers", {})[covers[index - 1][0]] = measure_player()
+
+            if index >= len(covers):
+                with open(output_path, "w", encoding="utf-8") as file_handle:
+                    json.dump(results, file_handle)
+                os._exit(0)  # pylint: disable=protected-access
+
+            covers[index][1]()
+            state["cover"] += 1
+            return True
 
         def step():
             index = state["index"]
@@ -286,10 +314,16 @@ def main():
             if index > 0:
                 results[pages[index - 1][0]] = measure(self)
 
+                if index > num_without_player:
+                    results[pages[index - 1][0]].update(measure_player())
+
+            if index == num_without_player:
+                self.sd_player._set_bar_visible(True)  # pylint: disable=protected-access
+                self.sd_player.play_button.set_tooltip_text("Play")  # it gets it when a song is opened
+
             if index >= len(pages):
-                with open(output_path, "w", encoding="utf-8") as file_handle:
-                    json.dump(results, file_handle)
-                os._exit(0)  # pylint: disable=protected-access
+                GLib.timeout_add(1200, cover_step)
+                return False
 
             # Like choosing the section in the tab bar: nothing to go back to, so no ← before the logo
             self.sd_chrome._navigating_by_tab = True  # pylint: disable=protected-access
