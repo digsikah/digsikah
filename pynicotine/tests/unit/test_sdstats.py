@@ -290,6 +290,18 @@ class SongsTest(TestCase):
             with self.subTest(path=path):
                 self.assertEqual(get_song_title(path, artist), title)
 
+    def test_song_title_is_the_one_of_its_tag(self):
+
+        for title_tag, title in (
+            ("Hallelujah", "Hallelujah"), ("99 Luftballons", "99 Luftballons"), ("1979", "1979"),
+            ("Jeff Buckley - Grace", "Grace"), ("Track Star", "Track Star"),
+            # Nobody filled it in
+            ("Track 07", "Lover"), ("AudioTrack 07", "Lover"), ("Pista 7", "Lover"), ("07", "Lover"), ("", "Lover"),
+            (None, "Lover"), ("07 - lover.mp3", "Lover"), ("www.example.com", "Lover")
+        ):
+            with self.subTest(title_tag=title_tag):
+                self.assertEqual(get_song_title("/m/07 - Lover.mp3", "Jeff Buckley", title_tag), title)
+
 
 class StatisticsTest(TestCase):
 
@@ -554,3 +566,19 @@ class SavedTagsTest(TestCase):
 
         self.assertEqual(list(found), ["1.mp3", "2.mp3"])
         self.assertEqual(database.get_file_tags(), {})
+
+
+class TidyTagsTest(TestCase):
+
+    def test_in_one_line(self):
+
+        self.assertEqual(sdstats.tidy_tag("One\r\ntwo\tthree\x00"), "One two three")
+        self.assertEqual(sdstats.tidy_tag("\u202eabc\u202c def\u2028ghi"), "abc def ghi")
+        self.assertIsNone(sdstats.tidy_tag("\n"))
+        self.assertIsNone(sdstats.tidy_tag(None))
+        self.assertEqual(sdstats.tidy_tag("Sigur Rós – ( )"), "Sigur Rós – ( )")
+
+        tags = FileTags("Dub", "A  B", "C", None, 1999)
+        self.assertIs(sdstats.tidy_tags(tags), tags)
+        self.assertEqual(sdstats.tidy_tags(FileTags("Dub\nJazz", "A", "\x00", None, 1999)),
+                         FileTags("Dub Jazz", "A", None, None, 1999))

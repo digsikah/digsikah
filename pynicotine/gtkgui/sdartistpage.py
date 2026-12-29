@@ -14,7 +14,6 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
@@ -23,6 +22,7 @@ from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistphotos import PhotoFinder
 from pynicotine.gtkgui.sdcommon import call_from_thread
+from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import first_line_icon
 from pynicotine.gtkgui.sdpicturedialog import PictureFrame
@@ -200,6 +200,9 @@ class ArtistPage:
             self._show_album(cell, cell.item)
             self._wrap_title(cell, MAX_ONLY_TITLE_LINES if len(self.albums) == 1 else MAX_TITLE_LINES)
 
+            if len(self.albums) == 1:
+                cell.set_size_request(int(cell.width), -1)
+
         for cell, appearance in zip(self.appearance_cells, self.appearances):
             cell.width = self._get_cover_size()
             cell.cell.cover.set_size(cell.width)
@@ -232,7 +235,7 @@ class ArtistPage:
             # Back from an album, it's as you left it
             self._shown = shown
             self.albums, self.songs = find_artist_music(
-                self.artist, page.items["albums"], page.items["songs"], page.song_artists)
+                self.artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)
             self.appearances = find_artist_appearances(self.artist, page.items["albums"], page.song_artists)
             self._fill()
             self._read_albums()
@@ -393,7 +396,7 @@ class ArtistPage:
         """What is over the picture, or under the initial."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        box.append(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True))
+        box.append(limit_lines(new_label(self.artist, css_classes=("sd-subtitle",), wrap=True)))
 
         if summary := self._get_summary():
             box.append(new_label(summary, css_classes=("sd-body", "sd-artist-summary"), wrap=True))
@@ -722,7 +725,9 @@ class ArtistPage:
         self._show_album(cell, album)
         self.album_cells.append(cell)
         self._wrap_title(cell, MAX_ONLY_TITLE_LINES)
-        content.append(cell)
+        # With a long one, it would grow wider to be shorter, and the image of the cover would be cut
+        cell.set_size_request(int(size), -1)
+        content.append(FixedColumn(cell))
 
         songs = [self._read_songs[file_path] for file_path in self._album_order if file_path in self._read_songs]
         self.song_list = self._create_song_list(album, songs)
@@ -893,7 +898,7 @@ class ArtistPage:
         cover = Cover(SONG_COVER_SIZE)
         cover.set_icon_name("sd-music-note-symbolic")
         cover.set_valign(Gtk.Align.CENTER)
-        cover.show_album(item.key, item, self.collection_page.covers)
+        cover.show_album(item.key, item, self.collection_page.get_song_covers())
         content.append(cover)
 
         # Who else made it
@@ -976,12 +981,14 @@ class ArtistPage:
         page = self.collection_page
 
         if not self._is_starting:
-            self._play(*find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists))
+            self._play(*find_artist_music(
+                artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles))
 
     def shuffle_artist(self, artist):
 
         page = self.collection_page
-        albums, songs = find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists)
+        albums, songs = find_artist_music(
+            artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)
         page.shuffle([file_path for item in (*albums, *songs) for file_path in item.file_paths])
 
     def _play(self, albums, songs):

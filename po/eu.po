@@ -21614,3 +21614,27 @@ msgstr "Aktibatu zerbait sarbidea emateko"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Show banned"
 msgstr "Erakutsi debekatuak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No albums"
+msgstr "Albumik ez"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No artists"
+msgstr "Artistarik ez"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose songs"
+msgstr "Abesti solterik ez"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Erakutsi albumak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Erakutsi artistak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Erakutsi abesti solteak"

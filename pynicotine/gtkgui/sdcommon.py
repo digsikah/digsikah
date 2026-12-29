@@ -8,6 +8,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.sdlinebreaks import add_no_hyphens
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -85,3 +86,14 @@ def clear_box(box):
         next_child = child.get_next_sibling()
         box.remove(child)
         child = next_child
+
+
+def limit_lines(label, num_lines=3):
+    """A name that wraps, but not without end: what is under it doesn't leave the page."""
+
+    label.set_wrap(True)
+    label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+    add_no_hyphens(label)
+    label.set_ellipsize(Pango.EllipsizeMode.END)
+    label.set_lines(num_lines)
+    return label if label.get_has_tooltip() else full_text_when_cut(label)

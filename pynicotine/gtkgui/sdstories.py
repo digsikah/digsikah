@@ -40,7 +40,6 @@ from pynicotine.sdartistplaces import get_places
 from pynicotine.sdfind import fold_text
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
-from pynicotine.sdstats import get_song_title
 from pynicotine.sdtravels import EARTH_LAP
 from pynicotine.sdtravels import MIN_KILOMETRES
 from pynicotine.sdtravels import MIN_TREND_USERS
@@ -190,7 +189,7 @@ class Stories:
     def _tell_song(self, text, transfer, **details):
         """A story whose picture is the cover of a song, and that opens its folder."""
 
-        title = get_song_title(transfer.song, transfer.artist)
+        title = self.statistics.get_song_title(transfer.song, transfer.artist)
         album = self.statistics.albums.get(transfer.album)
         return Story(
             text, album=(transfer.album, album) if album is not None else None, icon_name="sd-music-note-symbolic",
@@ -205,7 +204,7 @@ class Stories:
             return None
 
         transfer, countries = found
-        title = get_song_title(transfer.song, transfer.artist)
+        title = self.statistics.get_song_title(transfer.song, transfer.artist)
         values = {"song": bold(title, 34), "countries": bold(format_countries(len(countries)))}
 
         if transfer.artist and len(title) + len(transfer.artist) <= 45:
@@ -237,7 +236,7 @@ class Stories:
                 else _("A new country: %(country)s. %(user)s gave you %(song)s"))
         return Story(text % {
             "country": bold(get_country_name(transfer.country)), "user": bold(transfer.username, 20),
-            "song": bold(get_song_title(transfer.song, transfer.artist), 30)
+            "song": bold(self.statistics.get_song_title(transfer.song, transfer.artist), 30)
         }, country=transfer.country, username=transfer.username, day=transfer.day)
 
     # Where it goes. Whoever took it is never named: "someone" #
@@ -394,7 +393,7 @@ class Stories:
         first, second = found
         return self._tell_song(_("%(user)s and %(other)s chose %(song)s on the same day") % {
             "user": bold(first.username, 16), "other": bold(second.username, 16),
-            "song": bold(get_song_title(first.song, first.artist), 26)
+            "song": bold(self.statistics.get_song_title(first.song, first.artist), 26)
         }, first, countries=(first.country, second.country), day=first.day)
 
     def _tell_night(self):

@@ -25,6 +25,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.config import config
+from pynicotine.events import events
 from pynicotine.gtkgui import sdartistauto
 from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
@@ -37,6 +38,7 @@ from pynicotine.gtkgui.sdartistcell import get_picture_key
 from pynicotine.gtkgui.sdartistpage import ArtistPage
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.sdcommon import limit_lines
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdcoverfinder import CoverFinder
 from pynicotine.gtkgui.sdgenrepanel import Genre
@@ -81,6 +83,7 @@ from pynicotine.sdartistpicture import UNSEEN
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistpicture import clear_list
 from pynicotine.sdartistpicture import read_list
+from pynicotine.sdcollection import get_album_folder
 from pynicotine.sdcollectionitems import ARTIST_ORDERS
 from pynicotine.sdcollectionitems import EARLIER
 from pynicotine.sdcollectionitems import GENRES
@@ -108,6 +111,7 @@ from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import suggest_query
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
+from pynicotine.sdstats import tidy_tag
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
@@ -501,7 +505,7 @@ class SongCell(SongTile):
 
         self.item = item
         artist = self.page.get_item_text(item)
-        self.cell.cover.show_album(item.key, item, self.page.covers)
+        self.cell.cover.show_album(item.key, item, self.page.get_song_covers())
         self.title_label.set_label(item.title)
         self.year_label.set_label(f" · {item.year}" if item.year else "")
         fit_before_year(artist, self.artist_label, self.year_label, int(
@@ -757,6 +761,7 @@ class CollectionPage:
         self.own_profile = own_profile
         self.covers = CoverLoader(max_covers=MAX_COVERS)
         self.pictures = CoverLoader(max_covers=MAX_PICTURES)  # of the artists
+        self.song_covers = None      # small
         self.items = {kind: [] for kind in KINDS}
         self._album_songs = (None, [])  # (albums, their songs), for the search
         self.found_songs = []        # by a search of everything: more than the ones in sight
@@ -789,6 +794,7 @@ class CollectionPage:
         self.album = None         # the one that is open
         self.artist = None        # and the artist
         self.song_artists = {}    # path: artist, of every song
+        self.song_titles = {}     # path: what its tag says
         # Where Back goes from one to another: [("album", CollectionItem, position) or ("artist", name, position)]
         self.trail = []
         self.awaited_position = None  # of the album or the artist that you come back to
@@ -810,6 +816,7 @@ class CollectionPage:
         self.chosen_path = None      # the loose song that a click chose
         self._playing_artist = (None, None)  # (path, sort_name)
         self.is_reading = False   # the tags, for the first time
+        self._read_albums = None  # those of the last time that the collection was read
         self._shown = None        # what the list shows, to leave it as it was when you come back from an album
         self._setting = False
         self._awaited_path = None    # what to go to, once the tags are read
@@ -848,6 +855,7 @@ class CollectionPage:
         self._create_actions(self.artist_page.widget)
         self.artist_page.create_actions(self.widget)
         self._set_kind(self.kind)
+        events.connect("shares-ready", self.on_shares_ready)
 
     @property
     def grouping(self):
@@ -1242,9 +1250,11 @@ class CollectionPage:
         if width:
             self._fit_covers(width)
 
-        self.is_reading = found is None and self.own_profile.is_reading_collection()
+        is_pending = found is None and self.own_profile.is_reading_collection()
+        # While it's read again, what there was
+        self.is_reading = is_pending and not self.has_music()
 
-        if found is None and not self.is_reading:
+        if found is None and not is_pending:
             # Nothing is shared any more
             self.items = {kind: [] for kind in KINDS}
 
@@ -1261,12 +1271,23 @@ class CollectionPage:
 
         albums, songs = summary["items"]
 
-        if self.items[ALBUMS] is not albums:
-            self.song_artists = summary.get("artists", {})
+        if self._read_albums is not albums:
+            self._read_albums = albums
+            song_artists = summary.get("artists", {})
+
+            song_titles = summary.get("song_titles", {})
+
+            if (albums, songs, song_artists, song_titles) == (
+                    self.items[ALBUMS], self.items[SONGS], self.song_artists, self.song_titles):
+                # Your folders were scanned again, and nothing has changed: the list stays as it is
+                return
+
+            self.song_artists = song_artists
+            self.song_titles = song_titles
             artists = summary.get("artist_items")
 
             if artists is None:
-                artists = create_artist_items(albums, songs, self.song_artists)
+                artists = create_artist_items(albums, songs, self.song_artists, self.song_titles)
 
             self.items = {ALBUMS: albums, ARTISTS: artists, SONGS: songs}
             self._loose_paths = frozenset(item.file_path for item in songs)
@@ -1306,6 +1327,17 @@ class CollectionPage:
             return name
 
         return _("Other genres") if any(item.genre for item in items) else _("No genre")
+
+    def get_song_covers(self):
+        """The covers beside the songs, at their size: at that of an album, some hundreds of them would take as many
+        megabytes, and more time to paint."""
+
+        size = round(SONG_COVER_SIZE * get_ui_scale()) * self.own_profile.widget.get_scale_factor()
+
+        if self.song_covers is None or self.song_covers.size != size:
+            self.song_covers = CoverLoader(max_covers=MAX_PICTURES, size=size)
+
+        return self.song_covers
 
     def is_loose_song(self, file_path):
         return file_path in self._loose_paths
@@ -1421,6 +1453,13 @@ class CollectionPage:
         if file_path:
             self.show_file(file_path)
 
+    def on_shares_ready(self, *_args):
+        """The list in sight shows what has come or gone, in the same place."""
+
+        if self.own_profile.page_id == "collection":
+            self.keep_place()
+            self.own_profile.refresh()
+
     def has_music(self):
         return bool(self.items[ALBUMS] or self.items[SONGS])
 
@@ -1446,8 +1485,9 @@ class CollectionPage:
             self.is_reviewing = False
 
         for kind, label in self.kind_counts.items():
-            label.set_visible(has_music and not self.is_reading)
-            label.set_label(humanize(len(found[kind])) if found[kind] or self.query else "")
+            text = humanize(len(found[kind])) if found[kind] or self.query else ""
+            label.set_visible(has_music and not self.is_reading and bool(text))  # or its gap would be there
+            label.set_label(text)
             label.set_xalign(0)
             # While you search, what is beside it stays where it was
             label.set_width_chars(max(len(humanize(len(self.items[kind]))), 2) if self.query and kind != ALL else -1)
@@ -1523,7 +1563,8 @@ class CollectionPage:
     def get_album_songs(self):
 
         if self._album_songs[0] is not self.items[ALBUMS]:
-            self._album_songs = (self.items[ALBUMS], create_album_songs(self.items[ALBUMS], self.song_artists))
+            self._album_songs = (self.items[ALBUMS], create_album_songs(
+                self.items[ALBUMS], self.song_artists, self.song_titles))
 
         return self._album_songs[1]
 
@@ -1857,6 +1898,9 @@ class CollectionPage:
         if kind == ARTISTS:
             items, loader = self._split_artists(items)[0], self.pictures
 
+        elif kind == SONGS and not self.get_piles():
+            loader = self.get_song_covers()
+
         first_items = (self.get_piles() if kind == SONGS else []) or [
             item for section in arrange_items(items, self.grouping) for item in section.items]
 
@@ -1906,21 +1950,30 @@ class CollectionPage:
 
         titles = {ALL: _("No results for “%s”"), ALBUMS: _("No album with “%s”"), ARTISTS: _("No artist with “%s”"),
                   SONGS: _("No song with “%s”")}
+        title, icon_name = titles[self.kind] % self.query, "sd-search-symbolic"
+
+        if not self.query:
+            # There aren't any, whatever you search for
+            title = {ALBUMS: _("No albums"), ARTISTS: _("No artists"), SONGS: _("No loose songs")}[self.kind]
+            icon_name = "sd-fl-library-symbolic"
+
         text = button = None
         # What there is in the other tabs, and the one that shows it all together
         counts = [count_text(len(found[kind]), kind) for kind in KINDS if found[kind]]
 
         if counts:
             text = _("But there are: %s") % " · ".join(counts)
-            button = Gtk.Button(label=_("Show everything"))
-            button.connect("clicked", lambda *_args: self.kind_buttons[ALL].set_active(True))
+            # Without a search there is no tab with everything
+            other = ALL if self.query else next(kind for kind in KINDS if found[kind])
+            button = Gtk.Button(label={ALL: _("Show everything"), ALBUMS: _("Show the albums"),
+                                       ARTISTS: _("Show the artists"), SONGS: _("Show the loose songs")}[other])
+            button.connect("clicked", lambda *_args: self.kind_buttons[other].set_active(True))
 
-        elif (query := self._suggest_query()) is not None:
+        elif self.query and (query := self._suggest_query()) is not None:
             button = Gtk.Button(label=_("Did you mean “%s”?") % shorten(query, MAX_BUTTON_LETTERS))
             button.connect("clicked", lambda *_args: self.search_suggested(query))
 
-        self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query, text,
-                                        button, is_large=True)
+        self.own_profile.fill_empty_box(self.state_box, icon_name, title, text, button, is_large=True)
 
     def _suggest_query(self):
         """With one or two letters changed, something would be found. None if not."""
@@ -3525,20 +3578,46 @@ def read_song(file_path):
         tag = TinyTag.get(encode_path(file_path), tags=True, duration=True, image=False)
 
     except Exception:  # pylint: disable=broad-except
-        # Gone, or not what its name says
-        return AlbumSong(file_path, get_song_title(file_path), "", 0, 0, None, 0, FileAttributes())
+        # Gone, or not what its name says: its name still tells where it goes
+        name = os.path.basename(file_path)
+        title = get_song_title(file_path)
+        number = 0 if name.startswith(title) else _get_number(name)
+        return AlbumSong(file_path, title, "", number, 0, None, 0, FileAttributes())
 
     is_lossless = bool(tag.bitdepth)
     attributes = FileAttributes(bitrate=round(tag.bitrate) if tag.bitrate and not is_lossless else None,
                                 sample_rate=tag.samplerate if is_lossless else None, bit_depth=tag.bitdepth)
-    artist = format_artist(tag.artist)
-    return AlbumSong(file_path, (tag.title or "").strip() or get_song_title(file_path, artist), artist,
+    artist = format_artist(tidy_tag(tag.artist))
+    return AlbumSong(file_path, get_song_title(file_path, artist, tidy_tag((tag.title or "").strip())), artist,
                      _get_number(tag.track), _get_number(tag.disc), tag.duration, size, attributes)
 
 
 def _is_same_songs(songs, other_songs):
     """What the page says of them. The attributes have no equality of their own."""
     return [song[:-1] for song in songs] == [song[:-1] for song in other_songs]
+
+
+def _fill_discs(songs):
+    """When only some songs say which disc they are in, the others are in the one of their folder ("CD2") or, all
+    together, in the first one: apart, there would be two "Disc 1"."""
+
+    discs = {}
+
+    for song in songs:
+        if song.disc:
+            discs.setdefault(os.path.dirname(song.file_path), set()).add(song.disc)
+
+    def get_disc(song):
+
+        folder_path = os.path.dirname(song.file_path)
+        found = discs.get(folder_path)
+
+        if song.disc or not found:
+            return song.disc
+
+        return min(found) if get_album_folder(folder_path) != folder_path else 1
+
+    return [song._replace(disc=get_disc(song)) for song in songs]
 
 
 def get_album_songs(album):
@@ -3549,6 +3628,7 @@ def get_album_songs(album):
     if isinstance(album, PileItem):
         return songs
 
+    songs = _fill_discs(songs)
     songs.sort(key=lambda song: (song.disc, os.path.dirname(song.file_path), song.number, song.file_path.casefold()))
     return songs
 
@@ -3796,7 +3876,7 @@ class AlbumPage:
         content.append(texts)
         # The album is already the title of the page: what stands out here is whose it is
         artist = get_artist_text(album)
-        artist_label = new_label(artist, css_classes=("sd-subtitle",), wrap=True)
+        artist_label = limit_lines(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
 
         page = self.collection_page
         artist_name = page.get_album_artist()
@@ -3818,7 +3898,7 @@ class AlbumPage:
             texts.append(artist_label)
 
         if fold(album.title)[0] != fold(artist)[0]:
-            title_label = new_label(album.title, css_classes=("sd-body",), wrap=True)
+            title_label = limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))
             title_label.set_margin_top(4)
             texts.append(title_label)
 
@@ -3831,7 +3911,9 @@ class AlbumPage:
                 # Each song at its own bitrate: only the formats
                 qualities = {format_quality(os.path.basename(song.file_path), None) for song in self.songs}
 
-            lines.append(" · ".join((", ".join(sorted(qualities)), human_size(sum(song.size for song in self.songs)))))
+            size = sum(song.size for song in self.songs)
+            # Nothing, when the disk isn't there
+            lines.append(" · ".join((", ".join(sorted(qualities)), *((human_size(size),) if size else ()))))
 
         for index, line in enumerate(line for line in lines if line):
             label = new_label(line, css_classes=("sd-t2", "sd-small"), wrap=True)

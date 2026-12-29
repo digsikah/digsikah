@@ -192,7 +192,7 @@ class CollectionItemsTest(TestCase):
         artists = {path: file_tags.artist for path, file_tags in tags.items() if file_tags.artist}
 
         def find(artist):
-            own_albums, own_songs = find_artist_music(artist, albums, songs, artists)
+            own_albums, own_songs = find_artist_music(artist, albums, songs, artists, {})
             return [album.title for album in own_albums], [(song.title, song.item.title) for song in own_songs]
 
         # From the first to the latest; the loose song isn't there again for being in the compilation too
@@ -217,7 +217,7 @@ class CollectionItemsTest(TestCase):
 
         albums, songs = create_items(list(groups.items()), [path for path in tags if path.startswith("/s/")], tags, {})
         artists = {path: file_tags.artist for path, file_tags in tags.items()}
-        own_albums, own_songs = find_artist_music("Orxata", albums, songs, artists)
+        own_albums, own_songs = find_artist_music("Orxata", albums, songs, artists, {})
         order = ["Old", "A two", "b two", "New", "Zero"]
 
         self.assertEqual([album.title for album in own_albums], order)
@@ -320,7 +320,7 @@ class CollectionItemsTest(TestCase):
         file_tags = {path: tags._replace(title=path) if hasattr(tags, "title") else tags
                      for path, tags in file_tags.items()}
         albums, songs = create_items([], list(file_tags), file_tags, {})
-        artists = create_artist_items(albums, songs, {path: tags.artist for path, tags in file_tags.items()})
+        artists = create_artist_items(albums, songs, {path: tags.artist for path, tags in file_tags.items()}, {})
 
         def get(artist):
             return [item.name for item in find_same_genre(artist, artists)]
@@ -336,7 +336,7 @@ class CollectionItemsTest(TestCase):
         for genre, is_shown in (("World", False), ("Folk, World, & Country", False), ("Músiques del món", False),
                                 ("Other", False), ("Misc.", False), ("Afro World Beat", True), ("Pop", True)):
             albums = create_albums(("A", "One", 2000, genre), ("B", "Two", 2001, genre))
-            artists = create_artist_items(albums, [], {})
+            artists = create_artist_items(albums, [], {}, {})
 
             with self.subTest(genre=genre):
                 self.assertEqual([item.name for item in find_same_genre("A", artists)], ["B"] if is_shown else [])
@@ -352,12 +352,12 @@ class CollectionItemsTest(TestCase):
                   for number in range(1, 4)]
         albums, songs = create_items(groups, [path for path in tags if path.count("/") == 2], file_tags,
                                      {"/m/y.flac": 5})
-        items = create_artist_items(albums, songs, tags)
+        items = create_artist_items(albums, songs, tags, {})
         self.assertIn("B", [item.name.upper() for item in items])
         self.assertIn("!!!", [item.name for item in items])
 
         for item in items:
-            own_albums, own_songs = find_artist_music(item.name, albums, songs, tags)
+            own_albums, own_songs = find_artist_music(item.name, albums, songs, tags, {})
             self.assertEqual((item.num_albums, item.num_songs), (len(own_albums), len(own_songs)), item.name)
 
         self.assertEqual([item.name for item in items][-1], "The Band and B")
@@ -405,7 +405,7 @@ class CollectionItemsTest(TestCase):
         file_tags = {"/m/Own/01 - Walk This Land.flac": FileTags("Jungle", "E-Z Rollers", "Own", None, 1999),
                      "/m/Own/02 - Hang On.flac": FileTags("Jungle", None, "Own", "E-Z Rollers", 1999)}
         albums, _songs = create_items([("/m/Own", list(file_tags))], [], file_tags, {})
-        songs = create_album_songs(albums, {path: tags.artist for path, tags in file_tags.items() if tags.artist})
+        songs = create_album_songs(albums, {path: tags.artist for path, tags in file_tags.items() if tags.artist}, {})
 
         self.assertEqual([(song.title, song.album_title, song.is_song, song.file_paths) for song in songs], [
             ("Walk This Land", "Own", True, ("/m/Own/01 - Walk This Land.flac",)),
@@ -469,3 +469,47 @@ class CollectionItemsTest(TestCase):
         self.assertEqual([(album.title, paths) for album, paths in find_artist_appearances("A", albums, tags)],
                          [("2", ["/m/2/1.flac", "/m/2/3.flac"]), ("3", ["/m/3/2.flac"])])
         self.assertEqual(find_artist_appearances("D", albums, tags), [])
+
+    def test_the_name_of_an_artist_as_most_songs_say_it(self):
+
+        artists = {f"/m/{number}.mp3": name for number, name in enumerate(
+            ["Björk", "Björk", "björk", "Bjork", "BJÖRK", "moby", "Moby", "MOBY", "MØ"])}
+
+        for name in ("björk", "BJÖRK", "Bjork"):
+            self.assertEqual(pick_artist(name, artists), "Björk")
+
+        # As many of each
+        self.assertEqual(pick_artist("moby", artists), "Moby")
+        self.assertEqual(pick_artist("MØ", artists), "MØ")
+        self.assertEqual(pick_artist("k.d. lang", {}), "k.d. lang")
+
+    def test_signs_before_a_name(self):
+
+        names = ("Zed", "(Sandy) Alex G", "...And You Will Know Us", "Salt", "¥€$", "Abba", "“Weird Al” Yankovic")
+        albums = create_albums(*((name, "Title", 2000, "Pop") for name in names))
+        items = arrange_items(albums, NAME)[0].items
+
+        # Beside the letter that each one is found with
+        self.assertEqual([item.artist for item in items], [
+            "¥€$", "Abba", "...And You Will Know Us", "Salt", "(Sandy) Alex G", "“Weird Al” Yankovic", "Zed"])
+
+    def test_songs_are_called_as_their_tags_say(self):
+
+        tags = {"/m/Mix/pista07.mp3": FileTags("Pop", "Jeff", "Mix", None, 1994, "Hallelujah"),
+                "/m/Mix/pista08.mp3": FileTags("Pop", "Ana", "Mix", None, 1994, "Track 08"),
+                "/m/x1.mp3": FileTags("Pop", "Jeff", None, None, 1994, "Lover - Live"),
+                "/m/x2.mp3": FileTags("Pop", "Jeff", None, None, 1995, "Hallelujah")}
+        artists = {path: file_tags.artist for path, file_tags in tags.items()}
+        titles = {path: file_tags.title for path, file_tags in tags.items()}
+        albums, songs = create_items([("/m/Mix", list(tags)[:2])], list(tags)[2:], tags, {})
+
+        self.assertEqual([song.title for song in songs], ["Lover - Live", "Hallelujah"])
+        inside = create_album_songs(albums, artists, titles)
+        self.assertEqual([song.title for song in inside], ["Hallelujah", "pista08"])
+        self.assertEqual(len(find_items(songs + inside, "hallelujah")), 2)
+
+        # The same song, loose and in the compilation, once: also in the number under their name
+        _own_albums, own_songs = find_artist_music("Jeff", albums, songs, artists, titles)
+        self.assertEqual(sorted(song.title for song in own_songs), ["Hallelujah", "Lover - Live"])
+        jeff = next(item for item in create_artist_items(albums, songs, artists, titles) if item.name == "Jeff")
+        self.assertEqual(jeff.num_songs, 2)

@@ -223,3 +223,16 @@ class CollectionPageTest(TestCase):
         shown, in_sight = results["place_after_going"]
         self.assertGreater(in_sight, 0)
         self.assertEqual(shown, in_sight)
+
+        # The cover isn't cut because the name under it is long
+        width, width_beside_songs, cover_size = results["only_album"]
+        self.assertEqual(width, width_beside_songs)
+        self.assertAlmostEqual(width, cover_size, delta=1)
+        self.assertEqual(results["crumbs"], [[True, True], [True, False]])
+
+        self.assertEqual(results["no_songs"][:2], ["No loose songs", "But there are: 300 albums"])
+
+        self.assertEqual(results["counts"], [True, False])
+
+        # What came or went is in the list without leaving it
+        self.assertEqual(results["scanned"], [True, 300, 299])

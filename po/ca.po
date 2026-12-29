@@ -23222,3 +23222,27 @@ msgstr "Activa alguna cosa per donar-li accés"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Show banned"
 msgstr "Mostra els vetats"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No albums"
+msgstr "Cap àlbum"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No artists"
+msgstr "Cap artista"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose songs"
+msgstr "Cap cançó solta"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Mostra els àlbums"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Mostra els artistes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Mostra les cançons soltes"

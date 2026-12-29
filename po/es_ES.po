@@ -23541,3 +23541,27 @@ msgstr "Activa algo para darle acceso"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Show banned"
 msgstr "Mostrar los vetados"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No albums"
+msgstr "Ningún álbum"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No artists"
+msgstr "Ningún artista"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose songs"
+msgstr "Ninguna canción suelta"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Mostrar los álbumes"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Mostrar los artistas"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Mostrar las canciones sueltas"

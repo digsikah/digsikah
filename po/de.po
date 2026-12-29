@@ -24550,3 +24550,27 @@ msgstr "Schalte etwas ein, um Zugriff zu geben"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Show banned"
 msgstr "Gesperrte anzeigen"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No albums"
+msgstr "Keine Alben"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No artists"
+msgstr "Keine Künstler"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "No loose songs"
+msgstr "Keine einzelnen Songs"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the albums"
+msgstr "Alben anzeigen"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the artists"
+msgstr "Künstler anzeigen"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show the loose songs"
+msgstr "Einzelne Songs anzeigen"

@@ -372,6 +372,13 @@ SCHEMA_MIGRATIONS = (
         added_at   REAL NOT NULL
     );
     """,
+
+    # Version 17: the title that each song says, and not only the name of its file. No file has the date -1: they are
+    # all read again
+    """
+    ALTER TABLE file_tags ADD COLUMN title TEXT;
+    UPDATE file_tags SET modified_at = -1;
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1392,7 +1399,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
 
         return {row["local_path"]: (
-            FileTags(row["genre"], row["artist"], row["album"], row["album_artist"], row["year"]), row["modified_at"])
+            FileTags(row["genre"], row["artist"], row["album"], row["album_artist"], row["year"], row["title"]),
+            row["modified_at"])
             for row in self._query("SELECT * FROM file_tags")}
 
     def get_tags_of_files(self, local_paths) -> dict[str, tuple]:
@@ -1407,7 +1415,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
             if row is not None:
                 found[local_path] = (FileTags(row["genre"], row["artist"], row["album"], row["album_artist"],
-                                              row["year"]), row["modified_at"])
+                                              row["year"], row["title"]), row["modified_at"])
 
         return found
 
@@ -1421,7 +1429,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.executemany(
                 "INSERT OR REPLACE INTO file_tags (local_path, genre, artist, album, album_artist, year, "
-                "modified_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "title, modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 [(local_path, *tags, modified_at) for local_path, (tags, modified_at) in found.items()])
 
     # When the songs of your collection came #

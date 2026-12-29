@@ -81,7 +81,9 @@ from pynicotine.sdstats import DONE_RESULTS
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import REFUSED_RESULTS
 from pynicotine.sdstats import format_percent
+from pynicotine.sdstats import has_tags
 from pynicotine.sdstats import is_audio_file
+from pynicotine.sdstats import tidy_tags
 from pynicotine.sdstats import update_file_tags
 from pynicotine.sdtitles import format_artist
 from pynicotine.gtkgui.sdcommon import call_from_thread
@@ -479,8 +481,9 @@ def get_collection_summary(on_read=None):
         try:
             known = database.get_file_tags()
 
-            if any(file_path not in known for file_path in songs):
-                # The first time it takes a while: the rest shows meanwhile, without saying how many albums there are
+            if any(file_path not in known or known[file_path][1] < 0 for file_path in songs):
+                # The first time, or after an update that needs more of them, it takes a while: the rest shows
+                # meanwhile, without saying how many albums there are
                 call_from_thread(_collection_read, key, dict(summary), False)
 
             found = update_file_tags(
@@ -493,7 +496,8 @@ def get_collection_summary(on_read=None):
 
         tags = {file_path: found[file_path] if file_path in found
                 else known[file_path][0] if file_path in known else NO_TAGS for file_path in songs}
-        tags = add_folder_tags(tags)
+        # Those that were saved before they were tidied when they are read
+        tags = add_folder_tags({file_path: tidy_tags(file_tags) for file_path, file_tags in tags.items()})
         names = find_artist_names(tags)
         tags = apply_artist_names(tags, names)
         set_collection_names(names)
@@ -501,7 +505,10 @@ def get_collection_summary(on_read=None):
         summary["num_albums"], summary["num_loose"] = len(albums), len(loose)
         summary["items"] = create_items(albums, loose, tags, dates)
         summary["artists"] = {file_path: file_tags.artist for file_path, file_tags in tags.items() if file_tags.artist}
-        summary["artist_items"] = create_artist_items(*summary["items"], summary["artists"])
+        summary["song_titles"] = {
+            file_path: file_tags.title for file_path, file_tags in tags.items() if file_tags.title}
+        summary["artist_items"] = create_artist_items(
+            *summary["items"], summary["artists"], summary["song_titles"])
         album_items = sorted(summary["items"][0], key=lambda item: -item.added_at)
 
         if album_items:
@@ -964,7 +971,7 @@ class HistoryData:
             if is_audio_file(virtual_path):
                 file_tags = self.tags.get(row["local_path"]) or NO_TAGS
                 folder_name = album_folder_name(virtual_path.rpartition("\\")[0].replace("\\", "/"))
-                is_known = file_tags != NO_TAGS or is_confusing_folder_name(folder_name)
+                is_known = has_tags(file_tags) or is_confusing_folder_name(folder_name)
                 titles["/".join((row["username"], *virtual_path.split("\\")))] = (
                     file_tags.album if is_known else folder_name)
 
@@ -1648,8 +1655,15 @@ class OwnProfileView:
                 artist, _("Back to %s") % artist, lambda *_args: self.collection_page.go_up_to_artist())
 
             if len(artist) > self.MIN_CRUMB_CHARS:
-                button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
-                button.get_child().set_width_chars(self.MIN_CRUMB_CHARS)
+                label = button.get_child()
+                text_width = label.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                label.set_ellipsize(Pango.EllipsizeMode.END)
+                label.set_width_chars(self.MIN_CRUMB_CHARS)
+
+                if label.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > text_width:
+                    # Its letters are narrow ("Damian Marley"): there would be a gap at each side of it
+                    label.set_ellipsize(Pango.EllipsizeMode.NONE)
+                    label.set_width_chars(-1)
 
         is_album = self.page_id == "album" and self.collection_page.album is not None
         title = self.collection_page.album.title if is_album else PAGE_TITLES[self.page_id]()

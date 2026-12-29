@@ -72,7 +72,6 @@ from pynicotine.sdstats import WORLD_COUNTRIES
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
-from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_total
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
@@ -1549,7 +1548,7 @@ class StatisticsPage:
             return value
 
         if kind == "song":
-            return get_song_title(value, self._get_song_artist(value))
+            return self.statistics.get_song_title(value, self._get_song_artist(value))
 
         return {
             "country": get_country_name, "decade": format_decade,
@@ -1947,7 +1946,7 @@ class StatisticsPage:
             artist = artists[count.key] or ""
             num_users = len(count.usernames)
             rows.append(Row(
-                count.key, get_song_title(count.key, artist), num_users / len(counts[0].usernames),
+                count.key, self.statistics.get_song_title(count.key, artist), num_users / len(counts[0].usernames),
                 format_users(num_users),
                 self._join_tooltip(f"{format_files(count.num_files)} · {human_size(count.num_bytes)}",
                                    is_selected=selected == count.key),
@@ -2014,7 +2013,7 @@ class StatisticsPage:
             day = format_days_ago(transfer.day, today)
 
             if kind == "song":
-                title = get_song_title(key, transfer.artist)
+                title = self.statistics.get_song_title(key, transfer.artist)
                 items.append(AlbumItem(
                     key=(kind, key), album=LooseSong(title, transfer.artist or "", (os.path.dirname(key),), key),
                     title=title, artist=transfer.artist or "", value=day,

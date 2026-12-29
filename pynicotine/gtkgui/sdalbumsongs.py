@@ -336,7 +336,7 @@ class PileSongs(Gtk.ListBox):
 
         artist = self.collection_page.get_item_text(item)
         line = SongLine(is_narrow)
-        line.show_song(item, artist, duration, self.collection_page.covers)
+        line.show_song(item, artist, duration, self.collection_page.get_song_covers())
         row = Gtk.ListBoxRow(child=line)
         row.sd_bars = line.bars
         row.sd_failed_mark = line.failed_mark

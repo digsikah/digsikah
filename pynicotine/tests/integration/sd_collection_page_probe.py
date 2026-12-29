@@ -12,6 +12,16 @@ import sys
 from types import SimpleNamespace
 
 
+def find_labels(widget):
+    """Those of a widget and of the ones after it, in order."""
+
+    if widget is None:
+        return []
+
+    found = [widget] if hasattr(widget, "get_ellipsize") else []
+    return found + find_labels(widget.get_first_child()) + find_labels(widget.get_next_sibling())
+
+
 def main():
 
     output_path = sys.argv[1]
@@ -23,6 +33,7 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+    from pynicotine.events import events  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdcollectionpage  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets import sdhere  # pylint: disable=import-outside-toplevel
@@ -390,7 +401,7 @@ def main():
 
         results["artist"]["positions"] = positions = []
         items = page.items
-        page.items = {**items, "artists": create_artist_items(*summary["items"], {}) + [
+        page.items = {**items, "artists": create_artist_items(*summary["items"], {}, {}) + [
             ArtistItem(f"Other {number}", "Jazz", 1, 0, 1, f"other {number}", f"other {number}")
             for number in range(9)]}
         profile.show("collection")
@@ -970,6 +981,56 @@ def main():
         page.show_album(page.items["albums"][0])
         results["moves_without_animations"] = (page.jump_motion.is_moving(), motion.is_held)
         yield 300
+
+        # The only album of an artist, with a name longer than its cover
+        long_album = create_albums()[7]._replace(artist="Lone", sort_name="lone", title="Longest title of all " * 9)
+        page.artist = "Lone"
+        page.artist_page.albums = [long_album]
+        artist_page.album_cells.clear()
+        box = artist_page._build_only_album()  # pylint: disable=protected-access
+        column = artist_page.album_cells[0].get_parent()
+        # Also when it's measured for the height of its songs
+        results["only_album"] = [column.measure(Gtk.Orientation.HORIZONTAL, height)[1] for height in (-1, 200)]
+        results["only_album"].append(int(artist_page._get_cover_size()))  # pylint: disable=protected-access
+        del box
+
+        # The way back to an artist, with more letters than the ones that always show: as wide as it is
+        results["crumbs"] = []
+
+        for name in ("Lilli Fillili", "M" * 60):
+            page.album = create_albums()[7]._replace(artist=name)
+            profile.page_id = "album"
+            profile._fill_crumb()  # pylint: disable=protected-access
+            label = profile.crumbs[-1][2][0].get_parent().get_last_child().get_prev_sibling().get_prev_sibling()
+            label = label.get_child()
+            results["crumbs"].append(
+                [label.get_label() == name, label.get_layout().get_pixel_size()[0]
+                 == label.measure(Gtk.Orientation.HORIZONTAL, -1)[0]])
+
+        # Without loose songs, and nothing searched for
+        albums = create_albums()
+        summary = {"items": (albums, []), "artists": {}}
+        profile.show("collection")
+        page.reset()
+        page.refresh()
+        page.kind_buttons["songs"].set_active(True)
+        yield 300
+        results["no_songs"] = [label.get_label() for label in find_labels(page.state_box.get_first_child())]
+        # Without a number, nor the gap that it would have
+        results["counts"] = [page.kind_counts[kind].get_visible() for kind in ("albums", "songs")]
+
+        # Your folders are scanned again: the same, and then one album less
+        page.kind_buttons["albums"].set_active(True)
+        yield 300
+        shown = page._shown  # pylint: disable=protected-access
+        summary = {"items": (create_albums(), []), "artists": {}}
+        events.emit("shares-ready", True)
+        yield 300
+        results["scanned"] = [page._shown == shown, page.num_shown]  # pylint: disable=protected-access
+        summary = {"items": (create_albums()[1:], []), "artists": {}}
+        events.emit("shares-ready", True)
+        yield 300
+        results["scanned"].append(page.num_shown)
 
     def init(self, *args, **kwargs):
 
