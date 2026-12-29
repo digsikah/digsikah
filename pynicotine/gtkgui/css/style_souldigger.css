@@ -1147,6 +1147,8 @@ scale:active > trough > slider { border-width: 5px; min-width: 6px; min-height: 
 /* The position with the shape of the song (widgets/sdwaveform.py): the track goes, and the thumb is a line as tall as it */
 .sd-waveform-box { margin-left: 4px; color: var(--sd-t0); }
 .sd-waveform { min-height: 34px; color: var(--sd-accent); }
+/* The lines over and under it: a veil, as DividerStrokeColorDefault, as faint over any Mica */
+separator.sd-waveform-line { min-height: 1px; background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent); }
 scale.sd-over-waveform { padding: 0; }
 scale.sd-over-waveform > trough { min-height: 34px; border-radius: 0; background: none; }
 scale.sd-over-waveform > trough > highlight { background: none; }
