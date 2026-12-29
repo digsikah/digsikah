@@ -939,20 +939,12 @@ msgstr "%s gelara sartu da"
 msgid "%s left the room"
 msgstr "%s gelatik irten da"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:681
-msgid "All public rooms"
-msgstr "Gela publiko guztiak"
-
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:583
 #: pynicotine/gtkgui/sdchrome.py:693 pynicotine/gtkgui/sdpersonprofile.py:378
 #: pynicotine/gtkgui/sdprofile.py:585 pynicotine/gtkgui/sdusers.py:362
 #: pynicotine/gtkgui/sdusers.py:894 pynicotine/gtkgui/wishes.py:137
 msgid "More"
 msgstr "Gehiago"
-
-#: pynicotine/gtkgui/chatrooms.py:1193
-msgid "Messages from all public rooms. You can only read them."
-msgstr "Gela publiko guztietako mezuak. Irakurri bakarrik egin daitezke."
 
 #: pynicotine/gtkgui/chatrooms.py:1209
 msgid "In the room"
@@ -3774,8 +3766,8 @@ msgstr "Karpeta hau partekatzeari utzi?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
-msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek, sarbide-baimenek eta ohar publikoek bertan jarraituko dute."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgstr "Erabiltzaileek ez dute «%s» ikusiko aurrerantzean. Ez da ezer ezabatzen zure ordenagailutik, eta berriro partekatzen baduzu, haren giltzarrapoek eta sarbide-baimenek bertan jarraituko dute."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -8159,18 +8151,6 @@ msgstr "Ingelesez, denek uler dezaten. %item% desblokeatu duzuna da"
 msgid "Digsikah Users"
 msgstr "Digsikah erabiltzaileak"
 
-#: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Digsikah users find me"
-msgstr "Utzi Digsikah-en beste erabiltzaileei ni aurkitzen"
-
-#: pynicotine/gtkgui/sdsettings.py:655
-msgid ""
-"Adds the public interest “digsikah”. Without it, only the invisible mark is"
-" used"
-msgstr ""
-"«digsikah» interes publikoa gehitzen du. Hori gabe, marka ikusezina "
-"bakarrik erabiltzen da"
-
 #: pynicotine/gtkgui/sdsettings.py:670
 msgid "Where and how"
 msgstr "Non eta nola"
@@ -8588,14 +8568,6 @@ msgstr "Hainbat lerroko testua mezu bereizietan doa: gehienez 4 gela batean eta 
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
 msgstr "Onartu gela pribatuetarako gonbidapenak"
-
-#: pynicotine/gtkgui/sdsettings.py:850
-msgid "Read all public rooms at once"
-msgstr "Irakurri gela publiko guztiak batera"
-
-#: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
-msgstr "«Gela publiko guztiak» gehitzen die zure gelei. Irakur daiteke, baina ez erantzun"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -19523,14 +19495,6 @@ msgstr "Gehitu ohar publikoa…"
 msgid "Edit the public note…"
 msgstr "Editatu ohar publikoa…"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "A public note"
-msgstr "Ohar publiko bat"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
-msgstr "Egin klik eskuineko botoiarekin Partekatutako karpetak ataleko karpeta edo fitxategi batean eta aukeratu «Gehitu ohar publikoa…», adibidez zure kopia nondik datorren esateko. Digsikah erabiltzen dutenek izenaren ondoan ikusten dute. Aldatzeko, egin klik oharrean eskuineko panelean; kentzeko, utzi hutsik."
-
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."
 msgstr "Digsikah erabiltzen duten erabiltzaileek ikusiko dute."
@@ -21198,8 +21162,8 @@ msgstr "«%s» karpetak lehendik partekatzen duzun bat dauka"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
-msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
+msgstr "«%(folder)s» «%(shared_folder)s» karpetaren barruan agertuko da, eta ez aparte. Giltzarrapoak eta sarbideak berdin geratuko dira."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -21207,8 +21171,8 @@ msgstr "Lehendik partekatzen dituzu barruko karpetak"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
-msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak, sarbideak eta ohar publikoak berdin geratuko dira."
+msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
+msgstr "Hauek barruan agertuko dira, eta ez aparte: %s. Giltzarrapoak eta sarbideak berdin geratuko dira."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"

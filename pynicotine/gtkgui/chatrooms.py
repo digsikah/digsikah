@@ -1315,10 +1315,8 @@ class ChatRoom:
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
         header, self.sd_header_count = create_chat_header(self.room_name, is_private=self.is_private)
         self.sd_header_picture = header.sd_picture
-        # What the feed of all public rooms is (you can't write in it), or why you aren't in the room yet
-        self.sd_header_count.set_text(
-            _("Messages from all public rooms. You can only read them.") if is_global
-            else self.sd_absence_text() or "")
+        # Why you aren't in the room yet
+        self.sd_header_count.set_text(self.sd_absence_text() or "")
         self.chat_container.prepend(header)
 
         # ··· has the same items as a right click on the room in the left column

@@ -100,6 +100,9 @@ from pynicotine.utils import folder_sort_key
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 
+# The note of a folder or a file isn't sent to anyone until two copies of Digsikah can talk to each other: until then it's
+# not offered or shown. What was written stays in the database
+PUBLIC_NOTES_SHOWN = False
 # The details pane hides by itself when the list beside it would be narrower than this
 FILES_MIN_WIDTH = 480
 # At most this many results of a search: what's in each row is read from the disk and the database
@@ -336,13 +339,13 @@ def check_inner_shares(application, folder_paths, callback):
     if len(inner_shares) == 1:
         (shared_path, folder_path), = inner_shares
         title = _("“%s” contains one you already share") % _get_folder_name(folder_path)
-        message = _("“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access "
-                    "permissions and public notes stay the same.") % {
+        message = _("“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and "
+                    "access permissions stay the same.") % {
                         "folder": _get_folder_name(shared_path), "shared_folder": _get_folder_name(folder_path)}
     else:
         title = _("You already share folders inside")
-        message = _("These will be shown inside, and not apart: %s. Their locks, access permissions and public notes "
-                    "stay the same.") % _join_folder_names(shared_path for shared_path, _folder_path in inner_shares)
+        message = _("These will be shown inside, and not apart: %s. Their locks and access permissions stay the "
+                    "same.") % _join_folder_names(shared_path for shared_path, _folder_path in inner_shares)
 
     OptionDialog(
         application=application,
@@ -1317,7 +1320,7 @@ class MyShares:
         self.compact_labels += [(self.access_button, access_label)]
         spacer = Gtk.Box(hexpand=True)
 
-        commands = (self.lock_button, self.access_button, self.note_button)
+        commands = (self.lock_button, self.access_button) + ((self.note_button,) if PUBLIC_NOTES_SHOWN else ())
 
         for widget in (self.selection_label, spacer, *commands):
             self.action_bar.append(widget)
@@ -1602,7 +1605,7 @@ class MyShares:
                 label.add_css_class("sd-folder-name")
             else:
                 label.remove_css_class("sd-folder-name")
-            note_icon.set_visible(bool(row["note"]))
+            note_icon.set_visible(PUBLIC_NOTES_SHOWN and bool(row["note"]))
             note_icon.set_tooltip_text(row["note"])
 
             if not row["is_folder"]:
@@ -1908,7 +1911,7 @@ class MyShares:
         menu = Gio.Menu()
         database = get_database()
 
-        if database is not None:
+        if PUBLIC_NOTES_SHOWN and database is not None:
             section = Gio.Menu()
             section.append_item(self._menu_item(
                 _("Edit the public note…") if database.get_public_note(folder_path) else _("Add a public note…"),
@@ -1994,7 +1997,7 @@ class MyShares:
         section.append_item(self._menu_item(_("Who has access…"), "myshares.access-panel"))
         menu.append_section(None, section)
 
-        if len(selected_paths) == 1:
+        if PUBLIC_NOTES_SHOWN and len(selected_paths) == 1:
             section = Gio.Menu()
             has_note = database is not None and bool(database.get_public_note(selected_paths[0]))
             section.append_item(self._menu_item(
@@ -2156,7 +2159,7 @@ class MyShares:
             application=self.window.application,
             title=_("Stop Sharing This Folder?"),
             message=_("People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it "
-                      "again, its locks, access permissions and public notes will still be there.") % folder_path,
+                      "again, its locks and access permissions will still be there.") % folder_path,
             buttons=[("cancel", _("_Cancel")), ("ok", _("Stop sharing"))],
             callback=on_response
         ).present()
@@ -4370,7 +4373,9 @@ class MyShares:
 
         if len(paths) == 1:
             self._fill_details_downloaders(database, paths[0], bool(folder_paths), cards)
-            self._fill_details_note(paths[0], cards)
+
+            if PUBLIC_NOTES_SHOWN:
+                self._fill_details_note(paths[0], cards)
 
     def _get_details_inside(self, paths, folder_paths, album, song_paths):
         """What to list of a folder: (its albums, ()) or ((), its songs), or None. The albums take a moment the first

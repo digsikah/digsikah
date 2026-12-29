@@ -173,6 +173,11 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["same-lock"], "On request")
         self.assertEqual(self.results["note"], ["My own rip", []])
 
+    def test_public_note_is_not_offered(self):
+        """Nobody would receive it: neither the menus nor the pane talk about it, not even with a note written."""
+
+        self.assertEqual(self.results["note-offered"], [False, False, False])
+
     def test_locks_inside_several_folders_are_said(self):
         self.assertEqual(self.results["several-locked-inside"], ["Selection", True, True, True])
 
@@ -244,8 +249,8 @@ class SharesTest(TestCase):
 
         self.assertEqual(self.results["contains"], [
             "“Outer” contains one you already share",
-            "“Apart” will be shown inside “Outer”, and not apart. Its locks, access permissions and public notes stay "
-            "the same.",
+            "“Apart” will be shown inside “Outer”, and not apart. Its locks and access permissions stay the "
+            "same.",
             ["_Cancel", "Add it"], [False, True], [True, False]])
 
     def test_name_for_a_group_stays_while_writing(self):

@@ -936,20 +936,12 @@ msgstr "%s è entrato nel canale"
 msgid "%s left the room"
 msgstr "%s è uscito dal canale"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:681
-msgid "All public rooms"
-msgstr "Tutti i canali pubblici"
-
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:583
 #: pynicotine/gtkgui/sdchrome.py:693 pynicotine/gtkgui/sdpersonprofile.py:378
 #: pynicotine/gtkgui/sdprofile.py:585 pynicotine/gtkgui/sdusers.py:362
 #: pynicotine/gtkgui/sdusers.py:894 pynicotine/gtkgui/wishes.py:137
 msgid "More"
 msgstr "Altro"
-
-#: pynicotine/gtkgui/chatrooms.py:1193
-msgid "Messages from all public rooms. You can only read them."
-msgstr "Messaggi da tutti i canali pubblici. Si possono solo leggere."
 
 #: pynicotine/gtkgui/chatrooms.py:1209
 msgid "In the room"
@@ -3765,8 +3757,8 @@ msgstr "Smettere di condividere questa cartella?"
 
 #: pynicotine/gtkgui/myshares.py:1052
 #, python-format
-msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks, access permissions and public notes will still be there."
-msgstr "Gli utenti non vedranno più «%s». Non viene eliminato nulla dal computer e, se la condividi di nuovo, lucchetti, accessi e note pubbliche saranno ancora lì."
+msgid "People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it again, its locks and access permissions will still be there."
+msgstr "Gli utenti non vedranno più «%s». Non viene eliminato nulla dal computer e, se la condividi di nuovo, lucchetti e accessi saranno ancora lì."
 
 #: pynicotine/gtkgui/myshares.py:1054 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -8117,18 +8109,6 @@ msgstr "In inglese, perché lo capiscano tutti. %item% è ciò che gli hai apert
 msgid "Digsikah Users"
 msgstr "Utenti di Digsikah"
 
-#: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Digsikah users find me"
-msgstr "Lascia che altri utenti di Digsikah mi trovino"
-
-#: pynicotine/gtkgui/sdsettings.py:655
-msgid ""
-"Adds the public interest “digsikah”. Without it, only the invisible mark is"
-" used"
-msgstr ""
-"Aggiunge l'interesse pubblico «digsikah». Senza, solo il contrassegno "
-"nascosto"
-
 #: pynicotine/gtkgui/sdsettings.py:670
 msgid "Where and how"
 msgstr "Dove e come"
@@ -8548,14 +8528,6 @@ msgstr "Un testo di più righe parte in messaggi separati: fino a 4 in un canale
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
 msgstr "Accetta inviti ai canali privati"
-
-#: pynicotine/gtkgui/sdsettings.py:850
-msgid "Read all public rooms at once"
-msgstr "Leggi tutti i canali pubblici insieme"
-
-#: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
-msgstr "Aggiunge «Tutti i canali pubblici» ai tuoi canali. Si può leggere, ma non rispondere"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -21936,14 +21908,6 @@ msgstr "Aggiungi una nota pubblica…"
 msgid "Edit the public note…"
 msgstr "Modifica la nota pubblica…"
 
-#: pynicotine/gtkgui/sdhelp.py
-msgid "A public note"
-msgstr "Una nota pubblica"
-
-#: pynicotine/gtkgui/sdhelp.py
-msgid "Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in the pane on the right; to remove it, leave it empty."
-msgstr "Fai clic con il tasto destro su una cartella o un file in Cartelle condivise e scegli «Aggiungi una nota pubblica…», per esempio per dire da dove viene la tua copia. Gli utenti di Digsikah la vedono accanto al nome. Per cambiarla, fai clic sulla nota nel riquadro a destra; per toglierla, lasciala vuota."
-
 #: pynicotine/gtkgui/myshares.py
 msgid "Users of Digsikah will see it."
 msgstr "La vedranno gli utenti che usano Digsikah."
@@ -23611,8 +23575,8 @@ msgstr "«%s» ne contiene una che condividi già"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks, access permissions and public notes stay the same."
-msgstr "«%(folder)s» apparirà dentro «%(shared_folder)s», e non più a parte. I lucchetti, gli accessi e le note pubbliche restano uguali."
+msgid "“%(folder)s” will be shown inside “%(shared_folder)s”, and not apart. Its locks and access permissions stay the same."
+msgstr "«%(folder)s» apparirà dentro «%(shared_folder)s», e non più a parte. I lucchetti e gli accessi restano uguali."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "You already share folders inside"
@@ -23620,8 +23584,8 @@ msgstr "Condividi già cartelle al suo interno"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "These will be shown inside, and not apart: %s. Their locks, access permissions and public notes stay the same."
-msgstr "Queste appariranno all'interno, e non più a parte: %s. I lucchetti, gli accessi e le note pubbliche restano uguali."
+msgid "These will be shown inside, and not apart: %s. Their locks and access permissions stay the same."
+msgstr "Queste appariranno all'interno, e non più a parte: %s. I lucchetti e gli accessi restano uguali."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Add it"

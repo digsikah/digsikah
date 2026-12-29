@@ -280,10 +280,6 @@ def get_topics():
                 "for, everyone who has access and your groups. When someone is waiting for your answer, a number says "
                 "it there and in the tab. You can take access away whenever you want. The automatic rules are in "
                 "Settings › Shared folders.")),
-             (_("A public note"),
-              _("Right-click a folder or a file in Shared folders and choose “Add a public note…”, for example to "
-                "say where your copy comes from. Users of Digsikah see it next to the name. To change it, click it in "
-                "the pane on the right; to remove it, leave it empty.")),
              (_("Your music as covers"),
               _("“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search "
                 "finds all of them at once, and also the songs inside the albums. It's a place to look and listen: "
