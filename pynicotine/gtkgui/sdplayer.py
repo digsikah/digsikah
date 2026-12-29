@@ -609,7 +609,7 @@ class MiniPlayer:
         if self._is_missing:
             backend.close()
 
-        elif not is_sounding and (backend.open(file_path, fade) if fade else backend.open(file_path)):
+        elif not is_sounding and (backend.open_over(file_path, fade) if fade else backend.open(file_path)):
             backend.set_volume(self._get_volume())
             backend.play()
 

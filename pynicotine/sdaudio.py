@@ -465,6 +465,10 @@ class EqualizerSwitch:
 
         return (self._current.get_position() or 0) > position - self.SEEK_ERROR
 
+    def open_over(self, file_path, fade):
+        """The song comes in while the one that sounds leaves, in these seconds."""
+        return self.open(file_path, fade)
+
     def open(self, file_path, fade=0):
         """fade: seconds in which it takes the place of the one that sounds, if it can."""
 

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest import skipUnless
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine import sdaudio
@@ -96,6 +97,34 @@ class EqualizerTest(TestCase):
         # Another band, with the song in place
         self.switch.set_equalizer(True, (0, 0, 0, 3))
         self.assertEqual(self.equalized_player.opened, ["a.flac"])
+
+    def test_one_song_after_another_needs_it_too(self):
+
+        equalized = self.equalized_player
+        equalized.set_next, equalized.take_moved = Mock(), Mock(return_value=None)
+        self.play()
+        self.switch.set_next("b.flac")
+        self.assertIsNone(self.switch.take_moved())
+        equalized.set_next.assert_not_called()
+
+        # With no change in how they sound
+        self.switch.set_equalizer(False, (6, 0, 0, 0))
+        self.switch.set_seamless(True)
+        self.assertTrue(self.switch.is_equalized)
+        self.assertEqual((equalized.opened, equalized.gains), (["a.flac"], [0, 0, 0, 0]))
+        self.switch.set_next("b.flac")
+        equalized.set_next.assert_called_once_with("b.flac")
+        equalized.take_moved.return_value = "b.flac"
+        self.assertEqual(self.switch.take_moved(), "b.flac")
+
+        equalized.open = Mock(return_value=True)
+        self.assertTrue(self.switch.open_over("c.flac", 5))
+        equalized.open.assert_called_once_with("c.flac", 5)
+
+        # The usual player again, with the song that sounds
+        self.switch.set_seamless(False)
+        self.assertFalse(self.switch.is_equalized)
+        self.assertEqual(self.player.opened, ["a.flac", "c.flac"])
 
     def test_off_again_it_waits_in_silence_for_the_song_to_load(self):
 
