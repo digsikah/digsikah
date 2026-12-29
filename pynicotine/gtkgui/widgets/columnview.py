@@ -512,6 +512,7 @@ class ColumnTreeView:
         self._last_resort_time = 0
         self._resort_idle_id = None
         self.sort_round = 0  # Goes up each time the whole list is sorted again
+        self._sorted_column = None
         self._descending_column_ids = set()
         self._is_default_order = True
         self._activate_row_callback = activate_row_callback
@@ -610,6 +611,12 @@ class ColumnTreeView:
         self._scroll_top_idle_id = None
         self._connect(self.widget, "map", self.on_map)
 
+        # For a list that fills up downwards, as a chat: it opens at its end, and stays there while rows arrive if you
+        # were there. Only in its own order; sorted by a column the new ones can go anywhere
+        self.follows_end = False
+        self._wants_end = True
+        self._scroll_end_idle_id = None
+
         self._connect(self.widget, "activate", self.on_activate)
 
         if select_row_callback:
@@ -673,6 +680,10 @@ class ColumnTreeView:
         if self._scroll_top_idle_id is not None:
             GLib.source_remove(self._scroll_top_idle_id)
             self._scroll_top_idle_id = None
+
+        if self._scroll_end_idle_id is not None:
+            GLib.source_remove(self._scroll_end_idle_id)
+            self._scroll_end_idle_id = None
 
         self.widget.set_model(None)
         if self._column_popover is not None:
@@ -1735,9 +1746,21 @@ class ColumnTreeView:
 
     def _on_column_sort_changed(self, sorter, _change):
 
+        old_column, self._sorted_column = self._sorted_column, sorter.get_primary_sort_column()
+
+        if (self._sorted_column is not None and self._sorted_column is old_column
+                and old_column.get_id() in self._descending_column_ids
+                and sorter.get_primary_sort_order() == Gtk.SortType.ASCENDING):
+            # The third click on a title: back to the list's own order. GTK only goes from one direction to the other,
+            # and the order is saved, so after one click there was no way back
+            self.widget.sort_by_column(None, Gtk.SortType.ASCENDING)
+            self._wants_end = True
+            self._follow_end()
+            return
+
         self._descending_column_ids.clear()
 
-        self._is_default_order = sorter.get_primary_sort_column() is None
+        self._is_default_order = self._sorted_column is None
 
         for index in range(sorter.get_n_sort_columns()):
             column, sort_type = sorter.get_nth_sort_column(index)
@@ -1776,6 +1799,11 @@ class ColumnTreeView:
         key = (group, self.default_sort_key_callback(row), -value if self._default_sort_descending else value)
         row.order_key = (self.sort_round, key)
         return key
+
+    def get_default_sort_key(self, row):
+        """What default_sort_key_callback said of a row, the same until the whole list is sorted again."""
+
+        return self._get_order_key(row)[1]
 
     def _compare_order(self, row_a, row_b):
 
@@ -1851,6 +1879,7 @@ class ColumnTreeView:
 
         self._resort_timer_id = None
         self._last_resort_time = time.monotonic()
+        self._follow_end()
         self.sort_round += 1
         self._sorter.changed(Gtk.SorterChange.DIFFERENT)
         return False
@@ -2265,7 +2294,7 @@ class ColumnTreeView:
         if apart["scroll_to"] is not None:
             self.select_row(apart["scroll_to"], expand_rows=False)
 
-        elif apart["place"] > 0:
+        elif apart["place"] > 0 and self._scroll_end_idle_id is None and not (self.follows_end and self._wants_end):
             # Once the list knows again how tall it is
             GLib.idle_add(self._return_to_place, apart["place"])
 
@@ -2299,6 +2328,7 @@ class ColumnTreeView:
         if key in self.iterators:
             return None
 
+        self._follow_end()
         row = Row(list(values), parent=parent_iterator)
 
         row.is_in_tree = self.has_tree
@@ -2653,6 +2683,7 @@ class ColumnTreeView:
             return
 
         if should_scroll:
+            self._drop_scroll_end()
             self.widget.scroll_to(position, None, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None)
 
             if not self.selection.is_selected(position):
@@ -2849,6 +2880,10 @@ class ColumnTreeView:
             # More rows at the end, or the same ones again: the list doesn't move, and you can
             return
 
+        if self.follows_end and self._wants_end and self._is_default_order:
+            # On its way to the end
+            return
+
         if self._keep_top_timer_id is None and self._vadjustment.get_value() > 0:
             return
 
@@ -2891,8 +2926,80 @@ class ColumnTreeView:
         self.widget.queue_resize()
         return False
 
+    def _is_at_end(self):
+
+        if self._wants_end:
+            return True
+
+        # Less than a row away is also the end
+        adjustment = self._vadjustment
+        return adjustment.get_value() + adjustment.get_page_size() > adjustment.get_upper() - self.LOWEST_ROW_HEIGHT
+
+    def is_following_end(self):
+        return self.follows_end and self._is_default_order and self._is_at_end()
+
+    def scroll_to_end(self):
+        """After choosing a row that has just come: it's shown, and so is what came below it."""
+
+        self._row_to_show = None
+        self._wants_end = True
+        self._follow_end()
+
+    def _follow_end(self):
+        """Call it before the rows change: if the end is on screen, it will be too afterwards."""
+
+        if (self.follows_end and self._scroll_end_idle_id is None and self._is_default_order
+                and self._row_to_show is None and self._is_at_end()):
+            self._wants_end = True
+
+            if self._keep_top_timer_id is not None:
+                GLib.source_remove(self._keep_top_timer_id)
+                self._keep_top_timer_id = None
+
+            self._scroll_end_idle_id = idle_add(self._scroll_end)
+
+    def _drop_scroll_end(self):
+
+        self._wants_end = False
+
+        if self._scroll_end_idle_id is not None:
+            GLib.source_remove(self._scroll_end_idle_id)
+            self._scroll_end_idle_id = None
+
+    def _scroll_end(self):
+
+        self._put_back()
+        num_items = self.view_model.get_n_items()
+
+        if num_items and self.widget.get_mapped() and self.widget.get_height():
+            self._wants_end = True
+            self.widget.scroll_to(num_items - 1, None, Gtk.ListScrollFlags.NONE, None)
+            self.widget.queue_resize()
+            self.widget.add_tick_callback(self._on_end_laid_out, [])
+
+        self._scroll_end_idle_id = None
+        return False
+
+    def _on_end_laid_out(self, _widget, _frame_clock, frames):
+        """The rows that have just come have no height until they're laid out, so the end was one row further down."""
+
+        frames.append(True)
+
+        if len(frames) < 3 and self._wants_end:
+            return GLib.SOURCE_CONTINUE
+
+        if self._wants_end and self._scroll_end_idle_id is None:
+            self._wants_end = False
+            self._vadjustment.set_value(self._vadjustment.get_upper() - self._vadjustment.get_page_size())
+
+        return GLib.SOURCE_REMOVE
+
     def on_map(self, *_args):
-        self._queue_scroll_top()
+
+        self._follow_end()
+
+        if self._scroll_end_idle_id is None:
+            self._queue_scroll_top()
 
     def on_vadjustment_changed(self, adjustment):
 

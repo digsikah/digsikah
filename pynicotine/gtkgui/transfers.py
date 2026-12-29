@@ -369,6 +369,7 @@ class Transfers:
             # it on (Settings › Downloads). By default the folder and its song, as in Soulseek
             self.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
             self.tree_view.default_sort_key_callback = self._get_sort_key
+            self.tree_view.follows_end = True
 
         if SOULDIGGER_THEME_ENABLED:
             # Ctrl+T is a new search everywhere, as in Search and Help, and Ctrl+S ("Save" in Windows) doesn't retry.
@@ -910,6 +911,7 @@ class Transfers:
                         "tooltip_callback": self._get_quality_tooltip,
                         **({"end_icon_callback": self._get_checked_icon} if self.type == "download" else {})},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
+                       "sort_value_callback": self._get_status_sort_value,
                        "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red", "sd-warn"),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
             # The "···" at the right edge, shown when the pointer is over the row
@@ -936,6 +938,13 @@ class Transfers:
             "time_elapsed": hidden,
             "time_left": hidden
         }
+
+    @staticmethod
+    def _get_status_sort_value(view, row, _is_descending):
+        """The finished ones by when they finished, as the column says: all of them have the same status."""
+
+        status = natural_sort_key(view.get_row_value(row, "status") or "")
+        return (status, view.get_default_sort_key(row)) if row.parent is None else (status,)
 
     def create_album_toolbar(self):
         """The toolbar: the counts ("3 albums · 1.2 MB/s") and the actions at the top, instead of the counters at the
@@ -1963,6 +1972,7 @@ class Transfers:
         has_disabled_sorting = False
         has_selected_parent = False
         update_counters = False
+        is_following_end = self.sd_albums and self.tree_view.is_following_end()
         use_reverse_file_path = config.sections["ui"]["reverse_file_paths"]
 
         if transfer is not None:
@@ -1972,7 +1982,7 @@ class Transfers:
             self._expect_new_rows()
 
             for transfer_i in self.transfer_list:
-                select_parent = (not has_selected_parent and transfer_i.iterator == self.PENDING_ITERATOR_ADD)
+                select_parent = not has_selected_parent and self._is_asked_for_by_you(transfer_i)
                 row_added = self.update_specific(transfer_i, select_parent, use_reverse_file_path)
 
                 if select_parent:
@@ -1997,6 +2007,9 @@ class Transfers:
         if has_disabled_sorting:
             self.tree_view.unfreeze()
 
+        if has_selected_parent and is_following_end:
+            self.tree_view.scroll_to_end()
+
         if not self.initialized:
             self.update_expand_state()
             self.initialized = True
@@ -2006,6 +2019,12 @@ class Transfers:
             self.update_album_bar()
 
         self.tree_view.redraw()
+
+    def _is_asked_for_by_you(self, transfer):
+        """A download added from another page is shown and selected when you open Downloads. An upload isn't: someone
+        else asked for it, and the list would move from where you left it."""
+
+        return self.type == "download" and transfer.iterator == self.PENDING_ITERATOR_ADD
 
     def _expect_new_rows(self):
         self.tree_view.expect_new_rows(sum(
@@ -2021,6 +2040,7 @@ class Transfers:
             self.update_model()
             return
 
+        is_following_end = self.sd_albums and self.tree_view.is_following_end()
         self._expect_new_rows()
         has_selected_parent = False
 
@@ -2030,7 +2050,7 @@ class Transfers:
             if not is_new and transfer not in changed_transfers:
                 continue
 
-            select_parent = not has_selected_parent and transfer.iterator == self.PENDING_ITERATOR_ADD
+            select_parent = not has_selected_parent and self._is_asked_for_by_you(transfer)
             has_selected_parent = has_selected_parent or select_parent
             self.update_specific(transfer, select_parent, config.sections["ui"]["reverse_file_paths"])
             self.update_parent_rows(transfer)
@@ -2038,6 +2058,9 @@ class Transfers:
         self._update_pending_parent_rows()
         self.update_num_users_files()
         self.update_album_bar()
+
+        if has_selected_parent and is_following_end:
+            self.tree_view.scroll_to_end()
 
     def _update_pending_parent_rows(self):
 
