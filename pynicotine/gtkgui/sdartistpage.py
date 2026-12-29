@@ -9,6 +9,7 @@ import threading
 
 from collections import Counter
 from datetime import date
+from math import ceil
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -43,6 +44,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdidle import after_layout
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
@@ -82,7 +84,6 @@ MAX_ONLY_TITLE_LINES = 3  # of the only album: there is room under it
 MAX_SONGS = 8  # the rest, with a click
 MAX_FAVORITES = 5
 MAX_FIRST_BLOCKS = 3  # albums with their songs: at least what fits in the window
-KEEP_BELOW_MS = 100  # until the page has its new height
 
 
 class ArtistPoster(PictureFrame):
@@ -148,6 +149,7 @@ class ArtistPage:
         adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.widget = Gtk.ScrolledWindow(child=Clamp(adaptive, self.own_profile.CONTENT_WIDTH),
                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.widget.get_vadjustment().connect("value-changed", self._on_scrolled)
         add_unselect_on_empty_click(self.widget, self)
         self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.on_picture_changed)
         self.create_actions(self.widget)
@@ -277,6 +279,7 @@ class ArtistPage:
     def _fill(self):
 
         release_children(self.box)
+        self.box.set_margin_bottom(0)
         self.album_cells = []
         self.album_blocks = []
         self.appearance_cells = []
@@ -1149,34 +1152,54 @@ class ArtistPage:
             update_hearts(block.song_list.song_rows, lists)
 
     def on_favorites_changed(self):
-        """What you are pointing at stays under the pointer, if the page is long enough."""
+        """What you are pointing at stays under the pointer. When the block goes away, only if you had scrolled."""
 
         if self.favorites_box is None:
             return
 
         is_below = self.loose_list is not None and self.loose_list.get_state_flags() & Gtk.StateFlags.PRELIGHT
+        height = self._get_favorites_height()
         self._fill_favorites()
         self._update_hearts()
         self._update_playing()
 
         if is_below:
-            self._keep_below()
+            self._move_down(self._get_favorites_height() - height)
 
-    def _keep_below(self):
+    def _get_favorites_height(self):
+
+        if not self.favorites_box.get_visible():
+            return 0
+
+        column = self.favorites_box.get_parent()
+        return self.favorites_box.measure(Gtk.Orientation.VERTICAL, column.get_width())[1] + column.get_spacing()
+
+    def _get_missing_height(self, value):
+        """For the page to be able to scroll that far, without what _move_down() has already given it. In real pixels:
+        the setter of the margin would scale them."""
+
+        if not value:
+            return 0
+
+        height = self.box.measure(Gtk.Orientation.VERTICAL, self.box.get_width())[1] - self.box.get_margin_bottom()
+        return max(0, ceil(value + self.widget.get_vadjustment().get_page_size() - height))
+
+    def _move_down(self, distance):
+        """Scrolls as much as what is above has grown. A short page has nowhere to go: it's given the space it needs,
+        that goes away as you scroll up."""
 
         adjustment = self.widget.get_vadjustment()
-        value, upper = adjustment.get_value(), adjustment.get_upper()
+        value = max(0, adjustment.get_value() + distance)
+        self.box.props.margin_bottom = self._get_missing_height(value)
+        # Not from the adjustment's own signals: GTK is then giving everything its place, and doesn't do it again
+        after_layout(self.widget, adjustment.set_value, value)
 
-        def on_changed(*_args):
-            adjustment.set_value(value + adjustment.get_upper() - upper)
+    def _on_scrolled(self, adjustment):
 
-        def stop():
-            # As tall as before, there was nothing to do: later, it would move the page by itself
-            adjustment.disconnect(handler_id)
-            return GLib.SOURCE_REMOVE
+        margin = self.box.get_margin_bottom()
 
-        handler_id = adjustment.connect("changed", on_changed)
-        GLib.timeout_add(KEEP_BELOW_MS, stop)
+        if margin:
+            self.box.props.margin_bottom = min(margin, self._get_missing_height(adjustment.get_value()))
 
     def on_show_all(self, *_args):
         self.is_showing_all = True

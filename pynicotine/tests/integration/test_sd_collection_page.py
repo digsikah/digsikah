@@ -161,6 +161,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artist["blocks_played"], [[True, True]])
         self.assertEqual(results["favorites"], [
             [False, 0, False], [True, 1, True], [True, 5, True], [True, 7, True], [False, 0, False]])
+        self.assertEqual(results["row_moves"], [[0, True], [0, False], [0, True], [0, False]])
         self.assertEqual(results["favorites_list"], ["Favorites", 7])
 
         for width, height in artist["covers"]:
