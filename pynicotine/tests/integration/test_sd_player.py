@@ -394,6 +394,35 @@ class PlayerTest(TestCase):
             line.show_text("It can't be played")
             self.assertFalse(line.rest_label.get_visible())
 
+    def test_the_waveform_is_between_two_lines(self):
+        """With the usual bar there are none, and the window is as tall as before."""
+
+        songs = self._create_songs(1)
+        player = self._play(songs, broken=())
+
+        from pynicotine.gtkgui import sdplayerwindow  # pylint: disable=import-outside-toplevel
+
+        options = sdplayerwindow.config.sections["souldigger"]
+        options["player_waveform"] = True
+        heights = []
+
+        with patch.object(sdplayerwindow.sdwaveform, "is_available", return_value=True):
+            window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
+            self.addCleanup(window.destroy)
+            _first_line, last_line = window.waveform_lines
+
+            for is_enabled in (True, False, True):
+                options["player_waveform"] = is_enabled
+                window.update_waveform()
+                self.assertEqual([line.get_visible() for line in window.waveform_lines], [is_enabled] * 2)
+                heights.append(window.widget.get_child().measure(1, -1)[1])
+
+        self.assertGreater(heights[0], heights[1])
+        self.assertEqual(heights[0], heights[2])
+        # As much room over the last line as under it
+        self.assertEqual(window.position_box.get_margin_bottom(), window.controls_box.get_margin_top())
+        self.assertEqual(last_line.get_next_sibling(), window.controls_box)
+
     def test_a_song_that_is_gone_is_not_for_another_player(self):
 
         import gi  # pylint: disable=import-outside-toplevel
