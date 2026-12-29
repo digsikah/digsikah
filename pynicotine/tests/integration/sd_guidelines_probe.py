@@ -71,6 +71,9 @@ def main():
         application = window.application
         chrome = window.sd_chrome
 
+        def get_album_page():
+            return window.sd_users.own_profile.collection_page.album_page
+
         def show_own_profile(page_id):
 
             # pylint: disable=import-outside-toplevel
@@ -382,7 +385,8 @@ def main():
             ("artists", lambda: show_own_profile("artists")),
             ("album", lambda: show_own_profile("album")),
             ("list", lambda: show_own_profile("list")),
-            ("artist", lambda: show_own_profile("artist")),
+            ("list-add-songs", lambda: get_album_page().add_button.emit("clicked")),
+            ("artist", lambda: (get_album_page().add_flyout.popover.popdown(), show_own_profile("artist"))),
             ("collection-found", lambda: show_own_profile("collection-found")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),

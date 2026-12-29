@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass
 from dataclasses import field
 from datetime import date
+from itertools import chain
 from math import inf
 from typing import NamedTuple
 
@@ -30,6 +31,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdartistauto
 from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
+from pynicotine.gtkgui.sdaddsongs import AddSongsFlyout
 from pynicotine.gtkgui.sdalbumsongs import BLOCK_COVER_SIZE
 from pynicotine.gtkgui.sdalbumsongs import SONG_COVER_SIZE
 from pynicotine.gtkgui.sdalbumsongs import YEAR_WIDTH
@@ -85,6 +87,7 @@ from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdgridmotion import GridMotion
 from pynicotine.gtkgui.widgets.sdgridmotion import Piece
 from pynicotine.gtkgui.widgets.sdidle import after_layout
+from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.sdjumpmotion import JumpMotion
 from pynicotine.gtkgui.widgets.sdheart import HeartButton
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -139,8 +142,14 @@ from pynicotine.sdcollectionitems import suggest_query
 from pynicotine.sddates import format_date_ago
 from pynicotine.sdfind import fold
 from pynicotine.sdlistening import PlayedSongs
+from pynicotine.sdlists import ARTIST
 from pynicotine.sdlists import FAVORITES
 from pynicotine.sdlists import LISTS
+from pynicotine.sdlists import NEWEST
+from pynicotine.sdlists import ORDERS
+from pynicotine.sdlists import OWN_ORDER
+from pynicotine.sdlists import TITLE
+from pynicotine.sdlists import YEAR
 from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import tidy_tag
 from pynicotine.slskmessages import FileAttributes
@@ -417,7 +426,16 @@ class CollectionCell(Gtk.Button):
         for label in self.cell.labels:
             full_text_when_cut(label)
 
-        self.text_widgets = (self.cell.labels[0], line)
+        # The list of your favorites has its heart before the name
+        title_label = self.cell.labels[0]
+        title_line = Gtk.Box(spacing=4)
+        add_css_class(title_line, "sd-cell-title")
+        self.heart_mark = Gtk.Image(icon_name="sd-heart-filled-symbolic", pixel_size=14, visible=False)
+        self.cell.remove(title_label)
+        title_line.append(self.heart_mark)
+        title_line.append(title_label)
+        self.cell.insert_child_after(title_line, self.cover_box)
+        self.text_widgets = (title_line, line)
         self.connect("clicked", lambda *_args: self.page.open_item(self.item, self.song_path))
         add_context_click(self, self._on_menu)
 
@@ -448,6 +466,7 @@ class CollectionCell(Gtk.Button):
                                  and not isinstance(item, PileItem))
         artist = "" if is_among_compilations or not has_artist else self.page.get_item_text(item)
         self.play_mark.set_visible(item.is_song)
+        self.heart_mark.set_visible(isinstance(item, ListItem) and item.name == FAVORITES)
         set_css_class(self, "sd-plays", item.is_song)
         self.update_playing()
         self.cell.cover.set_icon_name(
@@ -477,8 +496,8 @@ class CollectionCell(Gtk.Button):
         if self.item is None:
             return
 
-        file_path, is_playing = self.page.get_playing()
-        is_open = self.shows_playing and file_path in self.item.file_paths
+        is_playing = self.page.get_playing()[1]
+        is_open = self.shows_playing and self.page.is_in_player(self.item)
         set_css_class(self, "sd-playing", is_open)
         self.playing_mark.set_visible(is_open)
         self.failed_mark.update(self.page.get_player(), self.item.file_path if self.item.is_song else None)
@@ -488,6 +507,11 @@ class CollectionCell(Gtk.Button):
 
     def _on_menu(self, pos_x, pos_y):
         return self.page.popup_item_menu(self, self.item, pos_x, pos_y)
+
+
+def get_list_id(item):
+    """None if it isn't one of your lists."""
+    return item.name if isinstance(item, ListItem) else None
 
 
 def get_list_icon(item):
@@ -1013,6 +1037,7 @@ class CollectionPage:
         self._create_actions(self.widget)
 
         self.has_played = False
+        self._played_list = (None, ())  # (id of the list you put to play last, its songs in the order they play)
         self.played_songs = PlayedSongs(get_database, self.lists.lists.find_song)
         self.album_page = AlbumPage(self)
         self.artist_page = ArtistPage(self)
@@ -1688,14 +1713,14 @@ class CollectionPage:
         self.note_label.set_label(format_duration(duration) if duration else "")
         self.note_label.set_visible(bool(duration) and self.count_label.get_visible())
 
-    def shuffle(self, file_paths):
+    def shuffle(self, file_paths, list_id=None):
         """All of them, in any order, this time only: the mode of the player stays as you have it."""
 
         file_paths = list(file_paths)
         random.shuffle(file_paths)
 
         if file_paths:
-            self.play_album(file_paths, can_pause=False)
+            self.play_album(file_paths, can_pause=False, list_id=list_id)
 
     def _set_kind(self, kind):
         """The tab, with what its list can be sorted by."""
@@ -1773,6 +1798,17 @@ class CollectionPage:
     def get_all_songs(self):
         """(the loose ones, those of the albums)."""
         return self.items[SONGS], self.get_album_songs()
+
+    def find_songs(self, query):
+        """With the best first, as in the search of the collection."""
+        return sort_found({SONGS: find_items(list(chain(*self.get_all_songs())), query)}, query)[SONGS]
+
+    def get_last_listened(self, songs):
+        """Those of these that you've listened to in the player, the last one first."""
+
+        self.played_songs.update(self.items[ALBUMS])
+        times = [(self.played_songs.get(song.file_paths).last_at, song) for song in songs]
+        return [song for last_at, song in sorted(times, key=lambda pair: -pair[0]) if last_at]
 
     def on_lists_changed(self):
         """A list has other songs, or another name, or isn't there: what is in sight says it, in the same place."""
@@ -3617,6 +3653,15 @@ class CollectionPage:
         player = self.get_player()
         return (player.file_path, player.is_playing) if player is not None else (None, False)
 
+    def is_in_player(self, item):
+        """Whether a song of it is there. A list, only if it's the one you are listening to: the same song can be in all
+        of them."""
+
+        if self.get_playing()[0] not in item.file_paths:
+            return False
+
+        return not isinstance(item, ListItem) or (item.name, self.get_player().given_queue) == self._played_list
+
     def get_playing_artist(self):
         """The sort_name of who is in the player, or None."""
 
@@ -3989,9 +4034,9 @@ class CollectionPage:
     def find_album(self, key):
         return next((item for item in self.items[ALBUMS] if item.key == key), None)
 
-    def play_album(self, file_paths, first_path=None, can_pause=True):
+    def play_album(self, file_paths, first_path=None, can_pause=True, list_id=None):
         """All its songs, one after the other, from the first one or this one. The one that is in the player already is
-        paused, or goes on."""
+        paused, or goes on. list_id: the list of yours they are from."""
 
         step = 0 if first_path else 1  # the first one isn't a song you chose
         first_path = first_path or file_paths[0]
@@ -4000,6 +4045,7 @@ class CollectionPage:
             self.get_player().toggle()
             return
 
+        self._played_list = (list_id, tuple(file_paths))
         sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths, step=step)
 
     # A whole genre #
@@ -4290,7 +4336,8 @@ class CollectionPage:
         file_path = parameter.get_string()
 
         if self.own_profile.page_id == "album":
-            self.play_album(self.album_page.get_file_paths(), file_path, can_pause=False)
+            self.play_album(self.album_page.get_file_paths(), file_path, can_pause=False,
+                            list_id=self.album_page.get_list_id())
         elif self.own_profile.page_id == "artist":
             self.artist_page.play_songs(file_path)
         elif self.is_only_found_shown():
@@ -4314,11 +4361,11 @@ class CollectionPage:
 
     def on_play_pile(self, _action, parameter):
         if (pile := self._find_pile(parameter.get_string())) is not None:
-            self.play_album(list(pile.file_paths), can_pause=False)
+            self.play_album(list(pile.file_paths), can_pause=False, list_id=get_list_id(pile))
 
     def on_shuffle_pile(self, _action, parameter):
         if (pile := self._find_pile(parameter.get_string())) is not None:
-            self.shuffle(pile.file_paths)
+            self.shuffle(pile.file_paths, get_list_id(pile))
 
     def on_embed_cover(self, _action, parameter):
 
@@ -4434,6 +4481,8 @@ class AlbumPage:
         self.songs = []
         self.song_list = None
         self.play_icon = self.play_label = self.play_button = None
+        self.add_button = self.order_dropdown = None  # of a list
+        self.add_flyout = AddSongsFlyout(self)
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
         self.adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.is_stacked = False
@@ -4541,6 +4590,7 @@ class AlbumPage:
         focused_index = focus.get_index() if had_focus and isinstance(focus, Gtk.ListBoxRow) else 0
         self.album = album
         self._fill()
+        self.add_flyout.update()
         scroll_to_value(self.scrolled, value)
 
         if had_focus and self.song_list is not None and album.songs:
@@ -4570,6 +4620,9 @@ class AlbumPage:
     def get_file_paths(self):
         """In the order of the page. Those of a pile are known before they are read."""
         return list(self.album.file_paths) if self._is_pile() else [song.file_path for song in self.songs]
+
+    def get_list_id(self):
+        return get_list_id(self.album)
 
     def _is_pile(self):
         return isinstance(self.album, PileItem)
@@ -4616,6 +4669,7 @@ class AlbumPage:
     def _fill(self):
 
         self.is_filled = True
+        self.add_button = self.order_dropdown = None
         release_children(self.box)
         self.box.set_orientation(Gtk.Orientation.VERTICAL if self.is_stacked else Gtk.Orientation.HORIZONTAL)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
@@ -4841,24 +4895,22 @@ class AlbumPage:
 
     def _fill_pile_texts(self, texts):
 
+        # How many they are and how long is said over them, as of an album
         pile = self.album
-        texts.append(new_label(count_text(len(pile.songs), SONGS), css_classes=("sd-subtitle",)))
-        duration = self.collection_page.get_duration(pile.songs)
         years = [song.year for song in pile.songs if song.year]
-        first, last = min(years, default=None), max(years, default=None)
-        details = " · ".join(filter(None, (
-            format_duration(duration) if duration else "",
-            "" if not years else str(first) if first == last else f"{first}–{last}")))
-
-        if details:
-            details_label = new_label(details, css_classes=("sd-body", "sd-t2"), wrap=True)
-            details_label.set_margin_top(4)
-            texts.append(details_label)
-
         buttons = self._build_play_button()
+
+        if years and not isinstance(pile, ListItem):
+            first, last = min(years), max(years)
+            texts.append(new_label(
+                str(first) if first == last else f"{first}–{last}", css_classes=("sd-body", "sd-t2")))
+        else:
+            buttons.set_margin_top(0)
+
         shuffle_button = Gtk.Button(child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
             "sd-shuffle-symbolic", _("Shuffle")))
-        shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(pile.file_paths))
+        shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(
+            pile.file_paths, get_list_id(pile)))
         shuffle_button.set_sensitive(bool(pile.songs))
         buttons.append(shuffle_button)
 
@@ -4908,12 +4960,59 @@ class AlbumPage:
         self._listen_to_list()
         return box
 
-    def _create_songs_box(self, count, duration):
-        return self.own_profile.create_dash_box(count, note=duration)
+    def _create_songs_box(self, count, duration, controls=()):
+        return self.own_profile.create_dash_box(count, controls, duration)
+
+    def _build_add_button(self):
+
+        self.add_button = Gtk.Button(child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
+            "sd-add-symbolic", _("Add songs")))
+        self.add_button.connect("clicked", self.add_flyout.open)
+        return self.add_button
+
+    def _build_list_controls(self):
+
+        controls = []
+
+        if len(self.album.songs) > 1:
+            names = {OWN_ORDER: _("Your order"), NEWEST: _("Recently added"), ARTIST: _("Artist"), TITLE: _("Title"),
+                     YEAR: _("Years")}
+            self.order_dropdown = create_dropdown([names[order] for order in ORDERS], valign=Gtk.Align.CENTER)
+            self.order_dropdown.set_selected(ORDERS.index(self.collection_page.lists.lists.get_order(self.album.name)))
+            self.order_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Sort by")])
+            self.order_dropdown.connect("notify::selected", self._on_order_selected)
+            sort_box = Gtk.Box(spacing=8)
+
+            if not self.is_stacked:
+                sort_box.append(new_label(_("Sort by"), css_classes=("sd-t2",), ellipsize=False))
+
+            sort_box.append(self.order_dropdown)
+            controls.append(sort_box)
+
+        controls.append(self._build_add_button())
+        return controls
+
+    def _on_order_selected(self, dropdown, _parameter):
+
+        list_id, order = self.album.name, ORDERS[dropdown.get_selected()]
+
+        def set_order():
+            # Its list has closed: the page is made again, and it with it
+            self.collection_page.lists.set_order(list_id, order)
+
+            if self.order_dropdown is not None and self.order_dropdown.get_mapped():
+                self.order_dropdown.grab_focus()
+
+        idle_add(set_order)
 
     def _build_pile_songs(self):
 
-        box = self.own_profile.create_dash_box(_("Songs"))
+        songs = self.album.songs
+        duration = self.collection_page.get_duration(songs)
+        is_list = isinstance(self.album, ListItem)
+        box = self._create_songs_box(
+            count_text(len(songs), SONGS) if songs else _("Songs"), format_duration(duration) if duration else "",
+            self._build_list_controls() if is_list and songs else ())
         missing_line = self._build_missing_line()
 
         if missing_line is not None:
@@ -4943,13 +5042,12 @@ class AlbumPage:
     def _build_empty_list(self):
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        button = Gtk.Button(label=_("Show the albums"))
-        button.connect("clicked", lambda *_args: self.collection_page.go_to_kind(ALBUMS))
         self.own_profile.fill_empty_box(
             content, get_list_icon(self.album) if self.album.name == FAVORITES else "sd-music-note-symbolic",
             _("This list is empty"),
             _("Click the heart of the songs you like most.") if self.album.name == FAVORITES
-            else _("Right-click a song or an album of your collection and choose “Add to a list”."), button)
+            else _("Add songs from here, or by right-clicking any song or album."), self._build_add_button(),
+            is_large=True)
         return content
 
     def _build_missing_line(self):
@@ -5002,24 +5100,32 @@ class AlbumPage:
 
         file_path = self.collection_page.get_playing()[0]
         file_paths = self.get_file_paths()
-        self.collection_page.play_album(file_paths, file_path if file_path in file_paths else None)
+        list_id = self.get_list_id()
+
+        if list_id is not None and not self.collection_page.is_in_player(self.album):
+            # Its song may be playing, but from somewhere else
+            self.collection_page.play_album(file_paths, can_pause=False, list_id=list_id)
+            return
+
+        self.collection_page.play_album(
+            file_paths, file_path if file_path in file_paths else None, list_id=list_id)
 
     def _update_playing(self):
 
         if self.song_list is None:
             return
 
-        playing_path, is_playing = self.collection_page.get_playing()
+        is_playing = self.collection_page.get_playing()[1]
         self.song_list.update_playing()
 
         if self.play_label is not None:
-            is_playing = is_playing and playing_path in self._get_play_paths()
+            is_playing = is_playing and self._is_in_player()
             self.play_label.set_label(_("Pause") if is_playing else _("Play"))
             self.play_icon.set_from_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
 
-    def _get_play_paths(self):
+    def _is_in_player(self):
         """What the button plays, and pauses."""
-        return self.album.file_paths
+        return self.collection_page.is_in_player(self.album)
 
     def _find_others(self):
         """The latest ones first."""
@@ -5236,8 +5342,8 @@ class FoundPage(AlbumPage):
 
         self.collection_page.play_album(self.get_file_paths() or [self.song.file_path], self.song.file_path)
 
-    def _get_play_paths(self):
-        return super()._get_play_paths() if self.song is None else (self.song.file_path,)
+    def _is_in_player(self):
+        return self.collection_page.is_in_player(self.album if self.song is None else self.song)
 
     def _get_others(self):
         return self._find_others()[:MAX_SIDE_ALBUMS] if self.has_side else super()._get_others()

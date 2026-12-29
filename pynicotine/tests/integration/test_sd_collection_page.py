@@ -163,6 +163,10 @@ class CollectionPageTest(TestCase):
             [False, 0, False], [True, 1, True], [True, 5, True], [True, 7, True], [False, 0, False]])
         self.assertEqual(results["row_moves"], [[0, True], [0, False], [0, True], [0, False]])
         self.assertEqual(results["favorites_list"], ["Favorites", 7])
+        self.assertEqual(results["lists_in_player"], [[False, False], [False, True]])
+        self.assertEqual(results["add_songs"], [
+            [True, False], [True, "sd-checkmark-symbolic", True], [False, "sd-add-symbolic", True], True, "No results",
+            True, ["title", False]])
 
         for width, height in artist["covers"]:
             self.assertGreater(width, 100)

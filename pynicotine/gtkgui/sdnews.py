@@ -26,7 +26,9 @@ def get_news():
     return [
         (17, [
             ("sd-headphones-symbolic", _("What you listen to, in “Your collection”"),
-             _("The artists, albums and songs you play most, and the last ones, in the “Listened to” tab."))
+             _("The artists, albums and songs you play most, and the last ones, in the “Listened to” tab.")),
+            ("sd-fl-text-bullet-list-symbolic", _("Fill your lists without leaving them"),
+             _("Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."))
         ]),
         (16, [
             ("sd-fl-album-symbolic", _("All the albums of an artist, with their songs"),

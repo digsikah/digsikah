@@ -23504,8 +23504,8 @@ msgstr "Desat: %s"
 msgid "Your lists of songs"
 msgstr "Les teves llistes de cançons"
 
-msgid "In your collection, right-click a song or an album and choose “Add to a list”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
-msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
+msgid "In your collection, right-click a song or an album and choose “Add to a list”. Or open the list and click “Add songs”. Your lists have their own tab there, and can be saved as M3U files for other players. No file is moved, copied or shared because of them."
+msgstr "A la teva col·lecció, fes clic dret en una cançó o un àlbum i tria «Afegeix a una llista». O obre la llista i fes clic a «Afegeix cançons». Les llistes hi tenen una pestanya pròpia i es poden desar com a fitxers M3U per a altres reproductors. No es mou, copia ni comparteix cap fitxer per elles."
 
 msgid "%(num)s list"
 msgid_plural "%(num)s lists"
@@ -23783,3 +23783,30 @@ msgstr "De la Cerca a la teva còpia"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Right-click a song with a ✓ and choose “Open your copy”: it's shown in Shared folders."
 msgstr "Fes clic dret a una cançó amb ✓ i tria «Obre la teva còpia»: la veuràs a Carpetes compartides."
+
+msgid "Add songs"
+msgstr "Afegeix cançons"
+
+msgid "By the artists in this list"
+msgstr "Dels artistes d'aquesta llista"
+
+msgid "Recently played"
+msgstr "Escoltades fa poc"
+
+msgid "Recently added"
+msgstr "Afegides fa poc"
+
+msgid "In the list"
+msgstr "A la llista"
+
+msgid "Your order"
+msgstr "El teu ordre"
+
+msgid "Add songs from here, or by right-clicking any song or album."
+msgstr "Posa-hi cançons des d'aquí, o amb el clic dret en qualsevol cançó o àlbum."
+
+msgid "Fill your lists without leaving them"
+msgstr "Omple les llistes sense sortir-ne"
+
+msgid "Open a list and click “Add songs”. With “Sort by” you see it by artist, title or year."
+msgstr "Obre una llista i fes clic a «Afegeix cançons». Amb «Ordena per», la veus per artista, títol o any."
