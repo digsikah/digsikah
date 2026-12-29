@@ -26,8 +26,14 @@ def look(name, seek=""):
     r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "exp/look.ps1"], capture_output=True, text=True, timeout=120, env={**os.environ, "SHOT": name, "SEEK": seek})
     print(r.stdout, r.stderr[-1500:], flush=True)
 
+def safe(function):
+    def run():
+        try: return function()
+        except BaseException:
+            import traceback; traceback.print_exc(); os._exit(3)
+    return run
 def child(add_link):
-    import gi; gi.require_version("Gtk", "4.0")
+    import gi; gi.require_version("Gtk", "4.0"); gi.require_version("GdkWin32", "4.0"); from gi.repository import GdkWin32
     from gi.repository import Gtk, GLib
     import pynicotine
     from pynicotine import sdmediakeys, sdstartmenu
@@ -62,7 +68,7 @@ def child(add_link):
         GLib.timeout_add(250, lambda: keys.show_position(time.monotonic() - start[0], 240, True) or True)
         GLib.timeout_add_seconds(50, lambda: (keys.close(), print("CLOSED", flush=True), loop.quit()))
         return False
-    GLib.timeout_add(1500, begin); loop.run()
+    GLib.timeout_add(1500, safe(begin)); loop.run()
 
 THUMB_PS = r"""
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
@@ -78,7 +84,7 @@ if($b){$r=$b.Current.BoundingRectangle;$x=[int]($r.X+$r.Width/2);$y=[int]($r.Y+$
 def thumb():
     import ctypes, io
     from ctypes import wintypes as w
-    import gi; gi.require_version("Gtk", "4.0")
+    import gi; gi.require_version("Gtk", "4.0"); gi.require_version("GdkWin32", "4.0"); from gi.repository import GdkWin32
     from gi.repository import Gtk, GLib
     from PIL import Image, ImageDraw
     from pynicotine.sdjumplist import Com, ICONS_PATH
@@ -111,7 +117,7 @@ def thumb():
         bs = (B * 4)(*(B(2 | 4 | 8, n + 1, 0, icon, "Button %d" % n, 0) for n in range(4)))
         com.call(t, 15, h, 4, bs, argtypes=(w.HWND, w.UINT, ctypes.c_void_p)); print("BUTTONS ok", flush=True)
         return False
-    GLib.timeout_add(1500, begin); GLib.timeout_add_seconds(28, loop.quit); loop.run()
+    GLib.timeout_add(1500, safe(begin)); GLib.timeout_add_seconds(28, loop.quit); loop.run()
 
 if len(sys.argv) > 1 and sys.argv[1] == "thumb":
     thumb()
@@ -121,8 +127,8 @@ else:
     for name in ("plain", "link"):
         p = subprocess.Popen([sys.executable, __file__, name]); time.sleep(7)
         look(name); time.sleep(2); look(name + "-seek", "1")
-        print("ended", p.wait(timeout=120), flush=True); time.sleep(4)
+        p.kill(); print("ended", flush=True); time.sleep(3)
     p = subprocess.Popen([sys.executable, __file__, "thumb"]); time.sleep(5)
     with open("exp/thumb.ps1", "w") as f: f.write(THUMB_PS)
     print("===== thumb", flush=True)
-    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "exp/thumb.ps1"], capture_output=True, text=True, timeout=60); print(r.stdout, r.stderr[-1500:], flush=True); print("ended", p.wait(timeout=60))
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "exp/thumb.ps1"], capture_output=True, text=True, timeout=60); print(r.stdout, r.stderr[-1500:], flush=True); p.kill()
