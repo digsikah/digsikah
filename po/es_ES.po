@@ -20636,6 +20636,10 @@ msgstr "Destacados"
 msgid "Albums they download most"
 msgstr "Álbumes que más te descargan"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Quién te descarga"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -22154,6 +22158,10 @@ msgstr "En Carpetas compartidas, haz clic en «Con candado», encima de las carp
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
 
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Anteriores"
@@ -23375,11 +23383,3 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o archivo con candado"
 msgstr[1] "%s carpetas o archivos con candado"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Últimos 30 días"
-
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Quién te descarga"

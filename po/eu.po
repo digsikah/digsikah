@@ -18709,6 +18709,10 @@ msgstr "Nabarmenak"
 msgid "Albums they download most"
 msgstr "Gehien deskargatzen dizkizuten albumak"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Nork deskargatzen dizun"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -20227,6 +20231,10 @@ msgstr "Partekatutako karpetetan, egin klik «Giltzarrapoarekin» aukeran, karpe
 msgid "Last 7 days"
 msgstr "Azken 7 egunak"
 
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Azken 30 egunak"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Zaharragoak"
@@ -21448,11 +21456,3 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "Giltzarrapodun karpeta edo fitxategi %s"
 msgstr[1] "Giltzarrapodun %s karpeta edo fitxategi"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Azken 30 egunak"
-
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Nork deskargatzen dizun"

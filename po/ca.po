@@ -20317,6 +20317,10 @@ msgstr "Destacats"
 msgid "Albums they download most"
 msgstr "Àlbums que més et baixen"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Qui et baixa"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -21835,6 +21839,10 @@ msgstr "A Carpetes compartides, clica «Amb candau», a sobre de les carpetes: a
 msgid "Last 7 days"
 msgstr "Últims 7 dies"
 
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Últims 30 dies"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Anteriors"
@@ -23056,11 +23064,3 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s carpeta o fitxer amb candau"
 msgstr[1] "%s carpetes o fitxers amb candau"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Últims 30 dies"
-
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Qui et baixa"

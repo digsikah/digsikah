@@ -21122,6 +21122,10 @@ msgstr "In evidenza"
 msgid "Albums they download most"
 msgstr "Album più scaricati da te"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Chi scarica da te"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mappa"
@@ -22640,6 +22644,10 @@ msgstr "In Cartelle condivise, fai clic su «Con lucchetto», sopra le cartelle:
 msgid "Last 7 days"
 msgstr "Ultimi 7 giorni"
 
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Ultimi 30 giorni"
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"
 msgstr "Precedenti"
@@ -23861,11 +23869,3 @@ msgid "%s folder or file with a lock"
 msgid_plural "%s folders or files with a lock"
 msgstr[0] "%s cartella o file con lucchetto"
 msgstr[1] "%s cartelle o file con lucchetto"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Ultimi 30 giorni"
-
-#: pynicotine/gtkgui/sdglimpse.py
-msgid "Who downloads from you"
-msgstr "Chi scarica da te"
