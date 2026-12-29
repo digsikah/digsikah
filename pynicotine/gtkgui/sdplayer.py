@@ -34,6 +34,7 @@ from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdfind import fold
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -85,16 +86,21 @@ class SongInfo(NamedTuple):
     album: str = ""
     year: str = ""
     number: int = 0
-    file_format: str = ""
     duration: "float | None" = None
     bitrate: "float | None" = None
     sample_rate: "int | None" = None
     bit_depth: "int | None" = None
 
     @property
-    def details(self):
-        """"Artist · Album · FLAC", or "MP3 320"."""
-        return " · ".join(part for part in (self.artist, self.album, self.file_format) if part)
+    def other_album(self):
+        """The album, or "" when it only repeats the name of the song or of the artist."""
+        return self.album if fold(self.album)[0] not in {fold(self.title)[0], fold(self.artist)[0]} else ""
+
+    def get_details(self, file_path):
+        """"Artist · Album". Without tags, the folder says more than an empty line."""
+
+        return (" · ".join(part for part in (self.artist, self.other_album) if part)
+                or os.path.basename(os.path.dirname(file_path)))
 
 
 def read_song_info(file_path):
@@ -109,14 +115,10 @@ def read_song_info(file_path):
     except Exception as error:  # pylint: disable=broad-except
         log.add_debug("Player: no tags in %s: %s", (file_path, error))
 
-    base_name, extension = os.path.splitext(os.path.basename(file_path))
-    file_format = extension.lstrip(".").upper()
+    base_name = os.path.splitext(os.path.basename(file_path))[0]
 
     if tag is None:
-        return SongInfo(base_name.strip(), file_format=file_format)
-
-    if file_format in {"MP3", "OGG", "OPUS", "M4A", "AAC", "WMA"} and tag.bitrate:
-        file_format = f"{file_format} {int(round(tag.bitrate))}"
+        return SongInfo(base_name.strip())
 
     number = re.match(r"\s*(\d+)", str(tag.track or ""))
     year = re.search(r"\d{4}", str(tag.year or ""))
@@ -124,7 +126,7 @@ def read_song_info(file_path):
     return SongInfo(
         title=(tag.title or "").strip() or base_name.strip(), artist=format_artist(tag.artist),
         album=(tag.album or "").strip(), year=year.group() if year else "",
-        number=int(number.group(1)) if number else 0, file_format=file_format,
+        number=int(number.group(1)) if number else 0,
         duration=tag.duration if tag.duration and tag.duration > 0 else None, bitrate=tag.bitrate,
         sample_rate=tag.samplerate, bit_depth=tag.bitdepth)
 
@@ -538,7 +540,8 @@ class MiniPlayer:
         self._times_logged = False
         self.is_failed = False
         self.info = read_song_info(file_path)
-        title, details, self._tag_duration = self.info.title, self.info.details, self.info.duration
+        title, details = self.info.title, self.info.get_details(file_path)
+        self._tag_duration = self.info.duration
         self._show_cover()
         self.title_label.set_text(title)
         self._update_title_button()
