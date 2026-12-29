@@ -16,6 +16,8 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 
+SETTLE_FRAMES = 4
+
 
 class FindEntry:
     """Something that can be found: "section" is the title of the page it's in."""
@@ -217,24 +219,44 @@ def connect_field(entry, page):
 
 
 def show_found(scrolled, widget, scroll_to=None):
-    """Scrolls down to what was found, if it isn't on screen, and lights it up for a moment."""
+    """Scrolls down to what was found, if it isn't on screen from the top, and lights it up for a moment."""
 
-    def light_up():
+    target = scroll_to or widget
+    num_frames = 0
 
-        success, point = (scroll_to or widget).compute_point(scrolled.get_child(), Graphene.Point())
+    def on_frame(*_args):
 
-        if success:
-            adjustment = scrolled.get_vadjustment()
-            bottom = point.y + (scroll_to or widget).get_height()
+        nonlocal num_frames
+        adjustment = scrolled.get_vadjustment()
+        # Its place in the whole page, however far down it is now
+        success, point = target.compute_point(scrolled.get_child().get_child(), Graphene.Point())
 
-            if bottom > adjustment.get_page_size():
-                adjustment.set_value(max(0, point.y - EDGE))
+        if not success or not target.get_height() or not adjustment.get_page_size():
+            return GLib.SOURCE_CONTINUE  # The page has no place on screen yet, however long the computer takes
 
-        add_css_class(widget, "sd-found")
-        GLib.timeout_add(2000, remove)
+        is_below = point.y + target.get_height() > adjustment.get_page_size()
+        adjustment.set_value(max(0, point.y - EDGE) if is_below else 0)
+        num_frames += 1
+
+        if num_frames == 1:
+            add_css_class(widget, "sd-found")
+            GLib.timeout_add(2000, remove)
+
+        # Once more in the next frames: the focus that leaves the results goes to the first control of the page, and
+        # takes the page up with it
+        if num_frames < SETTLE_FRAMES:
+            return GLib.SOURCE_CONTINUE
+
+        scrolled.disconnect(unmap_id)
+        return GLib.SOURCE_REMOVE
+
+    def on_unmap(*_args):
+        # You left before it was there: the next time, the page isn't moved
+        scrolled.remove_tick_callback(tick_id)
+        scrolled.disconnect(unmap_id)
 
     def remove():
         remove_css_class(widget, "sd-found")
 
-    # Once the page is on screen and has gone to its top
-    GLib.timeout_add(100, light_up)
+    tick_id = scrolled.add_tick_callback(on_frame)
+    unmap_id = scrolled.connect("unmap", on_unmap)
