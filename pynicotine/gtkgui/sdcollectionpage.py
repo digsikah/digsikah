@@ -96,6 +96,7 @@ from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_piles
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import has_title
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdfind import fold
@@ -108,6 +109,7 @@ from pynicotine.utils import humanize
 ALBUMS, ARTISTS, SONGS = KINDS = ("albums", "artists", "songs")
 ALL = "all"                                 # only while you search: a few of each
 MAX_FOUND_ROWS = {ALBUMS: 1, ARTISTS: 1, SONGS: 8}
+MIN_FOUND_SONG_ROWS = 2                     # of an artist: the same cover over and over, and the album is there too
 FOUND_ALBUM_MARGIN = 4                      # under the title of the albums found: as far as the songs from theirs
 COVER_SIZES = {"large": 196, "small": 132}  # about: the covers fill the row
 ARTIST_SIZES = {"large": 148, "small": 108}
@@ -1475,7 +1477,13 @@ class CollectionPage:
                 continue
 
             num_columns = self.num_columns if kind == ALBUMS else self.num_small_columns
-            num_items = num_columns * MAX_FOUND_ROWS[kind]
+            num_rows = MAX_FOUND_ROWS[kind]
+
+            if kind == SONGS:
+                num_titles = sum(has_title(item, self.query) for item in items)
+                num_rows = min(num_rows, max(MIN_FOUND_SONG_ROWS, math.ceil(num_titles / num_columns)))
+
+            num_items = num_columns * num_rows
 
             if len(items) < len(found[ALL]):
                 self.rows.append([Divider(titles[kind], humanize(len(items)), kind if len(items) > num_items else "")])

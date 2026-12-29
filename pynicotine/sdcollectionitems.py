@@ -608,6 +608,13 @@ def sort_found(found, text):
             getattr(pair[1], "album_title", ""))))] for kind, items in ranked.items()}
 
 
+def has_title(item, text):
+    """If all the words are in its own title, and not only in the name of its artist."""
+
+    title = fold(item.title)[0]
+    return all(word in title for word in fold(text)[0].split())
+
+
 def _by_artist(item):
     # Compilations at the end, and before them those whose artist isn't known
     return item.is_compilation, not item.sort_name, item.sort_name, item.year or 0, item.title.casefold()
