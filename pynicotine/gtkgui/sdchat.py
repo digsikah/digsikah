@@ -2541,15 +2541,6 @@ def create_room_menu(room_name):
     return menu
 
 
-ROOM_GREETINGS = (
-    "Hi everyone! 👋",
-    "Hey all, what are you listening to today?",
-    "Hello! Happy to be here 👋",
-    "Hi all! Any recommendations lately?",
-    "Hey everyone, nice to meet you! 🎶"
-)
-
-
 # In a room, someone's Profile and Folders in the column on the right #
 
 SHARE_STOP_WORDS = {
