@@ -343,11 +343,11 @@ class ArtistPage:
         release_children(self.facts_box)
 
         for icon_name, text in self._get_facts():
-            row = Gtk.Box(spacing=GAP)
+            row = Gtk.Box(spacing=GAP, css_classes=["sd-body"])  # the icon takes its height from this letter too
             icon = first_line_icon(icon_name)
             add_css_class(icon, "sd-t2")
             row.append(icon)
-            row.append(new_label(text, css_classes=("sd-body",), wrap=True))
+            row.append(new_label(text, wrap=True))
             self.facts_box.append(row)
 
     def _build_name(self):

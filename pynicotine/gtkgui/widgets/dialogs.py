@@ -435,7 +435,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     if icon_name:
         title_label.set_margin_start(0)
-        icon = Gtk.Image(icon_name=icon_name, pixel_size=16, margin_start=margin)
+        icon = Gtk.Image(icon_name=icon_name, pixel_size=16, margin_start=margin, margin_bottom=4)  # as the title
         add_css_class(icon, "sd-accent")
         title_row = Gtk.Box(spacing=8)
         title_row.append(icon)

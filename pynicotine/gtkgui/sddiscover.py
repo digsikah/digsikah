@@ -1319,7 +1319,8 @@ class DiscoverPage(PeopleRecords):
         add_css_class(icon, "accent")
         card.append(icon)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True)
+        # The title level with the middle of the icon, which is taller than its line
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True, margin_top=2)
         title = Gtk.Label(label=_("Tell us what you like"), xalign=0)
         add_css_class(title, "sd-body-strong")
         texts.append(title)

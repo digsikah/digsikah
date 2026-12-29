@@ -5271,9 +5271,8 @@ class MyShares:
 
         row = Gtk.Box(spacing=12)
         add_css_class(row, "sd-access-row")
-        row.append(Gtk.Image(icon_name="sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic",
-                             valign=Gtk.Align.START, margin_top=4))
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, hexpand=True)
+        row.append(Gtk.Image(icon_name="sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic"))
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
         if self._get_root_path(path) is not None:
             link = Gtk.Button(label=_real_name(path), halign=Gtk.Align.START,
                               tooltip_text=_("Show it in its folder"))

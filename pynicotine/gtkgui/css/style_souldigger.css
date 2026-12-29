@@ -298,6 +298,11 @@ popover {
     font-size: var(--sd-fs-list);
 }
 popover.sd-tour-popover { font-size: var(--sd-fs-body); }
+/* Segoe UI leaves more room above the letters than below: centred, a text sits a pixel lower than the icon, the box or
+   the button around it. Every text goes up that pixel, so what is centred looks centred without moving anything by hand
+   (WinUI does it with the 5 px above and 6 below of its buttons). Don't undo it in one place: test_sd_optical measures
+   it on every screen */
+label, entry > text, spinbutton > text { margin-top: -1px; margin-bottom: 1px; }
 
 /* Type ramp. The names are those of the Windows 11 ramp (Fluent "Type ramp"), plus Digsikah's dense
    "List" size. For new text, use these classes or one of the --sd-fs-* variables: never loose px
@@ -938,9 +943,8 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 
 /* The ⌄ you see is as far from its edge as the text from the other, 12 px: its drawing leaves 2 px in its 12 px box */
 dropdown > button { min-height: 32px; padding: 0 10px 0 12px; }
-/* 12 px, as WinUI; without a size it's 16 px at any scale. The pixel above levels it with the letters, which Segoe UI
-   leaves a little under the middle of the button: also in the buttons that open a menu (sd-field-arrow) */
-dropdown > button arrow { -gtk-icon-size: 12px; min-width: 12px; min-height: 12px; margin-top: 1px; color: var(--sd-t2); }
+/* 12 px, as WinUI; without a size it's 16 px at any scale. */
+dropdown > button arrow { -gtk-icon-size: 12px; min-width: 12px; min-height: 12px; color: var(--sd-t2); }
 dropdown > button:disabled arrow, .sd-filters-flyout-box label.sd-t2:disabled { color: var(--sd-td); }
 /* What a field with a list shows is grey, like "On" and "Off" beside a switch: the name of the option leads and its value
    follows. WinUI draws both alike. The chips keep their own colour */
@@ -1344,13 +1348,9 @@ button.sd-view-tab:checked {
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
 .sd-chip image { -gtk-icon-size: 12px; }
-/* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
-   its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
-button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
-.sd-group-chip label { transform: translateY(-1px); }
 /* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
-   the size of the letter in Segoe UI, and level with its letters */
-image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
+   the size of the letter in Segoe UI */
+image.sd-line-icon { min-height: 1.33em; }
 .sd-help-line { color: var(--sd-t2); }
 /* "ⓘ How do locks work?" explains itself on hover or with the keyboard focus */
 .sd-help-line:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 2px; border-radius: 4px; }
@@ -1400,6 +1400,8 @@ menubutton.suggested-action > button:hover  { background-color: color-mix(in srg
 menubutton.suggested-action > button:active,
 menubutton.suggested-action > button:checked { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); color: var(--sd-onA-press); }
 .sd-crumb-sep { -gtk-icon-size: 12px; color: var(--sd-t2); }
+/* The letters of a title of 28 sit 2 px lower than the middle of their line, not 1 */
+.sd-own-profile-crumb > image.sd-crumb-sep { margin-top: 2px; }
 .sd-segmented {
     padding: 0 4px;
     border-radius: 4px;
@@ -2320,8 +2322,6 @@ button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }
 notebook.sd-search-tabs > stack { background-color: transparent; }
 notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; background-color: transparent; }
 /* Profiles: each rule with a line of accent colour before it */
-/* A ✓ before each rule, the icon on the first line of the text */
-box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-profile-section button.sd-link, button.sd-link.sd-details-more { margin-left: -2px; }
 /* Nicotine+'s info bars (e.g. "you're offline" in Search): an inset band with rounded corners like the other banners,
    not a red strip from edge to edge */
@@ -2677,7 +2677,7 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
 .sd-player-details { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 /* Segoe UI leaves more room above the digits than below: 1 px up, they are level with the song's bar */
-.sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t0); font-feature-settings: "tnum"; transform: translateY(-1px); }
+.sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t0); font-feature-settings: "tnum"; }
 /* The length on the right is a button: total ↔ time left. Flat, like the icon buttons */
 .sd-player button.sd-player-time-button {
     min-height: 24px;
@@ -3929,7 +3929,7 @@ menubutton.sd-field-button > button { min-height: 32px; padding: 0 12px; font-we
 menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
 /* The ⌄ of a button that opens a menu is where a drop-down has it: 8 px after the text and 12 from the edge. Its drawing
    leaves 2 px at each side of its 12 px box, so the box goes 2 px into the 8 of the row and the 12 of the button */
-button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; margin: 1px -2px 0 -2px; }
+button image.sd-field-arrow, menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; margin: 0 -2px; }
 menubutton.sd-lock-button > button { padding: 0 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
@@ -4210,7 +4210,6 @@ button.sd-artist-cell.sd-artist-cell-small:active { background-color: var(--sd-p
 button.sd-artist-cell.sd-playing .sd-artist-ring { outline: 3px solid var(--sd-accent); outline-offset: 2px; }
 button.sd-artist-cell.sd-artist-cell-small.sd-playing .sd-artist-ring { outline-width: 2px; outline-offset: 1px; }
 button.sd-artist-cell.sd-playing label.sd-body { color: var(--sd-accent); }
-list.sd-album-songs image { transform: translateY(1px); }  /* level with the letters of Segoe UI */
 
 /* Profile, in the header of someone in a narrow card: chosen, as the parts of a selector */
 .sd-chat-header button.toggle:checked, .sd-chat-header button.toggle:checked:hover { color: var(--sd-t00);
