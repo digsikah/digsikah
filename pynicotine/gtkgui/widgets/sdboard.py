@@ -249,12 +249,6 @@ class GroupTitle(Gtk.Box):
         button.add_css_class("sd-board-group-button")
         self.insert_child_after(button, self.title_label)
 
-    def add_detail(self, widget):
-        """Something to click where the detail goes."""
-
-        self.set_can_target(True)
-        self.append(widget)
-
     @property
     def has_title(self):
         return bool(self.title_label.get_label())
