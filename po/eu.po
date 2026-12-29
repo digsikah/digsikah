@@ -8827,12 +8827,12 @@ msgid "Save chat rooms"
 msgstr "Gorde txat-gelak"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "Save the transfer history"
-msgstr "Gorde transferentzien historia"
+msgid "Save a transfer log"
+msgstr "Gorde transferentzien erregistro bat"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "All downloads and uploads, with date and user"
-msgstr "Deskarga eta igoera guztiak, data eta erabiltzailearekin"
+msgid "All downloads and uploads in text files, with date and user"
+msgstr "Deskarga eta igoera guztiak testu-fitxategietan, data eta erabiltzailearekin"
 
 #: pynicotine/gtkgui/sdsettings.py:963
 msgid "Logs folder"

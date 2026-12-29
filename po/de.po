@@ -8847,12 +8847,12 @@ msgid "Save chat rooms"
 msgstr "Chaträume speichern"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "Save the transfer history"
-msgstr "Übertragungsverlauf speichern"
+msgid "Save a transfer log"
+msgstr "Ein Übertragungsprotokoll speichern"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "All downloads and uploads, with date and user"
-msgstr "Alle Downloads und Uploads, mit Datum und Benutzer"
+msgid "All downloads and uploads in text files, with date and user"
+msgstr "Alle Downloads und Uploads in Textdateien, mit Datum und Benutzer"
 
 #: pynicotine/gtkgui/sdsettings.py:963
 msgid "Logs folder"

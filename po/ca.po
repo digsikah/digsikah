@@ -8768,12 +8768,12 @@ msgid "Save chat rooms"
 msgstr "Desa les sales de xat"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "Save the transfer history"
-msgstr "Desa l'historial de transferències"
+msgid "Save a transfer log"
+msgstr "Desa un registre de transferències"
 
 #: pynicotine/gtkgui/sdsettings.py:961
-msgid "All downloads and uploads, with date and user"
-msgstr "Totes les baixades i pujades, amb data i usuari"
+msgid "All downloads and uploads in text files, with date and user"
+msgstr "Totes les baixades i pujades en fitxers de text, amb data i usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:963
 msgid "Logs folder"
