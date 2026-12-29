@@ -61,10 +61,9 @@ class MenuIconsTest(TestCase):
 
         texts = re.findall(r'append_menu_item\(\s*\w+, _\("([^"]+)"\)', _read_gtkgui_code())
 
-        self.assertIn("Shuffle them", texts)
+        self.assertIn("Shuffle", texts)
 
-        # No icon says "next" or "last" by itself
-        for text in set(texts) - {"Play next", "Play last"}:
+        for text in texts:
             self.assertIn(text, MENU_ICONS)
 
     def test_one_icon_one_meaning(self):

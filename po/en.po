@@ -18834,11 +18834,7 @@ msgstr "Open it"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Shuffle all"
-msgstr "Shuffle all"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Shuffle them"
-msgstr "Shuffle"
+msgstr ""
 
 #: pynicotine/gtkgui/sdartistpage.py
 msgid "Appears on"
@@ -18926,7 +18922,7 @@ msgid "Play next"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Play last"
+msgid "Add to queue"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
@@ -18936,7 +18932,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 #, python-format
-msgid "Playing last: %s"
+msgid "Added to queue: %s"
 msgstr ""
 
 #: pynicotine/gtkgui/sdcollectionpage.py

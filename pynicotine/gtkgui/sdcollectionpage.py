@@ -658,7 +658,7 @@ class CollectionRow(Gtk.Box):
             self.title_button.connect("clicked", lambda *_args: self.page.show_kind(self.shown_kind))
             self.title_box.append(self.title_button)
             self.genre_button = Gtk.Button(child=self.page.own_profile._icon_and_label(
-                "sd-shuffle-symbolic", _("Shuffle them")), halign=Gtk.Align.END, hexpand=True,
+                "sd-shuffle-symbolic", _("Shuffle")), halign=Gtk.Align.END, hexpand=True,
                 valign=Gtk.Align.CENTER)
             self.genre_button.connect("clicked", lambda *_args: self.page.shuffle_genre(self.shown_genre))
             self.title_box.append(self.genre_button)
@@ -3267,7 +3267,7 @@ class CollectionPage:
 
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), genre, "sdcollection.play-genre")
-        self.own_profile.append_menu_item(menu, _("Shuffle them"), genre, "sdcollection.shuffle-genre")
+        self.own_profile.append_menu_item(menu, _("Shuffle"), genre, "sdcollection.shuffle-genre")
         popup_menu_at(widget, menu, pos_x, pos_y)
         return True
 
@@ -3289,7 +3289,7 @@ class CollectionPage:
     def shuffle_genre(self, genre):
         self.shuffle([file_path for album in self.genre_albums.get(genre, ()) for file_path in album.file_paths])
 
-    # Next or last #
+    # Next, or at the end of the queue #
 
     def append_next_items(self, menu, file_path, is_album=False):
         """Only after a song: without one, it would be the same as Play."""
@@ -3301,7 +3301,7 @@ class CollectionPage:
 
         kind = "-album" if is_album else ""
         self.own_profile.append_menu_item(menu, _("Play next"), file_path, f"sdcollection.next{kind}")
-        self.own_profile.append_menu_item(menu, _("Play last"), file_path, f"sdcollection.last{kind}")
+        self.own_profile.append_menu_item(menu, _("Add to queue"), file_path, f"sdcollection.last{kind}")
 
     def add_song(self, file_path, is_next):
         self._add_files([file_path], read_song_info(file_path).title, is_next)
@@ -3324,7 +3324,7 @@ class CollectionPage:
             if len(file_paths) > 1:
                 title = f"{title} · {count_text(len(file_paths), SONGS)}"
 
-            text = _("Playing next: %s") if is_next else _("Playing last: %s")
+            text = _("Playing next: %s") if is_next else _("Added to queue: %s")
             show_note(text % title, undo=undo)
 
     def popup_item_menu(self, widget, item, pos_x, pos_y):
@@ -3336,22 +3336,19 @@ class CollectionPage:
 
         if isinstance(item, ArtistItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.name, "sdcollection.play-artist")
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.name, "sdcollection.shuffle-artist")
+            self.own_profile.append_menu_item(menu, _("Shuffle"), item.name, "sdcollection.shuffle-artist")
             self.artist_page.append_picture_items(menu, item.name)
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
         if isinstance(item, PileItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.title, "sdcollection.play-pile")
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.title, "sdcollection.shuffle-pile")
+            self.own_profile.append_menu_item(menu, _("Shuffle"), item.title, "sdcollection.shuffle-pile")
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
 
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
-
-        if not item.is_song and len(item.file_paths) > 1:
-            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.file_path, "sdcollection.shuffle-album")
 
         self.append_next_items(menu, item.file_path, is_album=not item.is_song)
 
@@ -3383,7 +3380,6 @@ class CollectionPage:
             ("next-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=True), "s"),
             ("last-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=False), "s"),
             ("shuffle-artist", lambda _action, artist: self.artist_page.shuffle_artist(artist.get_string()), "s"),
-            ("shuffle-album", self.on_shuffle_album, "s"),
             ("play-genre", lambda _action, genre: self.play_genre(genre.get_string()), "s"),
             ("shuffle-genre", lambda _action, genre: self.shuffle_genre(genre.get_string()), "s"),
             ("play-pile", self.on_play_pile, "s"), ("shuffle-pile", self.on_shuffle_pile, "s"),
@@ -3536,10 +3532,6 @@ class CollectionPage:
         if album is not None:
             read_album_songs(album, lambda songs: self.play_album(
                 [song.file_path for song in songs], can_pause=False))
-
-    def on_shuffle_album(self, _action, parameter):
-        if (album := self.find_album((False, parameter.get_string()))) is not None:
-            self.shuffle(album.file_paths)
 
     def _find_pile(self, title):
         return next((pile for pile in self.get_piles() if pile.title == title), None)
@@ -4003,7 +3995,7 @@ class AlbumPage:
 
         buttons = self._build_play_button()
         shuffle_button = Gtk.Button(child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
-            "sd-shuffle-symbolic", _("Shuffle them")))
+            "sd-shuffle-symbolic", _("Shuffle")))
         shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(pile.file_paths))
         buttons.append(shuffle_button)
         texts.append(buttons)
