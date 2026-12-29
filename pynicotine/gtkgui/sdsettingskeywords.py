@@ -26,6 +26,7 @@ def get_option_keywords():
         _("Accent color"): _("highlight, tone, appearance"),
         _("Font size"): _("letter, zoom, scale, bigger, smaller, read"),
         _("Animations"): _("motion, movement, effects, slow, performance"),
+        _("Bounce at the end"): _("overscroll, elastic, spring, wheel, scroll"),
         _("Tab order"): _("sections, menu, move, reorder"),
         _("Do not disturb"): _("silence, mute, quiet, notifications"),
         _("Sounds"): _("audio, volume, mute, beep"),

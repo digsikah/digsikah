@@ -550,6 +550,7 @@ class Config:
                 "sd_font_size": "normal",
                 "sd_mica": False,  # Mica behind the main window (Windows 11 22H2 and later only), off by default
                 "sd_animations": True,  # Off: no movement in Digsikah. Windows' own setting always wins when it's off
+                "sd_overscroll": True,  # A page or a list gives way a little at its end. Never without animations
                 "sd_theme": "system",  # Digsikah: light, dark or the same as Windows
                 "sd_theme_button": True,  # Digsikah: the sun and moon button in the top bar
                 "sd_chat_details": True,  # No longer read: the card is always shown. Kept so old configs load cleanly

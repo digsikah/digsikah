@@ -16748,6 +16748,18 @@ msgstr "Desaktibatu PCa motel badabil. Windowsen desaktibatuta badaude, hala ger
 msgid "motion, movement, effects, slow, performance"
 msgstr "mugimendua, efektuak, motela, errendimendua"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Bounce at the end"
+msgstr "Errebotea amaieran"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Pages and lists give way a little when you keep scrolling and there's nothing more"
+msgstr "Orriek eta zerrendek amore ematen dute pixka bat, korritzen jarraitu eta ezer gehiago ez badago"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "overscroll, elastic, spring, wheel, scroll"
+msgstr "errebotea, elastikoa, malgukia, gurpila, korritzea, amaiera"
+
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
 msgstr "Mica atzeko planoa"
