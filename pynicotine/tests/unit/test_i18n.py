@@ -495,7 +495,7 @@ class I18nTest(TestCase):
 
         for part in re.split(r"[:·›→]|“[^”]*”", text):
             for word in re.findall(r"[A-Za-z0-9][A-Za-z0-9'’+.]*", part)[1:]:
-                core = word.strip("'’.")
+                core = word.strip("'’.+")
 
                 if not core[:1].isupper() or core in cls.KEEP_CAPITALIZED or ".fm" in core:
                     continue
