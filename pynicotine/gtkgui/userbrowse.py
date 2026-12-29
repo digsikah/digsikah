@@ -2844,12 +2844,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return text
 
     def _get_sd_owned_tag(self, tree_view, row):
-        """The pill after the name that says you already have it."""
+        """The mark after the name that says you already have it: in words on a folder, only the icon on a file."""
 
         if self.username != config.sections["server"]["login"] and self._get_sd_owned_state(tree_view, row) == OWNED:
-            return _("you have it"), None, "sd-checkmark-symbolic"
+            return _("you have it"), "sd-checkmark-symbolic", not self._is_sd_folder_row(tree_view, row)
 
-        return "", None
+        return "", None, False
 
     def _get_sd_quality_text(self, tree_view, row):
 

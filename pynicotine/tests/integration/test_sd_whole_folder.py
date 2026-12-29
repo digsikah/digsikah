@@ -55,6 +55,8 @@ class WholeFolderTest(TestCase):
         self.assertEqual(self.results["at_once"], 1)
         self.assertEqual(self.results["whole"], 5)
         self.assertEqual(self.results["whole_marks"], {"folder": [None, "in Downloads"], "file": "in Downloads"})
+        # In words once, on the folder; on its files, only the icon
+        self.assertEqual(self.results["icon_only"], [False, True])
         self.assertIn(["5 files added to Downloads", None], self.results["notes"])
 
     def test_list_that_does_not_arrive(self):

@@ -8493,8 +8493,8 @@ msgid "Mark what you already have"
 msgstr "Markieren, was du schon hast"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
-msgstr "Zeigt „hast du schon“ an, und „↑ bessere Qualität“, wenn die Kopie des anderen besser ist"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
+msgstr "Zeigt „hast du schon“ an, und „bessere Qualität“, wenn die Kopie des anderen besser ist"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -10048,8 +10048,8 @@ msgid "You have it"
 msgstr "Hast du schon"
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
-msgstr "↑ bessere Qualität"
+msgid "better quality"
+msgstr "bessere Qualität"
 
 #: pynicotine/gtkgui/search.py:2581
 msgid "_Filters"

@@ -8469,8 +8469,8 @@ msgid "Mark what you already have"
 msgstr "Markatu dagoeneko duzuna"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
-msgstr "«baduzu» jartzen du daukazunean, eta «↑ kalitate hobea» bestearen kopia hobea bada"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
+msgstr "«baduzu» jartzen du daukazunean, eta «kalitate hobea» bestearen kopia hobea bada"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -10035,8 +10035,8 @@ msgid "You have it"
 msgstr "Baduzu"
 
 #: pynicotine/gtkgui/search.py:2564
-msgid "↑ better quality"
-msgstr "↑ kalitate hobea"
+msgid "better quality"
+msgstr "kalitate hobea"
 
 #: pynicotine/gtkgui/search.py:2581
 msgid "_Filters"

@@ -8012,7 +8012,7 @@ msgid "Mark what you already have"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:629
-msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
+msgid "Puts “you have it” on what you have, and “better quality” if the other user's copy is better"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:632
@@ -9489,7 +9489,7 @@ msgid "You have it"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2364
-msgid "↑ better quality"
+msgid "better quality"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:2381
