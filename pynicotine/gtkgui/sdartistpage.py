@@ -16,6 +16,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.events import events
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
@@ -49,6 +50,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdartistplaces import get_places
+from pynicotine.sdcollectionitems import ArtistTitles
 from pynicotine.sdcollectionitems import find_artist_appearances
 from pynicotine.sdcollectionitems import find_artist_music
 from pynicotine.sdcollectionitems import find_artist_transfers
@@ -162,6 +164,7 @@ class ArtistPage:
         self.related_cells = []
         self.song_list = None        # of the only album
         self.picture_button = self.play_icon = self.play_label = None
+        self.watch_button = None
         self.name_box = None         # under the picture, when it isn't over it
         self.facts_box = None
         self.duration = 0
@@ -181,6 +184,7 @@ class ArtistPage:
         self.photo_finder = PhotoFinder(collection_page, lambda: self.artist, self.on_picture_changed)
         self.create_actions(self.widget)
         self.more_albums = MoreAlbums(self.own_profile, self.widget, self._get_own_albums)
+        events.connect("souldigger-watched-artist-lost", self._on_watched_artist_lost)
 
     def on_width(self, width):
 
@@ -458,7 +462,40 @@ class ArtistPage:
             button.connect("clicked", callback)
             buttons.append(button)
 
+        if core.newmusic is not None and core.newmusic.is_available():
+            text = _("Tell me about new music")
+            self.watch_button = Gtk.ToggleButton(
+                icon_name="sd-activity-symbolic", tooltip_text=text, active=core.newmusic.is_watching(self.artist))
+            add_css_class(self.watch_button, "sd-artist-command")
+            set_name(self.watch_button, text)
+            self.watch_button.connect("toggled", self.on_watch_toggled)
+            buttons.append(self.watch_button)
+
         return buttons
+
+    def on_watch_toggled(self, button):
+
+        is_watching = core.newmusic.is_watching(self.artist)
+
+        if button.get_active() == is_watching:
+            return
+
+        if is_watching:
+            core.newmusic.unwatch(self.artist)
+        else:
+            songs = [song.item for song in self.songs if song.item.is_song]
+            core.newmusic.watch(ArtistTitles(
+                self.artist, {item.genre for item in (*self.albums, *songs)}, [album.title for album in self.albums],
+                [song.title for song in songs]))
+
+        # As it was, when it can't be saved
+        button.set_active(core.newmusic.is_watching(self.artist))
+
+    def _on_watched_artist_lost(self, _artist):
+        """MusicBrainz can't tell who it is."""
+
+        if self.watch_button is not None and self.artist is not None:
+            self.watch_button.set_active(core.newmusic.is_watching(self.artist))
 
     def update_picture(self):
         """The one you chose, with the name over it, or the initial of their name on its colour, as the people with no

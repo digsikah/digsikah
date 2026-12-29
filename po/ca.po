@@ -20878,8 +20878,8 @@ msgstr "No s'ha pogut desar el fitxer. Prova una altra carpeta."
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah no pot escriure a «%s». Comprova que el disc estigui connectat. Ho tornarà a provar automàticament."
 
-msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
-msgstr "Baixades, peticions, desitjos i errors també van a la campana, durant 30 dies. Les baixades amb candau només surten allà."
+msgid "Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Baixades, peticions, desitjos, música nova i errors també van a la campana, durant 30 dies. Les baixades amb candau només surten allà."
 
 msgid "Gift sent to %s"
 msgstr "Regal enviat a %s"
@@ -23246,3 +23246,69 @@ msgstr "Mostra els artistes"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the loose songs"
 msgstr "Mostra les cançons soltes"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "New music by %s"
+msgstr "Música nova de %s"
+
+#: pynicotine/sdnewmusic.py
+msgid "New music"
+msgstr "Música nova"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "You'll get a notice when %s releases new music"
+msgstr "Rebràs un avís quan %s tregui música nova"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "No more notices about new music by %s"
+msgstr "Ja no rebràs cap avís de música nova de %s"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "MusicBrainz can't tell which artist %s is, so you won't get notices about their new music"
+msgstr "MusicBrainz no sap ben bé qui és %s, i no podrem avisar-te de la seva música nova"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "New music by %(artist)s: %(title)s"
+msgstr "Música nova de %(artist)s: %(title)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · search for it"
+msgstr "%s · cerca-la"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Tell me about new music"
+msgstr "Avisa'm quan tregui música nova"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "New music by your artists"
+msgstr "Música nova dels teus artistes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "From those whose bell you turned on, in “Your collection”"
+msgstr "Dels que tenen la campana activada, a «La teva col·lecció»"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only for the artists whose bell you turn on. Once a day, we ask MusicBrainz what they have released. The first time, we send their name and the titles of a few albums or songs you have by them, to know who it is. It sees your IP address and which artists you ask about, but not your username or your files."
+msgstr "Només dels artistes que tenen la campana activada. Un cop al dia, preguntem a MusicBrainz què han tret. El primer cop, enviem el seu nom i els títols d'uns quants àlbums o cançons que en tens, per saber qui és. Veu la teva adreça IP i per quins artistes preguntes, però no el teu nom d'usuari ni els teus fitxers."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "To know when an artist releases something"
+msgstr "Per saber quan un artista treu música"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Click their name in “Your collection” and turn on the bell. When there's a new album or EP on MusicBrainz, you'll see it in Activity: click it to search for it. Nothing downloads on its own, and it can take some days, because people add them by hand."
+msgstr "Clica el seu nom a «La teva col·lecció» i activa la campana. Quan hi hagi un àlbum o un EP nou a MusicBrainz, el veuràs a Activitat: clica'l per cercar-lo. No es baixa res automàticament, i pot trigar uns dies, perquè els afegeix gent a mà."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Turn on the bell on an artist's page, and you'll get a notice when they release something."
+msgstr "Activa la campana a la pàgina d'un artista i rebràs un avís quan tregui alguna cosa."
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "release, album, bell, MusicBrainz"
+msgstr "llançament, àlbum, campana, avís, MusicBrainz"

@@ -21197,8 +21197,8 @@ msgstr "No se ha podido guardar el archivo. Prueba otra carpeta."
 msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
 msgstr "Digsikah no puede escribir en «%s». Comprueba que el disco esté conectado. Lo volverá a intentar automáticamente."
 
-msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
-msgstr "Descargas, solicitudes, deseos y errores también van a la campana, durante 30 días. Las descargas con candado solo salen ahí."
+msgid "Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. Downloads of locked files only show up there."
+msgstr "Descargas, solicitudes, deseos, música nueva y errores también van a la campana, durante 30 días. Las descargas con candado solo salen ahí."
 
 msgid "Gift sent to %s"
 msgstr "Regalo enviado a %s"
@@ -23565,3 +23565,69 @@ msgstr "Mostrar los artistas"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show the loose songs"
 msgstr "Mostrar las canciones sueltas"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "New music by %s"
+msgstr "Música nueva de %s"
+
+#: pynicotine/sdnewmusic.py
+msgid "New music"
+msgstr "Música nueva"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "You'll get a notice when %s releases new music"
+msgstr "Recibirás un aviso cuando %s saque música nueva"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "No more notices about new music by %s"
+msgstr "Ya no recibirás avisos de música nueva de %s"
+
+#: pynicotine/sdnewmusic.py
+#, python-format
+msgid "MusicBrainz can't tell which artist %s is, so you won't get notices about their new music"
+msgstr "MusicBrainz no sabe bien quién es %s, y no podremos avisarte de su música nueva"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "New music by %(artist)s: %(title)s"
+msgstr "Música nueva de %(artist)s: %(title)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%s · search for it"
+msgstr "%s · buscarla"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Tell me about new music"
+msgstr "Avisarme cuando saque música nueva"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "New music by your artists"
+msgstr "Música nueva de tus artistas"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "From those whose bell you turned on, in “Your collection”"
+msgstr "De los que tienen la campana activada, en «Tu colección»"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Only for the artists whose bell you turn on. Once a day, we ask MusicBrainz what they have released. The first time, we send their name and the titles of a few albums or songs you have by them, to know who it is. It sees your IP address and which artists you ask about, but not your username or your files."
+msgstr "Solo de los artistas que tienen la campana activada. Una vez al día, preguntamos a MusicBrainz qué han sacado. La primera vez, enviamos su nombre y los títulos de unos cuantos álbumes o canciones que tienes suyos, para saber quién es. Ve tu dirección IP y por qué artistas preguntas, pero no tu nombre de usuario ni tus archivos."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "To know when an artist releases something"
+msgstr "Para saber cuándo un artista saca música"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Click their name in “Your collection” and turn on the bell. When there's a new album or EP on MusicBrainz, you'll see it in Activity: click it to search for it. Nothing downloads on its own, and it can take some days, because people add them by hand."
+msgstr "Haz clic en su nombre en «Tu colección» y activa la campana. Cuando haya un álbum o un EP nuevo en MusicBrainz, lo verás en Actividad: haz clic en él para buscarlo. No se descarga nada automáticamente, y puede tardar unos días, porque los añade gente a mano."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Turn on the bell on an artist's page, and you'll get a notice when they release something."
+msgstr "Activa la campana en la página de un artista y recibirás un aviso cuando saque algo."
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "release, album, bell, MusicBrainz"
+msgstr "lanzamiento, álbum, campana, aviso, MusicBrainz"

@@ -222,6 +222,7 @@ OPTION_ICONS = {
     'Wishes found': "sd-fl-star-emphasis-symbolic",
     'Private messages': "sd-fl-mail-symbolic",
     'Check for new albums from people you follow': "sd-folder-add-symbolic",
+    'New music by your artists': "sd-music-note-symbolic",
     'Finished downloads': "sd-fl-album-symbolic",
     'New versions': "sd-fl-arrow-circle-up-symbolic",
     'Blocked leechers': "sd-fl-person-prohibited-symbolic",
@@ -1170,8 +1171,8 @@ class SouldiggerSettings:
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything"))]),
             group(_("Tell me when…")),
-            Row("note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of "
-                          "locked files only show up there.")),
+            Row("note", _("Downloads, requests, wishes, new music and errors also go to the bell, for 30 days. "
+                          "Downloads of locked files only show up there.")),
         ]
 
         for kind, title, subtitle, is_advanced in (
@@ -1179,6 +1180,8 @@ class SouldiggerSettings:
              # also when someone opens something you asked for
              _("When someone asks you for access to locked files, or unlocks something you asked for"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
+            ("music", _("New music by your artists"),
+             _("From those whose bell you turned on, in “Your collection”"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
             ("room", _("Mentions in rooms"),
              _("When someone writes your name in a room, also in a muted one"), False),

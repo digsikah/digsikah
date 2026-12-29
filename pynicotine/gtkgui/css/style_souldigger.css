@@ -4204,6 +4204,9 @@ button.sd-artist-picture:focus-visible { outline-offset: -4px; }
 label.sd-artist-summary { color: var(--sd-t2); }
 .sd-artist-shade label.sd-artist-summary { color: #ffffff; }
 button.sd-artist-command { min-width: 32px; padding: 0; }
+button.sd-artist-command:checked { background-color: color-mix(in srgb, var(--sd-accent) 38%, transparent); color: var(--sd-t00); }
+button.sd-artist-command:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 46%, transparent); }
+button.sd-artist-command:checked:active { background-color: color-mix(in srgb, var(--sd-accent) 30%, transparent); }
 label.sd-artist-initial { font-size: 96px; font-weight: 600; }
 .sd-artist-line { min-height: 1px; background-color: var(--sd-l1); }
 button.sd-artist-picture > * { transition: filter 83ms linear; }

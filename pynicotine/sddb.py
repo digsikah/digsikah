@@ -379,6 +379,19 @@ SCHEMA_MIGRATIONS = (
     ALTER TABLE file_tags ADD COLUMN title TEXT;
     UPDATE file_tags SET modified_at = -1;
     """,
+
+    # Version 18: the artists whose new music you want to know about. titles: what tells who they are, as JSON.
+    # known_ids: the releases that aren't news, as JSON, or NULL until MusicBrainz answers for the first time
+    """
+    CREATE TABLE watched_artists (
+        artist     TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        titles     TEXT NOT NULL,
+        artist_id  TEXT,
+        known_ids  TEXT,
+        checked_at INTEGER NOT NULL DEFAULT 0
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1475,6 +1488,29 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return self._query_one("SELECT 1 FROM artist_places WHERE city_id = ? AND country_code = ? "
                                "AND city_names IS NOT NULL", (city_id, country_code)) is not None
+
+    # The artists whose new music you want to know about #
+
+    def get_watched_artists(self) -> list[sqlite3.Row]:
+        return self._query("SELECT * FROM watched_artists ORDER BY artist")
+
+    def add_watched_artist(self, artist: str, name: str, titles: str) -> None:
+        """artist: from fold_text()."""
+
+        with self.transaction() as connection:
+            connection.execute("INSERT OR IGNORE INTO watched_artists (artist, name, titles) VALUES (?, ?, ?)",
+                               (artist, name, titles))
+
+    def remove_watched_artist(self, artist: str) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("DELETE FROM watched_artists WHERE artist = ?", (artist,))
+
+    def set_watched_answer(self, artist: str, artist_id: str, known_ids: str, checked_at: int) -> None:
+
+        with self.transaction() as connection:
+            connection.execute("UPDATE watched_artists SET artist_id = ?, known_ids = ?, checked_at = ? "
+                               "WHERE artist = ?", (artist_id, known_ids, checked_at, artist))
 
     def get_download_path(self, username: str, virtual_path: str) -> str | None:
         """Where a download was saved the last time it finished, with the name and the folder it was given."""

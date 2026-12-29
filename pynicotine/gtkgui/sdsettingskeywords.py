@@ -41,6 +41,7 @@ def get_option_keywords():
         _("Clean up the names of what you download"): _("rename, tags, metadata, tidy"),
         _("Look for missing album covers"): _("artwork, picture, image, MusicBrainz"),
         _("Add pictures to the artists of your collection"): _("photo, image, cover, automatic, MusicBrainz"),
+        _("New music by your artists"): _("release, album, bell, MusicBrainz"),
         _("Embed the cover in the songs"): _("artwork, picture, image, tags, metadata"),
         _("Upload limit"): _("speed, bandwidth, slow, throttle, maximum"),
         _("Your groups go first in the queue"): _("priority, turn, wait, privileged"),
