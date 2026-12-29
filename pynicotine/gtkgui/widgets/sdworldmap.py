@@ -4,8 +4,10 @@
 """A map of the world with some countries painted, in five greens. A click on a country chooses it, and the map comes
 closer to it. Ctrl and the wheel come closer to any other place, and dragging moves it."""
 
+import bisect
 import math
 import os
+import re
 
 from typing import NamedTuple
 
@@ -34,9 +36,13 @@ MOVE_THRESHOLD = 6         # effective pixels, until a press is a drag and not a
 CONTEXT = 2.6              # how much of the neighbours is seen around the chosen country
 CURVE = 1.2                # how much a trip goes up to see the way, as a plane does, instead of along the ground
 TRAVEL_EASE = bezier(0.3, 0, 0.1, 1)  # it leaves gently and arrives more gently still
+TRACE_EASE = bezier(0.45, 0, 0.55, 1)
+MAIN_PIECE = 0.3           # next to the longest piece: the light goes along these ones, and the islands just light up
+SOFT_VIEW_WIDTH = 100
 COARSE_VIEW_WIDTH = 280    # from this far, while it moves, the coasts are drawn with fewer points
 NUM_LEVELS = 5
 IS_AVAILABLE = hasattr(Gsk, "Path")  # GTK 4.14
+OPAQUE = Gdk.RGBA(red=0, green=0, blue=0, alpha=1)
 
 # On the screen, whatever the zoom. With the whole world in sight, half of Europe is smaller than a pointer
 SMALL_SIZE = 24            # a country up to this size is also chosen from around it...
@@ -104,6 +110,60 @@ def join_paths(paths):
         builder.add_path(path)
 
     return builder.to_path()
+
+
+def get_outline(path):
+    """The pieces of a country, that only have straight lines: [(points, length up to each one)], and how long the
+    longest one is."""
+
+    pieces = []
+
+    for piece in path.to_string().split("M")[1:]:
+        numbers = [float(number) for number in re.findall(r"-?\d+(?:\.\d+)?(?:e-?\d+)?", piece)]
+        points = list(zip(numbers[::2], numbers[1::2]))
+
+        if points[0] != points[-1]:
+            points.append(points[0])
+
+        lengths = [0.0]
+
+        for point, next_point in zip(points, points[1:]):
+            lengths.append(lengths[-1] + math.dist(point, next_point))
+
+        pieces.append((points, lengths))
+
+    return pieces, max((lengths[-1] for _points, lengths in pieces), default=0)
+
+
+def get_traced(outline, progress):
+    """What the light has gone along so far, and the islands, that aren't gone along."""
+
+    pieces, longest = outline
+    traced = Gsk.PathBuilder.new()
+    islands = Gsk.PathBuilder.new()
+
+    for points, lengths in pieces:
+        if lengths[-1] < longest * MAIN_PIECE:
+            islands.move_to(*points[0])
+
+            for point in points[1:]:
+                islands.line_to(*point)
+
+            continue
+
+        end = lengths[-1] * progress
+        last = bisect.bisect_right(lengths, end) - 1
+        traced.move_to(*points[0])
+
+        for point in points[1:last + 1]:
+            traced.line_to(*point)
+
+        if last < len(points) - 1:
+            part = (end - lengths[last]) / (lengths[last + 1] - lengths[last])
+            (from_x, from_y), (to_x, to_y) = points[last:last + 2]
+            traced.line_to(from_x + (to_x - from_x) * part, from_y + (to_y - from_y) * part)
+
+    return traced.to_path(), islands.to_path()
 
 
 def get_dot(box, width):
@@ -230,16 +290,26 @@ def get_nearest_small(point, boxes, exact=None):
     return nearest
 
 
+def fade(colour, opacity):
+    return Gdk.RGBA(red=colour.red, green=colour.green, blue=colour.blue, alpha=colour.alpha * opacity)
+
+
 class WorldMap(Gtk.Widget):
 
     __gtype_name__ = "SdWorldMap"
 
     # The colours, from the CSS
     LEVELS = tuple(f"level-{level}" for level in range(1, NUM_LEVELS + 1))
-    COLOURS = ("land", "border", "mark", "light", *LEVELS)
-    UNCHOSEN = 0.38  # what is left of the colour of the others, when there is a chosen one
+    COLOURS = ("land", "border", "line", "glow", *LEVELS)
+    UNCHOSEN = 0.5  # what is left of the colour of the others, when there is a chosen one
     ZOOM_DURATION = 0.2
     TRAVEL_DURATIONS = (0.4, 0.8)  # from the shortest trip to the longest one
+
+    TRACE_DURATION = 0.55  # the light, around the chosen country
+    GLOW_SIZE = 7          # how far it goes out to sea
+    GLOW_LINE = 7          # what is blurred to make it, and how much
+    GLOW_BLUR = 4
+    POINTED_GLOW = 0.4     # how much of it the country under the pointer has
 
     BUBBLE_GAP = 12  # from the pointer, or from the country, to its name
 
@@ -247,8 +317,7 @@ class WorldMap(Gtk.Widget):
         """on_click(code); get_text(code) → what is said of the country under the pointer, whether it's
         painted or not."""
 
-        super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN,
-                         accessible_role=Gtk.AccessibleRole.IMG)
+        super().__init__(hexpand=True, vexpand=True, accessible_role=Gtk.AccessibleRole.IMG)
         self.add_css_class("sd-world-map")
         self.on_click = on_click
         self.get_text = get_text
@@ -263,12 +332,20 @@ class WorldMap(Gtk.Widget):
         self._is_explored = False  # the view was chosen by hand
         self._drag_view = None
         self._zoom = Glide(self, self._on_zoom, 1.0, duration=self.ZOOM_DURATION)
+        self._trace = Glide(self, lambda _value: self.queue_draw(), 1.0, duration=self.TRACE_DURATION)
+        self._trace.ease = TRACE_EASE
+        # The chosen country, as the light goes along it, and with fewer points for the glow
+        self._outline = self._soft_outline = None
         # Every country without files, as one shape: one thing to draw, not 150
         self._empty_land = None
         self._coarse_empty_land = None
 
         self._picture = None      # the land as it's seen now, already drawn
         self._picture_key = None  # what it was drawn with
+        self._land_shape = None   # where there is land, in the same picture
+        self._land_shape_key = None
+        self._marks = None        # the outlines
+        self._marks_key = None
 
         # Widgets that only hold a colour of the CSS
         self._samples = {}
@@ -319,6 +396,9 @@ class WorldMap(Gtk.Widget):
 
         if selected != self.selected:
             self.selected = selected
+            self._outline = None
+            self._trace.stop()
+            self._trace.value = 0.0
             self._show_selected()
 
         self.queue_draw()
@@ -357,6 +437,7 @@ class WorldMap(Gtk.Widget):
 
         if self._is_explored and (box is None or has_box(self._goal_view, box)):
             # Whoever came closer by hand goes from one neighbour to another without losing the place
+            self._trace.go(1.0)
             return
 
         self._is_explored = False
@@ -488,6 +569,10 @@ class WorldMap(Gtk.Widget):
     def _on_zoom(self, progress):
 
         self._view = self._get_view_at(progress) if progress < 1 else self._goal_view
+
+        if progress >= 1 and self._trace.value == 0:
+            # Once there: with the map moving, the light couldn't be followed
+            self._trace.go(1.0)
 
         if self._bubble.get_visible():
             self.queue_allocate()
@@ -637,26 +722,70 @@ class WorldMap(Gtk.Widget):
         # And as a picture, GTK doesn't have to work out what has changed around each country, that takes much longer
         # than drawing them all again
         pixel_scale = self.get_native().get_surface().get_scale()
-        key = (self._view, width, height, pixel_scale, self.selected, self._get_is_coarse(),
-               *(colour.to_string() for colour in colours.values()))
-
+        area = Graphene.Rect().init(0, 0, width, height)
+        shape_key = (self._view, width, height, pixel_scale, self._get_is_coarse())
+        key = (*shape_key, self.selected, *(colour.to_string() for colour in colours.values()))
         if key != self._picture_key:
             self._picture_key = key
-            picture = Gtk.Snapshot()
-            picture.scale(pixel_scale, pixel_scale)
-            self._draw_land(picture, colours)
-            node = picture.to_node()
-            area = Graphene.Rect().init(0, 0, math.ceil(width * pixel_scale), math.ceil(height * pixel_scale))
-            self._picture = self.get_native().get_renderer().render_texture(node, area) if node is not None else None
+            self._picture = self._get_picture(area, pixel_scale, lambda picture: self._draw_land(picture, colours))
 
         if self._picture is not None:
-            snapshot.append_texture(self._picture, Graphene.Rect().init(
-                0, 0, self._picture.get_width() / pixel_scale, self._picture.get_height() / pixel_scale))
+            self._append_picture(snapshot, self._picture, area, pixel_scale)
 
-        self._draw_marks(snapshot, colours)
+        if self.highlighted is not None or self.selected is not None:
+            if shape_key != self._land_shape_key:
+                self._land_shape_key = shape_key
+                self._land_shape = self._get_picture(area, pixel_scale, self._draw_land_shape)
+
+            marks_key = (*key, self.highlighted, self._trace.value)
+            marks_area = self._get_marks_area(width, height)
+
+            if marks_key != self._marks_key:
+                self._marks_key = marks_key
+                self._marks = self._get_picture(marks_area, pixel_scale, lambda picture: self._draw_marks(
+                    picture, colours, pixel_scale))
+
+            if self._marks is not None:
+                self._append_picture(snapshot, self._marks, marks_area, pixel_scale)
 
         if self._bubble.get_visible():
             self.snapshot_child(self._bubble, snapshot)
+
+    def _get_marks_area(self, width, height):
+        """Where the world ends, there's room for the light around the last islands."""
+
+        left, top, view_width, view_height = self._view
+        margin = math.ceil(self.GLOW_SIZE * get_ui_scale())
+        before_x, before_y, after_x, after_y = (margin if is_end else 0 for is_end in (
+            left <= 0, top <= 0, left + view_width >= WORLD[2], top + view_height >= WORLD[3]))
+        return Graphene.Rect().init(-before_x, -before_y, width + before_x + after_x, height + before_y + after_y)
+
+    def _get_picture(self, area, pixel_scale, draw):
+
+        picture = Gtk.Snapshot()
+        picture.scale(pixel_scale, pixel_scale)
+        draw(picture)
+        node = picture.to_node()
+
+        if node is None:
+            return None
+
+        return self.get_native().get_renderer().render_texture(node, Graphene.Rect().init(
+            area.get_x() * pixel_scale, area.get_y() * pixel_scale,
+            math.ceil(area.get_width() * pixel_scale), math.ceil(area.get_height() * pixel_scale)))
+
+    @staticmethod
+    def _append_picture(snapshot, picture, area, pixel_scale):
+        snapshot.append_texture(picture, Graphene.Rect().init(
+            area.get_x(), area.get_y(), picture.get_width() / pixel_scale, picture.get_height() / pixel_scale))
+
+    def _place(self, snapshot):
+        """What is drawn next goes in the measures of the map. Returns how many pixels each one is."""
+
+        scale, left, top = self._get_transform()
+        snapshot.translate(Graphene.Point().init(left, top))
+        snapshot.scale(scale, scale)
+        return scale
 
     def _get_is_coarse(self):
         """With the finest coasts, from afar, there would be no time for every frame. Near the end it's slow enough to
@@ -710,39 +839,106 @@ class WorldMap(Gtk.Widget):
 
         snapshot.restore()
 
-    def _draw_marks(self, snapshot, colours):
-        """The country under the pointer lights up, and the chosen one has a thin line around. Each one keeps the green
-        that says how much it has."""
+    def _draw_land_shape(self, snapshot):
 
-        scale, left, top = self._get_transform()
-        winding = Gsk.FillRule.WINDING
-        snapshot.save()
-        snapshot.translate(Graphene.Point().init(left, top))
-        snapshot.scale(scale, scale)
+        is_coarse = self._get_is_coarse()
+        self._place(snapshot)
+        snapshot.append_fill(self._coarse_empty_land if is_coarse else self._empty_land, Gsk.FillRule.WINDING, OPAQUE)
 
         for country in get_countries():
-            if not country.code or country.code not in (self.selected, self.highlighted):
-                continue
+            if country.code in self._levels:
+                snapshot.append_fill(country.coarse_path if is_coarse else country.path, Gsk.FillRule.WINDING, OPAQUE)
 
-            if self._is_dot(country, scale):
-                path = get_dot(country.box, DOT_SIZE * get_ui_scale() / scale)
-            else:
-                path = country.coarse_path if self._get_is_coarse() else country.path
+    def _draw_marks(self, snapshot, colours, pixel_scale):
+        """A thin line of light around the country under the pointer, and a brighter one around the chosen one."""
 
-            if country.code == self.highlighted:
-                snapshot.append_fill(path, winding, colours["light"])
+        for country in get_countries():
+            if country.code and country.code in (self.selected, self.highlighted):
+                self._draw_outline(snapshot, country, colours, pixel_scale)
 
-            if country.code == self.selected:
-                # Only the half outside: over the land, it would cover the smallest islands
-                line = Gsk.Stroke.new(2 / scale)
-                line.set_line_join(Gsk.LineJoin.ROUND)
-                snapshot.push_mask(Gsk.MaskMode.INVERTED_ALPHA)
-                snapshot.append_fill(path, winding, Gdk.RGBA(alpha=1))
-                snapshot.pop()
-                snapshot.append_stroke(path, line, colours["mark"])
-                snapshot.pop()
+    def _draw_outline(self, snapshot, country, colours, pixel_scale):
+        """All of it goes outside: the green of a country says how much it has, and it's never touched. For the same
+        reason, the glow is only seen on the sea: over a neighbour, it would look like one with more files."""
+
+        ui_scale = get_ui_scale()
+        view_area = Graphene.Rect().init(0, 0, self.get_width(), self.get_height())
+        scale = self._get_transform()[0]
+        is_selected = country.code == self.selected
+        is_whole = not is_selected or self._trace.value >= 1
+
+        if is_selected and self._trace.value <= 0:
+            return
+
+        if self._is_dot(country, scale):
+            path = soft_path = get_dot(country.box, DOT_SIZE * ui_scale / scale)
+            is_whole = True
+        else:
+            path = country.coarse_path if self._get_is_coarse() else country.path
+            # Blurred, the finest coasts can't be seen, and they take much longer
+            soft_path = country.coarse_path if self._view[2] > SOFT_VIEW_WIDTH else country.path
+
+        if is_whole:
+            parts = ((path, 1),)
+            soft_parts = ((soft_path, 1),)
+        else:
+            if self._outline is None:
+                self._outline = get_outline(country.path)
+                self._soft_outline = get_outline(soft_path)
+
+            progress = self._trace.value
+            traced, islands = get_traced(self._outline, progress)
+            parts = ((traced, 1), (islands, progress))
+            traced, islands = get_traced(self._soft_outline, progress)
+            soft_parts = ((traced, 1), (islands, progress))
+
+        strength = 1 if is_selected else self.POINTED_GLOW
+
+        # The glow, softer the farther it goes
+        snapshot.push_mask(Gsk.MaskMode.INVERTED_ALPHA)
+
+        if self._land_shape is not None:
+            self._append_picture(snapshot, self._land_shape, view_area, pixel_scale)
+
+        snapshot.save()
+        self._place(snapshot)
+        snapshot.append_fill(path, Gsk.FillRule.WINDING, OPAQUE)
+        snapshot.restore()
+        snapshot.pop()
+        snapshot.push_blur(self.GLOW_BLUR * ui_scale)
+        snapshot.save()
+        self._place(snapshot)
+
+        for part, opacity in soft_parts:
+            self._append_line(
+                snapshot, part, self.GLOW_LINE * ui_scale / scale, fade(colours["glow"], opacity * strength))
 
         snapshot.restore()
+        snapshot.pop()
+        snapshot.pop()
+
+        # The line, also between neighbours
+        snapshot.save()
+        self._place(snapshot)
+        snapshot.push_mask(Gsk.MaskMode.INVERTED_ALPHA)
+        snapshot.append_fill(path, Gsk.FillRule.WINDING, OPAQUE)
+        snapshot.pop()
+
+        for part, opacity in parts:
+            if is_selected:
+                self._append_line(snapshot, part, 4 * ui_scale / scale, fade(colours["line"], opacity * 0.1))
+
+            self._append_line(snapshot, part, 2 / scale, fade(colours["line"], opacity * (1 if is_selected else 0.9)))
+
+        snapshot.pop()
+        snapshot.restore()
+
+    @staticmethod
+    def _append_line(snapshot, path, width, colour):
+
+        line = Gsk.Stroke.new(width)
+        line.set_line_join(Gsk.LineJoin.ROUND)
+        line.set_line_cap(Gsk.LineCap.ROUND)
+        snapshot.append_stroke(path, line, colour)
 
     def do_dispose(self):
 

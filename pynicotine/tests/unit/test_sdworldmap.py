@@ -22,6 +22,8 @@ from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_level_ranges  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_nearest_small  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_outline  # noqa: E402
+from pynicotine.gtkgui.widgets.sdworldmap import get_traced  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_trip  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_view  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_zoom  # noqa: E402
@@ -208,27 +210,33 @@ class WorldMapMoveTest(TestCase):
         self.assertEqual(way(1), (700.0, 260.0, 60.0, 26.25))
 
 
-class WorldMapMarkTest(TestCase):
+class WorldMapLightTest(TestCase):
 
-    def _get_drawn(self, selected, highlighted):
+    # A square, and an island beside it
+    COUNTRY = "M0,0L10,0L10,10L0,10ZM20,0L21,0L21,1L20,1Z"
 
-        drawn = []
-        snapshot = SimpleNamespace(
-            save=lambda: None, restore=lambda: None, translate=lambda _point: None, scale=lambda *_scale: None,
-            push_mask=lambda _mode: drawn.append("mask"), pop=lambda: None,
-            append_fill=lambda _path, _rule, colour: drawn.append(colour if isinstance(colour, str) else "country"),
-            append_stroke=lambda _path, _stroke, colour: drawn.append(colour))
-        world_map = SimpleNamespace(
-            selected=selected, highlighted=highlighted, _get_transform=lambda: (1, 0, 0),
-            _is_dot=lambda *_args: False, _get_is_coarse=lambda: False)
+    def test_outline_closes_each_piece(self):
 
-        WorldMap._draw_marks(world_map, snapshot, {"light": "light", "mark": "line"})
-        return drawn
+        pieces, longest = get_outline(Gsk.Path.parse(self.COUNTRY))
 
-    def test_pointer_lights_and_click_draws_the_line(self):
+        self.assertEqual([lengths[-1] for _points, lengths in pieces], [40, 4])
+        self.assertEqual(longest, 40)
+        self.assertEqual(pieces[0][0][0], pieces[0][0][-1])
 
-        self.assertEqual(self._get_drawn(None, None), [])
-        self.assertEqual(self._get_drawn(None, "ES"), ["light"])
-        self.assertEqual(self._get_drawn("ES", None), ["mask", "country", "line"])  # what is inside, left out
-        self.assertEqual(self._get_drawn("ES", "ES"), ["light", "mask", "country", "line"])
-        self.assertEqual(sorted(self._get_drawn("ES", "RU")), ["country", "light", "line", "mask"])
+    def test_light_goes_along_the_country_and_not_the_island(self):
+
+        outline = get_outline(Gsk.Path.parse(self.COUNTRY))
+        traced, islands = get_traced(outline, 0.375)  # a side and a half
+        (points, lengths), = get_outline(traced)[0]
+
+        self.assertEqual(points[:3], [(0, 0), (10, 0), (10, 5)])
+        self.assertEqual(lengths[2], 15)
+        self.assertEqual([lengths[-1] for _points, lengths in get_outline(islands)[0]], [4])
+        self.assertEqual(get_outline(get_traced(outline, 1.0)[0])[1], 40)
+
+    def test_every_country_can_be_gone_along(self):
+
+        for country in get_countries():
+            for path in (country.path, country.coarse_path):
+                self.assertNotRegex(path.to_string(), "[CQOAHVchvqa]")  # get_outline() only knows straight lines
+                self.assertGreater(get_outline(path)[1], 0)
