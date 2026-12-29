@@ -4,7 +4,9 @@
 """Temporary: films the screen while the player window opens and closes."""
 
 import base64
+import math
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -106,8 +108,6 @@ def steps(window, folder, log_event):
     player.update_enabled()
     songs = [os.path.join(folder, "album", name) for name in ("a.wav", "b.wav")]
     player.play_file(songs[0], songs)
-    from pynicotine import sdwaveform
-    sdwaveform.is_available = lambda: False
     yield 2500
     print("PROBE texture", player.get_cover_texture(), "place", player.get_cover_place(),
           "can fly", sdcoverflight.can_fly(), "size", window.widget.get_width(), window.widget.get_height(),
@@ -186,7 +186,7 @@ def prepare(folder):
 
     with open(os.path.join(folder, "config"), "w", encoding="utf-8") as handle:
         handle.write("[server]\nlogin = 'provaw'\npassw = 'x'\nauto_connect_startup = False\n[ui]\nwidth = 1000\n"
-                     "height = 690\ndark_mode = True\nsd_mica = True\n[souldigger]\nwhats_new_enabled = False\n"
+                     "height = 690\ndark_mode = False\nsd_mica = True\n[souldigger]\nwhats_new_enabled = False\n"
                      "window_size_set = True\n")
 
     for name in ("a.wav", "b.wav"):
@@ -194,7 +194,7 @@ def prepare(folder):
             song.setnchannels(1)
             song.setsampwidth(2)
             song.setframerate(8000)
-            song.writeframes(b"\0\0" * 8000)
+            song.writeframes(b"".join(struct.pack("<h", int(20000 * abs(math.sin(i / 3000)) * math.sin(i / 3))) for i in range(80000)))
 
     size = 600
     data = b"".join(bytes((x * 255 // size, y * 255 // size, 255 if (x // 40 + y // 40) % 2 else 60))

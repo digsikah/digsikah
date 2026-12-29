@@ -1175,6 +1175,13 @@ class PlayerWindow(Window):
 
     # The window #
 
+    def prepare(self):
+        """The pointer is over the button that opens it: what takes a while to read is there when it opens."""
+
+        if not self.is_visible():
+            self.update()
+            self._show_waveform()
+
     def present(self):
 
         self.update()

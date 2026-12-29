@@ -455,6 +455,61 @@ class PlayerTest(TestCase):
                 self.assertEqual(button.get_parent(), off_box)
                 self.assertTrue(window.count_label.get_visible())
 
+    def test_all_that_is_under_the_cover_comes_with_it(self):
+        """The picture that travels with the cover has the texts and the buttons, on a colour with no holes."""
+
+        player = self._play(self._create_songs(1), broken=())
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from gi.repository import GLib
+        from pynicotine.gtkgui import sdplayerwindow
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = False
+        window = sdplayerwindow.PlayerWindow(player, Mock(), Mock())
+        self.addCleanup(window.destroy)
+        window.widget.present()
+        done = []
+        GLib.timeout_add(300, done.append, True)
+
+        while not done:
+            GLib.MainContext.default().iteration(True)
+
+        panel = window._get_panel()
+        picture, scale = panel.picture, window.widget.get_scale_factor()
+        under = window.body.get_height() - window.cover.get_height()
+
+        if os.environ.get("SD_PANEL"):
+            picture.savev(os.environ["SD_PANEL"], "png", [], [])
+
+        self.assertGreater(under, 80)
+        self.assertEqual(picture.get_width(), window.cover.get_width() * scale)
+        self.assertEqual(picture.get_height() - panel.overlap, under * scale)
+
+        data, stride = picture.read_pixel_bytes().get_data(), picture.get_rowstride()
+        rows = [data[line * stride:line * stride + picture.get_width() * 4]
+                for line in range(panel.overlap, picture.get_height())]
+        # Without the style of Digsikah its colour isn't whole, but it's everywhere
+        self.assertNotIn(0, {alpha for row in rows for alpha in row[3::4]})
+        self.assertGreater(len({row[index:index + 4] for row in rows for index in range(0, len(row), 4)}), 10)
+
+    def test_the_waveform_is_read_before_the_window_opens(self):
+        """From when the pointer is over the button, so that it comes with the cover too."""
+
+        songs = self._create_songs(2)
+        player = self._play(songs, broken=())
+
+        from pynicotine.gtkgui import sdplayerwindow  # pylint: disable=import-outside-toplevel
+
+        sdplayerwindow.config.sections["souldigger"]["player_waveform"] = True
+
+        with patch.object(sdplayerwindow.sdwaveform, "is_available", return_value=True), \
+                patch.object(sdplayerwindow.sdwaveform.WaveformReader, "read") as read:
+            player.on_cover_pointed()
+
+        self.addCleanup(player.window_view.destroy)
+        self.assertFalse(player.window_view.is_visible())
+        self.assertEqual(read.call_args.args[0], tuple(songs))
+
     def test_the_waveform_is_between_two_lines(self):
         """With the usual bar there are none, and the window is as tall as before."""
 
