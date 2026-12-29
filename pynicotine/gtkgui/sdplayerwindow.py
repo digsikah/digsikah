@@ -385,7 +385,7 @@ class PlayerWindow(Window):
         add_css_class(widget, "sd-main")
         add_css_class(widget, "sd-player-window")
 
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.body = body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(body, "sd-player")
         body.append(self._create_stage())
         # The waveform is between two lines. The usual bar is thin, and needs none
@@ -1271,8 +1271,7 @@ class PlayerWindow(Window):
     def _get_panel(self):
         """What is under the cover, as it is now, on the colour that Mica more or less has here."""
 
-        body = self.stage.get_parent()
-        width, height = body.get_width(), body.get_height()
+        width, height = self.body.get_width(), self.body.get_height()
         top = self.cover.get_height() - 2 * COVER_RADIUS  # the corners of the cover are round when it leaves
         scale = self.widget.get_scale_factor()
 
@@ -1282,7 +1281,7 @@ class PlayerWindow(Window):
         snapshot = Gtk.Snapshot()
         snapshot.scale(scale, scale)
         snapshot.append_color(self.background.get_color(), Graphene.Rect().init(0, 0, width, height))
-        Gtk.WidgetPaintable(widget=body).snapshot(snapshot, width, height)
+        Gtk.WidgetPaintable(widget=self.body).snapshot(snapshot, width, height)
         texture = self.widget.get_renderer().render_texture(
             snapshot.to_node(), Graphene.Rect().init(0, top * scale, width * scale, (height - top) * scale))
         return Panel(get_picture(texture), 2 * COVER_RADIUS * scale, COVER_RADIUS * get_ui_scale() * scale)
