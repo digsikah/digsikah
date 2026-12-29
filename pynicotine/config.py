@@ -407,6 +407,7 @@ class Config:
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
                 "player_shuffle": False,
+                "player_similar": False,  # When an album or a list is over: go on with songs of yours of the same genre
                 "player_equalizer": False,
                 "player_equalizer_preset": "bass",  # One of sdequalizer.PRESETS, or "custom"
                 "player_equalizer_gains": [],  # The custom ones: decibels of bass, mids, vocals and treble

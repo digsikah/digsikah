@@ -638,7 +638,8 @@ class PlayerWindow(Window):
         own_profile = player.window.sd_users.own_profile
         is_loose = bool(player.queue) and (
             player.is_mixed or not player.goes_on or own_profile.collection_page.is_loose_song(player.queue[0]))
-        self.count_label.set_text(count_text(len(files), SONGS) if files else "")
+        self.count_label.set_text(
+            _("Similar music") if player.is_similar_next() else count_text(len(files), SONGS) if files else "")
         self.next_stack.set_visible_child_name("songs" if files else "last")
         old_files = tuple(item.get_string() for item in self.next_files)
 

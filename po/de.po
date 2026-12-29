@@ -24570,6 +24570,22 @@ msgstr "Schalte auf der Seite eines Künstlers die Glocke ein und erfahre, wenn 
 msgid "release, album, bell, MusicBrainz"
 msgstr "Veröffentlichung, Album, Glocke, Hinweis, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Mit ähnlicher Musik weitermachen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "Nach einem Album oder einer Liste folgen eigene Songs desselben Genres"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "Autoplay, Radio, Genre, Album, Liste, weiterspielen"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Ähnliche Musik"
+
 msgid "Waveform of the song"
 msgstr "Wellenform des Songs"
 

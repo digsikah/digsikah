@@ -165,6 +165,57 @@ class PlayerTest(TestCase):
             self.assertEqual(player.get_next_files(), player.queue[int(order[1][:-5]) + 1:])
             self.assertIsNone(player._get_file_after_end())  # pylint: disable=protected-access
 
+    def test_similar_music_after_what_you_chose(self):
+        """In the last song, others like it come next, and they go away if it's turned off."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.config import config
+        from pynicotine.gtkgui import sdplayer
+
+        player = sdplayer.MiniPlayer.__new__(sdplayer.MiniPlayer)
+        player.window, player._last_state, player.is_failed = Mock(), None, False
+        page = player.window.sd_users.own_profile.collection_page
+        page.load_items.return_value = True
+        page.get_all_songs.return_value = ((), ())
+        player._update_next_files = Mock()
+        player.queue = player.given_queue = ("a", "b")
+        player.added, player.is_mixed, player.goes_on, player.file_path = (), False, True, "a"
+        options = {"player_shuffle": False, "player_end": "stop", "player_similar": True}
+
+        with (patch.dict(config.sections["souldigger"], options),
+              patch.object(sdplayer, "pick_similar", lambda *_args: ("x", "y"))):
+            # There's still one of yours
+            player._add_similar()
+            self.assertEqual(player.get_next_files(), ("b",))
+            self.assertFalse(player.is_similar_next())
+
+            player.file_path = "b"
+            self.assertEqual(player._get_file_after_end(), "x")
+            self.assertEqual(player.get_next_files(), ("x", "y"))
+            self.assertTrue(player.is_similar_next())
+
+            # What you put at the end comes before them, in the order you put it
+            player.add_files(("c",), is_next=False)
+            player.add_files(("y", "d"), is_next=False)
+            self.assertEqual(player.get_next_files(), ("c", "y", "d", "x"))
+            self.assertFalse(player.is_similar_next())
+
+            # Shuffled, they still come after yours
+            config.sections["souldigger"]["player_shuffle"] = True
+            player._update_order()
+            self.assertEqual(player.order[-1], "x")
+            config.sections["souldigger"]["player_shuffle"] = False
+
+            config.sections["souldigger"]["player_similar"] = False
+            player.update_similar()
+            self.assertEqual(player.get_next_files(), ("c", "y", "d"))
+
+            # A song that you play alone stops
+            config.sections["souldigger"]["player_similar"] = True
+            player.queue, player.goes_on, player.similar = ("b",), False, ()
+            player.update_similar()
+            self.assertEqual(player.get_next_files(), ())
+
     def test_the_button_does_what_it_says(self):
         """While a song is being opened, which takes a while from a slow disk, it says "Pause"."""
 

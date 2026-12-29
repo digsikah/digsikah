@@ -21635,6 +21635,22 @@ msgstr "Aktibatu kanpaia artista baten orrian, eta abisua jasoko duzu zerbait at
 msgid "release, album, bell, MusicBrainz"
 msgstr "argitalpena, albuma, kanpaia, abisua, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Jarraitu antzeko musikarekin"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "Album edo zerrenda bat amaitzean, genero bereko zure abestiak datoz"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, irratia, generoa, albuma, zerrenda, jarraitu"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Antzeko musika"
+
 msgid "Waveform of the song"
 msgstr "Abestiaren uhin-forma"
 

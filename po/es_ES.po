@@ -23564,6 +23564,22 @@ msgstr "Activa la campana en la página de un artista y recibirás un aviso cuan
 msgid "release, album, bell, MusicBrainz"
 msgstr "lanzamiento, álbum, campana, aviso, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Continuar con música parecida"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "Al acabar un álbum o una lista, suenan canciones tuyas del mismo género"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, radio, género, álbum, lista, seguir sonando"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Música parecida"
+
 msgid "Waveform of the song"
 msgstr "Forma de onda de la canción"
 

@@ -594,6 +594,11 @@ def find_artist_transfers(artist, file_paths, transfers):
             if transfer.song is not None and (transfer.song in file_paths or is_by_artist(transfer.artist))]
 
 
+def is_vague_genre(genre):
+    """Whether it says nothing of how it sounds."""
+    return " ".join(_GENRE_WORD.findall(fold(genre)[0])) in _VAGUE_GENRES
+
+
 def find_same_genre(artist, artists):
     """[ArtistItem] of the others whose genre is the one of this artist, those with more music first. None for a genre
     that says nothing of how they sound."""
@@ -601,7 +606,7 @@ def find_same_genre(artist, artists):
     sort_name = fold(artist)[0]
     genre = next((item.genre for item in artists if item.sort_name == sort_name), "")
 
-    if not genre or " ".join(_GENRE_WORD.findall(fold(genre)[0])) in _VAGUE_GENRES:
+    if not genre or is_vague_genre(genre):
         return []
 
     return sorted((item for item in artists if item.genre == genre and item.sort_name != sort_name),

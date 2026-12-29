@@ -129,6 +129,7 @@ OPTION_ICONS = {
     'Small player': "sd-headphones-symbolic",
     'Open songs with': "sd-fl-play-circle-symbolic",
     'Continue with the next song': "sd-fl-next-symbolic",
+    'Continue with similar music': "sd-fl-play-multiple-symbolic",
     'Waveform of the song': "sd-waveform-symbolic",
     'Remember what you listen to': "sd-fl-notepad-symbolic",
     "Clear what you've listened to": "sd-fl-document-dismiss-symbolic",
@@ -762,6 +763,10 @@ class SouldiggerSettings:
                Row("switch", _("Continue with the next song"),
                    _("When one ends, the small player goes on with the folder"),
                    "souldigger", "player_end", off_on=("stop", "next"),
+                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
+               Row("switch", _("Continue with similar music"),
+                   _("When an album or a list ends, songs of yours of the same genre follow"),
+                   "souldigger", "player_similar", apply=self._apply_similar,
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
                *([Row("switch", _("Waveform of the song"),
                       _("The bar in the player's window shows how loud each part of the song is"),
@@ -2672,6 +2677,13 @@ class SouldiggerSettings:
 
         if player is not None:
             player.update_enabled()
+
+    def _apply_similar(self):
+
+        player = getattr(self.application.window, "sd_player", None)
+
+        if player is not None:
+            player.update_similar()
 
     def _apply_waveform(self):
 

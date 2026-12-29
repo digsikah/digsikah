@@ -18,6 +18,7 @@ def get_option_keywords():
         _("Language"): _("translation, Catalan, Spanish, English"),
         _("Check for new versions"): _("update, upgrade"),
         _("What's new"): _("changes, news, history"),
+        _("Continue with similar music"): _("autoplay, radio, genre, album, playlist, keep playing"),
         _("Waveform of the song"): _("sound, loudness, SoundCloud, position, bar"),
         _("Remember what you listen to"): _("history, plays, play count, most played, Last.fm, privacy"),
         _("Theme"): _("dark, light, mode, night, black, white"),

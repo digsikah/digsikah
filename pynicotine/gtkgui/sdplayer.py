@@ -34,6 +34,7 @@ from pynicotine.gtkgui.widgets.sdboard import ignore_wheel
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.logfacility import log
+from pynicotine.sdautoplay import pick_similar
 from pynicotine.sdcollectionitems import format_artist
 from pynicotine.sdfind import fold
 from pynicotine.sdlistening import Listening
@@ -317,6 +318,7 @@ class CoverButton(Gtk.Button):
 class MiniPlayer:
 
     order = ()  # the songs as they are shuffled
+    similar = ()  # those of the queue that the player has put, after the ones you chose
     added = ()  # the ones you put next that haven't come yet
     media_keys = None
 
@@ -568,6 +570,7 @@ class MiniPlayer:
         self._take_queue(tuple(queue), step)
         self.goes_on = bool(queue) and goes_on
         self._update_order()
+        self._add_similar()
         next_files = self.get_next_files()
         self.added = tuple(song_path for song_path in self.added if song_path in next_files)
         self.next_button.set_sensitive(self._get_file(1) is not None)
@@ -759,7 +762,7 @@ class MiniPlayer:
             return
 
         self.queue = self.given_queue = queue
-        self.added = ()
+        self.added = self.similar = ()
         self.is_mixed = False
 
     def _put_next(self, file_paths):
@@ -783,10 +786,8 @@ class MiniPlayer:
             return None
 
         before = self.queue, self.order, self.added, self.is_mixed
-
-        if self.file_path not in self.queue:
-            songs = tuple(get_folder_songs(self.file_path))
-            self.queue = songs if self.file_path in songs else (self.file_path,)
+        self.similar = tuple(song_path for song_path in self.similar if song_path not in file_paths)
+        self._keep_folder()
 
         self.is_mixed = self.is_mixed or not set(file_paths) <= set(self.queue)
         others = tuple(song_path for song_path in self.added if song_path not in file_paths)
@@ -796,9 +797,12 @@ class MiniPlayer:
             self._put_next(self.added)
 
         elif self._goes_to_next():
+            # The last of yours: the ones that the player goes on with come after
             self.added = others
-            self.queue = put_after(self.queue, None, file_paths)
-            self.order = put_after(self.order, None, file_paths)
+            last_path = ([self.file_path] + [song_path for song_path in self.get_next_files()
+                                             if song_path not in self.similar and song_path not in file_paths])[-1]
+            self.queue = put_after(self.queue, last_path if self.similar else None, file_paths)
+            self.order = put_after(self.order, last_path if self.similar else None, file_paths)
 
         else:
             # It would stop at the end of this song: the last one is the last you put
@@ -827,6 +831,63 @@ class MiniPlayer:
 
         return undo
 
+    def _keep_folder(self):
+        """The songs of the folder become the list, to put others in it."""
+
+        if self.file_path not in self.queue:
+            songs = tuple(get_folder_songs(self.file_path))
+            self.queue = songs if self.file_path in songs else (self.file_path,)
+
+    # Similar music #
+
+    def _add_similar(self):
+        """In the last song, others of your collection like it come next. Not after one that you play alone."""
+
+        if (not config.sections["souldigger"].get("player_similar") or not self._goes_to_next()
+                or self._get_file(1) is not None):
+            return
+
+        page = self.window.sd_users.own_profile.collection_page
+
+        if not page.load_items():
+            # The tags are being read: at the end of the song, again
+            return
+
+        loose_songs, album_songs = page.get_all_songs()
+        songs = (*loose_songs, *album_songs)
+        file_paths = pick_similar(songs, self.file_path, self.queue or get_folder_songs(self.file_path))
+
+        if not file_paths:
+            return
+
+        self._keep_folder()
+        self.queue += file_paths
+        self.order = self.order and self.order + file_paths
+        self.similar += file_paths
+        self.is_mixed = True
+
+    def update_similar(self):
+        """It has been turned on or off, also for the song in the player."""
+
+        if self.file_path is None:
+            return
+
+        if config.sections["souldigger"].get("player_similar"):
+            self._add_similar()
+        else:
+            gone = set(self.similar) & set(self.get_next_files())
+            self.queue, self.order, self.similar = (
+                tuple(song_path for song_path in songs if song_path not in gone)
+                for songs in (self.queue, self.order, self.similar))
+
+        self._update_next_files()
+
+    def is_similar_next(self):
+        """Whether what you chose is over, and only what the player has put is left."""
+
+        next_files = self.get_next_files()
+        return bool(next_files) and set(next_files) <= set(self.similar)
+
     def _update_next_files(self):
         self.next_button.set_sensitive(self._get_file(1) is not None)
         self._tell_file()
@@ -850,9 +911,17 @@ class MiniPlayer:
         if self.file_path in self.order and len(self.order) == len(songs) and set(self.order) == set(songs):
             return
 
-        others = [song_path for song_path in songs if song_path != self.file_path]
+        if self.file_path in self.similar:
+            # What you chose is over, and doesn't come back
+            index = songs.index(self.file_path) + 1
+            others = list(songs[index:])
+            random.shuffle(others)
+            self.order = put_after((*songs[:index], *others), self.file_path, self.added)
+            return
+
+        others = [song_path for song_path in songs if song_path != self.file_path and song_path not in self.similar]
         random.shuffle(others)
-        self.order = put_after((self.file_path, *others), self.file_path, self.added)
+        self.order = put_after((self.file_path, *others, *self.similar), self.file_path, self.added)
 
     def set_shuffled(self, is_shuffled):
 
@@ -927,6 +996,8 @@ class MiniPlayer:
         return self.goes_on or self.is_shuffled() or config.sections["souldigger"].get("player_end") == "next"
 
     def _get_file_after_end(self):
+
+        self._add_similar()
         return self._get_file(1) if self._goes_to_next() or self.added else None
 
     def _skip_failed(self):

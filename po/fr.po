@@ -24078,6 +24078,22 @@ msgstr "Activez la cloche sur la page d'un artiste et vous recevrez un avis quan
 msgid "release, album, bell, MusicBrainz"
 msgstr "sortie, album, cloche, avis, MusicBrainz"
 
+#: pynicotine/gtkgui/sdsettingskeywords.py pynicotine/gtkgui/sdsettings.py
+msgid "Continue with similar music"
+msgstr "Continuer avec de la musique similaire"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or a list ends, songs of yours of the same genre follow"
+msgstr "À la fin d'un album ou d'une liste, vos morceaux du même genre suivent"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, radio, genre, album, playlist, keep playing"
+msgstr "autoplay, radio, genre, album, liste, lecture automatique"
+
+#: pynicotine/gtkgui/sdplayerwindow.py
+msgid "Similar music"
+msgstr "Musique similaire"
+
 msgid "Waveform of the song"
 msgstr "Forme d'onde du morceau"
 
