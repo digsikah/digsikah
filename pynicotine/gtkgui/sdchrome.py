@@ -29,6 +29,7 @@ from pynicotine.gtkgui.widgets.sdidle import on_new_width
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
@@ -53,6 +54,8 @@ from pynicotine.utils import open_folder_path
 
 # The turn of the gear in style_souldigger.css (600 ms) and a few frames more, so that it isn't cut
 GEAR_MS = 650
+
+COLLECTION = "collection"
 
 
 def migrate_social_config():
@@ -86,7 +89,9 @@ class SouldiggerChrome:
         # Chat and Users are one section, Social: one list on the left (the people you follow, Discover, rooms, your
         # conversations and the rooms you're in) and what you choose on the right
         ("social", _("Social"), "sd-users-symbolic", ("private", "chatrooms", "userbrowse"), ()),
-        ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ())
+        ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ()),
+        # A page of yours, not of the notebook: it shows over the sections, with their bar (see update_section_bars)
+        (COLLECTION, _("Your collection"), "sd-fl-music-note-2-symbolic", (), ())
     )
     # Nicotine+'s Interests and old Users pages are covered by Social
     HIDDEN_PAGES = ("interests", "userinfo", "userlist")
@@ -115,8 +120,12 @@ class SouldiggerChrome:
         self.me_picture = self.me_header_picture = None  # your picture, round
         self.me_header_dot = None
 
+        self._status_bar_place = (None, None)  # its box and what is under it, while it's in Your collection
+        self.collection_state = None  # how you left Your collection, as the other sections remember it
+
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
-            self.last_page_of_group[group_id] = page_ids[0]
+            if page_ids:
+                self.last_page_of_group[group_id] = page_ids[0]
 
             for page_id in page_ids:
                 self.group_of_page[page_id] = group_id
@@ -450,7 +459,7 @@ class SouldiggerChrome:
                                            transition_duration=83, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
             self.content_stack.set_vexpand(True)
-            self.content_stack.connect("notify::visible-child", self._place_player)
+            self.content_stack.connect("notify::visible-child", self.update_section_bars)
 
             # The page over the sections, and under it the small player
             self.overlay_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -461,6 +470,7 @@ class SouldiggerChrome:
             self.content_stack.add_named(settings_widget, name)
 
         previous_name = self.content_stack.get_visible_child_name()
+        self.keep_collection()
 
         if previous_name != name:
             if previous_name != "main":
@@ -482,14 +492,65 @@ class SouldiggerChrome:
 
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
-    def _place_player(self, *_args):
+    def is_in_collection(self):
+        """Your collection, an album or an artist of it, as a section: with the bar of the sections."""
+
+        users_view = getattr(self.window, "sd_users", None)
+        return (is_collection_shown() and users_view is not None and self.is_overlay_shown("own-profile")
+                and users_view.own_profile.is_collection_page())
+
+    def update_section_bars(self, *_args):
+        """Your collection covers the other sections as the rest of your pages, because they share the widget, but it
+        keeps the two bars of the window: the tabs over it and the status bar under it."""
+
+        if self.content_stack is None:
+            return
+
+        is_in_collection = self.is_in_collection()
+        parent = self.overlay_box if is_in_collection else self.window.content
+
+        if self.tab_row.get_parent() is not parent:
+            if is_in_collection:
+                self._status_bar_place = (self.status_bar.get_parent(), self.status_bar.get_next_sibling())
+
+            # Without its tab under it, the pointer would light up a button of the page, which isn't in its place yet,
+            # until it moved
+            self.content_stack.set_can_target(False)
+            idle_add(self.content_stack.set_can_target, True)
+
+            for bar in (self.tab_row, self.status_bar):
+                bar.get_parent().remove(bar)
+
+            parent.prepend(self.tab_row)
+
+            if is_in_collection:
+                parent.append(self.status_bar)
+            else:
+                self.status_bar.insert_before(*self._status_bar_place)
+
+        self._place_player()
+
+        if self._is_settings_visible() and not is_in_collection:
+            # The sections aren't in sight: Settings and the like go back to the one there was
+            return
+
+        group_id = COLLECTION if is_in_collection else self.group_of_page.get(self.current_page_id)
+
+        if group_id is not None and group_id != self.active_group_id:
+            self._set_active_group(group_id)
+
+            # Where the program opens next time, if it's where you left off
+            config.sections["ui"]["last_tab_id"] = COLLECTION if is_in_collection else self.current_page_id
+
+    def _place_player(self):
         """The small player is over the status bar, which Settings, Help and your profile cover: there it goes under the
         page. Without it, a song started from your collection could not be paused from the same page."""
 
         player = getattr(self.window, "sd_player", None)
 
         if player is not None:
-            player.place(self.overlay_box if self._is_settings_visible() else None,
+            has_status_bar = not self._is_settings_visible() or self.is_in_collection()
+            player.place(None if has_status_bar else self.overlay_box,
                          has_page_margin=self.content_stack.get_visible_child_name() == "own-profile")
 
     def _take_focus_out_of_popover(self):
@@ -508,6 +569,7 @@ class SouldiggerChrome:
             return
 
         previous_name = self.content_stack.get_visible_child_name()
+        self.keep_collection()
 
         if previous_name != "main":
             # Leaving Settings, Help or your profile for somewhere else: back comes here again. When the jump itself
@@ -520,6 +582,12 @@ class SouldiggerChrome:
 
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
+
+    def keep_collection(self):
+        """Before leaving Your collection for another section, or for your profile."""
+
+        if self.is_in_collection():
+            self.collection_state = self.window.sd_users.own_profile.get_place_state()
 
     def _end_overlay_jump(self):
         self._left_overlay = False
@@ -736,6 +804,11 @@ class SouldiggerChrome:
         self.update_back_button()
 
     def can_go_back(self):
+
+        if self.is_in_collection() and not self.window.sd_users.own_profile.has_own_back():
+            # A section, with nothing under it
+            return bool(self.back_stack)
+
         return self._is_settings_visible() or bool(self.back_stack)
 
     def _show_place(self, place):
@@ -764,6 +837,7 @@ class SouldiggerChrome:
             return False
 
         if self._is_settings_visible():
+            self.keep_collection()
             self.content_stack.set_visible_child_name("main")
 
         self.window.change_main_page(page)
@@ -850,6 +924,9 @@ class SouldiggerChrome:
 
     def go_back(self):
 
+        if not self.can_go_back():
+            return False
+
         # Before the page's own back changes it: forward returns here
         current = self._current_place()
 
@@ -929,7 +1006,12 @@ class SouldiggerChrome:
     def _get_back_text(self):
         """Where the back button leads, in the same order as go_back(). None if there's nowhere to go."""
 
-        shortcut = _("Esc") if self._is_settings_visible() else _("Alt+Left")
+        if not self.can_go_back():
+            return None
+
+        is_closed_with_escape = self._is_settings_visible() and not (
+            self.is_in_collection() and self.window.sd_users.own_profile.is_section_top())
+        shortcut = _("Esc") if is_closed_with_escape else _("Alt+Left")
         text = None
 
         if self._is_settings_visible():
@@ -1122,12 +1204,14 @@ class SouldiggerChrome:
 
     # Top tabs #
 
-    def get_ordered_groups(self):
+    def get_ordered_groups(self, with_hidden=False):
         """SoulseekQt's order by default, changed in Settings › Appearance."""
 
         order = config.sections["souldigger"].get("tab_order") or []
         position = {group_id: index for index, group_id in enumerate(order)}
-        return sorted(self.GROUPS, key=lambda group: position.get(group[0], len(position)))
+        groups = [group for group in self.GROUPS
+                  if with_hidden or group[0] != COLLECTION or is_collection_shown()]
+        return sorted(groups, key=lambda group: position.get(group[0], len(position)))
 
     def update_tab_order(self):
 
@@ -1712,9 +1796,43 @@ class SouldiggerChrome:
         if users_view is not None:
             users_view.show_own_profile(page_id)
 
+    def show_collection(self):
+        """From its tab: as you left it, and from the album or the artist on screen, back to all of it."""
+
+        own_profile = self.window.sd_users.own_profile
+        is_here = self.is_in_collection()
+        self._navigating_by_tab = True
+
+        try:
+            if is_here:
+                own_profile.show(COLLECTION)
+
+            elif self.collection_state is not None:
+                self.window.sd_users.show_own_place_state(self.collection_state)
+            else:
+                self.window.sd_users.show_own_profile(COLLECTION)
+
+            own_profile.set_section()
+        finally:
+            self._navigating_by_tab = False
+
+        self._clear_back()
+
+    def _clear_back(self):
+        self.back_stack.clear()
+        self.forward_stack.clear()
+        self.update_back_button()
+
     def on_group_toggled(self, button, group_id):
 
         if self._updating:
+            return
+
+        if group_id == COLLECTION:
+            if button.get_active() or not self.window.sd_users.own_profile.is_whole_collection():
+                self.show_collection()
+
+            self._set_active_group(COLLECTION)
             return
 
         if not button.get_active():
@@ -1726,9 +1844,7 @@ class SouldiggerChrome:
                 self._navigating_by_tab = True
                 self.hide_settings()
                 self._navigating_by_tab = False
-                self.back_stack.clear()
-                self.forward_stack.clear()
-                self.update_back_button()
+                self._clear_back()
             return
 
         page_id = self.last_page_of_group[group_id]
@@ -1741,6 +1857,8 @@ class SouldiggerChrome:
                 self.window.change_main_page(tab.page)
             finally:
                 self._navigating_by_tab = False
+
+            self._clear_back()
 
     def select_group_num(self, num):
         """Ctrl+1, Ctrl+2…: the main tabs, in order."""

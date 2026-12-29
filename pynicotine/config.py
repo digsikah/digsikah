@@ -356,7 +356,8 @@ class Config:
                 "myshares_tree": "folded",
                 "collection_health_hidden": "",  # The counts when the card was closed with its close button
                 "myshares_expanded": [],
-                "tab_order": ["transfers", "social", "search", "myshares"],
+                "tab_order": ["transfers", "social", "search", "myshares", "collection"],
+                "collection_tab": True,  # Hidden, "Your collection" is still opened from your profile
                 "backup_weekly": True,
                 "backup_folder": "",
                 "backup_keep": 4,

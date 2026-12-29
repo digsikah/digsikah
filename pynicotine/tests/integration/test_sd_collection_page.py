@@ -129,7 +129,7 @@ class CollectionPageTest(TestCase):
         self.assertEqual(artist["num_albums"], 300)
         name, steps, num_steps = artist["path"]
         self.assertEqual((name, steps, num_steps),
-                         (artist["places"][1][2].removeprefix("Back to "), ["Your profile", "Your collection"], 2))
+                         (artist["places"][1][2].removeprefix("Back to "), ["Your collection"], 2))
         self.assertEqual(artist["path_up"], ["artist", name, True])
         left, other_artist, returned, opened = artist["positions"]
         self.assertEqual(left, ["Someone", True, 900])
@@ -214,7 +214,8 @@ class CollectionPageTest(TestCase):
         self.assertGreater(before[-1], 0)
         self.assertEqual(before, after)
         self.assertEqual(results["escape_from_album"], ["collection", "album 1", True])
-        self.assertEqual(results["escape_from_collection"], "profile")
+        # A section: Esc doesn't take you out of it
+        self.assertEqual(results["escape_from_collection"], "collection")
         # Typed, it's cleared first; the name that History was opened with isn't
         self.assertEqual(results["escape_from_history"], ["history", "profile", "profile"])
 

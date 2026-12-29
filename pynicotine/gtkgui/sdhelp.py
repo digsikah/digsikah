@@ -284,9 +284,10 @@ def get_topics():
                 "it there and in the tab. You can take access away whenever you want. The automatic rules are in "
                 "Settings › Shared folders.")),
              (_("Your music as covers"),
-              _("“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search "
-                "finds all of them at once, and also the songs inside the albums. It's a place to look and listen: "
-                "the files are managed in Shared folders.")),
+              _("“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them "
+                "at once, and also the songs inside the albums. It's a place to look and listen: the files are managed "
+                "in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with "
+                "“Show collection”.")),
              (_("Your favorite songs"),
               _("Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than "
                 "one album has them on their page too. Only you can see them.")),
@@ -513,7 +514,7 @@ def get_topics():
             ("F1", _("This help")),
             ("Ctrl+,", _("Settings")),
             ("Ctrl+Shift+P", _("Command palette: type what you want to do")),
-            ("Ctrl+1–4", _("Go to a tab at the top, in the order you see them")),
+            ("Ctrl+1–5", _("Go to a tab at the top, in the order you see them")),
             ("Alt+←", _("Back to where you were (also the mouse's back button)")),
             ("Alt+→", _("Forward again, after going back (also the mouse's forward button)")),
             ("Esc", _("Clear what you wrote in the search. If nothing, close what is open on top: a menu, Settings, "

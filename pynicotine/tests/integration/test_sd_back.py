@@ -46,6 +46,17 @@ EXPECTED = {
     "someones-profile-history-between-you": [
         ["main", "userbrowse", "following", "someone", 0], ["main", "userbrowse", "following", "someone", 0],
         ["own-profile", "history", "someone", 1], ["main", "userbrowse", "following", "someone", 0]],
+    # A section: nothing behind it, the tab comes back to the album you left open and, from inside, goes to all of it
+    "collection-tab": [
+        ["main", "downloads", 0], ["own-profile", "collection", "", 0], ["own-profile", "collection", "", 0],
+        ["own-profile", "collection", "", 0], ["own-profile", "album", "", 0], ["own-profile", "collection", "", 0],
+        ["own-profile", "album", "", 0], ["main", "search", "searches", 0], ["own-profile", "album", "", 0],
+        ["own-profile", "collection", "", 0], "collection", ["own-profile", "collection", "", 0],
+        ["settings", "privacy", 1], ["own-profile", "collection", "", 0]],
+    "collection-from-your-profile": [
+        ["main", "downloads", 0], ["own-profile", "profile", "", 1], ["own-profile", "collection", "", 1],
+        "collection", ["own-profile", "collection", "", 1], ["own-profile", "profile", "", 1],
+        ["main", "downloads", 0]],
     "your-profile-wishes": [
         ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],

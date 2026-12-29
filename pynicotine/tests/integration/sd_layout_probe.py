@@ -18,6 +18,7 @@ def main():
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "card", "sd-list-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
@@ -288,12 +289,20 @@ def main():
         def show_own(page_id):
             return lambda: self.sd_users.show_own_profile(page_id)
 
+        def show_untabbed_collection():
+            # With its tab hidden, it's one more page of your profile
+            config.sections["souldigger"]["collection_tab"] = False
+            self.sd_chrome.update_tab_order()
+            self.sd_users.show_own_profile("collection")
+
         covers = [("settings-player", self.application.on_preferences),
                   ("help-player", self.application.show_help),
                   ("own-profile-player", self.sd_users.show_own_profile),
                   *((f"own-{page_id}-player", show_own(page_id))
-                    for page_id in ("edit", "history", "stats", "collection"))]
+                    for page_id in ("edit", "history", "stats")),
+                  ("own-collection-player", show_untabbed_collection)]
         state = {"index": 0, "cover": 0}
+        section_names = []
 
         def measure_title():
             # The title of the page (28 px), and what is first under it
@@ -323,12 +332,46 @@ def main():
                 result["title"], result["under_title"] = measure_title()
 
             if index >= len(covers):
+                GLib.timeout_add(1200, section_step)
+                return False
+
+            covers[index][1]()
+            state["cover"] += 1
+            return True
+
+        def measure_bars():
+            return {"tab_row": bounds(self.sd_chrome.tab_row, self.widget),
+                    "status_bar": bounds(self.sd_chrome.status_bar, self.widget),
+                    "player": bounds(self.sd_player.player_bar, self.widget),
+                    "active": self.sd_chrome.active_group_id}
+
+        def section_step():
+            # Your collection from its tab: the bars of the window don't move when you go in or out
+            name = ("before", "collection", "after")[len(section_names)]
+
+            if not section_names:
+                config.sections["souldigger"]["collection_tab"] = True
+                self.sd_chrome.update_tab_order()
+
+            if not state.get("is_moved"):
+                if name == "collection":
+                    self.sd_chrome.show_collection()
+                else:
+                    self.sd_chrome.hide_settings()
+                    self.sd_chrome.select_group_num(1)
+
+                state["is_moved"] = True
+                return True
+
+            state["is_moved"] = False
+            section_names.append(name)
+            results.setdefault("covers", {}).setdefault("section", {})[name] = measure_bars()
+
+            if name == "after":
                 with open(output_path, "w", encoding="utf-8") as file_handle:
                     json.dump(results, file_handle)
                 os._exit(0)  # pylint: disable=protected-access
 
-            covers[index][1]()
-            state["cover"] += 1
             return True
 
         def step():

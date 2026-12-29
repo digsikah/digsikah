@@ -24,6 +24,10 @@ def get_news():
     is one sentence of 100 letters at most, two lines: what you can do now and where. The rest is in Help."""
 
     return [
+        (15, [
+            ("sd-fl-music-note-2-symbolic", _("Your collection has its own tab"),
+             _("Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."))
+        ]),
         (14, [
             ("sd-activity-symbolic", _("New music by your artists"),
              _("Turn on the bell on an artist's page, and you'll get a notice when they release something."))

@@ -97,6 +97,7 @@ class MainWindow(Window):
 
         self.myshares_ui = SimpleNamespace()
         self.sd_chrome = None
+        self.starts_in_collection = False
         self.sd_users = None
         (
             self.add_buddy_entry,
@@ -358,6 +359,9 @@ class MainWindow(Window):
 
             if current_page is not None:
                 self.set_active_header_bar(current_page.id)
+
+            if self.starts_in_collection:
+                self.sd_chrome.show_collection()
 
         # Apply UI customizations
         set_global_style(self.application.isolated_mode)
@@ -1210,9 +1214,12 @@ class MainWindow(Window):
             # The start screen chosen in Settings › General (for the Chat, the side seen last)
             start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
                            "browse": "userbrowse", "users": "userbrowse", "myshares": "myshares",
+                           "collection": "collection",
                            "chat": config.sections["souldigger"].get("chat_side") or "private",
                            "social": config.sections["souldigger"].get("chat_side") or "private"}
             last_tab_id = start_pages.get(start_page, last_tab_id)
+
+        self.starts_in_collection = (last_tab_id == "collection")  # It has no page here: sdchrome.py shows it
         tab = self.tabs.get(last_tab_id)
 
         if tab is None:

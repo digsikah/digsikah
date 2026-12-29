@@ -17184,7 +17184,7 @@ msgid "Your music as covers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "“Show collection”, in your profile, shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders."
+msgid "“Your collection” shows your albums, your artists and your loose songs. Its search finds all of them at once, and also the songs inside the albums. It's a place to look and listen: the files are managed in Shared folders. You can hide its tab in Settings › Appearance and open it from your profile, with “Show collection”."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
@@ -19326,4 +19326,20 @@ msgid "Your favorite songs"
 msgstr ""
 
 msgid "Click the heart of a song to keep it in Favorites, the first of your lists. An artist with more than one album has them on their page too. Only you can see them."
+msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your collection tab"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If you hide it, you can still open it from your profile"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your collection has its own tab"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your music, one click away. If you don't want the tab, hide it in Settings › Appearance."
 msgstr ""

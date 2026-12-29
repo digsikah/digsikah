@@ -183,6 +183,27 @@ def main():
                 (lambda: users.show_user("someone"), None),
                 (lambda: users.own_profile.show_person_history("someone", "downloads"), None),
                 (back, None)]),
+            # Your collection from its tab: Esc and ← go up to all of it and stay in the section; the tab comes back to
+            # where you were, and from inside goes to all of it
+            ("collection-tab", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (fill_collection(), chrome.select_group_num(5)), None),
+                (users.on_own_profile_escape, None), (back, None),
+                (lambda: own.collection_page.show_album(albums[0]), None),
+                (users.on_own_profile_escape, None),
+                (lambda: own.collection_page.show_album(albums[1]), None),
+                (lambda: chrome.select_group_num(3), None),
+                (lambda: chrome.select_group_num(5), None),
+                (lambda: chrome.group_buttons["collection"].emit("clicked"), None),
+                (lambda: results["collection-tab"].append(chrome.active_group_id), None),
+                (lambda: settings_section("privacy"), None), (back, None)]),
+            # From your profile, ← still returns to it
+            ("collection-from-your-profile", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: chrome.on_show_own_page(None, None, "profile"), None),
+                (lambda: own.show("collection"), None),
+                (lambda: results["collection-from-your-profile"].append(chrome.active_group_id), None),
+                (back, None), (back, None)]),
             ("your-profile-wishes", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: users.show_own_profile("stats"), None),
