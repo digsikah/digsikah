@@ -322,8 +322,8 @@ class MoreAlbums:
             row.append(cover)
 
         # What a click does, when you're about to: always in sight, it took its room from the name
-        hint = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
-        hint.append(Gtk.Image(icon_name="sd-search-symbolic"))
+        search_text = _("Search for “%s”") % album.title
+        hint = Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER, tooltip_text=search_text)
         add_css_class(hint, "sd-row-hint")
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
@@ -337,11 +337,9 @@ class MoreAlbums:
             # Not how many have it: they're only the ones who answered in a few seconds, and it reads as a total
             line = Gtk.Box(spacing=8)
             line.append(new_label(album.year, css_classes=("sd-t2", "sd-small"), hexpand=True))
-            hint.append(new_label(_("Search"), css_classes=("sd-small",), ellipsize=False))
             line.append(hint)
             texts.append(line)
         else:
-            # The magnifier alone, beside the name
             row.append(hint)
 
         button = Gtk.Button(child=row)
@@ -349,7 +347,7 @@ class MoreAlbums:
         for css_class in ("flat", "sd-song-tile"):
             add_css_class(button, css_class)
 
-        set_name(button, _("Search for “%s”") % album.title)
+        set_name(button, search_text)
         button.connect("clicked", self._on_album_clicked, album.title)
         return button
 

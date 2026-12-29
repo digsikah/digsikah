@@ -4185,7 +4185,7 @@ button.sd-song-cell { margin: 0 -4px 0 -8px; padding-right: 4px; }
 button.sd-song-tile:hover { background-color: var(--sd-hover); }
 button.sd-song-tile:active { background-color: var(--sd-press); }
 /* What a click on the row does, only when you're about to */
-.sd-row-hint { opacity: 0; -gtk-icon-size: 12px; transition: opacity 83ms linear; }
+.sd-row-hint { opacity: 0; transition: opacity 83ms linear; }
 button.sd-song-tile:hover .sd-row-hint, button.sd-song-tile:focus-visible .sd-row-hint { opacity: 1; }
 /* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
 button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
