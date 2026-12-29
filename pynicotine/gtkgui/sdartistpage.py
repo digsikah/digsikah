@@ -14,6 +14,7 @@ from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
@@ -70,6 +71,7 @@ NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
 RELATED_COLUMNS = 5
 RELATED_SIZE = 104
+MAX_TITLE_LINES = 3      # of the only album
 MAX_SONGS = 8  # the rest, with a click
 
 
@@ -649,17 +651,29 @@ class ArtistPage:
         cell = CollectionCell(size, self.collection_page, width=size)
         cell.set_hexpand(False)
         cell.set_valign(Gtk.Align.START)
+        cell.shows_playing = False
         self._show_album(cell, album)
         self.album_cells.append(cell)
+        # There is room under it: the whole name
+        title_label = cell.cell.labels[0]
+        title_label.set_wrap(True)
+        title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        title_label.set_lines(MAX_TITLE_LINES)
         content.append(cell)
 
         songs = [self._read_songs[file_path] for file_path in self._album_order if file_path in self._read_songs]
-        self.song_list = AlbumSongs(self.collection_page, album, songs, is_narrow=True)
-        self.song_list.set_hexpand(True)
-        self.song_list.set_valign(Gtk.Align.START)
+        self.song_list = self._create_song_list(album, songs)
         content.append(self.song_list)
         box.append(content)
         return box
+
+    def _create_song_list(self, album, songs):
+
+        song_list = AlbumSongs(self.collection_page, album, songs, is_narrow=True)
+        song_list.set_hexpand(True)
+        song_list.set_valign(Gtk.Align.START)
+        add_css_class(song_list, "sd-beside-cover")
+        return song_list
 
     def _read_albums(self):
         """How long all of it is, and the songs of the only album. In a thread: the disk may be slow."""
@@ -706,11 +720,8 @@ class ArtistPage:
 
         old_list = self.song_list
         content = old_list.get_parent()
-        self.song_list = AlbumSongs(
-            self.collection_page, old_list.album, [self._read_songs[file_path] for file_path in self._album_order],
-            is_narrow=True)
-        self.song_list.set_hexpand(True)
-        self.song_list.set_valign(Gtk.Align.START)
+        self.song_list = self._create_song_list(
+            old_list.album, [self._read_songs[file_path] for file_path in self._album_order])
         content.remove(old_list)
         content.append(self.song_list)
         self._update_playing()

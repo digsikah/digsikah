@@ -77,9 +77,9 @@ class MissingAlbumsTest(TestCase):
                   *get_paths("Music\\Pendulum\\2008 - In Silico")]}
 
         self.assertEqual([album.title for album in pick_missing(answers, "Pendulum", [], 2)],
-                         ["In Silico", "Hold Your Colour"])
+                         ["Hold Your Colour", "In Silico"])
         self.assertEqual([album.title for album in pick_missing(answers, "Pendulum", [], 5)],
-                         ["Immersion", "In Silico", "Hold Your Colour"])
+                         ["Hold Your Colour", "In Silico", "Immersion"])
 
         # Nothing that two people have: what there is
         self.assertEqual([album.title for album in pick_missing(
@@ -105,7 +105,7 @@ class MissingAlbumsTest(TestCase):
                                    for number, name in enumerate(songs, 1)])]
 
         self.assertEqual([tuple(album) for album in pick_missing(answers, "Caravan Palace", own_albums, 5)],
-                         [("Live in Paris", "2015", 3), ("Clash", "2011", 3)])
+                         [("Clash", "2011", 3), ("Live in Paris", "2015", 3)])
 
     def test_untidy_names(self):
         """Two ways of writing the same album are one, and it's shown without what only tells the copy."""
@@ -127,4 +127,4 @@ class MissingAlbumsTest(TestCase):
         self.assertEqual(pick("Karaoke\\Pink Floyd - The Wall", "Pink Floyd - The Wall (Tribute)"), [])
         self.assertEqual(pick("The Beatles\\1965 - Help!", "Beatles, The\\1966 - Revolver",
                               "Beatles\\1969 - Abbey Road", artist="The Beatles"),
-                         [("Abbey Road", "1969"), ("Revolver", "1966"), ("Help!", "1965")])
+                         [("Help!", "1965"), ("Revolver", "1966"), ("Abbey Road", "1969")])

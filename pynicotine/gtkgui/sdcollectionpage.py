@@ -98,6 +98,7 @@ from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_piles
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdcollectionitems import has_title
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
@@ -303,6 +304,7 @@ class CollectionCell(Gtk.Button):
 
         self.width = width
         self.song_path = None  # to open the album at one of its songs
+        self.shows_playing = True  # not beside its songs: what is playing is said once, in the song
         self.cell = AlbumCell(cover_size)
         super().__init__(child=self.cell, valign=Gtk.Align.START, hexpand=True)
         add_css_class(self, "flat")
@@ -401,7 +403,7 @@ class CollectionCell(Gtk.Button):
             return
 
         file_path, is_playing = self.page.get_playing()
-        is_open = file_path in self.item.file_paths
+        is_open = self.shows_playing and file_path in self.item.file_paths
         set_css_class(self, "sd-playing", is_open)
         self.playing_mark.set_visible(is_open)
         self.failed_mark.update(self.page.get_player(), self.item.file_path if self.item.is_song else None)
@@ -3664,8 +3666,9 @@ class AlbumPage:
 
         others = [item for item in self.collection_page.items[ALBUMS]
                   if item.sort_name == self.album.sort_name and item.key != self.album.key]
+        # With too many, the latest ones, and in the same order as in the page of the artist
         others.sort(key=lambda item: (-(item.year or 0), item.title.casefold()))
-        return others[:MORE_COLUMNS]
+        return sorted(others[:MORE_COLUMNS], key=lambda item: get_release_order(item.year, item.title))
 
     def _get_other_size(self):
         """As high as they are wide: the covers share the width of their box."""

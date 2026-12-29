@@ -32,6 +32,7 @@ MAX_ALBUMS = 6
 
 
 def create_two_lines(title, details):
+    """Without details, the title alone in the middle."""
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
 
@@ -42,6 +43,7 @@ def create_two_lines(title, details):
 
         label = full_text_when_cut(new_label(text, css_classes=css_classes, hexpand=True))
         label.set_max_width_chars(1)
+        label.set_visible(bool(text))
         texts.append(label)
 
     return texts

@@ -10,6 +10,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdfind import fold
 from pynicotine.sdsources import AUDIO_EXTENSIONS
 from pynicotine.sdsources import get_plain_title
@@ -192,9 +193,9 @@ def find_albums(file_paths, artist, own_songs=()):
 
 
 def pick_missing(answers, artist, own_albums, max_albums):
-    """[MissingAlbum], the latest first: the ones most people have, without those you have. answers: {username: file
-    paths}; own_albums: [(title, file paths)]. What only one person has is often a badly named folder, so it's only
-    for when there is nothing else. It can take a while with many answers, so it's for a thread."""
+    """[MissingAlbum], from the first to the latest: the ones most people have, without those you have. answers:
+    {username: file paths}; own_albums: [(title, file paths)]. What only one person has is often a badly named folder,
+    so it's only for when there is nothing else. It can take a while with many answers, so it's for a thread."""
 
     own_keys = {get_title_key(title) for title, _file_paths in own_albums}
     own_songs = [_get_song_keys(file_paths, artist) for _title, file_paths in own_albums]
@@ -218,4 +219,4 @@ def pick_missing(answers, artist, own_albums, max_albums):
         albums = [album for album in albums if album.num_people > 1]
 
     albums.sort(key=lambda album: (-album.num_people, album.title.casefold()))
-    return sorted(albums[:max_albums], key=lambda album: (-int(album.year or 0), album.title.casefold()))
+    return sorted(albums[:max_albums], key=lambda album: get_release_order(album.year, album.title))

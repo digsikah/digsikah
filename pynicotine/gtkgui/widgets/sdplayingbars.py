@@ -23,14 +23,15 @@ LOWEST = 1 / 4
 
 
 class PlayingBars(Gtk.Widget):
-    """In the color of its text. size: as an icon."""
+    """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals."""
 
     __gtype_name__ = "DigsikahPlayingBars"
 
-    def __init__(self, size=16, **kwargs):
+    def __init__(self, size=16, is_in_line=False, **kwargs):
 
         super().__init__(can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION, **kwargs)
         self.size = size
+        self.is_in_line = is_in_line
         self.is_playing = False
         self._timer_id = 0
         self._handlers = []      # [(object, handler)], while it's on the screen
@@ -103,8 +104,8 @@ class PlayingBars(Gtk.Widget):
         color = self.get_color()
         bar_width = max(1, round(width * BAR_WIDTH))
         gap = (width - len(BARS) * bar_width) / (len(BARS) - 1)
-        bottom = round(height * 15 / 16)
-        room = height * 14 / 16
+        bottom = round(height * (13 if self.is_in_line else 15) / 16)
+        room = height * (11 if self.is_in_line else 14) / 16
         now = monotonic()
 
         for index, (speed, start) in enumerate(BARS):

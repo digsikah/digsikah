@@ -597,7 +597,13 @@ class Cover(Gtk.Widget):
         if self.icon is not None and self.icon.get_visible():
             self.icon.measure(Gtk.Orientation.HORIZONTAL, -1)
             self.icon.measure(Gtk.Orientation.VERTICAL, -1)
-            self.icon.allocate(width, height, -1, None)
+
+            if isinstance(self.icon, Gtk.Image):
+                self.icon.allocate(width, height, -1, None)
+            else:
+                # Its colour goes past the edges, that cut it: on Windows its last line was missing, and the circle was
+                # flat
+                self.icon.allocate(width + 2, height + 2, -1, Gsk.Transform().translate(Graphene.Point().init(-1, -1)))
 
         if self.picture is not None:
             self.picture.measure(Gtk.Orientation.HORIZONTAL, -1)
