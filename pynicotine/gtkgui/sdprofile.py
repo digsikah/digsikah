@@ -17,6 +17,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.gtkgui.widgets import sdhere
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.sdartistnames import apply_artist_names
 from pynicotine.sdartistnames import find_artist_names
@@ -987,6 +988,7 @@ class OwnProfileView:
 
         self.users_view = users_view
         self.page_id = "profile"
+        self.is_opened_with_keyboard = False  # what is open from the collection: when you come back, the focus too
         self.direction = "up"
         self.period = "30"
         self.data = None
@@ -1319,9 +1321,17 @@ class OwnProfileView:
         """filters: what Statistics starts with, {kind: value}."""
 
         album = self._hold_album_page(page_id or self.page_id)
+        left_item = None
 
         if page_id is not None:
             self.collection_page.keep_place()
+
+            if self.page_id == "collection":
+                self.is_opened_with_keyboard = sdspace.is_keyboard()
+
+            elif (page_id == "collection" and self.page_id in {"album", "artist"}
+                    and self.is_opened_with_keyboard and sdspace.is_keyboard()):
+                left_item = self.collection_page.get_left_item()
 
             if page_id != self.page_id:
                 self._close_editor()
@@ -1368,6 +1378,9 @@ class OwnProfileView:
             # What had the focus went away with its page, and GTK would give it to the title bar, to its back button:
             # Space would leave
             page.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+        if left_item is not None:
+            self.collection_page.focus_left_item(left_item)
 
         chrome = getattr(self.users_view.window, "sd_chrome", None)
 
@@ -2942,6 +2955,14 @@ class OwnProfileView:
 
         return False
 
+    def focus_search(self):
+        """Ctrl+F: the field of the list you have open. False if the page has none."""
+
+        entry = {"collection": self.collection_page.search_entry, "history": self.history_entry}.get(self.page_id)
+
+        # Nothing shared yet, or the pictures of the artists are being reviewed: there's no field in sight
+        return entry is not None and entry.get_mapped() and entry.grab_focus()
+
     def on_history_filter_changed(self, entry):
 
         if entry.get_text() != self.history_filter:
@@ -2981,7 +3002,10 @@ class OwnProfileView:
 
         item = Gio.MenuItem.new(label or (text % name if "%s" in text else text), None)
         item.set_action_and_target_value(action, GLib.Variant("s", name))
-        item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
+
+        if (icon_name := get_menu_icon(text)) is not None:
+            item.set_icon(Gio.ThemedIcon.new(icon_name))
+
         menu.append_item(item)
 
     def create_item_menu(self, term, users=(), is_up=False):

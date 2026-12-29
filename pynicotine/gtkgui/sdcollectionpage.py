@@ -129,8 +129,11 @@ NAME_HEIGHT = 20
 NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
+LONG_STEP_KEYS = {Gdk.KEY_Home, Gdk.KEY_KP_Home, Gdk.KEY_End, Gdk.KEY_KP_End,
+                  Gdk.KEY_Page_Up, Gdk.KEY_KP_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down}
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
+FOCUS_TRIES = 25
 JUMP_MARGIN = 12
 RING_MARGIN = 5         # around the cover of what is playing
 MAX_JUMP_TRIES = 50     # until the list has stopped, 2 seconds at most
@@ -759,6 +762,7 @@ class CollectionPage:
         self.has_chosen_kind = False
         self.is_reviewing = False    # only the artists whose picture was added without you
         self.is_various = False      # only the compilations, among the albums
+        self.place_without_various = None  # (where you were, where the list left you), if there were none there
         self.filler = sdartistauto.PictureFiller(
             own_profile.get_collection, self._update_filling, self.on_picture_added, self.on_filled)
         self.jump_timer_id = 0
@@ -882,6 +886,12 @@ class CollectionPage:
         text_width = self.search_entry.create_pango_layout(self.search_entry.get_placeholder_text()).get_pixel_size()[0]
         self.search_entry.set_size_request(max(200, math.ceil(text_width / get_ui_scale()) + 36), -1)
         self.search_entry.connect("search-changed", self.on_search_changed)
+        # As in Settings and Shared folders: on to what was found. Before the field, that would leave the page alone
+        self.search_entry.connect("activate", lambda *_args: self.focus_found())
+        search_keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        search_keys.connect("key-pressed", lambda _controller, keyval, _keycode, _state: (
+            keyval in {Gdk.KEY_Down, Gdk.KEY_KP_Down} and self.focus_found()))
+        self.search_entry.add_controller(search_keys)
 
         self.choices_box = Gtk.Box(spacing=24, hexpand=True)
         self.choices_box.append(self.kind_box)
@@ -2297,12 +2307,12 @@ class CollectionPage:
         self.jump_to(place)
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
-        """The arrows go from cover to cover."""
+        """The arrows go from cover to cover. Home, End and Page Up and Down, as in any list."""
 
         steps = {Gdk.KEY_Left: (0, -1), Gdk.KEY_Right: (0, 1), Gdk.KEY_Up: (-1, 0), Gdk.KEY_Down: (1, 0)}
 
-        if keyval not in steps or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK
-                                           | Gdk.ModifierType.SHIFT_MASK):
+        if (keyval not in steps and keyval not in LONG_STEP_KEYS) or state & (
+                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK):
             return False
 
         focus = self.view.get_root().get_focus()
@@ -2310,6 +2320,10 @@ class CollectionPage:
 
         if row is None:
             return False
+
+        if keyval in LONG_STEP_KEYS:
+            self._focus_far_cell(keyval, row, row.cells.index(focus))
+            return True
 
         row_step, column_step = steps[keyval]
         index = row.index
@@ -2337,17 +2351,107 @@ class CollectionPage:
         self._focus_cell(index, column)
         return True
 
-    def _focus_cell(self, index, column, num_tries=JUMP_TRIES):
+    def _focus_far_cell(self, keyval, row, column):
 
-        self.view.scroll_to(index, Gtk.ListScrollFlags.NONE, None)
+        if keyval in {Gdk.KEY_Home, Gdk.KEY_KP_Home}:
+            self.focus_first()
+            return
+
+        last_index = len(self.rows) - 1
+
+        if keyval in {Gdk.KEY_End, Gdk.KEY_KP_End}:
+            self._focus_cell(last_index, len(self.rows[last_index]) - 1)
+            return
+
+        step = 1 if keyval in {Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down} else -1
+        index = target = row.index
+        height = self.scrolled.get_vadjustment().get_page_size() / get_ui_scale()
+
+        while 0 <= index + step <= last_index:
+            index += step
+
+            if isinstance(self.rows[index][0], Divider):
+                height -= self.get_row_height(index)
+                continue
+
+            height -= self.get_row_height(index)
+
+            if height < 0 and target != row.index:
+                break
+
+            target = index
+
+        self._focus_cell(target, min(column, len(self.rows[target]) - 1))
+
+    def focus_found(self):
+        """From the field, which waits a moment for the next letter before it searches."""
+        self.on_search_changed(self.search_entry)
+        return self.focus_first()
+
+    def focus_left_item(self, item, num_tries=FOCUS_TRIES):
+        """With the keyboard, you go on from the album or the artist you come back from. It's in sight, where you left
+        it, once its row is there; if you do something else meanwhile, nothing takes the focus from it."""
+
+        window = self.view.get_root()
+        focus = window.get_focus()
+
+        def look():
+
+            if self.own_profile.page_id != "collection" or window.get_focus() is not focus:
+                return False
+
+            index = next((index for index, row in enumerate(self.rows) if not isinstance(row[0], Divider)
+                          and any(shown.key == item.key for shown in row)), None)
+            row = self._find_row(index) if index is not None else None
+            cell = next((cell for cell in row.cells if cell.item is not None and cell.item.key == item.key),
+                        None) if row is not None else None
+
+            if cell is not None and cell.get_mapped() and self._is_whole(cell, RING_MARGIN + 4):
+                cell.grab_focus()
+                window.set_focus_visible(True)
+                return False
+
+            nonlocal num_tries
+            num_tries -= 1
+            return num_tries > 0
+
+        GLib.timeout_add(JUMP_WAIT_MS, look)
+
+    def get_left_item(self):
+        """The one that is open, as it's in the list."""
+
+        if self.own_profile.page_id == "album":
+            return self.album
+
+        sort_name = fold(self.artist or "")[0]
+        return next((item for item in self.items[ARTISTS] if item.sort_name == sort_name), None)
+
+    def focus_first(self):
+        """The first cover, or what comes first of what was found. False if there's nothing."""
+
+        index = next((index for index, row in enumerate(self.rows) if not isinstance(row[0], Divider)), None)
+
+        if index is None or not self.list_box.get_mapped():
+            return False
+
+        self._focus_cell(index, 0, top_index=0)  # with its title in sight
+        return True
+
+    def _focus_cell(self, index, column, num_tries=JUMP_TRIES, top_index=None):
+
+        self.view.scroll_to(index if top_index is None else top_index, Gtk.ListScrollFlags.NONE, None)
         row = self._find_row(index)
 
         if row is not None:
             row.update_now()
             row.cells[column].grab_focus()
 
+            if top_index is not None:
+                # In a list that has just been filled, the focus leaves its row at the top
+                self.call_when_painted(lambda: self.view.scroll_to(top_index, Gtk.ListScrollFlags.NONE, None))
+
         elif num_tries:
-            GLib.timeout_add(JUMP_WAIT_MS, lambda: self._focus_cell(index, column, num_tries - 1) or False)
+            GLib.timeout_add(JUMP_WAIT_MS, lambda: self._focus_cell(index, column, num_tries - 1, top_index) or False)
 
     # What you choose #
 
@@ -2376,8 +2480,16 @@ class CollectionPage:
 
         title = self.shown_place.title if self.shown_place is not None else None
         self.is_various = button.get_active()
+
+        if not self.is_various and self.place_without_various is not None:
+            # There were none in yours: back to it, if you are still where the list left you
+            old_title, new_title = self.place_without_various
+            title = old_title if title == new_title else title
+
         self.fill()
         place = next((place for place in self.places if place.title == title), None)
+        self.place_without_various = ((title, self.places[0].title) if self.is_various and place is None
+                                      and title and self.places else None)
 
         if place is not None and place is not self.places[0]:
             self.jump_to(place)
@@ -2747,6 +2859,10 @@ class CollectionPage:
         self.artist = artist
         self.own_profile.show("artist")
 
+    def is_artist_shown(self, text):
+        """Whether you are in the page of this artist: "Go to artist" would do nothing there."""
+        return self.own_profile.page_id == "artist" and pick_artist(text, self.song_artists) == self.artist
+
     def get_album_artist(self):
         """Whose album is open, or None if it's from several or from nobody known."""
 
@@ -2894,12 +3010,12 @@ class CollectionPage:
         row = self._find_row(index)
         return next((cell for cell in row.cells if cell.item is item), None) if row is not None else None
 
-    def _is_whole(self, cell):
-        """With its ring and its texts, nothing of it is out of the list."""
+    def _is_whole(self, cell, tolerance=0):
+        """With its ring and its texts, nothing of it is out of the list, or no more than these pixels."""
 
         success, bounds = cell.compute_bounds(self.scrolled)
-        return (success and bounds.get_y() >= RING_MARGIN
-                and bounds.get_y() + bounds.get_height() <= self.scrolled.get_height())
+        return (success and bounds.get_y() >= RING_MARGIN - tolerance
+                and bounds.get_y() + bounds.get_height() <= self.scrolled.get_height() + tolerance)
 
     def _point_at(self, item, index):
         """It's in the list you are looking at: its cover beats, once it's in sight."""
@@ -2989,7 +3105,7 @@ class CollectionPage:
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
 
-        if item.sort_name and not item.is_compilation:
+        if item.sort_name and not item.is_compilation and not self.is_artist_shown(item.artist):
             self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
 
         if item.is_song and item.album_title:

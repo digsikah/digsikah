@@ -624,6 +624,7 @@ class HelpDialog:
             self.found_query = None
             chrome.settings_back_handlers["help"] = self.go_back_to_results
             chrome.settings_escape_handlers["help"] = self.on_escape
+            chrome.settings_search_handlers["help"] = self.focus_search
             chrome.settings_back_texts["help"] = lambda: _("Back") if self.found_query else None
             chrome.show_settings(self.widget, name="help")
 
@@ -648,6 +649,10 @@ class HelpDialog:
 
     def destroy(self):
         """Nothing to do: the main window takes it away."""
+
+    def focus_search(self):
+        """Ctrl+F. In a narrow window the field is in a menu."""
+        return self.search_entry.get_mapped() and self.search_entry.grab_focus()
 
     def on_escape(self, *_args):
 

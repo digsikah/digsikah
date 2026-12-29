@@ -375,6 +375,7 @@ class ArtistPage:
         add_css_class(self.picture_button, "flat")
         add_css_class(self.picture_button, "sd-artist-picture")
         self.picture_button.connect("clicked", self.on_picture_clicked)
+        add_context_click(self.picture_button, self._popup_picture_menu)
         card.append(self.picture_button)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.START)
@@ -546,13 +547,17 @@ class ArtistPage:
             self.own_profile.append_menu_item(menu, text, artist, action)
 
     def on_picture_clicked(self, *_args):
+        self._popup_picture_menu()
+
+    def _popup_picture_menu(self, *position):
 
         if self.photo_finder.is_searching(self.artist):
-            return
+            return False
 
         menu = Gio.Menu()
         self.append_picture_items(menu, self.artist)
-        popup_menu_at(self.picture_button, menu)
+        popup_menu_at(self.picture_button, menu, *position)
+        return True
 
     def on_search_picture(self, _action, parameter):
         """In their page: it says how the search goes. From the list, or from the page of another one."""

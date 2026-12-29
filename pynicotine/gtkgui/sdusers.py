@@ -433,6 +433,7 @@ class UsersView:
 
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
         chrome.settings_escape_handlers["own-profile"] = self.on_own_profile_escape
+        chrome.settings_search_handlers["own-profile"] = self.own_profile.focus_search
         chrome.settings_back_texts["own-profile"] = self.own_profile.get_back_text
         # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", self.own_profile.get_place_label, self.own_profile.get_place_state,

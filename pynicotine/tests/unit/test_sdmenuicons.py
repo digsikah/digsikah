@@ -56,6 +56,16 @@ class MenuIconsTest(TestCase):
         for item_id in MENU_ICONS_BY_ID:
             self.assertTrue(re.search(r'"#" \+ "' + item_id + '"', code), item_id)
 
+    def test_every_menu_of_your_pages_has_its_icons(self):
+        """One without it left its menu halfway, and an error came out instead."""
+
+        texts = re.findall(r'append_menu_item\(\s*\w+, _\("([^"]+)"\)', _read_gtkgui_code())
+
+        self.assertIn("Shuffle them", texts)
+
+        for text in texts:
+            self.assertIn(text, MENU_ICONS)
+
     def test_one_icon_one_meaning(self):
         """The same icon for commands that do different things would confuse. The icons that are shared are listed
         here on purpose: they do the same thing in different places."""
