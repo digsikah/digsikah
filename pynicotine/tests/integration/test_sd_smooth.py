@@ -227,3 +227,83 @@ class CallWhenThereTest(WindowTest):
         self.buttons[2].set_sensitive(False)
         self.assertFalse(self._press(self.selector.get_width() - 1, 5))
         self.assertTrue(self.buttons[0].get_active())
+
+    def test_the_one_already_chosen(self):
+        """It gives way and comes back. One that has just been chosen is already on its way."""
+
+        from pynicotine.gtkgui.widgets.sdslide import widget_rect
+
+        def get_width():
+            rect = self.selector.piece_rect
+            return rect[2] if rect is not None else None
+
+        whole_width = widget_rect(self.buttons[0], self.selector)[2]
+        self.assertTrue(self._press(1, 5))
+        wait(90)
+        self.assertLess(get_width(), whole_width - 2)
+        self.assertTrue(self.buttons[0].get_active())
+        self.assertFalse(self.selector.is_sliding())
+        wait(700)
+        self.assertIsNone(get_width())
+
+        self._press(1, 5)
+        wait(90)
+        self._press(self.selector.get_width() - 1, 5)
+        self.assertTrue(self.selector.is_sliding())
+        wait(900)
+        self.assertIsNone(get_width())
+
+        self.settings.props.gtk_enable_animations = False
+        self._press(self.selector.get_width() - 1, 5)
+        wait(90)
+        self.assertIsNone(get_width())
+
+
+@skipIf(not HAS_DISPLAY, "Needs GTK 4 and a display")
+class KnockTest(WindowTest):
+    """The line of the tab where you already are shrinks and springs back to where it was."""
+
+    def setUp(self):
+
+        from pynicotine.gtkgui.widgets.sdslide import SlidingLine
+
+        super().setUp()
+        self.tabs = Gtk.Box()
+        self.buttons = [Gtk.ToggleButton(label=name) for name in ("One", "Two")]
+
+        for button in self.buttons:
+            self.tabs.append(button)
+
+        self.line = SlidingLine(self.tabs, lambda button: (100 * self.buttons.index(button), 30, 24, 3))
+        self.box.append(self.line.widget)
+        self.window.present()
+        wait(400)
+
+    def test_it_springs_back(self):
+
+        self.line.knock(self.buttons[0])
+        wait(90)
+        (left, _top, width, _height), = self.line.line.rects
+        self.assertLess(width, 16)
+        self.assertAlmostEqual(left + width / 2, 12)
+        self.assertTrue(self.tabs.has_css_class("sd-sliding"))
+        wait(700)
+        self.assertEqual(self.line.line.rects, ())
+        self.assertFalse(self.tabs.has_css_class("sd-sliding"))
+
+    def test_to_another_tab_halfway(self):
+
+        self.line.knock(self.buttons[0])
+        wait(90)
+        self.line.slide(*self.buttons)
+        self.assertTrue(self.tabs.has_css_class("sd-sliding"))
+        wait(1000)
+        self.assertEqual(self.line.line.rects, ())
+        self.assertFalse(self.tabs.has_css_class("sd-sliding"))
+
+    def test_animations_off(self):
+
+        self.settings.props.gtk_enable_animations = False
+        self.line.knock(self.buttons[0])
+        self.assertEqual(self.line.line.rects, ())
+        self.assertFalse(self.tabs.has_css_class("sd-sliding"))

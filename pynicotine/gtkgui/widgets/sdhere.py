@@ -41,6 +41,14 @@ def beat_inside(parent, css_class):
     GLib.timeout_add(FILL_MS, on_filled)
 
 
+def knock_icon(image):
+    """The icon of the section where you already are gives way with its line (sdslide.py), which is what stays without
+    animations."""
+
+    if animations_enabled():
+        _show(image, "sd-knock", BEAT_MS)
+
+
 def _find(widget, css_class):
 
     if not widget.get_mapped():

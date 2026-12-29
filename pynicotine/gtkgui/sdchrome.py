@@ -17,6 +17,7 @@ import os
 import sys
 import time
 
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -32,6 +33,7 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdcommon import is_collection_shown
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
+from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -1336,6 +1338,7 @@ class SouldiggerChrome:
         # the new one
         self.tabs_line = SlidingLine(self.tabs_box, self._get_tab_line_rect)
         self.active_group_id = None
+        self._is_knocked = False
         tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_line.widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                            vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
                                            propagate_natural_height=True)
@@ -1370,6 +1373,9 @@ class SouldiggerChrome:
             button = Gtk.ToggleButton(child=content)
             add_css_class(button, "sd-maintab")
             button.connect("toggled", self.on_group_toggled, group_id)
+            press = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+            press.connect("pressed", self.on_group_pressed, button)
+            button.add_controller(press)
 
             self.group_buttons[group_id] = button
             self.group_badges[group_id] = badge
@@ -1843,10 +1849,30 @@ class SouldiggerChrome:
         self.forward_stack.clear()
         self.update_back_button()
 
+    def on_group_pressed(self, _gesture, _num_press, _x, _y, button):
+        """The tab where you already are answers as you press, before anything there goes back to its start."""
+
+        self._is_knocked = button.get_active()
+
+        if self._is_knocked:
+            self._knock_tab(button)
+
+    def _knock_tab(self, button):
+
+        self.tabs_line.knock(button)
+        sdhere.knock_icon(button.get_child().get_first_child())
+
     def on_group_toggled(self, button, group_id):
 
         if self._updating:
             return
+
+        if not button.get_active():
+            # Once, not again when a slow click lets go
+            if not self._is_knocked:
+                self._knock_tab(button)
+
+            self._is_knocked = False
 
         if group_id == COLLECTION:
             if button.get_active() or not self.window.sd_users.own_profile.is_whole_collection():
@@ -1895,6 +1921,7 @@ class SouldiggerChrome:
             return True
 
         if button.get_active():
+            self._knock_tab(button)
             self.on_group_toggled(button, group_id)
         else:
             button.set_active(True)

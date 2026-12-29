@@ -3982,7 +3982,7 @@ popover.sd-pop-up-1 > contents { animation: sd-pop-up-1 200ms cubic-bezier(0, 0,
 .sd-slide-host.sd-sliding > button.sd-maintab:checked { background-size: 0 3px; }
 list.sd-settings-sidebar.sd-slide-host > row:selected .sd-pill { transition: none; }
 list.sd-settings-sidebar.sd-slide-host.sd-sliding > row:selected .sd-pill { background-color: transparent; }
-list.sd-settings-sidebar.sd-slide-host > row:selected:active .sd-pill { transition: min-height 167ms cubic-bezier(0, 0, 0, 1); }
+list.sd-settings-sidebar.sd-slide-host > row:selected:active .sd-pill { min-height: 16px; }
 
 /* The ← arrow narrows to 72 % while you press it and comes back when released (AnimatedBackVisualSource, 150 ms;
    without Windows' bounce on the way back) */
@@ -4260,6 +4260,9 @@ button.sd-dash-album.sd-playing .sd-stats-album > label:nth-child(2) { color: va
 @keyframes sd-here-beat { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .sd-here-beat-small { animation: sd-here-beat-small 500ms cubic-bezier(0.33, 0, 0.67, 1); }
 @keyframes sd-here-beat-small { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+/* The spring of the line under it (KNOCK_* in widgets/sdslide.py), with a sixth of its size */
+image.sd-knock { animation: sd-knock 500ms linear; }
+@keyframes sd-knock { 0% { -gtk-icon-transform: scale(1); } 6% { -gtk-icon-transform: scale(0.903); } 12% { -gtk-icon-transform: scale(0.853); } 18% { -gtk-icon-transform: scale(0.840); } 26% { -gtk-icon-transform: scale(0.863); } 36% { -gtk-icon-transform: scale(0.920); } 46% { -gtk-icon-transform: scale(0.975); } 54% { -gtk-icon-transform: scale(1.005); } 62% { -gtk-icon-transform: scale(1.021); } 70% { -gtk-icon-transform: scale(1.026); } 80% { -gtk-icon-transform: scale(1.021); } 90% { -gtk-icon-transform: scale(1.011); } 100% { -gtk-icon-transform: scale(1); } }
 .sd-here-ring, button.sd-dash-album.sd-playing .sd-cover-box.sd-here-ring { outline: 6px solid var(--sd-accent);
     outline-offset: 0; }
 .sd-here-light, list.sd-album-songs > row.sd-here-light, button.sd-song-tile.sd-here-light {
