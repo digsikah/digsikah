@@ -38,6 +38,7 @@ class SettingsAlignTest(TestCase):
 
         cls.own_cards = cls.results.pop("own_cards", {})
         cls.values = cls.results.pop("values", {})
+        cls.tab_order = cls.results.pop("tab_order", {})
 
     @classmethod
     def tearDownClass(cls):
@@ -124,3 +125,11 @@ class SettingsAlignTest(TestCase):
 
     def test_check_for_updates_answers_once(self):
         self.assertEqual(self.values["updates"], [False, False, True, False, True, False])
+
+    def test_tab_order_is_moved_with_the_keyboard(self):
+        """The tabs are dragged, and Alt+Up and Alt+Down do the same without a mouse. There's no menu in each one."""
+
+        self.assertEqual(self.tab_order["buttons"], 0)
+        first, second, *rest = start = self.tab_order["start"]
+        self.assertEqual(self.tab_order["steps"], [[True, [second, first, *rest]], [True, start], [True, start],
+                                                   [False, start]])

@@ -7126,14 +7126,6 @@ msgstr ""
 msgid "Countries"
 msgstr "Country code:"
 
-#: pynicotine/gtkgui/sdprofile.py:1497 pynicotine/gtkgui/sdsettings.py:1236
-msgid "Move Up"
-msgstr "Move up"
-
-#: pynicotine/gtkgui/sdprofile.py:1497 pynicotine/gtkgui/sdsettings.py:1237
-msgid "Move Down"
-msgstr "Move down"
-
 #: pynicotine/gtkgui/sdprofile.py:1574 pynicotine/gtkgui/wishes.py:826
 #, python-format
 msgid "Cannot write %(path)s: %(error)s"
@@ -8641,19 +8633,7 @@ msgid "Restore classic order"
 msgstr "Restore filters"
 
 #: pynicotine/gtkgui/sdsettings.py:1182
-msgid "Drag to move"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:1192
-msgid "Move"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:1238
-msgid "Move to the start"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:1239
-msgid "Move to the end"
+msgid "Drag to move, or press Alt+↑ or Alt+↓"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:1329 pynicotine/gtkgui/sdsettings.py:1341

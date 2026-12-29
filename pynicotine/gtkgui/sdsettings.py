@@ -9,7 +9,6 @@ Every change applies at once, as in Windows 11: there's no Apply button."""
 import os
 
 from gi.repository import Gdk
-from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gtk
@@ -1870,7 +1869,7 @@ class SouldiggerSettings:
 
     def _create_order(self, row):
         """The list with the order of the tabs at the top, under the ˅ of its card. It can be dragged by its handle, or
-        moved with the ··· menu or Alt+Up/Down, as in Windows 11 lists."""
+        moved with Alt+Up/Down, as in Windows 11 lists."""
 
         # Under the texts of the card, not under its icon
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=48, margin_end=16,
@@ -1908,7 +1907,6 @@ class SouldiggerSettings:
         row.subtitle_label.set_label(" · ".join(groups[group_id][1] for group_id in order))
 
         row.widget.remove_all()
-        last = len(order) - 1
 
         for index, group_id in enumerate(order):
             _group_id, label, icon_name, *_rest = groups[group_id]
@@ -1916,7 +1914,8 @@ class SouldiggerSettings:
             line = Gtk.Box(spacing=12)
             add_css_class(line, "sd-order-line")
 
-            handle = Gtk.Image(icon_name="sd-drag-handle-symbolic", tooltip_text=_("Drag to move"))
+            handle = Gtk.Image(icon_name="sd-drag-handle-symbolic",
+                               tooltip_text=_("Drag to move, or press Alt+↑ or Alt+↓"))
             add_css_class(handle, "sd-order-handle")
             line.append(handle)
 
@@ -1926,13 +1925,7 @@ class SouldiggerSettings:
             line.append(Gtk.Image(icon_name=icon_name))
             line.append(Gtk.Label(label=label, xalign=0, hexpand=True))
 
-            menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("Move"), has_frame=False,
-                                         valign=Gtk.Align.CENTER)
-            add_css_class(menu_button, "sd-order-more")
-            line.append(menu_button)
-
             list_row = Gtk.ListBoxRow(child=line, activatable=False)
-            menu_button.set_popover(self._create_order_menu(list_row, row, index, last))
             row.widget.append(list_row)
 
             # Drag by the handle (or anywhere on the line) to another place in the list
@@ -1952,6 +1945,7 @@ class SouldiggerSettings:
             key_controller.connect("key-pressed", self._on_order_key_pressed, row, index)
             list_row.add_controller(key_controller)
             list_row.set_focusable(True)
+            list_row.update_property([Gtk.AccessibleProperty.KEY_SHORTCUTS], ["Alt+ArrowUp Alt+ArrowDown"])
 
         is_classic = order == list(row.get_default() or order)
         row.order_restore.set_visible(not is_classic)
@@ -1961,34 +1955,6 @@ class SouldiggerSettings:
 
             if focus_row is not None:
                 focus_row.grab_focus()
-
-    def _create_order_menu(self, list_row, row, index, last):
-        """Move Up, Down, to the Start or to the End, in a menu like the others."""
-
-        actions = Gio.SimpleActionGroup()
-        menu = Gio.Menu()
-        section = Gio.Menu()
-
-        for name, text, target, enabled in (("up", _("Move Up"), index - 1, index > 0),
-                                            ("down", _("Move Down"), index + 1, index < last),
-                                            ("start", _("Move to the start"), 0, index > 0),
-                                            ("end", _("Move to the end"), last, index < last)):
-            action = Gio.SimpleAction(name=name, enabled=enabled)
-            action.connect("activate", self._on_order_action, row, index, target)
-            actions.add_action(action)
-
-            if name == "start":
-                menu.append_section(None, section)
-                section = Gio.Menu()
-
-            section.append(text, f"order.{name}")
-
-        menu.append_section(None, section)
-        list_row.insert_action_group("order", actions)
-        return Gtk.PopoverMenu.new_from_model(menu)
-
-    def _on_order_action(self, _action, _parameter, row, index, target):
-        idle_add(self._move_order_item, row, index, target)
 
     def _move_order_item(self, row, index, target):
 

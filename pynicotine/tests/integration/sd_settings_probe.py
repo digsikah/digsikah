@@ -17,7 +17,9 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import GObject  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -224,6 +226,29 @@ def main():
         dialogs.OptionDialog, dialogs.MessageDialog = original_option, original_message
         return result
 
+    def check_tab_order(settings):
+        """The list with the order of the tabs, moved with the keyboard."""
+
+        row = next(row for _section_id, row in settings.all_rows if row.kind == "order")
+
+        def get_buttons(widget):
+            return [child for child in children(widget) if isinstance(child, (Gtk.Button, Gtk.MenuButton))] + [
+                button for child in children(widget) for button in get_buttons(child)]
+
+        def press(index, keyval, state):
+            controllers = row.widget.get_row_at_index(index).observe_controllers()
+            keys = next(controller for controller in controllers if isinstance(controller, Gtk.EventControllerKey)
+                        and GObject.signal_has_handler_pending(
+                            controller, GObject.signal_lookup("key-pressed", Gtk.EventControllerKey), 0, False))
+            is_used = keys.emit("key-pressed", keyval, 0, state)
+            return [is_used, list(row.get_value())]
+
+        alt = Gdk.ModifierType.ALT_MASK
+        result = {"buttons": len(get_buttons(row.widget)), "start": list(row.get_value()),
+                  "steps": [press(0, Gdk.KEY_Down, alt), press(1, Gdk.KEY_Up, alt), press(0, Gdk.KEY_Up, alt),
+                            press(0, Gdk.KEY_Down, Gdk.ModifierType(0))]}
+        return result
+
     def get_card_icons(widget):
         if widget.has_css_class("sd-settings-row-icon"):
             return [widget.get_icon_name()]
@@ -273,6 +298,7 @@ def main():
                     application.on_preferences()
                     state["sections"] = [section[0] for section in application.sd_settings.sections]
                     results["own_cards"] = check_own_cards(application.sd_settings)
+                    results["tab_order"] = check_tab_order(application.sd_settings)
                     results["values"] = check_values(application)
                 else:
                     section_id = state["sections"][index - 1] if index > 0 else None

@@ -7588,14 +7588,6 @@ msgstr "Genres"
 msgid "Countries"
 msgstr "Pays"
 
-#: pynicotine/gtkgui/sdprofile.py:1867 pynicotine/gtkgui/sdsettings.py:1585
-msgid "Move Up"
-msgstr "Monter"
-
-#: pynicotine/gtkgui/sdprofile.py:1867 pynicotine/gtkgui/sdsettings.py:1586
-msgid "Move Down"
-msgstr "Descendre"
-
 #: pynicotine/gtkgui/sdprofile.py:1944 pynicotine/gtkgui/wishes.py:843
 #, python-format
 msgid "Cannot write %(path)s: %(error)s"
@@ -9163,20 +9155,8 @@ msgid "Restore classic order"
 msgstr "Rétablir l'ordre classique"
 
 #: pynicotine/gtkgui/sdsettings.py:1531
-msgid "Drag to move"
-msgstr "Faites glisser pour déplacer"
-
-#: pynicotine/gtkgui/sdsettings.py:1541
-msgid "Move"
-msgstr "Déplacer"
-
-#: pynicotine/gtkgui/sdsettings.py:1587
-msgid "Move to the start"
-msgstr "Déplacer au début"
-
-#: pynicotine/gtkgui/sdsettings.py:1588
-msgid "Move to the end"
-msgstr "Déplacer à la fin"
+msgid "Drag to move, or press Alt+↑ or Alt+↓"
+msgstr "Faites glisser pour déplacer, ou appuyez sur Alt+↑ ou Alt+↓"
 
 #: pynicotine/gtkgui/sdsettings.py:1771
 msgid "Custom color…"

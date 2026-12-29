@@ -2222,11 +2222,10 @@ box.sd-chat-notice image { color: var(--sd-accent); }
 box.sd-chat-notice button { min-height: 32px; padding: 0 12px; }
 menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
-list.sd-order-list { min-width: 360px; padding: 4px; border-radius: 4px; background-color: var(--sd-ctl); border: 1px solid var(--sd-ctl-stroke); }
-list.sd-order-list > row { border-radius: 4px; padding: 0 4px 0 8px; min-height: 36px; }
+list.sd-order-list { padding: 4px; border-radius: 4px; background-color: var(--sd-ctl); border: 1px solid var(--sd-ctl-stroke); }
+list.sd-order-list > row { border-radius: 4px; padding: 0 16px 0 8px; min-height: 36px; }
 list.sd-order-list > row:hover { background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent); }
 list.sd-order-list > row.sd-order-drop { box-shadow: inset 0 2px var(--sd-accent); }
-list.sd-order-list menubutton > button { min-height: 28px; min-width: 28px; padding: 0; }
 .sd-order-handle { color: var(--sd-t3); -gtk-icon-size: 16px; }
 list.sd-order-list > row:hover .sd-order-handle { color: var(--sd-t2); }
 
