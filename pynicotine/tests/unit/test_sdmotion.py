@@ -195,8 +195,8 @@ class MotionTest(TestCase):
 class SelectorPaceTest(TestCase):
 
     def test_even_pace(self):
-        """The piece of a selector doesn't leap: at 60 frames per second, never a fifth of the way in one. And it doesn't
-        make you wait: it's halfway in 80 ms."""
+        """The piece of a selector doesn't leap: at 60 frames per second, never a fifth of the way in one. And you don't
+        wait for it: it's halfway in 80 ms."""
 
         places = [sdselector.EASE(min(1, frame / 60 / sdselector.DURATION)) for frame in range(20)]
         steps = [end - start for start, end in zip(places, places[1:])]
