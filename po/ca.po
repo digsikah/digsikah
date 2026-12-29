@@ -23586,3 +23586,18 @@ msgstr "Mou al principi"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Mou al final"
+
+msgid "Pause “%s”"
+msgstr "Posa en pausa «%s»"
+
+msgid "Newest first"
+msgstr "Primer els més nous"
+
+msgid "Oldest first"
+msgstr "Primer els més antics"
+
+msgid "With their songs"
+msgstr "Amb les cançons"
+
+msgid "Show all albums"
+msgstr "Mostra tots els àlbums"

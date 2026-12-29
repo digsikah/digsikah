@@ -4471,10 +4471,17 @@ class AlbumPage:
         width = self.width if self.is_stacked else self.width - (ALBUM_COVER_SIZE + 2 * MARGIN) - 12
         return (width - 2 * MARGIN - (MORE_COLUMNS - 1) * 12) / MORE_COLUMNS
 
+    def on_show_artist_songs(self, *_args):
+        """All the albums of the artist, also this one, one under the other."""
+        self.collection_page.artist_page.is_asked_for_songs = True
+        self.collection_page.show_artist(self.album.artist)
+
     def _build_others(self, others):
 
+        songs_button = Gtk.Button(label=_("Show all albums"))
+        songs_button.connect("clicked", self.on_show_artist_songs)
         box = self.own_profile.create_dash_box(
-            elide_before_name(_("Others you have by %s") % self.album.artist, self.album.artist))
+            elide_before_name(_("Others you have by %s") % self.album.artist, self.album.artist), (songs_button,))
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, margin_start=MARGIN, margin_end=MARGIN,
                         margin_top=MARGIN, margin_bottom=MARGIN)
 
