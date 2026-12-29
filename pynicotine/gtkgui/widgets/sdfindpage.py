@@ -9,6 +9,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdfind
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -63,7 +64,7 @@ class FindPage:
 
         # The same margins as the pages of Settings, so everything starts at the same place
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
-                           margin_top=EDGE, margin_bottom=EDGE)
+                           margin_top=GAP, margin_bottom=GAP)
         self.title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.title, "sd-settings-title")
         self.count = Gtk.Label(xalign=0, margin_bottom=12)

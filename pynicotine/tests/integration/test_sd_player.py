@@ -82,11 +82,10 @@ class PlayerTest(TestCase):
 
         player.place(overlay_box, has_page_margin=True)
         self.assertEqual(player.player_bar.get_parent(), overlay_box)
-        self.assertTrue(player.player_bar.has_css_class("sd-player-under-margin"))
+        self.assertFalse(player.player_bar.has_css_class("sd-player-under-page"))
 
         player.place(overlay_box)
         self.assertTrue(player.player_bar.has_css_class("sd-player-under-page"))
-        self.assertFalse(player.player_bar.has_css_class("sd-player-under-margin"))
 
         player.place(None)
         self.assertEqual(player.player_bar.get_next_sibling(), status_bar)

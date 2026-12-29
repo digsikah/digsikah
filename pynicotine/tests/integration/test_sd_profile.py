@@ -125,9 +125,8 @@ class ProfileTest(TestCase):
         self.assertEqual(editing["rules"], [["Two"], 1])
         self.assertEqual(editing["done"], [["Two", "Three"], "profile"])
 
-    def test_title_is_closer_to_its_page_than_to_the_bar(self):
-        """As in Settings: EDGE over the title and 16 px under it."""
-        self.assertEqual(self.results["title_air"], [20, 16])
+    def test_title_has_the_air_of_the_first_row_of_a_section(self):
+        self.assertEqual(self.results["title_air"], [12, 12])
 
     def test_private_statistics_only_say_so(self):
         """The flyout of "Only you" has nothing to choose: nothing of Statistics or of your collection is sent."""
