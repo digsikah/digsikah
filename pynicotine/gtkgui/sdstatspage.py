@@ -53,6 +53,7 @@ from pynicotine.gtkgui.widgets.sdcharts import Glide
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import pane_text
 from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdfade import skip_fade
 from pynicotine.gtkgui.widgets.sdidle import idle_add
@@ -248,7 +249,7 @@ class RowList(Gtk.Stack):
         self.text_label = new_label(css_classes=("sd-t2",), wrap=True)
         self.text_label.set_valign(Gtk.Align.START)
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=16, margin_end=16, margin_top=12)
-        text_box.append(card_text(self.text_label))
+        text_box.append(pane_text(self.text_label))
         self.add_named(text_box, "text")
         self.add_named(create_reading_notice(), "reading")
 
@@ -710,7 +711,7 @@ class AlbumShelf(Gtk.Stack):
         self.text_label = new_label(css_classes=("sd-t2",), wrap=True)
         self.text_label.set_valign(Gtk.Align.START)
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=16, margin_end=16, margin_top=12)
-        text_box.append(card_text(self.text_label))
+        text_box.append(pane_text(self.text_label))
         self.add_named(text_box, "text")
         self.add_named(create_reading_notice(), "reading")
 

@@ -3,7 +3,8 @@
 
 """Starts Digsikah, visits every section, floating menu, page of Settings and Help, step of the guided tour and dialog,
 and writes, as JSON, what breaks the Windows guidelines in each one (sd_guidelines_audit). Run by
-test_sd_guidelines.py; also useful by hand: python3 -m pynicotine.tests.integration.sd_guidelines_probe out.json"""
+test_sd_guidelines.py; also useful by hand: python3 -m pynicotine.tests.integration.sd_guidelines_probe out.json
+With SD_AUDIT=optical it measures what is seen instead (sd_optical_audit), for test_sd_optical.py"""
 
 import json
 import os
@@ -24,7 +25,11 @@ def main():
     from pynicotine import sdautostart  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
-    from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
+
+    if os.environ.get("SD_AUDIT") == "optical":
+        from pynicotine.tests.integration.sd_optical_audit import audit  # pylint: disable=import-outside-toplevel
+    else:
+        from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
 
     results = {}
     shown_dialogs = []
