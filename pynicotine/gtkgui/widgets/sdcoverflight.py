@@ -21,6 +21,7 @@ START_TIME = 0.05   # still, over the cover it leaves from, that goes meanwhile
 FADE_TIME = 0.08    # of the picture of the window, over the window itself
 IDLE_TIME = 30      # seconds until the graphics card is left
 PANEL_FADE_PART = 0.4  # of the way: the panel comes into sight while it's far from its place
+FADE_IN, FADE_OUT = 1, 2  # what travels isn't in the other place, and comes into sight or goes on the way
 NUM_PIECES = 24     # straight ones, that make the curve
 
 
@@ -94,14 +95,16 @@ class Panel(NamedTuple):
 
 class CoverFlight:
     """on_start is called when it's on the screen, and the cover it leaves from can go. on_land, when it has arrived:
-    the one in its place can show, and then finish() takes this one away."""
+    the one in its place can show, and then finish() takes this one away. fade: FADE_IN or FADE_OUT,
+    if all of it does."""
 
-    def __init__(self, texture, start, end, duration, on_start, on_land, panel=None):
+    def __init__(self, texture, start, end, duration, on_start, on_land, panel=None, fade=None):
 
         self.picture = get_square_picture(texture)
         self.start = start
         self.end = end
         self.panel = panel
+        self.fade = fade
         self.duration = duration / 1000
         self.on_start = on_start
         self.on_land = on_land
@@ -138,7 +141,7 @@ class CoverFlight:
                 _compositor.open()
 
                 with FlyingWindow(self.start, self.end, panel=self.panel) as window:
-                    _compositor.fly(window, self.picture, self.start, self.end, self.duration, self.panel)
+                    _compositor.fly(window, self.picture, self.start, self.end, self.duration, self.panel, self.fade)
                     has_started = True
                     self._call(self.on_start)
 
@@ -147,7 +150,7 @@ class CoverFlight:
                         self._call(self.on_land)
                         self._can_go.wait(LONGEST_WAIT)
 
-                        if self.panel is not None and not self._is_cancelled:
+                        if self.panel is not None and self.fade != FADE_OUT and not self._is_cancelled:
                             # The same is under it, but for the exact colour of the background
                             _compositor.fade_out(window)
                             time.sleep(FADE_TIME + FRAME_TIME)
@@ -232,6 +235,12 @@ def get_curve(value_at, duration):
     pieces = [(times[number], values[number], (values[number + 1] - values[number]) / (duration / NUM_PIECES))
               for number in range(NUM_PIECES)]
     return [(0, values[0], 0), *pieces], (times[-1], values[-1])
+
+
+def get_opacity(progress, fade):
+    """Whole when it's near the place it has in the window."""
+
+    return min(1, (progress if fade == FADE_IN else 1 - progress) / PANEL_FADE_PART)
 
 
 class Compositor:
@@ -389,7 +398,7 @@ class Compositor:
         _call(visual, 10, effect)                                                         # SetEffect
         return effect
 
-    def fly(self, window, picture, start, end, duration, panel=None):
+    def fly(self, window, picture, start, end, duration, panel=None, fade=None):
 
         from ctypes import c_uint, c_void_p  # pylint: disable=import-outside-toplevel
 
@@ -418,9 +427,15 @@ class Compositor:
                     (get_left, lambda progress: get_top(progress) + get_size(progress) * (1 - panel.overlap / width),
                      lambda progress: get_size(progress) / width),
                     (lambda _progress: 0, lambda _progress: panel.radius))
-                self._animate(window, self._create_effect(window, under), 3,              # SetOpacity
-                              *get_curve(lambda progress: min(1, progress / PANEL_FADE_PART), duration))
                 _call(window.root, 16, under, c_uint(0), cover)
+
+                if fade is None:
+                    self._animate(window, self._create_effect(window, under), 3,          # SetOpacity
+                                  *get_curve(lambda progress: get_opacity(progress, FADE_IN), duration))
+
+            if fade is not None:
+                self._animate(window, self._create_effect(window, window.root), 3,
+                              *get_curve(lambda progress: get_opacity(progress, fade), duration))
 
             _call(target, 3, window.root)                                                 # SetRoot
             window.show()

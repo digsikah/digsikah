@@ -178,6 +178,34 @@ class CoverFlightTest(TestCase):
         self.assertNotEqual(get_pixel(840, 700), green)
         self.assertGreater(len(places), 2)
 
+    @skipUnless(sys.platform == "win32", "Only on Windows")
+    def test_the_whole_window_fades_on_the_way(self):
+        """With the list there's no cover to leave in the bar: all of it comes into sight, or goes."""
+
+        green = b"\x00\xff\x00"
+        texture = Gdk.MemoryTexture.new(
+            400, 400, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(b"\x00\xff\x00\xff" * 400 * 400), 400 * 4)
+        panel = sdcoverflight.Panel(sdcoverflight.get_picture(texture), 20, 10)
+
+        for fade, start, end, is_seen in ((sdcoverflight.FADE_OUT, WINDOW, BAR, False),
+                                          (sdcoverflight.FADE_IN, BAR, WINDOW, True),
+                                          (sdcoverflight.FADE_OUT, WINDOW, WINDOW, False)):
+            with self.subTest(fade=fade, end=end), \
+                    patch.object(sdcoverflight, "call_from_thread", lambda callback: callback()):
+                landed, num_seen = [], 0
+                flight = CoverFlight(
+                    texture, start, end, 400, Mock(), lambda landed=landed: landed.append(True), panel, fade)
+
+                while not landed and flight.error is None:
+                    num_seen += read_screen()[2].count(green) > 1000
+
+                time.sleep(0.05)
+                self.assertIsNone(flight.error)
+                self.assertGreater(num_seen, 1)
+                self.assertEqual(read_screen()[2].count(green) > 1000, is_seen)
+                flight.finish()
+                flight.thread.join(5)
+
     def check_flight(self, start, end, is_busy):
 
         calls = []
