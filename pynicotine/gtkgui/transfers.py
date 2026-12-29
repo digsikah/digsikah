@@ -28,6 +28,8 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui import sdflaccheck
 from pynicotine.gtkgui import sdtagsdialog
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui.sdcommon import is_banned
+from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import sdkeyboard
@@ -365,6 +367,10 @@ class Transfers:
 
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
+
+            if transfer_type == "upload":
+                # Not in Downloads: what you are still getting from them is yours to follow
+                self.tree_view.banned_row_callback = self.is_banned_row
             # A folder with only one song can be one row, the song, instead of an album with one file; only if you turn
             # it on (Settings › Downloads). By default the folder and its song, as in Soulseek
             self.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
@@ -893,6 +899,11 @@ class Transfers:
         that of the grey, and be the brightest text in the row."""
 
         text = view.get_row_value(row, "filename") or ""
+
+        if self.type == "upload" and self.is_banned_row(view, row):
+            # All in one grey (sd-banned-row): what tells the title from the rest is its weight
+            return text.replace(DETAILS_SPAN, "<span weight='normal'>")
+
         return text if view.get_row_value(row, "is_sensitive_data") else text.replace(DETAILS_SPAN, "<span>")
 
     def get_album_column_overrides(self):
@@ -2263,13 +2274,23 @@ class Transfers:
 
         text = elide_before_name((_("for %s") if self.type == "upload" else _("from %s")) % username, username)
 
-        if core.network_filter.is_user_banned(username) or core.network_filter.is_user_ignored(username):
+        if is_banned(username):
             text += "   ·   " + _("Banned by you")
 
         return text
 
+    @staticmethod
+    def is_banned_row(view, row):
+        return is_banned(view.get_row_value(row, "user"))
+
     def update_ban(self, *_args):
+
         self.update_model()
+
+        if self.sd_albums:
+            # The rows whose values stay the same go grey too, or back
+            show_ban_moment(self.tree_view.widget)
+            self.tree_view.update_cells()
 
     def update_parent_row(self, iterator, child_transfers, username=None, user_folder_path=None):
 

@@ -3742,6 +3742,21 @@ list.sd-inbox-list label.sd-inbox-name.sd-banned-name,
 list.sd-discover-people label.sd-person-name.sd-banned-name,
 box.sd-stats-row > box > box > label.sd-banned-name:first-child { color: var(--sd-t2); }
 label.sd-t2.sd-banned-line { color: var(--sd-t3); }
+/* In a table (History, Uploads, Search) all the row steps back, in one grey: with only the name in grey, the title of
+   the album was still the brightest thing in it. The buttons of the row keep their colour. The class goes on the
+   cells: the row can't be marked from code without GTK crashing */
+columnview > listview > row > cell.sd-banned-row label,
+columnview > listview > row > cell.sd-banned-row treeexpander > expander { color: var(--sd-t2); }
+columnview > listview > row > cell.sd-banned-row button label { color: inherit; }
+columnview > listview > row > cell.sd-banned-row progressbar > trough > progress {
+    background-color: color-mix(in srgb, var(--sd-t3) 60%, transparent);
+}
+columnview.sd-profile-history-view image.sd-banned-mark { -gtk-icon-size: 12px; }
+/* Only while you ban someone or remove the ban: always there, the rows would fade as they scroll in */
+columnview.sd-ban-moment > listview > row > cell label,
+columnview.sd-ban-moment > listview > row > cell treeexpander > expander { transition: color 250ms var(--sd-ease); }
+image.sd-banned-mark.sd-ban-moment { animation: sd-ban-mark 250ms var(--sd-ease); }
+@keyframes sd-ban-mark { from { opacity: 0; transform: scale(.5); } }
 
 /* ===== 14. CONTROL MICROANIMATIONS ===== */
 /* The small gestures of WinUI controls, with the values of their templates (microsoft-ui-xaml): 83 ms

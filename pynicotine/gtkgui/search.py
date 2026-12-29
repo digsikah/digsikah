@@ -31,6 +31,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets import clipboard
@@ -307,6 +308,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         for page in self.pages.values():
             if page.sd_people.pop(username, None) is not None:
+                show_ban_moment(page.tree_view.widget)
                 page.tree_view.update_cells()
 
     # Whole folders, and what is marked as already asked for #
@@ -1887,6 +1889,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
+            self.tree_view.banned_row_callback = self.is_banned_row
             self.tree_view.default_sort_key_callback = self.get_result_sort_key
 
             # Drag what you've selected to Transfers to download it
@@ -2798,6 +2801,11 @@ class Search:  # pylint: disable=too-many-public-methods
         country_name = core.network_filter.COUNTRIES.get(country_code)
         return f"{country_name} ({country_code})" if country_name else _("Unknown country")
 
+    def is_banned_row(self, tree_view, row):
+
+        username = tree_view.get_row_value(row, "user")
+        return bool(username) and bool(self.get_person_order(username)[0])
+
     def get_album_title_text(self, tree_view, row):
         """File rows: the file name. Folder rows: user and folder (after the flag, if it shows). People you banned:
         at the end, dimmed, with "Banned by you"."""
@@ -2810,7 +2818,7 @@ class Search:  # pylint: disable=too-many-public-methods
             text = escape_markup(filename, quote=False)
 
             if is_banned:
-                return f"<span alpha='62%'>{text}</span>"
+                return text
 
             if not tree_view.get_row_value(row, "public_data"):
                 return f"<span alpha='{get_locked_alpha()}'>{text}</span>"
@@ -2846,9 +2854,9 @@ class Search:  # pylint: disable=too-many-public-methods
         if is_banned:
             # Outside the f-string: inside one, the text didn't reach the translations and stayed in English
             banned_text = escape_markup(_("Banned by you"), quote=False)
-            text = (f"<span alpha='62%'><span weight='600'>{escape_markup(username, quote=False)}</span>"
-                    f"   <span size='small'>{banned_text}</span>"
-                    f"    {escape_markup(folder_path, quote=False)}</span>")
+            # The whole row is in one grey (sd-banned-row), so only the name keeps its weight
+            text = (f"<span weight='normal'><span weight='600'>{escape_markup(username, quote=False)}</span>"
+                    f"   ·   {banned_text}   ·   {escape_markup(folder_path, quote=False)}</span>")
 
         return text
 

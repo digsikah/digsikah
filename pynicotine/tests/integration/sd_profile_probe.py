@@ -78,17 +78,28 @@ def main():
                 def marked():
                     return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-banned-name")]
 
+                def marked_cells():
+                    """The cells of the row that are grey, and whether the ⊘ shows."""
+                    labels = [label for label in own.history_list._labels if label.sd_username == "leecher"]
+                    return [
+                        sum(label.sd_cell_child.get_parent().has_css_class("sd-banned-row") for label in labels),
+                        any(label.sd_ban_mark is not None and label.sd_ban_mark.get_visible() for label in labels)]
+
                 marks = []
+                cells = results["ban_cells"] = []
                 results["ban_marks"] = marks
 
                 while not any(label.sd_username for label in own._ban_signs) and GLib.MainContext.default().iteration():
                     pass
 
                 marks.append(marked())
+                cells.append(marked_cells())
                 core.network_filter.ban_user("leecher")
                 marks.append(marked())
+                cells.append(marked_cells())
                 core.network_filter.unban_user("leecher")
                 marks.append(marked())
+                cells.append(marked_cells())
 
                 # The numbers over the list count only who it's searched by, by their whole name
                 database.add_transfer("up", "leecher2", "Music\\Album\\02.flac", "denied", reason="no_share")

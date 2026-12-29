@@ -1063,7 +1063,7 @@ class OwnProfileView:
         self._create_stats_actions()
         self._create_path_actions()
 
-        for event_name in ("ban-user", "unban-user"):
+        for event_name in ("ban-user", "unban-user", "ignore-user", "unignore-user"):
             events.connect(event_name, self.on_ban_changed)
 
         events.connect("quit", self._close_editor)
@@ -1721,6 +1721,9 @@ class OwnProfileView:
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import update_banned_name  # pylint: disable=import-outside-toplevel
+
+        if self.page_id == "history" and self.history_list is not None:
+            self.history_list.update_ban(username)
 
         for widget in self._ban_signs + self.stats_ban_marks:
             if widget.sd_username != username:
