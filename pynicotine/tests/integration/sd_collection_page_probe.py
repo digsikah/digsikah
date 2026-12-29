@@ -748,6 +748,16 @@ def main():
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"] = [bars.is_moving()]
+
+        # Paused, they go down to the dots and then cost nothing
+        page.get_playing = lambda: (loose_song.file_paths[0], False)
+        page._update_playing()  # pylint: disable=protected-access
+        results["bars_moving"].append(bars.is_moving())
+        yield 500
+        results["bars_moving"].append(bars.is_moving())
+        page.get_playing = lambda: (loose_song.file_paths[0], True)
+        page._update_playing()  # pylint: disable=protected-access
+        results["bars_moving"].append(bars.is_moving())
         profile.show("profile")
         yield 600
         results["bars_moving"].append(bars.is_moving())

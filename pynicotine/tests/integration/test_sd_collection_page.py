@@ -219,7 +219,7 @@ class CollectionPageTest(TestCase):
             self.assertEqual(before, after)
 
         self.assertEqual(len(results["returning"]), 4)
-        self.assertEqual(results["bars_moving"], [True, False])
+        self.assertEqual(results["bars_moving"], [True, True, False, True, False])
 
         shown, in_sight = results["place_after_going"]
         self.assertGreater(in_sight, 0)

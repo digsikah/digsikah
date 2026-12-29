@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The bars that go up and down beside what is playing. They don't follow the sound, they only say that there is some:
-paused, and with the animations of Windows off, they stay still. Out of sight they cost nothing."""
+"""The bars that go up and down beside what is playing. They don't follow the sound, they only say that there is some.
+Paused, they go down to four dots: stopped halfway, the program would seem to have hung. With the animations of Windows
+off, they stay still, and go from one to the other at once. Out of sight they cost nothing."""
 
 from math import pi
 from math import sin
@@ -18,8 +19,10 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 FRAME_MS = 40            # they are small: more frames wouldn't be seen
 BARS = ((1.7, 0), (2.3, 1.9), (1.3, 3.6), (2.0, 5.1))  # ups and downs in a second, and where each one starts
 STILL = (0.35, 0.8, 0.5, 0.65)
-BAR_WIDTH = 3 / 16       # of the size
+BAR_WIDTH = 0.6          # of its quarter of the size; with less air, when all are high they'd be a block
 LOWEST = 1 / 4
+BASELINE = 0.86          # of the letters beside it: the dots are level with them
+REST_TIME = 0.25         # seconds, down to the dots and up from them
 
 
 class PlayingBars(Gtk.Widget):
@@ -33,6 +36,7 @@ class PlayingBars(Gtk.Widget):
         self.size = size
         self.is_in_line = is_in_line
         self.is_playing = False
+        self._change = (0, 0)    # how high they were when it was paused or went on, from 0 (dots) to 1, and when
         self._timer_id = 0
         self._handlers = []      # [(object, handler)], while it's on the screen
         self.connect("map", self._on_map)
@@ -41,9 +45,17 @@ class PlayingBars(Gtk.Widget):
     def set_playing(self, is_playing):
 
         if is_playing != self.is_playing:
+            self._change = (self._get_level(), monotonic()) if self._is_seen() else (0, 0)
             self.is_playing = is_playing
             self._update_timer()
             self.queue_draw()
+
+    def _get_level(self):
+        """0 is the dots, 1 is the bars."""
+
+        level, changed_at = self._change
+        part = min(1, (monotonic() - changed_at) / REST_TIME)
+        return level + (int(self.is_playing) - level) * (1 - (1 - part) ** 3)
 
     def is_moving(self):
         return self._timer_id != 0
@@ -67,12 +79,16 @@ class PlayingBars(Gtk.Widget):
             source.disconnect(handler_id)
 
         self._handlers = []
+        self._change = (0, 0)
         self._update_timer()
 
     def _can_move(self):
+        return self._is_seen() and (self.is_playing or self._get_level() > 0)
+
+    def _is_seen(self):
         """Minimized or behind everything, the window is suspended."""
 
-        if not self.is_playing or not self.get_mapped() or not animations_enabled():
+        if not self.get_mapped() or not animations_enabled():
             return False
 
         window = self.get_root()
@@ -91,8 +107,14 @@ class PlayingBars(Gtk.Widget):
             self.queue_draw()
 
     def _on_frame(self):
+
         self.queue_draw()
-        return GLib.SOURCE_CONTINUE
+
+        if self._can_move():
+            return GLib.SOURCE_CONTINUE
+
+        self._timer_id = 0
+        return GLib.SOURCE_REMOVE
 
     def do_measure(self, _orientation, _for_size):
         size = round(self.size * get_ui_scale())
@@ -102,14 +124,24 @@ class PlayingBars(Gtk.Widget):
 
         width, height = self.get_width(), self.get_height()
         color = self.get_color()
-        bar_width = max(1, round(width * BAR_WIDTH))
-        gap = (width - len(BARS) * bar_width) / (len(BARS) - 1)
-        bottom = round(height * (13 if self.is_in_line else 15) / 16)
+        # In whole px, and the same between all of them
+        step = width // len(BARS)
+        bar_width = max(1, round(step * BAR_WIDTH))
+        left = (width - len(BARS) * step + step - bar_width) // 2
+        level = self._get_level() if self._timer_id else int(self.is_playing)
+
+        if self.is_in_line:
+            bottom = round(height * BASELINE)
+        else:
+            # Alone in its circle: the dots, in the middle
+            rest = (height + bar_width) // 2
+            bottom = rest + (round(height * 15 / 16) - rest) * level
+
         room = height * (11 if self.is_in_line else 14) / 16
         now = monotonic()
 
         for index, (speed, start) in enumerate(BARS):
             part = 0.5 + 0.5 * sin(2 * pi * speed * now + start) if self._timer_id else STILL[index]
-            bar_height = room * (LOWEST + (1 - LOWEST) * part)
+            bar_height = bar_width + (room * (LOWEST + (1 - LOWEST) * part) - bar_width) * level
             snapshot.append_color(color, Graphene.Rect().init(
-                round(index * (bar_width + gap)), bottom - bar_height, bar_width, bar_height))
+                left + index * step, bottom - bar_height, bar_width, bar_height))
