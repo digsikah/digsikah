@@ -114,6 +114,93 @@ def main():
             page.on_popup_menu(page.popup_menu, None)
             results[f"{name} album menu"] = get_items(page.popup_menu.model)
 
+    def try_show_in_shares(window):
+        """From Uploads, Downloads and History to the song in Shared folders, and back."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+        chrome, shares = window.sd_chrome, window.myshares
+        label = "Show in Shared folders"
+
+        def get_place():
+            rows = shares.file_rows
+            selected = [row["name"] for index, row in enumerate(rows) if shares.file_selection.is_selected(index)]
+            return [window.current_page_id, os.path.relpath(shares.current_folder, music_folder_path), selected]
+
+        for page, tab in ((window.uploads, window.uploads_page), (window.downloads, window.downloads_page)):
+            window.change_main_page(tab)
+            yield
+            view = page.tree_view
+            view.expand_all_rows()
+            yield
+            transfer = next(transfer for transfer in page.transfer_list if transfer.status == "Finished")
+            folder_path = transfer.folder_path
+
+            for name, new_folder_path in (
+                ("shared", os.path.join(music_folder_path, "Record")),
+                ("gone", os.path.join(music_folder_path, "Gone")),
+                ("outside", os.path.dirname(music_folder_path))
+            ):
+                transfer.folder_path = new_folder_path
+
+                if page.type == "download":
+                    page.get_selected_paths = lambda path=new_folder_path: [os.path.join(path, "1 - One.mp3")]
+
+                view.unselect_all_rows()
+                view.select_row(transfer.iterator)
+                page.on_popup_menu(page.popup_menu, None)
+                action = page.popup_menu.actions[label]
+                states = results.setdefault(f"{page.type} show", {})
+                states[name] = [action.get_enabled()]
+
+                if not action.get_enabled():
+                    continue
+
+                action.activate(None)
+                yield
+                yield
+                states[name].append(get_place() if window.current_page_id == "myshares" else window.current_page_id)
+
+                if window.current_page_id == "myshares":
+                    chrome.on_back_shortcut()
+                    yield
+                    states[name].append(window.current_page_id)
+
+            transfer.folder_path = folder_path
+
+            if page.type == "download":
+                del page.get_selected_paths
+
+        core.souldigger.db.add_transfer("up", "someone", "Music\\Record\\1 - One.mp3", "done", size=10)
+        core.souldigger.db.add_transfer("up", "someone", "Old\\Record\\1 - One.mp3", "done", size=10)
+        window.sd_users.show_own_profile("history")
+        own_profile = window.sd_users.own_profile
+        own_profile.show("history", direction="up")
+        yield
+        history = own_profile.history_list
+        found = results["history show"] = []
+
+        for position in range(history.tree_model.get_n_items()):
+            tree_row = history.tree_model.get_item(position)
+            path = tree_row.get_item().rows[0]["virtual_path"]
+            menu = history._create_row_menu(tree_row)  # pylint: disable=protected-access
+            labels = [item[0] for item in get_items(menu)]
+            found.append([path, label in labels])
+
+        found.sort()
+        tree_row = next(history.tree_model.get_item(position) for position in range(len(found))
+                        if history.tree_model.get_item(position).get_item().rows[0]["virtual_path"].startswith("Music"))
+        history._create_row_menu(tree_row)  # pylint: disable=protected-access
+        history.activate_action("sdhistory.show-shares", None)
+        yield
+        yield
+        found.append(get_place())
+        chrome.on_back_shortcut()
+        yield
+        found.append([own_profile.page_id, own_profile.widget.get_mapped()])
+        window.sd_users.hide_own_profile()
+        yield
+
     def try_shares(window):
 
         shares = window.myshares
@@ -249,7 +336,7 @@ def main():
             for module in (transfers, downloads, uploads):
                 module.open_folder = lambda *_args: results["opened"].append("folder")
 
-            for step in (try_transfers, try_shares, try_room, try_discover, try_search):
+            for step in (try_transfers, try_show_in_shares, try_shares, try_room, try_discover, try_search):
                 try:
                     yield from step(self)
                 except Exception as error:  # pylint: disable=broad-except

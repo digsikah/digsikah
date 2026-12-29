@@ -832,6 +832,12 @@ def get_share_roots():
     return roots
 
 
+def is_in_shares(path):
+    """Whether a file or a folder is in one of your shared folders, or is one of them."""
+
+    return os.path.join(path, "").startswith(tuple(os.path.join(root_path, "") for root_path in get_share_roots()))
+
+
 def _get_folder_name_artists(folders):
     """The artist each folder has from its name and the one above it; kept until your shares change."""
 
@@ -3075,8 +3081,7 @@ class OwnProfileView:
     def show_folder(self, folder_paths):
         """The first of these folders that is in Shared Folders, or else, as a download can be, in the file manager."""
 
-        roots = tuple(os.path.join(root_path, "") for root_path in get_share_roots())
-        shared = [folder_path for folder_path in folder_paths if os.path.join(folder_path, "").startswith(roots)]
+        shared = [folder_path for folder_path in folder_paths if is_in_shares(folder_path)]
 
         if shared:
             self.show_shares(shared[0])

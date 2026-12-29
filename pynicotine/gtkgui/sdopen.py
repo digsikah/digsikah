@@ -8,9 +8,12 @@ import os
 from pynicotine import sdaudio
 from pynicotine import sdsafety
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdnote import INFO_ICON
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.utils import encode_path
 
 
 def open_files(window, file_paths, can_play=True, queue=(), goes_on=True, step=0):
@@ -45,6 +48,20 @@ def pause_playing(window, file_paths):
 
     player.toggle()
     return True
+
+
+def show_in_shares(window, path):
+    """A file or a folder of yours, chosen in Shared folders. If it's gone, says so, in the folder where it was if that
+    one is still there."""
+
+    if not os.path.isdir(encode_path(os.path.dirname(path))):
+        show_note(_("Folder not found: moved, renamed or deleted"), INFO_ICON)
+        return
+
+    window.sd_users.own_profile.show_shares(path)
+
+    if not os.path.exists(encode_path(path)):
+        show_note(_("File not found: moved, renamed or deleted"), INFO_ICON)
 
 
 def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
