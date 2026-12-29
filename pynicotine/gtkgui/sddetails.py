@@ -7,6 +7,7 @@ import os
 import re
 import sqlite3
 
+from collections import Counter
 from random import Random
 from types import SimpleNamespace
 
@@ -26,6 +27,8 @@ from pynicotine.sdcollectionitems import create_folder_album
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdartistnames import apply_artist_names
+from pynicotine.sdartistnames import is_same_artist
+from pynicotine.sdartistpicture import ArtistPicture
 from pynicotine.sdfoldertags import add_folder_tags
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import get_album_quality
@@ -43,6 +46,7 @@ MAX_QUALITY_SONGS = 500
 MAX_ALBUM_SONGS = 500  # more than these in a folder isn't an album: their tags aren't looked at
 MAX_READ_SONGS = 1000  # of a folder with more, only the tags already known: reading them all would take too long
 MAX_LISTED_SONGS = 10000
+ARTIST_SONGS = 50  # looked at to know if a folder is all of one artist
 TRACK_PATTERN = re.compile(r"^\d{1,3}(\s*[-._]\s*|\s+)(?=\S)")
 
 
@@ -85,6 +89,34 @@ def read_full_title(file_path):
 def _with_folder_tags(song_paths, tags):
     """The tags of these songs. Where they say nothing, what the name of their folder says."""
     return apply_artist_names(add_folder_tags({path: tags.get(path) or NO_TAGS for path in song_paths}))
+
+
+def get_pictured_artist(folder_path, song_paths):
+    """The artist a folder is of, when there's a picture of them, or None. It has to have their name, and most of its
+    songs too: a folder of a genre may have only one album today."""
+
+    database = get_database()
+
+    if database is None or not song_paths:
+        return None
+
+    some_paths = song_paths[::-(-len(song_paths) // ARTIST_SONGS)]
+
+    try:
+        known = database.get_tags_of_files(some_paths)
+    except (sqlite3.Error, DatabaseError):
+        return None  # closed while quitting
+
+    tags = _with_folder_tags(some_paths, {path: file_tags for path, (file_tags, _modified_at) in known.items()})
+    folder_name = os.path.basename(folder_path)
+    artists = Counter(artist for file_tags in tags.values()
+                      if (artist := file_tags.album_artist or file_tags.artist) and is_same_artist(artist, folder_name))
+
+    if artists.total() * 2 <= len(some_paths):
+        return None
+
+    artist = artists.most_common(1)[0][0]
+    return artist if ArtistPicture(artist).get_source_path() is not None else None
 
 
 def _read_folder_album(folder_path, song_paths, database):
