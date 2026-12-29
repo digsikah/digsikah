@@ -210,11 +210,12 @@ class Uploads(Transfers):
         if transfer:
             open_folder(transfer.folder_path)
 
-    def on_open_file(self, *_args):
+    def get_selected_paths(self):
+        return [os.path.join(transfer.folder_path, transfer.virtual_path.rpartition("\\")[-1])
+                for transfer in self.selected_transfers]
 
-        sdopen.open_files(self.window, [
-            os.path.join(transfer.folder_path, transfer.virtual_path.rpartition("\\")[-1])
-            for transfer in self.selected_transfers])
+    def on_open_file(self, *_args):
+        sdopen.open_files(self.window, self.get_selected_paths())
 
     def on_browse_folder(self, *_args):
 

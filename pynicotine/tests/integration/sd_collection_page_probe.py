@@ -835,6 +835,11 @@ def main():
         page.play_album = lambda file_paths, first_path=None, can_pause=True: played.append((file_paths, first_path))
         page.shuffle_button.emit("clicked")
         piles["num_shuffled"] = len(played.pop()[0])
+        pile_cell = next(page._get_rows()).cells[0]  # pylint: disable=protected-access
+        piles["has_menu"] = page.popup_item_menu(pile_cell, page.rows[0][0], 20, 20)
+        yield 300
+        next(child for child in pile_cell.observe_children() if isinstance(child, Gtk.Popover)).popdown()
+        yield 300
         page.open_item(page.rows[0][0])
         yield 400
         piles["opened"] = [profile.page_id, page.album.title, len(album_page.song_list.song_rows),

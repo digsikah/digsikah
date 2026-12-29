@@ -631,6 +631,7 @@ popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("s
 popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-album { background-image: -gtk-icontheme("sd-fl-album-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-image-multiple { background-image: -gtk-icontheme("sd-fl-image-multiple-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-checkmark-circle { background-image: -gtk-icontheme("sd-fl-checkmark-circle-symbolic"); }
@@ -687,6 +688,7 @@ popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retr
 popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }
 popover.menu modelbutton.sd-mi-checkmark { background-image: -gtk-icontheme("sd-checkmark-symbolic"); }
 popover.menu modelbutton.sd-mi-attach { background-image: -gtk-icontheme("sd-attach-symbolic"); }
+popover.menu modelbutton.sd-mi-shuffle { background-image: -gtk-icontheme("sd-shuffle-symbolic"); }
 popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 
 /* ===== 6. LISTS ===== */

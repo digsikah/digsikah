@@ -21531,3 +21531,26 @@ msgstr "Latinoa eta mundukoa"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Klasikoa eta soinu-bandak"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play next"
+msgstr "Erreproduzitu ondoren"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play last"
+msgstr "Erreproduzitu amaieran"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing next: %s"
+msgstr "Ondoren: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing last: %s"
+msgstr "Amaieran: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr "«%s» esan nahi zenuen?"

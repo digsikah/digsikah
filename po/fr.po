@@ -23974,3 +23974,26 @@ msgstr "Latino et du monde"
 #: pynicotine/gtkgui/sdgenrepanel.py
 msgid "Classical and soundtracks"
 msgstr "Classique et B.O."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play next"
+msgstr "Lire ensuite"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Play last"
+msgstr "Lire en dernier"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing next: %s"
+msgstr "À suivre : %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Playing last: %s"
+msgstr "En dernier : %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr "Vouliez-vous dire « %s » ?"

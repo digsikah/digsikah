@@ -103,6 +103,38 @@ class ArtistSongTile(SongTile):
         super().__init__(content)
         self.page = page
         self.sd_file_path = file_path
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", self._on_arrow_pressed)
+        self.add_controller(keys)
+
+    def _on_arrow_pressed(self, _controller, keyval, _keycode, state):
+        """To the song beside it, over or under it: GTK leaves the songs, or stays."""
+
+        steps = {Gdk.KEY_Left: (-1, 0), Gdk.KEY_Right: (1, 0), Gdk.KEY_Up: (0, -1), Gdk.KEY_Down: (0, 1)}
+
+        if keyval not in steps or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK
+                                           | Gdk.ModifierType.SHIFT_MASK):
+            return False
+
+        step_x, step_y = steps[keyval]
+        nearest = None
+        _success, own_bounds = self.compute_bounds(self)
+
+        for tile in self.page.song_rows.values():
+            success, bounds = tile.compute_bounds(self)
+            pos_x, pos_y = bounds.get_x() - own_bounds.get_x(), bounds.get_y() - own_bounds.get_y()
+
+            # In the same row or column, and in that direction
+            if not success or abs(pos_x * step_y + pos_y * step_x) > 1 or pos_x * step_x + pos_y * step_y < 1:
+                continue
+
+            if nearest is None or abs(pos_x + pos_y) < nearest[0]:
+                nearest = (abs(pos_x + pos_y), tile)
+
+        if nearest is not None:
+            nearest[1].grab_focus()
+
+        return nearest is not None or bool(step_x)
 
     def choose(self):
         self.page.choose_song(self.sd_file_path)
@@ -380,6 +412,7 @@ class ArtistPage:
         add_css_class(self.picture_button, "flat")
         add_css_class(self.picture_button, "sd-artist-picture")
         self.picture_button.connect("clicked", self.on_picture_clicked)
+        add_context_click(self.picture_button, self._popup_picture_menu)
         card.append(self.picture_button)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.START)
@@ -551,13 +584,17 @@ class ArtistPage:
             self.own_profile.append_menu_item(menu, text, artist, action)
 
     def on_picture_clicked(self, *_args):
+        self._popup_picture_menu()
+
+    def _popup_picture_menu(self, *position):
 
         if self.photo_finder.is_searching(self.artist):
-            return
+            return False
 
         menu = Gio.Menu()
         self.append_picture_items(menu, self.artist)
-        popup_menu_at(self.picture_button, menu)
+        popup_menu_at(self.picture_button, menu, *position)
+        return True
 
     def on_search_picture(self, _action, parameter):
         """In their page: it says how the search goes. From the list, or from the page of another one."""
@@ -890,6 +927,7 @@ class ArtistPage:
         tile.choose()
         menu = Gio.Menu()
         self.own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
+        self.collection_page.append_next_items(menu, song.file_path)
         self.own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
         popup_menu_at(tile, menu, pos_x, pos_y)
         return True
@@ -939,6 +977,12 @@ class ArtistPage:
 
         if not self._is_starting:
             self._play(*find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists))
+
+    def shuffle_artist(self, artist):
+
+        page = self.collection_page
+        albums, songs = find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists)
+        page.shuffle([file_path for item in (*albums, *songs) for file_path in item.file_paths])
 
     def _play(self, albums, songs):
 

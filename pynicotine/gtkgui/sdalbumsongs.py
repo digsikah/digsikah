@@ -18,6 +18,7 @@ from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
+from pynicotine.gtkgui.widgets import sdspace
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -66,7 +67,7 @@ class SongTile(Gtk.Box):
 
     def set_chosen(self, is_chosen):
         set_css_class(self, "sd-current", is_chosen)
-        self.update_state([Gtk.AccessibleState.SELECTED], [is_chosen])
+        self.update_state([Gtk.AccessibleState.SELECTED], [int(is_chosen)])
 
     def _on_released(self, _click, num_press, pos_x, pos_y):
 
@@ -96,12 +97,29 @@ class SongTile(Gtk.Box):
         return False
 
     def _on_focus(self, *_args):
-        """The arrows choose too, as in a list."""
+        """The arrows choose too, as in a list, also the first one after a click."""
 
-        root = self.get_root()
-
-        if self.has_focus() and root is not None and root.get_focus_visible():
+        if self.has_focus() and sdspace.is_keyboard():
             self.choose()
+
+
+def only_choose_with_space(song_list):
+    """Space plays the row of a GTK list, as Enter. With a song in the player it never gets here: it pauses it."""
+
+    def on_key_pressed(_controller, keyval, _keycode, state):
+
+        if keyval not in CHOOSE_KEYS or state & (
+                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK):
+            return False
+
+        if isinstance(row := song_list.get_focus_child(), Gtk.ListBoxRow) and row.get_selectable():
+            song_list.select_row(row)
+
+        return True
+
+    keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+    keys.connect("key-pressed", on_key_pressed)
+    song_list.add_controller(keys)
 
 
 def update_playing_row(row, file_path, playing_path, is_playing, player):
@@ -140,6 +158,7 @@ class AlbumSongs(Gtk.ListBox):
 
         self._fill()
         self.connect("row-activated", self.on_song_activated)
+        only_choose_with_space(self)
 
     def _fill(self):
 
@@ -211,8 +230,9 @@ class AlbumSongs(Gtk.ListBox):
         own_profile = self.collection_page.own_profile
         menu = Gio.Menu()
         own_profile.append_menu_item(menu, _("Play"), song.file_path, "sdcollection.play")
+        self.collection_page.append_next_items(menu, song.file_path)
 
-        if song.artist:
+        if song.artist and not self.collection_page.is_artist_shown(song.artist):
             own_profile.append_menu_item(menu, _("Go to artist"), song.artist, "sdcollection.artist")
 
         own_profile.append_menu_item(menu, _("Show in Shared folders"), song.file_path, "sdcollection.show")
@@ -310,6 +330,7 @@ class PileSongs(Gtk.ListBox):
             self.append(self._build_row(item, durations.get(item.file_path), is_narrow))
 
         self.connect("row-activated", self.on_song_activated)
+        only_choose_with_space(self)
 
     def _build_row(self, item, duration, is_narrow):
 

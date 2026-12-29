@@ -3353,7 +3353,7 @@ class MyShares:
 
         if row["is_folder"]:
             self.open_folder(row["path"])
-        else:
+        elif not sdopen.pause_playing(self.window, [row["path"]]):
             sdopen.open_files(self.window, [row["path"]])
 
     @staticmethod

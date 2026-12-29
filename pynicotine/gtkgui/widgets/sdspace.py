@@ -32,6 +32,12 @@ def set_player(toggle):
     _state["toggle"] = toggle or _without_player
 
 
+def is_keyboard():
+    """Whether you were last moving with the keyboard, and not with the mouse. GTK only says it once the key that moves
+    the focus has done it."""
+    return _state["is_keyboard"]
+
+
 def keep_for(widget, is_kept, only_keyboard=False):
     """Something with its own use for Space: while is_kept() is true, it goes there. only_keyboard: not after a
     click."""

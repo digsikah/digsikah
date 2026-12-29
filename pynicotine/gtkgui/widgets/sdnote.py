@@ -65,9 +65,11 @@ class Note:
     current = None
     BOTTOM_GAP = 8
 
-    def __init__(self, anchor):
+    def __init__(self, anchor, player_bar=None):
+        """anchor: the status bar. player_bar: the small player, that goes over it. The note doesn't cover it."""
 
         self.anchor = anchor
+        self.player_bar = player_bar
         self.timer_id = None
         self.image = Gtk.Image()
         self.label = Gtk.Label()
@@ -135,6 +137,12 @@ class Note:
 
         elif anchor is not self.anchor:
             rectangle.y = max(0, anchor.get_height() - self.anchor.get_height() - self.BOTTOM_GAP)
+
+        if not is_in_flyout and self.player_bar is not None and self.player_bar.get_mapped():
+            is_ok, bounds = self.player_bar.compute_bounds(anchor)
+
+            if is_ok:
+                rectangle.y = min(rectangle.y, int(bounds.get_y()) - self.BOTTOM_GAP)
 
         if self.popover.get_parent() is not anchor:
             self.popover.popdown()

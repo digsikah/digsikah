@@ -34,6 +34,19 @@ def open_files(window, file_paths, can_play=True, queue=(), goes_on=True, step=0
         _refuse_programs(window, programs)
 
 
+def pause_playing(window, file_paths):
+    """A double click or Enter on the song that is in the player pauses it, or goes on with it, in every list. Its menu
+    starts it again. False if it's another one."""
+
+    player = getattr(window, "sd_player", None)
+
+    if player is None or player.file_path is None or list(file_paths) != [player.file_path]:
+        return False
+
+    player.toggle()
+    return True
+
+
 def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
     """A song asks the first time where to open it, like Windows' How do you want to open this file?, even if the small
     player is off; with Remember it doesn't ask again (Settings › General › Player). True if the player took it or the

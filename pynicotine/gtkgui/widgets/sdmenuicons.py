@@ -38,6 +38,7 @@ MENU_ICONS = {
     "_Open File": "sd-open-external-symbolic",
     "_Open Files": "sd-open-external-symbolic",
     "Play": "sd-resume-symbolic",  # ▷, as in the player
+    "Shuffle them": "sd-shuffle-symbolic",
     "View spectrogram": "sd-fl-sound-wave-circle-symbolic",
     "Check the FLACs": "sd-fl-checkmark-circle-symbolic",
     "Check the FLACs again": "sd-fl-checkmark-circle-symbolic",
@@ -102,6 +103,7 @@ MENU_ICONS = {
     "Message": "sd-chat-symbolic",
     "_Send Message": "sd-chat-symbolic",
     "Profile": "sd-person-symbolic",
+    "Go to album": "sd-fl-album-symbolic",
     "Go to artist": "sd-person-symbolic",
     "View User _Profile": "sd-person-symbolic",
     "Follow": "sd-person-add-symbolic",

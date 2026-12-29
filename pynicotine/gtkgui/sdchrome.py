@@ -146,7 +146,7 @@ class SouldiggerChrome:
 
         # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
         from pynicotine.gtkgui.widgets.sdnote import Note
-        self.note = Note(self.status_bar)
+        self.note = Note(self.status_bar, window.sd_player.player_bar)
 
         # Ctrl+Shift+P: type what you want to do. Created the first time
         from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -431,6 +431,7 @@ class SouldiggerChrome:
         self.content_stack = None
         self.overlay_box = None
         self.settings_escape_handlers = {}  # and its own Esc, for when the focus is out of the page
+        self.settings_search_handlers = {}  # its Ctrl+F: puts the cursor in its field, and returns whether it has one
         self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own "back"
         self.settings_back_texts = {}  # and what the back button says of it, None if back leaves the page
 
@@ -540,7 +541,8 @@ class SouldiggerChrome:
         controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
 
         for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_close),
-                                      ("<Alt>Right", self.on_forward_shortcut)):
+                                      ("<Alt>Right", self.on_forward_shortcut),
+                                      ("<Primary>f", self.on_search_shortcut)):
             controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(accelerator),
                                                  action=Gtk.CallbackAction.new(callback)))
 
@@ -994,6 +996,15 @@ class SouldiggerChrome:
                 return False
 
         return self._leave_subview(stay=True)
+
+    def on_search_shortcut(self, *_args):
+        """Ctrl+F in Settings, Help and your own pages. The sections have their own."""
+
+        if not self._is_settings_visible():
+            return False
+
+        handler = self.settings_search_handlers.get(self.content_stack.get_visible_child_name())
+        return handler() if handler is not None else False
 
     def on_focus_widget_changed(self, window, *_args):
 

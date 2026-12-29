@@ -43,7 +43,9 @@ from pynicotine.gtkgui.sdgenrepanel import Genre
 from pynicotine.gtkgui.sdgenrepanel import GenrePanel
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdplayer import FailedMark
+from pynicotine.gtkgui.sdplayer import read_song_info
 from pynicotine.gtkgui.sdstatsdata import COVER_SIZE as READ_COVER_SIZE
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatspage import AlbumCell
@@ -51,6 +53,7 @@ from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.sdstatspage import set_css_class
 from pynicotine.gtkgui.sdstatspage import show_from_start
+from pynicotine.gtkgui.sdstories import shorten
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
@@ -92,6 +95,7 @@ from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdcollectionitems import PileItem
 from pynicotine.sdcollectionitems import Section
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import count_words
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_piles
@@ -101,6 +105,7 @@ from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdcollectionitems import has_title
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
+from pynicotine.sdcollectionitems import suggest_query
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
 from pynicotine.slskmessages import FileAttributes
@@ -128,8 +133,12 @@ NAME_HEIGHT = 20
 NAME_GAP = 8
 TITLE_HEIGHT = 48
 TITLE_MARGIN = 8
+GENRE_TITLE_HEIGHT = 56  # with a button at its end: as much under it as over it, once you jump there
+LONG_STEP_KEYS = {Gdk.KEY_Home, Gdk.KEY_KP_Home, Gdk.KEY_End, Gdk.KEY_KP_End,
+                  Gdk.KEY_Page_Up, Gdk.KEY_KP_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down}
 JUMP_TRIES = 6
 JUMP_WAIT_MS = 40
+FOCUS_TRIES = 25
 JUMP_MARGIN = 12
 RING_MARGIN = 5         # around the cover of what is playing
 MAX_JUMP_TRIES = 50     # until the list has stopped, 2 seconds at most
@@ -147,6 +156,7 @@ ALBUM_ARTIST_SIZE = 32
 STACKED_COVER_SIZE = 196
 MORE_COLUMNS = 5
 PLACE_WIDTH_CHARS = 24
+MAX_BUTTON_LETTERS = 18
 NUMBER_PATTERN = re.compile(r"\d+")
 
 
@@ -179,6 +189,7 @@ class Divider(NamedTuple):
     title: str
     count: str
     kind: str = ""  # of what is under it, when not all of it is there
+    genre: str = ""  # that can be played whole
 
 
 class Place(NamedTuple):
@@ -531,7 +542,8 @@ class CollectionRow(Gtk.Box):
         self.cells = []
         self.grid = None
         self.names_grid = None
-        self.title_box = self.title_label = self.title_count = self.title_button = None
+        self.title_box = self.title_label = self.title_count = self.title_button = self.genre_button = None
+        self.shown_kind = self.shown_genre = ""
         self.shown_kind = ""  # what the button beside the title shows all of
         self.is_outdated = False
         self.is_queued = False
@@ -626,8 +638,7 @@ class CollectionRow(Gtk.Box):
     def _show_title(self, divider):
 
         if self.title_box is None:
-            self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, margin_top=TITLE_MARGIN,
-                                     margin_bottom=TITLE_MARGIN, vexpand=True)
+            self.title_box = Gtk.Box(spacing=8, margin_start=MARGIN, margin_end=MARGIN, vexpand=True)
             self.title_label = new_label(css_classes=("sd-subtitle",))
             self.title_label.set_valign(Gtk.Align.BASELINE)
             self.title_count = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
@@ -638,12 +649,28 @@ class CollectionRow(Gtk.Box):
                                            valign=Gtk.Align.CENTER)
             self.title_button.connect("clicked", lambda *_args: self.page.show_kind(self.shown_kind))
             self.title_box.append(self.title_button)
+            self.genre_button = Gtk.Button(child=self.page.own_profile._icon_and_label(
+                "sd-shuffle-symbolic", _("Shuffle them")), halign=Gtk.Align.END, hexpand=True,
+                valign=Gtk.Align.CENTER)
+            self.genre_button.connect("clicked", lambda *_args: self.page.shuffle_genre(self.shown_genre))
+            self.title_box.append(self.genre_button)
+            add_context_click(self.title_label, lambda pos_x, pos_y: self.page.popup_genre_menu(
+                self.title_label, self.shown_genre, pos_x, pos_y))
             self.append(self.title_box)
 
         self.title_label.set_label(divider.title)
         self.title_count.set_label(divider.count)
         self.shown_kind = divider.kind
+        self.shown_genre = divider.genre
         self.title_button.set_visible(bool(divider.kind))
+        self.genre_button.set_visible(bool(divider.genre))
+        self.title_box.set_margin_top(TITLE_MARGIN + self.page.get_row_margin(self.index))
+
+        for label in (self.title_label, self.title_count):
+            # Its capitals at the height of those of the button
+            label.set_margin_bottom(4 if divider.genre else 0)
+
+        self.title_box.set_margin_bottom(MARGIN if divider.genre else TITLE_MARGIN)
 
     def _show_names(self, items):
         """What is over the covers: "Grime" over the first of its two albums, as far as the second one ends."""
@@ -741,7 +768,11 @@ class CollectionPage:
         self._durations = {}         # path: seconds
         self.kind = ALBUMS
         self.query = ""
+        self._words = (None, None)   # (the albums, {word: (how it's written, how many have it)}), for a suggestion
+        self._kind_places = {}       # where each tab was left: (its order, the first cover in sight, how far it was)
+        self._is_kind_new = False    # this click has just changed the tab
         self._before_search = None   # what the list showed, and where, before you wrote in the field
+        self.genre_albums = {}       # {genre: its albums}, where they can be played whole
         self.rows = []
         self.places = []
         self.genres = []         # [Genre], for the panel with all of them
@@ -767,6 +798,7 @@ class CollectionPage:
         self.has_chosen_kind = False
         self.is_reviewing = False    # only the artists whose picture was added without you
         self.is_various = False      # only the compilations, among the albums
+        self.place_without_various = None  # (where you were, where the list left you), if there were none there
         self.filler = sdartistauto.PictureFiller(
             own_profile.get_collection, self._update_filling, self.on_picture_added, self.on_filled)
         self.jump_timer_id = 0
@@ -858,6 +890,7 @@ class CollectionPage:
 
             self.kind_box.append(button)
             button.connect("notify::active", self.on_kind_toggled, kind)
+            button.connect("clicked", self.on_kind_clicked)
 
         # In sight, not inside a drop-down: nobody would know that they can be seen by genres
         self.grouping_box = SelectorBar(valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
@@ -890,6 +923,12 @@ class CollectionPage:
         text_width = self.search_entry.create_pango_layout(self.search_entry.get_placeholder_text()).get_pixel_size()[0]
         self.search_entry.set_size_request(max(200, math.ceil(text_width / get_ui_scale()) + 36), -1)
         self.search_entry.connect("search-changed", self.on_search_changed)
+        # As in Settings and Shared folders: on to what was found. Before the field, that would leave the page alone
+        self.search_entry.connect("activate", lambda *_args: self.focus_found())
+        search_keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        search_keys.connect("key-pressed", lambda _controller, keyval, _keycode, _state: (
+            keyval in {Gdk.KEY_Down, Gdk.KEY_KP_Down} and self.focus_found()))
+        self.search_entry.add_controller(search_keys)
 
         self.choices_box = Gtk.Box(spacing=24, hexpand=True)
         self.choices_box.append(self.kind_box)
@@ -967,7 +1006,8 @@ class CollectionPage:
             child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
                 "sd-shuffle-symbolic", _("Shuffle all")),
             valign=Gtk.Align.CENTER, visible=False)
-        self.shuffle_button.connect("clicked", lambda *_args: self.shuffle(self.items[SONGS]))
+        self.shuffle_button.connect("clicked", lambda *_args: self.shuffle(
+            song.file_path for song in self.items[SONGS]))
         self.header.append(self.shuffle_button)
         self.card.append(self.header)
         self.review_bar = self._build_review_bar()
@@ -998,6 +1038,8 @@ class CollectionPage:
         arrows = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         arrows.connect("key-pressed", self.on_key_pressed)
         self.view.add_controller(arrows)
+        self.letters = None
+        self.view.connect("realize", self._on_realize)
 
         # What takes the place of the list: nothing shared, nothing found, or still reading
         self.state_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -1115,6 +1157,7 @@ class CollectionPage:
         self.is_reviewing = False
         self.is_various = False
         self._before_search = None
+        self._kind_places = {}
         self._shown = None
         self._awaited_view = None
         self._left_place = None
@@ -1330,10 +1373,10 @@ class CollectionPage:
         self.note_label.set_label(format_duration(duration) if duration else "")
         self.note_label.set_visible(bool(duration) and self.count_label.get_visible())
 
-    def shuffle(self, songs):
+    def shuffle(self, file_paths):
         """All of them, in any order, this time only: the mode of the player stays as you have it."""
 
-        file_paths = [song.file_path for song in songs]
+        file_paths = list(file_paths)
         random.shuffle(file_paths)
 
         if file_paths:
@@ -1551,6 +1594,7 @@ class CollectionPage:
         self.places = []
         self.genres = []
         self.small_genres = set()
+        self.genre_albums = {}
         self.genre_panel.close()  # what it goes to isn't there any more
 
         flow = []
@@ -1562,11 +1606,15 @@ class CollectionPage:
             title = self._get_section_title(section.name) if len(sections) > 1 or section.name is not None else None
 
             if title:
-                # The first one has no title: the header says it right above
                 count = count_text(len(section.items), self.kind)
+                is_playable = self.kind == ALBUMS and self.grouping == GENRES and len(sections) > 1
 
-                if self.rows:
-                    self.rows.append([Divider(title, count)])
+                if is_playable:
+                    self.genre_albums[title] = section.items
+
+                # The first one has no title when it's only a title: the header says it right above
+                if self.rows or is_playable:
+                    self.rows.append([Divider(title, count, genre=title if is_playable else "")])
 
                 self.places.append(Place(title, len(self.rows), 0, count))
 
@@ -1694,6 +1742,9 @@ class CollectionPage:
         if self.row_kinds is not None:
             return 0 if self.row_kinds[:1] == [None] else LIST_MARGIN if self.is_song_row(0) else MARGIN
 
+        if self.genre_albums:
+            return MARGIN - TITLE_MARGIN
+
         return LIST_MARGIN if self.is_song_list else MARGIN
 
     def get_row_margin(self, index):
@@ -1743,7 +1794,7 @@ class CollectionPage:
         is_title = index < len(self.rows) and isinstance(self.rows[index][0], Divider)
 
         if is_title:
-            return TITLE_HEIGHT
+            return GENRE_TITLE_HEIGHT if self.rows[index][0].genre else TITLE_HEIGHT
 
         if self.is_small_row(index):
             # Nothing under it separates the last one from the end of the box
@@ -1864,8 +1915,29 @@ class CollectionPage:
             button = Gtk.Button(label=_("Show everything"))
             button.connect("clicked", lambda *_args: self.kind_buttons[ALL].set_active(True))
 
+        elif (query := self._suggest_query()) is not None:
+            button = Gtk.Button(label=_("Did you mean “%s”?") % shorten(query, MAX_BUTTON_LETTERS))
+            button.connect("clicked", lambda *_args: self.search_suggested(query))
+
         self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query, text,
                                         button, is_large=True)
+
+    def _suggest_query(self):
+        """With one or two letters changed, something would be found. None if not."""
+
+        items = [*self.items[ALBUMS], *self.items[SONGS], *self.get_album_songs()]
+
+        if self._words[0] is not self.items[ALBUMS]:
+            self._words = (self.items[ALBUMS], count_words(items))
+
+        return suggest_query(items, self._words[1], self.query)
+
+    def search_suggested(self, query):
+
+        self.search_entry.set_text(query)
+        self.search_entry.grab_focus()
+        self.search_entry.set_position(-1)
+        self.on_search_changed(self.search_entry)
 
     def _fill_reading(self):
         """The first time, the tags of all the songs are read: the shape of the page, and how much is left."""
@@ -1952,6 +2024,11 @@ class CollectionPage:
         for place in self.places:
             button = PlaceButton(_new_place_label(place.title), place.title, place.count or None)
             button.connect("clicked", lambda _button, place=place: self.jump_to(place))
+
+            if place.title in self.genre_albums:
+                add_context_click(button, lambda pos_x, pos_y, button=button, place=place: self.popup_genre_menu(
+                    button, place.title, pos_x, pos_y))
+
             self.places_box.append(button)
             self.place_buttons.append(button)
 
@@ -2063,10 +2140,11 @@ class CollectionPage:
         if adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - 1:
             return True
 
-        if not self.jumped_place.row:
+        index = self._get_top_row(self.jumped_place)
+
+        if not index:
             return adjustment.get_value() < 1
 
-        index = self._get_top_row(self.jumped_place)
         row = self._find_row(index)
         success, point = row.compute_point(self.scrolled, Graphene.Point()) if row is not None else (False, None)
         return success and abs(point.y - self._get_jump_margin(index)) <= 2
@@ -2295,12 +2373,12 @@ class CollectionPage:
         self.jump_to(place)
 
     def on_key_pressed(self, _controller, keyval, _keycode, state):
-        """The arrows go from cover to cover."""
+        """The arrows go from cover to cover. Home, End and Page Up and Down, as in any list."""
 
         steps = {Gdk.KEY_Left: (0, -1), Gdk.KEY_Right: (0, 1), Gdk.KEY_Up: (-1, 0), Gdk.KEY_Down: (1, 0)}
 
-        if keyval not in steps or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK
-                                           | Gdk.ModifierType.SHIFT_MASK):
+        if (keyval not in steps and keyval not in LONG_STEP_KEYS) or state & (
+                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SHIFT_MASK):
             return False
 
         focus = self.view.get_root().get_focus()
@@ -2308,6 +2386,10 @@ class CollectionPage:
 
         if row is None:
             return False
+
+        if keyval in LONG_STEP_KEYS:
+            self._focus_far_cell(keyval, row, row.cells.index(focus))
+            return True
 
         row_step, column_step = steps[keyval]
         index = row.index
@@ -2335,30 +2417,166 @@ class CollectionPage:
         self._focus_cell(index, column)
         return True
 
-    def _focus_cell(self, index, column, num_tries=JUMP_TRIES):
+    def _focus_far_cell(self, keyval, row, column):
 
-        self.view.scroll_to(index, Gtk.ListScrollFlags.NONE, None)
+        if keyval in {Gdk.KEY_Home, Gdk.KEY_KP_Home}:
+            self.focus_first()
+            return
+
+        last_index = len(self.rows) - 1
+
+        if keyval in {Gdk.KEY_End, Gdk.KEY_KP_End}:
+            self._focus_cell(last_index, len(self.rows[last_index]) - 1)
+            return
+
+        step = 1 if keyval in {Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down} else -1
+        index = target = row.index
+        height = self.scrolled.get_vadjustment().get_page_size() / get_ui_scale()
+
+        while 0 <= index + step <= last_index:
+            index += step
+
+            if isinstance(self.rows[index][0], Divider):
+                height -= self.get_row_height(index)
+                continue
+
+            height -= self.get_row_height(index)
+
+            if height < 0 and target != row.index:
+                break
+
+            target = index
+
+        self._focus_cell(target, min(column, len(self.rows[target]) - 1))
+
+    def focus_found(self):
+        """From the field, which waits a moment for the next letter before it searches."""
+        self.on_search_changed(self.search_entry)
+        return self.focus_first()
+
+    def focus_left_item(self, item, num_tries=FOCUS_TRIES):
+        """With the keyboard, you go on from the album or the artist you come back from. It's in sight, where you left
+        it, once its row is there; if you do something else meanwhile, nothing takes the focus from it."""
+
+        window = self.view.get_root()
+        focus = window.get_focus()
+
+        def look():
+
+            if self.own_profile.page_id != "collection" or window.get_focus() is not focus:
+                return False
+
+            index = next((index for index, row in enumerate(self.rows) if not isinstance(row[0], Divider)
+                          and any(shown.key == item.key for shown in row)), None)
+            row = self._find_row(index) if index is not None else None
+            cell = next((cell for cell in row.cells if cell.item is not None and cell.item.key == item.key),
+                        None) if row is not None else None
+
+            if cell is not None and cell.get_mapped() and self._is_whole(cell, RING_MARGIN + 4):
+                cell.grab_focus()
+                window.set_focus_visible(True)
+                return False
+
+            nonlocal num_tries
+            num_tries -= 1
+            return num_tries > 0
+
+        GLib.timeout_add(JUMP_WAIT_MS, look)
+
+    def get_left_item(self):
+        """The one that is open, as it's in the list."""
+
+        if self.own_profile.page_id == "album":
+            return self.album
+
+        sort_name = fold(self.artist or "")[0]
+        return next((item for item in self.items[ARTISTS] if item.sort_name == sort_name), None)
+
+    def _on_realize(self, *_args):
+
+        if self.letters is None:
+            # After whatever has the focus, that may want them
+            self.letters = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.BUBBLE)
+            self.letters.connect("key-pressed", self.on_type)
+            self.view.get_root().add_controller(self.letters)
+
+    def on_type(self, controller, keyval, _keycode, state):
+        """What you write goes to the field, wherever you are in the list. Not Space, that pauses the song."""
+
+        window = self.view.get_root()
+
+        if (window is None or not self.search_entry.get_mapped() or not self.search_entry.is_sensitive()
+                or state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK)
+                or not chr(Gdk.keyval_to_unicode(keyval)).isalnum()):
+            return False
+
+        focus = window.get_focus()
+
+        if isinstance(focus, Gtk.Editable) or focus is not None and focus.get_ancestor(Gtk.Popover) is not None:
+            return False
+
+        self.search_entry.grab_focus()
+        self.search_entry.set_position(-1)  # after what you had written
+        return controller.forward(self.search_entry.get_delegate())
+
+    def focus_first(self):
+        """The first cover, or what comes first of what was found. False if there's nothing."""
+
+        index = next((index for index, row in enumerate(self.rows) if not isinstance(row[0], Divider)), None)
+
+        if index is None or not self.list_box.get_mapped():
+            return False
+
+        self._focus_cell(index, 0, top_index=0)  # with its title in sight
+        return True
+
+    def _focus_cell(self, index, column, num_tries=JUMP_TRIES, top_index=None):
+
+        self.view.scroll_to(index if top_index is None else top_index, Gtk.ListScrollFlags.NONE, None)
         row = self._find_row(index)
 
         if row is not None:
             row.update_now()
             row.cells[column].grab_focus()
 
+            if top_index is not None:
+                # In a list that has just been filled, the focus leaves its row at the top
+                self.call_when_painted(lambda: self.view.scroll_to(top_index, Gtk.ListScrollFlags.NONE, None))
+
         elif num_tries:
-            GLib.timeout_add(JUMP_WAIT_MS, lambda: self._focus_cell(index, column, num_tries - 1) or False)
+            GLib.timeout_add(JUMP_WAIT_MS, lambda: self._focus_cell(index, column, num_tries - 1, top_index) or False)
 
     # What you choose #
 
     def show_kind(self, kind):
         self.kind_buttons[kind].set_active(True)
+        self._is_kind_new = False
 
     def on_kind_toggled(self, button, _pspec, kind):
 
         if button.get_active() and not self._setting:
+            has_places = not self.query and not self.is_reviewing
+
+            if has_places:
+                self._kind_places[self.kind] = (self.grouping, *self._get_first_in_sight(is_exact=True))
+
+            self._is_kind_new = True
             self._set_kind(kind)
             self.has_chosen_kind = True
             self.is_reviewing = False
             self.fill()
+            grouping, first_item, top = self._kind_places.get(kind, (None, None, 0))
+
+            if has_places and first_item is not None and grouping == self.grouping:
+                self._put_in_place(first_item, top)
+
+    def on_kind_clicked(self, _button):
+        """The tab you were in already: to its top."""
+
+        if not self._is_kind_new and self.rows:
+            self._go_to_row(0, self.places[0] if self.places else None)
+
+        self._is_kind_new = False
 
     def on_grouping_toggled(self, button, _pspec, grouping):
 
@@ -2374,8 +2592,16 @@ class CollectionPage:
 
         title = self.shown_place.title if self.shown_place is not None else None
         self.is_various = button.get_active()
+
+        if not self.is_various and self.place_without_various is not None:
+            # There were none in yours: back to it, if you are still where the list left you
+            old_title, new_title = self.place_without_various
+            title = old_title if title == new_title else title
+
         self.fill()
         place = next((place for place in self.places if place.title == title), None)
+        self.place_without_various = ((title, self.places[0].title) if self.is_various and place is None
+                                      and title and self.places else None)
 
         if place is not None and place is not self.places[0]:
             self.jump_to(place)
@@ -2745,6 +2971,10 @@ class CollectionPage:
         self.artist = artist
         self.own_profile.show("artist")
 
+    def is_artist_shown(self, text):
+        """Whether you are in the page of this artist: "Go to artist" would do nothing there."""
+        return self.own_profile.page_id == "artist" and pick_artist(text, self.song_artists) == self.artist
+
     def get_album_artist(self):
         """Whose album is open, or None if it's from several or from nobody known."""
 
@@ -2892,12 +3122,12 @@ class CollectionPage:
         row = self._find_row(index)
         return next((cell for cell in row.cells if cell.item is item), None) if row is not None else None
 
-    def _is_whole(self, cell):
-        """With its ring and its texts, nothing of it is out of the list."""
+    def _is_whole(self, cell, tolerance=0):
+        """With its ring and its texts, nothing of it is out of the list, or no more than these pixels."""
 
         success, bounds = cell.compute_bounds(self.scrolled)
-        return (success and bounds.get_y() >= RING_MARGIN
-                and bounds.get_y() + bounds.get_height() <= self.scrolled.get_height())
+        return (success and bounds.get_y() >= RING_MARGIN - tolerance
+                and bounds.get_y() + bounds.get_height() <= self.scrolled.get_height() + tolerance)
 
     def _point_at(self, item, index):
         """It's in the list you are looking at: its cover beats, once it's in sight."""
@@ -2965,6 +3195,75 @@ class CollectionPage:
 
         sdopen.open_files(self.own_profile.users_view.window, [first_path], queue=file_paths, step=step)
 
+    # A whole genre #
+
+    def popup_genre_menu(self, widget, genre, pos_x, pos_y):
+
+        if genre not in self.genre_albums:
+            return False
+
+        menu = Gio.Menu()
+        self.own_profile.append_menu_item(menu, _("Play"), genre, "sdcollection.play-genre")
+        self.own_profile.append_menu_item(menu, _("Shuffle them"), genre, "sdcollection.shuffle-genre")
+        popup_menu_at(widget, menu, pos_x, pos_y)
+        return True
+
+    def play_genre(self, genre):
+        """Its albums as they are on the page, each one in its order."""
+
+        albums = self.genre_albums.get(genre, ())
+
+        def read():
+            file_paths = [song.file_path for album in albums for song in get_album_songs(album)]
+            call_from_thread(on_read, file_paths)
+
+        def on_read(file_paths):
+            if file_paths:
+                self.play_album(file_paths, can_pause=False)
+
+        threading.Thread(target=read, name="DigsikahGenreOrder", daemon=True).start()
+
+    def shuffle_genre(self, genre):
+        self.shuffle([file_path for album in self.genre_albums.get(genre, ()) for file_path in album.file_paths])
+
+    # Next or last #
+
+    def append_next_items(self, menu, file_path, is_album=False):
+        """Only after a song: without one, it would be the same as Play."""
+
+        player = self.get_player()
+
+        if player is None or not player.can_add(None if is_album else file_path):
+            return
+
+        kind = "-album" if is_album else ""
+        self.own_profile.append_menu_item(menu, _("Play next"), file_path, f"sdcollection.next{kind}")
+        self.own_profile.append_menu_item(menu, _("Play last"), file_path, f"sdcollection.last{kind}")
+
+    def add_song(self, file_path, is_next):
+        self._add_files([file_path], read_song_info(file_path).title, is_next)
+
+    def add_album(self, file_path, is_next):
+
+        album = self.find_album((False, file_path))
+
+        if album is not None:
+            read_album_songs(album, lambda songs: self._add_files(
+                [song.file_path for song in songs], album.title, is_next))
+
+    def _add_files(self, file_paths, title, is_next):
+
+        undo = self.get_player().add_files(file_paths, is_next)
+
+        if undo is not None:
+            title = shorten(title, MAX_NOTE_LETTERS)
+
+            if len(file_paths) > 1:
+                title = f"{title} · {count_text(len(file_paths), SONGS)}"
+
+            text = _("Playing next: %s") if is_next else _("Playing last: %s")
+            show_note(text % title, undo=undo)
+
     def popup_item_menu(self, widget, item, pos_x, pos_y):
 
         if item is None:
@@ -2974,6 +3273,7 @@ class CollectionPage:
 
         if isinstance(item, ArtistItem):
             self.own_profile.append_menu_item(menu, _("Play"), item.name, "sdcollection.play-artist")
+            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.name, "sdcollection.shuffle-artist")
             self.artist_page.append_picture_items(menu, item.name)
             popup_menu_at(widget, menu, pos_x, pos_y)
             return True
@@ -2987,7 +3287,12 @@ class CollectionPage:
         self.own_profile.append_menu_item(menu, _("Play"), item.file_path,
                                           "sdcollection.play" if item.is_song else "sdcollection.play-album")
 
-        if item.sort_name and not item.is_compilation:
+        if not item.is_song and len(item.file_paths) > 1:
+            self.own_profile.append_menu_item(menu, _("Shuffle them"), item.file_path, "sdcollection.shuffle-album")
+
+        self.append_next_items(menu, item.file_path, is_album=not item.is_song)
+
+        if item.sort_name and not item.is_compilation and not self.is_artist_shown(item.artist):
             self.own_profile.append_menu_item(menu, _("Go to artist"), item.artist, "sdcollection.artist")
 
         if item.is_song and item.album_title:
@@ -3010,6 +3315,14 @@ class CollectionPage:
             ("jump", lambda _action, index: self.jump_to(self.places[index.get_int32()]), "i"),
             ("play", self.on_play, "s"), ("play-album", self.on_play_album, "s"), ("show", self.on_show, "s"),
             ("embed-cover", self.on_embed_cover, "s"),
+            ("next", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=True), "s"),
+            ("last", lambda _action, file_path: self.add_song(file_path.get_string(), is_next=False), "s"),
+            ("next-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=True), "s"),
+            ("last-album", lambda _action, file_path: self.add_album(file_path.get_string(), is_next=False), "s"),
+            ("shuffle-artist", lambda _action, artist: self.artist_page.shuffle_artist(artist.get_string()), "s"),
+            ("shuffle-album", self.on_shuffle_album, "s"),
+            ("play-genre", lambda _action, genre: self.play_genre(genre.get_string()), "s"),
+            ("shuffle-genre", lambda _action, genre: self.shuffle_genre(genre.get_string()), "s"),
             ("play-pile", self.on_play_pile, "s"), ("shuffle-pile", self.on_shuffle_pile, "s"),
             ("play-artist", lambda _action, artist: self.artist_page.play_artist(artist.get_string()), "s"),
             ("artist", lambda _action, artist: self.show_artist(artist.get_string()), "s"),
@@ -3161,6 +3474,10 @@ class CollectionPage:
             read_album_songs(album, lambda songs: self.play_album(
                 [song.file_path for song in songs], can_pause=False))
 
+    def on_shuffle_album(self, _action, parameter):
+        if (album := self.find_album((False, parameter.get_string()))) is not None:
+            self.shuffle(album.file_paths)
+
     def _find_pile(self, title):
         return next((pile for pile in self.get_piles() if pile.title == title), None)
 
@@ -3170,7 +3487,7 @@ class CollectionPage:
 
     def on_shuffle_pile(self, _action, parameter):
         if (pile := self._find_pile(parameter.get_string())) is not None:
-            self.shuffle(pile.songs)
+            self.shuffle(pile.file_paths)
 
     def on_embed_cover(self, _action, parameter):
 
@@ -3268,7 +3585,7 @@ class AlbumPage:
         self.album = None
         self.songs = []
         self.song_list = None
-        self.play_icon = self.play_label = None
+        self.play_icon = self.play_label = self.play_button = None
         self.box = Gtk.Box(spacing=12, valign=Gtk.Align.START, hexpand=True)
         self.adaptive = AdaptiveWidth(self.box, 480, self.on_width)
         self.is_stacked = False
@@ -3464,13 +3781,18 @@ class AlbumPage:
         self._show_cover(cover)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
 
+        # The cover itself lets the clicks through
+        cover_box = Gtk.Overlay(child=cover) if self._is_pile() else self.cover_finder.wrap(
+            cover, album, self.collection_page.covers)
+        add_context_click(cover_box, lambda pos_x, pos_y: self.collection_page.popup_item_menu(
+            cover_box, album, pos_x, pos_y))
+        content.append(cover_box)
+
         if self._is_pile():
-            content.append(cover)
             content.append(texts)
             self._fill_pile_texts(texts)
             return card
 
-        content.append(self.cover_finder.wrap(cover, album, self.collection_page.covers))
         content.append(texts)
         # The album is already the title of the page: what stands out here is whose it is
         artist = get_artist_text(album)
@@ -3527,6 +3849,31 @@ class AlbumPage:
         texts.append(buttons)
         return card
 
+    def focus_play(self, num_tries=FOCUS_TRIES):
+        """An album that was opened with the keyboard: Enter plays it, once its card is there. If you do something else
+        meanwhile, nothing takes the focus from it."""
+
+        window = self.collection_page.own_profile.users_view.window.widget
+        focus = window.get_focus()
+        album = self.album
+
+        def look():
+
+            if (self.collection_page.own_profile.page_id != "album" or self.album is not album
+                    or window.get_focus() is not focus):
+                return False
+
+            if self.is_filled and self.play_button is not None and self.play_button.get_mapped():
+                self.play_button.grab_focus()
+                window.set_focus_visible(True)
+                return False
+
+            nonlocal num_tries
+            num_tries -= 1
+            return num_tries > 0
+
+        GLib.timeout_add(JUMP_WAIT_MS, look)
+
     def _build_play_button(self):
         """In a box, for what comes after it."""
 
@@ -3536,7 +3883,7 @@ class AlbumPage:
         play_content.append(self.play_icon)
         play_content.append(self.play_label)
         buttons = Gtk.Box(spacing=8, margin_top=16)
-        play_button = Gtk.Button(child=play_content, sensitive=bool(self.get_file_paths()))
+        play_button = self.play_button = Gtk.Button(child=play_content, sensitive=bool(self.get_file_paths()))
         add_css_class(play_button, "suggested-action")
         play_button.connect("clicked", self.on_play_clicked)
         buttons.append(play_button)
@@ -3561,7 +3908,7 @@ class AlbumPage:
         buttons = self._build_play_button()
         shuffle_button = Gtk.Button(child=self.own_profile._icon_and_label(  # pylint: disable=protected-access
             "sd-shuffle-symbolic", _("Shuffle them")))
-        shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(pile.songs))
+        shuffle_button.connect("clicked", lambda *_args: self.collection_page.shuffle(pile.file_paths))
         buttons.append(shuffle_button)
         texts.append(buttons)
 
