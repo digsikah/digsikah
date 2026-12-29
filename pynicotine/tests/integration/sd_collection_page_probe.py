@@ -311,6 +311,13 @@ def main():
             cell.show_item(album_page.album, "")
             results["cover_marks"].append((cell.playing_mark.get_visible(), cell.has_css_class("sd-playing")))
 
+        results["cover_bars"] = []
+
+        for is_playing in (True, False):
+            cell.bars.set_playing(is_playing)
+            results["cover_bars"].append([(round(y + height, 3), height > width)
+                                          for _x, y, width, height in cell.bars.get_shapes(20, 20)])
+
         page.get_playing = get_playing
 
         # A click only chooses a song; twice, or Enter, it plays from there to the end of the album
@@ -847,16 +854,24 @@ def main():
         yield 500
         bars = next(cell.bars for row in page._get_rows()  # pylint: disable=protected-access
                     for cell in row.cells if cell.item is loose_song and cell.get_mapped())
+
+        def get_feet():
+            return sorted({round(y + height, 3) for _x, y, _width, height in bars.get_shapes(20, 20)})
+
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"] = [bars.is_moving()]
+        results["bars_feet"] = [get_feet()]
 
         # Paused, they go down to the dots and then cost nothing
         page.get_playing = lambda: (loose_song.file_paths[0], False)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"].append(bars.is_moving())
+        results["bars_feet"].append(get_feet())
         yield 500
+        results["bars_feet"].append(get_feet())
         results["bars_moving"].append(bars.is_moving())
+        results["bars_paused"] = [height for *_place, height in bars.get_shapes(20, 20)]
         page.get_playing = lambda: (loose_song.file_paths[0], True)
         page._update_playing()  # pylint: disable=protected-access
         results["bars_moving"].append(bars.is_moving())

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The bars that go up and down beside what is playing. They don't follow the sound, they only say that there is some.
-Paused, they go down to four dots: stopped halfway, the program would seem to have hung. With the animations of Windows
-off, they stay still, and go from one to the other at once. Out of sight they cost nothing."""
+Paused, they fall to four dots on the line where they stand: stopped halfway, the program would seem to have hung. With
+the animations of Windows off, they stay still, and go from one to the other at once. Out of sight they cost nothing."""
 
 from math import pi
 from math import sin
@@ -21,7 +21,7 @@ BARS = ((1.7, 0), (2.3, 1.9), (1.3, 3.6), (2.0, 5.1))  # ups and downs in a seco
 STILL = (0.35, 0.8, 0.5, 0.65)
 BAR_WIDTH = 0.6          # of its quarter of the size; with less air, when all are high they'd be a block
 LOWEST = 1 / 4
-BASELINE = 0.86          # of the letters beside it: the dots are level with them
+BASELINE = 0.86          # where the bars beside a text stand. It's put on that of its letters, with BASELINE_CENTER
 REST_TIME = 0.25         # seconds, down to the dots and up from them
 
 
@@ -68,7 +68,8 @@ class ScreenWatch:
 
 
 class PlayingBars(Gtk.Widget):
-    """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals."""
+    """In the color of its text. size: as an icon. is_in_line: after a text, on its line and as high as its capitals.
+    Both of them aligned by their baseline."""
 
     __gtype_name__ = "DigsikahPlayingBars"
 
@@ -129,32 +130,35 @@ class PlayingBars(Gtk.Widget):
         self._timer_id = 0
         return GLib.SOURCE_REMOVE
 
-    def do_measure(self, _orientation, _for_size):
+    def do_measure(self, orientation, _for_size):
+
         size = round(self.size * get_ui_scale())
-        return size, size, -1, -1
+        baseline = round(size * BASELINE) if self.is_in_line and orientation == Gtk.Orientation.VERTICAL else -1
+        return size, size, baseline, baseline
 
-    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+    def get_shapes(self, width, height):
+        """[(x, y, width, height)], in px. All stand on the same line, that never moves: paused, the bars fall on it."""
 
-        width, height = self.get_width(), self.get_height()
-        color = self.get_color()
         # In whole px, and the same between all of them
         step = width // len(BARS)
         bar_width = max(1, round(step * BAR_WIDTH))
         left = (width - len(BARS) * step + step - bar_width) // 2
         level = self._get_level() if self._timer_id else int(self.is_playing)
-
-        if self.is_in_line:
-            bottom = round(height * BASELINE)
-        else:
-            # Alone in its circle: the dots, in the middle
-            rest = (height + bar_width) // 2
-            bottom = rest + (round(height * 15 / 16) - rest) * level
-
+        bottom = round(height * (BASELINE if self.is_in_line else 15 / 16))
         room = height * (11 if self.is_in_line else 14) / 16
         now = monotonic()
+        shapes = []
 
         for index, (speed, start) in enumerate(BARS):
             part = 0.5 + 0.5 * sin(2 * pi * speed * now + start) if self._timer_id else STILL[index]
             bar_height = bar_width + (room * (LOWEST + (1 - LOWEST) * part) - bar_width) * level
-            snapshot.append_color(color, Graphene.Rect().init(
-                left + index * step, bottom - bar_height, bar_width, bar_height))
+            shapes.append((left + index * step, bottom - bar_height, bar_width, bar_height))
+
+        return shapes
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        color = self.get_color()
+
+        for shape in self.get_shapes(self.get_width(), self.get_height()):
+            snapshot.append_color(color, Graphene.Rect().init(*shape))

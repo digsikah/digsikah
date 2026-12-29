@@ -563,6 +563,26 @@ def use_own_peek_icon(password_entry):
             on_icon_name(child, None)
 
 
+def stand_on_line(box):
+    """All the letters in a horizontal box, whatever their size, stand on the same line, also those in the boxes inside
+    it. What isn't a text stays in the middle, and what has a place of its own (valign), in it."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    def align(line):
+        for child in line:
+            if isinstance(child, Gtk.Label):
+                child.set_valign(Gtk.Align.BASELINE_FILL)
+
+            elif (isinstance(child, Gtk.Box) and child.get_orientation() == Gtk.Orientation.HORIZONTAL
+                    and child.get_valign() == Gtk.Align.FILL):
+                child.set_valign(Gtk.Align.BASELINE_FILL)
+                align(child)
+
+    box.add_css_class("sd-same-line")
+    align(box)
+
+
 def first_line_icon(icon_name):
     """The icon at the start of a text that can take more than one line, level with its first line (an icon at the top
     of its row stays higher than the text: it's smaller than the line). It takes its height from the size of the

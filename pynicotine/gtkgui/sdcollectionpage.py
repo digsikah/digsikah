@@ -52,6 +52,7 @@ from pynicotine.gtkgui.sdgenrepanel import Genre
 from pynicotine.gtkgui.sdgenrepanel import GenrePanel
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdplayer import MAX_NOTE_LETTERS
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
@@ -510,14 +511,12 @@ class SongCell(SongTile):
         self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",)))
         self.artist_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
         self.album_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
-        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         self.failed_mark = FailedMark()
         # After the title, as in every list
-        title_line = Gtk.Box(spacing=8)
+        title_line = self.texts = Gtk.Box(spacing=8)
         title_line.append(self.title_label)
-        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        self.texts.append(title_line)
 
         if is_track:
             # Who else is in it, after a dot
@@ -525,6 +524,8 @@ class SongCell(SongTile):
             title_line.append(self.dot_label)
             title_line.append(self.artist_label)
         else:
+            self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+            self.texts.append(title_line)
             self.texts.append(self.artist_label)
 
         title_line.append(self.bars)
@@ -543,6 +544,8 @@ class SongCell(SongTile):
                        self.duration_label):
             self.cell.append(widget)
 
+        # All the letters of a line stand on the same one: with is_track, those of the whole cell
+        stand_on_line(self.cell if is_track else title_line)
         add_css_class(self, "sd-song-cell")
         set_css_class(self, "sd-song-track", is_track)
         add_context_click(self, self._on_menu)
@@ -1137,7 +1140,6 @@ class CollectionPage:
         add_css_class(self.header, "sd-collection-header")
         self.count_label = new_label(css_classes=("sd-body-strong",))
         self.note_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
-        self.note_label.set_margin_start(8)
         self.places_box = SelectorBar(spacing=4, hexpand=True)
         content = Gtk.Box(spacing=8)
         self.more_label = _new_place_label(_("More"))
@@ -1145,8 +1147,12 @@ class CollectionPage:
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", css_classes=["sd-field-arrow"]))
         self.more_button = PlaceButton(content)
         self.more_button.connect("clicked", self.on_show_places)
-        self.header.append(self.count_label)
-        self.header.append(self.note_label)
+        count_line = Gtk.Box(spacing=12)
+        count_line.append(self.count_label)
+        count_line.append(self.note_label)
+        stand_on_line(count_line)
+        self.count_label.bind_property("visible", count_line, "visible", GObject.BindingFlags.SYNC_CREATE)
+        self.header.append(count_line)
         self.places_box.append(self.more_button)
         self.header.append(self.places_box)
         # With any order: the ones of House, or of the nineties
@@ -4652,7 +4658,7 @@ class AlbumPage:
 
         if self.song_list.num_songs < len(self.album.songs):
             show_button = Gtk.Button(label=_("Show all %s") % humanize(len(self.album.songs)), halign=Gtk.Align.START,
-                                     margin_start=MARGIN, margin_top=8, margin_bottom=MARGIN)
+                                     margin_start=MARGIN, margin_top=12, margin_bottom=MARGIN)
             show_button.connect("clicked", self.on_show_all)
             box.append(show_button)
 

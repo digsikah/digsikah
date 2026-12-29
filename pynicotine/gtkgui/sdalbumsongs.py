@@ -14,6 +14,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdplayer import format_time
 from pynicotine.gtkgui.sdsonglists import SONG
@@ -223,7 +224,7 @@ class AlbumSongs(Gtk.ListBox):
             title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         title.append(bars)
         failed_mark = FailedMark()
@@ -246,6 +247,7 @@ class AlbumSongs(Gtk.ListBox):
         self.duration_sizes.add_widget(duration_label)
         content.append(duration_label)
 
+        stand_on_line(content)
         row = Gtk.ListBoxRow(child=content)
         row.sd_bars = bars
         row.sd_failed_mark = failed_mark
@@ -415,11 +417,12 @@ class SongLine(Gtk.Box):
         self.title_label = new_label(css_classes=("sd-body",))
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
 
-        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.BASELINE_CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
         title_line = Gtk.Box(spacing=8)
         title_line.append(full_text_when_cut(self.title_label))
         title_line.append(self.bars)
+        stand_on_line(title_line)
         self.texts.append(title_line)
         self.texts.append(full_text_when_cut(self.artist_label))
         self.append(self.texts)
