@@ -36,22 +36,22 @@ def is_available():
     return sys.platform == "win32" and bool(getattr(sys, "frozen", False))
 
 
-def get_icon_path():
-    """Windows doesn't recolour these icons: white on the dark taskbar, black on the light one."""
+def is_taskbar_light():
 
     import winreg  # pylint: disable=import-outside-toplevel,import-error
-
-    is_light = False
 
     try:
         with winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
-            is_light = bool(winreg.QueryValueEx(key, "SystemUsesLightTheme")[0])
+            return bool(winreg.QueryValueEx(key, "SystemUsesLightTheme")[0])
 
     except OSError:
-        pass
+        return False
 
-    return os.path.join(ICONS_PATH, "quit-black.ico" if is_light else "quit-white.ico")
+
+def get_icon_path():
+    """Windows doesn't recolour these icons: white on the dark taskbar, black on the light one."""
+    return os.path.join(ICONS_PATH, "quit-black.ico" if is_taskbar_light() else "quit-white.ico")
 
 
 class Com:
