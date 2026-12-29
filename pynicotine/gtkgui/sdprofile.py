@@ -1379,6 +1379,9 @@ class OwnProfileView:
             # Space would leave
             page.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
+            if self.page_id == "album" and sdspace.is_keyboard():
+                self.collection_page.album_page.focus_play()
+
         if left_item is not None:
             self.collection_page.focus_left_item(left_item)
 

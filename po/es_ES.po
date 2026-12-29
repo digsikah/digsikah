@@ -23506,3 +23506,8 @@ msgstr "Sonará a continuación: %s"
 #, python-format
 msgid "Playing last: %s"
 msgstr "Sonará al final: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr "¿Querías decir «%s»?"

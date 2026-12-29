@@ -8,6 +8,8 @@ import json
 import os
 import sys
 
+from unittest.mock import Mock
+
 
 def main():
 
@@ -106,6 +108,53 @@ def main():
             titles.append(page.shown_place.title)
 
         results["is_same_decade"] = [titles[0] == title for title in titles]
+
+        # Another tab and back: where you were. The tab you're in: to its top
+        page.search_entry.get_root().set_focus(None)
+        page.jump_to(page.places[3])
+        yield 900
+        place = page._get_first_in_sight(is_exact=True)  # pylint: disable=protected-access
+        page.kind_buttons["artists"].emit("clicked")
+        yield 500
+        page.kind_buttons["albums"].emit("clicked")
+        yield 900
+        results["tab"] = [page._get_first_in_sight(is_exact=True)[0] is place[0]]  # pylint: disable=protected-access
+        page.kind_buttons["albums"].emit("clicked")
+        yield 900
+        results["tab"].append(page.scrolled.get_vadjustment().get_value())
+
+        # A letter goes to the field, and Space doesn't
+        page.focus_first()
+        yield 500
+        results["letters"] = []
+
+        for keyval in (Gdk.KEY_space, Gdk.KEY_a):
+            page.on_type(Mock(), keyval, 0, Gdk.ModifierType(0))
+            results["letters"].append(window.widget.get_focus().is_ancestor(page.search_entry))
+
+        # A word with a mistake
+        page.search_entry.set_text("albun")
+        page.search_entry.emit("activate")
+        yield 500
+        results["suggested"] = page._suggest_query()  # pylint: disable=protected-access
+        page.search_suggested("album")
+        yield 500
+        results["num_suggested"] = page.num_shown > 0
+        page.search_entry.set_text("")
+        yield 500
+
+        # A whole genre
+        summary["items"] = ([album._replace(genre=("Jazz", "Dub", "Rock")[index % 3])
+                             for index, album in enumerate(albums)], songs)
+        page.refresh()
+        page.grouping_buttons["genres"].set_active(True)
+        yield 900
+        played = []
+        play_album, page.play_album = page.play_album, lambda file_paths, **_kwargs: played.append(set(file_paths))
+        page.shuffle_genre("Dub")
+        page.play_album = play_album
+        results["genre"] = [page.rows[0][0].genre == page.places[0].title,
+                            played == [{album.file_path for album in albums[1::3]}]]
 
         # Every menu opens, with all its commands
         results["menus"] = menus = {}

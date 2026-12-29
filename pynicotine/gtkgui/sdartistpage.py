@@ -951,6 +951,12 @@ class ArtistPage:
         if not self._is_starting:
             self._play(*find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists))
 
+    def shuffle_artist(self, artist):
+
+        page = self.collection_page
+        albums, songs = find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists)
+        page.shuffle([file_path for item in (*albums, *songs) for file_path in item.file_paths])
+
     def _play(self, albums, songs):
 
         from pynicotine.gtkgui.sdcollectionpage import get_album_songs  # pylint: disable=import-outside-toplevel

@@ -18972,3 +18972,8 @@ msgstr ""
 #, python-format
 msgid "Playing last: %s"
 msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr ""

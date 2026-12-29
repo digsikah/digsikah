@@ -461,3 +461,17 @@ class PlayerTest(TestCase):
         undo()
         self.assertEqual(player.file_path, others[0])
         self.assertEqual(player.get_next_files(), tuple(songs[1:]))
+
+    def test_a_double_click_on_the_song_that_plays_pauses_it(self):
+
+        from pynicotine.gtkgui import sdopen  # pylint: disable=import-outside-toplevel
+
+        songs = self._create_songs(2)
+        window = Mock(sd_player=self._play(songs, broken=()))
+
+        with patch.object(window.sd_player, "toggle") as toggle:
+            self.assertFalse(sdopen.pause_playing(window, [songs[1]]))
+            self.assertFalse(sdopen.pause_playing(window, songs))
+            toggle.assert_not_called()
+            self.assertTrue(sdopen.pause_playing(window, [songs[0]]))
+            toggle.assert_called_once()

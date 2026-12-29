@@ -142,7 +142,7 @@ class Note:
             is_ok, bounds = self.player_bar.compute_bounds(anchor)
 
             if is_ok:
-                rectangle.y = min(rectangle.y, int(bounds.get_y()))
+                rectangle.y = min(rectangle.y, int(bounds.get_y()) - self.BOTTOM_GAP)
 
         if self.popover.get_parent() is not anchor:
             self.popover.popdown()

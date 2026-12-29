@@ -20,6 +20,7 @@ from pynicotine.sdcollectionitems import THIS_MONTH
 from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import count_words
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
@@ -36,6 +37,7 @@ from pynicotine.sdcollectionitems import list_artists
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdcollectionitems import sort_found
 from pynicotine.sdcollectionitems import split_guests
+from pynicotine.sdcollectionitems import suggest_query
 from pynicotine.sdstats import FileTags
 
 
@@ -60,6 +62,27 @@ def get_titles(sections):
 
 
 class CollectionItemsTest(TestCase):
+
+    def test_a_word_with_a_mistake_is_suggested_as_it_is_written(self):
+
+        albums = create_albums(("Beyoncé", "Welcome to the Jungle", 2003, "Pop"), ("Metallica", "Load", 1996, "Metal"),
+                               ("Björk", "Post", 1995, "Pop"))
+        words = count_words(albums)
+
+        for text, query in (
+            ("welcomme", "welcome"),          # one more
+            ("wlecome", "welcome"),           # swapped
+            ("jungel welcome", "jungle welcome"),
+            ("Metalica", "metallica"),
+            ("beyonze", "beyoncé"),
+            ("metalicca", "metallica"),
+            ("lod", None),                    # too short
+            ("jungle post", None),            # both are there, but not together
+            ("wellcomme metalica", None),     # nor these
+            ("xylophone", None)
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(suggest_query(albums, words, text), query)
 
     def test_artists_of_a_song_only_when_they_say_something_new(self):
 

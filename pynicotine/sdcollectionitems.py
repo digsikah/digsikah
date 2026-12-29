@@ -24,6 +24,8 @@ from pynicotine.sdstats import get_song_title
 from pynicotine.sdstats import get_spellings
 from pynicotine.sdtitles import format_artist
 
+_WORD_PATTERN = re.compile(r"[^\W_]+(?:[·'’][^\W_]+)*")
+
 # Where shops and programs put what fits nowhere else: two artists in them may have nothing in common
 _VAGUE_GENRES = {
     "world", "world music", "worldmusic", "world ethnic", "ethnic", "international", "folk world country",
@@ -570,6 +572,76 @@ def find_items(items, text):
 
     words = fold(text)[0].split()
     return [item for item in items if all(word in item.search_text for word in words)] if words else items
+
+
+def count_words(items):
+    """{word: (as it's written, how many have it)}, of the titles and the artists. For suggest_query()."""
+
+    found = {}
+
+    for item in items:
+        for word in set(_WORD_PATTERN.findall(f"{item.title} {item.artist or ''}")):
+            folded = fold(word)[0]
+            written, num_items = found.get(folded, (word.lower(), 0))
+            found[folded] = (written, num_items + 1)
+
+    return found
+
+
+def _count_changes(word, other, limit):
+    """How many letters have to be added, left out, changed or swapped with the next one, or limit + 1 if more."""
+
+    if abs(len(word) - len(other)) > limit:
+        return limit + 1
+
+    before, last = None, list(range(len(other) + 1))
+
+    for row, letter in enumerate(word, start=1):
+        current = [row]
+
+        for column, other_letter in enumerate(other, start=1):
+            cost = min(last[column] + 1, current[column - 1] + 1, last[column - 1] + (letter != other_letter))
+
+            if row > 1 and column > 1 and letter == other[column - 2] and word[row - 2] == other_letter:
+                cost = min(cost, before[column - 2] + 1)
+
+            current.append(cost)
+
+        if min(current) > limit:
+            return limit + 1
+
+        before, last = last, current
+
+    return last[-1]
+
+
+def suggest_query(items, words, text):
+    """What you may have wanted to write when nothing is found: each word that nothing has, as the most alike there is.
+    None if there's none, or if nothing would be found with it either. Short words are too much like each other."""
+
+    suggested = []
+    is_changed = False
+
+    for word in fold(text)[0].split():
+        if any(word in other for other in words):
+            suggested.append(word)
+            continue
+
+        limit = 0 if len(word) < 4 else 1 if len(word) < 8 else 2
+        alike = []
+
+        for other, (written, num_items) in words.items() if limit else ():
+            if len(other) >= 4 and (num_changes := _count_changes(word, other, limit)) <= limit:
+                alike.append((num_changes, other[0] != word[0], -num_items, written))
+
+        if not alike:
+            return None
+
+        suggested.append(min(alike)[-1])
+        is_changed = True
+
+    query = " ".join(suggested)
+    return query if is_changed and find_items(items, query) else None
 
 
 def create_album_songs(albums, song_artists):

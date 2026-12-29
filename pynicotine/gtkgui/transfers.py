@@ -28,6 +28,7 @@ from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui import sdflaccheck
 from pynicotine.gtkgui import sdtagsdialog
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdcommon import is_banned
 from pynicotine.gtkgui.sdcommon import show_ban_moment
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
@@ -3157,7 +3158,8 @@ class Transfers:
             return
 
         if action == 1:    # Open File
-            self.on_open_file()
+            if not sdopen.pause_playing(self.window, self.get_selected_paths()):
+                self.on_open_file()
 
         elif action == 2:  # Open in File Manager
             self.on_open_file_manager()
@@ -3443,6 +3445,10 @@ class Transfers:
 
         if file_path and getattr(self.window, "sd_player", None) is not None:
             self.window.sd_player.play_file(file_path)
+
+    def get_selected_paths(self):
+        # Implemented in subclasses
+        raise NotImplementedError
 
     def on_open_file(self, *_args):
         # Implemented in subclasses

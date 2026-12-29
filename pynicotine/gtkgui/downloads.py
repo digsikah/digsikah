@@ -550,14 +550,16 @@ class Downloads(Transfers):
 
         open_folder(folder_path)
 
+    def get_selected_paths(self):
+        return [core.downloads.get_current_download_file_path(transfer) for transfer in self.selected_transfers]
+
     def on_open_file(self, *_args):
 
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
 
         # Only a finished song goes to the small player
-        file_paths = [core.downloads.get_current_download_file_path(transfer) for transfer in self.selected_transfers]
         sdopen.open_files(
-            self.window, file_paths,
+            self.window, self.get_selected_paths(),
             can_play=sdplayer.get_playable_download(self.selected_transfers, even_if_off=True) is not None)
 
     def on_browse_folder(self, *_args):

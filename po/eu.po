@@ -21579,3 +21579,8 @@ msgstr "Ondoren: %s"
 #, python-format
 msgid "Playing last: %s"
 msgstr "Amaieran: %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr "«%s» esan nahi zenuen?"

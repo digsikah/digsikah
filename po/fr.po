@@ -24022,3 +24022,8 @@ msgstr "À suivre : %s"
 #, python-format
 msgid "Playing last: %s"
 msgstr "En dernier : %s"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+#, python-format
+msgid "Did you mean “%s”?"
+msgstr "Vouliez-vous dire « %s » ?"
