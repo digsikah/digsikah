@@ -98,6 +98,7 @@ from pynicotine.sdcollectionitems import ArtistItem
 from pynicotine.sdcollectionitems import PileItem
 from pynicotine.sdcollectionitems import Section
 from pynicotine.sdcollectionitems import arrange_items
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdcollectionitems import count_words
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
@@ -168,7 +169,7 @@ def get_artist_text(item):
     """Whose it is. A song without tags says at least the folder it's in: with nothing, all of them look the same."""
 
     if item.is_compilation:
-        return _("Various artists")
+        return VARIOUS
 
     return item.artist or (item.is_song and os.path.basename(item.folder_path)) or "—"
 
@@ -408,8 +409,11 @@ class CollectionCell(Gtk.Button):
         self.cell.show_item(
             AlbumItem(item.key, item, item.title, artist, ending, None),
             self.page.covers, False, False)
+        # The abbreviation, in full under the pointer and for a screen reader
+        full_name = _("Various artists") if artist == VARIOUS else None
+        self.cell.labels[1].set_tooltip_text(full_name)
         set_name(self, ", ".join(filter(None, (
-            _("Play “%s”") % item.title if item.is_song else item.title, artist))))
+            _("Play “%s”") % item.title if item.is_song else item.title, full_name or artist))))
         self._fit_second_line(artist)
 
     def _fit_second_line(self, text):
@@ -1000,10 +1004,11 @@ class CollectionPage:
         self.various_box = Gtk.Box(spacing=8, visible=False)
         self.various_box.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=12, margin_bottom=12))
         various_content = Gtk.Box(spacing=8)
-        various_content.append(Gtk.Label(label=_("Various artists")))
+        various_content.append(Gtk.Label(label=VARIOUS))
         self.various_count = new_label(css_classes=("sd-t2",), ellipsize=False)
         various_content.append(self.various_count)
-        self.various_button = Gtk.ToggleButton(child=various_content, valign=Gtk.Align.CENTER)
+        self.various_button = Gtk.ToggleButton(child=various_content, valign=Gtk.Align.CENTER,
+                                               tooltip_text=_("Various artists"))
         set_name(self.various_button, _("Various artists"))
         add_css_class(self.various_button, "flat")
         add_css_class(self.various_button, "sd-collection-place")
@@ -3901,6 +3906,10 @@ class AlbumPage:
             texts.append(artist_button)
         else:
             texts.append(artist_label)
+
+            if album.is_compilation:
+                artist_label.set_tooltip_text(_("Various artists"))
+                set_name(artist_label, _("Various artists"))
 
         if fold(album.title)[0] != fold(artist)[0]:
             title_label = limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))

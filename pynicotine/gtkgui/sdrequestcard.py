@@ -19,6 +19,7 @@ from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.sdidle import idle_add
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdquality import get_shared_file
 from pynicotine.sdrequested import read_requested_item
 from pynicotine.sdsongs import get_album_quality
@@ -120,12 +121,12 @@ class RequestedItems(BackgroundReader):
 
 
 def get_artist_text(item, with_year=True):
-    """"Pulp · 1995", "Various artists · 1996", "5 folders"; "" when nothing is known."""
+    """"Pulp · 1995", "V.A. · 1996", "5 folders"; "" when nothing is known."""
 
     parts = []
 
     if item.artist is not None and not item.artist:
-        parts.append(_("Various artists"))
+        parts.append(VARIOUS)
 
     elif item.artist and item.artist.casefold() != item.title.casefold():
         parts.append(item.artist)
@@ -141,10 +142,10 @@ def get_artist_text(item, with_year=True):
 
 
 def get_full_title(item):
-    """"Pulp — Different Class", "Various artists — Disco 2001"."""
+    """"Pulp — Different Class", "V.A. — Disco 2001"."""
 
     if item.artist is not None and not item.artist:
-        return f"{_('Various artists')} — {item.title}"
+        return f"{VARIOUS} — {item.title}"
 
     return item.full_title
 
@@ -222,7 +223,13 @@ class RequestedCard(Gtk.Button):
         self.title.set_text(item.title)
         self.artist.set_text(details)
         self.artist.set_visible(bool(details))
-        sdkeyboard.set_name(self, ", ".join(text for text in (item.title, details) if text))
+        full_details = details
+
+        if details.startswith(VARIOUS):
+            full_details = details.replace(VARIOUS, _("Various artists"), 1)
+
+        self.artist.set_tooltip_text(full_details if full_details != details else None)
+        sdkeyboard.set_name(self, ", ".join(text for text in (item.title, full_details) if text))
 
         if item.file_path:
             self.cover.show_album(path, item, self.covers)

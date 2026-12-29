@@ -30,6 +30,7 @@ from pynicotine.sdcollection import get_size_and_date
 from pynicotine.sdcollection import group_albums
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
+from pynicotine.sdcollectionitems import VARIOUS
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_items
 from pynicotine.sdfoldertags import add_folder_tags
@@ -2537,7 +2538,8 @@ class OwnProfileView:
                 continue
 
             folder_path, album, title, artist = albums[index]
-            artist = _("Various artists") if artist == "" else artist or "—"
+            full_artist = _("Various artists") if artist == "" else artist or "—"
+            artist = VARIOUS if artist == "" else full_artist
             cell = AlbumCell(self._get_cover_size())
             cell.cover.can_shrink = True
             self.latest_covers.append(cell.cover)
@@ -2551,7 +2553,7 @@ class OwnProfileView:
 
             added = as_line_start(format_when(album.added_at)) if album is not None else ""
             button = Gtk.Button(child=cell, hexpand=True, valign=Gtk.Align.START,
-                                tooltip_text="\n".join(part for part in (title, artist, added) if part))
+                                tooltip_text="\n".join(part for part in (title, full_artist, added) if part))
             add_css_class(button, "flat")
             add_css_class(button, "sd-dash-album")
 
