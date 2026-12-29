@@ -20794,10 +20794,6 @@ msgid "Show statistics"
 msgstr "Mostra les estadístiques"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Resum públic"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
 msgstr "Els últims que hi has afegit"
 

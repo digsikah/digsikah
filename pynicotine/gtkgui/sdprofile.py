@@ -93,7 +93,6 @@ from pynicotine.gtkgui.sdprofileedit import ProfileEditor
 from pynicotine.gtkgui.sdprofileedit import SeenByOthersFlyout
 from pynicotine.gtkgui.sdprofileedit import VisibilityTag
 from pynicotine.gtkgui.sdprofileedit import create_flyout_button
-from pynicotine.gtkgui.sdprofileedit import get_visibility_text
 from pynicotine.gtkgui.sdprofileedit import is_in_open_field
 from pynicotine.gtkgui.sdprofileedit import remove_cover_button
 from pynicotine.gtkgui.sdprofileedit import save_settings
@@ -281,19 +280,16 @@ def create_chip(text):
     return chip
 
 
-def create_seen_mark(icon_name, text):
-    """Who sees a card, at the right of its title: an eye and a grey word."""
+def create_only_you():
+    """That nobody else sees a card, at the right of its title. Your profile doesn't say who sees each part: that's said
+    where it's chosen, in "Edit profile"."""
 
     mark = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
-    icon = Gtk.Image(icon_name=icon_name)
+    icon = Gtk.Image(icon_name="sd-eye-off-symbolic")
     add_css_class(icon, "sd-t2")
     mark.append(icon)
-    mark.append(new_label(text, css_classes=("sd-t2", "sd-small"), ellipsize=False))
+    mark.append(new_label(_("Only you"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
     return mark
-
-
-def create_only_you():
-    return create_seen_mark("sd-eye-off-symbolic", _("Only you"))
 
 
 def no_picture(username, small=False, size=None):
@@ -1915,7 +1911,6 @@ class OwnProfileView:
         from pynicotine.sdprofiletext import get_recommended  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import get_rules, get_sections  # pylint: disable=import-outside-toplevel
 
-        options = config.sections["souldigger"]
         sections_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         description = unescape(config.sections["userinfo"]["descr"] or "").strip()
 
@@ -1934,15 +1929,14 @@ class OwnProfileView:
 
         if sections:
             section = _section(spacing=4)
-            section.append(section_header(_("More about me"),
-                                          self.get_visibility_note(options.get("profile_sections_visible"))))
+            section.append(section_header(_("More about me")))
             section.append(sections_grid(sections))
             sections_box.append(section)
 
         rules = get_rules()
 
         section = _section(spacing=4)
-        section.append(section_header(_("My rules"), self.get_visibility_note(options.get("profile_rules_visible"))))
+        section.append(section_header(_("My rules")))
 
         for rule in rules:
             section.append(rule_row(rule))
@@ -1970,10 +1964,8 @@ class OwnProfileView:
         wishes = get_profile_wishes()
 
         if wishes:
-            # By default "Looking for" is yours alone: then it says "Only you", as any other section
             section = _section(spacing=8)
-            note = self.get_visibility_note(options.get("profile_wishes_visible", "nobody"))
-            section.append(section_header(_("Looking for"), note or _("From your Wishes")))
+            section.append(section_header(_("Looking for"), _("From your Wishes")))
             section.append(chips(wishes))
             sections_box.append(section)
 
@@ -2204,15 +2196,16 @@ class OwnProfileView:
             else:
                 numbers = _("%s in 30 days") % numbers
 
-        control = None
-
-        if self.page_id != "edit":
+        if self.page_id == "edit":
+            # At the edge, as who sees the other boxes. Here there's nothing to choose
+            control = create_only_you()
+        else:
             control = Gtk.Button(label=_("Show statistics"))
             # The page says the same as the box: the last 30 days, or everything if there's only activity from before
             control.connect("clicked", lambda *_args: self._open_statistics(
                 period=self.GLIMPSE_PERIOD if uploads or not statistics.transfers else "all"))
 
-        box = self._create_summary_box(_("Your statistics"), numbers, create_only_you(), control)
+        box = self._create_summary_box(_("Your statistics"), numbers, control)
         self.stories = StoryList(self, self.covers, has_click=self.page_id != "edit")
         self.stories.fill(statistics, uploads, period.today, True, self.source.is_reading("up", period))
 
@@ -2247,26 +2240,18 @@ class OwnProfileView:
 
     # Your music #
 
-    def _create_summary_box(self, title, numbers, mark, control):
-        """The boxes on the right, with the same header: the title, how much there is and who sees it, one
-        after the other, and at the right the button of the whole page."""
+    def _create_summary_box(self, title, numbers, control):
+        """The boxes on the right, with the same header: the title, how much there is and, at the right, the button of the
+        whole page or, in "Edit profile", who sees it."""
 
         box = self.create_dash_box(title, () if control is None else (control,))
         header = box.get_first_child()
         title_label = header.get_first_child()
-        title_label.set_hexpand(not numbers and mark is None)
+        title_label.set_hexpand(not numbers)
         title_label.set_ellipsize(Pango.EllipsizeMode.NONE)
-        numbers_label = full_text_when_cut(new_label(numbers, css_classes=("sd-t2", "sd-small")))
+        numbers_label = full_text_when_cut(new_label(numbers, css_classes=("sd-t2", "sd-small"), hexpand=True))
         numbers_label.set_visible(bool(numbers))
         header.insert_child_after(numbers_label, title_label)
-
-        if mark is None:
-            numbers_label.set_hexpand(True)
-        else:
-            mark.set_hexpand(True)
-            mark.set_halign(Gtk.Align.START)
-            header.insert_child_after(mark, numbers_label)
-
         return box
 
     def _build_recommended_box(self, recommended, summary):
@@ -2276,15 +2261,8 @@ class OwnProfileView:
 
         is_editing = self.page_id == "edit"
         count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
-
-        mark = control = None
-
-        if is_editing:
-            control = VisibilityTag(self, "profile_recommended_visible").widget
-        elif note := self.get_visibility_note(config.sections["souldigger"].get("profile_recommended_visible")):
-            mark = create_seen_mark("sd-eye-symbolic", note)
-
-        box = self._create_summary_box(_("Albums I recommend"), count, mark, control)
+        control = VisibilityTag(self, "profile_recommended_visible").widget if is_editing else None
+        box = self._create_summary_box(_("Albums I recommend"), count, control)
         albums = []
 
         for folder_path, title in recommended:
@@ -2316,7 +2294,7 @@ class OwnProfileView:
         """Your collection: how large it is, the last albums you added and the formats."""
 
         has_music = summary is not None and summary["files"]
-        mark = control = None
+        control = None
 
         if self.page_id == "edit":
             # Nothing here leads away while you edit: only who sees it, at the edge of every box
@@ -2326,11 +2304,8 @@ class OwnProfileView:
             control = Gtk.Button(label=_("Show collection"))
             control.connect("clicked", lambda *_args: self.show("collection"))
 
-            if has_music:
-                mark = self._create_collection_mark()
-
         box = self._create_summary_box(
-            _("Your collection"), self._get_collection_numbers(summary) if has_music else "", mark, control)
+            _("Your collection"), self._get_collection_numbers(summary) if has_music else "", control)
         box.set_vexpand(True)
 
         if not has_music:
@@ -2410,17 +2385,6 @@ class OwnProfileView:
 
         numbers.append(human_size(summary["bytes"]))
         return " · ".join(numbers)
-
-    def _create_collection_mark(self):
-        """Who sees it: by default, only you."""
-
-        visibility = config.sections["souldigger"]["profile_collection_visible"]
-
-        if visibility == "nobody":
-            return create_only_you()
-
-        # The covers never leave this computer: others read the numbers
-        return create_seen_mark("sd-eye-symbolic", self.get_visibility_note(visibility) or _("Public summary"))
 
     def _build_covers(self, albums, num_rows, on_remove=None):
         """Albums by their cover: [(folder, album, title, artist)]. A click opens them in "Your collection".
@@ -2564,11 +2528,6 @@ class OwnProfileView:
         window.myshares.on_add_folder()
 
     # History #
-
-    @staticmethod
-    def get_visibility_note(value):
-        """Next to a title, only when it isn't "Everyone"."""
-        return get_visibility_text(value) if value in {"following", "nobody"} else None
 
     def on_edit_profile(self, *_args):
         self.show("edit")

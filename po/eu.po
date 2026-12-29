@@ -19186,10 +19186,6 @@ msgid "Show statistics"
 msgstr "Erakutsi estatistikak"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Laburpen publikoa"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
 msgstr "Gehitu dituzun azkenak"
 

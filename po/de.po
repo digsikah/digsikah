@@ -22122,10 +22122,6 @@ msgid "Show statistics"
 msgstr "Statistiken anzeigen"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Öffentliche Übersicht"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
 msgstr "Zuletzt von dir hinzugefügt"
 
