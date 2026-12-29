@@ -8,6 +8,7 @@ import sys
 from unittest import skipUnless
 from unittest import TestCase
 from unittest.mock import Mock
+from unittest.mock import patch
 
 import gi
 
@@ -76,10 +77,19 @@ class TaskbarTest(TestCase):
     @skipUnless(sys.platform == "win32", "Only Windows has it")
     def test_windows_takes_it(self):
 
-        from pynicotine.gtkgui import sdtaskbar  # pylint: disable=import-outside-toplevel
+        # pylint: disable=import-outside-toplevel,no-name-in-module,unused-import
 
-        player = sdtaskbar.create_taskbar_player(self.window, Mock())
-        self.assertIsNotNone(player)
+        # As the program does when it starts: without it, the window doesn't say its handle
+        gi.require_version("GdkWin32", "4.0")
+        from gi.repository import GdkWin32  # noqa: F401
+        from pynicotine.config import config
+        from pynicotine.gtkgui import sdtaskbar
+
+        ui_config = patch.dict(config.sections["ui"], {"sd_accent": "turquesa"})
+        ui_config.start()
+        self.addCleanup(ui_config.stop)
+
+        player = sdtaskbar.TaskbarPlayer(self.window, Mock())
         player.show("Title", "Artist", None, True, True, False, False)
         player.hide()
         player.destroy()
