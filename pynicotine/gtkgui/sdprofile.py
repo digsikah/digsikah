@@ -46,6 +46,7 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import stand_on_line
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
@@ -2956,10 +2957,13 @@ class OwnProfileView:
         add_css_class(card, "sd-headed")
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
-        header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
-                                css_classes=("sd-box-title",), ellipsize=False))
+        texts = Gtk.Box(spacing=12, hexpand=True)
+        texts.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
+                               css_classes=("sd-box-title",), ellipsize=False))
         self.history_numbers = full_text_when_cut(new_label(css_classes=("sd-t2",), hexpand=True))
-        header.append(self.history_numbers)
+        texts.append(self.history_numbers)
+        stand_on_line(texts)
+        header.append(texts)
 
         # As wide as what it says, like the field of "Your collection"
         self.history_entry = search_entry = Gtk.SearchEntry(
