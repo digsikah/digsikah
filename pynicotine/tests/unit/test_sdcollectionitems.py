@@ -170,11 +170,34 @@ class CollectionItemsTest(TestCase):
             own_albums, own_songs = find_artist_music(artist, albums, songs, artists)
             return [album.title for album in own_albums], [(song.title, song.item.title) for song in own_songs]
 
-        # The latest first; the loose song isn't there again for being in the compilation too
-        self.assertEqual(find("Björk"), (["Both", "Own"], [("Hello", "Mix"), ("Loose", "Loose")]))
+        # From the first to the latest; the loose song isn't there again for being in the compilation too
+        self.assertEqual(find("Björk"), (["Own", "Both"], [("Loose", "Loose"), ("Hello", "Mix")]))
         self.assertEqual(find("Björk & Ana"), (["Both"], []))
         self.assertEqual(find("Nobody"), ([], []))
         self.assertEqual(find(""), ([], []))
+
+    def test_order_of_an_artist(self):
+        """From the first to the latest, by title in the same year, and what has no year at the end."""
+
+        years = {"New": 2013, "Zero": None, "b two": 2011, "A two": 2011, "Old": 2007}
+        tags = {f"/m/{title}/1.flac": FileTags("Dub", "Orxata", title, None, year) for title, year in years.items()}
+        tags.update({f"/v/{title}/{artist}.flac": FileTags("Dub", artist, title, None, year)
+                     for title, year in years.items() for artist in ("Orxata", "Ana", "Pau")})
+        tags.update({f"/s/{title}.flac": FileTags("Dub", "Orxata", None, None, year) for title, year in years.items()})
+        groups = {}
+
+        for path in tags:
+            if not path.startswith("/s/"):
+                groups.setdefault(path.rpartition("/")[0], []).append(path)
+
+        albums, songs = create_items(list(groups.items()), [path for path in tags if path.startswith("/s/")], tags, {})
+        artists = {path: file_tags.artist for path, file_tags in tags.items()}
+        own_albums, own_songs = find_artist_music("Orxata", albums, songs, artists)
+        order = ["Old", "A two", "b two", "New", "Zero"]
+
+        self.assertEqual([album.title for album in own_albums], order)
+        self.assertEqual([song.title for song in own_songs if song.item.is_song], order)
+        self.assertEqual([album.title for album, _paths in find_artist_appearances("Orxata", albums, artists)], order)
 
     def test_folder_is_an_album_only_when_everything_in_it_is(self):
 

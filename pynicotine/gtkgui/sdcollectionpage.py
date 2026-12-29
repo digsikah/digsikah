@@ -97,6 +97,7 @@ from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_piles
 from pynicotine.sdcollectionitems import find_items
 from pynicotine.sdcollectionitems import format_artist
+from pynicotine.sdcollectionitems import get_release_order
 from pynicotine.sdcollectionitems import pick_artist
 from pynicotine.sdfind import fold
 from pynicotine.sdstats import get_song_title
@@ -3495,8 +3496,9 @@ class AlbumPage:
 
         others = [item for item in self.collection_page.items[ALBUMS]
                   if item.sort_name == self.album.sort_name and item.key != self.album.key]
+        # With too many, the latest ones, and in the same order as in the page of the artist
         others.sort(key=lambda item: (-(item.year or 0), item.title.casefold()))
-        return others[:MORE_COLUMNS]
+        return sorted(others[:MORE_COLUMNS], key=lambda item: get_release_order(item.year, item.title))
 
     def _get_other_size(self):
         """As high as they are wide: the covers share the width of their box."""

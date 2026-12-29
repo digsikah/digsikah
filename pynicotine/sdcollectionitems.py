@@ -456,8 +456,14 @@ def _is_by_artist(text, names, artist):
     return bool(names) and (names <= _get_names(format_artist(text)) or split_guests(text, artist) is not None)
 
 
+def get_release_order(year, title):
+    """The order of a career: from the first album to the last, and at the end the ones with no known year."""
+
+    return not year, int(year or 0), title.casefold()
+
+
 def find_artist_music(artist, albums, songs, song_artists):
-    """(albums, [ArtistSong]) by an artist, alone or with others, the latest first."""
+    """(albums, [ArtistSong]) by an artist, alone or with others, from the first to the latest."""
 
     names = _get_names(format_artist(artist))
     known = {}
@@ -468,11 +474,8 @@ def find_artist_music(artist, albums, songs, song_artists):
 
         return known[text]
 
-    def sort_key(item):
-        return -(item.year or 0), item.title.casefold()
-
     own_albums = sorted((item for item in albums if not item.is_compilation and is_by_artist(item.artist)),
-                        key=sort_key)
+                        key=lambda item: get_release_order(item.year, item.title))
     own_keys = {item.key for item in own_albums}
     found = [ArtistSong(item.file_path, item.title, item.artist, item) for item in songs if is_by_artist(item.artist)]
 
@@ -491,12 +494,12 @@ def find_artist_music(artist, albums, songs, song_artists):
     for song in found:
         titles.setdefault(fold(song.title)[0], song)
 
-    return own_albums, sorted(titles.values(), key=lambda song: (*sort_key(song.item)[:1], song.title.casefold()))
+    return own_albums, sorted(titles.values(), key=lambda song: get_release_order(song.item.year, song.title))
 
 
 def find_artist_appearances(artist, albums, song_artists):
-    """[(album, [paths of their songs])]: the compilations and the albums of others where an artist is, the latest
-    first. Also with a song that you have loose too."""
+    """[(album, [paths of their songs])]: the compilations and the albums of others where an artist is, from
+    the first to the latest. Also with a song that you have loose too."""
 
     names = _get_names(format_artist(artist))
     known = {}
@@ -516,7 +519,7 @@ def find_artist_appearances(artist, albums, song_artists):
         if file_paths := [path for path in item.file_paths if is_by_artist(song_artists.get(path))]:
             found.append((item, file_paths))
 
-    return sorted(found, key=lambda appearance: (-(appearance[0].year or 0), appearance[0].title.casefold()))
+    return sorted(found, key=lambda appearance: get_release_order(appearance[0].year, appearance[0].title))
 
 
 def find_artist_transfers(artist, file_paths, transfers):
