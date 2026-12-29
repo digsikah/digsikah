@@ -411,7 +411,7 @@ class PlayerTest(TestCase):
             self.assertFalse(line.rest_label.get_visible())
 
     def test_the_time_left_is_next_to_the_moon(self):
-        """Over the list it's next to the title, instead of how many songs there are. Off, there's only the moon."""
+        """Over the list it's next to the title, with how many songs there are under it. Off, there's only the moon."""
 
         songs = self._create_songs(2)
         player = self._play(songs, broken=())
@@ -435,7 +435,7 @@ class PlayerTest(TestCase):
                 player.set_sleep("15")
                 self.assertEqual((label.get_text(), label.get_visible()), ("15 min", True))
                 self.assertEqual(button.get_parent(), window.sleep_title_box if is_list else window.sleep_box)
-                self.assertFalse(window.count_label.get_visible())
+                self.assertTrue(window.count_label.get_visible())
 
                 now[0] += 14 * 60 + 40
                 player._update()

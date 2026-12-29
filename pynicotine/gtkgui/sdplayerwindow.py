@@ -488,15 +488,14 @@ class PlayerWindow(Window):
         GLib.idle_add(leave)
 
     def _place_sleep_button(self):
-        """Over the list, with the time left it's next to the title, instead of how many songs there are: with the
-        window buttons, that are only seen with the pointer, it would be alone in the middle."""
+        """Over the list, with the time left it's next to the title: with the window buttons, that are only seen with
+        the pointer, it would be alone in the middle."""
 
         if self.sleep_button.get_popover().get_visible():
             # Once it's closed: the menu would go with the button
             return
 
         is_on = self.player.sleep.is_on
-        self.count_label.set_visible(not is_on)
         box = self.sleep_box if not self.is_list else self.sleep_title_box if is_on else self.window_buttons
 
         if self.sleep_button.get_parent() != box:
