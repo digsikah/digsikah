@@ -141,6 +141,14 @@ class CollectionPageTest(TestCase):
                          {("Someone", "Not mine"), ("Someone", "Another")})
         self.assertEqual(artist["songs"], ["/none/loose.flac"])
         self.assertEqual(artist["played"], [[1, "/none/loose.flac"], [301, None]])
+        (oldest_first, is_filled, num_covers), (newest_first, is_filled_again, _num), covers = artist["blocks"]
+        years = [year for year in oldest_first if year]
+        self.assertEqual(years, sorted(years))
+        self.assertEqual(newest_first, years[::-1] + oldest_first[len(years):])
+        self.assertEqual((len(oldest_first), is_filled, is_filled_again, num_covers), (300, True, True, 0))
+        self.assertEqual(covers, [[], True, 300])
+        self.assertEqual(artist["blocks_chosen"], [False, True])
+        self.assertEqual(artist["blocks_played"], [[True, True]])
         self.assertEqual(results["favorites"], [
             [False, 0, False], [True, 1, True], [True, 5, True], [True, 7, True], [False, 0, False]])
         self.assertEqual(results["favorites_list"], ["Favorites", 7])

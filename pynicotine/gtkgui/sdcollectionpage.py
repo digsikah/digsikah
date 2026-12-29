@@ -255,6 +255,7 @@ class PagePosition:
     value: float = field(default=0, compare=False)
     is_showing_all: bool = field(default=False, compare=False)
     is_showing_related: bool = field(default=False, compare=False)
+    is_showing_songs: bool = field(default=None, compare=False)  # of an artist; None: as you chose
 
 
 def scroll_to_value(scrolled, value, num_tries=JUMP_TRIES):

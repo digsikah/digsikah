@@ -4289,7 +4289,6 @@ button.sd-artist-picture:focus-visible { outline-offset: -4px; }
 label.sd-artist-summary { color: var(--sd-t2); }
 .sd-artist-shade label.sd-artist-summary { color: #ffffff; }
 /* An album with its songs under it: 16 px around its cover, and 12 to them, with the 4 of the list */
-image.sd-order-arrow { margin: 0 -2px 0 -3px; }  /* What is drawn, at 8 px from the text and 12 from the edge */
 box.sd-album-header { padding: 16px 16px 8px 16px; }
 button.sd-artist-command { min-width: 32px; padding: 0; }
 button.sd-artist-command:checked { background-color: color-mix(in srgb, var(--sd-accent) 38%, transparent); color: var(--sd-t00); }

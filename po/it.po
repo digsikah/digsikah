@@ -24390,3 +24390,23 @@ msgstr "Sposta all'inizio"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Sposta alla fine"
+
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "Metti in pausa «%s»"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Newest first"
+msgstr "Prima i più recenti"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Oldest first"
+msgstr "Prima i più vecchi"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "With their songs"
+msgstr "Con i brani"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show all albums"
+msgstr "Mostra tutti gli album"

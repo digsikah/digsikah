@@ -408,6 +408,47 @@ def main():
         yield 1500
         results["artist"]["played"] = [(len(file_paths), first_path) for file_paths, first_path in played]
 
+        # All the albums with their songs, one under the other: they play down the page, and either end can go first
+        def get_blocks():
+            return [[block.album.year for block in artist_page.album_blocks],
+                    all(len(block.song_list.song_rows) == len(block.album.file_paths)
+                        for block in artist_page.album_blocks),
+                    len(artist_page.album_cells)]
+
+        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, True)
+
+        for _try in range(100):
+            yield 100
+
+            if get_blocks()[1]:
+                break
+
+        results["artist"]["blocks"] = [get_blocks()]
+        blocks = artist_page.album_blocks
+        rows = [block.song_list.get_row_at_index(0) for block in blocks[:2]]
+        blocks[0].song_list.select_row(rows[0])
+        blocks[1].song_list.select_row(rows[1])
+        results["artist"]["blocks_chosen"] = [
+            block.song_list.get_selected_row() is not None for block in blocks[:2]]
+        num_played = len(played)
+        blocks[1].song_list.emit("row-activated", rows[1])
+        results["artist"]["blocks_played"] = [
+            [len(file_paths) == sum(len(album.file_paths) for album in artist_page.albums),
+             first_path == rows[1].sd_file_path] for file_paths, first_path in played[num_played:]]
+        artist_page.on_order_clicked()
+
+        for _try in range(100):
+            yield 100
+
+            if get_blocks()[1]:
+                break
+
+        results["artist"]["blocks"].append(get_blocks())
+        artist_page.on_order_clicked()
+        artist_page.on_view_toggled(SimpleNamespace(get_active=lambda: True), None, False)
+        yield 300
+        results["artist"]["blocks"].append(get_blocks())
+
         # The hearts: a loose song and six of the albums. With more than five, the rest are one click away
         def get_favorites():
             song_list = artist_page.favorites_list

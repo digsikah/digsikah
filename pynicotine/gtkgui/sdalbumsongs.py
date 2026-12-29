@@ -303,7 +303,7 @@ class AlbumHeader(Gtk.Box):
         self.play = play
         self.album = None
         self.cover = Cover(BLOCK_COVER_SIZE)
-        self.title_label = full_text_when_cut(new_label(css_classes=("sd-subtitle",)))
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-large-strong",)))
         self.details_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
@@ -358,17 +358,17 @@ class AlbumBlock(Gtk.Box):
 
     __gtype_name__ = "DigsikahAlbumBlock"
 
-    def __init__(self, page, album, songs):
-        """page: the ArtistPage. songs: [AlbumSong], or none while they are read."""
+    def __init__(self, page, album):
+        """page: the ArtistPage. Its songs come with show_songs(); until then, there is their room."""
 
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.page = page
         self.album = album
         self.song_list = None
-        self.header = AlbumHeader(page.collection_page, self.on_play)
+        self.header = AlbumHeader(page.collection_page, lambda: page.play_from_album(album))
         self.cover = self.header.cover
         self.append(self.header)
-        self.show_songs(songs)
+        self.show_songs([])
 
     def show_songs(self, songs):
 
@@ -387,10 +387,6 @@ class AlbumBlock(Gtk.Box):
         self.song_list.connect("row-selected", self.page.on_album_song_selected)
         self.append(self.song_list)
         self.song_list.update_playing()
-
-    def on_play(self):
-        if self.song_list.songs:
-            self.page.play_all(self.song_list.songs[0].file_path)
 
     def update_playing(self):
         self.header.update_playing()

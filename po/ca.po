@@ -23587,17 +23587,22 @@ msgstr "Mou al principi"
 msgid "Move to the end"
 msgstr "Mou al final"
 
+#: pynicotine/gtkgui/sdalbumsongs.py
 msgid "Pause “%s”"
 msgstr "Posa en pausa «%s»"
 
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "Newest first"
 msgstr "Primer els més nous"
 
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "Oldest first"
 msgstr "Primer els més antics"
 
+#: pynicotine/gtkgui/sdartistpage.py
 msgid "With their songs"
 msgstr "Amb les cançons"
 
+#: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show all albums"
 msgstr "Mostra tots els àlbums"
