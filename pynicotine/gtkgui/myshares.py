@@ -4146,10 +4146,7 @@ class MyShares:
         if are_waiting:
             number.set_valign(Gtk.Align.CENTER)
         else:
-            add_css_class(heading, "sd-same-line")
-
-            for label in heading:
-                label.set_valign(Gtk.Align.BASELINE_FILL)
+            sdlayout.stand_on_line(heading)
 
         section.append(heading)
 
@@ -5171,11 +5168,7 @@ class MyShares:
         if when:
             # On its own, not in a sentence: "Just now", as "Yesterday" in the lists of Social
             top.append(_label(as_line_start(when), css_classes=("dim-label",)))
-            add_css_class(top, "sd-same-line")
-
-            for child in top:
-                if isinstance(child, Gtk.Label):
-                    child.set_valign(Gtk.Align.BASELINE_FILL)
+            sdlayout.stand_on_line(top)
 
         text_box.append(top)
         text_box.append(description)

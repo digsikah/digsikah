@@ -21977,3 +21977,23 @@ msgstr "Eraman hasierara"
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move to the end"
 msgstr "Eraman amaierara"
+
+#: pynicotine/gtkgui/sdalbumsongs.py
+msgid "Pause “%s”"
+msgstr "Pausatu «%s»"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Newest first"
+msgstr "Berrienak lehenengo"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "Oldest first"
+msgstr "Zaharrenak lehenengo"
+
+#: pynicotine/gtkgui/sdartistpage.py
+msgid "With their songs"
+msgstr "Abestiekin"
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Show all albums"
+msgstr "Erakutsi album guztiak"

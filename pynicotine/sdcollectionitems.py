@@ -109,7 +109,7 @@ class PileItem(NamedTuple):
     songs: tuple             # (CollectionItem, ...)
     file_paths: tuple
 
-    artist = sort_name = genre = folder_path = ""
+    artist = album_title = sort_name = genre = folder_path = ""
     folder_paths = ()
     is_song = False
     is_compilation = True

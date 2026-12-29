@@ -87,20 +87,22 @@ def _get_text(label, root):
     return (left, top + first_base + ink.y / 10 / Pango.SCALE, left + logical.width, top + first_base, top + last_base)
 
 
-def _is_in_row(widget):
-    return any(isinstance(ancestor, Gtk.ListBoxRow) for ancestor in get_ancestors(widget))
+def _get_row(widget):
+    """The row of a list it's in, or None. A loose song of the collection is a button as wide as one."""
+    return next((ancestor for ancestor in get_ancestors(widget)
+                 if isinstance(ancestor, Gtk.ListBoxRow) or ancestor.has_css_class("sd-song-tile")), None)
 
 
 def _get_labels_beside(icon, root):
 
     icon_left, icon_top, icon_right, icon_bottom = _get_rect(icon, root)
     gap = LARGEST_GAP * get_ui_scale()
-    row = next((ancestor for ancestor in get_ancestors(icon) if isinstance(ancestor, Gtk.ListBoxRow)), None)
+    row = _get_row(icon)
 
     for ancestor in get_ancestors(icon):
         found = []
 
-        if isinstance(ancestor, Gtk.ListBoxRow) and has_whole_pixels():
+        if ancestor is row and has_whole_pixels():
             # At the other end of a row with only one line, as the heart of a song
             gap = root.get_width()
 
@@ -115,7 +117,7 @@ def _get_labels_beside(icon, root):
                 found.append((label, text))
 
         if found:
-            if isinstance(ancestor, Gtk.ListBoxRow):
+            if ancestor is row:
                 # The main text, not a smaller one beside it
                 found = [max(found, key=lambda item: item[1][3] - item[1][1])]
 
@@ -129,8 +131,7 @@ def _get_labels_beside(icon, root):
 
             return found, column
 
-        if ancestor is root or isinstance(ancestor, Gtk.ListBoxRow) or (
-                isinstance(ancestor, Gtk.Button) and row is None):
+        if ancestor is root or ancestor is row or row is None and isinstance(ancestor, Gtk.Button):
             break
 
     return [], ([], [])
@@ -294,7 +295,7 @@ def get_base_problems(root):
             continue
 
         # In a row all of it is one line, however far; in other places, only what is close
-        gap = root.get_width() if _is_in_row(box) else LARGEST_GAP * get_ui_scale()
+        gap = root.get_width() if _get_row(box) is not None else LARGEST_GAP * get_ui_scale()
         groups = []
         last_right = None
 

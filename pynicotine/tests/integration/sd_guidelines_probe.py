@@ -95,6 +95,12 @@ def main():
                     [MissingAlbum("Dub from the Roots", "1974", 3)])
                 return
 
+            if page_id == "collection-found":
+                # Its songs one under the other, and one of them in the player
+                window.sd_users.own_profile.show("collection")
+                window.sd_users.own_profile.collection_page.search_entry.set_text("Tubby")
+                return
+
             if page_id == "artists":
                 # With one that has an album, and one that only has a song
                 collection_page = window.sd_users.own_profile.collection_page
@@ -373,6 +379,7 @@ def main():
             ("album", lambda: show_own_profile("album")),
             ("list", lambda: show_own_profile("list")),
             ("artist", lambda: show_own_profile("artist")),
+            ("collection-found", lambda: show_own_profile("collection-found")),
             ("profile-edit", show_edit_profile),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),

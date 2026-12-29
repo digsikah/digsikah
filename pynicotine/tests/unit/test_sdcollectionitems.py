@@ -21,6 +21,7 @@ from pynicotine.sdcollectionitems import THIS_WEEK
 from pynicotine.sdcollectionitems import YEARS
 from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sdcollectionitems import count_words
+from pynicotine.sdcollectionitems import ListItem
 from pynicotine.sdcollectionitems import create_album_songs
 from pynicotine.sdcollectionitems import create_artist_items
 from pynicotine.sdcollectionitems import create_folder_album
@@ -460,6 +461,10 @@ class CollectionItemsTest(TestCase):
         ska = create_albums(*(("Artist", title, 1990, "") for title in (
             "Skank In The Air", "Big Skank", "Klub Ska", "Ska Dub", "Ska")))
         self.assertEqual(sort(ska, "ska"), ["Ska", "Ska Dub", "Klub Ska", "Skank In The Air", "Big Skank"])
+
+        # Your lists are found together with all the rest
+        found = {"albums": ska, "lists": [ListItem("Ska forever", "", 1, (), ()), ListItem("Skate", "", 2, (), ())]}
+        self.assertEqual([item.title for item in sort_found(found, "ska")["lists"]], ["Ska forever", "Skate"])
 
         # In brackets, after all of them
         ska = create_albums(*(("Artist", title, 1990, "") for title in ("Hey (Ska Remix)", "Big Skank", "Ska (Live)")))
