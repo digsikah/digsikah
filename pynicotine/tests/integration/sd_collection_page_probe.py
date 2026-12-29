@@ -263,6 +263,15 @@ def main():
             [label.get_label() for label in cell.cell.labels[1:]] + [str(cell.item.year or "")]
             for cell in album_page.other_cells]
 
+        # Its card, from top to bottom: the names, what can be done with it, a line and what it is
+        texts = album_page.play_button.get_parent().get_parent()
+        results["album_card"] = []
+        part = texts.get_first_child()
+
+        while part is not None:
+            results["album_card"].append(type(part).__name__)
+            part = part.get_next_sibling()
+
         # The title of a box, and what is said of it beside it, with their letters on the same line
         box = profile.create_dash_box("Songs", note="34 min")
         album_page.box.append(box)
