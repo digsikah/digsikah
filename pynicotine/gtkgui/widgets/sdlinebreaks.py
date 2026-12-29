@@ -12,6 +12,8 @@ WORD_JOINER = "\u2060"  # after a hyphen, the line doesn't break either
 # The word that opens a sentence, with the space after it, and the next one too when both are short ("If you")
 SENTENCE_START = re.compile(
     r"(?:(?<=[.!?:…] )|(?<=[.!?…][»”)] ))(?:[^\W\d_]{1,3} (?=[^\W\d_]{1,3} ))?[^\s<>]{1,16} (?=\S)")
+# "Vol. 4", "Pt. 2": the dot of a short word doesn't end a sentence before a number, and the two go together
+SHORT_WORD_NUMBER = re.compile(r"(\b[^\W\d_]{1,4}\.) (?=\d)")
 LAST_WORD = re.compile(r" (?=[^\s<>]{1,16}$)")
 # "baixar-te", "Klick-ID": the short piece after a hyphen isn't left at the start of a line. Not inside
 # the address of a link (<a href="…">), which would stop working
@@ -32,6 +34,7 @@ def tie_words(text, last_letters=0):
     if len(text) < MIN_LENGTH:
         return text
 
+    text = SHORT_WORD_NUMBER.sub(r"\1" + NO_BREAK_SPACE, text)
     text = SENTENCE_START.sub(
         lambda match: match.group().replace(" ", NO_BREAK_SPACE).replace("-", "-" + WORD_JOINER), text)
     text = SHORT_PIECE.sub("-" + WORD_JOINER, text)

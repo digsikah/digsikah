@@ -20,6 +20,11 @@ class LineBreaksTest(TestCase):
             "Quan s'acabi, el programa t'avisarà. Si\u00a0no\u00a0vols esperar, tanca aquesta "
             "finestra\u00a0ara")
 
+    def test_number_after_a_short_word(self):
+
+        text = tie_words("Welcome To The Jungle, Vol. 4: The Ultimate Jungle Cakes Drum & Bass Compilation")
+        self.assertTrue(text.startswith("Welcome To The Jungle, Vol.\u00a04: "))
+
     def test_only_spaces_change(self):
 
         text = "One sentence that is quite long. It has another one! And <b>bold</b> words. A last one…"

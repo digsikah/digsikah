@@ -18,7 +18,6 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
-from pynicotine.gtkgui.sdalbumsongs import SongCover
 from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdalbumsongs import update_playing_row
 from pynicotine.gtkgui.sdartistcell import ArtistCell
@@ -31,6 +30,7 @@ from pynicotine.gtkgui.sdmorealbums import MoreAlbums
 from pynicotine.gtkgui.sdmorealbums import create_two_lines
 from pynicotine.gtkgui.sdplayer import FailedMark
 from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdstatspage import Cover
 from pynicotine.gtkgui.widgets import sdhere
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -804,7 +804,8 @@ class ArtistPage:
             controls.append(show_button)
 
         box = self.own_profile.create_dash_box(_("Loose songs"), controls)
-        num_columns = 2 if self._get_music_width() >= 2 * MIN_SONG_WIDTH else 1
+        # A song alone has all the width: its name isn't cut beside an empty column
+        num_columns = 2 if len(songs) > 1 and self._get_music_width() >= 2 * MIN_SONG_WIDTH else 1
         margin = MARGIN - SONG_PADDING
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=GAP, row_spacing=4, margin_start=margin,
                         margin_end=margin, margin_top=GAP, margin_bottom=GAP)
@@ -826,22 +827,22 @@ class ArtistPage:
 
         item = song.item
         content = Gtk.Box(spacing=GAP)
-        cover = SongCover(SONG_COVER_SIZE, lambda: self.play_songs(song.file_path, can_pause=True))
+        cover = Cover(SONG_COVER_SIZE)
+        cover.set_icon_name("sd-music-note-symbolic")
+        cover.set_valign(Gtk.Align.CENTER)
         cover.show_album(item.key, item, self.collection_page.covers)
         content.append(cover)
 
         # Who else made it
         artist = song.artist if item.sort_name != fold(self.artist)[0] else ""
-        content.append(create_two_lines(
-            item.title, " · ".join(part for part in (artist, str(item.year or "")) if part)))
-        bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
-        content.append(bars)
+        content.append(create_two_lines(
+            item.title, " · ".join(part for part in (artist, str(item.year or "")) if part), after_title=bars))
         failed_mark = FailedMark()
         content.append(failed_mark)
 
         tile = ArtistSongTile(content, self, song.file_path)
-        tile.sd_cover = cover
         tile.sd_bars = bars
         tile.sd_failed_mark = failed_mark
         tile.sd_name = item.title

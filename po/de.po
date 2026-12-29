@@ -22672,16 +22672,11 @@ msgid "Type a name in “Your collection”: albums, artists and songs come up t
 msgstr "Gib in „Deine Sammlung“ einen Namen ein: Alben, Künstler und Songs erscheinen zusammen."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose song with “%s”"
-msgstr "Kein einzelner Song passt zu „%s“"
+msgid "No song with “%s”"
+msgstr "Kein Song passt zu „%s“"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the albums"
-msgstr "Alben anzeigen"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Einzelne Songs anzeigen"
+msgid "But there are: %s"
+msgstr "Aber es gibt: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Reading the tags of your files… %(num)s of %(total)s"
@@ -22693,20 +22688,6 @@ msgid "%(num)s song"
 msgid_plural "%(num)s songs"
 msgstr[0] "%(num)s Song"
 msgstr[1] "%(num)s Songs"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s album."
-msgid_plural "There are %(num)s albums."
-msgstr[0] "Es gibt %(num)s Album."
-msgstr[1] "Es gibt %(num)s Alben."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s loose song."
-msgid_plural "There are %(num)s loose songs."
-msgstr[0] "Es gibt %(num)s einzelnen Song."
-msgstr[1] "Es gibt %(num)s einzelne Songs."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your music as covers"
@@ -23823,17 +23804,6 @@ msgstr "Nur Songs"
 #, python-format
 msgid "No artist with “%s”"
 msgstr "Kein Künstler passt zu „%s“"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the artists"
-msgstr "Künstler anzeigen"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s artist."
-msgid_plural "There are %(num)s artists."
-msgstr[0] "Es gibt %(num)s Künstler."
-msgstr[1] "Es gibt %(num)s Künstler."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your artists, with their pictures"

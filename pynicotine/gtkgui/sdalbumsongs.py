@@ -7,7 +7,6 @@ loose ones, each with its own cover."""
 import os
 
 from itertools import groupby
-from time import monotonic
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -34,50 +33,6 @@ DURATION_WIDTH = 48
 MAX_SONGS = 200  # of a genre or a decade; the rest, with a click
 PLAY_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter}
 CHOOSE_KEYS = {Gdk.KEY_space, Gdk.KEY_KP_Space}
-
-
-class SongCover(Gtk.Overlay):
-    """The cover of a loose song. Under the pointer it has a ▶ that plays it with one click; the rest of the cover
-    only chooses the song, as its name does."""
-
-    __gtype_name__ = "DigsikahSongCover"
-
-    def __init__(self, size, on_play):
-
-        super().__init__(valign=Gtk.Align.CENTER)
-        self.on_play = on_play
-        self._clicked_at = 0
-        self.cover = Cover(size)
-        self.cover.set_icon_name("sd-music-note-symbolic")
-        self.set_child(self.cover)
-
-        # Enter plays the song that has the focus: this one would only be another stop
-        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.END,
-                                      focusable=False, focus_on_click=False)
-        add_css_class(self.play_button, "sd-song-play")
-        self.play_button.connect("clicked", self._on_play_clicked)
-        self.add_overlay(self.play_button)
-        self.set_playing(False)
-
-    def show_album(self, *args):
-        self.cover.show_album(*args)
-
-    def set_playing(self, is_playing):
-
-        text = _("Pause") if is_playing else _("Play")
-        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
-        self.play_button.set_tooltip_text(text)
-        set_name(self.play_button, text)
-
-    def _on_play_clicked(self, *_args):
-
-        last_click, self._clicked_at = self._clicked_at, monotonic()
-
-        if self._clicked_at - last_click < self.get_settings().get_property("gtk-double-click-time") / 1000:
-            # A double click, as on the rest of the song: the second one would pause it
-            return
-
-        self.on_play()
 
 
 class SongTile(Gtk.Box):
@@ -156,9 +111,6 @@ def update_playing_row(row, file_path, playing_path, is_playing, player):
     row.sd_bars.set_visible(is_open)
     row.sd_bars.set_playing(is_open and is_playing)
     set_css_class(row, "sd-playing", is_open)
-
-    if row.sd_cover is not None:
-        row.sd_cover.set_playing(is_open and is_playing)
 
     reason = row.sd_failed_mark.update(player, file_path)
     set_name(row, ", ".join(filter(None, (row.sd_name, reason))))
@@ -244,7 +196,6 @@ class AlbumSongs(Gtk.ListBox):
         content.append(duration_label)
 
         row = Gtk.ListBoxRow(child=content)
-        row.sd_cover = None
         row.sd_bars = bars
         row.sd_failed_mark = failed_mark
         row.sd_name = ", ".join(filter(None, (song.title, credits_text)))
@@ -300,13 +251,14 @@ class SongLine(Gtk.Box):
         self.title_label = new_label(css_classes=("sd-body",))
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
 
-        for label in (self.title_label, self.artist_label):
-            self.texts.append(full_text_when_cut(label))
-
-        self.append(self.texts)
-        self.bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
-        self.append(self.bars)
+        title_line = Gtk.Box(spacing=8)
+        title_line.append(full_text_when_cut(self.title_label))
+        title_line.append(self.bars)
+        self.texts.append(title_line)
+        self.texts.append(full_text_when_cut(self.artist_label))
+        self.append(self.texts)
         self.failed_mark = FailedMark()
         self.append(self.failed_mark)
         self.append(Gtk.Box(hexpand=True))
@@ -365,7 +317,6 @@ class PileSongs(Gtk.ListBox):
         line = SongLine(is_narrow)
         line.show_song(item, artist, duration, self.collection_page.covers)
         row = Gtk.ListBoxRow(child=line)
-        row.sd_cover = None  # as the songs of an album: a ▶ would leave nothing of the cover to choose it with
         row.sd_bars = line.bars
         row.sd_failed_mark = line.failed_mark
         row.sd_name = ", ".join(filter(None, (item.title, artist)))

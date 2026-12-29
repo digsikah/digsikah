@@ -19736,16 +19736,11 @@ msgid "Type a name in “Your collection”: albums, artists and songs come up t
 msgstr "Idatzi izen bat «Zure bilduma» atalean: albumak, artistak eta abestiak batera agertzen dira."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose song with “%s”"
-msgstr "Ez dago «%s» duen abesti solterik"
+msgid "No song with “%s”"
+msgstr "Ez dago «%s» duen abestirik"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the albums"
-msgstr "Erakutsi albumak"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Erakutsi abesti solteak"
+msgid "But there are: %s"
+msgstr "Baina badaude: %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Reading the tags of your files… %(num)s of %(total)s"
@@ -19757,20 +19752,6 @@ msgid "%(num)s song"
 msgid_plural "%(num)s songs"
 msgstr[0] "%(num)s abesti"
 msgstr[1] "%(num)s abesti"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s album."
-msgid_plural "There are %(num)s albums."
-msgstr[0] "Album %(num)s dago."
-msgstr[1] "%(num)s album daude."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s loose song."
-msgid_plural "There are %(num)s loose songs."
-msgstr[0] "Abesti solte %(num)s dago."
-msgstr[1] "%(num)s abesti solte daude."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your music as covers"
@@ -20887,17 +20868,6 @@ msgstr "Abestiak soilik"
 #, python-format
 msgid "No artist with “%s”"
 msgstr "Ez dago «%s» duen artistarik"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the artists"
-msgstr "Erakutsi artistak"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s artist."
-msgid_plural "There are %(num)s artists."
-msgstr[0] "Artista %(num)s dago."
-msgstr[1] "%(num)s artista daude."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your artists, with their pictures"

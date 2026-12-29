@@ -2140,6 +2140,8 @@ button.sd-titlebar-back:hover { background-color: var(--sd-hover); }
 .sd-segmented > button { min-height: 26px; padding: 0 12px; border-radius: 4px; background: none; box-shadow: none; color: var(--sd-t2); }
 .sd-segmented > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-segmented > button:checked { background-color: var(--sd-sel); color: var(--sd-t0); }
+/* Its number: the grey of the others is hard to read over the accent (3.9:1 in the dark). This is 6 or more */
+.sd-segmented > button:checked label.sd-t2 { color: color-mix(in srgb, var(--sd-t0) 80%, transparent); }
 /* The accent colours as circles */
 button.sd-swatch { min-width: 22px; min-height: 22px; padding: 0; border-radius: 11px; box-shadow: none; border: none; }
 button.sd-swatch:hover { box-shadow: 0 0 0 2px var(--sd-l3); }
@@ -4184,11 +4186,6 @@ button.sd-song-tile:active { background-color: var(--sd-press); }
 /* Chosen, as a row of a list: its background and the pill. What plays is the other one, with bars and green letters */
 button.sd-song-tile.sd-current { background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
     background-size: 3px 14px; background-position: left center; background-repeat: no-repeat; }
-/* The ▶ of a song, in the corner of its cover: the rest of the cover chooses, so it leaves room for it */
-button.sd-song-play { min-width: 24px; min-height: 24px; margin: 4px; padding: 0; border: none; border-radius: 12px;
-    color: var(--sd-onA); background: var(--sd-accent); box-shadow: none; opacity: 0; -gtk-icon-size: 12px; }
-button.sd-song-play:hover { background: color-mix(in srgb, var(--sd-accent) 90%, var(--sd-t00)); }
-button.sd-song-tile:hover button.sd-song-play { opacity: 1; }
 button.sd-song-tile.sd-playing:not(.sd-found):not(.sd-here-light):not(.sd-current) label, button.sd-song-tile.sd-playing .sd-playing-bars { color: var(--sd-accent); }
 /* Whose album it is, as a link: its letters at the edge of the other lines */
 button.sd-album-artist { min-height: 0; padding: 0 4px; margin: 0 -4px; border-radius: 4px; }

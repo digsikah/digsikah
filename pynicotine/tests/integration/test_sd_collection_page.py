@@ -166,7 +166,7 @@ class CollectionPageTest(TestCase):
             "titles": [["Dub", 5], ["House", 4]], "num_shuffled": 9,
             "opened": ["album", "Dub", 5, "Back to Your collection"], "played": [5, 2], "back": ["collection", "songs"],
             "from_player": ["House", True], "search": [2, True, False],
-            "click": [[0, True], [1, True], 2, False], "by_date": [3, True],
+            "click": [[0, True], [1, True], False], "by_date": [3, True],
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
             "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],

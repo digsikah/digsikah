@@ -30,7 +30,6 @@ from pynicotine.gtkgui import sdartistpass
 from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.sdalbumsongs import AlbumSongs
 from pynicotine.gtkgui.sdalbumsongs import PileSongs
-from pynicotine.gtkgui.sdalbumsongs import SongCover
 from pynicotine.gtkgui.sdalbumsongs import SongTile
 from pynicotine.gtkgui.sdartistcell import ArtistCell
 from pynicotine.gtkgui.sdartistcell import ArtistCircle
@@ -378,7 +377,10 @@ class CollectionCell(Gtk.Button):
             sdhere.stop(self.cover_box)
 
         self.item = item
-        artist = self.page.get_item_text(item)
+        # In the list of the compilations, whose they are would be the same under each one
+        is_among_compilations = (self.width is None and self.page.is_various and item.is_compilation
+                                 and not isinstance(item, PileItem))
+        artist = "" if is_among_compilations else self.page.get_item_text(item)
         self.play_mark.set_visible(item.is_song)
         set_css_class(self, "sd-plays", item.is_song)
         self.update_playing()
@@ -387,10 +389,12 @@ class CollectionCell(Gtk.Button):
         self.cell.labels[2].set_ellipsize(
             Pango.EllipsizeMode.END if last_line and not last_line.isdigit() else Pango.EllipsizeMode.NONE)
 
+        ending = f" · {last_line}" if artist and last_line else last_line
         self.cell.show_item(
-            AlbumItem(item.key, item, item.title, artist, f" · {last_line}" if last_line else "", None),
+            AlbumItem(item.key, item, item.title, artist, ending, None),
             self.page.covers, False, False)
-        set_name(self, (_("Play “%s”") % item.title if item.is_song else item.title) + f", {artist}")
+        set_name(self, ", ".join(filter(None, (
+            _("Play “%s”") % item.title if item.is_song else item.title, artist))))
         self._fit_second_line(artist)
 
     def _fit_second_line(self, text):
@@ -427,23 +431,28 @@ class SongCell(SongTile):
         self.set_valign(Gtk.Align.START)
         self.page = page
         self.item = None
-        self.cover_box = SongCover(SONG_COVER_SIZE, self.play)
-        self.cell.cover = self.cover_box.cover
-        self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",), hexpand=True))
-        self.title_label.set_max_width_chars(1)
+        # Nothing over it: at this size, a ▶ would hide half of what it's recognized by
+        self.cover_box = self.cell.cover = Cover(SONG_COVER_SIZE)
+        self.cover_box.set_icon_name("sd-music-note-symbolic")
+        self.cover_box.set_valign(Gtk.Align.CENTER)
+        self.title_label = full_text_when_cut(new_label(css_classes=("sd-body",)))
         self.artist_label = new_label(css_classes=("sd-t2", "sd-small"))
         self.year_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
         line = Gtk.Box()
         line.append(self.artist_label)
         line.append(self.year_label)
-        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        self.texts.append(self.title_label)
-        self.texts.append(line)
-        self.bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
         add_css_class(self.bars, "sd-playing-bars")
+        # After the title, as in every list: at the end they'd be beside the cover of the next column
+        title_line = Gtk.Box(spacing=8)
+        title_line.append(self.title_label)
+        title_line.append(self.bars)
+        self.texts.append(title_line)
+        self.texts.append(line)
         self.failed_mark = FailedMark()
 
-        for widget in (self.cover_box, self.texts, self.bars, self.failed_mark):
+        for widget in (self.cover_box, self.texts, self.failed_mark):
             self.cell.append(widget)
 
         add_css_class(self, "sd-song-cell")
@@ -500,7 +509,6 @@ class SongCell(SongTile):
         set_css_class(self, "sd-playing", is_open)
         self.bars.set_visible(is_open)
         self.bars.set_playing(is_open and is_playing)
-        self.cover_box.set_playing(is_open and is_playing)
         self.failed_mark.update(self.page.get_player(), self.item.file_path)
 
     def _on_menu(self, pos_x, pos_y):
@@ -1846,25 +1854,15 @@ class CollectionPage:
     def _fill_not_found(self, found):
 
         titles = {ALL: _("No results for “%s”"), ALBUMS: _("No album with “%s”"), ARTISTS: _("No artist with “%s”"),
-                  SONGS: _("No loose song with “%s”")}
+                  SONGS: _("No song with “%s”")}
         text = button = None
-        # Another tab may have some
-        other = next((kind for kind in (ALBUMS, SONGS, ARTISTS) if found[kind]), None)
+        # What there is in the other tabs, and the one that shows it all together
+        counts = [count_text(len(found[kind]), kind) for kind in KINDS if found[kind]]
 
-        if other is not None:
-            num_others = len(found[other])
-
-            if other == ALBUMS:
-                text = ngettext("There is %(num)s album.", "There are %(num)s albums.", num_others)
-            elif other == SONGS:
-                text = ngettext("There is %(num)s loose song.", "There are %(num)s loose songs.", num_others)
-            else:
-                text = ngettext("There is %(num)s artist.", "There are %(num)s artists.", num_others)
-
-            text %= {"num": humanize(num_others)}
-            button = Gtk.Button(label={ALBUMS: _("Show the albums"), ARTISTS: _("Show the artists"),
-                                       SONGS: _("Show the loose songs")}[other])
-            button.connect("clicked", lambda *_args: self.kind_buttons[other].set_active(True))
+        if counts:
+            text = _("But there are: %s") % " · ".join(counts)
+            button = Gtk.Button(label=_("Show everything"))
+            button.connect("clicked", lambda *_args: self.kind_buttons[ALL].set_active(True))
 
         self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query, text,
                                         button, is_large=True)

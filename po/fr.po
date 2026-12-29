@@ -22179,16 +22179,11 @@ msgid "Type a name in “Your collection”: albums, artists and songs come up t
 msgstr "Saisissez un nom dans « Votre collection » : albums, artistes et morceaux apparaissent ensemble."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
-msgid "No loose song with “%s”"
-msgstr "Aucun morceau isolé ne correspond à « %s »"
+msgid "No song with “%s”"
+msgstr "Aucun morceau ne correspond à « %s »"
 
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the albums"
-msgstr "Afficher les albums"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the loose songs"
-msgstr "Afficher les morceaux isolés"
+msgid "But there are: %s"
+msgstr "Mais il y a : %s"
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Reading the tags of your files… %(num)s of %(total)s"
@@ -22200,20 +22195,6 @@ msgid "%(num)s song"
 msgid_plural "%(num)s songs"
 msgstr[0] "%(num)s morceau"
 msgstr[1] "%(num)s morceaux"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s album."
-msgid_plural "There are %(num)s albums."
-msgstr[0] "Il y a %(num)s album."
-msgstr[1] "Il y a %(num)s albums."
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s loose song."
-msgid_plural "There are %(num)s loose songs."
-msgstr[0] "Il y a %(num)s morceau isolé."
-msgstr[1] "Il y a %(num)s morceaux isolés."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your music as covers"
@@ -23330,17 +23311,6 @@ msgstr "Morceaux seuls"
 #, python-format
 msgid "No artist with “%s”"
 msgstr "Aucun artiste ne correspond à « %s »"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-msgid "Show the artists"
-msgstr "Afficher les artistes"
-
-#: pynicotine/gtkgui/sdcollectionpage.py
-#, python-format
-msgid "There is %(num)s artist."
-msgid_plural "There are %(num)s artists."
-msgstr[0] "Il y a %(num)s artiste."
-msgstr[1] "Il y a %(num)s artistes."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your artists, with their pictures"

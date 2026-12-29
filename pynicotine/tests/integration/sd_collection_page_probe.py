@@ -857,7 +857,7 @@ def main():
         yield 300
         piles["search"] = [len(page.rows), page.is_song_list, page.size_box.get_visible()]
         cell = page._get_rows().__next__().cells[0]  # pylint: disable=protected-access
-        # A click chooses it, and so does the rest of its cover; a double click, Enter or the ▶ play it
+        # A click chooses it, also on its cover; a double click or Enter play it
         click, = (controller for controller in cell.observe_controllers()
                   if isinstance(controller, Gtk.GestureClick) and controller.get_button() == Gdk.BUTTON_PRIMARY)
         piles["click"] = clicks = []
@@ -866,9 +866,6 @@ def main():
             click.emit("released", num_press, 20, 20)
             clicks.append([len(played), cell.has_css_class("sd-current")])
 
-        cell.cover_box.play_button.emit("clicked")
-        cell.cover_box.play_button.emit("clicked")  # the second one of a double click
-        clicks.append(len(played))
         page.choose_song("/p/other.flac")
         clicks.append(cell.has_css_class("sd-current"))
         page.search_entry.set_text("")
