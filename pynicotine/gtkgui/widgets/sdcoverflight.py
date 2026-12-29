@@ -152,6 +152,7 @@ class FlyingWindow:
         self.width = int(max(place.left + place.size for place in places)) + 2 - self.left
         self.height = int(max(place.top + place.size for place in places)) + 2 - self.top
         self.handle = self.user32 = None
+        self.made = []
 
     def __enter__(self):
 
@@ -186,6 +187,9 @@ class FlyingWindow:
         self.user32.ShowWindow(self.handle, 8)  # SW_SHOWNA: without taking the focus
 
     def __exit__(self, *_args):
+
+        for unknown in reversed(self.made):
+            _release(unknown)
 
         if self.handle:
             self.user32.DestroyWindow(self.handle)
@@ -290,11 +294,11 @@ class Compositor:
         self._closing.start()
 
     def fly(self, window, picture, start, end, duration):
-        """What is made here can be released at once: Windows keeps what the window uses."""
+        """What is made here belongs to the window: released before it closes, the cover would go."""
 
         import ctypes  # pylint: disable=import-outside-toplevel
 
-        made = []
+        made = window.made
         real, integer = ctypes.c_float, ctypes.c_uint
 
         def create(owner, index, *args):
@@ -362,10 +366,6 @@ class Compositor:
             # The graphics card may have been taken away, or its driver changed
             self.close()
             raise
-
-        finally:
-            for unknown in reversed(made):
-                _release(unknown)
 
     def _paint(self, surface, picture, size):
 
