@@ -17216,20 +17216,6 @@ msgstr[0] "Guztira %(num)s fitxategi ezin da baimenik gabe deskargatu"
 msgstr[1] "Guztira %(num)s fitxategi ezin dira baimenik gabe deskargatu"
 
 #: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked album"
-msgid_plural "%(num)s locked albums"
-msgstr[0] "Album %(num)s giltzarrapoarekin"
-msgstr[1] "%(num)s album giltzarrapoarekin"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked folder"
-msgid_plural "%(num)s locked folders"
-msgstr[0] "Karpeta %(num)s giltzarrapoarekin"
-msgstr[1] "%(num)s karpeta giltzarrapoarekin"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
 msgstr "Giltzarrapo desberdinak dituzte. Aukeratzen duzuna guztientzat izango da."
 

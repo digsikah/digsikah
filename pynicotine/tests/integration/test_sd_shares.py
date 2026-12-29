@@ -184,9 +184,8 @@ class SharesTest(TestCase):
     def test_locks_inside_several_folders_are_said(self):
         self.assertEqual(self.results["several-locked-inside"], ["Selection", True, True, True])
 
-    def test_what_is_locked_inside_says_what_it_is(self):
-        self.assertEqual(self.results["locked-texts"], [
-            "", "1 locked album", "1 locked folder", "2 locked folders", "1 locked file", "3 locked files"])
+    def test_what_is_locked_inside_is_said_in_files(self):
+        self.assertEqual(self.results["locked-files"], [{"Closed": 2, "Open": 0}, "3 locked files"])
 
     def test_song_says_what_it_is_and_who_downloaded_it(self):
         self.assertEqual(self.results["song"], ["Song", True, True])

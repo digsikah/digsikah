@@ -15108,20 +15108,6 @@ msgstr[0] "%(num)s file in all can't be downloaded without permission"
 msgstr[1] "%(num)s files in all can't be downloaded without permission"
 
 #: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked album"
-msgid_plural "%(num)s locked albums"
-msgstr[0] ""
-msgstr[1] ""
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked folder"
-msgid_plural "%(num)s locked folders"
-msgstr[0] ""
-msgstr[1] ""
-
-#: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
 msgstr "They have different locks. The one you choose is for all of them."
 

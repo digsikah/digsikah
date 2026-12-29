@@ -19628,20 +19628,6 @@ msgstr[0] "%(num)s file in totale non si può scaricare senza permesso"
 msgstr[1] "%(num)s file in totale non si possono scaricare senza permesso"
 
 #: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked album"
-msgid_plural "%(num)s locked albums"
-msgstr[0] "%(num)s album con lucchetto"
-msgstr[1] "%(num)s album con lucchetto"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked folder"
-msgid_plural "%(num)s locked folders"
-msgstr[0] "%(num)s cartella con lucchetto"
-msgstr[1] "%(num)s cartelle con lucchetto"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
 msgstr "Hanno lucchetti diversi. Quello che scegli vale per tutti."
 

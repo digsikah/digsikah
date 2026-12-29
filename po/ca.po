@@ -18812,20 +18812,6 @@ msgstr[0] "%(num)s fitxer en total no es pot baixar sense permís"
 msgstr[1] "%(num)s fitxers en total no es poden baixar sense permís"
 
 #: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked album"
-msgid_plural "%(num)s locked albums"
-msgstr[0] "%(num)s àlbum amb candau"
-msgstr[1] "%(num)s àlbums amb candau"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked folder"
-msgid_plural "%(num)s locked folders"
-msgstr[0] "%(num)s carpeta amb candau"
-msgstr[1] "%(num)s carpetes amb candau"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
 msgstr "Són diferents. El que triïs valdrà per a tots."
 

@@ -402,20 +402,18 @@ def main():
         results["several-locked-inside"] = [
             shares.details_title.get_text(), "2 folders" in labels,
             "Everyone can download it, except what has a lock inside." in labels,
-            "1 locked folder" in labels]
+            "0 locked files" in labels]
 
-        # What's locked inside is said by what it is, and a bit of everything in files, without counting one twice
-        get_album = shares.folder_albums.get_album
-        shares.folder_albums.get_album = lambda path, _songs, _on_change: path.endswith("Album") or None
-        locked_files = [os.path.join("x", *names) for names in (
-            ("Album", "1.mp3"), ("Album", "2.mp3"), ("Albums", "1.mp3"), ("one.pdf",))]
-        album, albums, inside_file, loose_file = (
-            {"path": os.path.join("x", *names), "is_folder": is_folder} for names, is_folder in (
-                (("Album",), True), (("Albums",), True), (("Album", "1.mp3"), False), (("one.pdf",), False)))
-        results["locked-texts"] = [
-            shares._get_locked_text(rows, locked_files)  # pylint: disable=protected-access
-            for rows in ([], [album], [albums], [album, albums], [loose_file], [album, inside_file, loose_file])]
-        shares.folder_albums.get_album = get_album
+        # In files, in the row of the folder and over all of them, without the ones of a folder with a longer name
+        locked_files = core.shares.share_dbs["buddy_files"]
+        core.shares.share_dbs["buddy_files"] = {
+            os.path.join(*names): (names[1], 1, None, None) for names in (
+                (locked_inside_path, "1.mp3"), (locked_inside_path, "2.mp3"), (folder_paths[0] + " 2", "1.mp3"))}
+        shares.refresh_files()
+        results["locked-files"] = [
+            {row["name"]: row.get("locked_inside") for row in shares.file_rows if row["path"] in folder_paths},
+            shares.files_facts.get_text().rpartition(" · ")[2]]
+        core.shares.share_dbs["buddy_files"] = locked_files
         shares.file_selection.unselect_all()
         database.remove_path_rule(locked_inside_path)
 

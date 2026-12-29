@@ -19138,20 +19138,6 @@ msgstr[0] "%(num)s archivo en total no se puede descargar sin permiso"
 msgstr[1] "%(num)s archivos en total no se pueden descargar sin permiso"
 
 #: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked album"
-msgid_plural "%(num)s locked albums"
-msgstr[0] "%(num)s álbum con candado"
-msgstr[1] "%(num)s álbumes con candado"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s locked folder"
-msgid_plural "%(num)s locked folders"
-msgstr[0] "%(num)s carpeta con candado"
-msgstr[1] "%(num)s carpetas con candado"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "They have different locks. The one you choose is for all of them."
 msgstr "Tienen candados diferentes. El que elijas valdrá para todos."
 
