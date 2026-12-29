@@ -1384,6 +1384,7 @@ class MiniPlayer:
             return False
 
         state = self._get_state(backend)
+        self._log_notes()
 
         if self._go_on(backend, state):
             return True
@@ -1601,6 +1602,12 @@ class MiniPlayer:
             return None
 
         return duration
+
+    def _log_notes(self):
+        """What went wrong with the sound: it's heard, but nobody could tell why afterwards."""
+
+        while sdequalizer.NOTES:
+            self._write_log("Player: " + sdequalizer.NOTES.popleft())
 
     def _log_times(self, backend, state, position, duration):
         """Once per song, when it's playing: what the player answers for the times, in the error log. To find out why

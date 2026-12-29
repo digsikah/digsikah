@@ -325,13 +325,15 @@ class _GStreamerPlayer:
 
 class EqualizerSwitch:
     """The usual player and, while the equalizer is on, the one that goes through it: with it off, everything sounds
-    exactly as without one. Songs that follow without a silence, or over the end of the one before, go through it too,
-    with all its bands at 0. Changing from one to the other goes on from the same point of the song. A file that the
-    equalizer can't play goes through the usual one."""
+    exactly as without one. If it stops in the middle of a song, it's started again from there, and only if it can't
+    the usual one goes on, as loud as before. Songs that follow without a silence, or over the end of the one before,
+    go through it too, with all its bands at 0. Changing from one to the other goes on from the same point of the
+    song. A file that the equalizer can't play goes through the usual one."""
 
     SEEK_TIME = 0.3    # seconds given to Windows to get to a point, before it's asked again
     MAX_SEEK_TIME = 2  # and in all
     SEEK_ERROR = 2     # seconds of the song: this near is near enough
+    RESTART_TIME = 1   # seconds of the song that it must have gone on, to start the equalizer once more
 
     def __init__(self, player, equalized_player):
 
@@ -343,6 +345,8 @@ class EqualizerSwitch:
         self._gains = ()
         self._file_path = None
         self._volume = 0.7
+        self._is_paused = False
+        self._restarted_at = None  # the point of the song where the equalizer was started again
         self._landing = None  # (state, position) to reach, while the usual player loads the song again
         self._first_seek_at = self._last_seek_at = None
 
@@ -370,6 +374,9 @@ class EqualizerSwitch:
         self._equalized_player.set_gains(self._gains if self._is_on else [0] * len(sdequalizer.BANDS))
         player = self._get_wanted_player()
 
+        if self._landing is None:
+            self._apply_volume()
+
         # A song that the equalizer couldn't play stays in the usual player until something changes
         if player is not self._wanted_player:
             self._wanted_player = player
@@ -390,8 +397,41 @@ class EqualizerSwitch:
 
         if moved_to is not None:
             self._file_path = moved_to
+            self._restarted_at = None
 
         return moved_to
+
+    def _apply_volume(self):
+        """The equalizer makes everything softer, so that what goes up fits. A song that can't go through it does the
+        same: otherwise it would sound much louder than the others, or all of a sudden if it was at the middle."""
+
+        volume = self._volume
+
+        if self._is_on and not self.is_equalized:
+            # The players make a cube of it
+            volume *= sdequalizer.get_headroom(self._gains) ** (1 / 3)
+
+        self._current.set_volume(volume)
+
+    def _recover(self):
+        """The equalizer has stopped. If the song was going on, it's started again at the same point: it may be Windows
+        that took the sound away for a moment. If it stops there again, the usual player goes on."""
+
+        position = self._current.get_position() or 0
+        last = self._restarted_at or 0
+
+        if position <= last + self.RESTART_TIME:
+            sdequalizer.NOTES.append(f"it goes on without the equalizer, at {position:.1f} s")
+            self._change_to(self._player)
+            return
+
+        sdequalizer.NOTES.append(f"the equalizer is started again, at {position:.1f} s")
+        self._restarted_at = position
+        self._current.close()
+        self._current.open(self._file_path)
+        self._apply_volume()
+        self._current.seek(position)
+        (self._current.pause if self._is_paused else self._current.play)()
 
     def _change_to(self, player):
 
@@ -411,11 +451,14 @@ class EqualizerSwitch:
         if not player.open(self._file_path):
             return
 
+        if state == FAILED and self._is_paused:
+            state = PAUSED
+
         if state != PAUSED:
             state = PLAYING
 
         if self.is_equalized:
-            player.set_volume(self._volume)
+            self._apply_volume()
             player.seek(position or 0)
             (player.pause if state == PAUSED else player.play)()
             return
@@ -447,7 +490,7 @@ class EqualizerSwitch:
                 self._current.pause()
 
         self._landing = None
-        self._current.set_volume(self._volume)
+        self._apply_volume()
         return False
 
     def _has_arrived(self, position):
@@ -473,15 +516,24 @@ class EqualizerSwitch:
         self._file_path = file_path
         self._current.close()
         self._current = self._wanted_player
+        self._restarted_at = None
+        self._is_paused = False
+        self._apply_volume()
         return self._current.open(file_path)
 
     def play(self):
+
+        self._is_paused = False
+
         if self._landing is not None:
             self._landing = PLAYING, self._landing[1]
         else:
             self._current.play()
 
     def pause(self):
+
+        self._is_paused = True
+
         if self._landing is not None:
             self._landing = PAUSED, self._landing[1]
         else:
@@ -495,7 +547,7 @@ class EqualizerSwitch:
         state = self._current.get_state()
 
         if state == FAILED and self.is_equalized:
-            self._change_to(self._player)
+            self._recover()
             return self.get_state()
 
         return state
@@ -521,7 +573,7 @@ class EqualizerSwitch:
         self._volume = volume
 
         if self._landing is None:
-            self._current.set_volume(volume)
+            self._apply_volume()
 
     def close(self):
         self._landing = None

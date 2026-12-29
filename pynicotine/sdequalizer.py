@@ -34,6 +34,8 @@ PRESETS = {
 }
 CUSTOM = "custom"
 
+NOTES = deque(maxlen=50)   # what went wrong while a song sounded, for the error log: whoever writes there takes them
+
 
 def clean_gains(gains):
     """Four numbers, whatever the configuration says."""
@@ -707,6 +709,8 @@ class _Song(SongFile, threading.Thread):
     # Methods of the voices of XAudio2
     TURN_EFFECT_ON, TURN_EFFECT_OFF = 3, 4
     SET_EFFECT, SET_VOLUME, DESTROY, START, STOP, SUBMIT, GET_STATE = 6, 12, 18, 19, 20, 21, 25
+    GET_PERFORMANCE = 11   # and of the engine
+    GLITCHES_PLACE = 32    # in what that one gives, in bytes
 
     def __init__(self, windows, file_path, gains, volume, fade=0):
         """fade: seconds that it takes to be heard whole, over the end of another one."""
@@ -745,7 +749,9 @@ class _Song(SongFile, threading.Thread):
         self._num_given = 0        # samples, since then
         self._num_left_out = 0     # of the silence before it
         self._is_sounding = False
-        self._applied = None
+        self._applied_gains = self._applied_level = None
+        self._is_starved = False   # it had nothing to sound with, and the song wasn't over
+        self._num_glitches = 0
 
     def set(self, **values):
 
@@ -834,6 +840,7 @@ class _Song(SongFile, threading.Thread):
 
         except Exception as error:  # pylint: disable=broad-except
             log.add_debug("Player: the equalizer can't play %s: %s", (self.file_path, error))
+            self._add_note(f"the equalizer stopped ({type(error).__name__}: {error})")
             self.state = "failed"
 
         finally:
@@ -843,6 +850,9 @@ class _Song(SongFile, threading.Thread):
                 windows.mfplat.MFShutdown()
 
             windows.ole32.CoUninitialize()
+
+    def _add_note(self, text):
+        NOTES.append(f"{text}, at {self.position:.1f} s")
 
     # Opening #
 
@@ -917,6 +927,7 @@ class _Song(SongFile, threading.Thread):
 
         num_queued, num_played = self._get_voice_state()
         self._num_played = num_played
+        self._look_for_gaps(num_queued)
 
         while len(self._buffers) > num_queued:
             self._buffers.popleft()
@@ -954,6 +965,27 @@ class _Song(SongFile, threading.Thread):
         else:
             self.state = "playing" if self.is_wanted else "paused"
 
+    def _look_for_gaps(self, num_queued):
+        """Whether something that isn't in the song was heard. Only to write it down."""
+
+        is_starved = (self._is_sounding and self._start_time is not None and not self._is_read and not num_queued)
+
+        if is_starved and not self._is_starved:
+            self._add_note("the sound ran out, the computer was late")
+
+        self._is_starved = is_starved
+
+        # A lot of room: other versions of XAudio2 could say more things
+        data = self.windows.ctypes.create_string_buffer(256)
+        self.windows.call(self._engine, self.GET_PERFORMANCE, self.windows.ctypes.byref(data),
+                          result=self.windows.ctypes.c_long)
+        num_glitches = int.from_bytes(data.raw[self.GLITCHES_PLACE:self.GLITCHES_PLACE + 4], "little")
+
+        if num_glitches > self._num_glitches and self._is_sounding:
+            self._add_note(f"Windows left {num_glitches - self._num_glitches} gaps in the sound")
+
+        self._num_glitches = num_glitches
+
     def _read_end(self):
         """Before another one comes in over the end of this one, it must be known where that is."""
 
@@ -977,23 +1009,23 @@ class _Song(SongFile, threading.Thread):
 
     def _apply(self):
 
-        values = self.gains, self.volume * self._get_fade()
-
-        if values == self._applied:
-            return
-
         windows, ctypes = self.windows, self.windows.ctypes
+        gains, level = self.gains, self.volume * self._get_fade() * get_headroom(self.gains)
 
-        # With everything at 0 it doesn't touch the sound
-        windows.call(self._submix, self.TURN_EFFECT_ON if any(self.gains) else self.TURN_EFFECT_OFF,
-                     ctypes.c_uint32(0), ctypes.c_uint32(0))
-        parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, self.gains)
-                                     for value in (frequency, get_level(gain), BANDWIDTH)))
-        windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
-                     ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
-        windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(values[1] * get_headroom(self.gains)),
-                     ctypes.c_uint32(0))
-        self._applied = values
+        # In a fade the volume changes all the time: the effect isn't touched if its bands are the same
+        if gains != self._applied_gains:
+            # With everything at 0 it doesn't touch the sound
+            windows.call(self._submix, self.TURN_EFFECT_ON if any(gains) else self.TURN_EFFECT_OFF,
+                         ctypes.c_uint32(0), ctypes.c_uint32(0))
+            parameters = windows.Gains(*(value for frequency, gain in zip(BANDS, gains)
+                                         for value in (frequency, get_level(gain), BANDWIDTH)))
+            windows.call(self._submix, self.SET_EFFECT, ctypes.c_uint32(0), ctypes.byref(parameters),
+                         ctypes.c_uint32(ctypes.sizeof(parameters)), ctypes.c_uint32(0))
+            self._applied_gains = gains
+
+        if level != self._applied_level:
+            windows.call(self._submix, self.SET_VOLUME, ctypes.c_float(level), ctypes.c_uint32(0))
+            self._applied_level = level
 
     def _get_voice_state(self):
 
