@@ -264,13 +264,17 @@ class FileChecker:
 
         self._file_results = {
             path: (result, size, modified_at) for path, result, size, modified_at in database.get_file_checks()}
+        unclear_files = {(os.path.basename(path), size) for path, (result, size, _modified_at)
+                         in self._file_results.items() if result == CHECK_UNCLEAR}
 
         for username, virtual_path, local_path, size, result in database.get_check_results():
             key = database.normalize_path(local_path) if local_path else None
 
             if result == CHECK_NOT_CHECKED:
-                # The history has no word for "unclear"
-                if self._file_results.get(key, (None,))[0] == CHECK_UNCLEAR:
+                # The history has no word for "unclear", and doesn't know that a file was moved: then, its name and
+                # size tell it
+                if self._file_results.get(key, (None,))[0] == CHECK_UNCLEAR or (
+                        key is not None and (os.path.basename(key), size) in unclear_files):
                     result = CHECK_UNCLEAR
 
             elif key is not None:

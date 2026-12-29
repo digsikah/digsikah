@@ -162,6 +162,35 @@ class FileCheckTest(TestCase):
         finally:
             database.close()
 
+    def test_unclear_is_remembered(self):
+        """In the next session too, also when the file was moved to another folder."""
+
+        database = SouldiggerDatabase(os.path.join(self.folder_path, "souldigger.db"))
+        database.open()
+        path = self.write("a.flac", b"a" * 10)
+        moved_path = os.path.join(self.folder_path, "Music", "a.flac")
+
+        try:
+            database.add_transfer("down", "pere", "music\\a.flac", "done", local_path=path, size=10)
+            database.add_transfer("down", "pere", "other\\a.flac", "done", local_path=path + "2", size=11,
+                                  check_result="not_checked")
+
+            with (patch.object(core, "souldigger", SimpleNamespace(db=database)),
+                  patch("pynicotine.sdcheck.events", SimpleNamespace(connect=lambda *_args: None,
+                                                                     emit=lambda *_args: None))):
+                FileChecker()._file_checked(  # pylint: disable=protected-access
+                    "pere", "music\\a.flac", path, "unclear", (10, 1))
+                self.assertEqual(FileChecker().get_result("pere", "music\\a.flac"), "unclear")
+
+                database.move_path(path, moved_path)
+                checker = FileChecker()
+                self.assertEqual(checker.get_result("pere", "music\\a.flac"), "unclear")
+                # Another file with the same name, that couldn't be checked
+                self.assertEqual(checker.get_result("pere", "other\\a.flac"), "not_checked")
+
+        finally:
+            database.close()
+
     def test_a_point_against_is_not_fine(self):
         """FLAC Detective calls authentic a FLAC made from a 128 kbps MP3, with 16 points for its missing treble."""
 

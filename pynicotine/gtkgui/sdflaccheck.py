@@ -5,6 +5,7 @@
 the line of the details pane of Shared folders. Only with the FLAC Detective add-on."""
 
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.events import events
@@ -24,6 +25,7 @@ from pynicotine.utils import humanize
 
 WARNING_ICON = "dialog-warning-symbolic"
 PROBLEM_ICON = "sd-error-circle-symbolic"
+UNCLEAR_ICON = "sd-question-symbolic"
 
 
 def install():
@@ -60,6 +62,20 @@ def get_ok_tooltip():
 
 def get_unclear_tooltip():
     return _("Checked, without a clear answer: it may come from an MP3, or be a real FLAC.")
+
+
+def get_checked_mark(results):
+    """(icon, what a screen reader says, tooltip) of the FLACs that have been checked: ✓ when they're all fine, ? when
+    some have no clear answer. None with one left to check or with a problem, which has its own mark."""
+
+    if not results or any(result not in {CHECK_OK, CHECK_UNCLEAR} for result in results):
+        return None
+
+    if CHECK_UNCLEAR not in results:
+        return CHECK_ICON, _("Checked"), get_ok_tooltip()
+
+    return (UNCLEAR_ICON, _("Checked, without a clear answer"),
+            get_unclear_tooltip() if len(results) == 1 else get_finished_text(results))
 
 
 def get_problem_text(problem, num_files):
@@ -128,10 +144,10 @@ class CheckLine(Gtk.Box):
 
     def __init__(self, song_paths):
 
-        super().__init__(spacing=6, halign=Gtk.Align.CENTER, visible=False)
+        super().__init__(spacing=6, margin_top=2, visible=False)
         self.flac_paths = [path for path in song_paths if is_flac(path)]
         self.icon = Gtk.Image(valign=Gtk.Align.CENTER)
-        self.label = Gtk.Label()
+        self.label = Gtk.Label(ellipsize=Pango.EllipsizeMode.END)  # a long text never makes the pane wider
         self.append(self.icon)
         self.append(self.label)
         self.update()
@@ -163,13 +179,18 @@ class CheckLine(Gtk.Box):
                 return (icon_name, css_class,
                         text if len(paths) == 1 else get_problem_text(problem, results.count(problem)), None)
 
-        if results.count(CHECK_OK) == len(paths):
-            return CHECK_ICON, "sd-t2", _("Checked"), get_ok_tooltip()
+        mark = get_checked_mark(results)
 
-        if len(paths) == 1 and results[0] == CHECK_UNCLEAR:
-            return None, "sd-t2", _("Checked, without a clear answer"), get_unclear_tooltip()
+        if mark is None:
+            return None
 
-        return None
+        icon_name, text, tooltip = mark
+
+        if icon_name == UNCLEAR_ICON and len(results) > 1:
+            text = _("%(num)s of %(total)s without a clear answer") % {
+                "num": humanize(results.count(CHECK_UNCLEAR)), "total": humanize(len(results))}
+
+        return icon_name, "sd-t2", text, tooltip
 
     def update(self):
 
@@ -183,5 +204,7 @@ class CheckLine(Gtk.Box):
         self.set_css_classes([css_class])
         self.icon.set_visible(icon_name is not None)
         self.icon.set_from_icon_name(icon_name)
+        # As in Downloads: what is fine or unclear is smaller than a problem
+        self.icon.set_pixel_size(12 if icon_name in {CHECK_ICON, UNCLEAR_ICON} else 16)
         self.label.set_text(text)
         self.set_tooltip_text(tooltip)
