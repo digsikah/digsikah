@@ -76,17 +76,15 @@ class ChatGroupsTest(TestCase):
 
         from gi.repository import Gtk
 
+        # Speech bubbles, not a letter as people have, and none of the colours of people
         picture = self.sdchat.RoomPicture("! ! LGBTQ+ ! !")
-        self.assertEqual(picture.label.get_text(), "L")
-        self.assertTrue(picture.label.get_visible())
-        self.assertFalse(picture.icon.get_visible())
+        self.assertEqual(picture.icon.get_icon_name(), "sd-fl-chat-multiple-symbolic")
+        self.assertFalse(any(name.startswith("sd-person-colour-") for name in picture.widget.get_css_classes()))
         self.assertFalse(picture.widget.compute_expand(Gtk.Orientation.HORIZONTAL), "it takes room from the name")
 
         # It turns out to be private once you're in, and the next room isn't
         picture.set_room("friends", is_private=True)
-        self.assertFalse(picture.label.get_visible())
         self.assertEqual(picture.icon.get_icon_name(), "sd-lock-symbolic")
 
-        picture.set_room("/mu/")
-        self.assertEqual(picture.label.get_text(), "M")
-        self.assertEqual(sum(name.startswith("sd-person-colour-") for name in picture.widget.get_css_classes()), 1)
+        picture.set_room("! ! LGBTQ+ ! !")
+        self.assertEqual(picture.icon.get_icon_name(), "sd-fl-chat-multiple-symbolic")
