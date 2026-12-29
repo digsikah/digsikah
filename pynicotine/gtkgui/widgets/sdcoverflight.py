@@ -14,7 +14,7 @@ from typing import NamedTuple
 from pynicotine.gtkgui.sdcommon import call_from_thread
 from pynicotine.logfacility import log
 
-LONGEST_WAIT = 1    # second, for the cover of the other window to be painted under this one
+LONGEST_WAIT = 3    # seconds, for the cover of the other window to be painted under this one
 FRAME_TIME = 0.02
 IDLE_TIME = 30      # seconds until the graphics card is left
 NUM_PIECES = 24     # straight ones, that make the curve
@@ -177,6 +177,9 @@ class FlyingWindow:
         if not self.handle:
             raise ctypes.WinError(ctypes.get_last_error())
 
+        # Windows shows no layered window until it's told how opaque it is: whole (LWA_ALPHA)
+        user32.SetLayeredWindowAttributes.argtypes = (pointer, wintypes.DWORD, ctypes.c_ubyte, wintypes.DWORD)
+        user32.SetLayeredWindowAttributes(self.handle, 0, 255, 2)
         return self
 
     def show(self):
