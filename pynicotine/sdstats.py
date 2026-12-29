@@ -28,6 +28,10 @@ from pynicotine.utils import human_percent
 # "05 - ", "05. ", "1-05 ", "05 ": the number of a song in the name of its file. "99 Luftballons" and "7 Seconds" are
 # titles
 TRACK_NUMBER_PATTERN = re.compile(r"^(?:\d{1,2}[-.]\d{2}\s*[-.)]?\s*|\d{1,3}\s*[-.)]\s*|(?:0\d|1\d|20)\s+)(?=\S)")
+# A tag that nobody filled in
+_NO_TITLE_PATTERN = re.compile(
+    r"^(?:(?:audio\s*)?(?:track|pista|piste|titel|traccia|title|untitled track)\s*[-_#.]?\s*\d+|\d{1,2}"
+    r"|https?://.*|www\..*)$", re.IGNORECASE)
 YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
@@ -62,9 +66,15 @@ class FileTags(NamedTuple):
     album: "str | None" = None
     album_artist: "str | None" = None
     year: "int | None" = None
+    title: "str | None" = None
 
 
 NO_TAGS = FileTags()
+
+
+def has_tags(file_tags):
+    """A title alone doesn't say what the song is of."""
+    return file_tags._replace(title=None) != NO_TAGS
 
 
 class Album(NamedTuple):
@@ -140,8 +150,20 @@ def clean_genre(text):
     return genre or None
 
 
-def get_song_title(local_path, artist=None):
-    """The name of the file without its number, its extension or the name of the artist before the title."""
+def _is_title(text):
+    """Not "Track 07", "07", an address or the name of a file: that one says more, or the same."""
+    return bool(text) and not _NO_TITLE_PATTERN.search(text) and not is_audio_file(text)
+
+
+def get_song_title(local_path, artist=None, title_tag=None):
+    """What its tag says or, without it, the name of the file without its number, its extension or the name of the
+    artist before the title."""
+
+    if _is_title(title_tag):
+        if artist and title_tag.casefold().startswith(f"{artist} - ".casefold()):
+            return title_tag[len(artist) + 3:].strip() or title_tag
+
+        return title_tag
 
     name = os.path.splitext(re.split(r"[\\/]", local_path)[-1])[0]
     title = TRACK_NUMBER_PATTERN.sub("", name.replace("_", " ")).strip()
@@ -172,8 +194,8 @@ def tidy_tag(text):
 def tidy_tags(file_tags):
     """The same FileTags when there is nothing to change, as in nearly all."""
 
-    texts = genre, artist, album, album_artist = tuple(tidy_tag(text) for text in file_tags[:4])
-    return file_tags if texts == file_tags[:4] else FileTags(genre, artist, album, album_artist, file_tags.year)
+    tidy = FileTags(*(tidy_tag(text) for text in file_tags[:4]), file_tags.year, tidy_tag(file_tags.title))
+    return file_tags if tidy == file_tags else tidy
 
 
 def read_file_tags(file_path):
@@ -194,7 +216,8 @@ def read_file_tags(file_path):
     album = LEADING_YEAR_PATTERN.sub("", album).strip() or album  # "1984" is all its title
 
     return tidy_tags(FileTags(
-        genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year)))
+        genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year),
+        (tag.title or "").strip() or None))
 
 
 def get_year(text):
@@ -408,6 +431,7 @@ class Statistics:
         self.main_genres = {}    # artist: the genre most of their files have
         self.artist_first_days = {}  # artist: the day of the first file of theirs
         self.transfers = []
+        self.song_titles = {}    # path: what its tag says
         self.with_bits = set()   # extensions with some file whose bits are known
         self._formats = {}       # (extension, quality text): (extension, bits)
         done = [row for row in rows if row["result"] == "done"]
@@ -424,6 +448,10 @@ class Statistics:
             username = row["username"]
             local_path = row["local_path"]
             file_tags = self._get_tags(row, tags)
+
+            if file_tags.title:
+                self.song_titles[local_path] = file_tags.title
+
             moment = time.localtime(row["finished_at"] or 0)
             day = date(moment.tm_year, moment.tm_mon, moment.tm_mday).toordinal()
             album_key = None
@@ -523,7 +551,7 @@ class Statistics:
         albums = {}
 
         for source, songs in folders.items():
-            if len(songs) <= self.MAX_LOOSE_SONGS or any(file_tags != NO_TAGS for file_tags in songs.values()):
+            if len(songs) <= self.MAX_LOOSE_SONGS or any(has_tags(file_tags) for file_tags in songs.values()):
                 continue
 
             artist, title = split_folder_title(source[1])
@@ -535,6 +563,9 @@ class Statistics:
                     file_path=next(iter(songs)))
 
         return albums
+
+    def get_song_title(self, song, artist=None):
+        return get_song_title(song, artist, self.song_titles.get(song))
 
     @staticmethod
     def _get_tags(row, tags):

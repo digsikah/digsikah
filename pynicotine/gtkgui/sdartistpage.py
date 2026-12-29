@@ -194,7 +194,7 @@ class ArtistPage:
             # Back from an album, it's as you left it
             self._shown = shown
             self.albums, self.songs = find_artist_music(
-                self.artist, page.items["albums"], page.items["songs"], page.song_artists)
+                self.artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles)
             self.appearances = find_artist_appearances(self.artist, page.items["albums"], page.song_artists)
             self._fill()
             self._read_albums()
@@ -909,7 +909,8 @@ class ArtistPage:
         page = self.collection_page
 
         if not self._is_starting:
-            self._play(*find_artist_music(artist, page.items["albums"], page.items["songs"], page.song_artists))
+            self._play(*find_artist_music(
+                artist, page.items["albums"], page.items["songs"], page.song_artists, page.song_titles))
 
     def _play(self, albums, songs):
 

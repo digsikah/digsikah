@@ -290,6 +290,18 @@ class SongsTest(TestCase):
             with self.subTest(path=path):
                 self.assertEqual(get_song_title(path, artist), title)
 
+    def test_song_title_is_the_one_of_its_tag(self):
+
+        for title_tag, title in (
+            ("Hallelujah", "Hallelujah"), ("99 Luftballons", "99 Luftballons"), ("1979", "1979"),
+            ("Jeff Buckley - Grace", "Grace"), ("Track Star", "Track Star"),
+            # Nobody filled it in
+            ("Track 07", "Lover"), ("AudioTrack 07", "Lover"), ("Pista 7", "Lover"), ("07", "Lover"), ("", "Lover"),
+            (None, "Lover"), ("07 - lover.mp3", "Lover"), ("www.example.com", "Lover")
+        ):
+            with self.subTest(title_tag=title_tag):
+                self.assertEqual(get_song_title("/m/07 - Lover.mp3", "Jeff Buckley", title_tag), title)
+
 
 class StatisticsTest(TestCase):
 

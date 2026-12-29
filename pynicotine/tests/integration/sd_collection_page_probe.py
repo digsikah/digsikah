@@ -397,7 +397,7 @@ def main():
 
         results["artist"]["positions"] = positions = []
         items = page.items
-        page.items = {**items, "artists": create_artist_items(*summary["items"], {}) + [
+        page.items = {**items, "artists": create_artist_items(*summary["items"], {}, {}) + [
             ArtistItem(f"Other {number}", "Jazz", 1, 0, 1, f"other {number}", f"other {number}")
             for number in range(9)]}
         profile.show("collection")

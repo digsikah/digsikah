@@ -275,9 +275,9 @@ def create_items(albums, loose, tags, dates):
 
     for file_path in loose:
         file_tags = tags.get(file_path) or NO_TAGS
-        title = get_song_title(file_path, file_tags.artist)
+        title = get_song_title(file_path, file_tags.artist, file_tags.title)
 
-        if file_tags.artist and " - " in title:
+        if title != file_tags.title and file_tags.artist and " - " in title:
             # "A - Title" and "A, B - Title", when the tag says "A; B"
             start, _separator, rest = title.partition(" - ")
             words = set(re.findall(r"\w+", start.casefold()))
@@ -321,9 +321,10 @@ class ArtistTitles(NamedTuple):
     songs: list
 
 
-def create_artist_items(albums, songs, song_artists):
-    """[ArtistItem], by name. Their numbers are those of find_artist_music, that for hundreds of artists, one by one,
-    would take seconds: here each text is compared only with the artists that share a word with it."""
+def create_artist_items(albums, songs, song_artists, song_titles):
+    """[ArtistItem], by name. song_titles: {path: what its tag says}. Their numbers are those of find_artist_music, that
+    for hundreds of artists, one by one, would take seconds: here each text is compared only with the artists that share
+    a word with it."""
 
     artists = {fold(artist.name)[0]: artist.name for artist in list_artists(albums, songs, song_artists)}
     names = {key: _get_names(name) for key, name in artists.items()}
@@ -362,7 +363,8 @@ def create_artist_items(albums, songs, song_artists):
 
             for key in find_in(song_artist):
                 if key not in owners:
-                    own_songs[key].setdefault(fold(get_song_title(file_path, song_artist))[0], item)
+                    own_songs[key].setdefault(
+                        fold(get_song_title(file_path, song_artist, song_titles.get(file_path)))[0], item)
 
     for item in songs:
         for key in find_in(item.artist):
@@ -483,7 +485,7 @@ def get_release_order(year, title):
     return not year, int(year or 0), title.casefold()
 
 
-def find_artist_music(artist, albums, songs, song_artists):
+def find_artist_music(artist, albums, songs, song_artists, song_titles):
     """(albums, [ArtistSong]) by an artist, alone or with others, from the first to the latest."""
 
     names = _get_names(format_artist(artist))
@@ -507,7 +509,8 @@ def find_artist_music(artist, albums, songs, song_artists):
 
                 if is_by_artist(song_artist):
                     found.append(ArtistSong(
-                        file_path, get_song_title(file_path, song_artist), format_artist(song_artist), item))
+                        file_path, get_song_title(file_path, song_artist, song_titles.get(file_path)),
+                        format_artist(song_artist), item))
 
     # The same song, loose and in a compilation, once
     titles = {}
@@ -582,7 +585,7 @@ def find_items(items, text):
     return [item for item in items if all(word in item.search_text for word in words)] if words else items
 
 
-def create_album_songs(albums, song_artists):
+def create_album_songs(albums, song_artists, song_titles):
     """[CollectionItem], one for each song that is inside of an album: only a search sees them one by one."""
 
     songs = []
@@ -591,7 +594,7 @@ def create_album_songs(albums, song_artists):
         for file_path in album.file_paths:
             song_artist = song_artists.get(file_path)
             artist = format_artist(song_artist) or album.artist
-            title = get_song_title(file_path, song_artist)
+            title = get_song_title(file_path, song_artist, song_titles.get(file_path))
             songs.append(album._replace(
                 file_paths=(file_path,), folder_path=os.path.dirname(file_path), title=title, artist=artist,
                 is_compilation=False, is_song=True, sort_name=fold(artist)[0],

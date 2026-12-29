@@ -76,6 +76,31 @@ class SchemaTest(DatabaseTestCase):
         self.assertEqual(self.db.get_public_note("/b"), "Demana-m'ho")
         self.assertEqual(self.db.get_path_mode("/b"), PathMode.LOCKED)
 
+    def test_tags_are_read_again_for_their_titles(self):
+
+        from pynicotine.sddb import SCHEMA_MIGRATIONS
+
+        self.db.close()
+        os.remove(self.db.file_path)
+
+        with closing(sqlite3.connect(self.db.file_path)) as connection:
+            for script in SCHEMA_MIGRATIONS[:16]:
+                connection.executescript(script)
+
+            connection.execute("INSERT INTO file_tags (local_path, artist, modified_at) "
+                               "VALUES ('/a.mp3', 'Moby', 1700)")
+            connection.execute("PRAGMA user_version = 16")
+            connection.commit()
+
+        self.db.open()
+
+        # What was known shows until then, also of a file that isn't there any more
+        self.assertEqual(self.db.get_file_tags(), {"/a.mp3": (FileTags(artist="Moby"), -1)})
+        tags = FileTags("Pop", "Moby", "Play", None, 1999, "Porcelain")
+        self.db.set_file_tags({"/a.mp3": (tags, 1700)})
+        self.assertEqual(self.db.get_file_tags(), {"/a.mp3": (tags, 1700)})
+        self.assertEqual(self.db.get_tags_of_files(["/a.mp3"]), {"/a.mp3": (tags, 1700)})
+
     def test_newer_schema_is_refused(self):
 
         self.db.close()

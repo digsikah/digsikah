@@ -755,6 +755,7 @@ class CollectionPage:
         self.album = None         # the one that is open
         self.artist = None        # and the artist
         self.song_artists = {}    # path: artist, of every song
+        self.song_titles = {}     # path: what its tag says
         # Where Back goes from one to another: [("album", CollectionItem, position) or ("artist", name, position)]
         self.trail = []
         self.awaited_position = None  # of the album or the artist that you come back to
@@ -1223,15 +1224,19 @@ class CollectionPage:
             self._read_albums = albums
             song_artists = summary.get("artists", {})
 
-            if (albums, songs, song_artists) == (self.items[ALBUMS], self.items[SONGS], self.song_artists):
+            song_titles = summary.get("song_titles", {})
+
+            if (albums, songs, song_artists, song_titles) == (
+                    self.items[ALBUMS], self.items[SONGS], self.song_artists, self.song_titles):
                 # Your folders were scanned again, and nothing has changed: the list stays as it is
                 return
 
             self.song_artists = song_artists
+            self.song_titles = song_titles
             artists = summary.get("artist_items")
 
             if artists is None:
-                artists = create_artist_items(albums, songs, self.song_artists)
+                artists = create_artist_items(albums, songs, self.song_artists, self.song_titles)
 
             self.items = {ALBUMS: albums, ARTISTS: artists, SONGS: songs}
             self._loose_paths = frozenset(item.file_path for item in songs)
@@ -1507,7 +1512,8 @@ class CollectionPage:
     def get_album_songs(self):
 
         if self._album_songs[0] is not self.items[ALBUMS]:
-            self._album_songs = (self.items[ALBUMS], create_album_songs(self.items[ALBUMS], self.song_artists))
+            self._album_songs = (self.items[ALBUMS], create_album_songs(
+                self.items[ALBUMS], self.song_artists, self.song_titles))
 
         return self._album_songs[1]
 
@@ -3264,7 +3270,7 @@ def read_song(file_path):
     attributes = FileAttributes(bitrate=round(tag.bitrate) if tag.bitrate and not is_lossless else None,
                                 sample_rate=tag.samplerate if is_lossless else None, bit_depth=tag.bitdepth)
     artist = format_artist(tidy_tag(tag.artist))
-    return AlbumSong(file_path, tidy_tag((tag.title or "").strip()) or get_song_title(file_path, artist), artist,
+    return AlbumSong(file_path, get_song_title(file_path, artist, tidy_tag((tag.title or "").strip())), artist,
                      _get_number(tag.track), _get_number(tag.disc), tag.duration, size, attributes)
 
 
