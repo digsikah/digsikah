@@ -16418,10 +16418,6 @@ msgstr "Move after"
 msgid "Hide this card"
 msgstr "Hide this card"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "World map in Statistics"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"

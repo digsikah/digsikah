@@ -9,6 +9,9 @@ import gi
 gi.require_version("Gtk", "4.0")
 
 # pylint: disable=wrong-import-position
+from gi.repository import Graphene                              # noqa: E402
+from gi.repository import Gsk                                   # noqa: E402
+
 from pynicotine.gtkgui.sdstatspage import StatisticsPage        # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import arrange           # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import get_num_columns   # noqa: E402
@@ -17,8 +20,21 @@ from pynicotine.gtkgui.widgets.sdboard import swap              # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD          # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_countries  # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import get_view       # noqa: E402
+from pynicotine.sdstats import WORLD_COUNTRIES                  # noqa: E402
 
 SHAPES = StatisticsPage.CARDS
+
+PLACES = (
+    ("Gaza", "PS", 473.66, 122.08),
+    ("West Bank", "PS", 475.3, 120.0),
+    ("East Jerusalem", "PS", 475.5, 121.1),
+    ("Tel Aviv", "IL", 474.6, 120.4),
+    ("Golan Heights", "SY", 476.3, 117.9),
+    ("Crimea", "UA", 469.4, 86.2),
+    ("North of Cyprus", "CY", 470.6, 111.9),
+    ("Somaliland", "SO", 499.7, 178.8),
+    ("West of Western Sahara", "EH", 367.1, 142.8)
+)
 
 
 class BoardTest(TestCase):
@@ -115,7 +131,21 @@ class WorldMapTest(TestCase):
 
         codes = [country.code for country in get_countries()]
         self.assertGreater(len(codes), 150)
-        self.assertTrue({"ES", "US", "JP", "AU", "BR"}.issubset(codes))
+        # None that is counted can be missing
+        self.assertFalse(WORLD_COUNTRIES - set(codes))
+        self.assertEqual(len(codes), len(set(codes)))
+
+    def test_borders_are_the_ones_of_the_united_nations(self):
+        """Not of who controls each place, which is what most maps with a free licence draw."""
+
+        countries = {country.code: country for country in get_countries()}
+
+        # On the map, not in degrees
+        for place, code, pos_x, pos_y in PLACES:
+            with self.subTest(place=place):
+                point = Graphene.Point().init(pos_x, pos_y)
+                self.assertEqual([country.code for country in countries.values()
+                                  if country.path.in_fill(point, Gsk.FillRule.WINDING)], [code])
 
     def test_the_view_never_leaves_the_map(self):
 

@@ -20370,10 +20370,6 @@ msgstr "Mou després"
 msgid "Hide this card"
 msgstr "Amaga aquesta targeta"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Mapa del món d'Estadístiques"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"

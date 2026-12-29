@@ -21205,10 +21205,6 @@ msgstr "Déplacer après"
 msgid "Hide this card"
 msgstr "Masquer cette carte"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Carte du monde des statistiques"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"

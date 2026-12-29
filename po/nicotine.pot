@@ -15095,10 +15095,6 @@ msgstr ""
 msgid "Hide this card"
 msgstr ""
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"

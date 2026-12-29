@@ -18762,10 +18762,6 @@ msgstr "Eraman atzera"
 msgid "Hide this card"
 msgstr "Ezkutatu txartel hau"
 
-#: pynicotine/sdlegal.py
-msgid "World map in Statistics"
-msgstr "Estatistiketako munduko mapa"
-
 #: pynicotine/gtkgui/sdprofile.py
 #, python-format
 msgid "%(num)s country"
