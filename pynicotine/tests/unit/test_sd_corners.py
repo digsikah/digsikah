@@ -21,7 +21,8 @@ FLOATING_SURFACES = {
     ".sd-dialog-footer", "toast", ".sd-toast", "window.sd-tray-window",
     "window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right)"
     ":not(.tiled-bottom)",
-    ".sd-player-window .sd-player-large-cover"
+    ".sd-player-window .sd-player-large-cover",
+    "popover.sd-add-songs scrolledwindow"  # what scrolls, down to the edge of its flyout
 }
 
 # Bars, marks and columns of a few px, with 2 px (3 px the scroll bar under the pointer)
