@@ -15,8 +15,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY")
-        or not os.environ.get("DBUS_SESSION_BUS_ADDRESS") and not shutil.which("dbus-run-session"),
-        reason="Needs a display (e.g. xvfb-run) and a session bus")
+        or not os.environ.get("DBUS_SESSION_BUS_ADDRESS"),
+        reason="Needs a display and a session bus (e.g. xvfb-run dbus-run-session)")
 class QuitRunningTest(TestCase):
     """digsikah --quit, which the menu of the taskbar uses."""
 
