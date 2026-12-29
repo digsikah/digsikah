@@ -207,6 +207,31 @@ class PlayerTest(TestCase):
         player.on_next.assert_called_once()
         player.on_previous.assert_called_once()
 
+    def test_the_line_under_the_title_repeats_no_name(self):
+        """Artist and album, without the format. The album only when it says something new, also in the window."""
+
+        import gi  # pylint: disable=import-outside-toplevel
+        gi.require_version("Gtk", "4.0")
+        from pynicotine.gtkgui.sdplayer import SongInfo  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdplayerwindow import get_info_text  # pylint: disable=import-outside-toplevel
+
+        file_path = os.path.join("music", "Tapes", "03.flac")
+
+        for title, artist, album, details, window_album in (
+            ("Fuego", "Omar Montes", "Fuego", "Omar Montes", ""),
+            ("Fuego", "Omar Montes", "FUEGO", "Omar Montes", ""),
+            ("Doo Wop", "Lauryn Hill", "The Miseducation", "Lauryn Hill · The Miseducation", "The Miseducation"),
+            ("Buddy Holly", "Weezer", "Weezer", "Weezer", ""),
+            ("Song", "Artist", "", "Artist", ""),
+            ("Song", "", "Album", "Album", "Album"),
+            ("03", "", "", "Tapes", "")
+        ):
+            with self.subTest(title=title, artist=artist, album=album):
+                info = SongInfo(title, artist=artist, album=album, year="2019")
+                self.assertEqual(info.get_details(file_path), details)
+                self.assertTrue(get_info_text(file_path, info).startswith(f"{window_album} · 2019" if window_album
+                                                                          else "2019"))
+
     def test_a_song_that_is_gone_is_not_for_another_player(self):
 
         import gi  # pylint: disable=import-outside-toplevel

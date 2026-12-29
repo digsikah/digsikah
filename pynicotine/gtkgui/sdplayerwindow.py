@@ -174,13 +174,13 @@ def get_loose_song(file_path, info):
 
 
 def get_info_text(file_path, info):
-    """"Set It Off · 2002 · FLAC 16-bit · 44.1 kHz"."""
+    """"Set It Off · 2002 · FLAC 16-bit · 44.1 kHz". The album, if it isn't called like the song or the artist."""
 
     attributes = FileAttributes(
         bitrate=round(info.bitrate) if info.bitrate and not info.bit_depth else None,
         sample_rate=info.sample_rate if info.bit_depth else None, bit_depth=info.bit_depth)
     quality = format_quality(os.path.basename(file_path), attributes)
-    return " · ".join(part for part in (info.album, info.year, quality) if part)
+    return " · ".join(part for part in (info.other_album, info.year, quality) if part)
 
 
 class PlayerWindow(Window):
