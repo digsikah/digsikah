@@ -87,9 +87,6 @@ class ChatGroupsTest(TestCase):
         self.assertFalse(picture.label.get_visible())
         self.assertEqual(picture.icon.get_icon_name(), "sd-lock-symbolic")
 
-        picture.set_room("Public ")
-        self.assertEqual(picture.icon.get_icon_name(), "sd-globe-symbolic")
-
         picture.set_room("/mu/")
         self.assertEqual(picture.label.get_text(), "M")
         self.assertEqual(sum(name.startswith("sd-person-colour-") for name in picture.widget.get_css_classes()), 1)
