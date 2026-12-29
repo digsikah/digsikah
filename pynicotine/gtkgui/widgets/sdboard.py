@@ -554,7 +554,8 @@ class Board(Gtk.Widget):
 
         for step, button in buttons.items():
             icon_name, text = {
-                "left": ("sd-arrow-left-symbolic", _("Move left")), "right": ("sd-arrow-right-symbolic", _("Move right")),
+                "left": ("sd-arrow-left-symbolic", _("Move left")),
+                "right": ("sd-arrow-right-symbolic", _("Move right")),
                 "up": ("sd-arrow-up-symbolic", _("Move Up")), "down": ("sd-arrow-down-symbolic", _("Move Down"))
             }[self._get_direction(card_id, step)]
             button.set_icon_name(icon_name)

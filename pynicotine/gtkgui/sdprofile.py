@@ -1341,9 +1341,9 @@ class OwnProfileView:
 
         album = self._hold_album_page(page_id or self.page_id)
         left_item = None
-        # Coming from another section, the page that was left here isn't what you were looking at. To and from the covers
-        # there's no fade either: a large screen full of them takes 40 ms to paint, so it was seen in jerks, and the bars
-        # that only Your collection has moved the page that was leaving
+        # Coming from another section, the page that was left here isn't what you were looking at. To and from the
+        # covers there's no fade either: a large screen full of them takes 40 ms to paint, so it was seen in jerks, and
+        # the bars that only Your collection has moved the page that was leaving
         has_fade = (album is None and not self.is_arriving
                     and not {self.page_id, page_id or self.page_id} & set(COLLECTION_PAGES))
         self.is_arriving = False

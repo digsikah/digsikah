@@ -71,8 +71,8 @@ class CollectionPageTest(TestCase):
         # Between the title of the page (28) and the names (14), in the same 48 px and its line
         self.assertEqual(results["box_title"]["sizes"], [[18, 600], [12, 400]])
         self.assertEqual(results["box_title"]["height"], 49)
-        # The margin of the note is for the letters of Segoe UI, where both end on the same pixel at 100 and 125 %. Those
-        # of the tests (Inter) are a little off; without the margin, by more than 2 px
+        # The margin of the note is for the letters of Segoe UI, where both end on the same pixel at 100 and 125 %.
+        # Those of the tests (Inter) are a little off; without the margin, by more than 2 px
         self.assertLess(abs(results["box_title"]["lines"][0] - results["box_title"]["lines"][1]), 1.5)
 
         self.assertEqual(results["num_out_of_sight"], 0)

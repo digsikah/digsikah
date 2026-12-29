@@ -712,7 +712,7 @@ def main():
                 tags = SimpleNamespace(artist="AC/DC", album_artist="")
                 results["folder-artist"] = []
                 for name, has_picture in (("AC-DC", True), ("AC-DC", False), ("Rock", True)):
-                    with patch.object(sddetails, "_with_folder_tags", lambda paths, _tags: dict.fromkeys(paths, tags)), \
+                    with patch.object(sddetails, "_with_folder_tags", lambda paths, _: dict.fromkeys(paths, tags)), \
                             patch.object(sddetails.ArtistPicture, "get_source_path",
                                          lambda _self, has_picture=has_picture: "x.jpg" if has_picture else None):
                         results["folder-artist"].append(
