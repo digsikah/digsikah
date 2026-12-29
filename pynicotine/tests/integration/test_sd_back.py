@@ -62,6 +62,10 @@ EXPECTED = {
     # Esc closes what is on top and stays in the section; back still goes where you were
     "esc-downloads-uploads": [
         ["main", "uploads", 0], ["main", "downloads", 1], ["main", "downloads", 1], ["main", "uploads", 0]],
+    "selector-slides": [
+        ["main", "downloads", 0], True, ["main", "uploads", 1], True, ["main", "downloads", 0],
+        ["settings", "privacy", 1], False, ["main", "uploads", 2], ["main", "private", "someone", 0],
+        True, ["main", "chatrooms", 1], False, ["main", "downloads", 2]],
     "esc-someones-folders": [
         ["main", "search", "searches", 0], ["main", "userbrowse", "folders", "someone", 1],
         ["main", "userbrowse", "folders", "someone", 1], ["main", "userbrowse", "folders", "someone", 1],
