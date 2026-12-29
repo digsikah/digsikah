@@ -32,7 +32,7 @@ function Click($e,$right){$r=$e.Current.BoundingRectangle;$x=[int]($r.X+$r.Width
  if($right){[M]::mouse_event(8,0,0,0,[UIntPtr]::Zero);[M]::mouse_event(16,0,0,0,[UIntPtr]::Zero)}else{[M]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[M]::mouse_event(4,0,0,0,[UIntPtr]::Zero)}}
 $bar=$A::RootElement.FindFirst($T::Children,(New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty,'Shell_TrayWnd')))
 $button=$null
-foreach($e in $bar.FindAll($T::Descendants,$C)){ if($e.Current.Name -match 'Digsikah'){ "BUTTON [$($e.Current.Name)] $($e.Current.ClassName) id=$($e.Current.AutomationId)"; if(-not $button -and $e.Current.ControlType.ProgrammaticName -match 'Button'){$button=$e} } }
+foreach($e in $bar.FindAll($T::Descendants,$C)){ if($e.Current.Name -match '^(Python|Digsikah)'){ "BUTTON [$($e.Current.Name)] $($e.Current.ClassName) id=$($e.Current.AutomationId)"; if(-not $button -and $e.Current.ControlType.ProgrammaticName -match 'Button'){$button=$e} } }
 if(-not $button){"NO BUTTON"; foreach($e in $bar.FindAll($T::Descendants,$C)){"  $($e.Current.Name) / $($e.Current.ClassName)"}; exit}
 Click $button $true; Start-Sleep 3
 $quit=$null
