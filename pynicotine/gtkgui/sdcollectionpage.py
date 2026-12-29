@@ -4192,7 +4192,8 @@ class AlbumPage:
         return card
 
     def _build_names(self):
-        """Whose it is and, under it, the album, beside the photo of the artist: a button that opens the artist."""
+        """Whose it is and, under it, the album, its year and its genre, beside the photo of the artist: a button that
+        opens the artist."""
 
         # The album is already the title of the page: what stands out here is whose it is
         album = self.album
@@ -4200,7 +4201,6 @@ class AlbumPage:
         artist_name = self.collection_page.get_album_artist()
         artist_label = limit_lines(new_label(artist, css_classes=("sd-subtitle",), wrap=True))
         names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-        has_title = fold(album.title)[0] != fold(artist)[0]
 
         if artist_name:
             artist_line = Gtk.Box(spacing=8)
@@ -4215,8 +4215,17 @@ class AlbumPage:
                 artist_label.set_tooltip_text(_("Various artists"))
                 set_name(artist_label, _("Various artists"))
 
-        if has_title:
+        num_lines = 1
+
+        if fold(album.title)[0] != fold(artist)[0]:
             names.append(tie_label_words(limit_lines(new_label(album.title, css_classes=("sd-body",), wrap=True))))
+            num_lines += 1
+
+        year_and_genre = " · ".join(part for part in (str(album.year or ""), album.genre) if part)
+
+        if year_and_genre:
+            names.append(limit_lines(new_label(year_and_genre, css_classes=("sd-body", "sd-t2"), wrap=True)))
+            num_lines += 1
 
         if not artist_name:
             return names
@@ -4224,12 +4233,13 @@ class AlbumPage:
         circle = ArtistCircle(ALBUM_ARTIST_SIZE)
         circle.show_artist(artist_name, self.collection_page.pictures)
 
-        if has_title:
-            # Beside the first two lines, and centred on their letters, that are 1 px under the middle of their lines
-            circle.set_valign(Gtk.Align.START)
-            circle.set_margin_top(5)
-        else:
+        if num_lines == 1:
             circle.set_valign(Gtk.Align.CENTER)
+        else:
+            # Centred on the letters, that are 1 px under the middle of their lines. If a name takes more than one, the
+            # photo stays by the first ones
+            circle.set_valign(Gtk.Align.START)
+            circle.set_margin_top(5 if num_lines == 2 else 15)
 
         content = Gtk.Box(spacing=12)
         content.append(circle)
@@ -4241,31 +4251,25 @@ class AlbumPage:
         return button
 
     def _add_details(self, texts):
-        """Under a line, after what can be done with the album: when and what music, and the files."""
+        """Under a line, after what can be done with the album: how its files are."""
 
-        album = self.album
-        details = [(" · ".join(part for part in (str(album.year or ""), album.genre) if part), ("sd-small",))]
+        if not self.songs:
+            return
 
-        if self.songs:
-            qualities = {format_quality(os.path.basename(song.file_path), song.attributes) for song in self.songs}
+        qualities = {format_quality(os.path.basename(song.file_path), song.attributes) for song in self.songs}
 
-            if len(qualities) > 1:
-                # Each song at its own bitrate: only the formats
-                qualities = {format_quality(os.path.basename(song.file_path), None) for song in self.songs}
+        if len(qualities) > 1:
+            # Each song at its own bitrate: only the formats
+            qualities = {format_quality(os.path.basename(song.file_path), None) for song in self.songs}
 
-            size = sum(song.size for song in self.songs)
-            # Nothing, when the disk isn't there
-            details.append((" · ".join((", ".join(sorted(qualities)), *((human_size(size),) if size else ()))),
-                            ("sd-t2", "sd-small")))
-
-        details = [(text, css_classes) for text, css_classes in details if text]
+        size = sum(song.size for song in self.songs)
+        # Without a size, when the disk isn't there
+        details = " · ".join(part for part in (", ".join(sorted(qualities)), human_size(size) if size else "") if part)
 
         if details:
             texts.append(Gtk.Separator(margin_top=MARGIN))
-
-        for index, (text, css_classes) in enumerate(details):
-            label = new_label(text, css_classes=css_classes, wrap=True)
-            label.set_margin_top(4 if index else 12)
+            label = new_label(details, css_classes=("sd-t2", "sd-small"), wrap=True)
+            label.set_margin_top(12)
             texts.append(label)
 
     def focus_play(self, num_tries=FOCUS_TRIES):
