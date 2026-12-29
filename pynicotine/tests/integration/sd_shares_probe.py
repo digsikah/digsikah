@@ -43,6 +43,7 @@ def main():
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui import myshares  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sddetails  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sddetails import SharedSongs  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
@@ -707,6 +708,15 @@ def main():
                     results["albums-order"].append(
                         get_labels(shares.details_content.get_last_child())[:4])
                 shares.refresh_details()
+                # A folder with the name of the artist of most of its songs has their picture, if there's one
+                tags = SimpleNamespace(artist="AC/DC", album_artist="")
+                results["folder-artist"] = []
+                for name, has_picture in (("AC-DC", True), ("AC-DC", False), ("Rock", True)):
+                    with patch.object(sddetails, "_with_folder_tags", lambda paths, _tags: dict.fromkeys(paths, tags)), \
+                            patch.object(sddetails.ArtistPicture, "get_source_path",
+                                         lambda _self, has_picture=has_picture: "x.jpg" if has_picture else None):
+                        results["folder-artist"].append(
+                            sddetails.get_pictured_artist(os.path.join(music_path, name), song_paths))
 
     def run_list_steps(window):
         """The ways out of a list, and what the pane says of who has access."""
