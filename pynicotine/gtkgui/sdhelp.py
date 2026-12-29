@@ -622,6 +622,7 @@ class HelpDialog:
             lambda query: (_("Nothing in Help matches “%s”") % query, _("Try another word or a shorter one.")),
             always_text=True)
         self.found_query = None  # What you had typed when you opened a result: back returns to the results
+        self.found_topic_id = None  # its page doesn't go to the top: show_found() takes it to the paragraph
         self.current_row = None
         connect_field(self.search_entry, self.find_page)
 
@@ -854,7 +855,7 @@ class HelpDialog:
 
         if row is not None:
             self.current_row = row
-            self.found_query = None
+            self.found_query = self.found_topic_id = None
             self.search_entry.set_text("")
             self.stack.set_visible_child_name(row.topic_id)
             # Always from the top: the focus going to the links at the bottom scrolled the page down
@@ -882,6 +883,7 @@ class HelpDialog:
         self.found_query = query
 
         if item is not None:
+            self.found_topic_id = topic_id
             show_found(self.pages[topic_id], item)
 
     def go_back_to_results(self):
@@ -898,7 +900,7 @@ class HelpDialog:
 
         scrolled = self.pages.get(topic_id)
 
-        if scrolled is not None:
+        if scrolled is not None and topic_id != self.found_topic_id:
             scrolled.get_vadjustment().set_value(0)
 
         return False

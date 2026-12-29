@@ -283,7 +283,8 @@ class Row:
                  key=None, options=None, minimum=0, maximum=0,
                  unit="", get=None, set=None,  # pylint: disable=redefined-builtin
                  apply=None, button=None, callback=None, sensitive=None, link=None, placeholder=None,
-                 place=None, warning=None, off_on=None, line_title="", default=None, delay=TYPING_DELAY):
+                 place=None, warning=None, off_on=None, line_title="", default=None, delay=TYPING_DELAY,
+                 is_window=False):
 
         self.kind = kind
         self.title = title
@@ -301,6 +302,7 @@ class Row:
         self.callback = callback
         self.sensitive = sensitive
         self.link = link  # "page": goes to another place in Digsikah (›); "web": opens the browser (↗)
+        self.is_window = is_window  # its button only opens a window, and nothing changes until you do something there
         # Only inside a card's ˅. "line": the control right after its title; "beside" and "below": in the same block as
         # the option before, with no line between them
         self.place = place
@@ -317,6 +319,12 @@ class Row:
         self.parent_card = None  # the card of that option
 
     changed_callback = None
+
+    @property
+    def opens_from_search(self):
+        """A result that is a page or a window opens it. The others (a setting, something that is done at once, the
+        browser) take you to their card."""
+        return self.link == "page" or self.is_window
 
     def get_value(self):
 
@@ -684,6 +692,7 @@ class SouldiggerSettings:
             lambda count: ngettext("%s setting", "%s settings", count) % humanize(count),
             lambda query: (_("No option matches “%s”") % query, _("Try another word or a shorter one.")))
         self.found_query = None  # What you had typed when you opened a result: back returns to the results
+        self.found_section_id = None  # its page doesn't go to the top: show_found() takes it to the option
         self.stack.add_named(self.find_page.widget, "search-results")
         connect_field(self.search_entry, self.find_page)
 
@@ -795,7 +804,7 @@ class SouldiggerSettings:
             Row("switch", _("Show what's new after an update"),
                 _("Once, the first time Digsikah opens after an update"), "souldigger", "whats_new_enabled"),
             Row("button", _("What's new"), _("What changed in the latest versions"), button=_("Show"),
-                callback=self.on_whats_new),
+                callback=self.on_whats_new, is_window=True),
             # New features to try, turned off, before they're part of Digsikah (in General, as in PowerToys)
             *self._get_experimental_rows(),
             ADVANCED,
@@ -1279,7 +1288,7 @@ class SouldiggerSettings:
                 " · ".join(text for text in (
                     _("From Nicotine+ or SoulseekQt: users, bans, folders and wishes. Only what's missing is "
                       "added"), last_import_text()) if text),
-                button=_("Import…"), callback=self.on_import),
+                button=_("Import…"), callback=self.on_import, is_window=True),
             Row("button", _("Delete my data"),
                 _("Settings, data, backups and logs on this computer. Your music is never touched"),
                 button=_("Delete…"), callback=self.on_delete_data),
@@ -1315,10 +1324,10 @@ class SouldiggerSettings:
             Row("button", _("Free software · GPL 3.0 or later"),
                 _("Digsikah is a modified version of Nicotine+. You can use it, study it, change it and share it "
                   "under this license. It comes as is, without any warranty"), button=_("Read the license"),
-                callback=self.on_read_license),
+                callback=self.on_read_license, is_window=True),
             Row("button", _("Third-party licenses"),
                 _("Icons, flags, country data and libraries in Digsikah, each with its license"),
-                button=_("Show"), callback=self.on_third_party),
+                button=_("Show"), callback=self.on_third_party, is_window=True),
             # GPL section 6: the source code of this very version (its commit), when the build knows it
             Row("button", _("Source code"), SOURCE_URL.replace("https://", ""), button=_("Open on GitHub"),
                 callback=lambda *_args: open_uri(get_source_url(SOURCE_URL)), link="web"),
@@ -1343,7 +1352,7 @@ class SouldiggerSettings:
                 button=_("Open the Help"), callback=self.on_help, link="page"),
             Row("button", _("Something doesn't work?"),
                 _("We prepare a report you can read before sending it. Nothing is sent automatically"),
-                button=_("Report an error…"), callback=self.on_report_error)
+                button=_("Report an error…"), callback=self.on_report_error, is_window=True)
         ]
 
         return [
@@ -2356,15 +2365,16 @@ class SouldiggerSettings:
         self.on_show()
 
     def _get_place_state(self):
-
-        """The section and how far down it was."""
+        """The section, how far down it was and, when you were looking at the results of a search, what you typed."""
 
         if self.pill_row is None:
             return None
 
         section_id = self.pill_row.section_id
         scrolled = self.section_boxes.get(section_id)
-        return section_id, scrolled.get_vadjustment().get_value() if scrolled is not None else 0
+        position = scrolled.get_vadjustment().get_value() if scrolled is not None else 0
+        has_results = self.stack.get_visible_child_name() == "search-results"
+        return section_id, position, self.search_entry.get_text() if has_results else ""
 
     def _show_place_state(self, state):
 
@@ -2373,8 +2383,12 @@ class SouldiggerSettings:
         if state is None:
             return
 
-        section_id, position = state
+        section_id, position, query = state
         self.show_section(section_id)
+
+        if query:
+            self._show_results(query)
+            return
 
         if section_id in self.section_boxes:
             # After opening it, which goes to the top
@@ -2421,8 +2435,9 @@ class SouldiggerSettings:
     def _scroll_sections_to_top(self):
         """Back to the top: the first control that takes the focus scrolls the section to the middle."""
 
-        for scrolled in self.section_boxes.values():
-            scrolled.get_vadjustment().set_value(0)
+        for section_id, scrolled in self.section_boxes.items():
+            if section_id != self.found_section_id:
+                scrolled.get_vadjustment().set_value(0)
 
         return False
 
@@ -2455,7 +2470,7 @@ class SouldiggerSettings:
             self.sidebar_line.slide(self.pill_row, list_row)
             self.pill_row = list_row
 
-        self.found_query = None
+        self.found_query = self.found_section_id = None
         self.search_entry.set_text("")
         self.stack.set_visible_child_name(list_row.section_id)
         idle_add(self._scroll_sections_to_top)
@@ -2525,6 +2540,11 @@ class SouldiggerSettings:
 
     def on_open_found(self, section_id, row=None):
 
+        if row is not None and row.opens_from_search:
+            # Over the results, which are still there when you close it or go back
+            row.callback()
+            return
+
         query = self.search_entry.get_text()
         self.sidebar.select_row(self.sidebar_rows[section_id])
         self.found_query = query
@@ -2532,6 +2552,7 @@ class SouldiggerSettings:
         if row is None:
             return
 
+        self.found_section_id = section_id
         expander = getattr(row, "expander", None)
 
         if expander is not None:
@@ -2551,9 +2572,12 @@ class SouldiggerSettings:
         if not self.found_query:
             return False
 
-        self.search_entry.set_text(self.found_query)
-        self.on_search_changed(self.search_entry)
+        self._show_results(self.found_query)
         return True
+
+    def _show_results(self, query):
+        self.search_entry.set_text(query)
+        self.on_search_changed(self.search_entry)
 
     # What you type is saved when you stop, not at each key #
 
