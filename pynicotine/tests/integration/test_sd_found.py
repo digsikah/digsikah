@@ -52,6 +52,11 @@ class FoundTest(TestCase):
 
         self.assertEqual([result for result in self.results["cards"] if result[2:] != [True, True]], [])
 
+    def test_the_player_is_found_while_it_is_off(self):
+
+        titles = [title for section_id, title, *_rest in self.results["cards"] if section_id == "player"]
+        self.assertEqual(len(titles), 12)  # 8 options and the titles of their 4 groups
+
     def test_a_paragraph_of_help_is_on_screen_and_lit_up(self):
         self.assertEqual([result for result in self.results["help"] if result[1:] != [True, True]], [])
 

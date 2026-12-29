@@ -93,6 +93,13 @@ class SettingsAlignTest(TestCase):
         first, second, last = self.own_cards["counts"]
         self.assertEqual((second - first, last), (1, first))
 
+    def test_the_player_page_is_short_while_it_is_off(self):
+        """Only what turns it on, and what deletes what it wrote down."""
+
+        is_on, is_off = self.own_cards["player"]
+        self.assertEqual(len(is_on), 8)
+        self.assertEqual(is_off, ["Small player", "Clear what you've listened to"])
+
     def test_cards_keep_a_readable_width_and_centred(self):
         """On a 1366 px screen the cards leave free space on both sides; on a big one they stop at 1000 px."""
 

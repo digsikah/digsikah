@@ -184,7 +184,7 @@ def get_topics():
                "without encryption in the settings file: keep your Windows account safe.")),
             (_("What you listen to"),
              _("The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it "
-               "off or clear it in Settings › General.")),
+               "off or clear it in Settings › Player.")),
             (_("To move to another computer"),
              _("Take your latest backup there (Settings › Tools › Backup) and choose “Restore a backup” when Digsikah "
                "opens for the first time. Your groups, locks, wishes, history and settings come back; your password "

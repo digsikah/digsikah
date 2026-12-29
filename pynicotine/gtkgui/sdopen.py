@@ -66,7 +66,7 @@ def show_in_shares(window, path):
 
 def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
     """A song asks the first time where to open it, like Windows' How do you want to open this file?, even if the small
-    player is off; with Remember it doesn't ask again (Settings › General › Player). True if the player took it or the
+    player is off; with Remember it doesn't ask again (Settings › Player). True if the player took it or the
     question is on the screen."""
 
     if not SOULDIGGER_THEME_ENABLED or getattr(window, "sd_player", None) is None:
@@ -120,7 +120,7 @@ def _open_in_player(window, file_path, queue=(), goes_on=True, step=0):
         application=window.application,
         title=_("How do you want to open this song?"),
         message=_("In the small player of Digsikah or in the program Windows uses for music. You can change "
-                  "it later in Settings › General › Player."),
+                  "it later in Settings › Player."),
         option_label=_("Remember my choice"),
         buttons=[
             ("player", _("Small player")),  # The first one is the main answer

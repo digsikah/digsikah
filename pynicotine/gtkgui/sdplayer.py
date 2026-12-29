@@ -5,7 +5,7 @@
 
 A thin bar above the status bar to listen to what you already have (finished downloads and your shares). It goes through
 the album, the loose songs of your collection or the folder, in order or shuffled, and its cover opens the same player
-in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › General › Player)."""
+in a window of its own (sdplayerwindow.py). No playlists to save. Off by default (Settings › Player)."""
 
 import os
 import random

@@ -126,7 +126,7 @@ OPTION_ICONS = {
     'When you close the window, stay in the tray': "sd-caption-minimize-symbolic",
     'Open hidden in the tray': "sd-eye-off-symbolic",
     'Language': "sd-fl-local-language-symbolic",
-    'Small player': "sd-headphones-symbolic",
+    'Small player': "sd-fl-panel-bottom-symbolic",
     'Open songs with': "sd-fl-play-circle-symbolic",
     'Continue with the next song': "sd-fl-next-symbolic",
     'Between songs': "sd-fl-merge-symbolic",
@@ -383,8 +383,10 @@ def _call_when_closed(function):
     idle_add(call)
 
 
-def group(title):
-    return Row("group", title)
+def group(title, sensitive=None):
+    """sensitive: the whole group, with its title, only shows while the option at the top of the page needs it."""
+
+    return Row("group", title, sensitive=sensitive)
 
 
 ADVANCED = Row("advanced", "")
@@ -634,7 +636,7 @@ class SouldiggerSettings:
         add_css_class(container, "sd-settings")
         container.connect("unmap", lambda *_args: self._save_typed())
 
-        # Sidebar: search field and the 12 sections, 20 px from the window edge as the cards of every section. No
+        # Sidebar: search field and the sections, 20 px from the window edge as the cards of every section. No
         # divider: the menu and the page are kept apart by space, as in Windows 11 Settings and PowerToys
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
                           width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=GAP, margin_bottom=GAP)
@@ -654,7 +656,7 @@ class SouldiggerSettings:
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_section_selected)
 
-        # Small screens (1280×720, or 1366×768 at 125 %): the 12 sections scroll instead of making the window taller
+        # Small screens (1280×720, or 1366×768 at 125 %): the sections scroll instead of making the window taller
         # than the screen; with room, the list is as tall as it needs, also in the narrow-window flyout. The pill of the
         # chosen section slides to the new one, as in WinUI's NavigationView
         self.sidebar_line = SlidingLine(self.sidebar, self._get_sidebar_pill_rect, vertical=True)
@@ -740,7 +742,9 @@ class SouldiggerSettings:
             group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups(with_hidden=True)]
 
         self.clear_plays_row = Row(
-            "button", _("Clear what you've listened to"), "", button=_("Delete"), callback=self.on_clear_plays)
+            "button", _("Clear what you've listened to"),
+            _("“Listened to”, in Statistics, starts again from zero"), button=_("Delete"),
+            callback=self.on_clear_plays)
 
         general = [
             group(_("Start and window")),
@@ -762,39 +766,6 @@ class SouldiggerSettings:
                Row("choice", _("Language"), _("Digsikah restarts to apply it"), "ui", "language",
                    options=languages, apply=lambda: ask_to_restart(self.application),
                    default=_get_default_language)] if len(languages) > 1 else []),
-            *([group(_("Player")),
-               Row("switch", _("Small player"),
-                   _("A bar at the bottom to listen to what you already have. Its cover opens it in a window"),
-                   "souldigger", "player_enabled", apply=self._apply_player),
-               # What "Open file" does with a song in Downloads, Uploads and Shared folders
-               Row("choice", _("Open songs with"),
-                   _("When you open one of your songs. The first time, we ask you"), "souldigger", "player_open",
-                   options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
-                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
-               Row("switch", _("Continue with the next song"),
-                   _("When one ends, the small player goes on with the folder"),
-                   "souldigger", "player_end", off_on=("stop", "next"),
-                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
-               *([Row("choice", _("Between songs"), _("When the player goes from one song to the next by itself"),
-                      "souldigger", "player_transition",
-                      options=[("pause", _("A short pause")), ("seamless", _("No gaps")), ("fade", _("Crossfade"))],
-                      apply=self._apply_transition,
-                      sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
-                 if sdaudio.has_equalizer() else []),
-               Row("switch", _("Continue with similar music"),
-                   _("When an album or a list ends, songs of yours of the same genre follow"),
-                   "souldigger", "player_similar", apply=self._apply_similar,
-                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
-               *([Row("switch", _("Waveform of the song"),
-                      _("The bar in the player's window shows how loud each part of the song is"),
-                      "souldigger", "player_waveform", apply=self._apply_waveform,
-                      sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
-                 if sdwaveform.is_available() else []),
-               Row("switch", _("Remember what you listen to"), _("Only on this computer: nobody else sees it"),
-                   "souldigger", "save_plays",
-                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
-               self.clear_plays_row]
-              if sdaudio.is_available() else []),
             # Everything about updates in one place, as PowerToys › General
             group(_("Updates")),
             Row("button", _("Digsikah"), _get_version(), button=_("Check now"), callback=self.on_check_updates),
@@ -811,6 +782,43 @@ class SouldiggerSettings:
             Row("switch", _("Tell me about beta versions too"),
                 _("Test versions, before anyone else. They may have bugs. They're never installed on their "
                   "own"), "souldigger", "beta_updates")
+        ]
+
+        def _player_on():
+            return config.sections["souldigger"]["player_enabled"]
+
+        # What is chosen while a song plays (volume, shuffle, equalizer, sleep timer) stays in the player
+        player = [
+            group(_("Open and listen")),
+            Row("switch", _("Small player"),
+                _("A bar at the bottom to listen to what you already have. Its cover opens it in a window"),
+                "souldigger", "player_enabled", apply=self._apply_player),
+            # What "Open file" does with a song in Downloads, Uploads and Shared folders
+            Row("choice", _("Open songs with"),
+                _("When you open one of your songs. The first time, we ask you"), "souldigger", "player_open",
+                options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
+                sensitive=_player_on),
+            group(_("From one song to the next"), sensitive=_player_on),
+            Row("switch", _("Continue with the next song"),
+                _("When one ends, the small player goes on with the folder"),
+                "souldigger", "player_end", off_on=("stop", "next"), sensitive=_player_on),
+            *([Row("choice", _("Between songs"), _("When the player goes from one song to the next by itself"),
+                   "souldigger", "player_transition",
+                   options=[("pause", _("A short pause")), ("seamless", _("No gaps")), ("fade", _("Crossfade"))],
+                   apply=self._apply_transition, sensitive=_player_on)] if sdaudio.has_equalizer() else []),
+            Row("switch", _("Continue with similar music"),
+                _("When an album or a list ends, songs of yours of the same genre follow"),
+                "souldigger", "player_similar", apply=self._apply_similar, sensitive=_player_on),
+            *([group(_("Player window"), sensitive=_player_on),
+               Row("switch", _("Waveform of the song"),
+                   _("The bar in the player's window shows how loud each part of the song is"),
+                   "souldigger", "player_waveform", apply=self._apply_waveform, sensitive=_player_on)]
+              if sdwaveform.is_available() else []),
+            # With the player off, what it wrote down can still be deleted
+            group(_("What you listen to")),
+            Row("switch", _("Remember what you listen to"), _("Only on this computer: nobody else sees it"),
+                "souldigger", "save_plays", sensitive=_player_on),
+            self.clear_plays_row
         ]
 
         self.order_row = order_row = Row("order", _("Tab order"), "", "souldigger", "tab_order")
@@ -1068,7 +1076,8 @@ class SouldiggerSettings:
         ]
 
         self.clear_history_row = Row(
-            "button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history)
+            "button", _("Clear the search history"), _("The searches that show up under the search field"),
+            button=_("Delete"), callback=self.on_clear_history)
         self.quick_filters_row = Row(
             "button", _("Quick filters"),
             _("The ones you saved show up under the search bar. To remove one, right-click "
@@ -1366,6 +1375,10 @@ class SouldiggerSettings:
             ("search", _("Search"), "sd-config-search-symbolic", search),
             # Social, with the same name and icon as its tab
             ("chat", _("Social"), "sd-users-symbolic", chat),
+            # Only where it can play (Windows)
+            *([
+                ("player", _("Player"), "sd-config-player-symbolic", player),
+            ] if sdaudio.is_available() else []),
             ("privacy", _("Privacy"), "sd-config-privacy-symbolic", privacy),
             ("connection", _("Connection"), "sd-config-connection-symbolic", connection),
             ("tools", _("Tools"), "sd-config-tools-symbolic", tools),
@@ -1409,6 +1422,9 @@ class SouldiggerSettings:
         self._append_page_intro(box, section_id)
         card = None
         last_card = None
+        main_card = None  # the last one that doesn't depend on another: what brings the groups that come and go
+        group_revealer = None
+        first_cards = None
         advanced_box = None
 
         for row in rows:
@@ -1426,7 +1442,7 @@ class SouldiggerSettings:
                 add_css_class(advanced_note, "sd-t2")
                 advanced_box.append(card_text(advanced_note))
                 box.append(advanced_box)
-                card = last_card = None
+                card = last_card = group_revealer = None
 
                 if num_advanced:
                     link.connect("clicked", self.on_scroll_to, advanced_box)
@@ -1435,12 +1451,21 @@ class SouldiggerSettings:
             parent = advanced_box if advanced_box is not None else box
 
             if row.kind == "group":
+                group_revealer = first_cards = None
+
+                if row.sensitive is not None:
+                    group_revealer = self._append_dependent_group(main_card, row)
+                    parent = group_revealer.get_child()
+
                 label = Gtk.Label(label=row.title, xalign=0, margin_top=20, margin_bottom=4)
                 add_css_class(label, "sd-group-title")
                 parent.append(label)
                 row.found_widget = label
                 card = last_card = None
                 continue
+
+            if group_revealer is not None:
+                parent = group_revealer.get_child()
 
             row.page_icon = None
 
@@ -1454,7 +1479,7 @@ class SouldiggerSettings:
                 card = last_card = None
                 continue
 
-            if row.sensitive is not None and last_card is not None:
+            if row.sensitive is not None and last_card is not None and group_revealer is None:
                 self._append_dependent_row(parent, last_card, row, section_id)
                 self.all_rows.append((section_id, row))
                 continue
@@ -1463,7 +1488,30 @@ class SouldiggerSettings:
                 card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 add_css_class(card, "sd-card")
                 add_css_class(card, "sd-settings-card")
-                parent.append(card)
+
+                if group_revealer is not None:
+                    parent.append(card)
+                    row.revealer = group_revealer
+                    row.parent_card = main_card
+
+                elif row.sensitive is not None and main_card is not None:
+                    # The first of its group: the space under it goes with it, so what follows is always as far from
+                    # the title
+                    card.set_margin_bottom(4)
+                    first_cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                    first_cards.append(self._create_dependent_revealer(card, row))
+                    parent.append(first_cards)
+                    row.revealer = card.get_parent()
+                    row.parent_card = main_card
+
+                elif first_cards is not None:
+                    first_cards.append(card)
+                    first_cards = None
+                    main_card = card
+
+                else:
+                    parent.append(card)
+                    main_card = card
 
             row.page_icon = self._get_option_icon(row, section_id)
             row_widget = self._create_row(row)
@@ -1498,6 +1546,23 @@ class SouldiggerSettings:
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
+
+    @staticmethod
+    def _create_dependent_revealer(child, row):
+        """333 ms to open and 167 ms to close, as the content of WinUI's Expander."""
+
+        return Gtk.Revealer(child=child, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                            transition_duration=333, reveal_child=bool(row.sensitive()))
+
+    def _append_dependent_group(self, main_card, row):
+        """A group that comes and goes with the option of main_card, in the same box as the other cards that do."""
+
+        revealer = self._create_dependent_revealer(
+            Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=4), row)
+        main_card.get_parent().append(revealer)
+        row.revealer = revealer
+        row.parent_card = main_card
+        return revealer
 
     def _append_dependent_row(self, parent, card_above, row, section_id):
         """An option that depends on the one above: a card like the others that slides out while it applies. A ˅ would
@@ -1549,10 +1614,7 @@ class SouldiggerSettings:
             else:
                 card.sd_body.append(row_widget)
 
-            # 333 ms to open and 167 ms to close, as the content of WinUI's Expander
-            card_above.get_parent().append(Gtk.Revealer(
-                child=card, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, transition_duration=333,
-                reveal_child=bool(row.sensitive())))
+            card_above.get_parent().append(self._create_dependent_revealer(card, row))
 
         row.revealer = card.get_parent()
         row.found_widget = card
@@ -1633,7 +1695,7 @@ class SouldiggerSettings:
         PowerToys' settings (SettingsPageControl: a sentence and "Learn more" links)."""
 
         return {
-            "general": (_("How Digsikah starts and closes, its language, the small player and updates"), None),
+            "general": (_("How Digsikah starts and closes, its language and updates"), None),
             "appearance": (_("Theme, accent color, text size and the tabs"), None),
             "shares": (_("What you share, who can download it, locks and people who don't share"), "locks"),
             "downloads": (_("Where your downloads go, what happens while they download and when they finish"),
@@ -1641,6 +1703,7 @@ class SouldiggerSettings:
             "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
             "search": (_("Your search history and how results are shown"), "search"),
             "chat": (_("Away status, messages and rooms"), "manners"),
+            "player": (_("Where your music plays, what comes next and what's written down"), None),
             "privacy": (_("What Digsikah sends, who can contact you and what others see"), None),
             "notifications": (_("What Digsikah tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
