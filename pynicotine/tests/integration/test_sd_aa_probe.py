@@ -206,6 +206,12 @@ class ProbeTest(unittest.TestCase):
 
     def test_film(self):
 
+        import ctypes
+        user32 = ctypes.WinDLL("user32")
+        user32.SystemParametersInfoW.argtypes = (ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint)
+        print("PROBE animations", user32.SystemParametersInfoW(0x103F, 0, 1, 3),  # UI effects
+              user32.SystemParametersInfoW(0x1043, 0, 1, 3),  # those of the controls
+              user32.SystemParametersInfoW(0x49, 8, (ctypes.c_uint * 2)(8, 1), 3))  # those of the windows
         folder = tempfile.mkdtemp()
         prepare(folder)
         environment = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONPATH": os.getcwd()}
