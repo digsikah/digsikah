@@ -20088,6 +20088,10 @@ msgid "Albums inside"
 msgstr "Barruko albumak"
 
 #: pynicotine/gtkgui/myshares.py
+msgid "by artist and year"
+msgstr "artistaka eta urteka"
+
+#: pynicotine/gtkgui/myshares.py
 #, python-format
 msgid "And %s more album"
 msgid_plural "And %s more albums"

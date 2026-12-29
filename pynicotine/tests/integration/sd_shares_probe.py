@@ -699,6 +699,16 @@ def main():
                     results["album-play"].append(get_text(button))
                     button.emit("clicked")
                 results["album-play"].append(played == [(song_paths[0], tuple(song_paths))])
+                # The albums of a folder say what order they're in, unless they're all of one artist
+                item = shares.folder_albums.get_album(album_path, song_paths, None)
+                results["albums-order"] = []
+                for artists in (("Chase & Status", "Pulp"), ("Pulp", "Pulp")):
+                    albums = tuple(item._replace(artist=artist) for artist in artists)
+                    shares._fill_details_inside(  # pylint: disable=protected-access
+                        music_path, None, albums, (), "")
+                    results["albums-order"].append(
+                        get_labels(shares.details_content.get_last_child())[:4])
+                shares.refresh_details()
 
     def run_list_steps(window):
         """The ways out of a list, and what the pane says of who has access."""
