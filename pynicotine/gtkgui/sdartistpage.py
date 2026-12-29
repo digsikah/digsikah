@@ -40,6 +40,8 @@ from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdlinebreaks import LAST_WORD
+from pynicotine.gtkgui.widgets.sdlinebreaks import NO_BREAK_SPACE
 from pynicotine.gtkgui.widgets.sdplayingbars import PlayingBars
 from pynicotine.gtkgui.widgets.sdspinner import Spinner
 from pynicotine.gtkgui.widgets.sdrelease import release_children
@@ -71,7 +73,8 @@ NARROW_PICTURE_SIZE = 224      # beside the texts
 INITIAL_HEIGHT = 208
 RELATED_COLUMNS = 5
 RELATED_SIZE = 104
-MAX_TITLE_LINES = 3      # of the only album
+MAX_TITLE_LINES = 2      # two volumes with the same name are told apart by its end
+MAX_ONLY_TITLE_LINES = 3  # of the only album: there is room under it
 MAX_SONGS = 8  # the rest, with a click
 
 
@@ -163,11 +166,13 @@ class ArtistPage:
             cell.width = self._get_cover_size()
             cell.cell.cover.set_size(cell.width)
             self._show_album(cell, cell.item)
+            self._wrap_title(cell, MAX_ONLY_TITLE_LINES if len(self.albums) == 1 else MAX_TITLE_LINES)
 
         for cell, appearance in zip(self.appearance_cells, self.appearances):
             cell.width = self._get_cover_size()
             cell.cell.cover.set_size(cell.width)
             self._show_appearance(cell, *appearance)
+            self._wrap_title(cell, MAX_TITLE_LINES)
 
         return GLib.SOURCE_REMOVE
 
@@ -634,10 +639,35 @@ class ArtistPage:
             size = self._get_cover_size()
             cell = CollectionCell(size, self.collection_page, width=size)
             show_album(cell, albums[index])
+            self._wrap_title(cell, MAX_TITLE_LINES)
             cells.append(cell)
             grid.attach(cell, column, row, 1, 1)
 
         return grid
+
+    @staticmethod
+    def _wrap_title(cell, max_lines):
+        """Only a name that doesn't fit, and in the lines it takes: with more, GTK keeps an empty one under the rest."""
+
+        title_label = cell.cell.labels[0]
+        layout = title_label.create_pango_layout(title_label.get_label())
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+        layout.set_width(int(cell.width * get_ui_scale()) * Pango.SCALE)
+        num_lines = min(layout.get_line_count(), max_lines)
+
+        if num_lines > 1:
+            # Two words in the last line, if there it isn't longer than before nor is a word cut
+            tied_title = LAST_WORD.sub(NO_BREAK_SPACE, title_label.get_label())
+            last_words = title_label.create_pango_layout(tied_title.rsplit(" ", 1)[-1])
+            num_all_lines = layout.get_line_count()
+            layout.set_text(tied_title, -1)
+
+            if last_words.get_size()[0] <= layout.get_width() and layout.get_line_count() == num_all_lines:
+                title_label.set_label(tied_title)
+
+        title_label.set_wrap(num_lines > 1)
+        title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        title_label.set_lines(num_lines if num_lines > 1 else -1)
 
     def _build_only_album(self):
         """One cover alone would leave the page empty: its songs beside it."""
@@ -654,11 +684,7 @@ class ArtistPage:
         cell.shows_playing = False
         self._show_album(cell, album)
         self.album_cells.append(cell)
-        # There is room under it: the whole name
-        title_label = cell.cell.labels[0]
-        title_label.set_wrap(True)
-        title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-        title_label.set_lines(MAX_TITLE_LINES)
+        self._wrap_title(cell, MAX_ONLY_TITLE_LINES)
         content.append(cell)
 
         songs = [self._read_songs[file_path] for file_path in self._album_order if file_path in self._read_songs]

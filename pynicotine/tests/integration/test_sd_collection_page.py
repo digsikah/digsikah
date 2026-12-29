@@ -170,7 +170,8 @@ class CollectionPageTest(TestCase):
             "after_search": ["songs", False], "found": [found, found], "found_played": [9, True],
             "found_album": ["album", True], "not_found": ["all", True, False], "after_reset": ["songs", "", False],
             "various": [[["Dub", "House"], 2], True, [[], 3]], "appearances": ["Mix", "Other mix"],
-            "loose": [3, 1], "appearance": ["Mix", "Back to Artist 0", True]})
+            "loose": [3, 1], "title_lines": [[False, -1], [True, 2], [False, -1]],
+            "appearance": ["Mix", "Back to Artist 0", True]})
 
         self.assertEqual(results["here"], {
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,

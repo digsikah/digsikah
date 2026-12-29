@@ -227,6 +227,10 @@ def get_strip_problems(root):
                 or label.get_layout().get_line_count() < 2):
             continue
 
+        if any(ancestor.has_css_class("sd-dash-album") for ancestor in get_ancestors(label)):
+            # The name of an album is as wide as its cover, also in the last row of them
+            continue
+
         lines = [line for line, is_wrapped in get_lines(label) if is_wrapped]
 
         if not lines or max(len(line) for line in lines) >= SHORT_LINE:

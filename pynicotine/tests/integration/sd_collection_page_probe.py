@@ -926,6 +926,15 @@ def main():
         yield 500
         piles["appearances"] = [cell.item.title for cell in artist_page.appearance_cells]
         piles["loose"] = [len(artist_page.song_rows), len(artist_page.albums)]
+        # Two lines for a name that doesn't fit, and only then
+        title_label = artist_page.appearance_cells[0].cell.labels[0]
+        title, piles["title_lines"] = title_label.get_label(), []
+
+        for name in ("Short", "Welcome to the long names, Vol. 4: the ultimate compilation of the longest ones", title):
+            title_label.set_label(name)
+            artist_page._wrap_title(artist_page.appearance_cells[0], 2)  # pylint: disable=protected-access
+            piles["title_lines"].append((title_label.get_wrap(), title_label.get_lines()))
+
         artist_page.appearance_cells[0].emit("clicked")
         yield 600
         piles["appearance"] = [page.album.title, profile.get_back_text(),
