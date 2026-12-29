@@ -92,6 +92,7 @@ class CollectionPageTest(TestCase):
             self.assertLessEqual(abs(width - height), 1)
 
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
+        self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]
         self.assertTrue(song["is_chosen"])
         self.assertEqual(song["selected_path"], song["path"])

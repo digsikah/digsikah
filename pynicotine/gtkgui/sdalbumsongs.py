@@ -224,7 +224,7 @@ class AlbumSongs(Gtk.ListBox):
             title.append(new_label("·", css_classes=("sd-t2", "sd-small"), ellipsize=False))
             title.append(full_text_when_cut(new_label(credits_text, css_classes=("sd-t2", "sd-small"))))
 
-        bars = PlayingBars(valign=Gtk.Align.CENTER, visible=False)
+        bars = PlayingBars(is_in_line=True, valign=Gtk.Align.CENTER, visible=False)
         add_css_class(bars, "sd-playing-bars")
         title.append(bars)
         failed_mark = FailedMark()

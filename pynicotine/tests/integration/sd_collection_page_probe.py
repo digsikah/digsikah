@@ -254,6 +254,16 @@ def main():
             results["bars"].append((row.sd_bars.get_visible(), row.sd_bars.is_moving(),
                                     row.has_css_class("sd-playing")))
 
+        # Said once: over the cover, but not when its songs are beside it
+        page.get_playing = lambda: (song_path, True)
+        results["cover_marks"] = []
+
+        for shows_playing in (True, False):
+            cell = sdcollectionpage.CollectionCell(100, page, width=100)
+            cell.shows_playing = shows_playing
+            cell.show_item(album_page.album, "")
+            results["cover_marks"].append((cell.playing_mark.get_visible(), cell.has_css_class("sd-playing")))
+
         page.get_playing = get_playing
 
         # A click only chooses a song; twice, or Enter, it plays from there to the end of the album

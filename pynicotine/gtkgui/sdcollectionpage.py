@@ -293,6 +293,7 @@ class CollectionCell(Gtk.Button):
 
         self.width = width
         self.song_path = None  # to open the album at one of its songs
+        self.shows_playing = True  # not beside its songs: what is playing is said once, in the song
         self.cell = AlbumCell(cover_size)
         super().__init__(child=self.cell, valign=Gtk.Align.START, hexpand=True)
         add_css_class(self, "flat")
@@ -391,7 +392,7 @@ class CollectionCell(Gtk.Button):
             return
 
         file_path, is_playing = self.page.get_playing()
-        is_open = file_path in self.item.file_paths
+        is_open = self.shows_playing and file_path in self.item.file_paths
         set_css_class(self, "sd-playing", is_open)
         self.playing_mark.set_visible(is_open)
         self.failed_mark.update(self.page.get_player(), self.item.file_path if self.item.is_song else None)
