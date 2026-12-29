@@ -29,6 +29,9 @@ def main():
     def init(self, *args, **kwargs):  # pylint: disable=too-many-locals,too-many-statements
         original_init(self, *args, **kwargs)
 
+        from pynicotine.gtkgui.dialogs.ban import BanDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdnote import Note  # pylint: disable=import-outside-toplevel
+
         window = self
         chrome = window.sd_chrome
         application = window.application
@@ -300,6 +303,20 @@ def main():
                 (lambda: results["subview-banned-from-discover"].append(
                     chrome._place_label(chrome.back_stack[-1])), None),  # pylint: disable=protected-access
                 (chrome.on_back_shortcut, None)]),
+            # From the note after a ban, wherever you did it: ← goes back there, with one step
+            ("ban-from-downloads", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: BanDialog(application, "banned one").on_ban(), None),
+                (lambda: (Note.current.on_button(), results["ban-from-downloads"].append(
+                    [Note.current.button.get_label(), users.banned_page.selected_username])), None),
+                (back, None)]),
+            ("ban-from-history", [
+                (lambda: by_tab(window.userbrowse_page), None),
+                (lambda: users.show_own_profile("history"), None),
+                (lambda: BanDialog(application, "another one").on_ban(), None),
+                (lambda: (Note.current.on_button(), results["ban-from-history"].append(
+                    users.banned_page.selected_username)), None),
+                (back, None)]),
             # The focus can be out of your profile, in the title bar: Esc goes back all the same
             ("esc-history", [
                 (lambda: by_tab(window.downloads_page), None),

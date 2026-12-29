@@ -23217,3 +23217,7 @@ msgstr "Connecta't per trobar usuaris amb gustos com els teus."
 #: pynicotine/gtkgui/myshares.py
 msgid "Turn on something to give access"
 msgstr "Activa alguna cosa per donar-li accés"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Mostra els vetats"

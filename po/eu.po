@@ -21609,3 +21609,7 @@ msgstr "Konektatu zurea bezalako gustuak dituzten erabiltzaileak aurkitzeko."
 #: pynicotine/gtkgui/myshares.py
 msgid "Turn on something to give access"
 msgstr "Aktibatu zerbait sarbidea emateko"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Erakutsi debekatuak"

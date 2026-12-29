@@ -19002,3 +19002,7 @@ msgstr "Connect to find users with tastes like yours."
 #: pynicotine/gtkgui/myshares.py
 msgid "Turn on something to give access"
 msgstr "Turn on something to give access"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Show banned"

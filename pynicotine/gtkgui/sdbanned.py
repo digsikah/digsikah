@@ -110,6 +110,15 @@ class BannedPage:
         else:
             self._show_ban()
 
+    def select_user(self, username):
+
+        row = self.rows.get(username)
+
+        if row is not None:
+            self.list_card.list.select_row(row)
+        else:
+            self._show_person(username)  # what you were searching for hides it from the list
+
     def on_row_selected(self, _list_box, row):
 
         if row is not None and not self._filling:

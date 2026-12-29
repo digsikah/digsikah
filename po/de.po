@@ -24545,3 +24545,7 @@ msgstr "Verbinde dich, um Nutzer mit ähnlichem Geschmack zu finden."
 #: pynicotine/gtkgui/myshares.py
 msgid "Turn on something to give access"
 msgstr "Schalte etwas ein, um Zugriff zu geben"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Show banned"
+msgstr "Gesperrte anzeigen"
