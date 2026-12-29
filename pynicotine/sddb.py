@@ -986,6 +986,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """A folder or file was moved or renamed: its rules, accesses and requests go with it, and so do those of
         everything inside it. Returns how many rows changed."""
 
+        shown_path = os.path.normpath(new_path)
         old_path = self.normalize_path(old_path)
         new_path = self.normalize_path(new_path)
         separator = "\\" if self.case_insensitive_paths else os.sep
@@ -995,7 +996,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             for table, key in (("path_rules", "path"), ("public_notes", "path"), ("file_checks", "path"),
                                ("original_sizes", "path"), ("cleaned_tags", "path"),
                                ("collection_songs", "path"),
-                               ("song_list_items", "id"), ("plays", "id"), ("grants", "id"), ("access_request_items", "rowid")):
+                               ("song_list_items", "id"), ("grants", "id"), ("access_request_items", "rowid")):
                 for row in connection.execute(f"SELECT {key} AS key, path FROM {table}").fetchall():
                     if not self.is_inside(row["path"], old_path):
                         continue
@@ -1004,13 +1005,21 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                     inner_path = row["path"][len(old_path):].lstrip(separator)
                     moved_path = new_path.rstrip(separator) + separator + inner_path if inner_path else new_path
 
-                    if table not in {"song_list_items", "plays", "grants", "access_request_items"}:
+                    if table not in {"song_list_items", "grants", "access_request_items"}:
                         # A rule or note already at the new place wins
                         connection.execute(f"DELETE FROM {table} WHERE path = ? AND EXISTS "
                                            f"(SELECT 1 FROM {table} WHERE path = ?)", (row["path"], moved_path))
 
                     connection.execute(f"UPDATE OR IGNORE {table} SET path = ? WHERE {key} = ?",
                                        (moved_path, row["key"]))
+                    num_changed += 1
+
+            for row in connection.execute("SELECT DISTINCT path FROM plays").fetchall():
+                # These are kept as they are on the disk
+                if self.is_inside(self.normalize_path(row["path"]), old_path):
+                    inner_path = os.path.normpath(row["path"])[len(old_path):].lstrip("\\/")
+                    connection.execute("UPDATE plays SET path = ? WHERE path = ?", (
+                        os.path.join(shown_path, inner_path) if inner_path else shown_path, row["path"]))
                     num_changed += 1
 
         return num_changed
@@ -1592,7 +1601,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             return connection.execute(
                 "INSERT INTO plays (path, artist, title, album, played_at, seconds) VALUES (?, ?, ?, ?, ?, ?)",
-                (self.normalize_path(path), artist, title, album, played_at, seconds)).lastrowid
+                (path, artist, title, album, played_at, seconds)).lastrowid
 
     def set_play_seconds(self, play_id: int, seconds: int) -> None:
 
@@ -1600,8 +1609,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute("UPDATE plays SET seconds = ? WHERE id = ?", (seconds, play_id))
 
     def get_plays(self) -> list[sqlite3.Row]:
-        """From the first one to the last one. The paths are normalized."""
-        return self._query("SELECT * FROM plays ORDER BY played_at, id")
+        """The last one first. The paths are as they are on the disk, not normalized: they are shown."""
+        return self._query("SELECT * FROM plays ORDER BY played_at DESC, id DESC")
+
+    def get_plays_state(self) -> tuple:
+        """Another one when there is something new in get_plays(). Its first number: how many there are."""
+        return tuple(self._query_one("SELECT COUNT(*), MAX(id), TOTAL(seconds) FROM plays"))
 
     def clear_plays(self) -> list[tuple]:
         """Returns what there was, for restore_plays()."""

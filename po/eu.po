@@ -18611,6 +18611,10 @@ msgid "Show everything"
 msgstr "Erakutsi dena"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr "Baina lehenago entzun duzu musika."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "Baina lehenagoko jarduera badago."
 
@@ -19142,8 +19146,8 @@ msgid "No songs in this period."
 msgstr "Ez dago abestirik aldi honetan."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
-msgstr "Beste batzuk deskargatutakoan, hemen agertuko dira zure artistak, zure generoak eta beste bitxikeria batzuk."
+msgid "You haven't downloaded enough yet to tell your tastes."
+msgstr "Oraindik gutxi deskargatu duzu zure gustuak jakiteko."
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21784,3 +21788,48 @@ msgstr "Entzuten duzuna"
 
 msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
 msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Orokorra atalean desaktiba edo ezaba dezakezu."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr "Entzunena"
+
+msgid "Listened to"
+msgstr "Entzunda"
+
+msgid "Lately"
+msgstr "Azkenaldian"
+
+msgid "Long ago"
+msgstr "Aspaldian"
+
+msgid "Not listened to yet"
+msgstr "Entzun gabe"
+
+msgid "Albums you listen to most"
+msgstr "Gehien entzuten dituzun albumak"
+
+msgid "Artists you listen to most"
+msgstr "Gehien entzuten dituzun artistak"
+
+msgid "Songs you listen to most"
+msgstr "Gehien entzuten dituzun abestiak"
+
+msgid "When you listen most"
+msgstr "Noiz entzuten duzun gehien"
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr "Oraindik gutxi entzun duzu zure gustuak jakiteko."
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr "Ez duzu ezer entzun azken 7 egunetan"
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr "Ez duzu ezer entzun azken 30 egunetan"
+
+msgid "You haven't listened to anything in the last year"
+msgstr "Ez duzu ezer entzun azken urtean"
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] "behin"
+msgstr[1] "%(num)s aldiz"

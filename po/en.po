@@ -16275,6 +16275,10 @@ msgid "Show everything"
 msgstr "Show everything"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "But there is activity from before."
 
@@ -16806,7 +16810,7 @@ msgid "No songs in this period."
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
+msgid "You haven't downloaded enough yet to tell your tastes."
 msgstr ""
 
 #: pynicotine/gtkgui/sdstatspage.py
@@ -19189,3 +19193,48 @@ msgstr ""
 
 msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
 msgstr ""
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr ""
+
+msgid "Listened to"
+msgstr ""
+
+msgid "Lately"
+msgstr ""
+
+msgid "Long ago"
+msgstr ""
+
+msgid "Not listened to yet"
+msgstr ""
+
+msgid "Albums you listen to most"
+msgstr ""
+
+msgid "Artists you listen to most"
+msgstr ""
+
+msgid "Songs you listen to most"
+msgstr ""
+
+msgid "When you listen most"
+msgstr ""
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr ""
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr ""
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr ""
+
+msgid "You haven't listened to anything in the last year"
+msgstr ""
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] ""
+msgstr[1] ""

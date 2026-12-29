@@ -56,7 +56,7 @@ class SongLists:
     def _get_name_key(artist, title):
         return fold_text(artist or ""), fold_text(title)
 
-    def _find_song(self, path, artist, title):
+    def find_song(self, path, artist, title):
         """The file it was, or the same song in another folder. None if it isn't in the collection now: its disk may be
         away, and the list remembers it."""
 
@@ -76,7 +76,7 @@ class SongLists:
         found, paths = [], set()
 
         for index, row in enumerate(rows):
-            song = self._find_song(*row)
+            song = self.find_song(*row)
 
             if song is not None and song.file_path not in paths:
                 paths.add(song.file_path)
@@ -99,7 +99,7 @@ class SongLists:
                 songs = tuple(song for _index, song in self._resolve(rows))
                 self._items.append(ListItem(
                     name, LISTS, list_id, songs, tuple(song.file_path for song in songs)))
-                self._missing[list_id] = sum(self._find_song(*row) is None for row in rows)
+                self._missing[list_id] = sum(self.find_song(*row) is None for row in rows)
 
             self._items.sort(key=lambda item: (item.search_text, item.name))
 
@@ -201,7 +201,7 @@ class SongLists:
 
     def remove_missing(self, list_id):
         _name, rows = self._get_rows(list_id)
-        return self._save_with_undo(list_id, None, [row for row in rows if self._find_song(*row) is not None])
+        return self._save_with_undo(list_id, None, [row for row in rows if self.find_song(*row) is not None])
 
     def move_song(self, list_id, file_path, target_path):
         """To the place of another one, which goes before it or after it, as when you drag it."""

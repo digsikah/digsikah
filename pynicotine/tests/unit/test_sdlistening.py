@@ -5,15 +5,24 @@ import os
 import shutil
 import sqlite3
 import tempfile
+import time
 
 from unittest import TestCase
 from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine import sdlistening
+from pynicotine.sdcollectionitems import LATELY
+from pynicotine.sdcollectionitems import LONG_AGO
+from pynicotine.sdcollectionitems import NEVER_PLAYED
+from pynicotine.sdcollectionitems import PLAYED
+from pynicotine.sdcollectionitems import CollectionItem
+from pynicotine.sdcollectionitems import arrange_items
 from pynicotine.sddb import DatabaseError
 from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.sdlistening import Listening
+from pynicotine.sdlistening import PlayedSongs
+from pynicotine.sdlists import SongLists
 
 
 def get_path(*names):
@@ -137,6 +146,89 @@ class ListeningTest(TestCase):
             self.database.add_play(path, "", "Dub", "", 0, 100)
 
         self.database.move_path(get_path("m"), get_path("o"))
-        moved_path = self.database.normalize_path(get_path("o", "a.flac"))
+        moved_path = os.path.normpath(get_path("o", "a.flac"))
         self.assertEqual([row["path"] for row in self.database.get_plays()],
-                         [moved_path, moved_path, self.database.normalize_path(get_path("n", "b.flac"))])
+                         [get_path("n", "b.flac"), moved_path, moved_path])
+
+
+class PlayedSongsTest(TestCase):
+
+    def setUp(self):
+
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        self.database = SouldiggerDatabase(os.path.join(folder, "souldigger.db"))
+        self.database.open()
+        self.addCleanup(self.database.close)
+
+        self.songs = [self.create_item(f"{number}.mp3") for number in range(5)]
+        lists = SongLists(lambda: self.database)
+        lists.set_songs(self.songs)
+        self.played = PlayedSongs(lambda: self.database, lists.find_song)
+
+    @staticmethod
+    def create_item(*names, is_song=True):
+
+        file_paths = tuple(get_path("m", name) for name in names)
+        return CollectionItem(file_paths, get_path("m"), names[0], "King Tubby", False, 1976, "Dub", 0, is_song,
+                              "king tubby", "")
+
+    def play(self, name, days_ago=1, seconds=100, folder="m"):
+        self.database.add_play(get_path(folder, name), "King Tubby", name, "", int(time.time()) - days_ago * 86400,
+                               seconds)
+
+    def test_nothing_yet(self):
+        self.assertFalse(self.played.update(self.songs))
+        self.assertEqual(self.played.get(self.songs[0].file_paths), (0, 0, 0))
+
+    def test_an_album_adds_up_its_songs(self):
+
+        self.play("0.mp3")
+        self.play("0.mp3", seconds=50)
+        self.play("1.mp3")
+        # It was in another folder
+        self.play("2.mp3", folder="old")
+        # Not in the collection any more
+        self.play("gone.mp3")
+
+        self.assertTrue(self.played.update(self.songs))
+        self.assertEqual(self.played.get(self.songs[0].file_paths)[:2], (2, 150))
+        self.assertEqual(self.played.get([song.file_path for song in self.songs])[:2], (4, 350))
+
+    def test_what_is_new_is_seen(self):
+
+        self.play("0.mp3")
+        self.played.update(self.songs)
+        self.play("0.mp3")
+        self.played.update(self.songs)
+        self.assertEqual(self.played.get(self.songs[0].file_paths)[0], 2)
+
+        self.database.clear_plays()
+        self.assertFalse(self.played.update(self.songs))
+
+    def arrange(self, items, **options):
+        self.played.update(self.songs)
+        return [(section.name, [item.title for item in section.items]) for section in arrange_items(
+            items, PLAYED, get_played=lambda item: self.played.get(item.file_paths), **options)]
+
+    def test_songs_by_how_many_times(self):
+
+        self.play("0.mp3", seconds=1000)
+        self.play("1.mp3")
+        self.play("1.mp3")
+        self.play("2.mp3", days_ago=120)
+        self.play("3.mp3", days_ago=200)
+        self.assertEqual(self.arrange(self.songs), [
+            (LATELY, ["1.mp3", "0.mp3"]), (LONG_AGO, ["3.mp3", "2.mp3"]), (NEVER_PLAYED, ["4.mp3"])])
+        self.assertEqual(self.arrange(self.songs, is_flat=True), [
+            (None, ["1.mp3", "0.mp3", "3.mp3", "2.mp3", "4.mp3"])])
+
+    def test_albums_by_how_long(self):
+
+        for name in ("0.mp3", "1.mp3", "2.mp3"):
+            self.play(name)
+
+        self.play("3.mp3", seconds=1000)
+        self.assertEqual(self.arrange([
+            self.create_item("0.mp3", "1.mp3", "2.mp3", is_song=False), self.create_item("3.mp3", is_song=False)
+        ]), [(LATELY, ["3.mp3", "0.mp3"])])

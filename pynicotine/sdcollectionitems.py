@@ -36,8 +36,10 @@ _VAGUE_GENRES = {
 }
 _GENRE_WORD = re.compile(r"\w+")
 
-YEARS, GENRES, RECENT = GROUPINGS = ("years", "genres", "recent")
+YEARS, GENRES, RECENT, PLAYED = GROUPINGS = ("years", "genres", "recent", "played")
 THIS_WEEK, THIS_MONTH, EARLIER = ("week", "month", "earlier")  # the sections by date
+LATELY, LONG_AGO, NEVER_PLAYED = ("lately", "long_ago", "never")  # and by what you listen to
+LATELY_DAYS = 90
 NAME = "name"
 ARTIST_ORDERS = (NAME, GENRES, RECENT)
 _NAME_SEPARATOR = re.compile(r"\s*[,;&]\s*|\s+(?:feat|ft|featuring|with|vs)\b\.?\s*", re.IGNORECASE)
@@ -828,10 +830,36 @@ def _arrange_recent(items, today):
     return [Section(name, found) for name, found in sections.items()]
 
 
-def arrange_items(items, grouping, is_flat=False, min_genre_items=MIN_GENRE_ITEMS):
+def _arrange_played(items, get_played, is_flat):
+    """What you listen to these months, the most listened first; what you haven't put on for a while, the oldest first;
+    and what you never have."""
+
+    since = time.time() - LATELY_DAYS * 24 * 60 * 60
+    sections = {LATELY: [], LONG_AGO: [], NEVER_PLAYED: []}
+    played = {item.key: get_played(item) for item in items}
+
+    for item in sorted(items, key=_by_artist):
+        last_at = played[item.key].last_at
+        sections[LATELY if last_at >= since else LONG_AGO if last_at else NEVER_PLAYED].append(item)
+
+    # Songs by how many times. An album isn't listened to more for having more songs: by how long
+    sections[LATELY].sort(key=lambda item: (
+        -played[item.key].num_times if item.is_song else 0, -played[item.key].seconds))
+    sections[LONG_AGO].sort(key=lambda item: played[item.key].last_at)
+
+    if is_flat:
+        return [Section(None, [item for found in sections.values() for item in found])]
+
+    return [Section(name, found) for name, found in sections.items() if found]
+
+
+def arrange_items(items, grouping, is_flat=False, min_genre_items=MIN_GENRE_ITEMS, get_played=None):
     """The sections of the page, in order. By name there's only one, without a name: their letters only tell where you
     are (get_mark). is_flat: the results of a search, in the same order without sections. min_genre_items: with fewer, a
-    genre goes with the others."""
+    genre goes with the others. get_played(item): its sdlistening.Played, to sort by what you listen to."""
+
+    if grouping == PLAYED and get_played is not None:
+        return _arrange_played(items, get_played, is_flat)
 
     if grouping == RECENT:
         items = sorted(items, key=lambda item: (-item.added_at, item.title.casefold()))

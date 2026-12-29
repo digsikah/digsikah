@@ -132,6 +132,15 @@ def main():
             items = create_items([("/m", file_paths[:2])], [*file_paths[2:], "/m/5.flac"], tags, {})
             window.sd_users.own_profile.get_collection = lambda *_args: {"items": items}
 
+        def show_played():
+
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+            for number in range(12):
+                core.souldigger.db.add_play("/m/1.flac", "King Tubby", "Roots", "Roots", int(time.time()) - number, 200)
+
+            window.sd_users.own_profile.show("stats", direction="played")
+
         def show_edit_profile():
 
             show_own_profile("edit")
@@ -356,6 +365,7 @@ def main():
             ("profile", lambda: show_own_profile("profile")),
             ("statistics", lambda: show_own_profile("stats")),
             ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
+            ("statistics-played", show_played),
             ("collection", lambda: show_own_profile("collection")),
             ("artists", lambda: show_own_profile("artists")),
             ("album", lambda: show_own_profile("album")),

@@ -8,6 +8,7 @@ happens as JSON. Run by test_sd_collection_page.py; also useful by hand: python3
 import json
 import os
 import sys
+import time
 
 from types import SimpleNamespace
 
@@ -239,7 +240,7 @@ def main():
         results["texts"] = {}
 
         for grouping in ("recent", "genres"):
-            page.grouping_buttons[grouping].set_active(True)
+            page.choose_grouping(grouping)
             yield 500
             row = next(row for row in page._get_rows() if row.index == 1)  # pylint: disable=protected-access
             results["texts"][grouping] = [label.get_label() for label in row.cells[0].cell.labels]
@@ -448,7 +449,7 @@ def main():
 
         # The list goes to another section as if it were a page, and its label to the other one
         profile.show("collection")
-        page.grouping_buttons["years"].set_active(True)
+        page.choose_grouping("years")
         yield 500
         page.scrolled.get_vadjustment().set_value(0)
         yield 500
@@ -478,7 +479,7 @@ def main():
         page.search_entry.set_text("album 1")
         yield 400
         page.show_kind("albums")
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         yield 300
         num_found = page.num_shown
         page.show_album(page.rows[0][0])
@@ -514,7 +515,7 @@ def main():
         summary = {"items": ([album._replace(genre=genres[number // 12] if number < 276 else f"Small {number // 2}")
                               for number, album in enumerate(create_albums())], [loose_song]),
                    "artists": summary["artists"]}
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         page.refresh()
         yield 800
         results["steady"] = {}
@@ -523,7 +524,7 @@ def main():
         def get_places():
             places = []
 
-            for widget in (page.card, page.header, page.search_entry, page.size_box, page.grouping_box,
+            for widget in (page.card, page.header, page.search_entry, page.size_box, page.grouping_dropdown,
                            *page.place_buttons):
                 bounds = widget.compute_bounds(window.widget)[1]
                 places.append((bounds.get_x(), bounds.get_y(), bounds.get_width()))
@@ -538,7 +539,7 @@ def main():
             yield 300
 
             for grouping in ("years", "genres", "recent"):
-                page.grouping_buttons[grouping].set_active(True)
+                page.choose_grouping(grouping)
                 yield 400
                 adjustment.set_value(0)
                 yield 100
@@ -554,7 +555,7 @@ def main():
                 results["steady"][f"{size} {grouping}"] = (sum(place != places[0] for place in places), len(names))
 
         # Under "Other genres", which one is each
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         yield 400
         # All the genres: in groups, by name, and one of the small ones by what you type
         panel = page.genre_panel
@@ -862,7 +863,7 @@ def main():
              for album in ("Own", "Mix", "Other mix")], [path for path in tags if path.count("/") == 2], tags, {}),
             "artists": {path: file_tags.artist for path, file_tags in tags.items()}}
         page.get_playing = lambda: (None, False)
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
         page.kind_buttons["songs"].set_active(True)
         page.refresh()
         yield 600
@@ -940,10 +941,10 @@ def main():
         page.refresh()
         yield 300
         piles["after_reset"] = [page.kind, page.query, page.kind_buttons["all"].get_visible()]
-        page.grouping_buttons["recent"].set_active(True)
+        page.choose_grouping("recent")
         yield 300
         piles["by_date"] = [len(page.rows), page.is_song_list]
-        page.grouping_buttons["genres"].set_active(True)
+        page.choose_grouping("genres")
 
         # Only the compilations, each one in its genre, and all the albums again
         page.kind_buttons["albums"].set_active(True)
@@ -1081,6 +1082,40 @@ def main():
         page.album_page.widget.activate_action("sdcollection.remove-list", GLib.Variant("x", list_id))
         yield 500
         in_lists["deleted"] = [profile.page_id, page.kind, len(lists.get_items())]
+
+        # What you listen to: nothing yet, an album twice, and nothing again
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
+        database = get_database()
+        page.show_kind("albums")
+        yield 300
+        results["played"] = played = {"offered": ["played" in page.groupings]}
+        album = page.items["albums"][1]
+
+        for file_path in album.file_paths * 2:
+            database.add_play(file_path, album.artist, "Song", album.title, int(time.time()) - 60, 600)
+
+        page.fill()
+        played["offered"].append("played" in page.groupings)
+        page.choose_grouping("played")
+        yield 300
+        played["places"] = [place.title for place in page.places]
+        played["first"] = [page.rows[0][0] is album, page.get_item_note(album)]
+        profile.show("stats", direction="played")
+        yield 500
+        stats = profile.stats_page
+        played["stats"] = [profile.direction, profile.history_button.get_visible(),
+                           profile.period_dropdown.get_visible(), stats.few_label.get_visible(),
+                           stats.shelf.is_visible(),
+                           len(stats.statistics.transfers) == 2 * len(album.file_paths)]
+        # The rest of the pages are about transfers
+        profile.show("profile")
+        played["elsewhere"] = profile.direction
+        database.clear_plays()
+        profile.show("stats", direction="played")
+        played["cleared"] = [profile.direction]
+        profile.show("collection")
+        yield 300
+        played["cleared"] += [page.grouping, "played" in page.groupings]
 
     def init(self, *args, **kwargs):
 

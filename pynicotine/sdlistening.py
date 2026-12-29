@@ -6,6 +6,8 @@
 import sqlite3
 import time
 
+from typing import NamedTuple
+
 from pynicotine.config import config
 from pynicotine.sddb import DatabaseError
 from pynicotine.sddb import log_storage_error
@@ -14,6 +16,65 @@ from pynicotine.sddb import log_storage_error
 MAX_NEEDED = 4 * 60
 # The player is asked twice a second: anything longer is a jump, not something you listened to
 MAX_STEP = 2
+
+
+class Played(NamedTuple):
+    """How much something of your collection was listened to: times, seconds, and when was the last one."""
+
+    num_times: int
+    seconds: int
+    last_at: int
+
+
+NEVER = Played(0, 0, 0)
+
+
+class PlayedSongs:
+    """What you've listened to, by the songs that are in your collection now."""
+
+    def __init__(self, get_database, find_song):
+        """find_song(normalized path, artist, title): the CollectionItem it is now, also in another folder, or None."""
+
+        self._get_database = get_database
+        self._find_song = find_song
+        self._songs = {}  # path: Played
+        self.state = None
+
+    def update(self, songs):
+        """songs: those of the collection: with others, everything is looked for again. Returns whether there is
+        anything."""
+
+        database = self._get_database()
+
+        if database is None:
+            return False
+
+        state = (id(songs), database.get_plays_state())
+
+        if state != self.state:
+            self.state = state
+            self._songs = {}
+            found = {}
+
+            for row in database.get_plays() if state[1][0] else ():
+                names = (row["path"], row["artist"], row["title"])
+
+                if names not in found:
+                    found[names] = self._find_song(database.normalize_path(row["path"]), *names[1:])
+
+                if found[names] is not None:
+                    before = self._songs.get(found[names].file_path, NEVER)
+                    self._songs[found[names].file_path] = Played(
+                        before.num_times + 1, before.seconds + row["seconds"], max(before.last_at, row["played_at"]))
+
+        return bool(self._songs)
+
+    def get(self, file_paths):
+        """Of a song, or of all those of an album together."""
+
+        songs = [self._songs[file_path] for file_path in file_paths if file_path in self._songs]
+        return Played(sum(song.num_times for song in songs), sum(song.seconds for song in songs),
+                      max(song.last_at for song in songs)) if songs else NEVER
 
 
 class Listening:

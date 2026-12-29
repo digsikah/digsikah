@@ -186,6 +186,11 @@ class CollectionPageTest(TestCase):
             "counts": ["1", "1 list", False, True], "dragged": True, "removed": [1, True], "added": True,
             "deleted": ["collection", "lists", 0]})
 
+        self.assertEqual(results["played"], {
+            "offered": [False, True], "places": ["Lately", "Not listened to yet"], "first": [True, "20 min"],
+            "stats": ["played", False, True, True, True, True], "elsewhere": "up",
+            "cleared": ["up", "years", False]})
+
         self.assertEqual(results["here"], {
             "light": ["sd-found"], "still_light": ["sd-here-light"], "on_arrival": False,
             "row_still_light": ["sd-here-light", 0, False], "row_light": ["sd-found", 0, False],
@@ -242,7 +247,7 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(results["no_songs"][:2], ["No loose songs", "But there are: 300 albums · 1 artist"])
 
-        self.assertEqual(results["counts"], [True, False])
+        self.assertEqual(results["counts"], [False, False])
 
         # What came or went is in the list without leaving it
         self.assertEqual(results["scanned"], [True, 300, 299])

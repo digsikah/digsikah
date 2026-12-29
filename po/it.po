@@ -21024,6 +21024,10 @@ msgid "Show everything"
 msgstr "Mostra tutto"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "But you did listen to music before that."
+msgstr "Ma prima hai ascoltato musica."
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "But there is activity from before."
 msgstr "Ma prima ci sono movimenti."
 
@@ -21555,8 +21559,8 @@ msgid "No songs in this period."
 msgstr "Nessun brano in questo periodo."
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "When you've downloaded a few more, your artists, your genres and other curious things show up here."
-msgstr "Quando ne avrai scaricati alcuni in più, qui compariranno i tuoi artisti, i tuoi generi e altre curiosità."
+msgid "You haven't downloaded enough yet to tell your tastes."
+msgstr "Hai ancora scaricato troppo poco per conoscere i tuoi gusti."
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -24197,3 +24201,48 @@ msgstr "Quello che ascolti"
 
 msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
 msgstr "Il lettore annota quali brani hai ascoltato e quando. Nessun altro lo vede. Puoi disattivarlo o eliminarlo in Impostazioni › Generale."
+
+#: pynicotine/gtkgui/sdcollectionpage.py
+msgid "Most listened to"
+msgstr "Più ascoltato"
+
+msgid "Listened to"
+msgstr "Ascoltato"
+
+msgid "Lately"
+msgstr "Ultimamente"
+
+msgid "Long ago"
+msgstr "Tempo fa"
+
+msgid "Not listened to yet"
+msgstr "Mai ascoltati"
+
+msgid "Albums you listen to most"
+msgstr "Album che ascolti di più"
+
+msgid "Artists you listen to most"
+msgstr "Artisti che ascolti di più"
+
+msgid "Songs you listen to most"
+msgstr "Brani che ascolti di più"
+
+msgid "When you listen most"
+msgstr "Quando ascolti di più"
+
+msgid "You haven't listened to enough yet to tell your tastes."
+msgstr "Hai ancora ascoltato troppo poco per conoscere i tuoi gusti."
+
+msgid "You haven't listened to anything in the last 7 days"
+msgstr "Non hai ascoltato nulla negli ultimi 7 giorni"
+
+msgid "You haven't listened to anything in the last 30 days"
+msgstr "Non hai ascoltato nulla negli ultimi 30 giorni"
+
+msgid "You haven't listened to anything in the last year"
+msgstr "Non hai ascoltato nulla nell'ultimo anno"
+
+msgid "%(num)s time"
+msgid_plural "%(num)s times"
+msgstr[0] "%(num)s volta"
+msgstr[1] "%(num)s volte"

@@ -372,6 +372,8 @@ class Config:
                 "stats_board_hidden": [],
                 "stats_downloads_order": [],  # those of downloads, that are placed in another way
                 "stats_downloads_hidden": ["decades", "map", "new_artists"],
+                "stats_played_order": [],  # and those of what you listen to
+                "stats_played_hidden": [],
                 # Artists already added to Likes automatically (normalized); only read when migrating
                 "likes_seeded": [],
                 "likes_auto": [],  # Likes that came automatically from your shares (they follow them)
@@ -396,7 +398,7 @@ class Config:
                 "tags_clean": False,
                 "covers_enabled": False,
                 "covers_embed": False,
-                "collection_grouping": "years",  # "Your collection": "years", "genres" or "recent"
+                "collection_grouping": "years",  # "Your collection": "years", "genres", "recent" or "played"
                 "artist_pictures": False,  # On its own, a picture for each artist that comes
                 "collection_artists": "name",  # And its artists: "name", "genres" or "recent"
                 "collection_genre_list": "families",  # All its genres: by "families" or by "name"
