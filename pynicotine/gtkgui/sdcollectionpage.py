@@ -1918,8 +1918,7 @@ class CollectionPage:
             button.connect("clicked", lambda *_args: self.kind_buttons[other].set_active(True))
 
         elif (query := self._suggest_query()) is not None:
-            text = _("Did you mean “%s”?") % query
-            button = Gtk.Button(label=_("Search for “%s”") % shorten(query, MAX_BUTTON_LETTERS))
+            button = Gtk.Button(label=_("Did you mean “%s”?") % shorten(query, MAX_BUTTON_LETTERS))
             button.connect("clicked", lambda *_args: self.search_suggested(query))
 
         self.own_profile.fill_empty_box(self.state_box, "sd-search-symbolic", titles[self.kind] % self.query, text,
