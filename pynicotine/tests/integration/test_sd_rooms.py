@@ -131,6 +131,6 @@ class RoomHeaderTest(TestCase):
         from pynicotine.core import core
         from pynicotine.gtkgui.sdchat import get_room_icon_name
 
-        with patch.object(core, "chatrooms") as chatrooms:
+        with patch.object(core, "chatrooms"):
             self.assertEqual(get_room_icon_name("indie"), "sd-fl-chat-multiple-symbolic")
             self.assertEqual(get_room_icon_name("indie", is_private=True), "sd-lock-symbolic")
