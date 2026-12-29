@@ -68,6 +68,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_css_class
 from pynicotine.sddates import format_days_ago
 from pynicotine.sddates import get_weekday_name
+from pynicotine.sdstats import WORLD_COUNTRIES
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_refused
 from pynicotine.sdstats import format_percent
@@ -189,6 +190,8 @@ class RowCell(Gtk.Box):
 
         self.avatar.widget.set_visible(is_user)
         self.leading_flag.set_visible(not is_user and row.country is not None)
+        # Centred with the ink of the name and the bar, not with their boxes, which leave room over the capitals
+        self.leading_flag.set_margin_top(6 if self.meter.get_visible() else 0)
         self.flag.set_visible(is_user and row.country is not None)
         self.name_label.sd_username = row.username
         update_banned_name(self.name_label, row.username)
@@ -1130,6 +1133,54 @@ class MapZoomButtons(Gtk.Box):
         self.world_button.set_sensitive(self.world_map.can_zoom_out)
 
 
+class WorldProgress(Gtk.Box):
+    """Under the map, how many countries of the world have taken something from you since the first day: a bar that
+    fills up. It doesn't follow the period nor the filters, or it would empty again."""
+
+    __gtype_name__ = "SdStatsWorldProgress"
+
+    MAX_TOOLTIP_NAMES = 12
+
+    def __init__(self):
+
+        super().__init__(spacing=12, margin_start=16, margin_end=16, margin_bottom=12)
+        self.set_tooltip_text(
+            _("Since the first day, whatever the period") + "\n"
+            + _("The countries of the world are the 193 of the United Nations, Vatican City and Palestine"))
+        self.count_label = new_label(css_classes=("sd-small",), ellipsize=False)
+        self.meter = Meter()
+        self.news_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+
+        for widget in (self.count_label, self.meter, self.news_label):
+            self.append(widget)
+
+    def set_countries(self, first_days, today):
+        """first_days: {country: day its first file went there}, the first one at the beginning."""
+
+        names = [get_country_name(code) for code in first_days]
+        month_start = today.replace(day=1).toordinal()
+        new_names = [name for name, day in zip(names, first_days.values()) if day >= month_start]
+        self.count_label.set_markup(
+            GLib.markup_escape_text(_("%(num)s of %(total)s countries")) % {
+                "num": f"<span weight='600'>{humanize(len(names))}</span>", "total": humanize(len(WORLD_COUNTRIES))})
+        self.meter.set_fraction(len(names) / len(WORLD_COUNTRIES))
+
+        if len(names) == 1:
+            text = _("The first one: %s") % names[0]
+        elif names and len(new_names) in {0, len(names)}:
+            # None this month, or all of them in the first month: that number would say nothing
+            text = _("The latest one: %s") % names[-1]
+        else:
+            text = ngettext("%(num)s new this month", "%(num)s new this month", len(new_names)) % {
+                "num": humanize(len(new_names))} if names else ""
+
+        has_number = 0 < len(new_names) < len(names)
+        self.news_label.set_label(text)
+        self.news_label.set_visible(bool(text))
+        self.news_label.set_tooltip_text(
+            ", ".join(new_names[-self.MAX_TOOLTIP_NAMES:]) if has_number else None)
+
+
 class StatisticsPage:
 
     MIN_MAP_CARD_WIDTH = 560
@@ -1290,7 +1341,12 @@ class StatisticsPage:
                                        margin_bottom=12)
             self.map_box.add_overlay(MapZoomButtons(self.map))
             self.map_legend = MapLegend()
-            box.append(self.map_box)
+            self.world_progress = WorldProgress()
+            self.map_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.map_box.set_vexpand(True)
+            self.map_side.append(self.map_box)
+            self.map_side.append(self.world_progress)
+            box.append(self.map_side)
             add_css_class(self.lists["country"], "sd-stats-beside")
 
         box.append(self.lists["country"])
@@ -1303,7 +1359,7 @@ class StatisticsPage:
         list_width = (width - 2 * round(GAP * get_ui_scale())) // 3 if has_map else width
 
         if self.map is not None:
-            self.map_box.set_visible(has_map)
+            self.map_side.set_visible(has_map)
             self.map_legend.set_visible(has_map)
             set_css_class(self.lists["country"], "sd-stats-beside", has_map)
 
@@ -1710,7 +1766,10 @@ class StatisticsPage:
         for card_id, card in self.board.cards.items():
             card.set_titles(*titles[card_id])
 
-        num_countries = len({transfer.country for transfer in self._select() if transfer.country is not None})
+        # Under the map there's already a number of countries, since the first day. Another one here, of the period,
+        # would seem to contradict it
+        num_countries = 0 if self._is_up and self.map is not None else len(
+            {transfer.country for transfer in self._select() if transfer.country is not None})
         # The only card of "latest" already says its name
         self.board.set_group_texts({
             "music": (_("Music"), ""),
@@ -2032,6 +2091,10 @@ class StatisticsPage:
         if self.map is not None:
             self.map.set_values({count.key: count.num_files for count in known}, self.filters.get("country"))
             self.map_legend.set_maximum(known[0].num_files if known else 0)
+
+            if self._is_up:
+                self.world_progress.set_countries(self.statistics.get_world_countries(), self.period.today)
+
             self.map.update_property([Gtk.AccessibleProperty.LABEL], [self.board.cards["map"].title])
 
     def _get_country_tooltip(self, code):

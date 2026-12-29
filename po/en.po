@@ -16754,6 +16754,36 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
+msgid "%(num)s of %(total)s countries"
+msgstr "%(num)s of %(total)s countries"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Since the first day, whatever the period"
+msgstr "Since the first day, whatever the period"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The countries of the world are the 193 of the United Nations, Vatican City and Palestine"
+msgstr "The countries of the world are the 193 of the United Nations, Vatican City and Palestine"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The first one: %s"
+msgstr "The first one: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The latest one: %s"
+msgstr "The latest one: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s new this month"
+msgid_plural "%(num)s new this month"
+msgstr[0] "%(num)s new this month"
+msgstr[1] "%(num)s new this month"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
 msgid "%s with no known country"
 msgstr ""
 

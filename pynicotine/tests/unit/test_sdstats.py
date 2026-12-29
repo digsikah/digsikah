@@ -13,6 +13,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from pynicotine import sdstats
+from pynicotine.networkfilter import NetworkFilter
 from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.sdstats import FileTags
 from pynicotine.sdstats import Period
@@ -377,6 +378,23 @@ class StatisticsTest(TestCase):
 
         self.assertEqual((transfer.song, countries), ("/m/1.flac", ["JP", "ES"]))
         self.assertIsNone(statistics.get_farthest_song([]))
+
+    def test_world_countries(self):
+        """Each country once, on the day it came first. Territories and unknown countries aren't counted."""
+
+        rows = [
+            row("/m/3.flac", "anna"), row("/m/4.flac", "nobody"), row("/m/5.flac", "rico"),
+            row("/m/2.flac", "pol", day=TODAY - timedelta(days=4)),
+            row("/m/1.flac", "anna", day=TODAY - timedelta(days=90))
+        ]
+        statistics = Statistics(rows, {}, {"anna": "ES", "pol": "JP", "rico": "PR"}.get)
+
+        self.assertEqual(list(statistics.get_world_countries().items()), [
+            ("ES", (TODAY - timedelta(days=90)).toordinal()), ("JP", (TODAY - timedelta(days=4)).toordinal())])
+        self.assertEqual(Statistics([], {}, {}.get).get_world_countries(), {})
+
+        self.assertEqual(len(sdstats.WORLD_COUNTRIES), 195)
+        self.assertFalse(sdstats.WORLD_COUNTRIES - set(NetworkFilter.COUNTRIES))
 
     def test_country_debut(self):
         """A country that had come before isn't new, even if it's the last one that came."""

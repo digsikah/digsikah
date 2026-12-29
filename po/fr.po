@@ -21543,6 +21543,36 @@ msgstr "Derniers nouveaux artistes"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
+msgid "%(num)s of %(total)s countries"
+msgstr "%(num)s pays sur %(total)s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Since the first day, whatever the period"
+msgstr "Depuis le premier jour, quelle que soit la période"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The countries of the world are the 193 of the United Nations, Vatican City and Palestine"
+msgstr "Les pays du monde sont les 193 des Nations unies, le Vatican et la Palestine"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The first one: %s"
+msgstr "Le premier : %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "The latest one: %s"
+msgstr "Le dernier : %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s new this month"
+msgid_plural "%(num)s new this month"
+msgstr[0] "%(num)s nouveau ce mois-ci"
+msgstr[1] "%(num)s nouveaux ce mois-ci"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
 msgid "%s with no known country"
 msgstr "%s sans pays connu"
 
