@@ -45,6 +45,7 @@ from pynicotine.gtkgui.widgets.sdcoverflight import CoverFlight
 from pynicotine.gtkgui.widgets.sdcoverflight import get_screen_place
 from pynicotine.gtkgui.widgets.sdcoverflight import is_in_sight
 from pynicotine.gtkgui.widgets.sdcoverflight import is_same_screen
+from pynicotine.gtkgui.widgets.sdcoverflight import prepare as prepare_flight
 from pynicotine.gtkgui.widgets.sdequalizerbox import EqualizerPopover
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -62,6 +63,7 @@ FADE_TIME = 167              # ms
 FLY_IN_TIME = 300            # of the cover, from the bar
 FLY_OUT_TIME = 250
 FRAME_TIME = 16
+NUM_LANDING_FRAMES = 3       # with the cover in its place under the one that travels
 COVER_RADIUS = 8             # that of the window, over it
 SEEK_STEP = 5                 # seconds, with the arrows
 VOLUME_STEP = 4              # with the wheel over its button
@@ -286,6 +288,9 @@ class PlayerWindow(Window):
         keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         keys.connect("key-pressed", self.on_key_pressed)
         widget.add_controller(keys)
+        pointer = Gtk.EventControllerMotion()
+        pointer.connect("enter", lambda *_args: prepare_flight())
+        widget.add_controller(pointer)
         widget.connect("close-request", self.on_close_request)
         widget.connect_after("map", self._on_map)
         widget.connect("notify::visible", self._on_visible)
@@ -711,6 +716,10 @@ class PlayerWindow(Window):
 
                 if start is not None and texture is not None and can_fly():
                     self.cover.set_opacity(0)
+
+                    if self.cover.picture is None:
+                        # The large one is still being read: it isn't a grey tile when the other arrives
+                        self.cover.show_texture(self._shown_path, texture)
                 else:
                     start = None
                     self._grow_cover()
@@ -767,7 +776,7 @@ class PlayerWindow(Window):
 
     def _on_flown_in(self):
         self.cover.set_opacity(1)
-        self._finish_flight()
+        self._finish_flight(self.cover)
 
     def _fly_out(self):
 
@@ -794,15 +803,27 @@ class PlayerWindow(Window):
     def _on_flown_out(self):
         self.on_visible(False)
         self.on_cover_here(False, True)
-        self._finish_flight()
+        self._finish_flight(self.player.cover_button)
 
-    def _finish_flight(self):
-        """The one that travels goes when the one under it has been painted."""
+    def _finish_flight(self, widget):
+        """The one that travels goes when the one under it has been painted, however long it takes."""
 
         flight, self.flight = self.flight, None
+        num_frames = 0
+
+        def on_frame(*_args):
+
+            nonlocal num_frames
+            num_frames += 1
+
+            if num_frames <= NUM_LANDING_FRAMES:
+                return GLib.SOURCE_CONTINUE
+
+            flight.finish()
+            return GLib.SOURCE_REMOVE
 
         if flight is not None:
-            GLib.timeout_add(3 * FRAME_TIME, flight.finish)
+            widget.add_tick_callback(on_frame)
 
     def _stop_flight(self):
 
@@ -957,6 +978,14 @@ class PlayerWindow(Window):
 
         def call(user32, handle, _wintypes):
             user32.SetWindowPos(handle, None, 0, 0, 0, 0, 0x0001 | 0x0002)  # HWND_TOP, SWP_NOSIZE | SWP_NOMOVE
+
+        self._call_windows(call)
+
+    def stay_over(self):
+        """As _raise, but the main window is still the active one."""
+
+        def call(user32, handle, _wintypes):
+            user32.SetWindowPos(handle, None, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)  # and SWP_NOACTIVATE
 
         self._call_windows(call)
 

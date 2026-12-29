@@ -287,6 +287,7 @@ class CoverButton(Gtk.Button):
         from pynicotine.gtkgui.sdstatspage import Cover  # pylint: disable=import-outside-toplevel
 
         super().__init__(valign=Gtk.Align.CENTER, margin_start=TITLE_PADDING)
+        self.is_open = False  # what a click does, as it's shown: close the window, or open it
         self.cover = Cover(COVER_WIDTH)
         self.cover.set_icon_name("sd-music-note-symbolic")
         add_css_class(self.cover, "sd-small-cover")
@@ -299,6 +300,7 @@ class CoverButton(Gtk.Button):
 
     def set_open(self, is_open):
 
+        self.is_open = is_open
         label = _("Close the player window") if is_open else _("Open the player in a window")
         self.veil.set_from_icon_name("sd-shrink-symbolic" if is_open else "sd-expand-symbolic")
         self.set_tooltip_text(label)
@@ -374,9 +376,12 @@ class MiniPlayer:
         self.cover_button.connect("clicked", self.on_cover_clicked)
         self.cover_button.set_open(False)
         # Whether the window is covered is only known by looking
-        pointer = Gtk.EventControllerMotion()
-        pointer.connect("enter", lambda *_args: self.cover_button.set_open(self._is_window_in_sight()))
-        self.cover_button.add_controller(pointer)
+        self.cover_pointer = Gtk.EventControllerMotion()
+        self.cover_pointer.connect("enter", self.on_cover_pointed)
+        self.cover_button.add_controller(self.cover_pointer)
+        press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        press.connect("pressed", self.on_cover_pressed)
+        self.cover_button.add_controller(press)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3)
@@ -1118,6 +1123,20 @@ class MiniPlayer:
     def _is_window_in_sight(self):
         return self.window_view is not None and self.window_view.is_visible() and not self.window_view.is_covered()
 
+    def on_cover_pointed(self, *_args):
+
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdcoverflight import prepare
+
+        self.cover_button.set_open(self._is_window_in_sight())
+        prepare()
+
+    def on_cover_pressed(self, *_args):
+        """Windows has just put the main window over the one that is about to close."""
+
+        if self.window_view is not None and self.cover_button.is_open:
+            self.window_view.stay_over()
+
     def on_cover_clicked(self, *_args):
 
         if self.file_path is None:
@@ -1128,10 +1147,15 @@ class MiniPlayer:
             from pynicotine.gtkgui.sdplayerwindow import PlayerWindow
             self.window_view = PlayerWindow(self, self.cover_button.set_open, self.cover_button.set_away)
 
-        if self._is_window_in_sight():
+        # With the pointer, what the button said before the click: the click itself puts the main window over the other
+        is_closing = (self.cover_button.is_open if self.cover_pointer.contains_pointer()
+                      else self._is_window_in_sight())
+
+        if is_closing and self.window_view.is_visible():
             self.window_view.close()
         else:
             self.window_view.present()
+            self.cover_button.set_open(True)
 
     # Signals #
 
