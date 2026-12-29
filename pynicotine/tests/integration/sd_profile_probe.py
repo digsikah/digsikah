@@ -508,6 +508,8 @@ def main():
             own.go_back()
             results["privacy_link"].append(own.page_id)
             own.show("edit")
+            only_you = _("Only you")
+            results["only_you"] = [get_texts(own.profile_box).count(only_you)]
             others = own.seen_by_others
 
             def look():
@@ -532,6 +534,10 @@ def main():
             results["collection"].append(options["profile_collection_visible"])  # saved at once
             own.on_edit_done()
             results["collection"].append(own.page_id)
+            options["profile_collection_visible"] = "nobody"
+            own.refresh()
+            results["only_you"].append(get_texts(own.profile_box).count(only_you))
+            options["profile_collection_visible"] = "everyone"
 
         def check_editing(own, wait):
             """Each text is edited where it's read: saved when you leave it, as it was with Esc, and back with Undo."""

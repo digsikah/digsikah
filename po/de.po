@@ -21652,6 +21652,10 @@ msgstr "Highlights"
 msgid "Albums they download most"
 msgstr "Alben, die am meisten bei dir heruntergeladen werden"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Wer von dir lädt"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Karte"
@@ -22127,10 +22131,6 @@ msgstr "Zeitraum"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Statistiken anzeigen"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Öffentliche Übersicht"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
@@ -23166,6 +23166,10 @@ msgstr "Klicke unter „Freigegebene Ordner“ auf „Verschlossen“ über dein
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

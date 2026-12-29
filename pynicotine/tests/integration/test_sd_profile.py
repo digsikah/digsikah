@@ -137,6 +137,12 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["collection"],
                          [[False, False], [True, True], [True, True], "everyone", "profile"])
 
+    def test_who_sees_it_is_said_where_its_chosen(self):
+        """In "Edit profile", of your collection, your wishes and your statistics; on your profile, nowhere."""
+        edit, profile = self.results["only_you"]
+        self.assertGreaterEqual(edit, 2)
+        self.assertEqual(profile, 0)
+
     def test_your_collection_as_covers(self):
 
         steps = self.results["collection_page"]

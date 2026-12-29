@@ -16370,6 +16370,10 @@ msgstr "Highlights"
 msgid "Albums they download most"
 msgstr "Albums they download most"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Who downloads from you"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Map"
@@ -16853,10 +16857,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py
@@ -17722,6 +17722,10 @@ msgstr "In Shared folders, click “With a lock”, over your folders: on the ri
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "Last 7 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Last 30 days"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

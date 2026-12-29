@@ -13,6 +13,7 @@ from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine.sdartistplaces import ArtistPlace
+from pynicotine.sdstats import Album
 from pynicotine.sdstats import Statistics
 from pynicotine.sdstats import Transfer
 
@@ -191,6 +192,45 @@ class FunFactsTest(TestCase):
         story_list = StoryList(Mock(stats_ban_marks=[]), Mock())
         story_list.fill(Statistics([], {}, lambda _username: None), [], date(2026, 12, 26), True, is_reading=False)
         self.assertFalse(story_list.show_more())
+
+    def test_glimpse_on_your_profile(self):
+        """What people want most only once there's enough to compare, and each piece opens its own place."""
+
+        from pynicotine.gtkgui.sdglimpse import Glimpse  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdglimpse import get_top_albums  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstories import StoryList  # pylint: disable=import-outside-toplevel
+
+        statistics = Statistics([], {}, lambda _username: None)
+        statistics.albums = {(title, "snap!"): Album(title, "Snap!", False, (), "") for title in ("a", "b", "c")}
+        transfers = [transfer._replace(username=username, album=(title, "snap!"))
+                     for transfer, (title, username) in zip(self.get_transfers(), (
+                         ("a", "anna"), ("a", "pol"), ("a", "eva"), ("b", "anna"), ("b", "pol"), ("c", "eva")))]
+
+        self.assertEqual(get_top_albums(statistics, []), [])
+        self.assertEqual(get_top_albums(statistics, transfers[:5]), [])   # only two albums
+        self.assertEqual(get_top_albums(statistics, transfers[1:]), [])   # two users took the first one
+        albums = get_top_albums(statistics, transfers)
+        self.assertEqual([len(count.usernames) for count in albums], [3, 2, 1])
+
+        def get_buttons(widget):
+
+            buttons = [widget] if isinstance(widget, self.gtk.Button) else []
+
+            for child in widget:
+                buttons += get_buttons(child)
+
+            return buttons
+
+        stories = StoryList(Mock(stats_ban_marks=[]), Mock())
+        self.fill(stories)
+        on_open = Mock()
+
+        for button in get_buttons(Glimpse(statistics, transfers, albums, Mock(), stories, on_open)):
+            button.emit("clicked")
+
+        self.assertEqual([call.kwargs for call in on_open.call_args_list], [
+            {"card_id": "map"}, *({"filters": {"album": (title, "snap!")}} for title in "abc"), {"card_id": "facts"}])
+        self.assertEqual(get_buttons(Glimpse(statistics, transfers, albums, Mock(), stories)), [])
 
     def test_no_marks_of_banned_users_stay_behind(self):
 

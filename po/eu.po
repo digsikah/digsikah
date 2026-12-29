@@ -18716,6 +18716,10 @@ msgstr "Nabarmenak"
 msgid "Albums they download most"
 msgstr "Gehien deskargatzen dizkizuten albumak"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Nork deskargatzen dizun"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -19191,10 +19195,6 @@ msgstr "Aldia"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Erakutsi estatistikak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Laburpen publikoa"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
@@ -20230,6 +20230,10 @@ msgstr "Partekatutako karpetetan, egin klik «Giltzarrapoarekin» aukeran, karpe
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "Azken 7 egunak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Azken 30 egunak"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

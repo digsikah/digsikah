@@ -21129,6 +21129,10 @@ msgstr "In evidenza"
 msgid "Albums they download most"
 msgstr "Album più scaricati da te"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Chi scarica da te"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mappa"
@@ -21604,10 +21608,6 @@ msgstr "Periodo"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Mostra le statistiche"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Riepilogo pubblico"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
@@ -22643,6 +22643,10 @@ msgstr "In Cartelle condivise, fai clic su «Con lucchetto», sopra le cartelle:
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "Ultimi 7 giorni"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Ultimi 30 giorni"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

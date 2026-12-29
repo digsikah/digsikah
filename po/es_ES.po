@@ -20643,6 +20643,10 @@ msgstr "Destacados"
 msgid "Albums they download most"
 msgstr "Álbumes que más te descargan"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Quién te descarga"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Mapa"
@@ -21118,10 +21122,6 @@ msgstr "Periodo"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Mostrar las estadísticas"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Resumen público"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
@@ -22157,6 +22157,10 @@ msgstr "En Carpetas compartidas, haz clic en «Con candado», encima de las carp
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

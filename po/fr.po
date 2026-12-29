@@ -21159,6 +21159,10 @@ msgstr "Temps forts"
 msgid "Albums they download most"
 msgstr "Albums les plus téléchargés chez vous"
 
+#: pynicotine/gtkgui/sdglimpse.py
+msgid "Who downloads from you"
+msgstr "Qui télécharge chez vous"
+
 #: pynicotine/config.py pynicotine/core.py
 msgid "Map"
 msgstr "Carte"
@@ -21634,10 +21638,6 @@ msgstr "Période"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Show statistics"
 msgstr "Voir les statistiques"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Public summary"
-msgstr "Résumé public"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "The latest ones you added"
@@ -22673,6 +22673,10 @@ msgstr "Dans Dossiers partagés, cliquez sur « Verrouillés », au-dessus d
 #: pynicotine/gtkgui/sdchat.py
 msgid "Last 7 days"
 msgstr "7 derniers jours"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "30 derniers jours"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Older"

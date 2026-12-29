@@ -4032,6 +4032,23 @@ label.sd-stats-story { font-size: var(--sd-fs-body); }
 label.sd-story-list-title { padding: 12px 16px 4px 16px; }
 box.sd-story-list { padding-bottom: 8px; }
 box.sd-story-list > .sd-stats-fact { min-height: 52px; }
+/* With enough to compare: who downloads from you beside the albums, on the same lines, and one fun fact under them */
+button.sd-glimpse-who, box.sd-glimpse-who { padding: 0 16px; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
+.sd-glimpse-who > box { padding-bottom: 8px; }
+label.sd-glimpse-title { padding: 12px 0 8px 0; }
+.sd-glimpse-countries { padding-bottom: 4px; }
+.sd-glimpse-albums { padding-bottom: 8px; border-left: 1px solid var(--sd-l1); }
+.sd-glimpse-albums > label.sd-glimpse-title { padding: 12px 16px 4px 16px; }
+button.sd-glimpse-album, box.sd-glimpse-album { padding: 0; margin: 0 8px; min-height: 40px; border: none; border-radius: 4px; background: none; box-shadow: none; font-weight: normal; }
+.sd-glimpse-album box.sd-stats-row > box { padding-bottom: 4px; }
+.sd-glimpse-album .sd-meter { opacity: .7; }  /* The number of users is what matters most, not the bars */
+button.sd-glimpse-who:hover, button.sd-glimpse-album:hover { background-color: var(--sd-hover); }
+button.sd-glimpse-who:active, button.sd-glimpse-album:active { background-color: var(--sd-press); }
+button.sd-glimpse-who:focus-visible, button.sd-glimpse-album:focus-visible { outline-offset: -2px; }
+.sd-glimpse > .sd-stats-fact { min-height: 56px; border-top: 1px solid var(--sd-l1); }
+.sd-glimpse > .sd-stats-fact label.sd-stats-story { font-size: var(--sd-fs-small); }
+.sd-glimpse > .sd-stats-fact image.sd-stats-tile.sd-stats-story-icon { min-width: 32px; min-height: 32px; -gtk-icon-size: 16px; }
+.sd-glimpse > .sd-stats-fact image.sd-stats-large-flag { -gtk-icon-size: 32px; }
 image.sd-stats-story-flag { -gtk-icon-size: 20px; }
 image.sd-stats-tile.sd-stats-story-icon { min-width: 40px; min-height: 40px; -gtk-icon-size: 20px; }
 .sd-stats-cover.sd-small-cover image { -gtk-icon-size: 16px; }
