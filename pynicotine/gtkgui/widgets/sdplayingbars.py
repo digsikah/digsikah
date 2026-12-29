@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The bars that go up and down beside what is playing. They don't follow the sound, they only say that there is some.
-Paused, they go down to four dots: stopped halfway, the program would seem to have hung. With the animations of Windows
-off, they stay still, and go from one to the other at once. Out of sight they cost nothing."""
+Paused, they fall to four dots on the line where they stand: stopped halfway, the program would seem to have hung. With
+the animations of Windows off, they stay still, and go from one to the other at once. Out of sight they cost nothing."""
 
 from math import pi
 from math import sin
@@ -133,28 +133,29 @@ class PlayingBars(Gtk.Widget):
         size = round(self.size * get_ui_scale())
         return size, size, -1, -1
 
-    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+    def get_shapes(self, width, height):
+        """[(x, y, width, height)], in px. All stand on the same line, that never moves: paused, the bars fall on it."""
 
-        width, height = self.get_width(), self.get_height()
-        color = self.get_color()
         # In whole px, and the same between all of them
         step = width // len(BARS)
         bar_width = max(1, round(step * BAR_WIDTH))
         left = (width - len(BARS) * step + step - bar_width) // 2
         level = self._get_level() if self._timer_id else int(self.is_playing)
-
-        if self.is_in_line:
-            bottom = round(height * BASELINE)
-        else:
-            # Alone in its circle: the dots, in the middle
-            rest = (height + bar_width) // 2
-            bottom = rest + (round(height * 15 / 16) - rest) * level
-
+        bottom = round(height * (BASELINE if self.is_in_line else 15 / 16))
         room = height * (11 if self.is_in_line else 14) / 16
         now = monotonic()
+        shapes = []
 
         for index, (speed, start) in enumerate(BARS):
             part = 0.5 + 0.5 * sin(2 * pi * speed * now + start) if self._timer_id else STILL[index]
             bar_height = bar_width + (room * (LOWEST + (1 - LOWEST) * part) - bar_width) * level
-            snapshot.append_color(color, Graphene.Rect().init(
-                left + index * step, bottom - bar_height, bar_width, bar_height))
+            shapes.append((left + index * step, bottom - bar_height, bar_width, bar_height))
+
+        return shapes
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        color = self.get_color()
+
+        for shape in self.get_shapes(self.get_width(), self.get_height()):
+            snapshot.append_color(color, Graphene.Rect().init(*shape))

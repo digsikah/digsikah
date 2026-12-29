@@ -97,6 +97,8 @@ class CollectionPageTest(TestCase):
             self.assertLessEqual(abs(width - height), 1)
 
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
+        # On a cover too, the dots of what is paused are where the bars stood
+        self.assertEqual(results["cover_bars"], [[[19, True]] * 4, [[19, False]] * 4])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]
         self.assertTrue(song["is_chosen"])
@@ -244,6 +246,9 @@ class CollectionPageTest(TestCase):
 
         self.assertEqual(len(results["returning"]), 4)
         self.assertEqual(results["bars_moving"], [True, True, False, True, False])
+        # The dots of what is paused are where the bars stood
+        self.assertEqual(results["bars_feet"], [[17], [17], [17]])
+        self.assertEqual(results["bars_paused"], [3, 3, 3, 3])
 
         shown, in_sight = results["place_after_going"]
         self.assertGreater(in_sight, 0)
