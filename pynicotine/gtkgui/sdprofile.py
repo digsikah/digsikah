@@ -2249,6 +2249,7 @@ class OwnProfileView:
         """No upload (or download) in the period, or not one yet: what will be here, and how to go on."""
 
         is_up = direction == "up"
+        title = ""
 
         if has_transfers and direction == "played":
             title = {
