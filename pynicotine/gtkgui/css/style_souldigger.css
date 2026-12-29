@@ -642,6 +642,7 @@ popover.menu modelbutton.sd-mi-fl-album { background-image: -gtk-icontheme("sd-f
 popover.menu modelbutton.sd-mi-fl-folder-arrow-right { background-image: -gtk-icontheme("sd-fl-folder-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-image-multiple { background-image: -gtk-icontheme("sd-fl-image-multiple-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-checkmark-circle { background-image: -gtk-icontheme("sd-fl-checkmark-circle-symbolic"); }
+popover.menu modelbutton.sd-mi-shared-folder { background-image: -gtk-icontheme("sd-shared-folder-symbolic"); }
 popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
 popover.menu modelbutton.sd-mi-chevron-down { background-image: -gtk-icontheme("sd-chevron-down-symbolic"); }

@@ -101,6 +101,9 @@ class CollectionPageTest(TestCase):
         # The names, that open the artist, the buttons and, under a line, what it is
         self.assertEqual(results["album_card"][:4], ["Button", "Box", "Separator", "Label"])
 
+        for artist_text, year_text, year in results["other_texts"]:
+            self.assertEqual((artist_text, year_text), ("", year))
+
         self.assertEqual(results["bars"], [[False, False, False], [True, False, True], [True, False, True]])
         self.assertEqual(results["cover_marks"], [[True, True], [False, False]])
         song = results["song"]

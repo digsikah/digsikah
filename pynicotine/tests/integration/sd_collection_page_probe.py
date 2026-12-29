@@ -258,6 +258,10 @@ def main():
         results["album_covers"] = [
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
+        # Whose they are is said once, above: under each one, only its year
+        results["other_texts"] = [
+            [label.get_label() for label in cell.cell.labels[1:]] + [str(cell.item.year or "")]
+            for cell in album_page.other_cells]
 
         # Its card, from top to bottom: the names, what can be done with it, a line and what it is
         texts = album_page.play_button.get_parent().get_parent()
