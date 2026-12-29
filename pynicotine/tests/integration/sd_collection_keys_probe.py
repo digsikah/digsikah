@@ -123,6 +123,18 @@ def main():
         yield 900
         results["tab"].append(page.scrolled.get_vadjustment().get_value())
 
+        # The piece of the selector leaves at once and the page comes as it gets there; if it's made again meanwhile, it's
+        # the one that you chose
+        page.kind_buttons["artists"].emit("clicked")
+        results["next_tab"] = [page.kind_box.is_sliding(), page.kind]
+        yield 700
+        results["next_tab"].append(page.kind)
+        page.kind_buttons["albums"].emit("clicked")
+        page.refresh()
+        results["next_tab"] += [page.kind, page.kind_buttons["albums"].get_active()]
+        yield 700
+        results["next_tab"].append(page.kind)
+
         # A letter goes to the field, and Space doesn't
         page.focus_first()
         yield 500

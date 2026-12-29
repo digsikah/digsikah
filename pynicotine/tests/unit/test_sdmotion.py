@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from unittest import TestCase
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from pynicotine.gtkgui.widgets import sdmotion
+from pynicotine.gtkgui.widgets import sdselector
 
 
 class FakeWidget:
@@ -84,6 +86,23 @@ class MotionTest(TestCase):
             self._frame(milliseconds)
 
         self.assertAlmostEqual(self.motion.progress, (0.016 + sdmotion.LONGEST_FRAME) / 0.3)
+
+    def test_answers_a_click(self):
+        """It leaves in the first frame, by one step also if that frame was long, and each step is as long as its frame,
+        however late its turn came."""
+
+        frame_clock = Mock()
+        self.motion.start(is_ready=True)
+
+        for frame_time, late in ((100.2, 0.001), (100.216, 0.009), (100.232, 0)):
+            self.now = frame_time + late
+            frame_clock.get_frame_time.return_value = round(frame_time * 1000000)
+            self.widget.on_tick(self.widget, frame_clock)
+
+        for step, seconds in zip(self.steps, (1 / 60, 1 / 60 + 0.016, 1 / 60 + 0.032)):
+            self.assertAlmostEqual(step, seconds / 0.3)
+
+        self.assertEqual(len(self.steps), 3)
 
     def test_slow_computer(self):
         """If the frames never come on time, it jumps."""
@@ -171,3 +190,16 @@ class MotionTest(TestCase):
         called = []
         sdmotion.when_still(lambda: called.append(True))
         self.assertEqual(called, [True])
+
+
+class SelectorPaceTest(TestCase):
+
+    def test_even_pace(self):
+        """The piece of a selector doesn't leap: at 60 frames per second, never a fifth of the way in one of them. And it
+        doesn't make you wait: it's halfway in 80 ms."""
+
+        places = [sdselector.EASE(min(1, frame / 60 / sdselector.DURATION)) for frame in range(20)]
+        steps = [end - start for start, end in zip(places, places[1:])]
+
+        self.assertLess(max(steps), 0.2)
+        self.assertGreater(sdselector.EASE(0.08 / sdselector.DURATION), 0.5)

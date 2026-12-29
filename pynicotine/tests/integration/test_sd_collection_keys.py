@@ -45,7 +45,8 @@ class CollectionKeysTest(TestCase):
             "steps": [True] * 5, "opened": "album", "search_in_album": False, "is_back": True,
             "search": [True, True], "found": [True, 0], "not_found": True,
             "is_same_decade": [True, False, True],
-            "tab": [True, 0], "letters": [False, True], "suggested": "album", "num_suggested": True,
+            "tab": [True, 0], "next_tab": [True, "albums", "artists", "albums", True, "albums"],
+            "letters": [False, True], "suggested": "album", "num_suggested": True,
             "genre": [True, True],
             "menus": {
                 "pile": ["play-pile", "shuffle-pile"], "song": ["play", "favorite", "lists", "artist", "show"],

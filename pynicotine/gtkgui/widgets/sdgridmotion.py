@@ -12,7 +12,7 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 
-DURATION = 0.333                  # seconds, and the curve: those of the selector that is sliding at the same time
+DURATION = 0.333                  # seconds, and the curve: those of Windows for what goes from one point to another
 EASE = bezier(0.55, 0.55, 0, 1)
 SMALLEST = 0.8                    # what wasn't in sight appears from this size
 TEXTS_OUT = 0.25                  # the old texts are gone by then
