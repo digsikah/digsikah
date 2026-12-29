@@ -230,7 +230,7 @@ class CollectionPageTest(TestCase):
         self.assertAlmostEqual(width, cover_size, delta=1)
         self.assertEqual(results["crumbs"], [[True, True], [True, False]])
 
-        self.assertEqual(results["no_songs"][:2], ["No loose songs", "But there are: 300 albums"])
+        self.assertEqual(results["no_songs"][:2], ["No loose songs", "But there are: 300 albums · 1 artist"])
 
         self.assertEqual(results["counts"], [True, False])
 
