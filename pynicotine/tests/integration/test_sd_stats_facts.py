@@ -305,6 +305,34 @@ class FunFactsTest(TestCase):
             with self.subTest(width=width):
                 self.assertGreater(strip.get_card_height(width), 0)
 
+    def test_size_of_what_facts_say(self):
+        """Large, and all of them smaller when one wouldn't fit or has nothing to tell."""
+
+        from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import Fact  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatspage import FactStrip  # pylint: disable=import-outside-toplevel
+
+        strip = FactStrip()
+        window = Gtk.Window(child=strip)
+        self.addCleanup(window.destroy)
+
+        for title, width, is_note, is_large in (
+            ("571", 1288, False, True), ("571", 820, False, True), ("571", 1288, True, False),
+            ("Donnerstag, 24. Sept.", 1288, False, True), ("Donnerstag, 24. Sept.", 820, False, False)
+        ):
+            with self.subTest(title=title, width=width, is_note=is_note):
+                facts = [Fact("sd-prohibited-symbolic", "Caption", text, "Text", is_note=is_note)
+                         for text in ("1", "2", "3", title)]
+                strip.set_card_size(width * get_ui_scale(), 0)
+                strip.set_facts([strip.create_tile(fact) for fact in facts])
+                titles = [tile.sd_title for tile in strip.grid.tiles]
+
+                self.assertEqual({label.has_css_class("sd-subtitle") for label in titles}, {is_large})
+                self.assertEqual({label.has_css_class("sd-box-title") for label in titles}, {not is_large})
+                self.assertEqual(strip.get_card_height(width * get_ui_scale()),
+                                 round((80 if is_note else 92) * get_ui_scale()))
+
     def test_no_hand_over_the_buttons_of_a_header(self):
         """The hand says the card can be dragged: not over its "…", nor over what the card adds, greyed out or not."""
 

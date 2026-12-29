@@ -888,28 +888,37 @@ class Fact(NamedTuple):
     text: str
     on_click: object = None           # what it opens; None: it only says something
     tooltip: "str | None" = None      # what a click opens, or more about it
+    is_note: bool = False             # its title says there's nothing to tell yet: never large
 
 
 class FactStrip(Gtk.Box):
-    """A few facts side by side, or two by two in a narrow window."""
+    """A few facts side by side, or two by two in a narrow window. What each one says is as large as the numbers of your
+    profile, or all of them smaller when one of them wouldn't fit."""
 
     __gtype_name__ = "SdStatsFacts"
 
-    MIN_TILE_WIDTH = 172
-    ROW_HEIGHT = 80
+    MIN_TILE_WIDTH = 200
+    ROW_HEIGHT = 80        # of stories
+    FACT_ROW_HEIGHT = 92
+    FACT_PADDING = 76      # in a fact, what isn't text: both sides, the icon and its space
+    CHEVRON_WIDTH = 24
 
     def __init__(self, min_tile_width=MIN_TILE_WIDTH):
         super().__init__()
         self.min_tile_width = min_tile_width
         self.width = 0
         self.grid = None
+        self._title_width = None  # of the longest title when it's large, in real px
+        self._titles = []
+        self._has_note = False
 
     def get_card_height(self, width):
 
         scale = get_ui_scale()
         num_facts = max(1, len(self.grid.tiles) if self.grid is not None else 0)
         num_columns = num_facts if width / scale >= num_facts * self.min_tile_width else max(1, num_facts // 2)
-        return round(self.ROW_HEIGHT * scale) * -(-num_facts // num_columns)
+        row_height = self.FACT_ROW_HEIGHT if self._titles and not self._has_note else self.ROW_HEIGHT
+        return round(row_height * scale) * -(-num_facts // num_columns)
 
     def set_card_size(self, width, _height):
 
@@ -917,6 +926,7 @@ class FactStrip(Gtk.Box):
 
         if self.grid is not None:
             self.grid.set_width(self.width)
+            self._update_titles()
 
     def set_facts(self, tiles):
         """The buttons or boxes made by create_strip_tile()."""
@@ -930,10 +940,33 @@ class FactStrip(Gtk.Box):
         for tile in tiles:
             self.grid.add_tile(tile)
 
+        self._titles = [tile.sd_title for tile in tiles if hasattr(tile, "sd_title")]
+        self._title_width = None
+        self._has_note = any(title.sd_is_note for title in self._titles)
+        self.append(self.grid)
+
         if self.width:
             self.grid.set_width(self.width)
+            self._update_titles()
 
-        self.append(self.grid)
+    def _update_titles(self):
+
+        if not self._titles or self.get_root() is None:
+            return
+
+        scale = get_ui_scale()
+
+        if self._title_width is None:
+            # They start large
+            self._title_width = max(title.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + (
+                self.CHEVRON_WIDTH * scale if title.sd_has_chevron else 0) for title in self._titles)
+
+        text_width = (self.width / self.grid.num_columns - self.FACT_PADDING) * scale
+        is_large = not self._has_note and self._title_width <= text_width
+
+        for title in self._titles:
+            set_css_class(title, "sd-subtitle", is_large)
+            set_css_class(title, "sd-box-title", not is_large)
 
     @staticmethod
     def create_tile(fact):
@@ -945,11 +978,16 @@ class FactStrip(Gtk.Box):
         content.append(icon)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, hexpand=True)
         texts.append(full_text_when_cut(new_label(fact.caption, css_classes=("sd-t2", "sd-small"))))
-        texts.append(full_text_when_cut(new_label(fact.title, css_classes=("sd-box-title",))))
+        title = full_text_when_cut(new_label(fact.title, css_classes=("sd-subtitle",)))
+        title.sd_has_chevron = fact.on_click is not None
+        title.sd_is_note = fact.is_note
+        texts.append(title)
         texts.append(full_text_when_cut(new_label(fact.text, css_classes=("sd-t2", "sd-small"))))
         content.append(texts)
 
-        return create_strip_tile(content, fact.on_click, fact.tooltip)
+        tile = create_strip_tile(content, fact.on_click, fact.tooltip)
+        tile.sd_title = title
+        return tile
 
 
 def get_refused_lines(reasons):

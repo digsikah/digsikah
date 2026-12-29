@@ -723,10 +723,10 @@ class StoryStrip(Stories):
             if num_known < MIN_TREND_USERS:
                 return Fact("sd-music-note-symbolic", caption, _("Too early to tell"), text % {
                     "num": humanize(num_known), "minimum": humanize(MIN_TREND_USERS)},
-                    tooltip=_("With so few users, it could be by chance"))
+                    tooltip=_("With so few users, it could be by chance"), is_note=True)
 
         return Fact("sd-music-note-symbolic", caption, _("Nothing in particular"),
-                    _("They take the same as the others"))
+                    _("They take the same as the others"), is_note=True)
 
     def _show(self):
 
