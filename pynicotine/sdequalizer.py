@@ -702,6 +702,8 @@ class _Song(SongFile, threading.Thread):
     WAIT = 0.03
     END_AHEAD = 30       # when the next one has to come in over the end, which must be known before
     MAX_PIECES = 20      # of those, at once: meanwhile it doesn't listen
+    MAX_QUEUED = 60      # pieces waiting in the voice: with more than 64, XAudio2 gives an error
+    SENT_TIME = 0.2      # seconds in each of them, at least, while there's enough decoded
     MAX_SILENCE = 15     # seconds that are left out before the song that comes in
     FADE_WAIT = 0.01     # the volume goes in steps: this small, they aren't heard
     MIN_RATE, MAX_RATE = 22050, 48000  # of the effect
@@ -743,6 +745,7 @@ class _Song(SongFile, threading.Thread):
         self._wake = threading.Event()
         self._engine = self._effect = None
         self._master = self._submix = self._voice = None
+        self._waiting = deque()    # decoded, but the voice doesn't have it yet
         self._buffers = deque()    # they must stay in memory until they have sounded
         self._start_time = None    # of the first sample that this voice was given
         self._asked_time = None    # where it was asked to go
@@ -897,6 +900,7 @@ class _Song(SongFile, threading.Thread):
             self.windows.call(self._voice, self.DESTROY, result=self.windows.ctypes.c_long)
 
         self._voice = None
+        self._waiting.clear()
         self._buffers.clear()
 
     def _close(self):
@@ -951,6 +955,8 @@ class _Song(SongFile, threading.Thread):
         while (self._is_read and self._next_file is not None and not self._next_file.is_read and not self._must_end
                and self._get_time_ahead(num_played) < self.AHEAD):
             self._read_next()
+
+        self._send()
 
         if self.is_wanted != self._is_sounding:
             self._is_sounding = self.is_wanted
@@ -1103,7 +1109,7 @@ class _Song(SongFile, threading.Thread):
 
         if data:
             self._num_given += len(data) // self._format.block
-            self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
+            self._waiting.append(data)
 
     def _move_to_next(self):
 
@@ -1148,7 +1154,22 @@ class _Song(SongFile, threading.Thread):
         self._meter.add(data)
 
         self._num_given += len(data) // self._format.block
-        self._submit(self.windows.ctypes.create_string_buffer(data, len(data)))
+        self._waiting.append(data)
+
+    def _send(self):
+        """What is decoded goes to the voice, which only takes so many pieces: a format can cut a second of sound in
+        fifty, so they're joined. What doesn't fit waits for the next time."""
+
+        size = round(self.SENT_TIME * self._format.rate) * self._format.block
+
+        while self._waiting and len(self._buffers) < self.MAX_QUEUED:
+            pieces, num_bytes = [], 0
+
+            while self._waiting and num_bytes < size:
+                pieces.append(self._waiting.popleft())
+                num_bytes += len(pieces[-1])
+
+            self._submit(self.windows.ctypes.create_string_buffer(b"".join(pieces), num_bytes))
 
     def _submit(self, piece):
 

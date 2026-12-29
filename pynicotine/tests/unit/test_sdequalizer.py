@@ -282,6 +282,113 @@ class SilentSong(sdequalizer._Song):  # pylint: disable=protected-access
         return self._start_time, round(level * 32768 / 500)
 
 
+class QueueTest(TestCase):
+    """XAudio2 takes 64 pieces at once and gives an error with the next one. Before a fade a lot of sound is given, and
+    each format cuts it in its own way."""
+
+    # pylint: disable=protected-access
+
+    MAX_QUEUED = 64
+
+    def play(self, rate, piece_samples, seconds, next_song=None, next_path=None):
+        """Each piece has a number, so that it's seen if one is lost or moves. Returns how many the voice had at most,
+        and how much was given of the next song."""
+
+        queue, heard, most, num_played = [], bytearray(), 0, 0
+        num_pieces = round(seconds * rate / piece_samples)
+
+        class File:
+            sound_format = "same"
+
+            def __init__(self, _windows=None, file_path="a"):
+                self.file_path, self.is_read, self.place = file_path, False, 0
+                self._format = SimpleNamespace(rate=rate, channels=1, block=4)
+
+            def open(self):
+                pass
+
+            def close(self):
+                pass
+
+            def read_data(self):
+                self.place += 1
+                self.is_read = self.place >= num_pieces
+                return 0, struct.pack("<f", self.place / 65536) * piece_samples
+
+        source = File()
+
+        class Song(sdequalizer._Song):
+            sound_format = "same"
+
+            def read_data(self):
+                piece = source.read_data()
+                self._is_read = source.is_read
+                return piece
+
+            def close(self):
+                pass
+
+            def _submit(self, piece):
+                if len(queue) >= QueueTest.MAX_QUEUED:
+                    raise OSError("0x88960001")
+
+                self._buffers.append(piece)
+                queue.append(len(piece) // 4)
+                heard.extend(piece.raw)
+
+            def _get_voice_state(self):
+                return len(queue), num_played
+
+            def _apply(self):
+                pass
+
+        song = Song(SimpleNamespace(ctypes=ctypes, call=lambda *_args, **_kwargs: None), "a", (0, 0, 0, 0), 1)
+        song._format = source._format
+        song.is_wanted, song.next_song, song.next_path = True, next_song, next_path
+
+        with patch.object(sdequalizer, "SongFile", File):
+            for _ in range(round((seconds - 0.1) / song.WAIT)):
+                song._step()
+                self.assertFalse(song._is_starved)
+                self.assertEqual(song.state, "playing")
+                most = max(most, len(queue))
+                left = round(song.WAIT * rate)
+
+                while left and queue:
+                    num = min(left, queue[0])
+                    queue[0] -= num
+                    left -= num
+                    num_played += num
+
+                    if not queue[0]:
+                        queue.pop(0)
+
+                self.assertEqual(left, 0)
+
+        sound = b"".join(struct.pack("<f", num / 65536) * piece_samples for num in range(1, num_pieces + 1))
+        self.assertEqual(bytes(heard[:len(sound)]), sound)
+        return most, len(heard) - len(sound)
+
+    def test_before_a_fade(self):
+
+        # FLAC has pieces of 4096 samples, or of 1152 and even less, and the rate can be high
+        for rate, piece_samples in ((44100, 4096), (44100, 1152), (44100, 576), (96000, 4096), (192000, 4096)):
+            with self.subTest(rate=rate, piece_samples=piece_samples):
+                next_song = SimpleNamespace(state="loading", fade_seconds=5)
+                self.assertLess(self.play(rate, piece_samples, 16, next_song=next_song)[0], self.MAX_QUEUED)
+
+    def test_small_pieces(self):
+
+        for rate, piece_samples in ((44100, 576), (192000, 1152)):
+            with self.subTest(rate=rate, piece_samples=piece_samples):
+                self.assertLess(self.play(rate, piece_samples, 4)[0], self.MAX_QUEUED)
+
+    def test_the_next_one_without_a_silence(self):
+        most, num_more = self.play(44100, 576, 4, next_path="b")
+        self.assertLess(most, self.MAX_QUEUED)
+        self.assertGreater(num_more, 0)
+
+
 class SilenceTest(TestCase):
 
     def test_silence_of_an_mp3(self):
