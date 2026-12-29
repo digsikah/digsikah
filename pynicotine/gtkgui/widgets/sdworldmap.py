@@ -16,7 +16,9 @@ from gi.repository import Gtk
 
 import pynicotine
 
+from pynicotine.gtkgui.widgets.sdcharts import EASE
 from pynicotine.gtkgui.widgets.sdcharts import Glide
+from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -29,6 +31,9 @@ ZOOM_STEP = 1.6
 WHEEL_STEP = 1.25
 MOVE_THRESHOLD = 6         # effective pixels, until a press is a drag and not a click
 CONTEXT = 2.6              # how much of the neighbours is seen around the chosen country
+CURVE = 1.2                # how much a trip goes up to see the way, as a plane does, instead of along the ground
+TRAVEL_EASE = bezier(0.3, 0, 0.1, 1)  # it leaves gently and arrives more gently still
+COARSE_VIEW_WIDTH = 280    # from this far, while it moves, the coasts are drawn with fewer points
 NUM_LEVELS = 5
 IS_AVAILABLE = hasattr(Gsk, "Path")  # GTK 4.14
 
@@ -47,6 +52,7 @@ class Country(NamedTuple):
     code: str
     box: tuple      # of its largest piece: x, y, width, height
     path: object
+    coarse_path: object
 
 
 _countries = []
@@ -64,8 +70,10 @@ def get_countries():
                 line = line.strip()
 
                 if line and not line.startswith("#"):
-                    code, *numbers, path = line.split(";")
-                    _countries.append(Country(code, tuple(float(number) for number in numbers), Gsk.Path.parse(path)))
+                    code, *numbers, path, coarse_path = line.split(";")
+                    path = Gsk.Path.parse(path)
+                    _countries.append(Country(code, tuple(float(number) for number in numbers), path,
+                                              Gsk.Path.parse(coarse_path) if coarse_path else path))
 
     return _countries
 
@@ -85,6 +93,16 @@ def get_view(box):
     left = max(0.0, min(world_width - view_width, x + (width - view_width) / 2))
     top = max(0.0, min(world_height - view_height, y + (height - view_height) / 2))
     return left, top, view_width, view_height
+
+
+def join_paths(paths):
+
+    builder = Gsk.PathBuilder.new()
+
+    for path in paths:
+        builder.add_path(path)
+
+    return builder.to_path()
 
 
 def get_dot(box, width):
@@ -119,6 +137,56 @@ def limit_view(left, top, width):
     return max(0.0, min(world_width - width, left)), max(0.0, min(world_height - height, top)), width, height
 
 
+def get_zoom(start, goal):
+    """The way between two views around a point that stays where it is, as {0…1: view}. Each moment it's as many times
+    larger as the one before: adding the same width each time, the first step from very close would be a leap."""
+
+    ratio = goal[2] / start[2]
+
+    def get_view_at(progress):
+        width = start[2] * ratio ** progress
+        amount = (width - start[2]) / (goal[2] - start[2]) if abs(ratio - 1) > 0.001 else progress
+        return tuple(first + (last - first) * amount for first, last in zip(start, goal))
+
+    return get_view_at
+
+
+def get_trip(start, goal):
+    """The way from a view to another place, and how long it is. It goes up, along and down in one curve, so that what
+    is seen moves always as fast ("Smooth and efficient zooming and panning", van Wijk and Nuij, 2003)."""
+
+    start_x, start_y = start[0] + start[2] / 2, start[1] + start[3] / 2
+    goal_x, goal_y = goal[0] + goal[2] / 2, goal[1] + goal[3] / 2
+    distance = math.hypot(goal_x - start_x, goal_y - start_y)
+    start_width, goal_width = start[2], goal[2]
+
+    if distance < 0.01 * min(start_width, goal_width):
+        return get_zoom(start, goal), abs(math.log(goal_width / start_width)) / CURVE
+
+    def get_angle(width, sign):
+        height = (goal_width ** 2 - start_width ** 2 + sign * CURVE ** 4 * distance ** 2) / (
+            2 * width * CURVE ** 2 * distance)
+        return -math.asinh(height)
+
+    first_angle = get_angle(start_width, 1)
+    length = (get_angle(goal_width, -1) - first_angle) / CURVE
+
+    def get_view_at(progress):
+
+        if progress >= 1:
+            return goal
+
+        angle = first_angle + CURVE * length * progress
+        width = start_width * math.cosh(first_angle) / math.cosh(angle)
+        along = start_width / CURVE ** 2 / distance * (
+            math.cosh(first_angle) * math.tanh(angle) - math.sinh(first_angle))
+        height = width * WORLD[3] / WORLD[2]
+        return limit_view(start_x + (goal_x - start_x) * along - width / 2,
+                          start_y + (goal_y - start_y) * along - height / 2, width)
+
+    return get_view_at, length
+
+
 def has_box(view, box):
     """Whether something is all in sight."""
 
@@ -126,6 +194,11 @@ def has_box(view, box):
     pos_x, pos_y, box_width, box_height = box
     return (left <= pos_x and top <= pos_y and pos_x + box_width <= left + width
             and pos_y + box_height <= top + height)
+
+
+def get_distance(point, box):
+    """From a point to the centre of a box."""
+    return math.hypot(point[0] - box[0] - box[2] / 2, point[1] - box[1] - box[3] / 2)
 
 
 def get_nearest_small(point, boxes, exact=None):
@@ -141,7 +214,7 @@ def get_nearest_small(point, boxes, exact=None):
     shortest = None
 
     for code, (left, top, width, height) in boxes.items():
-        to_centre = math.hypot(pos_x - left - width / 2, pos_y - top - height / 2)
+        to_centre = get_distance(point, (left, top, width, height))
 
         if exact is not None:
             is_near = max(width, height) < TINY_SIZE and to_centre <= TINY_REACH
@@ -165,12 +238,13 @@ class WorldMap(Gtk.Widget):
     COLOURS = ("land", "border", "mark", *LEVELS)
     UNCHOSEN = 0.5  # what is left of the colour of the others, when there is a chosen one
     ZOOM_DURATION = 0.2
-    TRAVEL_DURATION = 0.5
+    TRAVEL_DURATIONS = (0.4, 0.8)  # from the shortest trip to the longest one
 
     BUBBLE_GAP = 12  # from the pointer, or from the country, to its name
 
     def __init__(self, on_click, get_text):
-        """on_click(code); get_text(code) → what is said of the country under the pointer."""
+        """on_click(code); get_text(code) → what is said of the country under the pointer, whether it's
+        painted or not."""
 
         super().__init__(hexpand=True, vexpand=True, overflow=Gtk.Overflow.HIDDEN,
                          accessible_role=Gtk.AccessibleRole.IMG)
@@ -183,12 +257,17 @@ class WorldMap(Gtk.Widget):
         self.selected = None
         self.highlighted = None
         self._view = WORLD
-        self._from_view = WORLD
         self._goal_view = WORLD
+        self._get_view_at = lambda _progress: WORLD
         self._is_explored = False  # the view was chosen by hand
         self._drag_view = None
-        self._zoom = Glide(self, self._on_zoom, 1.0, duration=self.TRAVEL_DURATION)
-        self._empty_land = None  # every country without files, as one shape: one thing to draw, not 150
+        self._zoom = Glide(self, self._on_zoom, 1.0, duration=self.ZOOM_DURATION)
+        # Every country without files, as one shape: one thing to draw, not 150
+        self._empty_land = None
+        self._coarse_empty_land = None
+
+        self._picture = None      # the land as it's seen now, already drawn
+        self._picture_key = None  # what it was drawn with
 
         # Widgets that only hold a colour of the CSS
         self._samples = {}
@@ -231,13 +310,10 @@ class WorldMap(Gtk.Widget):
             self.values = values
             ranges = get_level_ranges(max(values.values(), default=0))
             self._levels = {code: get_level(num_files, ranges) for code, num_files in values.items()}
-            builder = Gsk.PathBuilder.new()
-
-            for country in get_countries():
-                if country.code not in values:
-                    builder.add_path(country.path)
-
-            self._empty_land = builder.to_path()
+            empty = [country for country in get_countries() if country.code not in values]
+            self._empty_land = join_paths(country.path for country in empty)
+            self._coarse_empty_land = join_paths(country.coarse_path for country in empty)
+            self._picture_key = None
             self._hide_bubble()
 
         if selected != self.selected:
@@ -256,12 +332,21 @@ class WorldMap(Gtk.Widget):
     def can_zoom_out(self):
         return self._goal_view[2] < WORLD[2] - 0.01
 
-    def _go_to_view(self, view, duration):
+    def _travel_to(self, view):
+        """To another place: a country, or the whole world."""
 
-        self._from_view = self._view
+        shortest, longest = self.TRAVEL_DURATIONS
+        get_view_at, length = get_trip(self._view, view)
+        self._go_to_view(view, get_view_at, min(longest, shortest + length / 10), TRAVEL_EASE)
+
+    def _go_to_view(self, view, get_view_at, duration, ease):
+
         self._goal_view = view
+        self._get_view_at = get_view_at
         self._zoom.duration = duration
-        self._zoom.go(0.0, animate=False)
+        self._zoom.ease = ease
+        self._zoom.stop()
+        self._zoom.value = 0.0
         self._zoom.go(1.0)
         self.on_view_changed()
 
@@ -274,13 +359,13 @@ class WorldMap(Gtk.Widget):
             return
 
         self._is_explored = False
-        self._go_to_view(get_view(box), self.TRAVEL_DURATION)
+        self._travel_to(get_view(box))
 
     def show_world(self):
 
         self._is_explored = False
         self._hide_bubble()
-        self._go_to_view(WORLD, self.TRAVEL_DURATION)
+        self._travel_to(WORLD)
 
     def zoom_in(self):
         self._zoom_by(ZOOM_STEP)
@@ -312,7 +397,7 @@ class WorldMap(Gtk.Widget):
             (pos_y - top) / scale + (widget_height - height * new_scale) / 2 / new_scale - pos_y / new_scale, width)
         self._is_explored = view != WORLD
         self._hide_bubble()
-        self._go_to_view(view, self.ZOOM_DURATION)
+        self._go_to_view(view, get_zoom(self._view, view), self.ZOOM_DURATION, EASE)
 
     def _on_wheel(self, controller, _delta_x, delta_y):
 
@@ -347,7 +432,7 @@ class WorldMap(Gtk.Widget):
 
         left, top, width, _height = self._drag_view
         scale = self._get_transform(self._drag_view)[0]
-        self._view = self._from_view = self._goal_view = limit_view(
+        self._view = self._goal_view = limit_view(
             left - offset_x / scale, top - offset_y / scale, width)
         self._is_explored = True
         self.queue_draw()
@@ -361,18 +446,18 @@ class WorldMap(Gtk.Widget):
     # The country under the pointer #
 
     def set_highlighted(self, code, name=None):
-        """The country under the pointer, here or in a list beside the map. name: what to call it, from a list."""
+        """The country under the pointer, here or in a list beside the map. name: what to call it, from a list that
+        doesn't say it."""
 
         if code != self.highlighted:
             self.highlighted = code
             self.queue_draw()
 
-        if code is None:
-            self._hide_bubble()
-
-        elif name:
+        if code is not None and name:
             self._pointer = None
             self._show_bubble(name)
+        else:
+            self._hide_bubble()
 
     def _show_bubble(self, text):
 
@@ -400,11 +485,15 @@ class WorldMap(Gtk.Widget):
         return left + (pos_x + width / 2) * scale, top + pos_y * scale, top + (pos_y + height) * scale
 
     def _on_zoom(self, progress):
-        self._view = tuple(start + (goal - start) * progress
-                           for start, goal in zip(self._from_view, self._goal_view))
+
+        self._view = self._get_view_at(progress) if progress < 1 else self._goal_view
 
         if self._bubble.get_visible():
             self.queue_allocate()
+
+        if progress >= 1 and self._is_explored and self._pointer is not None and self._drag_view is None:
+            # After coming closer with the wheel, the name is back without having to move the pointer
+            self._show_pointed()
 
         self.queue_draw()
 
@@ -420,28 +509,52 @@ class WorldMap(Gtk.Widget):
     def get_country_at(self, pos_x, pos_y):
         """The code of the painted country at a point, or of a small one beside it, or None."""
 
+        code = self.get_land_at(pos_x, pos_y)
+        return code if code in self.values else None
+
+    def get_land_at(self, pos_x, pos_y):
+        """The code of any country at a point, or of a small one beside it, or None. Those that can be chosen, the
+        painted ones, go first: the others around them only have a name."""
+
         scale, left, top = self._get_transform()
 
         if scale <= 0:
             return None
 
+        ui_scale = get_ui_scale()
         point = Graphene.Point().init((pos_x - left) / scale, (pos_y - top) / scale)
+        place = (pos_x / ui_scale, pos_y / ui_scale)
 
         # The small ones are last in the file, and drawn over the others
-        painted = [country for country in reversed(get_countries()) if country.code in self.values]
-        exact = next((country.code for country in painted if country.path.in_fill(point, Gsk.FillRule.WINDING)), None)
-        ui_scale = get_ui_scale()
-        places = [(country.code, country.box) for country in painted]
+        exact = next((country.code for country in reversed(get_countries())
+                      if country.code and country.path.in_fill(point, Gsk.FillRule.WINDING)), None)
+        painted = {}
+        empty = {}
+        places = [(country.code, country.box) for country in get_countries()] + [GAZA]
 
-        if "PS" in self.values and GAZA[1][3] * scale >= DOT_SIZE * get_ui_scale():
-            places.append(GAZA)
+        for code, (box_x, box_y, width, height) in places:
+            size = max(width, height) * scale
 
-        boxes = {
-            code: ((left + box_x * scale) / ui_scale, (top + box_y * scale) / ui_scale,
-                   width * scale / ui_scale, height * scale / ui_scale)
-            for code, (box_x, box_y, width, height) in places
-        }
-        nearest = get_nearest_small((pos_x / ui_scale, pos_y / ui_scale), boxes, exact)
+            if not code or code == GAZA[0] and size < DOT_SIZE * ui_scale:
+                continue
+
+            is_painted = ("PS" if code == GAZA[0] else code) in self.values
+
+            if is_painted or size >= DOT_SIZE * ui_scale or code == exact:
+                # The empty ones have no dot: nothing would be seen there
+                (painted if is_painted else empty)[code] = (
+                    (left + box_x * scale) / ui_scale, (top + box_y * scale) / ui_scale,
+                    width * scale / ui_scale, height * scale / ui_scale)
+
+        nearest = get_nearest_small(place, painted, exact if exact in painted else None)
+
+        if exact in empty and (nearest is None or get_distance(place, empty[exact]) < get_distance(
+                place, painted[nearest])):
+            nearest = exact
+
+        if nearest is None:
+            nearest = get_nearest_small(place, empty)
+
         return "PS" if nearest == GAZA[0] else nearest
 
     def _on_released(self, _gesture, _num_press, pos_x, pos_y):
@@ -454,7 +567,7 @@ class WorldMap(Gtk.Widget):
             self.on_click(code)
 
     def _on_motion(self, _controller, pos_x, pos_y):
-        """A country that can be clicked shows its outline and its name under the pointer."""
+        """Every country shows its name over the pointer. Those that can be clicked, their outline too."""
 
         if (pos_x, pos_y) == self._pointer:
             return
@@ -464,8 +577,12 @@ class WorldMap(Gtk.Widget):
             return
 
         self._pointer = (pos_x, pos_y)
-        code = self.get_country_at(pos_x, pos_y)
-        self.set_highlighted(code)
+        self._show_pointed()
+
+    def _show_pointed(self):
+
+        code = self.get_land_at(*self._pointer)
+        self.set_highlighted(code if code in self.values else None)
 
         if code is not None:
             self._show_bubble(self.get_text(code))
@@ -508,28 +625,67 @@ class WorldMap(Gtk.Widget):
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
-        if self._empty_land is None or self.get_width() <= 0 or self.get_height() <= 0:
+        width = self.get_width()
+        height = self.get_height()
+
+        if self._empty_land is None or width <= 0 or height <= 0:
             return
 
         colours = {name: sample.get_color() for name, sample in self._samples.items()}
+        # The land is drawn once for each view and kept as a picture: what is under the pointer goes over it, at once.
+        # And as a picture, GTK doesn't have to work out what has changed around each country, that takes much longer
+        # than drawing them all again
+        pixel_scale = self.get_native().get_surface().get_scale()
+        key = (self._view, width, height, pixel_scale, self.selected, self._get_is_coarse(),
+               *(colour.to_string() for colour in colours.values()))
+
+        if key != self._picture_key:
+            self._picture_key = key
+            picture = Gtk.Snapshot()
+            picture.scale(pixel_scale, pixel_scale)
+            self._draw_land(picture, colours)
+            node = picture.to_node()
+            area = Graphene.Rect().init(0, 0, math.ceil(width * pixel_scale), math.ceil(height * pixel_scale))
+            self._picture = self.get_native().get_renderer().render_texture(node, area) if node is not None else None
+
+        if self._picture is not None:
+            snapshot.append_texture(self._picture, Graphene.Rect().init(
+                0, 0, self._picture.get_width() / pixel_scale, self._picture.get_height() / pixel_scale))
+
+        self._draw_marks(snapshot, colours)
+
+        if self._bubble.get_visible():
+            self.snapshot_child(self._bubble, snapshot)
+
+    def _get_is_coarse(self):
+        """With the finest coasts, from afar, there would be no time for every frame. Near the end it's slow enough to
+        see the difference."""
+        return self._zoom.is_moving and self._zoom.value < 0.97 and self._view[2] > COARSE_VIEW_WIDTH
+
+    def _is_dot(self, country, scale):
+
+        size = max(country.box[2:])
+        return country.code in self._levels and size <= SPECK and size * scale < DOT_SIZE * get_ui_scale()
+
+    def _draw_land(self, snapshot, colours):
+
         scale, left, top = self._get_transform()
         winding = Gsk.FillRule.WINDING
+        is_coarse = self._get_is_coarse()
+        empty_land = self._coarse_empty_land if is_coarse else self._empty_land
         snapshot.save()
         snapshot.translate(Graphene.Point().init(left, top))
         snapshot.scale(scale, scale)
-        snapshot.append_fill(self._empty_land, winding, colours["land"])
+        snapshot.append_fill(empty_land, winding, colours["land"])
         borders = Gsk.Stroke.new(0.8 / scale)
-        marked = []
         dots = []
 
-        snapshot.append_stroke(self._empty_land, borders, colours["border"])
+        snapshot.append_stroke(empty_land, borders, colours["border"])
 
         for country in get_countries():
             level = self._levels.get(country.code)
 
             if level is None:
-                if country.code and country.code == self.highlighted:
-                    marked.append(country)
                 continue
 
             colour = colours[self.LEVELS[level - 1]]
@@ -537,30 +693,40 @@ class WorldMap(Gtk.Widget):
             if self.selected is not None and country.code != self.selected:
                 colour = mix(colours["land"], colour, self.UNCHOSEN)
 
-            snapshot.append_fill(country.path, winding, colour)
-            snapshot.append_stroke(country.path, borders, colours["border"])
+            path = country.coarse_path if is_coarse else country.path
+            snapshot.append_fill(path, winding, colour)
+            snapshot.append_stroke(path, borders, colours["border"])
 
-            size = max(country.box[2:])
+            if self._is_dot(country, scale):
+                dots.append((get_dot(country.box, DOT_SIZE * get_ui_scale() / scale), colour))
 
-            if size <= SPECK and size * scale < DOT_SIZE * get_ui_scale():
-                dots.append((country, colour))
-            elif country.code in (self.selected, self.highlighted):
-                marked.append(country)
-
-        for country in marked:
-            # Over the borders of the neighbours
-            snapshot.append_stroke(country.path, Gsk.Stroke.new(1.6 / scale), colours["mark"])
-
-        for country, colour in dots:
-            dot = get_dot(country.box, DOT_SIZE * get_ui_scale() / scale)
-            is_marked = country.code in (self.selected, self.highlighted)
-            snapshot.append_stroke(dot, Gsk.Stroke.new(1.6 / scale), colours["mark" if is_marked else "border"])
+        for dot, colour in dots:
+            snapshot.append_stroke(dot, Gsk.Stroke.new(1.6 / scale), colours["border"])
             snapshot.append_fill(dot, winding, colour)
 
         snapshot.restore()
 
-        if self._bubble.get_visible():
-            self.snapshot_child(self._bubble, snapshot)
+    def _draw_marks(self, snapshot, colours):
+        """The outline of the chosen country and of the one under the pointer, over the borders of the neighbours."""
+
+        scale, left, top = self._get_transform()
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(left, top))
+        snapshot.scale(scale, scale)
+
+        for country in get_countries():
+            if country.code and country.code in (self.selected, self.highlighted):
+                if self._is_dot(country, scale):
+                    # Only its half outside: the colour of the dot is under it
+                    path = get_dot(country.box, (DOT_SIZE + 0.8) * get_ui_scale() / scale)
+                    width = 0.8
+                else:
+                    path = country.coarse_path if self._get_is_coarse() else country.path
+                    width = 1.6
+
+                snapshot.append_stroke(path, Gsk.Stroke.new(width / scale), colours["mark"])
+
+        snapshot.restore()
 
     def do_dispose(self):
 
