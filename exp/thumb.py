@@ -22,8 +22,14 @@ def bitmap(width, height):
     r.rectangle((0, 0, height - 1, height - 1), fill=(250, 120, 40, 255)); r.rectangle((0, 0, width - 1, height - 1), outline=(255, 0, 0, 255))
     bits = ctypes.c_void_p(); info = BI(40, width, -height, 1, 32, 0, 0, 0, 0, 0, 0)
     h = g.CreateDIBSection(None, ctypes.byref(info), 0, ctypes.byref(bits), None, 0); data = i.tobytes("raw", "BGRA"); ctypes.memmove(bits, data, len(data)); return h
+created = u.RegisterWindowMessageW("TaskbarButtonCreated"); keep = []
+def add_buttons(h):
+    if keep: return
+    com = Com(); t = com.create("56fdf344-fd6d-11d0-958a-006097c9a090", "ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf"); com.call(t, 3); keep.append(com)
+    bs = (B * 4)(*(B(2 | 4 | 8, n + 1, 0, small, "Button %d" % n, 0) for n in range(4))); com.call(t, 15, h, 4, bs, argtypes=(w.HWND, w.UINT, ctypes.c_void_p)); print("BUTTONS ok", flush=True)
 @P
 def proc(h, m, wp, lp):
+    if m == created: add_buttons(h)
     if m == 0x323:
         width, height = (lp >> 16) & 0xffff, lp & 0xffff; size = (min(width, height),) * 2 if SQUARE else (width, height)
         b = bitmap(*size); print("ASKED", (width, height), "given", size, hex(d.DwmSetIconicThumbnail(h, b, 0) & 0xffffffff), flush=True); g.DeleteObject(b); return 0
@@ -40,10 +46,18 @@ def shot(n):
     b = io.BytesIO(); i = ImageGrab.grab(); i.crop((0, i.height - 420, i.width, i.height)).save(b, "PNG"); print("PNG", n, base64.b64encode(b.getvalue()).decode(), flush=True)
 def move(x, y):
     p = w.POINT(); u.GetCursorPos(ctypes.byref(p)); u.mouse_event(0x8001, int(x * 65536 / u.GetSystemMetrics(0)) + 30, int(y * 65536 / u.GetSystemMetrics(1)) + 30, 0, 0); time.sleep(.03)
-PS = "Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;$A=[System.Windows.Automation.AutomationElement];$b=$A::RootElement.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty,'Shell_TrayWnd')));foreach($e in $b.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){if($e.Current.Name -match '^Digsikah'){$r=$e.Current.BoundingRectangle;\"$([int]($r.X+$r.Width/2)) $([int]($r.Y+$r.Height/2))\";break}}"
+PS = "$ErrorActionPreference='Continue';Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;$A=[System.Windows.Automation.AutomationElement];$b=$A::RootElement.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty,'Shell_TrayWnd')));foreach($e in $b.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){if($e.Current.Name -match '^Digsikah'){$r=$e.Current.BoundingRectangle;\"$([int]($r.X+$r.Width/2)) $([int]($r.Y+$r.Height/2))\";break}}"
+def dog():
+    time.sleep(50); print("TOO LONG", flush=True); os._exit(4)
+threading.Thread(target=dog, daemon=True).start()
 def drive():
+    try: drive_it()
+    except BaseException:
+        import traceback; traceback.print_exc(); os._exit(5)
+def drive_it():
     import subprocess
-    time.sleep(2); out = subprocess.run(["powershell", "-NoProfile", "-Command", PS], capture_output=True, text=True).stdout.split(); print("BUTTON", out, flush=True)
+    time.sleep(2); out = subprocess.run(["powershell", "-NoProfile", "-Command", PS], capture_output=True, text=True, timeout=25); print("BUTTON", out, flush=True); out = out.stdout.split()
+    if not out: shot(sys.argv[1] + "-none"); out = ["710", "744"]
     x, y = map(int, out[:2])
     for i in range(30): move(x - 60 + i * 2, y - 60 + i * 2)
     for i in range(12): move(x + i % 3, y); time.sleep(.1)
@@ -51,9 +65,5 @@ def drive():
     for i in range(20): move(x, y - i * 3)
     for i in range(10): move(x + i % 3 - 30, y - 60); time.sleep(.1)
     time.sleep(1); shot(sys.argv[1] + "-over"); u.mouse_event(2, 0, 0, 0, 0); u.mouse_event(4, 0, 0, 0, 0); time.sleep(1); os._exit(0)
-created = u.RegisterWindowMessageW("TaskbarButtonCreated"); m = w.MSG(); threading.Thread(target=drive, daemon=True).start(); done = False
-while u.GetMessageW(ctypes.byref(m), None, 0, 0) > 0:
-    if m.message == created and not done:
-        done = True; com = Com(); t = com.create("56fdf344-fd6d-11d0-958a-006097c9a090", "ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf"); com.call(t, 3)
-        bs = (B * 4)(*(B(2 | 4 | 8, n + 1, 0, small, "Button %d" % n, 0) for n in range(4))); com.call(t, 15, h, 4, bs, argtypes=(w.HWND, w.UINT, ctypes.c_void_p)); print("BUTTONS ok", flush=True)
-    u.TranslateMessage(ctypes.byref(m)); u.DispatchMessageW(ctypes.byref(m))
+m = w.MSG(); threading.Thread(target=drive, daemon=True).start()
+while u.GetMessageW(ctypes.byref(m), None, 0, 0) > 0: u.TranslateMessage(ctypes.byref(m)); u.DispatchMessageW(ctypes.byref(m))

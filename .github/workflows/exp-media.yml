@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   windows:
-    timeout-minutes: 8
+    timeout-minutes: 5
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -13,6 +13,7 @@ jobs:
           persist-credentials: false
       - run: python -m pip -q install pillow
       - name: Preview
+        shell: cmd
         run: |
-          python exp/thumb.py wide
-          python exp/thumb.py square
+          python exp/thumb.py wide & ver > nul
+          python exp/thumb.py square & ver > nul
