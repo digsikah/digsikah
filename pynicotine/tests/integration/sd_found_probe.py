@@ -20,6 +20,8 @@ def main():
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdwaveform  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import sdnews  # pylint: disable=import-outside-toplevel
 
@@ -36,6 +38,8 @@ def main():
     def init(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
         application = self.application
+        # Only on Windows. It's off, so most of its results take you to the switch that turns it on
+        sdaudio.is_available = sdaudio.has_equalizer = sdwaveform.is_available = lambda: True
         chrome = self.sd_chrome
 
         def search(page, query):

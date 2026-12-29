@@ -34,7 +34,7 @@ def get_news():
             ("sd-waveform-symbolic", _("The player, with the waveform"),
              _("In its window, with a moon that stops the music when you go to sleep.")),
             ("sd-headphones-symbolic", _("Between songs"),
-             _("Choose a short pause, no gaps or a crossfade in Settings › General."))
+             _("Choose a short pause, no gaps or a crossfade in Settings › Player."))
         ]),
         (14, [
             ("sd-activity-symbolic", _("New music by your artists"),
@@ -63,7 +63,7 @@ def get_news():
         # Also replaces the small player of number 1
         (9, [
             ("sd-headphones-symbolic", _("The player, in a window"),
-             _("Click its cover to see it large, with an equalizer. Turn it on in Settings › General.")),
+             _("Click its cover to see it large, with an equalizer. Turn it on in Settings › Player.")),
             ("sd-fl-image-symbolic", _("Covers for the albums without one"),
              _("In “Your collection”, “Search for the cover” finds it and can put it inside the songs.")),
             ("sd-fl-tag-symbolic", _("Tags without junk"),

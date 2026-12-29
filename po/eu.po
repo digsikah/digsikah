@@ -9066,11 +9066,8 @@ msgid "Restore this section"
 msgstr "Leheneratu atal hau"
 
 #: pynicotine/gtkgui/sdsettings.py:1170
-msgid ""
-"How Digsikah starts and closes, its language, the small player and updates"
-msgstr ""
-"Digsikah nola ireki eta ixten den, hizkuntza, erreproduzitzaile txikia eta "
-"eguneraketak"
+msgid "How Digsikah starts and closes, its language and updates"
+msgstr "Digsikah nola ireki eta ixten den, hizkuntza eta eguneraketak"
 
 #: pynicotine/gtkgui/sdsettings.py:1171
 msgid "Theme, accent color, text size and the order of the tabs"
@@ -16536,8 +16533,8 @@ msgid "How do you want to open this song?"
 msgstr "Nola ireki nahi duzu abesti hau?"
 
 #: souldigger D-635-639
-msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › General › Player."
-msgstr "Digsikah-en erreproduzitzaile txikian edo Windowsek musikarako erabiltzen duen programan. Gero alda dezakezu Ezarpenak › Orokorra › Erreproduzitzailea atalean."
+msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › Player."
+msgstr "Digsikah-en erreproduzitzaile txikian edo Windowsek musikarako erabiltzen duen programan. Gero alda dezakezu Ezarpenak › Erreproduzitzailea atalean."
 
 #: souldigger D-635-639
 msgid "Remember my choice"
@@ -20557,8 +20554,8 @@ msgid "This song can't be changed"
 msgstr "Abesti hau ezin da aldatu"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › General."
-msgstr "Egin klik azalean handi ikusteko, ekualizadorearekin. Aktibatu hemen: Ezarpenak › Orokorra."
+msgid "Click its cover to see it large, with an equalizer. Turn it on in Settings › Player."
+msgstr "Egin klik azalean handi ikusteko, ekualizadorearekin. Aktibatu hemen: Ezarpenak › Erreproduzitzailea."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "In “Your collection”, “Search for the cover” finds it and can put it inside the songs."
@@ -21661,8 +21658,8 @@ msgid "Between songs"
 msgstr "Abesti batetik bestera"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "When the player goes from one song to the next by itself"
-msgstr "Erreproduzitzailea bere kabuz hurrengora pasatzean"
+msgid "In an album, a list or a folder, when it goes on to the next one by itself"
+msgstr "Album, zerrenda edo karpeta batean, hurrengora bere kabuz pasatzean"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "A short pause"
@@ -21843,8 +21840,8 @@ msgstr "historia, erreprodukzioak, zenbat aldiz, entzunenak, Last.fm, pribatutas
 msgid "What you listen to"
 msgstr "Entzuten duzuna"
 
-msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › General."
-msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Orokorra atalean desaktiba edo ezaba dezakezu."
+msgid "The player writes down which songs you've listened to, and when. Nobody else sees it. You can turn it off or clear it in Settings › Player."
+msgstr "Erreproduzigailuak zein abesti entzun dituzun eta noiz apuntatzen du. Beste inork ez du ikusten. Ezarpenak › Erreproduzitzailea atalean desaktiba edo ezaba dezakezu."
 
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Most listened to"
@@ -21958,8 +21955,8 @@ msgid "In its window, with a moon that stops the music when you go to sleep."
 msgstr "Bere leihoan, lotara zoazenean musika gelditzen duen ilargi batekin."
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Choose a short pause, no gaps or a crossfade in Settings › General."
-msgstr "Aukeratu etenaldi laburra, etenik gabe edo gurutzatutako iraungipena: Ezarpenak › Orokorra."
+msgid "Choose a short pause, no gaps or a crossfade in Settings › Player."
+msgstr "Aukeratu etenaldi laburra, etenik gabe edo gurutzatutako iraungipena: Ezarpenak › Erreproduzitzailea."
 
 #: pynicotine/gtkgui/sdsonglists.py
 msgid "Move"
@@ -22000,3 +21997,39 @@ msgstr "Abestiekin"
 #: pynicotine/gtkgui/sdcollectionpage.py
 msgid "Show all albums"
 msgstr "Erakutsi album guztiak"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Open and listen"
+msgstr "Ireki eta entzun"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "From one song to the next"
+msgstr "Abesti batetik hurrengora"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Player window"
+msgstr "Erreproduzitzailearen leihoa"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where your music plays, what comes next and what's written down"
+msgstr "Non entzuten den zure musika, zer datorren gero eta zer apuntatzen den"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "“Listened to”, in Statistics, starts again from zero"
+msgstr "«Entzunda», Estatistikak atalean, zerotik hasten da berriro"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "The searches that show up under the search field"
+msgstr "Bilaketa-eremuaren azpian agertzen diren bilaketak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "music, listen, audio, play, bar, headphones"
+msgstr "musika, entzun, audioa, erreproduzitu, barra, aurikularrak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "double click, default program, music, file"
+msgstr "klik bikoitza, programa lehenetsia, musika, fitxategia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "autoplay, folder, stop, queue"
+msgstr "erreprodukzio automatikoa, karpeta, gelditu, ilara"
