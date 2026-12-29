@@ -31,6 +31,7 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+    from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
@@ -416,6 +417,27 @@ def main():
                     artist_page.song_rows["/none/loose.flac"].sd_heart.is_on]
 
         results["favorites"] = favorites = [get_favorites()]
+
+        # The block that comes out above doesn't move the row from under the pointer, on a long page or on a short one
+        def get_row_top():
+            row = artist_page.song_rows["/none/loose.flac"]
+            return row.compute_point(artist_page.widget, Graphene.Point())[1].y
+
+        results["row_moves"] = row_moves = []
+        adjustment = artist_page.widget.get_vadjustment()
+
+        for is_short in (False, True):
+            artist_page.box.get_last_child().get_last_child().set_visible(not is_short)
+            adjustment.set_value(0)
+            yield 300
+
+            for _click in range(2):
+                top = get_row_top()
+                artist_page.loose_list.set_state_flags(Gtk.StateFlags.PRELIGHT, False)
+                artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
+                yield 300
+                row_moves.append([round(get_row_top() - top), adjustment.get_value() > 0])
+
         artist_page.song_rows["/none/loose.flac"].sd_heart.emit("clicked")
         yield 300
         favorites.append(get_favorites())
