@@ -412,9 +412,8 @@ def main():
         has_pictures = config.sections["souldigger"]["artist_pictures"]
         config.sections["souldigger"]["artist_pictures"] = True
         more_albums._missing_covers = SimpleNamespace(
-            read=lambda _artist, _album: None,
-            search=lambda artist, albums, _on_found, _on_failed: asked_covers.append(
-                (artist, [album.title for album in albums])))
+            prepare=lambda _artist, _own_titles: None,
+            get_cover=lambda artist, album: asked_covers.append((artist, album.title)))
         more_albums._fill([MissingAlbum("Not mine", "2001", 2)])
         more_albums._fill([MissingAlbum("Not mine", "2001", 2), MissingAlbum("Another", "", 2)])
         artist_page.on_show_related()

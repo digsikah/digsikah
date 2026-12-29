@@ -3,13 +3,21 @@
 
 """The albums you don't have by an artist you do (sdmissing)."""
 
-from unittest import TestCase
+import os
+import tempfile
 
+from unittest import TestCase
+from unittest.mock import patch
+
+from pynicotine.config import config
+from pynicotine.sdmissing import MissingAlbum
 from pynicotine.sdmissing import find_albums
 from pynicotine.sdmissing import get_name_key
 from pynicotine.sdmissing import get_search_text
 from pynicotine.sdmissing import get_title_key
+from pynicotine.sdmissing import keep_albums
 from pynicotine.sdmissing import pick_missing
+from pynicotine.sdmissing import read_kept_albums
 
 
 def get_paths(folder_path, num_songs=10):
@@ -128,3 +136,27 @@ class MissingAlbumsTest(TestCase):
         self.assertEqual(pick("The Beatles\\1965 - Help!", "Beatles, The\\1966 - Revolver",
                               "Beatles\\1969 - Abbey Road", artist="The Beatles"),
                          [("Help!", "1965"), ("Revolver", "1966"), ("Abbey Road", "1969")])
+
+
+class KeptAlbumsTest(TestCase):
+
+    def test_kept_for_the_next_time(self):
+
+        albums = [MissingAlbum("Hold Your Colour", "2005", 3), MissingAlbum("À contresens", "", 2)]
+
+        with tempfile.TemporaryDirectory() as folder_path, patch.object(config, "data_folder_path", folder_path):
+            self.assertEqual(read_kept_albums("The Someone"), ([], False))
+            keep_albums("The Someone", albums)
+            self.assertEqual(read_kept_albums("Someone"), (albums, True))
+            self.assertEqual(read_kept_albums("Another"), ([], False))
+
+            kept_path = os.path.join(folder_path, "missing-albums")
+            path = os.path.join(kept_path, os.listdir(kept_path)[0])
+            os.utime(path, (1000, 1000))
+            self.assertEqual(read_kept_albums("Someone"), (albums, False))
+
+            for content in ("", "[1]", '[["A", "2001", "many"]]', "{}"):
+                with open(path, "w", encoding="utf-8") as file_handle:
+                    file_handle.write(content)
+
+                self.assertEqual(read_kept_albums("Someone")[0], [])
