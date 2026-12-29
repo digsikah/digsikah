@@ -259,6 +259,23 @@ def main():
             (cover.get_width(), cover.get_height())
             for cover in (album_cover, *(cell.cell.cover for cell in album_page.other_cells))]
 
+        # The title of a box, and what is said of it beside it, with their letters on the same line
+        box = profile.create_dash_box("Songs", note="34 min")
+        album_page.box.append(box)
+        yield 300
+        header = box.get_first_child()
+        results["box_title"] = {"height": header.get_height(), "sizes": [], "lines": []}
+
+        for label in find_labels(header.get_first_child()):
+            font = label.get_pango_context().get_font_description()
+            _found, bounds = label.compute_bounds(header)
+            _x, layout_y = label.get_layout_offsets()
+            results["box_title"]["sizes"].append((round(font.get_size() / 1024), int(font.get_weight())))
+            results["box_title"]["lines"].append(
+                bounds.get_y() + layout_y + label.get_layout().get_baseline() / 1024)
+
+        album_page.box.remove(box)
+
         # The song that is playing: the bars come after its title. The animations are off here: they are still
         (song_path, row), = album_page.song_list.song_rows.items()
         get_playing = page.get_playing
